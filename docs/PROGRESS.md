@@ -7,7 +7,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - ✅ Design canvas, 18 screens + 12 covers: https://claude.ai/artifact/4iCfy5Pt1DJqTyC2DNUUcG
 - ✅ DB dump analysed (`docs/DB-AUDIT.md`)
 - ⬜ Uploads folder copied to the server (outside the live `public_html`): **owner**
-- ⬜ Google Search Console owner access: **owner**
+- ✅ Google Search Console connected: the site reads it every morning (owner checked /desk → এআই সহকারী on 2026-11-29)
 - ⬜ SVG/high-res logo: **owner**
 
 ## Phase 1: Foundation 🟡
@@ -476,7 +476,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 ## Search words (D332), 2026-11-28
 - [x] Hub titles carry the words people search for (games, ধারাবাহিক, লেখক, সংকলন, সংখ্যা), Bengali and Latin letters.
 - [x] New page /golpo-kobita-likhun/ for "golpo lekhar website" and similar searches; in the sitemap and menu.
-- [ ] **Owner:** Search Console (docs/GOOGLE.md): submit the sitemap, then "Request indexing" for the home page, /khela/aaj/, /golpo-kobita-likhun/, /dharabahik/, /category/poetry/, /category/short-stories/.
+- [x] **Owner:** in Search Console, submit the sitemap if not done, then "Request indexing" for the home page, /khela/aaj/, /golpo-kobita-likhun/, /dharabahik/, /category/poetry/, /category/short-stories/.
 - [ ] **Owner:** links from other sites: Facebook page "About" link, Bengali writing groups, a Wikipedia mention if one is fair, the ISSN record.
 - [ ] Four weeks after: read Search Console's "Queries" and give the pages that show but are not clicked better titles.
 - [x] Weekly Google search report on আজকের কাজ every Monday, with drafted titles for pieces that are almost on Google's first page (D333). Starts by itself once Search Console is connected.
+- [x] Desk: long serial episodes save again (Livewire size limit 1 MB → 6 MB, D334).
