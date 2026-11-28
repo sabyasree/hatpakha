@@ -61,6 +61,21 @@ class MessyPiecesTest extends TestCase
         return $post->fresh();
     }
 
+    /** D334: a long serial episode (Bengali goes as \\uXXXX, six bytes a letter) passed Livewire's 1 MB limit on save. */
+    public function test_a_long_piece_can_be_saved_from_the_desk_but_a_huge_request_is_still_refused(): void
+    {
+        $send = fn (int $bytes) => $this->withHeaders(['X-Livewire' => 'true'])->postJson(\Livewire\Mechanisms\HandleRequests\EndpointResolver::updatePath(), ['components' => [[
+            'snapshot' => json_encode(['data' => [], 'memo' => ['id' => 'x', 'name' => 'x'], 'checksum' => 'x']),
+            'updates' => ['data.body_html' => str_repeat('ক', intdiv($bytes, 6))], 'calls' => [],
+        ]]]);
+        $before = SiteError::count();
+        $send(2_000_000);   // the size of the episode that failed
+        $this->assertSame(0, SiteError::where('message', 'like', '%payload is too large%')->count(), 'A 2 MB save passes the size guard');
+        $send(7_000_000);
+        $this->assertSame(1, SiteError::where('message', 'like', '%payload is too large%')->count(), 'Far larger requests are still refused');
+        $this->assertGreaterThan($before, SiteError::count());
+    }
+
     public function test_every_desk_dialog_for_a_piece_opens_for_every_awkward_piece(): void
     {
         $owner = User::factory()->create(['role' => Role::Admin]);
