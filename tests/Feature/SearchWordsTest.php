@@ -51,6 +51,8 @@ class SearchWordsTest extends TestCase
         $this->get('/sitemap-pages.xml')->assertSee(Url::to('/hatpakhay-ki-ache'), false);
         $this->get('/')->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // in the footer
         $this->get('/golpo-kobita-likhun/')->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // and from the writer page
+        \App\Models\Page::create(['slug' => 'about-hatpakha', 'title' => 'হাতপাখার কথা', 'body_html' => '<p>আমাদের কথা</p>', 'status' => 'published']);
+        $this->get('/about-hatpakha/')->assertOk()->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // and from the about page, in code
 
         // SEO review: the brand query in the title, a description within 155 letters, the breadcrumb shown as in JSON-LD
         $html = (string) $page->getContent();
