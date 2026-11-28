@@ -143,7 +143,7 @@
         {{-- A9 (research 2026-11): three columns on a computer, one under another on a phone: পড়ুন / লিখুন / হাতপাখা --}}
         @php
             $U = fn (string $p) => \App\Support\Url::to($p);
-            $fixed = [['আমাদের কথা', $U('/about-hatpakha')], ['যোগাযোগ', $U('/contact-us')], ['বিজ্ঞাপন', $U('/advertise')], ['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')]];
+            $fixed = [['আমাদের কথা', $U('/about-hatpakha')], ['হাতপাখায় কী কী আছে', $U('/hatpakhay-ki-ache')], ['যোগাযোগ', $U('/contact-us')], ['বিজ্ঞাপন', $U('/advertise')], ['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')]];
             $fixedUrls = array_merge(array_column($fixed, 1), [$U('/submissions')]);
             $footCols = [
                 'পড়ুন' => array_merge(

@@ -53,6 +53,7 @@
             <li>পাঠকেরা আপনাকে অনুসরণ করলে আপনার নতুন লেখার খবর তাঁদের কাছে পৌঁছয়।</li>
             <li>বাছাই করা লেখা মাসের সংখ্যায় জায়গা পায়।</li>
         </ul>
+        <p class="mt-3"><a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="inline-flex min-h-11 items-center font-bold text-red underline">লেখক আর পাঠকের জন্য হাতপাখায় কী কী আছে, এক পাতায় দেখুন →</a></p>
 
         <div class="mt-10 rounded-2xl border-2 border-navy bg-sky-tint p-5">
             <p class="text-lg font-bold">আজই প্রথম লেখাটা পাঠান।</p>

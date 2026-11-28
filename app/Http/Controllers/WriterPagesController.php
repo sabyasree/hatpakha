@@ -19,6 +19,31 @@ class WriterPagesController extends Controller
      * /golpo-kobita-likhun/ (owner, 2026-11-28: "golpo lekhar website" did not find Hatpakha): the page for people who
      * search for a place to write and publish stories and poems. Real facts only; the numbers come from the database.
      */
+    /**
+     * /hatpakhay-ki-ache/ (owner, 2026-11-29: "one page where it says what a writer gets, what Hatpakha offers…
+     * add the reader view"): every feature that is live, for writers, readers and families, each with its link.
+     * Real facts only; the counts come from the database.
+     */
+    public function features()
+    {
+        [$pieces, $writers, $serials] = \Illuminate\Support\Facades\Cache::remember('hp.features.counts', 86400, fn () => [
+            Post::published()->count(),
+            Author::where('published_count', '>', 0)->count(),
+            \App\Models\Serial::live()->count(),
+        ]);
+        $seo = new Seo(
+            // SEO review: the brand query and the four uses; "বাংলা সাহিত্য পত্রিকা" stays with home/about, writing with /golpo-kobita-likhun/
+            title: 'হাতপাখায় কী কী আছে: লেখা প্রকাশ, গল্প-কবিতা, বাংলা খেলা',
+            description: 'হাতপাখা (Hatpakha) অনলাইন বাংলা পত্রিকা: বিনামূল্যে লেখা প্রকাশ, ২০১২ থেকে গল্প-কবিতা, রোজের বাংলা শব্দ-খেলা, ছোটদের বাংলা শেখা। সব এক পাতায়।',
+            canonical: Url::to('/hatpakhay-ki-ache'),
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['হাতপাখায় কী কী আছে', Url::to('/hatpakhay-ki-ache')]])],
+        );
+
+        $issue = \App\Models\Issue::latestLive();
+
+        return view('hatpakhay-ki-ache', compact('seo', 'pieces', 'writers', 'serials', 'issue'));
+    }
+
     public function write()
     {
         [$pieces, $writers] = \Illuminate\Support\Facades\Cache::remember('hp.write.counts', 86400, fn () => [

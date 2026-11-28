@@ -37,4 +37,43 @@ class SearchWordsTest extends TestCase
             $this->assertStringContainsString($word, $title, $path);
         }
     }
+
+    /** Owner, 2026-11-29: one page with everything Hatpakha offers, for writers, readers and families (D336). */
+    public function test_the_features_page_lists_what_is_live_and_links_to_it(): void
+    {
+        $this->makePost(['slug' => 'ek', 'title' => 'এক']);
+        $page = $this->get('/hatpakhay-ki-ache/')->assertOk()
+            ->assertSee('<link rel="canonical" href="'.Url::to('/hatpakhay-ki-ache').'">', false)
+            ->assertSee('id="writer"', false)->assertSee('id="reader"', false)->assertSee('id="family"', false)->assertSee('id="khela"', false)
+            ->assertSee(Url::to('/submit'), false)->assertSee(Url::to('/khela/aaj'), false)->assertSee(Url::to('/janun/learn-bengali'), false)
+            ->assertDontSee('০ জন লেখক');   // a count that is not there is not shown
+        $this->assertStringNotContainsString('noindex', (string) $page->headers->get('X-Robots-Tag'));
+        $this->get('/sitemap-pages.xml')->assertSee(Url::to('/hatpakhay-ki-ache'), false);
+        $this->get('/')->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // in the footer
+        $this->get('/golpo-kobita-likhun/')->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // and from the writer page
+        \App\Models\Page::create(['slug' => 'about-hatpakha', 'title' => 'হাতপাখার কথা', 'body_html' => '<p>আমাদের কথা</p>', 'status' => 'published']);
+        $this->get('/about-hatpakha/')->assertOk()->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // and from the about page, in code
+
+        // SEO review: the brand query in the title, a description within 155 letters, the breadcrumb shown as in JSON-LD
+        $html = (string) $page->getContent();
+        $title = (string) str($html)->between('<title>', '</title>');
+        $this->assertStringContainsString('হাতপাখায় কী কী আছে', html_entity_decode($title));
+        preg_match('~<meta name="description" content="([^"]+)"~', $html, $m);
+        $this->assertLessThanOrEqual(155, mb_strlen(html_entity_decode($m[1] ?? str_repeat('x', 200))));
+        $this->assertStringContainsString('BreadcrumbList', $html);
+        $page->assertSee('aria-current="page"', false);
+
+        // every link on the cards, tiles and games opens (nothing promised that is not there)
+        preg_match_all('~href="'.preg_quote(Url::to('/'), '~').'([^"#]*)"~', (string) str($html)->between('<main', '</main>'), $links);
+        foreach (array_unique($links[1]) as $path) {
+            if (in_array(trim($path, '/'), ['submit'], true)) {
+                continue;   // asks to sign in first
+            }
+            $code = $this->get('/'.$path)->getStatusCode();
+            $this->assertContains($code, [200, 301, 302], '/'.$path.' gives '.$code);
+        }
+        foreach (['/khela/dhadha/', '/khela/shobdojobdo/', '/khela/akshorjal/', '/khela/quiz/', '/janun/learn-bengali/', '/dharabahik/'] as $p) {
+            $page->assertSee(Url::to($p), false);
+        }
+    }
 }
