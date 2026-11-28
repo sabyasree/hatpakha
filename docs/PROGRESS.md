@@ -481,3 +481,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Four weeks after: read Search Console's "Queries" and give the pages that show but are not clicked better titles.
 - [x] Weekly Google search report on আজকের কাজ every Monday, with drafted titles for pieces that are almost on Google's first page (D333). Starts by itself once Search Console is connected.
 - [x] Desk: long serial episodes save again (Livewire size limit 1 MB → 6 MB, D334).
+- [x] Desk pieces list: sort by title, status, AI score, audit and tier (D335).
