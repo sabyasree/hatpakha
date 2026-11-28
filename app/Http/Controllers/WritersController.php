@@ -47,7 +47,7 @@ class WritersController extends Controller
 
         $count = count($all);
         $seo = new Seo(
-            title: 'লেখকেরা'.($page > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $page) : ''),
+            title: 'বাংলা লেখক ও কবি: হাতপাখার লেখকেরা'.($page > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $page) : ''),
             description: 'হাতপাখায় ২০১২ থেকে যাঁরা লিখেছেন, '.\App\Support\Bn::num((string) $count).' জন লেখক: নাম ধরে অ থেকে হ, প্রত্যেকের সব লেখা এক জায়গায়।',
             canonical: $page > 1 || $q !== '' ? $request->fullUrl() : Url::to('/lekhok'),
             noindex: $page > 1 || $q !== '' || $count === 0,

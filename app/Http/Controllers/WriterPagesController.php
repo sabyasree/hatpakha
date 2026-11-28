@@ -15,6 +15,26 @@ use Illuminate\Http\Request;
 /** Writer features (owner, 2026-11-24): the public calls page (লেখার ডাক) and a writer's one-page portfolio (লেখক-পরিচিতি). */
 class WriterPagesController extends Controller
 {
+    /**
+     * /golpo-kobita-likhun/ (owner, 2026-11-28: "golpo lekhar website" did not find Hatpakha): the page for people who
+     * search for a place to write and publish stories and poems. Real facts only; the numbers come from the database.
+     */
+    public function write()
+    {
+        [$pieces, $writers] = \Illuminate\Support\Facades\Cache::remember('hp.write.counts', 86400, fn () => [
+            Post::published()->count(),
+            Author::where('published_count', '>', 0)->count(),
+        ]);
+        $seo = new Seo(
+            title: 'গল্প ও কবিতা লেখার ওয়েবসাইট: হাতপাখায় লিখুন (Golpo Kobita Lekha)',
+            description: 'নিজের লেখা গল্প, কবিতা, প্রবন্ধ বা ধারাবাহিক প্রকাশ করতে চান? হাতপাখায় বিনামূল্যে পাঠান: সম্পাদক পড়েন, প্রকাশের পর শংসাপত্র। ২০১২ থেকে।',
+            canonical: Url::to('/golpo-kobita-likhun'),
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['গল্প-কবিতা লিখুন', Url::to('/golpo-kobita-likhun')]])],
+        );
+
+        return view('golpo-kobita-likhun', compact('seo', 'pieces', 'writers'));
+    }
+
     /** /lekhar-dak/: coming issues, this week's পাঠকের কলম, open contests and the editor's wish list. Real data only. */
     public function calls()
     {

@@ -117,8 +117,8 @@ class ArchiveController extends Controller
         $issues = self::liveIssues();
         $byYear = $issues->groupBy(fn (Issue $i) => (int) ($i->published_at ?? $i->created_at)->format('Y'));
         $seo = new Seo(
-            title: 'সব সংখ্যা',
-            description: 'হাতপাখার সব সংখ্যা, নতুন থেকে পুরনো: প্রতিটি সংখ্যা পত্রিকার মতো পড়া যায়।',
+            title: 'সব সংখ্যা: হাতপাখা বাংলা ই-পত্রিকা (E-Magazine)',
+            description: 'হাতপাখা বাংলা অনলাইন পত্রিকার সব সংখ্যা, নতুন থেকে পুরনো: প্রতিটি সংখ্যা পত্রিকার মতো পড়া যায়।',
             canonical: \App\Support\Url::to('/sonkha'),
             noindex: $issues->isEmpty(),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আর্কাইভ', \App\Support\Url::to('/archive')], ['সব সংখ্যা', \App\Support\Url::to('/sonkha')]])],

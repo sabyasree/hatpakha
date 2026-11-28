@@ -15,7 +15,7 @@ class CollectionController extends Controller
     public function index()
     {
         $collections = Collection::seasonOrder(Collection::where('status', 'approved')->whereNotNull('slug')->get());   // D100: in season first
-        $seo = new Seo(title: 'সংকলন', description: 'হাতপাখার চোদ্দো বছরের লেখা থেকে বিষয় ধরে বাছাই করা সংকলন: ঋতু, উৎসব, মা-বাবা, প্রেম, ছেলেবেলা।',
+        $seo = new Seo(title: 'বাংলা গল্প ও কবিতার সংকলন: বিষয় ধরে বাছাই', description: 'হাতপাখার চোদ্দো বছরের লেখা থেকে বিষয় ধরে বাছাই করা সংকলন: ঋতু, উৎসব, মা-বাবা, প্রেম, ছেলেবেলা।',
             canonical: Url::to('/sonkolon'), noindex: $collections->isEmpty(),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['সংকলন', Url::to('/sonkolon')]])]);
 

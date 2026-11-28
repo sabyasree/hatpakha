@@ -20,7 +20,7 @@ class GameController extends Controller
     {
         \App\Support\Ads::allow();   // D237: one ad under the game
         return view('game', ['game' => WordGame::day(), 'kind' => 'word', 'seo' => new Seo(
-            title: 'শব্দ-খেলা: রোজ পাঁচটা বাংলা শব্দ',
+            title: 'শব্দ-খেলা: রোজকার বাংলা শব্দের খেলা (Bangla Word Game)',
             description: 'হাতপাখার রোজকার শব্দের খেলা। এলোমেলো অক্ষর সাজিয়ে পাঁচটা বাংলা শব্দ বানান, বন্ধুদের সঙ্গে মিলিয়ে দেখুন। রোজ রাত বারোটায় নতুন খেলা।',
             canonical: Url::to('/khela'),
         )]);
@@ -38,7 +38,7 @@ class GameController extends Controller
             // the hard riddle's first day has no yesterday: asking for one would hand back today's
             'yesterday' => $hard && now('Asia/Kolkata')->subDay()->toDateString() < WordGame::EXTRA_FROM ? null : (WordGame::riddle(now('Asia/Kolkata')->subDay(), $hard ? 'hard' : 'easy')['words'][0] ?? null),
             'seo' => new Seo(
-                title: $hard ? 'কঠিন ধাঁধা: রোজ একটা ভাবার মতো বাংলা ধাঁধা' : 'ধাঁধা: রোজ দুটো বাংলা ধাঁধা',
+                title: $hard ? 'কঠিন বাংলা ধাঁধা (Kothin Dhadha): রোজ একটা নতুন' : 'বাংলা ধাঁধা (Bangla Dhadha): রোজ দুটো নতুন ধাঁধা',
                 description: $hard ? 'হাতপাখার রোজকার কঠিন ধাঁধা। ভেবে উত্তর বের করুন, অক্ষর সাজিয়ে মিলিয়ে দেখুন। ঠিক হলে ৬০ পয়েন্ট।'
                     : 'হাতপাখায় রোজ দুটো বাংলা ধাঁধা, একটা সহজ আর একটা কঠিন। ভেবে উত্তর বের করুন, অক্ষর সাজিয়ে মিলিয়ে দেখুন, বন্ধুদের জিজ্ঞেস করুন।',
                 canonical: Url::to($hard ? '/khela/dhadha/kothin' : '/khela/dhadha'),
@@ -53,7 +53,7 @@ class GameController extends Controller
         abort_if(count($game['items']) < Proverbs::PER_DAY, 404);
 
         return view('game-probad', ['game' => $game, 'locked' => ! $request->user(), 'seo' => new Seo(
-            title: 'প্রবাদ পূরণ: রোজ চারটে বাংলা প্রবাদ',
+            title: 'প্রবাদ পূরণ: বাংলা প্রবাদ বাক্যের খেলা (Probad)',
             description: 'হাতপাখার রোজকার প্রবাদের খেলা। চারটে চেনা বাংলা প্রবাদ, প্রতিটিতে একটা শব্দ নেই; চারটে শব্দের মধ্যে ঠিকটা বেছে নিন।',
             canonical: Url::to('/khela/probad'),
         )]);
@@ -69,7 +69,7 @@ class GameController extends Controller
         $banan = $game === 'banan';
 
         return view('game-choice', ['game' => $day, 'kind' => $game, 'locked' => ! $banan && ! $request->user(), 'seo' => new Seo(
-            title: $banan ? 'বানান-যাচাই: রোজ পাঁচটা বাংলা বানান, কোনটা ঠিক?' : 'এক শব্দে প্রকাশ: রোজ পাঁচটা বাক্য সংকোচন',
+            title: $banan ? 'বাংলা বানান খেলা (Banan): কোনটা ঠিক বানান?' : 'এক শব্দে প্রকাশ (বাক্য সংকোচন): রোজকার খেলা',
             description: $banan ? 'হাতপাখার রোজকার বানানের খেলা। চারটে বানানের মধ্যে ঠিকটা বেছে নিন; উত্তরের পরে নিয়মটাও জেনে নিন। মুহূর্ত না মুহুর্ত, উজ্জ্বল না উজ্জল?'
                 : 'হাতপাখার রোজকার এক শব্দে প্রকাশের খেলা। পাঁচটা কথা, প্রতিটির জন্য চারটে শব্দ; ঠিক শব্দটা বেছে নিন। স্কুলের বাক্য সংকোচন, নতুন করে।',
             canonical: Url::to($banan ? '/khela/banan' : '/khela/ek-shobde'),
@@ -83,7 +83,7 @@ class GameController extends Controller
         \App\Support\Ads::allow();
 
         return view('game-jal', ['game' => \App\Support\Akshorjal::day(), 'locked' => ! $request->user(), 'seo' => new Seo(
-            title: 'অক্ষরজাল: অক্ষরের জালে লুকোনো বাংলা শব্দ খুঁজুন',
+            title: 'অক্ষরজাল: বাংলা শব্দ খোঁজার খেলা (Word Search)',
             description: 'হাতপাখার রোজকার অক্ষরজাল। ষোলোটা অক্ষর, তিন মিনিট: পাশের অক্ষরে আঙুল টেনে যত পারেন বাংলা শব্দ খুঁজে বের করুন।',
             canonical: Url::to('/khela/akshorjal'),
         )]);
@@ -342,8 +342,8 @@ class GameController extends Controller
         return view('game-hub', ['me' => $me, 'today' => $me ? GameScores::today($me) : null, 'streak' => $me ? GameScores::streak($me) : null,
             'level' => $me ? GameScores::level(GameScores::lifetime($me)) : null, 'month' => GameScores::board('month', $me, 1),
             'seo' => new Seo(
-                title: 'আজকের খেলা: শব্দ-খেলা, ধাঁধা, শব্দজব্দ, বানান, অক্ষরজাল আরও',
-                description: 'হাতপাখার রোজকার বাংলা খেলা এক জায়গায়: শব্দ-খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান, এক শব্দে প্রকাশ, অক্ষরজাল আর সাপ্তাহিক কুইজ। রোজ ৩০০ পয়েন্ট পর্যন্ত।',
+                title: 'বাংলা খেলা (Bengali Games): শব্দজব্দ, ধাঁধা, বানান, কুইজ',
+                description: 'হাতপাখার রোজকার বাংলা খেলা (Bangla khela) এক জায়গায়, বিনামূল্যে: শব্দ-খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান, এক শব্দে প্রকাশ, অক্ষরজাল আর সাপ্তাহিক কুইজ। রোজ ৩০০ পয়েন্ট পর্যন্ত।',
                 canonical: Url::to('/khela/aaj'),
             )]);
     }
@@ -356,7 +356,7 @@ class GameController extends Controller
         \App\Support\Ads::allow();
 
         return view('crossword', ['game' => WordGame::crossword(null, $key), 'level' => $key, 'locked' => $key !== 'easy' && ! request()->user(), 'seo' => new Seo(
-            title: $key === 'medium' ? 'শব্দজব্দ: রোজ একটা ছোট বাংলা শব্দছক' : 'শব্দজব্দ ('.$name.'): রোজকার বাংলা শব্দছক',
+            title: $key === 'medium' ? 'বাংলা শব্দজব্দ (Shobdojobdo): রোজ নতুন শব্দছক' : 'বাংলা শব্দজব্দ ('.$name.'): রোজকার শব্দছক',
             description: [
                 'easy' => 'হাতপাখার রোজকার সহজ শব্দজব্দ: ছোট ছক, চেনা ছোট শব্দ। কি-বোর্ড লাগে না, অক্ষরে টিপলেই হয়।',
                 'medium' => 'হাতপাখার রোজকার ছোট শব্দজব্দ। সূত্র দেখে ছক ভরুন; কি-বোর্ড লাগে না, অক্ষরে টিপলেই হয়।',
