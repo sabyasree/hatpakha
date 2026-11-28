@@ -44,6 +44,7 @@ final class TeamJobs
         'seo' => [
             'backlog' => ['১০টি প্রকাশিত লেখার বাকি এসইও তথ্য', null, 'posts'],
             'refresh' => ['কোন পুরনো লেখা ঘষামাজা দরকার', null, 'today'],
+            'search' => ['গুগলে খোঁজের সাপ্তাহিক হিসাব', null, 'today'],   // D333
             'post' => ['একটি লেখার এসইও আবার', 'post', 'post'],
         ],
         'designer' => [
@@ -298,6 +299,7 @@ final class TeamJobs
             'plagiarism.post' => $err(PlagiarismCheck::run($post), 'যাচাই হয়েছে: "'.$post->title.'"। লেখার পাতায় দেখুন।'),
             'seo.backlog' => [true, 'এসইও হয়েছে: '.self::each(Post::published()->whereNull('seo_done_at')->orderByDesc('published_at')->limit(10)->get(), fn ($p) => SeoExpert::run($p, onlyMissing: true)).'টি লেখা।'],
             'seo.refresh' => [true, 'প্রস্তাব: '.count(SeoExpert::refresh()).'টি লেখা।'],
+            'seo.search' => SearchReport::weekly() ? [true, 'হিসাব তৈরি: আজকের কাজে দেখুন।'] : [false, 'সার্চ কনসোল যুক্ত নেই, বা গুগল এখনও কিছু দেয়নি (docs/GOOGLE.md)।'],
             'seo.post' => $err(SeoExpert::run($post), 'এসইও হয়েছে: "'.$post->title.'"। লেখার পাতায় "এসইও" দেখুন, চাইলে ফেরাতে পারেন।'),
             'designer.covers' => Illustrator::blocked() ? [false, 'ছবি আঁকা এখন বন্ধ: '.Illustrator::blocked()]
                 : [true, 'আঁকা হয়েছে: '.self::each(Illustrator::candidates()->whereNull('proposed_image_error')->orderByDesc('published_at')->limit(3)->get(), fn ($p) => Illustrator::make($p)).'টি; ছবি অনুমোদনে দেখুন।'],
@@ -538,7 +540,7 @@ final class TeamJobs
     private static function retire(string $agent, string $job): void
     {
         $type = ['editor.picks' => 'pick', 'editor.honour' => 'honour', 'archivist.tags' => 'tags', 'analyst.insights' => 'insights',
-            'chief.team_review' => 'team_review', 'chief.quality' => 'quality', 'seo.refresh' => 'seo_refresh'][$agent.'.'.$job] ?? null;
+            'chief.team_review' => 'team_review', 'chief.quality' => 'quality', 'seo.refresh' => 'seo_refresh', 'seo.search' => 'search_report'][$agent.'.'.$job] ?? null;
         if ($type) {
             EditorTask::open($type)->get()->each->close('replaced');
         }

@@ -280,7 +280,7 @@ final class DeskInbox
         $skip = ['question', 'kolom', 'serial', 'kids_alphabet', 'health'];
         $tasks = EditorTask::with('subject')->where('status', 'open')->whereNotIn('type', $skip)
             ->when(! $admin, fn ($q) => $q->whereIn('type', ['followup', 'welcome']))->latest()->limit(30)->get();
-        $info = ['report', 'health', 'quality', 'insights', 'seo_refresh', 'team_review', 'strategy'];
+        $info = ['report', 'health', 'quality', 'insights', 'seo_refresh', 'search_report', 'team_review', 'strategy'];
         foreach ($tasks as $t) {
             // a job whose piece was already dealt with on its own page leaves (UX audit: lines that never went away)
             if (self::done($t)) {
@@ -352,7 +352,7 @@ final class DeskInbox
 
     public const TASK_LABELS = ['followup' => 'লেখককে মনে করানো', 'welcome' => 'প্রথম লেখার শুভেচ্ছা', 'pick' => 'সম্পাদকের পছন্দ ও এই দিনে', 'newsletter' => 'সাপ্তাহিক চিঠি',
         'report' => 'মাসের হিসাব', 'health' => 'সাইটের স্বাস্থ্য', 'alert' => 'প্রধান সম্পাদকের সতর্কতা', 'quality' => 'এআই সম্পাদকের কাজের মান', 'plagiarism' => 'মৌলিকতা নিয়ে সন্দেহ',
-        'insights' => 'পাঠকের হিসাব', 'seo_refresh' => 'এসইও ঘষামাজা', 'collection' => 'সংগ্রাহকের প্রস্তাব', 'collection_add' => 'সংকলনে নতুন লেখা', 'kids_alphabet' => 'ছোটদের বর্ণমালা',
+        'insights' => 'পাঠকের হিসাব', 'seo_refresh' => 'এসইও ঘষামাজা', 'search_report' => 'গুগলে খোঁজ', 'collection' => 'সংগ্রাহকের প্রস্তাব', 'collection_add' => 'সংকলনে নতুন লেখা', 'kids_alphabet' => 'ছোটদের বর্ণমালা',
         'serial' => 'নতুন ধারাবাহিক', 'serial_episode' => 'ধারাবাহিকের পর্ব', 'tags' => 'ট্যাগ গোছানো', 'certificates' => 'শংসাপত্র', 'certificate_request' => 'লেখকের শংসাপত্রের অনুরোধ',
         'team_review' => 'এআই দলের মাসিক পর্যালোচনা', 'strategy' => 'কৌশলবিদের পরিকল্পনা', 'honour' => 'মাসের লেখক', 'audio' => 'লেখকের পাঠ (অডিও)', 'rewrite' => 'মতামত মেনে নতুন সংস্করণ'];
 

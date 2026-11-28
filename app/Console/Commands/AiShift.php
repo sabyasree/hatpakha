@@ -160,6 +160,7 @@ class AiShift extends Command
         \App\Ai\Chief::qualityReview();
         \App\Ai\Knowledge::refreshTrends();   // D62: the trend scout, first, so the week's plan can use it
         \App\Ai\Marketer::weekly();   // certificates are automatic now (D73), no weekly list
+        \App\Ai\SearchReport::weekly();   // D333: what people search on Google, with drafted titles for the owner
 
         return self::SUCCESS;
     }
