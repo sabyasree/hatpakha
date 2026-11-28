@@ -137,8 +137,10 @@ final class GoogleData
     }
 
     /** Search Console: top rows for one dimension (query or page). @return array{0: list<array>, 1: ?string} */
-    public static function search(string $dimension, int $limit = 25, int $days = 28): array
+    /** @param  string|list<string>  $dimension  one dimension (rows keyed by it) or several (rows keyed by each, D333) */
+    public static function search(string|array $dimension, int $limit = 25, int $days = 28): array
     {
+        $dims = (array) $dimension;
         $site = (string) config('services.google.search_console_site');
         [$token, $err] = $site ? self::token() : [null, 'SEARCH_CONSOLE_SITE is not set'];
         if (! $token) {
@@ -147,14 +149,14 @@ final class GoogleData
         // Search Console data arrives 2-3 days late.
         $res = rescue(fn () => Http::withToken($token)->timeout(30)->post('https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode($site).'/searchAnalytics/query', [
             'startDate' => now()->subDays($days + 3)->toDateString(), 'endDate' => now()->subDays(3)->toDateString(),
-            'dimensions' => [$dimension], 'rowLimit' => $limit,
+            'dimensions' => $dims, 'rowLimit' => $limit,
         ]), null, false);
         if (! $res || ! $res->successful()) {
             return [[], 'Search Console: '.mb_substr((string) ($res?->json('error.message') ?? $res?->status() ?? 'no connection'), 0, 160)];
         }
 
-        return [array_map(fn ($r) => [
-            $dimension => (string) ($r['keys'][0] ?? ''), 'clicks' => (int) ($r['clicks'] ?? 0), 'impressions' => (int) ($r['impressions'] ?? 0),
+        return [array_map(fn ($r) => array_combine($dims, array_map(fn ($i) => (string) ($r['keys'][$i] ?? ''), array_keys($dims))) + [
+            'clicks' => (int) ($r['clicks'] ?? 0), 'impressions' => (int) ($r['impressions'] ?? 0),
             'ctr' => round((float) ($r['ctr'] ?? 0) * 100, 1), 'position' => round((float) ($r['position'] ?? 0), 1),
         ], (array) $res->json('rows')), null];
     }

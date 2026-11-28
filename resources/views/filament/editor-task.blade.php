@@ -1,6 +1,8 @@
 {{-- Monthly report / site health for the owner (D48). Inline styles: /desk has no utility CSS. --}}
-@php($p = (array) $task->payload)
-@php($n = fn ($v) => \App\Support\Bn::num((string) $v))
+@php
+    $p = (array) $task->payload;
+    $n = fn ($v) => \App\Support\Bn::num((string) $v);
+@endphp
 <div style="line-height:1.9">
     @if ($task->type === 'report')
         <ul style="margin:0;padding-inline-start:1.2rem;list-style:disc">
@@ -47,6 +49,24 @@
         </ul>
         <p style="margin:0">{{ __('গত মাসের মোট খরচ') }}: <strong>{{ $n(number_format((float) ($p['total'] ?? 0), 2)) }} {{ __('ডলার') }}</strong> · {{ __('এই মাসের আনুমানিক খরচ') }}: <strong>{{ $n(number_format((float) ($p['forecast'] ?? 0), 2)) }} {{ __('ডলার') }}</strong></p>
         @if (! empty($p['open']))<p style="margin:.4rem 0 0;opacity:.8">{{ __('খোলা কাজ') }}: {{ $n(array_sum($p['open'])) }}</p>@endif
+    @elseif ($task->type === 'search_report')
+        @php
+            $w = (array) ($p['week'] ?? []);
+            $path = fn ($u) => urldecode((string) (parse_url((string) $u, PHP_URL_PATH) ?: '/'));
+            $line = fn ($r) => '“'.$r['query'].'” · '.$path($r['page']).' · '.__('জায়গা').' '.$n(number_format((float) $r['position'], 1)).' · '.__('দেখানো').' '.$n($r['impressions']).' · '.__('খোলা').' '.$n($r['clicks']);
+        @endphp
+        <p style="margin:0 0 .6rem">{{ __('গত সাত দিনে গুগলে হাতপাখা দেখানো হয়েছে') }} <strong>{{ $n($w['impressions'] ?? 0) }}</strong> {{ __('বার') }} ({{ __('তার আগের সাত দিনে') }} {{ $n($w['impressions_before'] ?? 0) }}), {{ __('খোলা হয়েছে') }} <strong>{{ $n($w['clicks'] ?? 0) }}</strong> {{ __('বার') }} ({{ __('আগে') }} {{ $n($w['clicks_before'] ?? 0) }})।</p>
+        @if (! empty($p['drafted']))
+            <p style="margin:0;font-weight:700">{{ __('নতুন শিরোনামের প্রস্তাব: খুলে "এসইও" থেকে এক টিপে নিন') }}</p>
+            <ul style="margin:0 0 .6rem;padding-inline-start:1.2rem;list-style:disc">@foreach ($p['drafted'] as $d)<li><a href="{{ \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $d['post']]) }}" style="text-decoration:underline">{{ $d['title'] }}</a> <span style="opacity:.75">· “{{ $d['query'] }}”</span></li>@endforeach</ul>
+        @endif
+        @foreach (['top' => 'যে খোঁজে পাঠক আসছেন', 'near' => 'প্রায় পৌঁছে গেছি: গুগলের দ্বিতীয়-তৃতীয় পাতায়', 'unclicked' => 'প্রথম পাতায় দেখায়, কিন্তু কম খোলে', 'missing' => 'যে খোঁজের জন্য আমাদের ঠিক পাতা নেই (নতুন লেখা বা পাতার ভাবনা)'] as $k => $label)
+            @if (! empty($p[$k]))
+                <p style="margin:0;font-weight:700">{{ __($label) }}</p>
+                <ul style="margin:0 0 .6rem;padding-inline-start:1.2rem;list-style:disc">@foreach ($p[$k] as $r)<li>{{ $line($r) }}</li>@endforeach</ul>
+            @endif
+        @endforeach
+        <p style="margin:0;opacity:.75">{{ __('জায়গা ১ মানে গুগলের প্রথম ফল; ১০-এর পরে দ্বিতীয় পাতা। খেলা বা বিভাগের মতো সাইটের পাতার শিরোনাম কোডে থাকে; সেগুলো বদলাতে ডেভেলপারকে এই তালিকা দিন।') }}</p>
     @elseif ($task->type === 'seo_refresh')
         <p style="margin:0 0 .4rem">{{ __('এই পুরনো লেখাগুলো গুগল থেকে এখনও পাঠক পাচ্ছে। এসইও বিশেষজ্ঞ নতুন তথ্য প্রস্তাব করেছে; প্রতিটি খুলে "এসইও" থেকে দেখে নিন।') }}</p>
         <ul style="margin:0;padding-inline-start:1.2rem;list-style:disc">

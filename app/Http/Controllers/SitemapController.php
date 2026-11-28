@@ -146,6 +146,7 @@ class SitemapController extends Controller
                 ->concat(\App\Models\Serial::live()->get()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->last_episode_at ? \Illuminate\Support\Carbon::parse($s->last_episode_at) : null, 'image' => null]))
                 ->push(['loc' => Url::to('/app'), 'lastmod' => null, 'image' => null])   // D128
                 ->push(['loc' => Url::to('/lekhar-dak'), 'lastmod' => now()->startOfDay(), 'image' => null])   // লেখার ডাক (2026-11-24)
+                ->push(['loc' => Url::to('/golpo-kobita-likhun'), 'lastmod' => null, 'image' => null])   // for writers who search (2026-11-28)
                 ->concat(self::janun()),   // D301: জেনে রাখুন, only what is live
             $type === 'issues' => Issue::live()->get()->map(fn ($i) => ['loc' => $i->url(), 'lastmod' => $i->updated_at, 'image' => null]),
         };

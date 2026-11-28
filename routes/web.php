@@ -169,6 +169,7 @@ Route::get('/sitemap.html', fn () => redirect(url('/').'/', 301));
 Route::get('/pashe-thakun', [\App\Http\Controllers\FeelingsController::class, 'support']);   // D237
 // Writer features (2026-11-24): the calls page and a writer's printable portfolio (noindex)
 Route::get('/lekhar-dak', [\App\Http\Controllers\WriterPagesController::class, 'calls'])->name('calls');
+Route::get('/golpo-kobita-likhun', [\App\Http\Controllers\WriterPagesController::class, 'write'])->name('write');   // search: "golpo lekhar website" (2026-11-28)
 Route::get('/lekhok-porichiti/{slug}', [\App\Http\Controllers\WriterPagesController::class, 'profile'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.porichiti');
 Route::post('/feel/{post}', [\App\Http\Controllers\FeelingsController::class, 'later'])->whereNumber('post')->middleware('throttle:20,1');   // D241
 Route::get('/pathoker-pochhondo', [\App\Http\Controllers\FeelingsController::class, 'index']);   // D232

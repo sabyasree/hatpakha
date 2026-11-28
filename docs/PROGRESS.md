@@ -472,3 +472,11 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] 49 greeting occasions; names with Arabic and Persian, four sources (D320).
 - [ ] **Owner:** Golam Mostofa among the poets (out of copyright since 2025)?
 - [ ] After release: read the first three greeting sets and the first two name pages within 48 hours (spot check), then one in five.
+
+## Search words (D332), 2026-11-28
+- [x] Hub titles carry the words people search for (games, ধারাবাহিক, লেখক, সংকলন, সংখ্যা), Bengali and Latin letters.
+- [x] New page /golpo-kobita-likhun/ for "golpo lekhar website" and similar searches; in the sitemap and menu.
+- [ ] **Owner:** Search Console (docs/GOOGLE.md): submit the sitemap, then "Request indexing" for the home page, /khela/aaj/, /golpo-kobita-likhun/, /dharabahik/, /category/poetry/, /category/short-stories/.
+- [ ] **Owner:** links from other sites: Facebook page "About" link, Bengali writing groups, a Wikipedia mention if one is fair, the ISSN record.
+- [ ] Four weeks after: read Search Console's "Queries" and give the pages that show but are not clicked better titles.
+- [x] Weekly Google search report on আজকের কাজ every Monday, with drafted titles for pieces that are almost on Google's first page (D333). Starts by itself once Search Console is connected.

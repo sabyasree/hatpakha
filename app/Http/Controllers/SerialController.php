@@ -16,7 +16,7 @@ class SerialController extends Controller
     public function index()
     {
         $serials = Serial::live()->get();
-        $seo = new Seo(title: 'ধারাবাহিক', description: 'হাতপাখার ধারাবাহিক গল্প: রহস্য, অলৌকিক আর সম্পর্কের গল্প, সপ্তাহে একটি করে নতুন পর্ব।',
+        $seo = new Seo(title: 'ধারাবাহিক গল্প (Dharabahik Golpo): সপ্তাহে নতুন পর্ব', description: 'হাতপাখার বাংলা ধারাবাহিক গল্প: রহস্য, অলৌকিক আর সম্পর্কের গল্প, সপ্তাহে একটি করে নতুন পর্ব।',
             canonical: Url::to('/dharabahik'), noindex: $serials->isEmpty(),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ধারাবাহিক', Url::to('/dharabahik')]])]);
 

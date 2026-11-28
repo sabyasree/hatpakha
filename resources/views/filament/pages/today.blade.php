@@ -112,7 +112,7 @@
                                     @if ($task->type === 'rewrite' && $task->subject) <x-filament::button tag="a" size="sm" icon="heroicon-o-arrows-right-left" :href="\App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $task->subject])">{{ __('দুই সংস্করণ মিলিয়ে দেখুন') }}</x-filament::button> @endif
                                     @if ($task->type === 'tags') {{ ($this->mergeTagsAction)(['task' => $task->id]) }} @endif
                                     @if ($task->type === 'question') {{ ($this->replyQuestionAction)(['task' => $task->id]) }} @endif
-                                    @if (in_array($task->type, ['report', 'health', 'alert', 'quality', 'plagiarism', 'insights', 'seo_refresh', 'team_review', 'strategy'], true)) {{ ($this->readTaskAction)(['task' => $task->id]) }} @endif
+                                    @if (in_array($task->type, ['report', 'health', 'alert', 'quality', 'plagiarism', 'insights', 'seo_refresh', 'search_report', 'team_review', 'strategy'], true)) {{ ($this->readTaskAction)(['task' => $task->id]) }} @endif
                                     {{ ($this->dismissTaskAction)(['task' => $task->id]) }}
                         @endif
                     </div>
