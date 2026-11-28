@@ -50,5 +50,28 @@ class SearchWordsTest extends TestCase
         $this->assertStringNotContainsString('noindex', (string) $page->headers->get('X-Robots-Tag'));
         $this->get('/sitemap-pages.xml')->assertSee(Url::to('/hatpakhay-ki-ache'), false);
         $this->get('/')->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // in the footer
+        $this->get('/golpo-kobita-likhun/')->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // and from the writer page
+
+        // SEO review: the brand query in the title, a description within 155 letters, the breadcrumb shown as in JSON-LD
+        $html = (string) $page->getContent();
+        $title = (string) str($html)->between('<title>', '</title>');
+        $this->assertStringContainsString('হাতপাখায় কী কী আছে', html_entity_decode($title));
+        preg_match('~<meta name="description" content="([^"]+)"~', $html, $m);
+        $this->assertLessThanOrEqual(155, mb_strlen(html_entity_decode($m[1] ?? str_repeat('x', 200))));
+        $this->assertStringContainsString('BreadcrumbList', $html);
+        $page->assertSee('aria-current="page"', false);
+
+        // every link on the cards, tiles and games opens (nothing promised that is not there)
+        preg_match_all('~href="'.preg_quote(Url::to('/'), '~').'([^"#]*)"~', (string) str($html)->between('<main', '</main>'), $links);
+        foreach (array_unique($links[1]) as $path) {
+            if (in_array(trim($path, '/'), ['submit'], true)) {
+                continue;   // asks to sign in first
+            }
+            $code = $this->get('/'.$path)->getStatusCode();
+            $this->assertContains($code, [200, 301, 302], '/'.$path.' gives '.$code);
+        }
+        foreach (['/khela/dhadha/', '/khela/shobdojobdo/', '/khela/akshorjal/', '/khela/quiz/', '/janun/learn-bengali/', '/dharabahik/'] as $p) {
+            $page->assertSee(Url::to($p), false);
+        }
     }
 }

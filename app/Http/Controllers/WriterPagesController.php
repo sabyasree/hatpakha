@@ -32,13 +32,16 @@ class WriterPagesController extends Controller
             \App\Models\Serial::live()->count(),
         ]);
         $seo = new Seo(
-            title: 'হাতপাখায় কী কী আছে: লেখক, পাঠক ও পরিবারের জন্য',
-            description: 'বিনামূল্যে লেখা প্রকাশ, শংসাপত্র, নিজের লেখক-পাতা; চোদ্দো বছরের গল্প-কবিতা, ধারাবাহিক, রোজের বাংলা খেলা, ছোটদের বাংলা শেখা। সব এক জায়গায়।',
+            // SEO review: the brand query and the four uses; "বাংলা সাহিত্য পত্রিকা" stays with home/about, writing with /golpo-kobita-likhun/
+            title: 'হাতপাখায় কী কী আছে: লেখা প্রকাশ, গল্প-কবিতা, বাংলা খেলা',
+            description: 'হাতপাখা (Hatpakha) অনলাইন বাংলা পত্রিকা: বিনামূল্যে লেখা প্রকাশ, ২০১২ থেকে গল্প-কবিতা, রোজের বাংলা শব্দ-খেলা, ছোটদের বাংলা শেখা। সব এক পাতায়।',
             canonical: Url::to('/hatpakhay-ki-ache'),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['হাতপাখায় কী কী আছে', Url::to('/hatpakhay-ki-ache')]])],
         );
 
-        return view('hatpakhay-ki-ache', compact('seo', 'pieces', 'writers', 'serials'));
+        $issue = \App\Models\Issue::latestLive();
+
+        return view('hatpakhay-ki-ache', compact('seo', 'pieces', 'writers', 'serials', 'issue'));
     }
 
     public function write()

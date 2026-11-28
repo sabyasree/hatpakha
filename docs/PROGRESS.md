@@ -482,3 +482,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Weekly Google search report on আজকের কাজ every Monday, with drafted titles for pieces that are almost on Google's first page (D333). Starts by itself once Search Console is connected.
 - [x] Desk: long serial episodes save again (Livewire size limit 1 MB → 6 MB, D334).
 - [x] Desk pieces list: sort by title, status, AI score, audit and tier, and sorting now works inside every tab (D335).
+- [x] /hatpakhay-ki-ache/: everything Hatpakha offers, for writers, readers, players and families, reviewed by UX, marketing and SEO (D336).
+- [ ] **Owner:** add a line to the about page (/desk → পাতা → আমাদের কথা): "হাতপাখায় কী কী আছে, এক পাতায় দেখুন" linking to /hatpakhay-ki-ache/ (SEO review).
