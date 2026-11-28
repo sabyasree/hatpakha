@@ -263,6 +263,11 @@ final class DeskInbox
             $add(['key' => 'kids', 'group' => 'week', 'tag' => 'ai', 'title' => __('ছোটদের বর্ণমালা').': '.Bn::num((string) $kids).__('টি ছবি বা পাঠ দেখার অপেক্ষায়'), 'who' => '',
                 'sub' => '', 'url' => \App\Filament\Pages\KidsCorner::getUrl(), 'button' => __('দেখুন')]);
         }
+        // D337: writers' books and pieces elsewhere, for a light check
+        if ($x = rescue(fn () => \App\Filament\Pages\WriterExtras::waiting(), 0, false)) {
+            $add(['key' => 'writer_extras', 'group' => 'week', 'tag' => 'reader', 'title' => __('লেখকের বই ও অন্যত্র লেখা').': '.Bn::num((string) $x).__('টি দেখা বাকি'), 'who' => '',
+                'sub' => __('দেখতে আসল আর লিংক খোলে কি না, এটুকু দেখুন'), 'url' => \App\Filament\Pages\WriterExtras::getUrl(), 'button' => __('দেখুন')]);
+        }
         if ($n = \App\Support\SiteErrors::unseen()) {
             $add(['key' => 'err', 'group' => $n >= 10 ? 'today' : 'fyi', 'tag' => 'site', 'title' => __('সাইটে নতুন ত্রুটি').': '.Bn::num((string) $n).__('টি (গত সাত দিনে)'), 'who' => '',
                 'sub' => __('কী হয়েছে দেখে নিন; বেশিরভাগ নিজে থেকেই সেরে যায়'), 'url' => \App\Filament\Resources\SiteErrors\SiteErrorResource::getUrl('index'), 'button' => __('দেখুন')]);

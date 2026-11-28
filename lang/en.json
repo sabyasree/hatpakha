@@ -3273,5 +3273,20 @@
     "প্রায় পৌঁছে গেছি: গুগলের দ্বিতীয়-তৃতীয় পাতায়": "Almost there: on Google's second or third page",
     "প্রথম পাতায় দেখায়, কিন্তু কম খোলে": "On the first page, but rarely opened",
     "যে খোঁজের জন্য আমাদের ঠিক পাতা নেই (নতুন লেখা বা পাতার ভাবনা)": "Searches with no fitting page (ideas for new pieces or pages)",
-    "জায়গা ১ মানে গুগলের প্রথম ফল; ১০-এর পরে দ্বিতীয় পাতা। খেলা বা বিভাগের মতো সাইটের পাতার শিরোনাম কোডে থাকে; সেগুলো বদলাতে ডেভেলপারকে এই তালিকা দিন।": "Position 1 is Google's first result; after 10 is the second page. Site pages such as games or sections have their titles in the code; give this list to the developer to change them."
+    "জায়গা ১ মানে গুগলের প্রথম ফল; ১০-এর পরে দ্বিতীয় পাতা। খেলা বা বিভাগের মতো সাইটের পাতার শিরোনাম কোডে থাকে; সেগুলো বদলাতে ডেভেলপারকে এই তালিকা দিন।": "Position 1 is Google's first result; after 10 is the second page. Site pages such as games or sections have their titles in the code; give this list to the developer to change them.",
+    "লেখকের দেওয়া, দেখা বাকি": "Added by writers, not yet checked",
+    "ঘরে দেখানো হচ্ছে": "Now shown on the writer's page",
+    "দেখানো হবে না": "Will not be shown",
+    "আবার দেখা বাকি": "Waiting for a check again",
+    "লেখকেরা নিজেদের ছাপা বই আর অন্য পত্রিকায় বেরোনো লেখার কথা জানিয়েছেন। দেখতে আসল কি না আর লিংক খোলে কি না, এটুকু দেখে \"ঘরে দেখান\" টিপুন। লেখকের পাতায় এগুলো \"লেখকের দেওয়া তথ্য\" বলে দেখায়।": "Writers told us about their printed books and pieces published in other magazines. Check only that they look real and the links open, then press \"Show on their page\". The writer's page labels them \"details given by the writer\".",
+    "দেখানো হচ্ছে": "Shown",
+    "দেখানো হচ্ছে না": "Not shown",
+    "কিছু নেই।": "Nothing here.",
+    "অন্যত্র প্রকাশিত": "Published elsewhere",
+    "ঘরে দেখান": "Show on their page",
+    "দেখাবেন না": "Do not show",
+    "লেখকের ঘর": "Writer's page",
+    "লেখকের বই ও অন্যত্র লেখা": "Writers' books and pieces elsewhere",
+    "টি দেখা বাকি": " waiting for a check",
+    "দেখতে আসল আর লিংক খোলে কি না, এটুকু দেখুন": "Check only that they look real and the links open"
 }

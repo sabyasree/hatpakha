@@ -19,6 +19,7 @@ class Author extends Model
 
     protected static function booted(): void
     {
+        static::saved(fn (self $a) => \App\Support\WriterHome::forget($a->id));   // D337: an honour, a name
         // A4: the folded name the search matches in the database.
         static $hasColumn = false;   // older migrations save writers before the column exists
         static::saving(function (self $a) use (&$hasColumn) {
@@ -42,6 +43,16 @@ class Author extends Model
     }
 
     public function certificates(): HasMany { return $this->hasMany(Certificate::class); }
+
+    /** লেখকের ঘর (D337): the writer's own books and pieces published elsewhere (shown once an editor has looked). */
+    public function books(): HasMany { return $this->hasMany(AuthorBook::class); }
+
+    public function elsewhere(): HasMany { return $this->hasMany(AuthorElsewhere::class); }
+
+    public function homeLinePost(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(Post::class, 'home_line_post_id'); }
+
+    /** The address to share: /@slug/ (D337), which sends readers to the writer page. */
+    public function shortUrl(): string { return \App\Support\Url::to('/@'.rawurlencode($this->slug)); }
 
     public function publicName(): string
     {

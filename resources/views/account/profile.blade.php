@@ -27,7 +27,7 @@
                 <label class="mt-6 block"><span class="text-lg font-bold">{{ __('আপনার নাম (বাংলায়)') }}</span>
                     <input name="name_bn" value="{{ old('name_bn', $author?->display_name_bn) }}" maxlength="80" class="{{ $in }}" placeholder="{{ __('যেমন: মনোরমা চক্রবর্তী') }}">
                     <span class="mt-1 block text-sm text-ink2">{{ __('লেখার সঙ্গে এই নামটিই ছাপা হয়।') }}</span></label>
-                <label class="mt-5 block"><span class="text-lg font-bold">{{ __('নাম ইংরেজিতে') }}</span> <span class="text-ink2">{{ __('(ইচ্ছে হলে)') }}</span>
+                <label class="mt-5 block"><span class="text-lg font-bold">{{ __('ইংরেজিতে নাম, যেমন লেখেন') }}</span> <span class="text-ink2">{{ __('(ইচ্ছে হলে)') }}</span>
                     <input name="name" value="{{ old('name', $user->name) }}" maxlength="80" class="{{ $in }}" lang="en"></label>
                 <label class="mt-5 block"><span class="text-lg font-bold">{{ __('নিজের কথা') }}</span>
                     <textarea name="bio" rows="4" maxlength="1000" class="mt-1 block w-full rounded-xl border-2 border-navy bg-white p-3 text-lg" placeholder="{{ __('যেমন: হাওড়ায় থাকি, কবিতা লিখি কলেজের দিন থেকে।') }}">{{ old('bio', $author?->bio) }}</textarea>
@@ -37,7 +37,7 @@
                         <span>{{ __('আরও কিছু যোগ করুন') }}<span class="block text-sm font-medium text-ink2">{{ __('ইচ্ছে হলে: শহর, ফেসবুক, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি') }}</span></span>
                         <span class="transition group-open:rotate-180" aria-hidden="true">▾</span></summary>
                     <div class="border-t-2 border-rule p-4">
-                        <x-field name="city" :label="__('শহর')" :value="$author?->city" maxlength="60" />
+                        <x-field name="city" :label="__('কোথায় থাকেন (যেকোনো দেশ)')" :value="$author?->city" maxlength="60" />
                         <x-field name="facebook" type="url" :label="__('ফেসবুক লিংক')" :value="$author?->links['facebook'] ?? null" placeholder="https://facebook.com/…" />
                         <x-field name="instagram" type="url" :label="__('ইনস্টাগ্রাম লিংক')" :value="$author?->links['instagram'] ?? null" placeholder="https://instagram.com/…" />
                         <x-field name="website" type="url" :label="__('ওয়েবসাইট লিংক')" :value="$author?->links['website'] ?? null" placeholder="https://" />
@@ -59,6 +59,7 @@
         </form>
         @if ($writer && $author && ! $author->is_desk)
             @include('account.partials.pins', ['author' => $author])
+            @include('account.partials.ghor', ['author' => $author])   {{-- লেখকের ঘর (D337) --}}
         @endif
         <a href="{{ Url::to('/account/settings') }}" class="mt-6 flex min-h-14 max-w-xl items-center justify-between gap-3 rounded-xl border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">
             <span>{{ __('ই-মেল বা নোটিফিকেশন বন্ধ করবেন? পাসওয়ার্ড বদলাবেন?') }}<span class="block text-sm font-medium text-ink2">{{ __('সেটিংস') }}</span></span><span aria-hidden="true">›</span></a>

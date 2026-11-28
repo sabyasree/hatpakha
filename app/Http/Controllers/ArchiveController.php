@@ -55,21 +55,44 @@ class ArchiveController extends Controller
         }
         $posts = $author->posts()->published()->with(['authors', 'section'])->latest('published_at')->paginate(24);
 
-        $seo = new Seo(
-            title: $author->publicName(),
-            description: $author->bio ?: "হাতপাখায় {$author->publicName()}-এর লেখা।",
-            canonical: $request->query('page') > 1 ? $request->fullUrl() : $author->url(),
-            noindex: ! $author->isIndexable() || $request->query('page') > 1,
-            type: 'profile',
-            jsonLd: [['@type' => 'ProfilePage', 'mainEntity' => JsonLd::person($author)]],
-        );
-
         // D59: what the header shows: sections they write in, writing since, links.
         // Plain post query (the relation would add pivot columns, which strict MySQL refuses in GROUP BY).
         $all = fn () => \App\Models\Post::published()->whereHas('authors', fn ($q) => $q->whereKey($author->id));
         $sections = $all()->join('sections', 'sections.id', '=', 'posts.section_id')
             ->selectRaw('sections.name_bn as name, sections.slug as slug, count(*) as n')->groupBy('sections.name_bn', 'sections.slug')->orderByDesc('n')->limit(5)->get();
         $since = $all()->min('posts.published_at');
+        $latest = $all()->max('posts.published_at');
+
+        // লেখকের ঘর (D337): জীবনপথ, the list of pieces, and what the writer added that an editor has looked at
+        $first = $posts->currentPage() === 1;
+        $story = $first && ! $author->is_desk ? \App\Support\WriterHome::story($author) : ['events' => [], 'issues' => [], 'count' => $posts->total(), 'first' => null];
+        $citations = $first && ! $author->is_desk ? \App\Support\WriterHome::citations($author) : [];
+        $books = $first ? $author->books()->approved()->orderBy('sort')->orderByDesc('year')->get() : collect();
+        $elsewhere = $first ? $author->elsewhere()->approved()->orderByDesc('year')->get() : collect();
+
+        // SEO review (D337): the name in both scripts, real counts, and who this person is
+        $name = $author->publicName();
+        $latin = \App\Support\WriterHome::hasLatinName($author) ? \App\Support\WriterHome::latinName($author) : null;
+        $bioFirst = $author->bio ? trim((string) preg_split('/(?<=[।.!?])\s/u', trim(strip_tags($author->bio)))[0]) : '';
+        $facts = 'হাতপাখায় '.\App\Support\Bn::num((string) $posts->total()).'টি লেখা'.($since ? ', '.\App\Support\Bn::year((int) \Illuminate\Support\Carbon::parse($since)->year).' থেকে' : '').'।';
+        $person = JsonLd::person($author, $sections->pluck('name')->all());
+        $graph = [['@type' => 'ProfilePage', '@id' => $author->url().'#profile', 'url' => $author->url(), 'name' => $name,
+            'dateCreated' => $since ? \Illuminate\Support\Carbon::parse($since)->toIso8601String() : null,
+            'dateModified' => $latest ? \Illuminate\Support\Carbon::parse($latest)->toIso8601String() : null, 'mainEntity' => $person]];
+        $graph[0] = array_filter($graph[0], fn ($v) => $v !== null);
+        $graph[] = JsonLd::breadcrumbs([['হাতপাখা', \App\Support\Url::to('/')], ['লেখক', \App\Support\Url::to('/lekhok')], [$name, $author->url()]]);
+        foreach ($books as $b) {
+            $graph[] = JsonLd::book($b, $author);
+        }
+        $seo = new Seo(
+            title: $name.($latin ? ' ('.$latin.')' : '').' — লেখা ও পরিচয়',
+            description: mb_substr(trim(($bioFirst !== '' ? $bioFirst.' ' : '').$facts), 0, 155),
+            canonical: $request->query('page') > 1 ? $request->fullUrl() : $author->url(),
+            noindex: ! $author->isIndexable() || $request->query('page') > 1,
+            type: 'profile',
+            image: $author->home_og_path ? asset(ltrim($author->home_og_path, '/')) : null,
+            jsonLd: $graph,
+        );
         $isOwner = $author->user_id && $request->user()?->id === $author->user_id;
 
         if ($posts->total() > 0) {
@@ -79,7 +102,7 @@ class ArchiveController extends Controller
         // 2026-11-24: up to three pieces the writer pinned, shown first (page 1 only)
         $pinned = $posts->currentPage() === 1 ? $author->pinnedPosts() : collect();
 
-        return view('author', compact('author', 'posts', 'seo', 'sections', 'since', 'isOwner', 'pinned'));
+        return view('author', compact('author', 'posts', 'seo', 'sections', 'since', 'isOwner', 'pinned', 'story', 'citations', 'books', 'elsewhere', 'latin'));
     }
 
     /**

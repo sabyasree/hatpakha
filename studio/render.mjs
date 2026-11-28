@@ -3,6 +3,7 @@
 //   node studio/render.mjs jobs.json out/
 // jobs.json is what `php artisan hatpakha:studio list` prints: [{id, format, slides: [...], reel: {...}}].
 // Each job gets out/<id>/1.jpg, 2.jpg… (cards, 1080×1350) and, for a reel, out/<id>/reel.mp4 (1080×1920) + cover.jpg.
+// A writer's link preview (D337, id "a<author id>", format og) gets out/a<id>/1.jpg at 1200×630.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -58,7 +59,8 @@ for (const job of jobs) {
         await page.evaluate(() => window.ready);
         let n = 0;
         for (const slide of job.slides || []) {
-            await page.setViewportSize({ width: 1080, height: 1350 });
+            // D337: a writer's link preview is 1200 × 630
+            await page.setViewportSize(job.format === 'og' ? { width: 1200, height: 630 } : { width: 1080, height: 1350 });
             await page.evaluate((s) => window.draw(s, null), slide);
             await page.locator('#stage').screenshot({ path: join(dir, `${++n}.jpg`), type: 'jpeg', quality: 90 });
         }
