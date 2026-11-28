@@ -35,6 +35,14 @@ class PostsTable
     /** One label per Post::STATUSES entry (a test checks they stay in sync). */
     public const STATUS = ['published' => 'প্রকাশিত', 'pending' => 'অপেক্ষায়', 'changes' => 'বদল চাওয়া হয়েছে', 'confirm' => 'লেখকের সম্মতির অপেক্ষায়', 'draft' => 'খসড়া', 'scheduled' => 'নির্ধারিত', 'archived' => 'আর্কাইভ', 'rejected' => 'বাতিল'];
 
+    /** The statuses in the order the desk works through them (an SQL CASE, the same on MySQL and SQLite). */
+    public static function statusOrder(): string
+    {
+        $order = ['pending', 'changes', 'confirm', 'scheduled', 'draft', 'published', 'archived', 'rejected'];
+
+        return 'CASE posts.status '.implode(' ', array_map(fn ($s, $i) => "WHEN '{$s}' THEN {$i}", $order, array_keys($order))).' ELSE 99 END';
+    }
+
     public static function configure(Table $table): Table
     {
         $isAdmin = fn () => auth()->user()?->hasRole(Role::Admin) ?? false;
@@ -44,7 +52,7 @@ class PostsTable
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['authors', 'section', 'latestAiReview', 'serial']))
             ->defaultSort('published_at', 'desc')
             ->columns([
-                TextColumn::make('title')->label(__('শিরোনাম'))->searchable()->wrap()->limit(80)
+                TextColumn::make('title')->label(__('শিরোনাম'))->searchable()->sortable()->wrap()->limit(80)
                     // D279: a serial's episode says so ("নতুন ধারাবাহিকের প্রস্তাব · পর্ব ১" / "ধারাবাহিক ‘…’ · পর্ব ৩")
                     ->description(fn (Post $p) => trim(($p->serial_id && $p->serial ? ($p->serial->status === 'proposed' ? __('নতুন ধারাবাহিকের প্রস্তাব').' ‘'.$p->serial->title.'’' : __('ধারাবাহিক').' ‘'.$p->serial->title.'’').' · '.__('পর্ব').' '.\App\Support\Bn::num((string) $p->episode_no).' · ' : '')
                         .($p->status === 'draft' && $p->ai_drafted_at ? __('এআই খসড়া').' · ' : '')
@@ -52,6 +60,8 @@ class PostsTable
                         .(in_array($p->status, ['pending', 'changes', 'confirm', 'scheduled'], true) && \App\Support\Debut::firstFromWriter($p) ? __('প্রথম লেখা').' · ' : '')
                         .($p->authors->first()?->publicName() ?? '').' · '.($p->section?->name_bn ?? ''), ' ·')),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()
+                    // owner, 2026-11-29: sortable; in the order the desk works through them, not by the stored word
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw(self::statusOrder().' '.($direction === 'desc' ? 'desc' : 'asc')))
                     ->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => match ($state) { 'published' => 'success', 'pending' => 'warning', 'archived', 'rejected' => 'gray', default => 'info' }),
                 TextColumn::make('published_at')->label(__('প্রকাশ'))->date('j M Y')->sortable()->toggleable()
@@ -59,14 +69,16 @@ class PostsTable
                     ->description(fn ($record) => $record->status === 'scheduled' && $record->published_at ? $record->published_at->timezone('Asia/Kolkata')->format('g:i A').' '.__('(ভারতীয় সময়)') : null),
                 TextColumn::make('submitted_at')->label(__('জমা'))->date('j M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('latestAiReview.score')->label(__('এআই'))->badge()->placeholder('—')
+                    // owner, 2026-11-29: sortable by the latest (non-blind) report's score, as shown
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy(\App\Models\AiReview::select('score')->whereColumn('ai_reviews.post_id', 'posts.id')->whereNull('blind_run')->orderByDesc('id')->limit(1), $direction === 'desc' ? 'desc' : 'asc'))
                     ->formatStateUsing(fn ($state) => \App\Support\Bn::num((string) $state).__('/১০'))
                     ->color(fn ($state) => $state >= 7 ? 'success' : ($state >= 5 ? 'warning' : 'gray'))
                     ->tooltip(fn (Post $record) => $record->latestAiReview?->report['summary'] ?? null)->toggleable(),
-                TextColumn::make('audit_label')->label(__('অডিট'))->badge()
+                TextColumn::make('audit_label')->label(__('অডিট'))->badge()->sortable()
                     ->formatStateUsing(fn ($state, Post $p) => __(ContentAudit::LABELS[$state] ?? $state).($p->audit_decision ? ' ✓' : ''))
                     ->color(fn ($state) => match ($state) { 'remove' => 'danger', 'noindex' => 'warning', 'merge' => 'info', 'improve' => 'gray', default => 'success' })
                     ->tooltip(fn (Post $p) => implode(' · ', $p->audit_reasons ?? []))->toggleable(),
-                TextColumn::make('backlog_tier')->label(__('স্তর'))->badge()->placeholder('—')
+                TextColumn::make('backlog_tier')->label(__('স্তর'))->badge()->placeholder('—')->sortable()
                     ->color(fn ($state) => match ($state) { 'A' => 'success', 'B' => 'gray', default => 'info' })
                     ->tooltip(fn (Post $p) => $p->backlog_tier ? __(ContentAudit::TIERS[$p->backlog_tier]).' · '.implode(' · ', $p->audit_reasons ?? []) : null)->toggleable(),
             ])
