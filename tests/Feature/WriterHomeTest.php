@@ -70,6 +70,13 @@ class WriterHomeTest extends TestCase
         $this->assertSame('ভাঙা জানলা দিয়েও রোদ আসে, মা বলত।', $a->home_line);
         $this->assertSame([$own->id, 'night', 'bd'], [$a->home_line_post_id, $a->home_look, $a->bangla_date]);
 
+        // the page saves one step at a time (owner: "very simple"): saving the line keeps the look, and the other way round
+        $this->post('/account/home/', ['home_line_post_id' => $own->id, 'home_line' => 'ভাঙা জানলা দিয়েও রোদ আসে, মা বলত।'])->assertRedirect('/account/profile/#ghor-line');
+        $this->assertSame(['night', 'bd'], [$author->fresh()->home_look, $author->fresh()->bangla_date]);
+        $this->post('/account/home/', ['home_look' => 'day', 'bangla_date' => 'none'])->assertRedirect('/account/profile/#ghor-look');
+        $a = $author->fresh();
+        $this->assertSame(['ভাঙা জানলা দিয়েও রোদ আসে, মা বলত।', null, null], [$a->home_line, $a->home_look, $a->bangla_date]);
+
         // the lines to tap come only from the writer's own published pieces
         $this->getJson('/account/home/lines/'.$own->id.'/')->assertOk()->assertJsonPath('lines.1', 'ভাঙা জানলা দিয়েও রোদ আসে, মা বলত।');
         $this->getJson('/account/home/lines/'.$other->id.'/')->assertNotFound();

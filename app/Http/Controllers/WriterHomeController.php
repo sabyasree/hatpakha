@@ -61,10 +61,14 @@ class WriterHomeController extends Controller
             'clear_line' => ['nullable', 'boolean'],
         ], ['home_line.max' => __('লাইনটা একটু ছোট হোক (৩০০ অক্ষরের মধ্যে)।')]);
 
-        $changes = [
-            'home_look' => ($data['home_look'] ?? 'day') === 'night' ? 'night' : null,
-            'bangla_date' => in_array($data['bangla_date'] ?? null, ['bd', 'wb'], true) ? $data['bangla_date'] : null,
-        ];
+        // the line and the look are saved from separate steps of the page: change only what this form sent
+        $changes = [];
+        if ($request->has('home_look')) {
+            $changes['home_look'] = $data['home_look'] === 'night' ? 'night' : null;
+        }
+        if ($request->has('bangla_date')) {
+            $changes['bangla_date'] = in_array($data['bangla_date'], ['bd', 'wb'], true) ? $data['bangla_date'] : null;
+        }
         // a line tapped from the list, or typed in ("__own"); "__none" takes the line away
         $line = ($data['home_line'] ?? null) === '__own' ? ($data['home_line_own'] ?? null) : ($data['home_line'] ?? null);
         if ($request->boolean('clear_line') || $line === '__none') {
@@ -82,7 +86,7 @@ class WriterHomeController extends Controller
         }
         $author->forceFill($changes)->save();
 
-        return redirect(Url::to('/account/profile').'#ghor')->with('status', __('সেভ হয়েছে। আপনার ঘরে গিয়ে দেখুন; সবার কাছে পৌঁছতে কয়েক মিনিট লাগতে পারে।'));
+        return redirect(Url::to('/account/profile').($request->has('home_look') ? '#ghor-look' : '#ghor-line'))->with('status', __('সেভ হয়েছে। আপনার ঘরে গিয়ে দেখুন; সবার কাছে পৌঁছতে কয়েক মিনিট লাগতে পারে।'));
     }
 
     /** Add or change a book. */

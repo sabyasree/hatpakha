@@ -13,6 +13,29 @@
         if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {}); else window.prompt('', text);
     });
 
+    // ---- the steps of "লেখকের ঘর সাজান": an address like #pins or #boi opens its card (after a save, or a link)
+    function openHash() {
+        var id = decodeURIComponent(location.hash.slice(1));
+        var el = id && document.getElementById(id);
+        var step = el && el.closest('[data-ghor-step]');
+        if (!step) return;
+        step.open = true;
+        el.scrollIntoView({ block: 'start' });
+    }
+    openHash();
+    window.addEventListener('hashchange', openHash);
+
+    // a change not saved yet: say so on the card, and ask before leaving the page (each card saves only itself)
+    var unsaved = new Set();
+    document.querySelectorAll('[data-ghor-step] form').forEach(function (f) {
+        var step = f.closest('[data-ghor-step]');
+        var mark = function () { unsaved.add(f); var u = step.querySelector('[data-unsaved]'); if (u) u.classList.remove('hidden'); };
+        f.addEventListener('input', mark);
+        f.addEventListener('change', mark);
+        f.addEventListener('submit', function () { unsaved.clear(); });
+    });
+    window.addEventListener('beforeunload', function (e) { if (unsaved.size) { e.preventDefault(); e.returnValue = ''; } });
+
     // ---- the line picker ---------------------------------------------------------------------------------------
     var piece = document.querySelector('[data-ghor-piece]');
     var list = document.querySelector('[data-ghor-lines]');
@@ -130,6 +153,8 @@
 
     // ---- the writer page: all the issues ---------------------------------------------------------------------
     var more = document.querySelector('[data-show-issues]');
+    var moreC = document.querySelector('[data-show-cites]');
+    if (moreC) moreC.addEventListener('click', function () { document.querySelectorAll('[data-more-cite]').forEach(function (li) { li.hidden = false; }); moreC.remove(); });
     if (more) more.addEventListener('click', function () { document.querySelectorAll('[data-more-issue]').forEach(function (li) { li.hidden = false; }); more.remove(); });
 
     // ---- the writer page: copy the ticked pieces, in Bengali or English ----------------------------------------

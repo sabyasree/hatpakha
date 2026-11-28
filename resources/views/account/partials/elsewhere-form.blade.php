@@ -9,5 +9,5 @@
         <x-field name="year" type="number" :label="__('সাল')" :value="$item?->year" min="1900" max="{{ now()->year + 1 }}" />
     </div>
     <x-field name="link" type="url" :label="__('লিংক (থাকলে)')" :value="$item?->link" maxlength="200" placeholder="https://" lang="en" />
-    <button class="mt-2 h-12 w-full rounded-full bg-red font-bold text-white">{{ $item ? __('বদল সেভ করুন') : __('রাখুন') }}</button>
+    <button class="mt-2 h-14 w-full rounded-full bg-red text-lg font-bold text-white">{{ $item ? __('বদল সেভ করুন') : __('লেখাটি রাখুন') }}</button>
 </form>

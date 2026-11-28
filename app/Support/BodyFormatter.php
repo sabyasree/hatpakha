@@ -93,13 +93,13 @@ final class BodyFormatter
     {
         $t = html_entity_decode(strip_tags(preg_replace('~<br\s*/?>|</p>|</h\d>|</li>|</figcaption>~i', ' ', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        return trim(preg_replace('/[\s\x{00A0}\x{200B}]+/u', ' ', $t));
+        return trim(preg_replace('/[\s\x{00A0}\x{200B}\x{FEFF}\x{2060}]+/u', ' ', $t));
     }
 
     /** Visible characters with all whitespace removed (the strict comparison used by the safety net). */
     public static function letters(string $html): string
     {
-        return preg_replace('/[\s\x{00A0}\x{200B}]+/u', '', self::text($html));
+        return preg_replace('/[\s\x{00A0}\x{200B}\x{FEFF}\x{2060}]+/u', '', self::text($html));
     }
 
     /** Consecutive top-level text/inline nodes → one <p> (old posts often have no paragraphs). */
@@ -227,7 +227,7 @@ final class BodyFormatter
     private static function joinPoemLines(DOMDocument $doc, DOMElement $root): void
     {
         $ps = array_values(array_filter(iterator_to_array($root->childNodes), fn ($n) => $n instanceof DOMElement && $n->tagName === 'p'));
-        $isBlank = fn (DOMElement $p) => trim(str_replace("\u{00A0}", ' ', $p->textContent)) === '' && ! $p->getElementsByTagName('img')->length;
+        $isBlank = fn (DOMElement $p) => self::blank($p);
         $lines = array_filter($ps, fn ($p) => ! $isBlank($p));
         if (count($lines) < 4) {
             return;
@@ -265,12 +265,94 @@ final class BodyFormatter
         }
     }
 
+    /** A paragraph with nothing a reader can see in it (spaces, invisible spaces, no picture). */
+    private static function blank(DOMElement $p): bool
+    {
+        return trim((string) preg_replace('/[\x{00A0}\x{200B}\x{FEFF}\x{2060}]+/u', ' ', $p->textContent)) === '' && ! $p->getElementsByTagName('img')->length;
+    }
+
+    /**
+     * D338 (owner: "I can't remove the space between the lines; the editor doesn't have everything"): the desk's
+     * "লাইনের ফাঁক সরান". Lines standing alone, one paragraph each, become stanzas (lines with line breaks):
+     *  - 'blank': a blank line (an empty paragraph, often only an invisible space) starts a new stanza;
+     *  - 'single': every run of single lines joins; paragraphs that already hold several lines stay as they are;
+     *  - 'all': the whole piece is one stanza.
+     * Invisible spaces go. Words never change: the visible letters before and after must be the same, otherwise
+     * the text comes back untouched (and $refused says so).
+     */
+    public static function joinLines(string $html, string $mode = 'blank'): string
+    {
+        self::$refused = false;
+        if (trim($html) === '') {
+            return $html;
+        }
+        $doc = new DOMDocument('1.0', 'UTF-8');
+        $prev = libxml_use_internal_errors(true);
+        $doc->loadHTML('<html><head><meta charset="utf-8"></head><body><div id="hp-root">'.$html.'</div></body></html>', LIBXML_NONET | LIBXML_COMPACT);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+        $root = $doc->getElementById('hp-root');
+        if (! $root) {
+            return $html;
+        }
+        $stanza = null;
+        foreach (iterator_to_array($root->childNodes) as $node) {
+            if (! ($node instanceof DOMElement && $node->tagName === 'p')) {
+                if ($node instanceof DOMElement || trim($node->textContent) !== '') {
+                    $stanza = null;   // a heading, a picture, a list ends a stanza
+                }
+
+                continue;
+            }
+            if (self::blank($node)) {
+                $root->removeChild($node);
+                if ($mode === 'blank') {
+                    $stanza = null;
+                }
+
+                continue;
+            }
+            $several = $node->getElementsByTagName('br')->length > 0;
+            if ($node->getElementsByTagName('img')->length || ($mode === 'single' && $several)) {
+                $stanza = null;
+
+                continue;
+            }
+            if ($stanza === null) {
+                $stanza = $node;
+
+                continue;
+            }
+            $stanza->appendChild($doc->createElement('br'));
+            while ($node->firstChild) {
+                $stanza->appendChild($node->firstChild);
+            }
+            $root->removeChild($node);
+        }
+        self::cleanParagraphs($doc, $root);
+        $out = '';
+        foreach ($root->childNodes as $child) {
+            $out .= $doc->saveHTML($child);
+        }
+        $out = trim(preg_replace("/\n{2,}/", "\n", preg_replace('~(</(?:p|h[2-4]|ul|ol|blockquote|figure|table|pre)>|<hr>)~', "$1\n", $out)));
+        if (self::letters($html) !== self::letters($out)) {
+            self::$refused = true;
+
+            return $html;
+        }
+
+        return $out;
+    }
+
     private static function cleanParagraphs(DOMDocument $doc, DOMElement $root): void
     {
         $xp = new DOMXPath($doc);
         // Runs of non-breaking spaces (old manual indentation) → one normal space.
         foreach ($xp->query('.//text()', $root) as $t) {
-            $v = preg_replace('/[\x{00A0} ]{2,}/u', ' ', $t->nodeValue);
+            // D338 (owner: "invisible zero-width spaces between paragraphs, I cannot fix it"): zero-width spaces, BOMs
+            // and word joiners are dropped (never ZWJ/ZWNJ, U+200C/U+200D, which shape Bengali letters)
+            $v = preg_replace('/[\x{200B}\x{FEFF}\x{2060}]+/u', '', $t->nodeValue);
+            $v = preg_replace('/[\x{00A0} ]{2,}/u', ' ', $v);
             $v = str_replace("\u{00A0}", ' ', $v);
             if ($v !== $t->nodeValue) {
                 $t->nodeValue = $v;

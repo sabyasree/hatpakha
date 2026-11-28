@@ -29,7 +29,7 @@
     $pinnedList = ($pinned ?? collect());
     $feature = $pinnedList->first();
     $featureLines = $feature ? array_slice(WriterHome::lines($feature), 0, 3) : [];
-    $btn = 'flex min-h-12 items-center justify-center gap-2 border-2 border-navy bg-white px-2 text-center text-[0.95rem] font-bold leading-tight';
+    $btn = 'flex min-h-12 items-center justify-center gap-2 border-2 border-navy bg-white px-2 text-center text-[0.95rem] font-bold leading-tight text-navy';
     $bell = '<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
 @endphp
 <x-layouts.app :seo="$seo">
@@ -96,11 +96,11 @@
                         </form>
                     @endif
                     <div class="mt-3 grid grid-cols-2 gap-3">
-                        <a href="https://wa.me/?text={{ rawurlencode($share) }}" rel="noopener" target="_blank" class="{{ $btn }} {{ $night ? 'text-navy' : '' }}">হোয়াটসঅ্যাপে পাঠান</a>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($author->url()) }}" rel="noopener" target="_blank" class="{{ $btn }} {{ $night ? 'text-navy' : '' }}">ফেসবুকে দিন</a>
+                        <a href="https://wa.me/?text={{ rawurlencode($share) }}" rel="noopener" target="_blank" class="{{ $btn }}"><svg class="h-5 w-5 flex-none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span>হোয়াটসঅ্যাপে পাঠান</span></a>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($author->url()) }}" rel="noopener" target="_blank" class="{{ $btn }}"><svg class="h-5 w-5 flex-none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4a22 22 0 0 0-2.5-.1c-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8h3.3Z"/></svg><span>ফেসবুকে দিন</span></a>
                     </div>
                     <div class="mt-3 flex min-h-12 items-stretch border-[1.5px] border-dashed border-peach-deep bg-white text-navy">
-                        <span class="flex min-w-0 flex-1 items-center break-all px-3 text-base font-bold" lang="en">{{ preg_replace('~^https?://~', '', $author->shortUrl()) }}</span>
+                        <span class="flex min-w-0 flex-1 items-center break-words px-3 text-base font-bold" lang="en">{!! str_replace('/@', '/<wbr>@', e(preg_replace('~^https?://~', '', $author->shortUrl()))) !!}</span>
                         <button type="button" class="min-h-12 border-l-[1.5px] border-dashed border-peach-deep px-4 font-bold" data-copy="{{ $author->shortUrl() }}" data-done="কপি হল">ঠিকানা কপি</button>
                     </div>
                     @unless ($isOwner)<div class="mt-3"><x-push-button :topic="'author:'.$author->id" off="🔔 ফোনেও জানান" on="✓ ফোনেও জানাব" :small="true" /></div>@endunless
@@ -225,7 +225,7 @@
                                 <p class="mt-2 text-base font-extrabold leading-snug">{{ $b->title }}</p>
                                 <p class="text-base text-ink2">{{ collect([$b->kind, $b->publisher, $b->place, $b->year ? Bn::num((string) $b->year) : null])->filter()->implode(' · ') }}</p>
                                 @foreach ((array) $b->links as $l)
-                                    <a href="{{ $l['url'] }}" rel="nofollow noopener ugc sponsored" target="_blank" class="mt-2 flex min-h-11 items-center justify-between border-[1.5px] border-navy bg-white px-3 text-sm font-extrabold">{{ $l['label'] }} <span aria-hidden="true">↗</span></a>
+                                    <a href="{{ $l['url'] }}" rel="nofollow noopener ugc sponsored" target="_blank" class="mt-2 flex min-h-11 items-center justify-between border-[1.5px] border-navy bg-white px-3 text-base font-extrabold">{{ $l['label'] }} <span aria-hidden="true">↗</span></a>
                                 @endforeach
                             </li>
                         @endforeach
@@ -241,18 +241,19 @@
                         <svg class="absolute right-3 top-2 w-16 -rotate-6 opacity-90" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="seal-c" d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0"/></defs><circle cx="50" cy="50" r="46" fill="none" stroke="#13212C" stroke-width="2.5"/><circle cx="50" cy="50" r="27" fill="none" stroke="#13212C" stroke-width="1.5"/><text font-size="10.5" font-weight="800" fill="#13212C"><textPath href="#seal-c">হাতপাখা যাচাই করেছে · ISSN {{ WriterHome::ISSN }} ·</textPath></text><text x="50" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#CB1B32">যাচাই</text></svg>
                         <p class="pr-20 text-lg font-extrabold">{{ Bn::num((string) count($citations)) }}টি লেখা @if ($certCount)· {{ Bn::num((string) $certCount) }}টি লেখার যাচাই-পত্র @endif</p>
                         <p class="text-base text-ink2">ISSN {{ WriterHome::ISSN }}</p>
-                        <ul class="mt-3 max-h-[32rem] divide-y divide-dotted divide-peach-deep overflow-y-auto">
+                        <ul class="mt-3 divide-y divide-dotted divide-peach-deep">
                             @foreach ($citations as $i => $c)
-                                <li class="flex gap-3 py-3" data-cite data-bn="{{ $c['bn'] }}" data-en="{{ $c['en'] }}" data-url="{{ $c['url'] }}">
-                                    <input type="checkbox" @checked($i < 5) aria-label="এই লেখাটি নিন" class="mt-1">
+                                <li @if ($i >= 8) data-more-cite hidden @endif data-cite data-bn="{{ $c['bn'] }}" data-en="{{ $c['en'] }}" data-url="{{ $c['url'] }}">
+                                    <label class="flex min-h-11 cursor-pointer gap-3 py-3"><input type="checkbox" @checked($i < 5) aria-label="এই লেখাটি নিন" class="mt-1 h-6 w-6 flex-none accent-red">
                                     <span><span class="font-serif text-lg leading-relaxed" data-text>{{ $c['bn'] }}</span>
                                         <a href="{{ $c['url'] }}" class="block break-all text-base font-bold text-sky-night" lang="en">{{ preg_replace('~^https?://~', '', urldecode($c['url'])) }}</a>
-                                        @if ($c['cert'])<a href="{{ Url::to('/certificate/'.$c['cert']) }}" class="block text-base font-bold text-sky-night">যাচাই-পত্র {{ $c['cert'] }}</a>@endif</span>
+                                        @if ($c['cert'])<a href="{{ Url::to('/certificate/'.$c['cert']) }}" class="block text-base font-bold text-sky-night">যাচাই-পত্র {{ $c['cert'] }}</a>@endif</span></label>
                                 </li>
                             @endforeach
                         </ul>
+                        @if (count($citations) > 8)<button type="button" class="mt-2 flex min-h-12 w-full items-center justify-center border-2 border-navy bg-white font-extrabold ghor-noprint" data-show-cites>সব {{ Bn::num((string) count($citations)) }}টি লেখা দেখুন</button>@endif
                         <div class="mt-4 grid grid-cols-2 gap-3 ghor-noprint">
-                            <button type="button" class="min-h-12 bg-red px-3 font-extrabold text-white" data-ghor-copy data-label="বাছাই :nটি কপি করুন" data-done="কপি হল">বাছাই লেখা কপি করুন</button>
+                            <button type="button" class="col-span-2 min-h-12 bg-red px-3 font-extrabold text-white sm:col-span-1" data-ghor-copy data-label=":nটি কপি করুন" data-done="কপি হল">টিক দেওয়াগুলো কপি করুন</button>
                             <button type="button" class="min-h-12 border-2 border-navy bg-white px-3 font-extrabold" data-ghor-lang aria-pressed="false" data-to-en="English version" data-to-bn="বাংলায় দেখুন">English version</button>
                             <a href="{{ Url::to('/lekhok-porichiti/'.rawurlencode($author->slug)) }}" class="flex min-h-12 items-center justify-center bg-navy px-3 text-center font-extrabold text-white" data-porichiti>ছাপুন বা PDF</a>
                             <a href="{{ Url::to('/lekhok-porichiti/'.rawurlencode($author->slug).'/card') }}" class="flex min-h-12 items-center justify-center border-2 border-navy bg-white px-3 text-center font-extrabold">ভিজিটিং কার্ড</a>
@@ -323,16 +324,16 @@
                 {{-- D243: the games' titles this writer holds --}}
                 @if ($author->user && ($gt = \App\Support\GameTitles::of($author->user)) && ($gt['years'] || $gt['months']))
                     <ul class="mt-5 flex flex-wrap gap-4" aria-label="খেলার খেতাব">
-                        @if ($gt['multi'])<li class="flex w-24 flex-col items-center text-center">{!! \App\Support\GameTitles::svg('multi', 1, 84, 'সেরা', count($gt['years'])) !!}<span class="mt-1 text-sm font-bold leading-tight">{{ $gt['multi'] }}</span></li>
-                        @elseif ($gt['years'])<li class="flex w-24 flex-col items-center text-center">{!! \App\Support\GameTitles::svg('year', 1, 84, Bn::year((int) end($gt['years']))) !!}<span class="mt-1 text-sm font-bold leading-tight">খেলায় বছরের সেরা</span></li>@endif
-                        @if ($gt['months'])<li class="flex w-24 flex-col items-center text-center">{!! \App\Support\GameTitles::svg('month', 1, 84, 'সেরা', count($gt['months'])) !!}<span class="mt-1 text-sm font-bold leading-tight">খেলায় মাসের সেরা</span></li>@endif
+                        @if ($gt['multi'])<li class="flex w-24 flex-col items-center text-center">{!! \App\Support\GameTitles::svg('multi', 1, 84, 'সেরা', count($gt['years'])) !!}<span class="mt-1 text-base font-bold leading-tight">{{ $gt['multi'] }}</span></li>
+                        @elseif ($gt['years'])<li class="flex w-24 flex-col items-center text-center">{!! \App\Support\GameTitles::svg('year', 1, 84, Bn::year((int) end($gt['years']))) !!}<span class="mt-1 text-base font-bold leading-tight">খেলায় বছরের সেরা</span></li>@endif
+                        @if ($gt['months'])<li class="flex w-24 flex-col items-center text-center">{!! \App\Support\GameTitles::svg('month', 1, 84, 'সেরা', count($gt['months'])) !!}<span class="mt-1 text-base font-bold leading-tight">খেলায় মাসের সেরা</span></li>@endif
                     </ul>
                 @endif
                 {{-- D178: the badges this writer has earned on Hatpakha --}}
                 @if ($author->user && ($earned = \App\Support\Badges::earned($author->user)))
                     <ul class="mt-5 flex flex-wrap gap-4" aria-label="হাতপাখার ব্যাজ">
                         @foreach ($earned as $b)
-                            <li class="flex w-24 flex-col items-center text-center" title="{{ Bn::num((string) $b['count']).(str_starts_with($b['unit'], 'টি') ? '' : ' ').$b['unit'] }}">{!! \App\Support\Badges::medalSvg($b['key'], $b['tier'], 96) !!}<span class="mt-1 text-sm font-bold leading-tight">{{ $b['name'] }}<span class="block font-medium text-ink2">{{ $b['tierName'] }}</span></span></li>
+                            <li class="flex w-24 flex-col items-center text-center" title="{{ Bn::num((string) $b['count']).(str_starts_with($b['unit'], 'টি') ? '' : ' ').$b['unit'] }}">{!! \App\Support\Badges::medalSvg($b['key'], $b['tier'], 96) !!}<span class="mt-1 text-base font-bold leading-tight">{{ $b['name'] }}<span class="block font-medium text-ink2">{{ $b['tierName'] }}</span></span></li>
                         @endforeach
                     </ul>
                 @endif

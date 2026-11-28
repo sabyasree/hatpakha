@@ -3288,5 +3288,15 @@
     "লেখকের ঘর": "Writer's page",
     "লেখকের বই ও অন্যত্র লেখা": "Writers' books and pieces elsewhere",
     "টি দেখা বাকি": " waiting for a check",
-    "দেখতে আসল আর লিংক খোলে কি না, এটুকু দেখুন": "Check only that they look real and the links open"
+    "দেখতে আসল আর লিংক খোলে কি না, এটুকু দেখুন": "Check only that they look real and the links open",
+    "একলা লাইনগুলো জোড়া দিন; ফাঁকা লাইনে নতুন স্তবক": "Join single lines; a blank line starts a new stanza",
+    "একলা লাইনগুলো জোড়া দিন; আগের স্তবকগুলো যেমন আছে থাকবে": "Join single lines; existing stanzas stay as they are",
+    "পুরো লেখাটা একটাই স্তবক": "The whole piece as one stanza",
+    "লাইনের ফাঁক সরান": "Remove gaps between lines",
+    "লাইনের মাঝের ফাঁক সরান": "Remove the gaps between lines",
+    "প্রতিটি লাইন আলাদা অনুচ্ছেদ হলে লাইনের মাঝে বড় ফাঁক দেখায়। এখানে লাইনগুলো জোড়া দিয়ে স্তবক হয়, অদৃশ্য অক্ষরও সরে যায়। শব্দ একটুও বদলায় না। সেভ না-করা বদল থাকলে আগে সেভ করুন।": "When every line is its own paragraph, a big gap shows between lines. Here the lines are joined into stanzas and invisible characters are removed. Not a word changes. Save any unsaved changes first.",
+    "এভাবে বসান": "Apply this",
+    "কীভাবে জোড়া দেবেন": "How to join",
+    "এই লেখায় এটা করা গেল না; কিছুই বদলানো হয়নি।": "This could not be done for this piece; nothing was changed.",
+    "লাইনের ফাঁক সরানো হয়েছে": "Gaps between lines removed"
 }
