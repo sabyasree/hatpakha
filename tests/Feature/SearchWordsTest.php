@@ -37,4 +37,18 @@ class SearchWordsTest extends TestCase
             $this->assertStringContainsString($word, $title, $path);
         }
     }
+
+    /** Owner, 2026-11-29: one page with everything Hatpakha offers, for writers, readers and families (D336). */
+    public function test_the_features_page_lists_what_is_live_and_links_to_it(): void
+    {
+        $this->makePost(['slug' => 'ek', 'title' => 'এক']);
+        $page = $this->get('/hatpakhay-ki-ache/')->assertOk()
+            ->assertSee('<link rel="canonical" href="'.Url::to('/hatpakhay-ki-ache').'">', false)
+            ->assertSee('id="writer"', false)->assertSee('id="reader"', false)->assertSee('id="family"', false)->assertSee('id="khela"', false)
+            ->assertSee(Url::to('/submit'), false)->assertSee(Url::to('/khela/aaj'), false)->assertSee(Url::to('/janun/learn-bengali'), false)
+            ->assertDontSee('০ জন লেখক');   // a count that is not there is not shown
+        $this->assertStringNotContainsString('noindex', (string) $page->headers->get('X-Robots-Tag'));
+        $this->get('/sitemap-pages.xml')->assertSee(Url::to('/hatpakhay-ki-ache'), false);
+        $this->get('/')->assertSee(Url::to('/hatpakhay-ki-ache'), false);   // in the footer
+    }
 }
