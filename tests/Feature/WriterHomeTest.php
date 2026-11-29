@@ -254,6 +254,29 @@ class WriterHomeTest extends TestCase
         $this->assertTrue(collect(WriterHome::lines($p))->every(fn ($l) => mb_strlen($l) <= WriterHome::LINE_MAX));
     }
 
+    public function test_each_writer_page_takes_its_look_from_their_writing_and_years(): void
+    {
+        // D340: the line is set by what the writer writes most; the marks are only what is true
+        $this->assertSame(['verse', 'story', 'story', 'essay', 'essay', 'verse'], array_map(WriterHome::lineStyle(...), ['poetry', 'short-stories', 'anugolpo', 'literature', 'travel', null]));
+        $this->assertSame([], WriterHome::marks(null, null));
+        $this->assertSame([], WriterHome::marks('2026-06-01 08:00:00', null), 'A writer of five months gets no "০ বছর"');
+        $this->assertSame(['হাতপাখায় ১৪ বছর', 'শুরুর দিনের লেখক'], WriterHome::marks('2012-08-15 08:00:00', null));
+        $this->assertSame(['হাতপাখায় ১২ বছর', 'প্রথম লেখা ১৪২১ সনে'], WriterHome::marks('2014-11-02 06:00:00', 'bd'));
+
+        [, $author] = $this->writer();
+        $p = $this->poem($author);
+        $author->forceFill(['home_line' => 'উঠোনে এখনও বিকেলের আলো,', 'home_line_post_id' => $p->id, 'bangla_date' => 'bd'])->save();
+        $this->get('/author/manorama/')->assertOk()->assertSee('ghor-line-verse', false)->assertSee('হাতপাখায় ১২ বছর')->assertSee('প্রথম লেখা ১৪২১ সনে')
+            ->assertDontSee('শুরুর দিনের লেখক');
+
+        $story = \App\Models\Section::create(['slug' => 'short-stories', 'name_bn' => 'গল্প', 'format' => 'prose']);
+        foreach (['এক', 'দুই'] as $i => $t) {
+            $this->makePost(['title' => 'গল্প '.$t, 'slug' => 'golpo-'.$i, 'section_id' => $story->id, 'body_html' => '<p>সেদিন রাতে ট্রেনটা আর থামেনি।</p>', 'published_at' => '2020-01-0'.($i + 1).' 06:00:00'], $author);
+        }
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->get('/author/manorama/')->assertOk()->assertSee('ghor-line-story', false)->assertDontSee('ghor-line-verse', false);
+    }
+
     public function test_the_studio_draws_a_link_preview_for_writers_with_a_line(): void
     {
         [, $author] = $this->writer();

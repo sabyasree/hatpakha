@@ -23,6 +23,9 @@
     $night = $home && $author->home_look === 'night';
     $count = $story['count'] ?? $posts->total();
     $calendar = $author->bangla_date;
+    // D340: the line takes its look from what the writer writes most; the cover carries the true marks of their years
+    $lineStyle = WriterHome::lineStyle($sections->first()?->slug);
+    $marks = $home ? WriterHome::marks($since, $calendar) : [];
     $share = $name.'-এর লেখা, হাতপাখায়: '.$author->shortUrl();
     $tabs = $home ? ['lekha' => 'লেখা', 'jibonpoth' => 'জীবনপথ', 'boi' => 'বই ও তালিকা', 'porichoy' => 'পরিচয়'] : [];
     if ($home && ! $story['events'] && ! $story['issues']) { unset($tabs['jibonpoth']); }
@@ -50,8 +53,14 @@
             </p>
 
             @if ($line !== '')
-                <blockquote class="mt-5 max-w-[760px]">
-                    <p class="ghor-quote font-hand text-[2rem] leading-[1.3] text-red sm:text-[2.6rem]">@foreach ($lineParts as $part)<span>{{ $part }}</span>@endforeach</p>
+                <blockquote class="ghor-line-{{ $lineStyle }} mt-5 max-w-[760px]">
+                    @if ($lineStyle === 'story')
+                        <p class="ghor-quote ghor-drop font-serif text-[1.35rem] leading-[1.75] sm:text-[1.6rem]">{{ $line }}</p>
+                    @elseif ($lineStyle === 'essay')
+                        <p class="ghor-quote font-serif text-[1.45rem] font-bold leading-[1.6] sm:text-[1.75rem]"><span class="ghor-mark" aria-hidden="true">“</span>{{ $line }}</p>
+                    @else
+                        <p class="ghor-quote font-hand text-[2rem] leading-[1.3] text-red sm:text-[2.6rem]">@foreach ($lineParts as $part)<span>{{ $part }}</span>@endforeach</p>
+                    @endif
                     <footer class="ghor-soft mt-2 text-[0.95rem] text-ink2">— <a href="{{ $linePost->url() }}" class="underline-offset-4 hover:underline">“{{ $linePost->title }}”</a> {{ $linePost->section?->name_bn }} থেকে</footer>
                 </blockquote>
             @endif
@@ -74,8 +83,11 @@
                     </p>
                 </div>
             </div>
-            @if ($author->honour_label)
-                <p class="ghor-stamp mt-5 inline-block -rotate-2 px-3 py-1 text-base font-extrabold text-red-dark {{ $night ? '!text-peach' : '' }}">{{ $author->honour_label }}</p>
+            @if ($author->honour_label || $marks)
+                <div class="mt-5 flex flex-wrap items-center gap-3">
+                    @if ($author->honour_label)<p class="ghor-stamp inline-block -rotate-2 px-3 py-1 text-base font-extrabold text-red-dark {{ $night ? '!text-peach' : '' }}">{{ $author->honour_label }}</p>@endif
+                    @foreach ($marks as $i => $mark)<p class="ghor-years inline-block px-3 py-1 text-base font-extrabold {{ $i % 2 ? 'rotate-1' : '-rotate-1' }}">{{ $mark }}</p>@endforeach
+                </div>
             @endif
 
             @if (! $author->is_desk)

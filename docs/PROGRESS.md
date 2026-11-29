@@ -494,3 +494,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] **Owner:** after release, open your own writer page, then "ঘর সাজান", and try the steps once.
 - [ ] Phase 2 (later, ask the owner): a writer's own domain name, more looks, readers' notes.
 - [x] Visible limits on text boxes: letters-left note everywhere; নিজের কথা 500, own line 200 (D339).
+- [x] Each writer page shapes itself: line set as verse, story opening or quotation by what they write most; stamps for years, founding writers, first piece's Bengali year (D340).
+- [ ] Later, if the owner wants: one colour choice (red, sky, orange) for the writer's page (mockup shown 2026-11-29).

@@ -62,6 +62,52 @@ final class WriterHome
     /** The longest line a writer can put on top of their page: one or two sentences, readable at a glance (owner, 2026-11-29). */
     public const LINE_MAX = 200;
 
+    /** Hatpakha's first two years (it began in 2012): a writer whose first piece is from then is "শুরুর দিনের লেখক". */
+    public const FOUNDING_UNTIL = 2013;
+
+    /**
+     * How the writer's own line is set on their page (D340, owner chose "picture 1"): from what they write most, so
+     * every page looks like its writer without a setting. verse: broken like a poem, hand-lettered, a red bar;
+     * story: the opening of a story, a big first letter; essay: a quotation under a red rule.
+     */
+    public static function lineStyle(?string $mainSection): string
+    {
+        return match ($mainSection) {
+            'short-stories', 'anugolpo', 'translated' => 'story',
+            'literature', 'travel' => 'essay',
+            default => 'verse',
+        };
+    }
+
+    /**
+     * The marks of a writer's history on their cover (D340): only what is true, nothing for a new writer.
+     *
+     * @return list<string>
+     */
+    public static function marks(?string $since, ?string $calendar, ?\DateTimeInterface $now = null): array
+    {
+        if (! $since) {
+            return [];
+        }
+        $first = \Illuminate\Support\Carbon::parse($since);
+        $now = $now ? \Illuminate\Support\Carbon::instance($now) : now();
+        $years = (int) floor($first->diffInYears($now));
+        $marks = [];
+        if ($years >= 1) {
+            $marks[] = 'হাতপাখায় '.\App\Support\Bn::num((string) $years).' বছর';
+        }
+        if ($first->year <= self::FOUNDING_UNTIL) {
+            $marks[] = 'শুরুর দিনের লেখক';
+        }
+        // the first piece's Bengali year, only for a writer who chose to see Bengali dates (and a day we can name)
+        $bn = $calendar === 'bd' ? \App\Support\BanglaDate::bd($first) : ($calendar === 'wb' ? \App\Support\BanglaDate::wb($first) : null);
+        if ($bn) {
+            $marks[] = 'প্রথম লেখা '.\App\Support\Bn::num((string) $bn[0]).' সনে';
+        }
+
+        return $marks;
+    }
+
     public static function lines(Post $post, ?string $search = null, int $limit = 300): array
     {
         $out = [];

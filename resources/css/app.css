@@ -187,6 +187,15 @@ html[data-read-night] [data-reading] .hp-on-page.text-red { color: var(--color-p
 .ghor-night .ghor-photo { background: var(--color-rule); }
 .ghor-issue { border-top: 1.5px solid currentColor; border-bottom: 1px solid var(--color-rule); }
 .ghor-quote span { display: block; }
+/* D340: the three ways a writer's line is set, from what they write most */
+.ghor-line-verse { border-left: 4px solid var(--color-red); padding-left: 1rem; }
+.ghor-line-story .ghor-drop::first-letter { float: left; font-size: 3.4em; line-height: .9; font-weight: 800; color: var(--color-red); margin: .12em .18em 0 0; }
+.ghor-line-essay { border-top: 5px solid var(--color-red); padding-top: .7rem; }
+.ghor-line-essay .ghor-mark { display: inline; color: var(--color-red); font-size: 1.9em; line-height: 0; vertical-align: -.35em; margin-right: .15em; }
+.ghor-night .ghor-line-verse, .ghor-night .ghor-line-essay { border-color: var(--color-peach); }
+.ghor-night .ghor-line-story .ghor-drop::first-letter, .ghor-night .ghor-line-essay .ghor-mark { color: var(--color-peach); }
+.ghor-years { border: 2px dashed currentColor; background: #fff; color: var(--color-navy); }
+.ghor-night .ghor-years { background: var(--color-navy); color: var(--color-peach); }
 .ghor-quote span:first-child { transform: rotate(-1.1deg); }
 .ghor-quote span + span { transform: rotate(.6deg); margin-left: 1.1em; }
 .ghor-photo { position: relative; background: #fff; padding: .4rem .4rem 1rem; transform: rotate(-2.2deg); box-shadow: 0 1px 0 var(--color-rule), 3px 4px 0 rgba(19,33,44,.13); }
