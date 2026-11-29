@@ -290,7 +290,14 @@
                     @if ($since) · {{ Bn::year((int) \Illuminate\Support\Carbon::parse($since)->year) }} থেকে@endif
                 </p>
                 @if ($author->bio)
-                    <p class="mt-4 max-w-[70ch] whitespace-pre-line font-serif text-lg leading-relaxed">{{ $author->bio }}</p>
+                    @if (mb_strlen($author->bio) > 600)
+                        {{-- a long bio from before the 500-letter limit: the start, the rest one tap away --}}
+                        <p class="mt-4 max-w-[70ch] whitespace-pre-line font-serif text-lg leading-relaxed">{{ \Illuminate\Support\Str::limit($author->bio, 480) }}</p>
+                        <details class="max-w-[70ch]"><summary class="inline-flex min-h-11 cursor-pointer items-center font-bold text-sky-night underline">আরও পড়ুন</summary>
+                            <p class="whitespace-pre-line font-serif text-lg leading-relaxed">{{ $author->bio }}</p></details>
+                    @else
+                        <p class="mt-4 max-w-[70ch] whitespace-pre-line font-serif text-lg leading-relaxed">{{ $author->bio }}</p>
+                    @endif
                 @endif
                 @if ($author->honour_note)
                     <figure class="mt-6 max-w-[760px] border-2 border-red bg-white p-5">

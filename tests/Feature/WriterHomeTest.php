@@ -231,6 +231,29 @@ class WriterHomeTest extends TestCase
             ->assertSee('ভাঙা জানলা দিয়েও রোদ আসে, মা বলত।')->assertSee('data-ghor-draw', false);
     }
 
+    public function test_text_boxes_have_limits_writers_can_see(): void
+    {
+        [$user, $author] = $this->writer();
+        $p = $this->poem($author);
+        $this->actingAs($user);
+        $ok = ['name_bn' => 'মনোরমা চক্রবর্তী', 'name' => 'Manorama'];
+
+        // নিজের কথা: 500 letters; more is refused with a plain message
+        $this->post('/account/profile/', $ok + ['bio' => str_repeat('ক', 501)])->assertSessionHasErrors('bio');
+        $this->post('/account/profile/', $ok + ['bio' => str_repeat('ক', 500)])->assertSessionHasNoErrors();
+        // a longer bio saved before the limit (imported, or by the desk) is kept when the writer saves other things
+        $long = str_repeat('পুরোনো পরিচয়। ', 60);
+        $author->forceFill(['bio' => trim($long)])->save();
+        $this->post('/account/profile/', $ok + ['bio' => $long])->assertSessionHasNoErrors();
+        $this->assertSame(trim($long), $author->fresh()->bio);
+        $this->get('/author/manorama/')->assertSee('আরও পড়ুন');
+        $this->get('/account/profile/')->assertSee('maxlength="500"', false)->assertSee('৫০০ অক্ষরের মধ্যে');
+
+        // the line on top: at most 200 letters, typed or tapped
+        $this->post('/account/home/', ['home_line_post_id' => $p->id, 'home_line' => '__own', 'home_line_own' => str_repeat('ক', 201)])->assertSessionHasErrors('home_line_own');
+        $this->assertTrue(collect(WriterHome::lines($p))->every(fn ($l) => mb_strlen($l) <= WriterHome::LINE_MAX));
+    }
+
     public function test_the_studio_draws_a_link_preview_for_writers_with_a_line(): void
     {
         [, $author] = $this->writer();

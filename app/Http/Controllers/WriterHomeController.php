@@ -54,12 +54,12 @@ class WriterHomeController extends Controller
         $author = $this->author($request);
         $data = $request->validate([
             'home_line_post_id' => ['nullable', 'integer'],
-            'home_line' => ['nullable', 'string', 'max:300'],
-            'home_line_own' => ['nullable', 'string', 'max:300'],
+            'home_line' => ['nullable', 'string', 'max:'.WriterHome::LINE_MAX],
+            'home_line_own' => ['nullable', 'string', 'max:'.WriterHome::LINE_MAX],
             'home_look' => ['nullable', Rule::in(array_keys(WriterHome::LOOKS))],
             'bangla_date' => ['nullable', Rule::in(['bd', 'wb', 'none'])],
             'clear_line' => ['nullable', 'boolean'],
-        ], ['home_line.max' => __('লাইনটা একটু ছোট হোক (৩০০ অক্ষরের মধ্যে)।')]);
+        ], ['home_line.max' => __('লাইনটা একটু ছোট হোক (২০০ অক্ষরের মধ্যে)।'), 'home_line_own.max' => __('লাইনটা একটু ছোট হোক (২০০ অক্ষরের মধ্যে)।')]);
 
         // the line and the look are saved from separate steps of the page: change only what this form sent
         $changes = [];

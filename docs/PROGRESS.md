@@ -493,4 +493,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Writer's edit page made very simple: six numbered steps, one open at a time, each saves itself (owner request); UX checked on a phone.
 - [ ] **Owner:** after release, open your own writer page, then "ঘর সাজান", and try the steps once.
 - [ ] Phase 2 (later, ask the owner): a writer's own domain name, more looks, readers' notes.
-
+- [x] Visible limits on text boxes: letters-left note everywhere; নিজের কথা 500, own line 200 (D339).

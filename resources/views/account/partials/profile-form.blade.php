@@ -18,8 +18,9 @@
                 <label class="mt-5 block"><span class="text-lg font-bold">{{ __('ইংরেজিতে নাম, যেমন লেখেন') }}</span> <span class="text-ink2">{{ __('(ইচ্ছে হলে)') }}</span>
                     <input name="name" value="{{ old('name', $user->name) }}" maxlength="80" class="{{ $in }}" lang="en"></label>
                 <label class="mt-5 block"><span class="text-lg font-bold">{{ __('নিজের কথা') }}</span>
-                    <textarea name="bio" rows="4" maxlength="1000" class="mt-1 block w-full rounded-xl border-2 border-navy bg-white p-3 text-lg" placeholder="{{ __('যেমন: হাওড়ায় থাকি, কবিতা লিখি কলেজের দিন থেকে।') }}">{{ old('bio', $author?->bio) }}</textarea>
-                    <span class="mt-1 block text-sm text-ink2">{{ __('দু-চার লাইন। পাঠকেরা আপনাকে চিনবেন।') }}</span></label>
+                    <textarea name="bio" rows="4" maxlength="{{ \App\Http\Controllers\AccountController::BIO_MAX }}" class="mt-1 block w-full rounded-xl border-2 border-navy bg-white p-3 text-lg" placeholder="{{ __('যেমন: হাওড়ায় থাকি, কবিতা লিখি কলেজের দিন থেকে।') }}">{{ old('bio', $author?->bio) }}</textarea>
+                    <span class="mt-1 block text-sm text-ink2">{{ __('দু-চার লাইন (৫০০ অক্ষরের মধ্যে)। পাঠকেরা আপনাকে চিনবেন।') }}</span></label>
+                @error('bio')<p class="mt-1 font-bold text-red" role="alert">{{ $message }}</p>@enderror
                 <details class="group mt-5 rounded-xl border-2 border-navy bg-white" @if ($errors->hasAny(['city', 'website', 'facebook', 'instagram', 'cover'])) open @endif>
                     <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-bold [&::-webkit-details-marker]:hidden">
                         <span>{{ __('আরও কিছু যোগ করুন') }}<span class="block text-sm font-medium text-ink2">{{ __('ইচ্ছে হলে: শহর, ফেসবুক, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি') }}</span></span>

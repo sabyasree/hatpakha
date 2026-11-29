@@ -79,7 +79,7 @@
         <details class="mt-4" @if (old('home_line') === '__own') open @endif>
             <summary class="inline-flex min-h-11 cursor-pointer items-center text-base font-bold text-sky-night underline underline-offset-4">{{ __('তালিকায় লাইনটা ঠিক মতো নেই? নিজে লিখে দিন') }}</summary>
             <label class="mt-2 flex items-start gap-3"><input type="radio" name="home_line" value="__own" class="mt-4 h-5 w-5 accent-red">
-                <span class="flex-1"><textarea name="home_line_own" rows="2" maxlength="300" class="block w-full rounded-xl border-2 border-navy bg-white p-3 text-lg">{{ old('home_line_own') }}</textarea>
+                <span class="flex-1"><textarea name="home_line_own" rows="2" maxlength="{{ WriterHome::LINE_MAX }}" class="block w-full rounded-xl border-2 border-navy bg-white p-3 text-lg">{{ old('home_line_own') }}</textarea>
                     <span class="mt-1 block text-base text-ink2">{{ __('ওপরে বাছা লেখায় যেমন আছে, ঠিক তেমন লিখুন। তারপর “এই লাইনটা রাখুন” টিপুন।') }}</span></span></label>
         </details>
         @if ($current !== '')

@@ -59,6 +59,9 @@ final class WriterHome
      * The piece cut into lines a writer can tap: poem lines as they are; long prose lines cut after । ? ! so a
      * story offers sentences. Optionally only those containing the search words. @return list<string>
      */
+    /** The longest line a writer can put on top of their page: one or two sentences, readable at a glance (owner, 2026-11-29). */
+    public const LINE_MAX = 200;
+
     public static function lines(Post $post, ?string $search = null, int $limit = 300): array
     {
         $out = [];
@@ -67,7 +70,7 @@ final class WriterHome
             $parts = mb_strlen($raw) > 160 ? (preg_split('/(?<=[।?!])\s+/u', $raw) ?: [$raw]) : [$raw];
             foreach ($parts as $p) {
                 $p = trim($p);
-                if (mb_strlen($p) >= 4 && mb_strlen($p) <= 300 && ! in_array($p, $out, true)) {
+                if (mb_strlen($p) >= 4 && mb_strlen($p) <= self::LINE_MAX && ! in_array($p, $out, true)) {
                     $out[] = $p;
                 }
             }
