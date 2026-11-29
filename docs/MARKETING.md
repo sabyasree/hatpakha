@@ -153,3 +153,6 @@ card, moves the posting times and the reel mix by fixed rules, and writes a shor
 - Pratilipi: [Inc42](https://inc42.com/startups/the-secret-behind-pratilipi-gaining-20-mn-maus-in-five-months/), [Scroll](https://scroll.in/article/871003/indias-non-english-literature-now-has-a-fast-growing-corner-of-its-own-on-the-internet)
 - WhatsApp Channels: [Nieman Lab](https://www.niemanlab.org/2023/12/channels-change-the-publishing-game-on-whatsapp/), [Twipe](https://www.twipemobile.com/strategies-news-publishers-use-on-whatsapp-channels-for-audience-engagement/)
 - Feed ranking: [Hootsuite](https://blog.hootsuite.com/facebook-algorithm/), [Buffer](https://buffer.com/resources/instagram-reach-engagement-analysis/), [Net Influencer](https://www.netinfluencer.com/instagram-carousels-outperform-reels-for-larger-accounts-content-performance-benchmarks-show/)
+
+## LinkedIn (D342)
+One post Monday to Friday at 10:40 Kolkata, when the owner's switch in /desk → মার্কেটিং is on: the oldest of the last week's posts about a piece, an issue, a writer, a collection, a contest, a poster or an announcement, with the Facebook text. A piece or issue goes as a link card. Riddles, games and reels stay on Facebook and Instagram. An admin signs in to LinkedIn once (about every two months, unless LinkedIn renews it by itself).

@@ -254,6 +254,44 @@ class Marketing extends Page
         Notification::make()->title($on ? __('নিজে থেকে পোস্ট চালু হয়েছে') : __('নিজে থেকে পোস্ট বন্ধ হয়েছে'))->success()->send();
     }
 
+    /** D342: LinkedIn automatic mode, the owner's switch (D42), admins only. */
+    public function toggleLinkedInAuto(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $on = ! \App\Support\LinkedInPage::auto();
+        \App\Models\Setting::put(\App\Support\LinkedInPage::AUTO, $on ? '1' : '0');
+        AuditLog::record('marketing.linkedin_auto', null, ['on' => $on]);
+        Notification::make()->title($on ? __('LinkedIn-এ নিজে থেকে পোস্ট চালু হয়েছে') : __('LinkedIn-এ নিজে থেকে পোস্ট বন্ধ হয়েছে'))->success()->send();
+    }
+
+    /** D342: send the next LinkedIn post now (to try it, or on a busy day). */
+    public function linkedInNow(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $s = \App\Support\LinkedInPage::next();
+        if (! $s) {
+            Notification::make()->title(__('LinkedIn-এ দেওয়ার মতো পোস্ট এখন নেই'))->warning()->send();
+
+            return;
+        }
+        [$ok, $why] = \App\Support\LinkedInPage::publish($s, auth()->id());
+        Notification::make()->title($ok ? __('LinkedIn-এ পোস্ট হয়েছে') : __('LinkedIn-এ যায়নি').': '.$why)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
+    public function linkedInDisconnect(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        \App\Support\LinkedInPage::disconnect();
+        AuditLog::record('marketing.linkedin_disconnected', null, []);
+        Notification::make()->title(__('LinkedIn সংযোগ সরানো হয়েছে'))->success()->send();
+    }
+
     /** Owner (2026-11-14): "I can't see the weekly report": make it now, without waiting for Sunday night. Admins only. */
     public function reviewNow(): void
     {

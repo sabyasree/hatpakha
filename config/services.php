@@ -30,12 +30,23 @@ return [
         'instagram' => env('INSTAGRAM_URL', 'https://www.instagram.com/hatpakha/'),
         // D236: the WhatsApp Channel the owner opened (2026-11-18). Followers do not see the owner's number.
         'whatsapp' => env('WHATSAPP_CHANNEL_URL', 'https://whatsapp.com/channel/0029VbA3b0DICVfp4sWcgb1F'),
+        // the LinkedIn page the owner opened (2026-11-29); footer link and Organization sameAs
+        'linkedin' => env('LINKEDIN_PAGE_URL', 'https://www.linkedin.com/company/hatpakha/'),
         'facebook_domain_verification' => env('FACEBOOK_DOMAIN_VERIFICATION'),
         'facebook_app_id' => env('FACEBOOK_APP_ID'),   // optional: only silences the Sharing Debugger's fb:app_id note
     ],
 
     // Facebook Page posting (owner, 2026-11-12). Keys only in the GitHub Environment ENV_FILE. Posts go out only from the
     // live site (never staging), and only what the owner approved or what automatic mode (a desk switch) sends.
+    // D342: posting to the LinkedIn page. A LinkedIn developer app with "Community Management API" access; the key
+    // itself comes from an admin's sign-in in /desk (মার্কেটিং), never from ENV_FILE.
+    'linkedin' => [
+        'client_id' => env('LINKEDIN_CLIENT_ID'),
+        'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
+        'organization_id' => env('LINKEDIN_ORGANIZATION_ID'),
+        'version' => env('LINKEDIN_API_VERSION', '202609'),
+    ],
+
     'facebook_page' => [
         'id' => env('FACEBOOK_PAGE_ID'),
         'token' => env('FACEBOOK_PAGE_TOKEN'),

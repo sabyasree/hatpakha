@@ -268,6 +268,11 @@ final class DeskInbox
             $add(['key' => 'writer_extras', 'group' => 'week', 'tag' => 'reader', 'title' => __('লেখকের বই ও অন্যত্র লেখা').': '.Bn::num((string) $x).__('টি দেখা বাকি'), 'who' => '',
                 'sub' => __('দেখতে আসল আর লিংক খোলে কি না, এটুকু দেখুন'), 'url' => \App\Filament\Pages\WriterExtras::getUrl(), 'button' => __('দেখুন')]);
         }
+        // D342: LinkedIn's sign-in runs out (about two months) and cannot be renewed by itself
+        if (rescue(fn () => LinkedInPage::configured() && LinkedInPage::auto() && LinkedInPage::expiringSoon(), false, false)) {
+            $add(['key' => 'linkedin_signin', 'group' => 'today', 'tag' => 'site', 'title' => __('LinkedIn-এ আবার সাইন ইন করুন'), 'who' => '',
+                'sub' => __('না করলে কয়েক দিনের মধ্যে LinkedIn-এ পোস্ট থেমে যাবে'), 'url' => \App\Filament\Pages\Marketing::getUrl(), 'button' => __('খুলুন')]);
+        }
         if ($n = \App\Support\SiteErrors::unseen()) {
             $add(['key' => 'err', 'group' => $n >= 10 ? 'today' : 'fyi', 'tag' => 'site', 'title' => __('সাইটে নতুন ত্রুটি').': '.Bn::num((string) $n).__('টি (গত সাত দিনে)'), 'who' => '',
                 'sub' => __('কী হয়েছে দেখে নিন; বেশিরভাগ নিজে থেকেই সেরে যায়'), 'url' => \App\Filament\Resources\SiteErrors\SiteErrorResource::getUrl('index'), 'button' => __('দেখুন')]);

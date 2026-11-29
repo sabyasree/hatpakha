@@ -496,3 +496,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Visible limits on text boxes: letters-left note everywhere; নিজের কথা 500, own line 200 (D339).
 - [x] Each writer page shapes itself: line set as verse, story opening or quotation by what they write most; stamps for years, founding writers, first piece's Bengali year (D340).
 - [ ] Later, if the owner wants: one colour choice (red, sky, orange) for the writer's page (mockup shown 2026-11-29).
+- [x] LinkedIn page linked from the footer and Organization sameAs (D341).
+- [x] Automatic LinkedIn posting built: one admin sign-in, one post a weekday, switch in মার্কেটিং (D342).
+- [ ] **Owner:** create the LinkedIn developer app, get "Community Management API" approved, add the three keys to ENV_FILE, sign in once from /desk → মার্কেটিং, then switch automatic posting on.
+
