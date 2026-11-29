@@ -68,6 +68,8 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Artisan::call('hatpakha:back
 // Facebook Page (owner, 2026-11-12): posts the owner timed, every 5 minutes; automatic mode (a desk switch, off by default)
 // posts one ready post at 10:05 and 19:35, good reading times in Bengal. Live site only (App\Support\FacebookPage::ready).
 Schedule::call(fn () => \App\Support\FacebookPage::due())->name('facebook timed posts')->everyFiveMinutes()->withoutOverlapping(10);
+// D342: LinkedIn, one post a weekday morning when the owner's switch is on (live site only)
+Schedule::call(fn () => \App\Support\LinkedInPage::autoPost())->name('linkedin post')->weekdays()->dailyAt('10:40')->timezone('Asia/Kolkata')->withoutOverlapping(10);
 // D182 (owner, 2026-11-13: "I want fully automatic"): the marketing plan. Each evening tomorrow's riddle card and reel
 // are planned (again at dawn, harmlessly); every five minutes whatever is due goes out in its own format; the analyst
 // reads the numbers each morning and writes the week's lessons on Sunday night. docs/MARKETING.md

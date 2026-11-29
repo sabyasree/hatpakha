@@ -38,6 +38,15 @@ return [
 
     // Facebook Page posting (owner, 2026-11-12). Keys only in the GitHub Environment ENV_FILE. Posts go out only from the
     // live site (never staging), and only what the owner approved or what automatic mode (a desk switch) sends.
+    // D342: posting to the LinkedIn page. A LinkedIn developer app with "Community Management API" access; the key
+    // itself comes from an admin's sign-in in /desk (মার্কেটিং), never from ENV_FILE.
+    'linkedin' => [
+        'client_id' => env('LINKEDIN_CLIENT_ID'),
+        'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
+        'organization_id' => env('LINKEDIN_ORGANIZATION_ID'),
+        'version' => env('LINKEDIN_API_VERSION', '202609'),
+    ],
+
     'facebook_page' => [
         'id' => env('FACEBOOK_PAGE_ID'),
         'token' => env('FACEBOOK_PAGE_TOKEN'),

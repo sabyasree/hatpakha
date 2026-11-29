@@ -42,6 +42,47 @@
         </x-filament::section>
     @endif
 
+    {{-- D342: the LinkedIn page: the admin's one-time sign-in, the switch, the next post --}}
+    @if (\App\Support\LinkedInPage::configured())
+        @php
+            $liOn = \App\Support\LinkedInPage::auto();
+            $liLinked = \App\Support\LinkedInPage::connected();
+            $liNext = $liLinked ? \App\Support\LinkedInPage::next() : null;
+            $liLast = \App\Models\SocialPost::whereNotNull('li_post_id')->latest('updated_at')->first();
+            $liFailed = \App\Models\SocialPost::whereNotNull('li_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+        @endphp
+        <x-filament::section icon="heroicon-o-briefcase">
+            <x-slot name="heading">{{ __('LinkedIn পেজে পোস্ট') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
+                <div style="max-width:46rem">
+                    @if (! $liLinked)
+                        <b>{{ __('LinkedIn এখনও যুক্ত নয়') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('একবার LinkedIn-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা পেজের অ্যাডমিন)। তারপর মার্কেটিং টিম পেজে পোস্ট দিতে পারবে।') }}</p>
+                    @else
+                        <b>{{ $liOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('সোম থেকে শুক্র সকাল ১০টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ধাঁধা, খেলা আর রিল LinkedIn-এ যায় না।') }}</p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $liNext?->title ?? __('এখন কিছু নেই') }}</p>
+                        @if ($liLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: <a href="{{ \App\Support\LinkedInPage::linkTo($liLast) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $liLast->title }}</a></p>@endif
+                        @if ($liFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $liFailed->title }} ({{ $liFailed->li_error }})</p>@endif
+                        @if ($exp = \App\Support\LinkedInPage::expiresAt())<p class="hp-muted" style="margin-top:.2rem">{{ \App\Support\LinkedInPage::expiringSoon() ? '⚠ ' : '' }}{{ __('সাইন ইনের মেয়াদ') }}: {{ $exp->timezone('Asia/Kolkata')->format('d/m/Y') }}</p>@endif
+                    @endif
+                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে LinkedIn-এ কিছু যায় না।') }}</p>@endunless
+                </div>
+                @if ($isAdmin)
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <x-filament::button tag="a" :href="\App\Filament\Pages\LinkedInConnect::getUrl()" :color="$liLinked ? 'gray' : 'primary'" icon="heroicon-o-key">{{ $liLinked ? __('আবার সাইন ইন') : __('LinkedIn-এ সাইন ইন করুন') }}</x-filament::button>
+                        @if ($liLinked)
+                            <x-filament::button :color="$liOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleLinkedInAuto"
+                                wire:confirm="{{ $liOn ? __('LinkedIn-এ নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে LinkedIn-এ যাবে। চালু করবেন?') }}">{{ $liOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                            @if ($liNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="linkedInNow" wire:confirm="{{ __('পরের পোস্টটি এখনই LinkedIn-এ দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                            <x-filament::button color="gray" size="sm" wire:click="linkedInDisconnect" wire:confirm="{{ __('LinkedIn সংযোগ সরাবেন?') }}">{{ __('সংযোগ সরান') }}</x-filament::button>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </x-filament::section>
+    @endif
+
     {{-- D182: the plan for today and tomorrow, today's WhatsApp message, and what the numbers taught --}}
     <x-filament::section icon="heroicon-o-calendar-days" collapsible>
         <x-slot name="heading">{{ __('আজ ও কালের পোস্ট') }}</x-slot>
