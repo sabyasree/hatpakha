@@ -103,6 +103,10 @@ class Post extends Model
         });
         // Spelling-forgiving search (2026-11-12): keep the folded keys fresh whenever a piece is saved.
         static::saved(function (self $post) {
+            // D337: the writer's জীবনপথ and list follow their pieces (a piece going live, its title or issue changing)
+            if ($post->wasChanged(['title', 'status', 'published_at', 'issue_id', 'readers_choice']) || $post->wasRecentlyCreated) {
+                rescue(fn () => $post->authors()->pluck('authors.id')->each(fn ($id) => \App\Support\WriterHome::forget((int) $id)), null, false);
+            }
             if ($post->wasChanged(['title', 'body_html', 'excerpt', 'status']) || $post->wasRecentlyCreated) {
                 rescue(fn () => \App\Support\BnSearch::index($post), null, false);
             }

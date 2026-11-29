@@ -47,6 +47,31 @@ final class Studio
     /** What is waiting to be drawn, for the job that draws. @return list<array{id: int, format: string, slides: array, reel: ?array}> */
     public static function pending(int $max = 12): array
     {
+        return array_merge(self::posts($max), self::writers());
+    }
+
+    /** What a writer's link preview shows (D337); its hash says when the picture must be drawn again. */
+    public static function writerCard(\App\Models\Author $a): array
+    {
+        return ['t' => 'writer', 'quote' => (string) $a->home_line, 'name' => $a->publicName(), 'initial' => $a->initial(),
+            'sub' => 'হাতপাখায় আমার ঘর · '.Bn::num((string) $a->published_count).'টি লেখা', 'photo' => $a->avatar_path ? url($a->avatar_path) : null];
+    }
+
+    public static function writerHash(\App\Models\Author $a): string
+    {
+        return substr(sha1(json_encode(self::writerCard($a), JSON_UNESCAPED_UNICODE)), 0, 16);
+    }
+
+    /** Writers whose line, name, count or photo changed since their preview was drawn (a few each run). */
+    private static function writers(int $max = 6): array
+    {
+        return \App\Models\Author::whereNotNull('home_line')->where('is_desk', false)->where('published_count', '>', 0)->latest('updated_at')->limit(60)->get()
+            ->filter(fn ($a) => $a->home_og_for !== self::writerHash($a))->take($max)
+            ->map(fn ($a) => ['id' => 'a'.$a->id, 'format' => 'og', 'slides' => [self::writerCard($a)], 'reel' => null])->values()->all();
+    }
+
+    private static function posts(int $max): array
+    {
         return SocialPost::where('status', 'ready')->whereNotNull('design')->whereNull('media')->whereIn('format', ['card', 'carousel', 'reel'])
             ->where('created_at', '>=', now()->subDays(4))->orderByRaw('slot_at is null, slot_at')->limit($max)->get()
             ->map(fn (SocialPost $s) => ['id' => $s->id, 'format' => $s->format, 'slides' => array_values((array) ($s->design['slides'] ?? [])), 'reel' => $s->design['reel'] ?? null])->all();
@@ -58,6 +83,13 @@ final class Studio
         $inbox = storage_path(self::INBOX);
         $done = 0;
         foreach (glob($inbox.'/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            if (preg_match('/^a(\d+)$/', basename($dir), $m)) {   // D337: a writer's link preview
+                $done += self::takeWriter((int) $m[1], $dir);
+                array_map('unlink', glob($dir.'/*') ?: []);
+                @rmdir($dir);
+
+                continue;
+            }
             $s = ctype_digit(basename($dir)) ? SocialPost::find((int) basename($dir)) : null;
             if ($s && $s->design && ! $s->media) {
                 $media = self::accept($s, $dir);
@@ -76,6 +108,33 @@ final class Studio
         }
 
         return $done;
+    }
+
+    /** A writer's preview: one real 1200 × 630 JPEG, stored under a random name; the old one is removed. */
+    private static function takeWriter(int $id, string $dir): int
+    {
+        $a = \App\Models\Author::find($id);
+        $f = $dir.'/1.jpg';
+        $i = is_file($f) ? @getimagesize($f) : false;
+        if (! $a || ! $i || $i[2] !== IMAGETYPE_JPEG || $i[0] !== 1200 || $i[1] !== 630 || filesize($f) > 2 * 1024 * 1024) {
+            return 0;
+        }
+        $target = 'media/cards/'.now()->format('Y/m');
+        if (! is_dir(public_path($target))) {
+            mkdir(public_path($target), 0775, true);
+        }
+        CoverImage::guardFolder();
+        $path = $target.'/'.Str::lower(Str::random(24)).'.jpg';
+        if (! @copy($f, public_path($path))) {
+            return 0;
+        }
+        $old = $a->home_og_path;
+        if ($old && str_starts_with($old, '/media/cards/') && ! str_contains($old, '..')) {
+            @unlink(public_path(ltrim($old, '/')));
+        }
+        $a->forceFill(['home_og_path' => '/'.$path, 'home_og_for' => self::writerHash($a)])->saveQuietly();
+
+        return 1;
     }
 
     /** Only real JPEGs and MP4s of sensible size, stored under random names. */

@@ -97,6 +97,35 @@ class WriterPagesController extends Controller
         ]);
     }
 
+    /**
+     * /@slug/ (D337): the writer's short address. Only a writer with published pieces (never a desk byline) answers;
+     * the target is always built from the writer record, so nothing typed in the address can send readers elsewhere.
+     */
+    public function short(string $slug)
+    {
+        $author = Author::where('slug', Slug::normalize(rawurldecode($slug)))->where('is_desk', false)->where('published_count', '>', 0)->first();
+        abort_unless($author, 404);
+
+        return redirect()->to($author->url(), 301);
+    }
+
+    /** The visiting card (D337): ten to an A4 sheet, fronts then backs, with crop marks. Public, not for search. */
+    public function card(string $slug)
+    {
+        $author = Author::where('slug', Slug::normalize($slug))->where('is_desk', false)->first();
+        abort_unless($author && $author->published_count > 0, 404);
+        $line = (string) $author->home_line;
+        if ($line !== '' && ! $author->homeLinePost?->isLive()) {
+            $line = '';
+        }
+
+        return view('lekhok-card', [
+            'seo' => new Seo(title: 'ভিজিটিং কার্ড: '.$author->publicName(), description: 'হাতপাখায় '.$author->publicName().'-এর ভিজিটিং কার্ড।', canonical: Url::to('/lekhok-porichiti/'.rawurlencode($author->slug).'/card'), noindex: true),
+            'author' => $author, 'line' => $line, 'qr' => rescue(fn () => self::qr($author->url()), null, false),
+            'latin' => \App\Support\WriterHome::hasLatinName($author) ? \App\Support\WriterHome::latinName($author) : null,
+        ]);
+    }
+
     /** The writer page's address as a navy QR code (inline SVG), like the certificates (D73). */
     private static function qr(string $url): string
     {

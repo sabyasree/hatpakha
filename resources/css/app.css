@@ -175,3 +175,39 @@ html[data-read-night] [data-reading] .hp-on-page.text-red { color: var(--color-p
 /* D321: বাংলা শিখি: a wrong answer gives a small shake (none for people who ask for less motion) */
 @keyframes hp-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { [class*="animate-[hp-shake"] { animation: none !important; } }
+
+/* লেখকের ঘর (D337): the writer's page as their own little magazine ("ছোট কাগজ"). Only the big line is tilted and
+   hand-lettered; everything a reader must read stays straight, 16px or more, and sized in rem. */
+.ghor-cover { background: var(--color-paper); }
+.ghor-night .ghor-cover { background: var(--color-navy); color: #fff; }
+.ghor-night .ghor-cover .ghor-quote { color: #fff; }
+.ghor-night .ghor-cover .ghor-soft { color: var(--color-peach); }
+.ghor-night .ghor-cover .ghor-issue { border-color: var(--color-peach); color: var(--color-peach); }
+.ghor-night .ghor-cover .ghor-name { background: var(--color-navy); }
+.ghor-night .ghor-photo { background: var(--color-rule); }
+.ghor-issue { border-top: 1.5px solid currentColor; border-bottom: 1px solid var(--color-rule); }
+.ghor-quote span { display: block; }
+/* D340: the three ways a writer's line is set, from what they write most */
+.ghor-line-verse { border-left: 4px solid var(--color-red); padding-left: 1rem; }
+.ghor-line-story .ghor-drop::first-letter { float: left; font-size: 3.4em; line-height: .9; font-weight: 800; color: var(--color-red); margin: .12em .18em 0 0; }
+.ghor-line-essay { border-top: 5px solid var(--color-red); padding-top: .7rem; }
+.ghor-line-essay .ghor-mark { display: inline; color: var(--color-red); font-size: 1.9em; line-height: 0; vertical-align: -.35em; margin-right: .15em; }
+.ghor-night .ghor-line-verse, .ghor-night .ghor-line-essay { border-color: var(--color-peach); }
+.ghor-night .ghor-line-story .ghor-drop::first-letter, .ghor-night .ghor-line-essay .ghor-mark { color: var(--color-peach); }
+.ghor-years { border: 2px dashed currentColor; background: #fff; color: var(--color-navy); }
+.ghor-night .ghor-years { background: var(--color-navy); color: var(--color-peach); }
+.ghor-quote span:first-child { transform: rotate(-1.1deg); }
+.ghor-quote span + span { transform: rotate(.6deg); margin-left: 1.1em; }
+.ghor-photo { position: relative; background: #fff; padding: .4rem .4rem 1rem; transform: rotate(-2.2deg); box-shadow: 0 1px 0 var(--color-rule), 3px 4px 0 rgba(19,33,44,.13); }
+.ghor-photo::before, .ghor-photo::after { content: ""; position: absolute; top: -.4rem; width: 2.6rem; height: .95rem; background: rgba(251,235,216,.88); border: 1px solid rgba(227,154,106,.35); }
+.ghor-photo::before { left: -.75rem; transform: rotate(-38deg); }
+.ghor-photo::after { right: -.75rem; transform: rotate(38deg); }
+.ghor-stamp { border: 1.5px solid currentColor; outline: 1.5px solid currentColor; outline-offset: 2px; }
+.ghor-ticket { clip-path: polygon(.7rem 0, 100% 0, 100% 100%, .7rem 100%, 0 50%); }
+.ghor-clip { clip-path: polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 7px),85% 100%,80% calc(100% - 7px),75% 100%,70% calc(100% - 7px),65% 100%,60% calc(100% - 7px),55% 100%,50% calc(100% - 7px),45% 100%,40% calc(100% - 7px),35% 100%,30% calc(100% - 7px),25% 100%,20% calc(100% - 7px),15% 100%,10% calc(100% - 7px),5% 100%,0 calc(100% - 7px)); }
+.ghor-diary { background-image: repeating-linear-gradient(transparent 0 calc(1.9em - 1px), rgba(227,154,106,.45) calc(1.9em - 1px) 1.9em); line-height: 1.9em; }
+.ghor-tape { position: relative; }
+.ghor-tape::before { content: ""; position: absolute; top: -.55rem; left: 36%; width: 4rem; height: 1.1rem; background: rgba(239,192,141,.75); transform: rotate(-3deg); }
+.ghor-thread { border-left: 2.5px dashed var(--color-red); }
+@media (prefers-contrast: more) { .ghor-diary { background-image: none; } }
+@media print { .ghor-noprint { display: none !important; } }

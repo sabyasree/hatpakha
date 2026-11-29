@@ -19,6 +19,16 @@
 html, body { background: var(--paper); }
 #stage { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--paper); color: var(--navy); font-family: "Anek", sans-serif; }
 #stage.reel { height: 1920px; }
+/* D337: a writer's link preview (1200 × 630): their own line, name and photo, the logo. */
+#stage.og { width: 1200px; height: 630px; display: flex; }
+.og-l { flex: 1; background: var(--peach-light); padding: 56px 60px 48px; display: flex; flex-direction: column; justify-content: space-between; }
+.og-q { font-family: "Galada", "Anek", sans-serif; color: var(--red); line-height: 1.32; }
+.og-n { font-size: 54px; font-weight: 800; line-height: 1.1; }
+.og-s { font-size: 30px; font-weight: 600; color: var(--ink2); margin-top: 8px; }
+.og-r { width: 380px; background: var(--red); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+.og-p { width: 230px; height: 230px; border-radius: 50%; border: 8px solid #fff; background: var(--peach); overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: "Galada", "Anek", sans-serif; font-size: 130px; color: var(--navy); }
+.og-p img { width: 100%; height: 100%; object-fit: cover; }
+.og-b { background: #fff; border-radius: 999px; padding: 10px 30px 6px; font-family: "Galada", "Anek", sans-serif; font-size: 46px; color: var(--red); }
 #stage.dark { background: var(--navy); color: #fff; }
 .grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(19,33,44,.05) 1.2px, transparent 1.3px); background-size: 14px 14px; }
 .fan { position: absolute; right: -150px; top: -30px; width: 620px; transform: rotate(-14deg); opacity: .95; }
@@ -230,8 +240,21 @@ function reel(stage, s, t) {
     }
 }
 
+/** D337: a writer's link preview. s = {t: 'writer', quote, name, sub, initial, photo}. All text by textContent. */
+function writerCard(stage, s) {
+    stage.className = 'og'; stage.replaceChildren();
+    const l = el('div', 'og-l'), q = el('div', 'og-q', '“' + (s.quote || '') + '”'), who = el('div');
+    who.append(el('div', 'og-n', s.name || ''), el('div', 'og-s', s.sub || ''));
+    l.append(q, who);
+    const r = el('div', 'og-r'), p = el('div', 'og-p', s.initial || '');
+    if (s.photo) { const img = document.createElement('img'); img.alt = ''; img.src = s.photo; img.onerror = () => img.remove(); p.textContent = ''; p.append(img); }
+    r.append(p, el('div', 'og-b', 'হাতপাখা'));
+    stage.append(l, r);
+    fit(q, l, 62, 34);
+}
+
 window.LENGTH = LENGTH;
-window.draw = (spec, t) => { const stage = document.getElementById('stage'); t == null ? card(stage, spec) : reel(stage, spec, t); };
+window.draw = (spec, t) => { const stage = document.getElementById('stage'); spec.t === 'writer' ? writerCard(stage, spec) : (t == null ? card(stage, spec) : reel(stage, spec, t)); };
 window.ready = document.fonts.ready;
 </script>
 </body>

@@ -172,6 +172,9 @@ Route::get('/lekhar-dak', [\App\Http\Controllers\WriterPagesController::class, '
 Route::get('/hatpakhay-ki-ache', [\App\Http\Controllers\WriterPagesController::class, 'features'])->name('features');   // what Hatpakha offers (2026-11-29)
 Route::get('/golpo-kobita-likhun', [\App\Http\Controllers\WriterPagesController::class, 'write'])->name('write');   // search: "golpo lekhar website" (2026-11-28)
 Route::get('/lekhok-porichiti/{slug}', [\App\Http\Controllers\WriterPagesController::class, 'profile'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.porichiti');
+Route::get('/lekhok-porichiti/{slug}/card', [\App\Http\Controllers\WriterPagesController::class, 'card'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.card');   // ভিজিটিং কার্ড (D337)
+// লেখকের ঘর (D337): the short address writers print and say aloud; always a 301 to the writer page (the canonical one)
+Route::get('/@{slug}', [\App\Http\Controllers\WriterPagesController::class, 'short'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.short');
 Route::post('/feel/{post}', [\App\Http\Controllers\FeelingsController::class, 'later'])->whereNumber('post')->middleware('throttle:20,1');   // D241
 Route::get('/pathoker-pochhondo', [\App\Http\Controllers\FeelingsController::class, 'index']);   // D232
 Route::get('/chhobi/{post}', [\App\Http\Controllers\FeelingsController::class, 'card'])->whereNumber('post');   // D252: a piece's picture card
@@ -240,6 +243,15 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmailVerified::class])->gr
     Route::post('/account/name', [\App\Http\Controllers\AccountController::class, 'updateName']);
     Route::post('/account/profile', [\App\Http\Controllers\AccountController::class, 'updateProfile'])->middleware('throttle:10,1');
     Route::post('/account/pins', [\App\Http\Controllers\AccountController::class, 'updatePins'])->middleware('throttle:10,1');   // নির্বাচিত লেখা (2026-11-24)
+    // লেখকের ঘর (D337): the writer's line, look and calendar; their books and pieces published elsewhere
+    Route::post('/account/home', [\App\Http\Controllers\WriterHomeController::class, 'update'])->middleware('throttle:10,1');
+    Route::get('/account/home/lines/{post}', [\App\Http\Controllers\WriterHomeController::class, 'lines'])->whereNumber('post')->middleware('throttle:60,1');
+    Route::post('/account/books', [\App\Http\Controllers\WriterHomeController::class, 'book'])->middleware('throttle:10,1');
+    Route::post('/account/books/{book}', [\App\Http\Controllers\WriterHomeController::class, 'book'])->whereNumber('book')->middleware('throttle:10,1');
+    Route::post('/account/books/{book}/delete', [\App\Http\Controllers\WriterHomeController::class, 'deleteBook'])->whereNumber('book')->middleware('throttle:10,1');
+    Route::post('/account/elsewhere', [\App\Http\Controllers\WriterHomeController::class, 'elsewhere'])->middleware('throttle:10,1');
+    Route::post('/account/elsewhere/{item}', [\App\Http\Controllers\WriterHomeController::class, 'elsewhere'])->whereNumber('item')->middleware('throttle:10,1');
+    Route::post('/account/elsewhere/{item}/delete', [\App\Http\Controllers\WriterHomeController::class, 'deleteElsewhere'])->whereNumber('item')->middleware('throttle:10,1');
     Route::post('/account/audio/{post}', [\App\Http\Controllers\AccountController::class, 'audio'])->whereNumber('post')->middleware('throttle:10,1');
     Route::post('/account/change/{post}', [\App\Http\Controllers\AccountController::class, 'requestChange'])->whereNumber('post')->middleware('throttle:10,1');   // D94
     Route::post('/certificate/{code}/picture', [CertificateController::class, 'picture'])->where('code', '[A-Z0-9]{6,16}')->middleware('throttle:10,1');   // the certificate's own share picture (2026-11-26)

@@ -15,6 +15,7 @@ class Certificate extends Model
 
     protected static function booted(): void
     {
+        static::saved(fn (self $c) => \App\Support\WriterHome::forget($c->author_id));   // D337: জীবনপথ and the list
         static::creating(function (self $c) {
             // Unambiguous characters only (no 0/O/1/I), easy to type from a printed copy.
             $c->code ??= Str::upper(Str::of(Str::random(40))->replaceMatches('/[^A-HJ-NP-Z2-9]/i', '')->substr(0, 10));

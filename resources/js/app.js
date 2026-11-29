@@ -941,3 +941,25 @@ const focusWide = document.querySelector('[data-focus-wide]');
 if (focusWide && window.matchMedia('(min-width: 768px)').matches) {
     focusWide.focus();
 }
+
+// Letters left (owner, 2026-11-29: limits people can see). Every text box with a maxlength says how much room is
+// left once three quarters is used, in Bengali digits, so nobody is surprised when typing stops.
+document.querySelectorAll('textarea[maxlength]').forEach((box) => {
+    const max = parseInt(box.getAttribute('maxlength'), 10);
+    if (!max || max < 50) return;
+    const note = document.createElement('span');
+    note.className = 'mt-1 block text-base font-bold text-ink2';
+    note.setAttribute('aria-live', 'polite');
+    note.hidden = true;
+    box.insertAdjacentElement('afterend', note);
+    const bn = (n) => String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+    const show = () => {
+        const left = max - box.value.length;
+        note.hidden = box.value.length < max * 0.75;
+        note.textContent = left > 0 ? `আর ${bn(left)} অক্ষর লেখা যাবে` : 'আর লেখা যাবে না; একটু ছোট করুন';
+        note.classList.toggle('text-red', left <= Math.max(20, max * 0.05));
+    };
+    box.addEventListener('input', show);
+    show();
+});
+

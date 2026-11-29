@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class ProfileImage
 {
-    public const SHAPES = ['avatar' => [480, 480], 'cover' => [1500, 500]];
+    public const SHAPES = ['avatar' => [480, 480], 'cover' => [1500, 500], 'book' => [400, 600]];   // book: a printed book's cover (D337)
 
     public static function store(UploadedFile $file, string $kind): string
     {
@@ -38,7 +38,7 @@ final class ProfileImage
         $w = imagesx($src);
         $h = imagesy($src);
         if ($w < $tw / 2 || $h < $th / 2) {
-            $fail($kind === 'avatar' ? 'ছবিটি অন্তত ২৪০×২৪০ পিক্সেল হতে হবে।' : 'প্রচ্ছদের ছবিটি অন্তত ৭৫০ পিক্সেল চওড়া হতে হবে।');
+            $fail(match ($kind) { 'avatar' => 'ছবিটি অন্তত ২৪০×২৪০ পিক্সেল হতে হবে।', 'book' => 'মলাটের ছবিটি অন্তত ২০০ পিক্সেল চওড়া হতে হবে।', default => 'প্রচ্ছদের ছবিটি অন্তত ৭৫০ পিক্সেল চওড়া হতে হবে।' });
         }
         // Centre crop to the shape, then scale down (never up beyond the source).
         $ratio = $tw / $th;

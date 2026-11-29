@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Posts\Schemas;
 use App\Models\Post;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -39,7 +40,9 @@ class PostForm
                 RichEditor::make('body_html')->label(__('লেখার পাঠ'))->required()
                     ->toolbarButtons([['bold', 'italic', 'underline', 'strike', 'superscript', 'subscript'], ['h3', 'blockquote', 'bulletList', 'orderedList', 'horizontalRule'], ['alignStart', 'alignCenter', 'alignEnd'], ['link', 'clearFormatting', 'undo', 'redo']])
                     // Stored alignment is a ta-* class (D40); the editor reads it as text-align.
-                    ->formatStateUsing(fn (?string $state) => \App\Support\HtmlSanitizer::alignmentForEditor($state)),
+                    ->formatStateUsing(fn (?string $state) => \App\Support\HtmlSanitizer::alignmentForEditor($state))
+                    // D338 (owner: "I can't remove the space between the lines"; "invisible zero-width spaces, I can't fix it")
+                    ->hintAction(self::joinLinesAction()),
             ]),
             Group::make()->columnSpan(1)->schema([
                 // D101: children's pieces: age band and word meanings (the AI teacher suggests; the owner edits)
@@ -222,5 +225,42 @@ class PostForm
                     ->content(fn (?Post $record) => $record?->seo_proposal ? __('প্রস্তাব অপেক্ষায় (উপরে "এসইও প্রস্তাব বসান")') : ($record?->seo_done_at ? __('কাজ হয়েছে').' · '.\App\Support\Bn::num((string) $record->seo_done_at->diffForHumans()) : __('এখনও হয়নি'))),
 ]),
         ]);
+    }
+
+    /**
+     * D338: join lines that stand one per paragraph into stanzas, and drop invisible spaces, on the saved text, with a
+     * live preview. Words never change (BodyFormatter::joinLines refuses otherwise). The open form then takes the new
+     * text, so a later "save" does not write the old one back (the lesson of 2026-11-14).
+     */
+    public static function joinLinesAction(): \Filament\Actions\Action
+    {
+        $modes = ['blank' => __('একলা লাইনগুলো জোড়া দিন; ফাঁকা লাইনে নতুন স্তবক'), 'single' => __('একলা লাইনগুলো জোড়া দিন; আগের স্তবকগুলো যেমন আছে থাকবে'), 'all' => __('পুরো লেখাটা একটাই স্তবক')];
+
+        return \Filament\Actions\Action::make('joinLines')->label(__('লাইনের ফাঁক সরান'))->icon('heroicon-o-bars-3-bottom-left')->color('gray')
+            ->visible(fn (?Post $record) => $record !== null && trim((string) $record->body_html) !== '')
+            ->modalHeading(__('লাইনের মাঝের ফাঁক সরান'))
+            ->modalDescription(__('প্রতিটি লাইন আলাদা অনুচ্ছেদ হলে লাইনের মাঝে বড় ফাঁক দেখায়। এখানে লাইনগুলো জোড়া দিয়ে স্তবক হয়, অদৃশ্য অক্ষরও সরে যায়। শব্দ একটুও বদলায় না। সেভ না-করা বদল থাকলে আগে সেভ করুন।'))
+            ->modalSubmitActionLabel(__('এভাবে বসান'))
+            ->schema([
+                Radio::make('mode')->label(__('কীভাবে জোড়া দেবেন'))->options($modes)->default('blank')->required()->live(),
+                Placeholder::make('preview')->label(__('কেমন দেখাবে'))
+                    ->content(fn (?Post $record, $get) => \App\Filament\Support\Safe::html(fn () => new \Illuminate\Support\HtmlString(
+                        '<div class="hp-join-preview" style="max-height:24rem;overflow:auto;border:1px solid rgba(127,127,127,.3);border-radius:.75rem;padding:.75rem 1rem;line-height:1.8">'
+                        .\App\Support\BodyFormatter::joinLines((string) $record?->body_html, (string) ($get('mode') ?: 'blank')).'</div>'
+                        .'<style>.hp-join-preview p{margin:0 0 1em}</style>'))),
+            ])
+            ->action(function (Post $record, array $data, $livewire) {
+                $new = \App\Support\BodyFormatter::joinLines((string) $record->body_html, (string) ($data['mode'] ?? 'blank'));
+                if (\App\Support\BodyFormatter::$refused) {
+                    \Filament\Notifications\Notification::make()->title(__('এই লেখায় এটা করা গেল না; কিছুই বদলানো হয়নি।'))->danger()->send();
+
+                    return;
+                }
+                $record->forceFill(['body_html' => $new])->save();
+                if (method_exists($livewire, 'refreshFormData')) {
+                    $livewire->refreshFormData(['body_html']);
+                }
+                \Filament\Notifications\Notification::make()->title(__('লাইনের ফাঁক সরানো হয়েছে'))->success()->send();
+            });
     }
 }

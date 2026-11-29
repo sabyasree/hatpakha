@@ -484,3 +484,15 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Desk pieces list: sort by title, status, AI score, audit and tier, and sorting now works inside every tab (D335).
 - [x] /hatpakhay-ki-ache/: everything Hatpakha offers, for writers, readers, players and families, reviewed by UX, marketing and SEO (D336).
 - [x] The about page shows a "হাতপাখায় কী কী আছে, এক পাতায় দেখুন →" button under its text, added in code, so the owner does not edit the page (D336).
+- [x] Desk editor: "লাইনের ফাঁক সরান" joins one-line paragraphs into stanzas with a preview; invisible spaces are removed on save (D338).
+
+## লেখকের ঘর, Phase 1 (D337), 2026-11-29
+- [x] Writer page redesigned as the writer's own little website: own line, timeline, books, pieces elsewhere, publication list with ISSN, day/night, Bengali date, share pictures, visiting card, link preview.
+- [x] Short address `/@name/` (301 to the writer page).
+- [x] Desk light check for books and pieces elsewhere, with an inbox line.
+- [x] Writer's edit page made very simple: six numbered steps, one open at a time, each saves itself (owner request); UX checked on a phone.
+- [ ] **Owner:** after release, open your own writer page, then "ঘর সাজান", and try the steps once.
+- [ ] Phase 2 (later, ask the owner): a writer's own domain name, more looks, readers' notes.
+- [x] Visible limits on text boxes: letters-left note everywhere; নিজের কথা 500, own line 200 (D339).
+- [x] Each writer page shapes itself: line set as verse, story opening or quotation by what they write most; stamps for years, founding writers, first piece's Bengali year (D340).
+- [ ] Later, if the owner wants: one colour choice (red, sky, orange) for the writer's page (mockup shown 2026-11-29).

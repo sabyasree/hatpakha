@@ -69,18 +69,41 @@ final class JsonLd
         ];
     }
 
-    public static function person(Author $a): array
+    /** @param  list<string>  $knowsAbout  the sections the writer writes in (D337) */
+    public static function person(Author $a, array $knowsAbout = []): array
     {
+        $latin = \App\Support\WriterHome::hasLatinName($a) ? \App\Support\WriterHome::latinName($a) : null;
+
         return array_filter([
             '@type' => 'Person',
             '@id' => $a->url().'#person',
             'name' => $a->publicName(),
-            'alternateName' => $a->display_name_bn ? $a->display_name : null,
+            'alternateName' => $latin,
             'url' => $a->url(),
             'description' => $a->bio ? mb_substr(strip_tags($a->bio), 0, 300) : null,
             'image' => $a->avatar_path ? url($a->avatar_path) : null,
             'homeLocation' => $a->city ? ['@type' => 'Place', 'name' => $a->city] : null,
+            'knowsAbout' => array_values(array_filter($knowsAbout)) ?: null,
+            'award' => $a->honour_label ?: null,
+            // only the writer's own profile sites (D337, SEO review): never shops
             'sameAs' => array_values(array_filter((array) $a->links, fn ($u) => is_string($u) && str_starts_with($u, 'https://'))) ?: null,
+        ]);
+    }
+
+    /** A printed book the writer told us about, once an editor has looked (D337). No offers, no ratings. */
+    public static function book(\App\Models\AuthorBook $b, Author $a): array
+    {
+        $isbn = $b->isbn && strlen($b->isbn) === 13 ? $b->isbn : null;
+
+        return array_filter([
+            '@type' => 'Book',
+            'name' => $b->title,
+            'author' => ['@id' => $a->url().'#person'],
+            'isbn' => $isbn,
+            'datePublished' => $b->year ? (string) $b->year : null,
+            'publisher' => $b->publisher ? ['@type' => 'Organization', 'name' => $b->publisher] : null,
+            'inLanguage' => 'bn',
+            'image' => $b->cover_path ? url($b->cover_path) : null,
         ]);
     }
 

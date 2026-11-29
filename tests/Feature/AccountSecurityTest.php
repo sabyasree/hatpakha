@@ -135,7 +135,7 @@ class AccountSecurityTest extends TestCase
 
         $this->makePost(['status' => 'published', 'slug' => 'r1', 'published_at' => now()], $a);
         $a->update(['published_count' => 1]);
-        $this->get($a->url())->assertOk()->assertSee('রিনা সেন')->assertSee($a->avatar_path)->assertSee('কলকাতা')->assertSee('https://rina.example')->assertSee('প্রোফাইল সাজান');
+        $this->get($a->url())->assertOk()->assertSee('রিনা সেন')->assertSee($a->avatar_path)->assertSee('কলকাতা')->assertSee('https://rina.example')->assertSee('ঘর সাজান');
         @unlink(public_path(ltrim($a->avatar_path, '/')));
         @unlink(public_path(ltrim($a->cover_path, '/')));
     }

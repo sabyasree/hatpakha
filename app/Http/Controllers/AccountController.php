@@ -10,6 +10,9 @@ use Illuminate\Http\Request;
 /** "আমার লেখা": the writer's own drafts, submissions and published pieces (Phase 3a/3b). */
 class AccountController extends Controller
 {
+    /** নিজের কথা on the profile: a few lines, about 80-100 words (owner, 2026-11-29). */
+    public const BIO_MAX = 500;
+
     public const STATUS = [   // D169: everyday words (shown with __(); English in lang/en.json)
         'draft' => ['ড্রাফট', 'এখনও পাঠানো হয়নি'],
         'pending' => ['পাঠানো হয়েছে', 'সম্পাদক পড়ছেন'],
@@ -202,7 +205,14 @@ class AccountController extends Controller
         $data = $request->validate([
             'name' => ['required_without:name_bn', 'nullable', 'string', 'min:2', 'max:80'],
             'name_bn' => ['nullable', 'string', 'min:2', 'max:80'],
-            'bio' => ['nullable', 'string', 'max:1000'],
+            // owner, 2026-11-29: "people can't add so big details". 500 letters is about 80-100 words; a longer
+            // bio saved earlier (imported, or set by the desk) is kept as it is until the writer changes it
+            'bio' => ['nullable', 'string', 'max:2000', function ($attribute, $value, $fail) use ($user) {
+                $old = (string) \App\Models\Author::where('user_id', $user->id)->value('bio');
+                if (mb_strlen(trim((string) $value)) > self::BIO_MAX && trim(strip_tags((string) $value)) !== trim($old)) {
+                    $fail(__('নিজের কথা :max অক্ষরের মধ্যে রাখুন (এখন :n)। দু-চার লাইনই যথেষ্ট।', ['max' => \App\Support\Bn::num((string) self::BIO_MAX), 'n' => \App\Support\Bn::num((string) mb_strlen(trim((string) $value)))]));
+                }
+            }],
             'city' => ['nullable', 'string', 'max:60'],
             'website' => ['nullable', 'url:https', 'max:200'],
             'facebook' => ['nullable', 'url:https', 'max:200', 'regex:~^https://(www\.|m\.)?facebook\.com/~i'],

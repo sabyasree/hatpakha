@@ -61,6 +61,38 @@ class MessyPiecesTest extends TestCase
         return $post->fresh();
     }
 
+    /** D338 (owner: "I can't remove the space between the lines"; "invisible zero-width spaces, I can't fix it"). */
+    public function test_lines_one_per_paragraph_join_into_stanzas_and_invisible_spaces_go(): void
+    {
+        $html = "<p>প্রথম স্তবকের এক<br>প্রথম স্তবকের দুই</p><p>একা এক</p><p>\u{200B}</p><p>একা দুই</p><p>\u{FEFF}একা তিন</p>";
+        $blank = \App\Support\BodyFormatter::joinLines($html, 'blank');
+        $this->assertSame("<p>প্রথম স্তবকের এক<br>প্রথম স্তবকের দুই<br>একা এক</p>\n<p>একা দুই<br>একা তিন</p>", $blank);
+        $single = \App\Support\BodyFormatter::joinLines($html, 'single');
+        $this->assertSame("<p>প্রথম স্তবকের এক<br>প্রথম স্তবকের দুই</p>\n<p>একা এক<br>একা দুই<br>একা তিন</p>", $single);
+        $all = \App\Support\BodyFormatter::joinLines($html, 'all');
+        $this->assertSame(1, substr_count($all, '<p>'));
+        foreach ([$blank, $single, $all] as $out) {
+            $this->assertStringNotContainsString("\u{200B}", $out);
+            $this->assertStringNotContainsString("\u{FEFF}", $out);
+            $this->assertSame(\App\Support\BodyFormatter::letters($html), \App\Support\BodyFormatter::letters($out), 'not a letter changes');
+        }
+        // joining letters (ZWJ/ZWNJ) shape Bengali and always stay
+        $this->assertStringContainsString("র\u{200D}্য", \App\Support\BodyFormatter::joinLines("<p>র\u{200D}্য</p>", 'all'));
+
+        // every save drops invisible spaces, so an "empty" paragraph that held one goes too
+        $post = $this->makePost(['body_html' => "<p>এক</p><p>\u{200B}</p><p>দুই</p>"]);
+        $this->assertStringNotContainsString("\u{200B}", $post->fresh()->body_html);
+
+        // the button sits beside the text box on the edit page
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('desk'));
+        $poem = $this->makePost(['body_html' => '<p>এক</p><p>দুই</p><p>তিন</p>']);
+        \Livewire\Livewire::test(EditPost::class, ['record' => $poem->id])->assertOk()->assertSee('লাইনের ফাঁক সরান')
+            ->callAction(\Filament\Actions\Testing\TestAction::make('joinLines')->schemaComponent('body_html'), data: ['mode' => 'all'])
+            ->assertHasNoErrors();
+        $this->assertSame('<p>এক<br>দুই<br>তিন</p>', $poem->fresh()->body_html);
+    }
+
     /** D334: a long serial episode (Bengali goes as \\uXXXX, six bytes a letter) passed Livewire's 1 MB limit on save. */
     public function test_a_long_piece_can_be_saved_from_the_desk_but_a_huge_request_is_still_refused(): void
     {
