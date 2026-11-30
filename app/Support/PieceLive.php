@@ -30,7 +30,7 @@ final class PieceLive
                 $card = Url::to('/chhobi/'.$post->id);
                 if (! $user->mail_opt_out && BulkMail::real()) {
                     $sent += (int) rescue(function () use ($user, $post, $wa, $card) {
-                        $user->notify(new \App\Notifications\TemplateMail('piece_live', ['{লেখা}' => $post->title, '{হোয়াটসঅ্যাপ}' => $wa, '{ছবি}' => $card], $post->url()));
+                        $user->notify(new \App\Notifications\TemplateMail('piece_live', ['{লেখা}' => $post->title, '{হোয়াটসঅ্যাপ}' => $wa, '{ছবি}' => $card], $post->url(), $post->id));
 
                         return true;
                     }, false, true);

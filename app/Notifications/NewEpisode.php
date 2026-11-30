@@ -18,7 +18,7 @@ class NewEpisode extends Notification
 
     public function toMail($notifiable): MailMessage
     {
-        return \App\Support\MailTemplates::mail('new_episode', ['{ধারাবাহিক}' => $this->post->serial->title, '{পর্ব}' => $this->post->episodeLabel(), '{বন্ধের_লিংক}' => $this->unfollowUrl],
-            $this->post->url(), (new MailMessage)->mailer(\App\Support\BulkMail::mailer()));   // D123
+        return \App\Support\WriterLetters::mark(\App\Support\MailTemplates::mail('new_episode', ['{ধারাবাহিক}' => $this->post->serial->title, '{পর্ব}' => $this->post->episodeLabel(), '{বন্ধের_লিংক}' => $this->unfollowUrl],
+            $this->post->url(), (new MailMessage)->mailer(\App\Support\BulkMail::mailer())), 'new_episode', $this->post);   // D123; kept (D350)
     }
 }
