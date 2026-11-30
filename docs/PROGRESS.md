@@ -507,3 +507,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Later: Cloudflare purge on publish (needs an API token); editor-written intros for topic hubs.
 - [x] Sharp header logo, drawn from the original 2013 Illustrator file (same size and name, 4× detail); the vector kept in resources/brand/hatpakha-logo.svg.
 
+- [x] "জনপ্রিয় · ৫০০+ বার পড়া" on a piece from 500 reads, rounded down, never the exact number (D351).
