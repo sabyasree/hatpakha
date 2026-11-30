@@ -19,7 +19,7 @@ class NewFromWriter extends Notification
 
     public function toMail($notifiable): MailMessage
     {
-        return \App\Support\MailTemplates::mail('new_from_writer', ['{লেখক}' => $this->author->publicName(), '{লেখা}' => $this->post->title, '{পরিচিতি}' => (string) $this->post->share_text,
-            '{বন্ধের_লিংক}' => $this->unfollowUrl], $this->post->url(), (new MailMessage)->mailer(\App\Support\BulkMail::mailer()));   // D123
+        return \App\Support\WriterLetters::mark(\App\Support\MailTemplates::mail('new_from_writer', ['{লেখক}' => $this->author->publicName(), '{লেখা}' => $this->post->title, '{পরিচিতি}' => (string) $this->post->share_text,
+            '{বন্ধের_লিংক}' => $this->unfollowUrl], $this->post->url(), (new MailMessage)->mailer(\App\Support\BulkMail::mailer())), 'new_from_writer', $this->post);   // D123; kept (D350)
     }
 }

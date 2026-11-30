@@ -23,6 +23,12 @@ final class WriterLetters
     public const KINDS = [
         'decision_approved' => 'মনোনীত', 'decision_changes' => 'বদল চাওয়া', 'decision_confirm' => 'সম্মতি চাওয়া', 'decision_declined' => 'এবার নয়', 'date_changed' => 'তারিখ বদল', 'confirm_reminder' => 'সম্মতির কথা মনে করানো', 'serial_next' => 'ধারাবাহিক: পরের পর্ব', 'serial_next_soon' => 'ধারাবাহিক: পর্ব আসেনি',
         'writer_note' => 'সম্পাদকের চিঠি', 'certificate_ready' => 'শংসাপত্র', 'honour' => 'সম্মান', 'issue_piece' => 'সংখ্যায় লেখা', 'anthology_piece' => 'সংকলনে লেখা',
+        // D350 (owner: "after a piece is published, is the writer getting e-mails? I don't see those in sent letters; many
+        // are missing"): every letter to a person is kept, not only the editor's decisions. Sign-in and password e-mails
+        // are left out on purpose (their links open the account); the newsletter keeps its own list.
+        'piece_live' => 'লেখা প্রকাশিত', 'submission_received' => 'লেখা পাওয়া গেছে', 'new_comments' => 'লেখায় মন্তব্য', 'comment_reply' => 'মন্তব্যের উত্তর',
+        'kolom_picked' => 'পাঠকের কলমে বাছাই', 'game_title' => 'খেলার খেতাব', 'new_from_writer' => 'অনুসরণকারীকে: নতুন লেখা', 'new_episode' => 'অনুসরণকারীকে: নতুন পর্ব',
+        'relaunch' => 'ফিরে আসার চিঠি',
     ];
 
     public static function mark(MailMessage $mail, string $kind, ?Post $post = null): MailMessage

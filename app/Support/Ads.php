@@ -21,6 +21,15 @@ final class Ads
 
     public const SPOTS = ['home', 'home_2', 'article', 'article_2', 'article_mid', 'sidebar', 'list'];
 
+    /** D352: a piece this long (about 2½ laptop screens of text; the margin beside it, comments and related pieces is far taller) gets a second ad in the wide-screen margin, lower down (owner: "if the piece is very big, give another ad beside it"). */
+    public const SIDE_TWO_MIN_TEXT = 4000;
+
+    /** D352: how many margin ads beside the piece: two for a long one, else one. */
+    public static function sideCount(\App\Models\Post $post): int
+    {
+        return self::textLength((string) $post->body_html) >= self::SIDE_TWO_MIN_TEXT ? 2 : 1;
+    }
+
     public static function client(): string
     {
         return (string) (config('services.adsense.client') ?: 'ca-'.self::PUBLISHER);

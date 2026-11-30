@@ -57,6 +57,28 @@ class ReviewTest extends TestCase
         $this->assertSame(1, \App\Models\SentLetter::count());
     }
 
+    /** D350: "your piece is live" and the other letters to people are kept too; sign-in mails are not. */
+    public function test_the_piece_is_live_letter_and_others_are_kept(): void
+    {
+        config(['app.url' => 'https://hatpakha.com', 'mail.default' => 'array', 'mail.off_live' => 'allow']);
+        [$post, $writer] = $this->submission('জলোচ্ছ্বাসের আগে ও পরে');
+        $writer->forceFill(['email' => 'lekhok@example.test', 'email_verified_at' => now()])->save();
+        $post->forceFill(['status' => 'published', 'published_at' => now()->subMinutes(5)])->saveQuietly();
+        if (! \App\Support\BulkMail::real()) {
+            $writer->notify(new \App\Notifications\TemplateMail('piece_live', ['{লেখা}' => $post->title, '{হোয়াটসঅ্যাপ}' => 'https://wa.me/', '{ছবি}' => 'https://hatpakha.com/'], $post->url(), $post->id));
+        } else {
+            \App\Support\PieceLive::send();
+        }
+        $letter = \App\Models\SentLetter::where('kind', 'piece_live')->sole();
+        $this->assertSame($post->id, $letter->post_id);
+        $this->assertSame('lekhok@example.test', $letter->to_email);
+
+        $writer->notify(new \App\Notifications\FormReceived('submission', 'নতুন লেখা'));
+        $this->assertSame(1, \App\Models\SentLetter::where('kind', 'submission_received')->count());
+        $writer->sendPasswordResetNotification('token');
+        $this->assertSame(0, \App\Models\SentLetter::where('subject', 'like', '%পাসওয়ার্ড%')->count(), 'password mails are never kept');
+    }
+
     public function test_bengali_titles_get_readable_latin_urls(): void
     {
         $this->assertSame('brishtir-din', Transliterate::slug('বৃষ্টির দিন'));

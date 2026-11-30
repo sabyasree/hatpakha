@@ -16,6 +16,19 @@ class MagazineTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** The issues here are November's: a fixed day in November, so the tests never depend on when they run. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-11-24 10:00:00', 'UTC'));
+    }
+
+    protected function tearDown(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     private function issue(): Issue
     {
         $issue = Issue::create(['slug' => '2026-11', 'title' => 'অগ্রহায়ণ সংখ্যা', 'status' => 'published', 'published_at' => now(), 'editor_note' => 'শীতের প্রথম হাওয়া।']);

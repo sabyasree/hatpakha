@@ -43,7 +43,7 @@ class AdsTest extends TestCase
         $this->assertSame(3, substr_count($html, 'class="hp-ad-pending"'), 'Article, second article and the wide-screen side ad');
         $this->assertStringContainsString('>বিজ্ঞাপন<', $html);
         $this->assertGreaterThan(strpos($html, 'গল্পের লাইন'), strpos($html, 'data-ad-slot="3"'), 'Never before or inside the text');
-        $this->assertStringContainsString('min-[1280px]:block', $html, 'The side ad only on laptop-wide screens (D167: from 1280px, narrow)');
+        $this->assertStringContainsString('min-[1280px]:flex', $html, 'The side ad only on laptop-wide screens (D167: from 1280px, narrow)');
         $this->assertStringContainsString('w-[160px]', $html);
         $this->assertStringContainsString('min-[1500px]:w-[300px]', $html);
 
@@ -65,9 +65,15 @@ class AdsTest extends TestCase
         $this->assertSame(1, substr_count($html, 'অনুচ্ছেদ 20 '), 'The story itself is cut, not changed: every paragraph once');
         $this->assertMatchesRegularExpression('#</p></div>\s*<aside class="my-8 !mb-2 !mt-10" aria-label="বিজ্ঞাপন">#', $html, 'Between whole paragraphs');
         $this->assertStringContainsString('লেখাটি চলছে', $html, 'Readers are told the story goes on after the ad');
+        $this->assertSame(2, substr_count($html, 'data-side-ad'), 'D352: a long piece gets a second ad in the wide-screen margin');
+        $this->assertSame(2, substr_count($html, 'data-ad-slot="5"'));
+        $this->assertDoesNotMatchRegularExpression('/data-ad-slot="5"[^>]*data-ad-format="vertical"/', $html, 'D353: the margin ad takes any size that fits');
+        $this->assertDoesNotMatchRegularExpression('/data-ad-slot="5"[^>]*full-width-responsive/', $html, 'and never stretches out of the margin');
 
         $short = $this->makePost(['slug' => 'short-story', 'format' => 'prose', 'body_html' => '<p>'.str_repeat('গল্পের লাইন। ', 300).'</p>']);
-        $this->assertStringNotContainsString('data-ad-slot="7"', $this->get($short->url())->getContent(), 'Short pieces: none');
+        $shortHtml = $this->get($short->url())->getContent();
+        $this->assertStringNotContainsString('data-ad-slot="7"', $shortHtml, 'Short pieces: none');
+        $this->assertSame(1, substr_count($shortHtml, 'data-side-ad'), 'A shorter piece keeps one margin ad');
         $poem = $this->makePost(['slug' => 'long-poem', 'format' => 'poem', 'body_html' => $paras]);
         $this->assertStringNotContainsString('data-ad-slot="7"', $this->get($poem->url())->getContent(), 'Poems: never');
         $post->forceFill(['no_ads' => true])->save();

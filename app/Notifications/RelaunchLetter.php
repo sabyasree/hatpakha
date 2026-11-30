@@ -29,6 +29,6 @@ class RelaunchLetter extends Notification
             $mail->line(new \Illuminate\Support\HtmlString(nl2br(e(trim($para)))));
         }
 
-        return $mail->action('উত্তর দিন', $this->link)->salutation('— হাতপাখা সম্পাদকমণ্ডলী');
+        return \App\Support\WriterLetters::mark($mail->action('উত্তর দিন', $this->link)->salutation('— হাতপাখা সম্পাদকমণ্ডলী'), 'relaunch');   // kept (D350)
     }
 }

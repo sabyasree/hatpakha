@@ -507,3 +507,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Later: Cloudflare purge on publish (needs an API token); editor-written intros for topic hubs.
 - [x] Sharp header logo, drawn from the original 2013 Illustrator file (same size and name, 4× detail); the vector kept in resources/brand/hatpakha-logo.svg.
 
+- [x] "জনপ্রিয় · ৫০০+ বার পড়া" on a piece from 500 reads, rounded down, never the exact number (D351).
+- [x] A long piece (4,000+ characters) gets a second ad in the wide-screen margin, lower down (D352).
+- [x] Margin ad accepts any fitting size, to raise AdSense coverage (D353). [ ] Check coverage again mid-December; at ~60% consider in-text ads in more stories.
+- [x] Filament 5.11 → 5.12.3 for the security advisories of 2026-11-28 (CI audit); five new desk strings in Bengali.

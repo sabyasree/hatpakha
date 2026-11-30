@@ -5,6 +5,11 @@
 return array (
   'notifications' => 
   array (
+    'rejected' => 
+    array (
+      'title' => 'ইমেল ঠিকানা বদলানো গেল না',
+      'body' => 'ইমেল বদলানো শেষ হয়নি। আবার ইমেল ঠিকানা বদলানোর চেষ্টা করুন।',
+    ),
     'unavailable' => 
     array (
       'title' => 'এই ইমেল ঠিকানাটি আর পাওয়া যাচ্ছে না।',

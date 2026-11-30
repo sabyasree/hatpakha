@@ -7,7 +7,7 @@
         <div class="mb-1 text-center text-[11px] font-semibold tracking-wide text-ink2">বিজ্ঞাপন</div>
         <div class="flex items-center justify-center" style="min-height: {{ $height }}px">
             <ins class="hp-ad-pending" style="display:block; width:100%; min-height: {{ $height }}px" data-ad-client="{{ \App\Support\Ads::client() }}" data-ad-slot="{{ $slotId }}"
-                @if ($spot === 'sidebar') data-ad-format="vertical" @else data-ad-format="auto" data-full-width-responsive="true" @endif></ins>
+                @if ($spot === 'sidebar') data-ad-format="auto" {{-- D353: any size that fits the margin, not only tall ones --}} @else data-ad-format="auto" data-full-width-responsive="true" @endif></ins>
         </div>
     </aside>
 @endif
