@@ -517,5 +517,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Response card right under the last line; feeling → one correct sentence (counts from 5) → comment box with a fitting question (D356).
 - [ ] Two weeks after release (about 17 Dec): compare taps and comments per 100 reads with the two weeks before.
 - [x] X profile in the footer, Organization sameAs and twitter:site (D357). [ ] Owner decides on paid automatic X posting (about $6 a month for one linked post a day).
-- [x] Automatic posting to X through Buffer's free plan, behind a switch in মার্কেটিং (D358).
-- [ ] **Owner:** Buffer → Settings → API → create a key; add `BUFFER_API_KEY=…` to production ENV_FILE; after the release press "পরেরটা এখনই দিন" once in মার্কেটিং → X, check the post on X, then switch automatic posting on.
+- [x] Automatic posting to X and LinkedIn through Buffer's free plan, a switch each in মার্কেটিং (D358).
+- [ ] **Owner:** Buffer → Settings → API → create a key; add `BUFFER_API_KEY=…` to production ENV_FILE; after the release press "পরেরটা এখনই দিন" once for X and once for LinkedIn in মার্কেটিং → Buffer, check both posts, then switch automatic posting on. When LinkedIn approves the direct app: connect it (D342), then remove LinkedIn from Buffer.

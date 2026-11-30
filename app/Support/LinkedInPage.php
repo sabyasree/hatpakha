@@ -288,7 +288,8 @@ final class LinkedInPage
     /** Where a post can be seen on LinkedIn. */
     public static function linkTo(SocialPost $s): ?string
     {
-        return $s->li_post_id ? 'https://www.linkedin.com/feed/update/'.$s->li_post_id.'/' : null;
+        // D358: a post sent through Buffer has no LinkedIn address of its own here
+        return $s->li_post_id && ! str_starts_with((string) $s->li_post_id, 'buffer:') ? 'https://www.linkedin.com/feed/update/'.$s->li_post_id.'/' : null;
     }
 
     /** The piece's or issue's own share picture (the one Facebook shows), when it is a file on this server. */
