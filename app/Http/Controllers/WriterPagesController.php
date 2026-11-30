@@ -103,7 +103,8 @@ class WriterPagesController extends Controller
      */
     public function short(string $slug)
     {
-        $author = Author::where('slug', Slug::normalize(rawurldecode($slug)))->where('is_desk', false)->where('published_count', '>', 0)->first();
+        // D344: asks for a live piece itself, not the kept count (which could lag behind a scheduled piece)
+        $author = Author::where('slug', Slug::normalize(rawurldecode($slug)))->where('is_desk', false)->whereHas('posts', fn ($q) => $q->published())->first();
         abort_unless($author, 404);
 
         return redirect()->to($author->url(), 301);
@@ -113,7 +114,7 @@ class WriterPagesController extends Controller
     public function card(string $slug)
     {
         $author = Author::where('slug', Slug::normalize($slug))->where('is_desk', false)->first();
-        abort_unless($author && $author->published_count > 0, 404);
+        abort_unless($author && $author->posts()->published()->exists(), 404);
         $line = (string) $author->home_line;
         if ($line !== '' && ! $author->homeLinePost?->isLive()) {
             $line = '';

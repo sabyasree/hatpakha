@@ -500,4 +500,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Automatic LinkedIn posting built: one admin sign-in, one post a weekday, switch in মার্কেটিং (D342).
 - [ ] **Owner:** create the LinkedIn developer app, get "Community Management API" approved, add the three keys to ENV_FILE, sign in once from /desk → মার্কেটিং, then switch automatic posting on.
 - [x] Writer page redesign for phone and computer (D343); checked on four real writers' pages locally.
+- [x] Writers whose pieces were scheduled are counted once the pieces are live; short address and visiting card fixed (D344).
 
