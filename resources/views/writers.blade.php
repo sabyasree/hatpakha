@@ -44,7 +44,7 @@
                     <li class="border-b border-rule">
                         <a href="{{ $w['author']->url() }}" class="flex min-h-16 items-center gap-3 py-2 hover:bg-peach-light/60">
                             @if ($w['author']->avatar_path)
-                                <img src="{{ $w['author']->avatar_path }}" alt="" loading="lazy" width="48" height="48" class="h-12 w-12 flex-none rounded-full border-2 border-navy object-cover">
+                                <img src="{{ $w['author']->avatar_path }}" alt="{{ $w['author']->publicName() }}" loading="lazy" width="48" height="48" class="h-12 w-12 flex-none rounded-full border-2 border-navy object-cover">
                             @else
                                 <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full border-2 border-navy bg-peach-light text-xl font-extrabold text-red" aria-hidden="true">{{ mb_substr($w['name'], 0, 1) }}</span>
                             @endif

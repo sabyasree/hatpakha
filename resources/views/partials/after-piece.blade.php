@@ -110,7 +110,7 @@
                 <li class="w-[44%] flex-none snap-start sm:w-[calc(25%-.6rem)]">
                     <a href="{{ $r->url() }}" class="lift block h-full overflow-hidden rounded-2xl border-2 border-navy bg-white hover:bg-peach-light">
                         @if ($r->hasCardImage())
-                            <picture class="contents">{!! \App\Support\Images::source($r->featured_image_path, '300px') !!}<img src="{{ asset($r->featured_image_path) }}" alt="" loading="lazy" width="300" height="200" class="aspect-[3/2] w-full object-cover"></picture>
+                            <picture class="contents">{!! \App\Support\Images::source($r->featured_image_path, '300px') !!}<img src="{{ asset($r->featured_image_path) }}" alt="{{ $r->title }}" loading="lazy" width="300" height="200" class="aspect-[3/2] w-full object-cover"></picture>
                         @else
                             {{-- A7: no picture: the house title card (the title is on it), never a lone letter --}}
                             <x-title-card :post="$r" class="!aspect-[3/2] !rounded-none border-b-2 border-navy" />

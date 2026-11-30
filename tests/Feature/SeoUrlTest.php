@@ -122,6 +122,19 @@ class SeoUrlTest extends TestCase
     }
 
     /** D93: old member-profile pages (/user/{login}/?profiletab=…) 301 to the writer's page, never 404. */
+    public function test_piece_pictures_are_described_by_their_titles(): void
+    {
+        // Seobility, 2026-11-30: 60 of 61 pictures on the home page had no description. A piece's picture is described by
+        // its title, so Google Images can show it (the piece's own description wins when the editor wrote one).
+        $p = $this->makePost(['slug' => 'nodir-dhare', 'title' => 'নদীর ধারে', 'featured_image_path' => 'media/n.jpg', 'featured_image_width' => 1200, 'featured_image_height' => 800]);
+        $this->get('/nodir-dhare/')->assertOk()->assertSee('alt="নদীর ধারে"', false);
+        $p->forceFill(['featured_image_alt' => 'নদীর ধারে নৌকো'])->saveQuietly();
+        $this->get('/nodir-dhare/')->assertSee('alt="নদীর ধারে নৌকো"', false);
+        $card = \Illuminate\Support\Facades\Blade::render('<x-title-card :post="$p" />', ['p' => $p->fresh()]);
+        $this->assertStringContainsString('alt="নদীর ধারে"', $card);
+        $this->assertStringContainsString('বাংলা অনলাইন সাহিত্য পত্রিকা | Bengali Magazine</title>', $this->get('/')->getContent());
+    }
+
     public function test_old_member_profile_urls_go_to_the_writer_page(): void
     {
         $author = \App\Models\Author::create(['slug' => 'shee-maitree9', 'display_name' => 'Maitree Shee']);

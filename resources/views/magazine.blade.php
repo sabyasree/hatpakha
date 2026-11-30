@@ -243,7 +243,7 @@
                 @foreach ($writers as $w)
                     {{-- D261 (owner): the writer's profile photo beside the name, only when they have set one --}}
                     <div class="mag-writer">
-                        @if ($w->avatar_path)<img src="{{ $w->avatar_path }}" alt="" loading="lazy" class="mag-writer-photo">@endif
+                        @if ($w->avatar_path)<img src="{{ $w->avatar_path }}" alt="{{ $w->publicName() }}" loading="lazy" class="mag-writer-photo">@endif
                         <div>
                             <h3>{{ $w->publicName() }}</h3>
                             @if (filled($w->bio))<p>{{ \Illuminate\Support\Str::limit(strip_tags($w->bio), 220) }}</p>@endif

@@ -64,7 +64,7 @@
                         <li>
                             <a href="{{ $p->url() }}" class="flex h-full flex-col overflow-hidden rounded-xl border-2 border-navy bg-white hover:bg-peach-light">
                                 @php($v = \App\Support\Images::variants($p->featured_image_path))
-                                <img src="{{ $v ? reset($v) : asset(ltrim($p->featured_image_path, '/')) }}" alt="" loading="lazy" class="h-28 w-full border-b-2 border-navy object-cover md:h-36">
+                                <img src="{{ $v ? reset($v) : asset(ltrim($p->featured_image_path, '/')) }}" alt="{{ $p->title }}" loading="lazy" class="h-28 w-full border-b-2 border-navy object-cover md:h-36">
                                 <span class="flex flex-col gap-1 p-3">
                                     @if ($p->section)<span class="hidden self-start rounded-full px-2 text-xs font-bold md:inline {{ $tag($p->section->slug) }}">{{ $p->section->name_bn }}</span>@endif
                                     <span class="font-serif font-bold leading-snug md:text-lg">{{ $p->title }}</span>
