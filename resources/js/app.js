@@ -1,7 +1,7 @@
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.
 const article = document.querySelector('[data-view]');
-if (article && navigator.sendBeacon) {
+if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driving a browser are not readers
     const ref = document.referrer ? new URL(document.referrer).hostname : '';
     const src = !ref ? '' : ref === location.hostname ? 'internal'
         : /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(ref) ? 'search'
@@ -148,15 +148,15 @@ document.querySelectorAll('form[data-toggle]').forEach((form) => {
             const kind = form.dataset.toggle;
             if (kind === 'feel') {   // D231: one of five; the others in the row are switched off and every count refreshed
                 const bn = (n) => (n ? new Intl.NumberFormat('bn-BD').format(n) : '');
+                const total = Object.values(d.counts || {}).reduce((a, n) => a + (n || 0), 0);   // D356: no counts until 5 answers in all
                 form.closest('[data-feelings]').querySelectorAll('button[data-feeling]').forEach((b) => {
                     const on = d.feeling === b.dataset.feeling;
                     b.setAttribute('aria-pressed', on ? 'true' : 'false');
                     ['bg-red', 'text-white', 'border-red'].forEach((c) => b.classList.toggle(c, on));
                     ['bg-white', 'border-navy'].forEach((c) => b.classList.toggle(c, !on));
-                    b.querySelector('[data-count]').textContent = bn((d.counts || {})[b.dataset.feeling]);
+                    b.querySelector('[data-count]').textContent = total >= 5 ? bn((d.counts || {})[b.dataset.feeling]) : '';
                 });
-                const thanks = document.querySelector('[data-feel-thanks]');   // D241: ask for a line now; nothing is focused
-                if (thanks) thanks.hidden = !d.feeling;
+                window.hpAfterFeel?.(d, total);   // D356: one sentence, and the comment box opens with a question
             } else if (kind === 'like') {
                 btn.classList.toggle('bg-red', d.on); btn.classList.toggle('text-white', d.on); btn.classList.toggle('border-red', d.on);
                 btn.querySelector('[aria-hidden]').textContent = d.on ? '♥' : '♡';
@@ -963,3 +963,47 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
     show();
 });
 
+
+// D356: the response card right under the last line. Until a feeling is chosen only the five feelings show; after it, one
+// sentence in that feeling's own words and the comment box with a question that fits it. Nothing is focused (no keyboard pops
+// up); a guest's name field appears once they start typing. Without JavaScript the whole form is simply there.
+(() => {
+    const card = document.querySelector('[data-reaction-card]');
+    if (!card) return;
+    const form = card.querySelector('#comment-form');
+    const area = form?.querySelector('textarea');
+    const show = (sel, on) => card.querySelectorAll(sel).forEach((el) => { el.hidden = !on; });
+    const typing = (on) => show('[data-when-typing]', on);
+    const open = () => { show('[data-after-feel]', true); show('[data-before-feel]', false); };
+    if (card.querySelector('button[data-feeling][aria-pressed="true"]')) card.setAttribute('data-felt', '');   // a guest's earlier answer, from this phone
+    const needed = form && (form.querySelector('[role="alert"]') || area?.value.trim() || location.hash === '#comment-form');
+    if (card.hasAttribute('data-felt') || needed) open(); else { show('[data-after-feel]', false); show('[data-before-feel]', true); }
+    if (!(area?.value.trim() || form?.querySelector('[role="alert"]'))) typing(false);
+    area?.addEventListener('focus', () => typing(true));
+    area?.addEventListener('input', () => typing(true));
+    card.querySelector('[data-open-comment]')?.addEventListener('click', () => { open(); area?.focus(); });
+    window.hpAfterFeel = (d, total) => {
+        const thanks = card.querySelector('[data-feel-thanks]');
+        const btn = d.feeling ? card.querySelector(`button[data-feeling="${d.feeling}"]`) : null;
+        if (!btn) { card.removeAttribute('data-felt'); if (thanks) thanks.hidden = true; return; }
+        card.setAttribute('data-felt', '');
+        const n = (d.counts || {})[d.feeling] || 0;
+        const bn = (x) => new Intl.NumberFormat('bn-BD').format(x);
+        const sees = !!card.dataset.writerSees;   // desk pieces and old poets: nobody to tell
+        let first;
+        let rest = sees ? ' লেখক জানতে পারবেন।' : '';
+        if (n <= 1) { first = 'আপনিই প্রথম জানালেন।'; rest = sees ? ' ধন্যবাদ, লেখক জানতে পারবেন।' : ' ধন্যবাদ!'; }
+        else if (total >= 5) first = 'আপনিসহ ' + btn.dataset.said.replace(':n', bn(n)) + '।';
+        else first = 'ধন্যবাদ!';
+        if (thanks) {
+            const b = document.createElement('strong');
+            b.className = 'font-extrabold';
+            b.textContent = first;
+            thanks.replaceChildren(b, document.createTextNode(rest));
+            thanks.hidden = false;
+        }
+        const ask = card.querySelector('[data-ask-here]');
+        if (ask && btn.dataset.ask) ask.textContent = btn.dataset.ask;
+        open();
+    };
+})();

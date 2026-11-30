@@ -282,6 +282,35 @@ class Marketing extends Page
         Notification::make()->title($ok ? __('LinkedIn-এ পোস্ট হয়েছে') : __('LinkedIn-এ যায়নি').': '.$why)->{$ok ? 'success' : 'danger'}()->send();
     }
 
+    /** D358: a network's automatic mode through Buffer (x or linkedin), the owner's switch (D42), admins only. */
+    public function toggleBufferAuto(string $net): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin() || ! isset(\App\Support\BufferPosts::NETWORKS[$net])) {
+            return;
+        }
+        $on = \App\Support\BufferPosts::toggle($net);
+        $label = \App\Support\BufferPosts::NETWORKS[$net]['label'];
+        AuditLog::record('marketing.buffer_auto', null, ['network' => $net, 'on' => $on]);
+        Notification::make()->title($on ? __(':network-এ নিজে থেকে পোস্ট চালু হয়েছে', ['network' => $label]) : __(':network-এ নিজে থেকে পোস্ট বন্ধ হয়েছে', ['network' => $label]))->success()->send();
+    }
+
+    /** D358: send a network's next post through Buffer now (to try it, or on a busy day). */
+    public function bufferNow(string $net): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin() || ! isset(\App\Support\BufferPosts::NETWORKS[$net])) {
+            return;
+        }
+        $label = \App\Support\BufferPosts::NETWORKS[$net]['label'];
+        $s = \App\Support\BufferPosts::next($net);
+        if (! $s) {
+            Notification::make()->title(__(':network-এ দেওয়ার মতো পোস্ট এখন নেই', ['network' => $label]))->warning()->send();
+
+            return;
+        }
+        [$ok, $why] = \App\Support\BufferPosts::publish($s, $net, auth()->id());
+        Notification::make()->title($ok ? __(':network-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)', ['network' => $label]) : __(':network-এ যায়নি', ['network' => $label]).': '.$why)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
     public function linkedInDisconnect(): void
     {
         if (! \App\Filament\Support\Deleting::isAdmin()) {

@@ -31,7 +31,7 @@ class CommentTest extends TestCase
         $post = $this->makePost(['slug' => 'nodi']);
         Comment::create(['post_id' => $post->id, 'author_name' => 'ক', 'body' => 'দেখা যাবে', 'status' => 'approved']);
         Comment::create(['post_id' => $post->id, 'author_name' => 'খ', 'body' => 'লুকানো থাকবে', 'status' => 'pending']);
-        $this->get('/nodi/')->assertOk()->assertSee('লেখাটি পড়ে কেমন লাগল')->assertSee('দেখা যাবে')->assertDontSee('লুকানো থাকবে')
+        $this->get('/nodi/')->assertOk()->assertSee('লেখককে কিছু বলুন…')->assertSee('দেখা যাবে')->assertDontSee('লুকানো থাকবে')
             ->assertSee('আপনার নাম')->assertSee('/login/?next=', false);
     }
 

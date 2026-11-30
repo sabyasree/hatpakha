@@ -83,6 +83,44 @@
         </x-filament::section>
     @endif
 
+    {{-- D358: X and LinkedIn through Buffer's free plan: one row each, with its own switch. LinkedIn's row goes away by itself
+         once the direct LinkedIn connection above is ready. --}}
+    @if (\App\Support\BufferPosts::configured())
+        <x-filament::section icon="heroicon-o-chat-bubble-bottom-center-text">
+            <x-slot name="heading">{{ __('Buffer দিয়ে পোস্ট (X, LinkedIn)') }}</x-slot>
+            @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-bottom:.5rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে Buffer-এ কিছু যায় না।') }}</p>@endunless
+            <div style="display:grid;gap:1rem">
+                @foreach (\App\Support\BufferPosts::NETWORKS as $net => $n)
+                    @continue (! \App\Support\BufferPosts::serves($net))
+                    @php
+                        $bOn = \App\Support\BufferPosts::auto($net);
+                        $bNext = \App\Support\BufferPosts::next($net);
+                        $bChan = json_decode((string) \App\Models\Setting::get($n['channel']), true);
+                        $bLast = \App\Models\SocialPost::whereNotNull($n['id'])->latest('updated_at')->first();
+                        $bFailed = \App\Models\SocialPost::whereNotNull($n['error'])->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+                    @endphp
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
+                        <div style="max-width:46rem">
+                            <b>{{ $n['label'] }} · {{ $bOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                            <p class="hp-muted" style="margin-top:.2rem">{{ $net === 'x' ? __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।') : __('সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হলে এটা নিজে থেকে বন্ধ হবে; তখন Buffer থেকে LinkedIn সরিয়ে দিন।') }}</p>
+                            @if (filled($bChan['name'] ?? null))<p class="hp-muted" style="margin-top:.2rem">{{ __('Buffer-এর অ্যাকাউন্ট') }}: {{ $bChan['name'] }}</p>@endif
+                            <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $bNext?->title ?? __('এখন কিছু নেই') }}</p>
+                            @if ($bLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: {{ $bLast->title }}</p>@endif
+                            @if ($bFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $bFailed->title }} ({{ $bFailed->{$n['error']} }})</p>@endif
+                        </div>
+                        @if ($isAdmin)
+                            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                                <x-filament::button :color="$bOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleBufferAuto('{{ $net }}')"
+                                    wire:confirm="{{ $bOn ? __(':network-এ নিজে থেকে পোস্ট বন্ধ করবেন?', ['network' => $n['label']]) : __('চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে :network-এ যাবে। চালু করবেন?', ['network' => $n['label']]) }}">{{ $bOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                                @if ($bNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="bufferNow('{{ $net }}')" wire:confirm="{{ __('পরের পোস্টটি এখনই :network-এ দেবেন?', ['network' => $n['label']]) }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </x-filament::section>
+    @endif
+
     {{-- D182: the plan for today and tomorrow, today's WhatsApp message, and what the numbers taught --}}
     <x-filament::section icon="heroicon-o-calendar-days" collapsible>
         <x-slot name="heading">{{ __('আজ ও কালের পোস্ট') }}</x-slot>

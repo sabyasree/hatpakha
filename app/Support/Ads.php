@@ -10,8 +10,9 @@ namespace App\Support;
  */
 final class Ads
 {
-    /** D167: a long story or article gets one ad near its middle (owner): only above this much text (about 8 phone screens). */
-    public const MID_MIN_TEXT = 9000;
+    /** D167: a long story or article gets one ad near its middle (owner). D354: from 4,000 characters (about 4 phone screens; was 9,000),
+     * because real readers are on phones and most never reach the ads after the piece. */
+    public const MID_MIN_TEXT = 4000;
 
     /** ...and never before this much text has been read (about 3 phone screens). */
     public const MID_MIN_BEFORE = 3000;

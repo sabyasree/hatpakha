@@ -72,6 +72,10 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Artisan::call('hatpakha:back
 Schedule::call(fn () => \App\Support\FacebookPage::due())->name('facebook timed posts')->everyFiveMinutes()->withoutOverlapping(10);
 // D342: LinkedIn, one post a weekday morning when the owner's switch is on (live site only)
 Schedule::call(fn () => \App\Support\LinkedInPage::autoPost())->name('linkedin post')->weekdays()->dailyAt('10:40')->timezone('Asia/Kolkata')->withoutOverlapping(10);
+// D358: X and LinkedIn through Buffer, one a weekday each; off until the owner's switches. LinkedIn through Buffer stops by
+// itself once the direct LinkedIn connection above is ready.
+Schedule::call(fn () => \App\Support\BufferPosts::autoPost('x'))->name('x post (buffer)')->weekdays()->dailyAt('18:40')->timezone('Asia/Kolkata')->withoutOverlapping(10);
+Schedule::call(fn () => \App\Support\BufferPosts::autoPost('linkedin'))->name('linkedin post (buffer)')->weekdays()->dailyAt('10:42')->timezone('Asia/Kolkata')->withoutOverlapping(10);
 // D182 (owner, 2026-11-13: "I want fully automatic"): the marketing plan. Each evening tomorrow's riddle card and reel
 // are planned (again at dawn, harmlessly); every five minutes whatever is due goes out in its own format; the analyst
 // reads the numbers each morning and writes the week's lessons on Sunday night. docs/MARKETING.md

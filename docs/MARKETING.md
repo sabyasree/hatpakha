@@ -154,5 +154,8 @@ card, moves the posting times and the reel mix by fixed rules, and writes a shor
 - WhatsApp Channels: [Nieman Lab](https://www.niemanlab.org/2023/12/channels-change-the-publishing-game-on-whatsapp/), [Twipe](https://www.twipemobile.com/strategies-news-publishers-use-on-whatsapp-channels-for-audience-engagement/)
 - Feed ranking: [Hootsuite](https://blog.hootsuite.com/facebook-algorithm/), [Buffer](https://buffer.com/resources/instagram-reach-engagement-analysis/), [Net Influencer](https://www.netinfluencer.com/instagram-carousels-outperform-reels-for-larger-accounts-content-performance-benchmarks-show/)
 
+## X and LinkedIn through Buffer (D358)
+One post each Monday to Friday, when the owner's switch for that network in /desk → মার্কেটিং is on: X at 18:40, LinkedIn at 10:42 Kolkata, the same choice as the direct LinkedIn posting, with the Facebook text cut to fit and the piece's link last (the network draws its card). Sent through Buffer's free plan (`BUFFER_API_KEY` in ENV_FILE); X itself charges per post. LinkedIn through Buffer stops by itself once the direct LinkedIn connection below is ready; then remove LinkedIn from Buffer.
+
 ## LinkedIn (D342)
 One post Monday to Friday at 10:40 Kolkata, when the owner's switch in /desk → মার্কেটিং is on: the oldest of the last week's posts about a piece, an issue, a writer, a collection, a contest, a poster or an announcement, with the Facebook text. A piece or issue goes as a link card. Riddles, games and reels stay on Facebook and Instagram. An admin signs in to LinkedIn once (about every two months, unless LinkedIn renews it by itself).

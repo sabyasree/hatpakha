@@ -3,7 +3,7 @@
      reader scrolls near it (the layout's script turns it into a real AdSense unit). Nothing shows off the live site,
      on pages that don't allow ads, or before the spot's slot id is set. --}}
 @if ($spot && \App\Support\Ads::on() && ($slotId = \App\Support\Ads::slot($spot)))
-    <aside class="my-8 {{ $class }}" aria-label="বিজ্ঞাপন">
+    <aside class="hp-ad my-8 {{ $class }}" aria-label="বিজ্ঞাপন">
         <div class="mb-1 text-center text-[11px] font-semibold tracking-wide text-ink2">বিজ্ঞাপন</div>
         <div class="flex items-center justify-center" style="min-height: {{ $height }}px">
             <ins class="hp-ad-pending" style="display:block; width:100%; min-height: {{ $height }}px" data-ad-client="{{ \App\Support\Ads::client() }}" data-ad-slot="{{ $slotId }}"

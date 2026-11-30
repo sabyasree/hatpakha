@@ -188,6 +188,8 @@
         @else
         <div class="hp-mark my-10 text-center font-hand text-3xl text-red">সমাপ্ত</div>
         @endif
+        {{-- D356: how the piece left the reader, right where it ends --}}
+        @include('partials.reaction-card')
         @foreach (\App\Models\Collection::forPost($post->id) as $col)
             {{-- D97 (UX review): right where the piece ends, the next piece of its collection --}}
             @foreach ([\App\Models\Collection::nextAfter($col['ids'], $post->id)] as $nextPost)

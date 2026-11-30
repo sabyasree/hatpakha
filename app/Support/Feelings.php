@@ -28,6 +28,18 @@ final class Feelings
         'stay' => ['মনে থেকে যাবে', ':n জনের মনে থেকে যাবে', 'যে লেখা পাঠকের মনে থেকে গেছে', 'it will stay with them'],
     ];
 
+    /** D356: after a reader chooses, the comment box asks a question that fits the feeling (UX review: a specific question gets more comments). */
+    public const QUESTIONS = [
+        'touched' => 'কোথায় ছুঁয়ে গেল?',
+        'think' => 'কী ভাবাল?',
+        'smile' => 'কোন জায়গায় হাসলেন?',
+        'surprise' => 'কোথায় চমকালেন?',
+        'stay' => 'কোন লাইনটা মনে থেকে যাবে?',
+    ];
+
+    /** D356: a piece's counts are shown only from this many answers in all; "১ জন" makes a piece look unread. */
+    public const SHOW_COUNTS_FROM = 5;
+
     /** Fewer answers than this in the month and nobody is named: a handful of friends must not decide it. */
     public const MIN = 10;
 
