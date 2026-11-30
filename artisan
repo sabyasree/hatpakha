@@ -6,6 +6,14 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
 
+// D355: while a release is copying files (deploy.yml sets this marker before the upload and removes it at the end), the
+// minute's scheduled run waits: half-copied vendor/ files crashed a background job once (2026-12-01, Filament update).
+// A marker older than 30 minutes (a release that stopped half-way) is ignored, so the clock never stops for long.
+$hpDeploying = __DIR__.'/storage/framework/deploying';
+if (($argv[1] ?? '') === 'schedule:run' && is_file($hpDeploying) && time() - filemtime($hpDeploying) < 1800) {
+    exit(0);
+}
+
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 

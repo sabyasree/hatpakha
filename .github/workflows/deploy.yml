@@ -92,7 +92,9 @@ jobs:
         run: |
           # Pre-rendered page (storage/framework/maintenance.php) is served by public/index.php before
           # Laravel boots, so visitors see it even while vendor/ is half uploaded. Never fails the deploy.
+          # D355: the marker makes the every-minute scheduler wait until the release is done (see artisan).
           ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "cd '${DEPLOY_PATH}' && \
+            { mkdir -p storage/framework && touch storage/framework/deploying || true; } && \
             { php artisan down --render=errors::503 --retry=30 --refresh=30 2>/dev/null || php artisan down --retry=30 || true; }"
 
       - name: Upload code (keeps .env, storage and old media on the server)
@@ -137,7 +139,8 @@ jobs:
             php artisan filament:optimize; \
             php artisan hatpakha:move-covers --no-ansi; \
             find public/build/assets -type f -mtime +14 -delete 2>/dev/null || true; \
-            php artisan up"
+            php artisan up; \
+            rm -f storage/framework/deploying"
 
       # D122: empty Cloudflare's copy of the pages after each release, so nobody gets a page from before it.
       # Optional: needs CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN (a token with only "Zone → Cache Purge") in the environment.
