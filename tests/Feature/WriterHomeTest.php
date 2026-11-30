@@ -277,6 +277,23 @@ class WriterHomeTest extends TestCase
         $this->get('/author/manorama/')->assertOk()->assertSee('ghor-line-story', false)->assertDontSee('ghor-line-verse', false);
     }
 
+    public function test_a_scheduled_first_piece_counts_once_it_is_live(): void
+    {
+        // D344: the short address of a writer whose only piece was scheduled said "not found" once it was live
+        [, $author] = $this->writer();
+        $p = $this->makePost(['title' => 'জলোচ্ছ্বাসের আগে ও পরে', 'status' => 'scheduled', 'published_at' => now()->addHours(2)], $author);
+        $author->refreshCount();
+        $this->assertSame(0, $author->fresh()->published_count);
+        $this->get('/@manorama/')->assertNotFound();
+
+        Carbon::setTestNow(now()->addHours(2)->addMinutes(10));   // the time comes; nothing saves the piece
+        $this->get('/@manorama/')->assertStatus(301)->assertHeader('Location', \App\Support\Url::to('/author/manorama'));
+        $this->get('/lekhok-porichiti/manorama/card/')->assertOk();
+        $this->assertSame(0, $author->fresh()->published_count);
+        $this->assertSame(1, \App\Models\Author::recountJustLive());
+        $this->assertSame(1, $author->fresh()->published_count);
+    }
+
     public function test_the_studio_draws_a_link_preview_for_writers_with_a_line(): void
     {
         [, $author] = $this->writer();

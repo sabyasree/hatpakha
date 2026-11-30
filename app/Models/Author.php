@@ -107,6 +107,21 @@ class Author extends Model
         return collect($ids)->map(fn ($id) => $posts->get($id))->filter()->values();
     }
 
+    /**
+     * D344: a scheduled piece goes live when its time comes, without being saved, so the count kept on its writers
+     * (short address, visiting card, indexing, sitemap) missed it: a writer whose first piece was scheduled stayed at 0.
+     * Every ten minutes, the writers of pieces that went live in the last hour are counted again.
+     */
+    public static function recountJustLive(): int
+    {
+        $ids = \Illuminate\Support\Facades\DB::table('author_post')->join('posts', 'posts.id', '=', 'author_post.post_id')
+            ->where('posts.status', 'scheduled')->whereBetween('posts.published_at', [now()->subHour(), now()])
+            ->distinct()->pluck('author_post.author_id');
+        static::whereIn('id', $ids)->get()->each->refreshCount();
+
+        return $ids->count();
+    }
+
     /** Keeps published_count right (it decides full vs compact profile and indexing). */
     public function refreshCount(): void
     {
