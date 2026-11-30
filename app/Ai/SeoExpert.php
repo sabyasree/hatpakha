@@ -44,6 +44,10 @@ final class SeoExpert
             return 'not approved';
         }
         $text = mb_substr(trim(html_entity_decode(strip_tags(preg_replace(['~<br\s*/?>~i', '~</p>~i'], ["\n", "\n\n"], (string) $post->body_html)))), 0, 3500);
+        // SEO audit, 2026-11-30 (D347): a piece that is only a picture gave a made-up description; nothing to read, nothing written
+        if (count(preg_split('/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY)) < 3) {
+            return 'too little text';
+        }
         $tags = Tag::withCount('posts')->orderByDesc('posts_count')->limit(150)->pluck('name')->implode(', ');
         $candidates = Post::published()->with('authors')->whereKeyNot($post->id)
             ->where(fn ($q) => $q->where('section_id', $post->section_id)->orWhereHas('tags', fn ($t) => $t->whereIn('tags.id', $post->tags()->pluck('tags.id'))))

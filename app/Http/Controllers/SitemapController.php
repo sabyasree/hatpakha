@@ -103,7 +103,7 @@ class SitemapController extends Controller
     {
         $pages = max(1, (int) ceil(Post::published()->count() / self::PER_FILE));
         $max = fn (...$dates) => collect($dates)->filter()->map(fn ($d) => \Illuminate\Support\Carbon::parse($d))->max();
-        $files = collect(range(1, $pages))->map(fn ($n) => ['sitemap-posts-'.$n.'.xml', $max(Post::published()->orderBy('id')->forPage($n, self::PER_FILE)->pluck('updated_at')->max())])
+        $files = collect(range(1, $pages))->map(fn ($n) => ['sitemap-posts-'.$n.'.xml', $max(Post::published()->orderBy('id')->forPage($n, self::PER_FILE)->get(['id', 'published_at', 'content_modified_at', 'updated_at'])->map->contentDate()->max())])
             ->merge([
                 ['sitemap-sections.xml', $max(Section::where('is_active', true)->max('updated_at'), Post::published()->max('published_at'))],
                 ['sitemap-authors.xml', $max(Author::where('published_count', '>=', 3)->max('updated_at'))],
@@ -119,10 +119,10 @@ class SitemapController extends Controller
         $urls = match (true) {
             str_starts_with($type, 'posts-') => Post::published()->orderBy('id')
                 ->forPage((int) substr($type, 6), self::PER_FILE)
-                ->get(['id', 'slug', 'updated_at', 'featured_image_path', 'featured_image_width', 'noindex'])
+                ->get(['id', 'slug', 'updated_at', 'published_at', 'content_modified_at', 'featured_image_path', 'featured_image_width', 'noindex'])
                 ->reject->noindex
-                ->map(fn (Post $p) => ['loc' => $p->url(), 'lastmod' => $p->updated_at, 'image' => $p->featured_image_path && $p->featured_image_width >= 400 ? asset($p->featured_image_path) : null]),
-            $type === 'sections' => Section::where('is_active', true)->get()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])
+                ->map(fn (Post $p) => ['loc' => $p->url(), 'lastmod' => $p->contentDate(), 'image' => $p->featured_image_path && $p->featured_image_width >= 400 ? asset($p->featured_image_path) : null]),
+            $type === 'sections' => Section::where('is_active', true)->where('slug', '!=', 'dharabahik')->whereHas('posts', fn ($q) => $q->published())->get()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])
                 ->push(['loc' => Url::to('/archive'), 'lastmod' => now(), 'image' => null])
                 ->when(ArchiveController::liveIssues()->isNotEmpty(), fn ($c) => $c->push(['loc' => Url::to('/sonkha'), 'lastmod' => now(), 'image' => null]))   // all issues (2026-11-12)
                 ->push(['loc' => Url::to('/khela'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D174: the daily word game

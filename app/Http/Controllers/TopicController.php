@@ -33,9 +33,9 @@ class TopicController extends Controller
         abort_if($posts->currentPage() > 1 && $posts->isEmpty(), 404);
 
         $seo = new Seo(
-            title: $title.($posts->currentPage() > 1 ? " — পাতা {$posts->currentPage()}" : ''),
+            title: $title.($posts->currentPage() > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $posts->currentPage()) : ''),
             description: $intro,
-            canonical: $posts->currentPage() > 1 ? $request->fullUrl() : null,
+            canonical: $posts->currentPage() > 1 ? \App\Support\Url::page($request, $posts->currentPage()) : null,
             // A topic with too few pieces stays out of Google (thin page) until the archivist or the desk fills it.
             noindex: $posts->total() < Topics::MIN || $posts->currentPage() > 1,
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['বিষয়', Url::to('/bishoy')], [$name, Topics::url($slug)]])],

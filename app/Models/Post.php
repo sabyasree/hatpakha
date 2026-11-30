@@ -33,6 +33,7 @@ class Post extends Model
     {
         return [
             'published_at' => 'datetime',
+            'content_modified_at' => 'datetime',
             'submitted_at' => 'datetime',
             'noindex' => 'boolean',
             'audit_reasons' => 'array',
@@ -123,6 +124,10 @@ class Post extends Model
             }
         });
         static::saving(function (self $post) {
+            // SEO audit, 2026-11-30 (D347): "last changed" for Google means the words changed, not any save
+            if ($post->exists && $post->isDirty(['title', 'body_html', 'excerpt'])) {
+                $post->content_modified_at = now();
+            }
             // D293: topics chosen in the desk are the desk's; the archivist never changes them. Saving a piece that was
             // never sorted, with no topic ticked, leaves it for the archivist.
             if ($post->isDirty('topics') && ! $post->isDirty('topics_by')) {
@@ -318,6 +323,14 @@ class Post extends Model
     public function hasCardImage(): bool
     {
         return $this->featured_image_path && ($this->featured_image_width ?? 0) >= 600;   // cards are ~300px wide: sharp at 2x
+    }
+
+    /** D347: when the words last changed, for the sitemap and structured data (not every save of the row). */
+    public function contentDate(): ?\Illuminate\Support\Carbon
+    {
+        $changed = $this->content_modified_at ? \Illuminate\Support\Carbon::parse($this->content_modified_at) : null;
+
+        return $changed && $this->published_at && $changed->gt($this->published_at) ? $changed : ($this->published_at ?? $changed ?? $this->updated_at);
     }
 
     public function metaTitle(): string

@@ -135,6 +135,33 @@ class SeoUrlTest extends TestCase
         $this->assertStringContainsString('বাংলা অনলাইন সাহিত্য পত্রিকা | Bengali Magazine</title>', $this->get('/')->getContent());
     }
 
+    public function test_site_audit_rules_hold(): void
+    {
+        // D347 (SEO crawl, 2026-11-30)
+        $poetry = \App\Models\Section::firstOrCreate(['slug' => 'poetry'], ['name_bn' => 'কবিতা', 'format' => 'poem']);
+        $writer = \App\Models\Author::create(['slug' => 'test-writer', 'display_name' => 'Test Writer']);
+        foreach (range(1, 25) as $i) {
+            $this->makePost(['slug' => 'k'.$i, 'title' => 'কবিতা '.$i, 'section_id' => $poetry->id, 'published_at' => now()->subDays($i)], $writer);
+        }
+        // page 2's canonical: the slashed path and only ?page=2 (not a redirect, not utm words)
+        $this->get('/category/poetry/?page=2&utm_source=x')->assertOk()->assertSee('<link rel="canonical" href="'.\App\Support\Url::to('/category/poetry').'?page=2">', false)
+            ->assertSee('পাতা ২');
+        $this->get('/category/poetry/?page=9')->assertNotFound();
+        // "last changed" follows the words, not any save
+        $p = \App\Models\Post::where('slug', 'k1')->first();
+        $p->forceFill(['noindex' => true])->save();
+        $this->assertNull($p->fresh()->content_modified_at);
+        $p->forceFill(['title' => 'কবিতা এক'])->save();
+        $this->assertNotNull($p->fresh()->content_modified_at);
+        // the sitemap lists only sections with live pieces
+        \App\Models\Section::firstOrCreate(['slug' => 'anugolpo'], ['name_bn' => 'অণুগল্প', 'format' => 'prose']);
+        $xml = $this->get('/sitemap-sections.xml')->getContent();
+        $this->assertStringContainsString('/category/poetry/', $xml);
+        $this->assertStringNotContainsString('/category/anugolpo/', $xml);
+        // /@name without the slash reaches the writer page in one step
+        $this->get('/@test-writer')->assertStatus(301)->assertHeader('Location', \App\Support\Url::to('/author/test-writer'));
+    }
+
     public function test_old_member_profile_urls_go_to_the_writer_page(): void
     {
         $author = \App\Models\Author::create(['slug' => 'shee-maitree9', 'display_name' => 'Maitree Shee']);

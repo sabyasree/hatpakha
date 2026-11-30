@@ -96,7 +96,7 @@ class AgentReadyTest extends TestCase
         $this->travelBack();
 
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('#<loc>[^<]+sitemap-posts-1\.xml</loc><lastmod>2026-11-01T10:00:00\+0\d:\d\d</lastmod>#', $xml);
+        $this->assertMatchesRegularExpression('#<loc>[^<]+sitemap-posts-1\.xml</loc><lastmod>2026-10-31T10:00:00\+0\d:\d\d</lastmod>#', $xml);
         $this->assertStringContainsString('sitemap-sections.xml</loc><lastmod>', $xml);
 
         preg_match_all('#<script type="application/ld\+json"[^>]*>(.*?)</script>#s', $this->get('/')->assertOk()->getContent(), $m);

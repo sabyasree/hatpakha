@@ -49,7 +49,7 @@ final class JsonLd
             'sameAs' => [self::WIKIDATA],
             'inLanguage' => 'bn',
             'url' => Url::to('/'),
-            'publisher' => ['@id' => Url::to('/').'#org'],
+            'publisher' => ['@type' => 'Organization', '@id' => Url::to('/').'#org', 'name' => 'হাতপাখা', 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]],   // D347: whole, not only a pointer to the home page
         ];
     }
 
@@ -80,7 +80,7 @@ final class JsonLd
             'name' => $a->publicName(),
             'alternateName' => $latin,
             'url' => $a->url(),
-            'description' => $a->bio ? mb_substr(strip_tags($a->bio), 0, 300) : null,
+            'description' => $a->bio ? mb_substr(html_entity_decode(strip_tags($a->bio), ENT_QUOTES | ENT_HTML5), 0, 300) : null,
             'image' => $a->avatar_path ? url($a->avatar_path) : null,
             'homeLocation' => $a->city ? ['@type' => 'Place', 'name' => $a->city] : null,
             'knowsAbout' => array_values(array_filter($knowsAbout)) ?: null,
@@ -121,9 +121,9 @@ final class JsonLd
             'url' => $p->url(),
             'mainEntityOfPage' => $p->url(),
             'datePublished' => $p->published_at?->toAtomString(),
-            'dateModified' => $p->updated_at?->toAtomString(),
+            'dateModified' => $p->contentDate()?->toAtomString(),
             'author' => $p->authors->map(fn (Author $a) => self::person($a))->values()->all(),
-            'publisher' => ['@id' => Url::to('/').'#org'],
+            'publisher' => ['@type' => 'Organization', '@id' => Url::to('/').'#org', 'name' => 'হাতপাখা', 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]],   // D347: whole, not only a pointer to the home page
             'isPartOf' => $p->issue ? self::issue($p->issue) : ['@id' => Url::to('/').'#periodical'],
             'image' => $p->hasLargeImage() ? asset($p->featured_image_path) : null,
             'wordCount' => count(preg_split('/\s+/u', trim(strip_tags($p->body_html)), -1, PREG_SPLIT_NO_EMPTY)),
@@ -137,8 +137,8 @@ final class JsonLd
             '@id' => $i->url().'#issue',
             'name' => $i->title,
             'url' => $i->url(),
-            'datePublished' => $i->published_at?->toDateString(),
-            'isPartOf' => ['@id' => Url::to('/').'#periodical'],
+            'datePublished' => $i->published_at?->toDateString() ?? (preg_match('/^(\d{4})-(\d{2})$/', (string) $i->slug, $m) ? $m[1].'-'.$m[2].'-01' : null),
+            'isPartOf' => ['@type' => 'Periodical', '@id' => Url::to('/').'#periodical', 'name' => 'হাতপাখা', 'issn' => '2321-3035'],
         ]);
     }
 
