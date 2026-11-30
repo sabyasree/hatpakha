@@ -505,4 +505,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] **Owner:** Cloudflare redirect rule www → hatpakha.com (one hop); Wikidata and ISSN record checks; backlink weeks 1–4 (docs/SEO-PLAN.md).
 - [x] Cloudflare serves its copy while refreshing; serial episode markup; picture-only pieces out of Google; সংকলন ↔ বিষয় links (D348).
 - [ ] Later: Cloudflare purge on publish (needs an API token); editor-written intros for topic hubs.
+- [x] Sharp header logo, drawn from the original 2013 Illustrator file (same size and name, 4× detail); the vector kept in resources/brand/hatpakha-logo.svg.
 

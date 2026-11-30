@@ -59,6 +59,7 @@ Schedule::call(function () {
     \App\Models\Certificate::autoIssue();   // D73: certificates for newly published pieces (no AI)
     \App\Support\Milestones::detect();      // D78: once a day, writers' milestones for the owner to approve (no AI)
     \App\Models\Author::recountJustLive();   // D344: a scheduled piece goes live without a save; its writers' counts follow
+    \App\Support\IndexNow::newPieces();      // D349: pieces too (D312 covered only reference pages), the moment they are live
 })->name('follow notices')->everyTenMinutes()->withoutOverlapping(10);
 
 
