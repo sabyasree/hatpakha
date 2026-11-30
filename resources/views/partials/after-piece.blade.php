@@ -1,7 +1,8 @@
 {{-- D241 (owner, with two UX reviews: "the scroll is too much... he is not able to find it... first show me the
      design"; then "2nd ad at the end; cards in one line, horizontal scroll"). Everything under a piece, in the order
      a reader needs it:
-       1. one card: how the piece left them, the comment box, and the way to the comments
+       1. one card: how the piece left them, the comment box, and the way to the comments (D356: now right under the
+          last line, partials/reaction-card, included from post.blade.php)
        2. more pieces, as cards in one line that scrolls sideways (A5: right after the card)
        3. sending the piece on, in worded buttons
        4. the first ad, after a clear gap (never against a button)
@@ -30,73 +31,7 @@
     $wa = config('services.social.whatsapp');
 @endphp
 
-{{-- 1. The response card --}}
-<section id="reactions" data-md-skip class="mt-8 scroll-mt-24 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6" aria-labelledby="reactions-h">
-    <h2 id="reactions-h" class="text-center font-hand text-3xl font-normal text-red">পড়ে কেমন লাগল?</h2>
-    <div class="mt-3 flex flex-wrap items-center justify-center gap-2" data-feelings>
-        @foreach (Feelings::LIST as $key => [$label])
-            {{-- D252: a reader without an account taps too, no sign-in (POST /feel, once a phone); the phone remembers which --}}
-            <form method="POST" action="{{ auth()->check() ? route('like', $post) : Url::to('/feel/'.$post->id) }}" data-toggle="feel" @guest data-guest="{{ $post->id }}" @endguest>@csrf<input type="hidden" name="feeling" value="{{ $key }}">
-                <button data-feeling="{{ $key }}" class="flex min-h-12 items-center gap-2 rounded-full border-2 px-4 font-bold {{ $mine === $key ? 'border-red bg-red text-white' : 'border-navy bg-white' }}" aria-pressed="{{ $mine === $key ? 'true' : 'false' }}">
-                    <span>{{ $label }}</span> <span data-count class="tabular-nums" @if ($feel[$key]) title="{{ Bn::num((string) $feel[$key]) }} জন" @endif>{{ $feel[$key] ? Bn::num((string) $feel[$key]) : '' }}</span></button>
-            </form>
-        @endforeach
-    </div>
-    <p class="mt-2 text-center text-sm text-ink2">
-        @if ($post->likes_count){{ Bn::num((string) $post->likes_count) }} জন পাঠক জানিয়েছেন। @endif
-        একটি বেছে নিন; আবার টিপলে ফিরিয়ে নেওয়া যায়।
-    </p>
-
-    @unless ($kids)
-        {{-- Shown the moment a feeling is chosen: the best time to ask for a line (nothing is focused, nothing jumps) --}}
-        <p data-feel-thanks @if (! session('felt')) hidden @endif class="mt-3 rounded-xl bg-sky-tint p-3 font-semibold text-sky-night" role="status">ধন্যবাদ! আপনার কথাটা লেখকের কাছে পৌঁছবে। কোন জায়গাটা সবচেয়ে ভালো লাগল, নিচে দু লাইনে লিখুন।</p>
-        @if (session('comment_status'))
-            <p class="mt-3 rounded-xl bg-sky-tint p-3 font-semibold" role="status">{{ session('comment_status') }}</p>
-        @endif
-
-        {{-- Comment form (D39). Plain text; guests write with a name only and are always checked by an editor. --}}
-        <form id="comment-form" method="POST" action="{{ route('comment.store', $post) }}" class="mt-4 scroll-mt-24">
-            @csrf
-            <input type="hidden" name="started" value="{{ \App\Http\Controllers\CommentController::startedToken() }}">
-            <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-            <label class="block">
-                <span class="mb-1 block text-lg font-bold">লেখককে দু লাইন লিখুন</span>
-                <textarea name="body" rows="2" enterkeyhint="send" required minlength="2" maxlength="3000" placeholder="লেখাটি পড়ে কেমন লাগল? এখানে লিখুন…"
-                    class="block w-full rounded-xl border-2 border-navy bg-paper p-3 text-lg leading-relaxed focus:border-sky-deep focus:bg-white">{{ old('parent_id') ? '' : old('body') }}</textarea>
-            </label>
-            @if (! old('parent_id'))@error('body')<p class="mt-2 font-semibold text-red" role="alert">{{ $message }}</p>@enderror @endif
-            @auth
-                <p class="mt-2 text-sm text-ink2"><strong class="text-navy">{{ $me->name }}</strong> হিসেবে লিখছেন</p>
-            @else
-                <label class="mt-2 block">
-                    <span class="sr-only">আপনার নাম</span>
-                    <input name="name" type="text" value="{{ old('name') }}" required minlength="2" maxlength="80" autocomplete="name" placeholder="আপনার নাম"
-                        class="block h-12 w-full rounded-xl border-2 border-navy bg-paper px-4 text-lg focus:border-sky-deep focus:bg-white">
-                </label>
-                @error('name')<p class="mt-2 font-semibold text-red" role="alert">{{ $message }}</p>@enderror
-                <x-turnstile action="comment" class="mt-2" :lazy="true" appearance="interaction-only" />
-            @endauth
-            <label class="mt-1 flex min-h-11 items-center gap-2 text-sm text-ink2">
-                <input type="checkbox" name="not_featured" value="1" class="h-6 w-6 accent-red" @checked(old('not_featured'))>
-                প্রথম পাতার "পাঠকের চিঠি"-তে দেখাবেন না
-            </label>
-            <button class="mt-1 flex h-12 w-full items-center justify-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">মতামত পাঠান</button>
-            <p class="mt-2 text-center text-xs text-ink2">
-                @guest সম্পাদক দেখে প্রকাশ করেন। <a class="inline-flex min-h-11 items-center font-bold text-sky-night underline" href="{{ Url::to('/login') }}?next={{ rawurlencode($here.'#reactions') }}">লগ-ইন করে লিখলে</a> তাড়াতাড়ি প্রকাশ পায়। @endguest
-                ভদ্র ও প্রাসঙ্গিক মতামত প্রকাশ পায়। লিংক, ওয়েবসাইট বা ই-মেলের ঠিকানা দেওয়া যায় না।
-            </p>
-        </form>
-
-        {{-- A5 (research 2026-11): the comments are shown once, in the list further down; here only the way there --}}
-        <div class="mt-4 border-t border-rule pt-3">
-            @if ($comments->isEmpty())
-                <p class="text-ink2">এখনও কেউ লেখেননি। প্রথম মতামতটি আপনার হোক।</p>
-            @else
-                <a href="#comments" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">{{ Bn::num((string) ($comments->count() + $comments->sum(fn ($c) => $c->replies->count()))) }}টি মতামত পড়ুন ↓</a>
-            @endif
-        </div>
-    @endunless
-</section>
+{{-- 1. The response card now sits right under the last line (D356): partials/reaction-card, included from post.blade.php --}}
 
 {{-- 1b. The first ad (D354: moved up from after the share buttons, where most phone readers never got to): after the response card, never between
      the text and the card; a rule and clear space above it, so it is never under a thumb that was aiming at a button --}}

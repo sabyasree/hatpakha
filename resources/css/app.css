@@ -227,3 +227,9 @@ html[data-read-night] [data-reading] .hp-on-page.text-red { color: var(--color-p
 /* D354: an ad spot AdSense could not fill is hidden (label and reserved space), never left as an empty "বিজ্ঞাপন" box.
    It is only ever asked for when it is about to come into view (D111), so hiding it moves nothing the reader is looking at. */
 .hp-ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+
+/* D356: the response card. Counts show once the reader has chosen (and the server sends them only from 5 answers);
+   the chosen feeling carries a tick as well as the red fill, so it does not rest on colour alone. */
+[data-reaction-card]:not([data-felt]) [data-count] { display: none; }
+.hp-tick { display: none; }
+[aria-pressed="true"] > .hp-tick { display: inline; }

@@ -514,3 +514,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Phone-first ads and a bot filter (D354): programs get no Analytics/ads/read count; empty ad spots hidden; in-text ad from 4,000 characters; first ad right after the response card.
 - [ ] Owner, about 2 weeks after release: Analytics → Tech: desktop share and the square screen sizes should drop; AdSense: impressions per page view and coverage.
 - [x] Scheduler waits while a release copies files (D355), after a one-off crash during the Filament update.
+- [x] Response card right under the last line; feeling → one correct sentence (counts from 5) → comment box with a fitting question (D356).
+- [ ] Two weeks after release (about 17 Dec): compare taps and comments per 100 reads with the two weeks before.
