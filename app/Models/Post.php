@@ -362,7 +362,9 @@ class Post extends Model
         }
         $kind = $this->kindLabel() !== 'লেখা' ? $this->kindLabel() : ($this->section?->name_bn ?? '');
         $writer = $this->authors->first(fn ($a) => ! $a->is_desk)?->publicName() ?? '';
-        if ($writer !== '' && mb_stripos($base, $writer) !== false) {
+        // a search title written for the piece (by the editor or the SEO expert) already says what it needs: the writer is
+        // not added again (live check: "তিন দেশের গল্প | ড. গৌতম ভট্টাচার্য — গৌতম ভট্টাচার্য্য")
+        if ($writer !== '' && (mb_stripos($base, $writer) !== false || filled($this->seo_title))) {
             $writer = '';
         }
         $more = implode(', ', array_filter([$kind !== '' && mb_stripos($base, $kind) === false ? $kind : '', $writer]));

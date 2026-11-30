@@ -14,7 +14,7 @@ class SearchTitlesTest extends TestCase
     public function test_old_brand_endings_are_dropped_and_the_page_adds_hatpakha_once(): void
     {
         $post = $this->makePost(['slug' => 'dheu', 'status' => 'published', 'title' => 'ঢেউ', 'seo_title' => 'ঢেউ | Hatpakha - An online bengali english magazine']);
-        $this->get($post->url())->assertSee('<title>ঢেউ — কবিতা, Test Writer | হাতপাখা</title>', false);   // D346: what it is and whose
+        $this->get($post->url())->assertSee('<title>ঢেউ — কবিতা | হাতপাখা</title>', false);   // D346: what it is (its own search title already set: no writer added)
 
         $this->assertSame('Diwali Delight', Post::withoutOldBrand('Diwali Delight | HATPAKHA | An online magazine'));
         $this->assertSame('Mahalaya - Birendra Krishna Bhadra', Post::withoutOldBrand('Mahalaya - Birendra Krishna Bhadra | Hatpakha - An online magazine'));
@@ -49,6 +49,8 @@ class SearchTitlesTest extends TestCase
         $this->assertSame('নদী — গল্প, Test Writer', $a->fresh()->searchTitle());
         $named = $this->makePost(['slug' => 'named', 'title' => 'Test Writer-এর চিঠি', 'section_id' => $story->id, 'format' => 'prose']);
         $this->assertSame('Test Writer-এর চিঠি — গল্প', $named->fresh()->searchTitle(), 'the writer is not named twice');
+        $own = $this->makePost(['slug' => 'tin-desh', 'title' => 'তিন দেশের গল্প', 'seo_title' => 'তিন দেশের গল্প | ড. টেস্ট রাইটার', 'section_id' => $story->id, 'format' => 'prose']);
+        $this->assertSame('তিন দেশের গল্প | ড. টেস্ট রাইটার', $own->fresh()->searchTitle(), 'a written search title is not given the writer again');
         $en = $this->makePost(['slug' => 'river', 'title' => 'River', 'language' => 'en']);
         $this->assertSame('River', $en->fresh()->searchTitle(), 'English pieces keep their own title');
     }
