@@ -120,7 +120,7 @@ class WriterHomeTest extends TestCase
             ->assertSee('হোয়াটসঅ্যাপে পাঠান')->assertSee('ফেসবুকে দিন')->assertSee('/@manorama/', false)
             ->assertDontSee('এই খবরটা শেয়ার করুন')                                // only the writer sees those
             ->getContent();
-        $this->assertStringContainsString('<title>মনোরমা চক্রবর্তী (Manorama Chakraborty) — লেখা ও পরিচয়', $html);
+        $this->assertStringContainsString('<title>মনোরমা চক্রবর্তী (Manorama Chakraborty) — কবিতা', $html);
         $this->assertStringContainsString('"@type":"ProfilePage"', $html);
         $this->assertStringContainsString('"alternateName":"Manorama Chakraborty"', $html);
         $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);

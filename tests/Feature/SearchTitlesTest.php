@@ -14,7 +14,7 @@ class SearchTitlesTest extends TestCase
     public function test_old_brand_endings_are_dropped_and_the_page_adds_hatpakha_once(): void
     {
         $post = $this->makePost(['slug' => 'dheu', 'status' => 'published', 'title' => 'ঢেউ', 'seo_title' => 'ঢেউ | Hatpakha - An online bengali english magazine']);
-        $this->get($post->url())->assertSee('<title>ঢেউ | হাতপাখা</title>', false);
+        $this->get($post->url())->assertSee('<title>ঢেউ — কবিতা, Test Writer | হাতপাখা</title>', false);   // D346: what it is and whose
 
         $this->assertSame('Diwali Delight', Post::withoutOldBrand('Diwali Delight | HATPAKHA | An online magazine'));
         $this->assertSame('Mahalaya - Birendra Krishna Bhadra', Post::withoutOldBrand('Mahalaya - Birendra Krishna Bhadra | Hatpakha - An online magazine'));
@@ -39,5 +39,17 @@ class SearchTitlesTest extends TestCase
             $this->assertLessThanOrEqual(60, mb_strlen($t['title']));
             $this->assertLessThanOrEqual(155, mb_strlen((string) $t['description']));
         }
+    }
+
+    public function test_a_piece_title_says_what_it_is_and_whose(): void
+    {
+        // D346: like the sites that rank, a piece's title in search says its kind and its writer
+        $story = \App\Models\Section::firstOrCreate(['slug' => 'short-stories'], ['name_bn' => 'গল্প', 'format' => 'prose']);
+        $a = $this->makePost(['slug' => 'nodi', 'title' => 'নদী', 'section_id' => $story->id, 'format' => 'prose']);
+        $this->assertSame('নদী — গল্প, Test Writer', $a->fresh()->searchTitle());
+        $named = $this->makePost(['slug' => 'named', 'title' => 'Test Writer-এর চিঠি', 'section_id' => $story->id, 'format' => 'prose']);
+        $this->assertSame('Test Writer-এর চিঠি — গল্প', $named->fresh()->searchTitle(), 'the writer is not named twice');
+        $en = $this->makePost(['slug' => 'river', 'title' => 'River', 'language' => 'en']);
+        $this->assertSame('River', $en->fresh()->searchTitle(), 'English pieces keep their own title');
     }
 }

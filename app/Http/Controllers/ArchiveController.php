@@ -29,7 +29,7 @@ class ArchiveController extends Controller
             ->latest('published_at')->paginate(24)->withQueryString();
 
         // D96: an empty new section still has a page: its introduction and an invitation to write (kept out of Google until it has a piece).
-        return $this->list($request, $section->name_bn, $section->searchDescription(), $posts, [
+        return $this->list($request, $section->heading(), $section->searchDescription(), $posts, [
             JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], [$section->name_bn, $section->url()]]),
         ], noindex: $posts->total() === 0 || $age, kicker: 'বিভাগ', section: $section, age: $age, seoTitle: $section->searchTitle());
     }
@@ -85,7 +85,8 @@ class ArchiveController extends Controller
             $graph[] = JsonLd::book($b, $author);
         }
         $seo = new Seo(
-            title: $name.($latin ? ' ('.$latin.')' : '').' — লেখা ও পরিচয়',
+            // D346: what they write, in the title ("কবিতা ও গল্প"), as searches for a writer look for their work
+            title: $name.($latin ? ' ('.$latin.')' : '').' — '.($sections->isNotEmpty() ? $sections->take(2)->pluck('name')->implode(' ও ') : 'লেখা ও পরিচয়'),
             description: mb_substr(trim(($bioFirst !== '' ? $bioFirst.' ' : '').$facts), 0, 155),
             canonical: $request->query('page') > 1 ? $request->fullUrl() : $author->url(),
             noindex: ! $author->isIndexable() || $request->query('page') > 1,

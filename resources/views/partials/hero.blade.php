@@ -51,7 +51,7 @@
     <x-fan class="absolute -bottom-4 -right-10 w-44 opacity-70 md:hidden" :hub="null" />
     <div class="relative mx-auto max-w-[1320px] px-5 pb-5 pt-4 md:pb-0 md:pt-14 xl:min-h-[640px]">
         <div class="relative z-10 max-w-[680px]">
-            <span class="hidden -rotate-3 rounded-full border-2 border-navy bg-paper px-4 pt-1 font-hand text-2xl shadow-[3px_3px_0_#13212C] md:inline-block">অনলাইন সাহিত্য পত্রিকা</span>
+            <span class="mb-3 inline-block -rotate-3 rounded-full border-2 border-navy bg-paper px-4 pt-1 font-hand text-xl shadow-[3px_3px_0_#13212C] md:mb-0 md:text-2xl">বাংলা অনলাইন সাহিত্য পত্রিকা</span>
             <div class="hp-heads font-display text-[clamp(2.1rem,10vw,2.6rem)] font-extrabold md:mt-5 leading-[.9] [word-spacing:.1em] sm:text-7xl md:text-[136px] md:[word-spacing:normal]" style="font-stretch: 75%">
                 @foreach ($heads as $i => [$a, $b])
                     @if ($i === 0)<h1><b class="l1" style="--s:0">{{ $a }}</b> <b class="l2" style="--s:0">{{ $b }}</b></h1>

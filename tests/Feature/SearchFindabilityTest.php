@@ -42,7 +42,8 @@ class SearchFindabilityTest extends TestCase
         Section::where('slug', 'poetry')->update(['about' => 'সম্পাদকের লেখা পরিচিতি।']);
         $this->get('/category/poetry/')->assertSee('content="সম্পাদকের লেখা পরিচিতি।"', false);
 
-        $this->assertSame('ঐতিহ্য ও উৎসব', (new Section(['slug' => 'heritage', 'name_bn' => 'ঐতিহ্য ও উৎসব']))->searchTitle());   // others keep their name
+        $this->assertSame('ঐতিহ্য ও উৎসব: বাংলার মেলা, পার্বণ ও মন্দির', (new Section(['slug' => 'heritage', 'name_bn' => 'ঐতিহ্য ও উৎসব']))->searchTitle());   // D346
+        $this->assertSame('সমাজ', (new Section(['slug' => 'samaj', 'name_bn' => 'সমাজ']))->searchTitle());   // others keep their name
     }
 
     public function test_short_common_addresses_go_to_the_right_page_not_to_a_piece_that_links_there(): void

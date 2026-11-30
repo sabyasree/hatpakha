@@ -326,6 +326,27 @@ class Post extends Model
     }
 
     /**
+     * D346 (competitor study, 2026-11-30): what a piece's page is called in search results says what it is and whose
+     * it is, as the sites that rank do: "ঢেউ — কবিতা, সন্দীপ মিত্র". The writer is left out when the title already
+     * names them, for the desk's bylines, and for English pieces (their own title).
+     */
+    public function searchTitle(): string
+    {
+        $base = $this->metaTitle();
+        if ($this->language === 'en') {
+            return $base;
+        }
+        $kind = $this->kindLabel() !== 'লেখা' ? $this->kindLabel() : ($this->section?->name_bn ?? '');
+        $writer = $this->authors->first(fn ($a) => ! $a->is_desk)?->publicName() ?? '';
+        if ($writer !== '' && mb_stripos($base, $writer) !== false) {
+            $writer = '';
+        }
+        $more = implode(', ', array_filter([$kind !== '' && mb_stripos($base, $kind) === false ? $kind : '', $writer]));
+
+        return $more === '' ? $base : $base.' — '.$more;
+    }
+
+    /**
      * D291: ~440 titles kept from the old site end in "| Hatpakha - An online Bengali English magazine" (or one of a dozen
      * spellings), so Google showed the brand twice. The page adds " | হাতপাখা" itself; the old ending is dropped.
      */
