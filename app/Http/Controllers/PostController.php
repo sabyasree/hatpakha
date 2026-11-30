@@ -82,7 +82,7 @@ class PostController extends Controller
             title: $post->searchTitle(),
             description: $post->metaDescription(),
             canonical: $post->url(),
-            noindex: $preview || $post->noindex,
+            noindex: $preview || $post->noindex || $post->isTextless(),   // D348
             image: \App\Support\ShareImage::forPost($post),
             type: 'article',
             lang: $post->language,

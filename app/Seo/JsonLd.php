@@ -124,7 +124,11 @@ final class JsonLd
             'dateModified' => $p->contentDate()?->toAtomString(),
             'author' => $p->authors->map(fn (Author $a) => self::person($a))->values()->all(),
             'publisher' => ['@type' => 'Organization', '@id' => Url::to('/').'#org', 'name' => 'হাতপাখা', 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]],   // D347: whole, not only a pointer to the home page
-            'isPartOf' => $p->issue ? self::issue($p->issue) : ['@id' => Url::to('/').'#periodical'],
+            'isPartOf' => $p->serial && $p->serial_id
+                // D348: an episode is part of its serial (and of the magazine), numbered
+                ? array_values(array_filter([['@type' => 'CreativeWorkSeries', '@id' => $p->serial->url().'#series', 'name' => $p->serial->title, 'url' => $p->serial->url()], $p->issue ? self::issue($p->issue) : ['@id' => Url::to('/').'#periodical']]))
+                : ($p->issue ? self::issue($p->issue) : ['@id' => Url::to('/').'#periodical']),
+            'position' => $p->serial_id && $p->episode_no ? (int) $p->episode_no : null,
             'image' => $p->hasLargeImage() ? asset($p->featured_image_path) : null,
             'wordCount' => count(preg_split('/\s+/u', trim(strip_tags($p->body_html)), -1, PREG_SPLIT_NO_EMPTY)),
         ], fn ($v) => $v !== null && $v !== []);

@@ -99,6 +99,12 @@ class SitemapController extends Controller
         return response(implode("\n", $out)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 
+    /** D348: ids of live pieces that are only a picture (short bodies are checked, long ones always have words). */
+    public static function textless(): array
+    {
+        return Post::published()->whereRaw('LENGTH(body_html) < 1500')->get(['id', 'body_html', 'excerpt'])->filter->isTextless()->pluck('id')->all();
+    }
+
     public function index()
     {
         $pages = max(1, (int) ceil(Post::published()->count() / self::PER_FILE));
@@ -116,11 +122,13 @@ class SitemapController extends Controller
 
     public function show(string $type)
     {
+        $textless = str_starts_with($type, 'posts-') ? self::textless() : [];
         $urls = match (true) {
             str_starts_with($type, 'posts-') => Post::published()->orderBy('id')
                 ->forPage((int) substr($type, 6), self::PER_FILE)
                 ->get(['id', 'slug', 'updated_at', 'published_at', 'content_modified_at', 'featured_image_path', 'featured_image_width', 'noindex'])
                 ->reject->noindex
+                ->reject(fn (Post $p) => in_array($p->id, $textless, true))   // D348: kept out of Google, so out of the sitemap
                 ->map(fn (Post $p) => ['loc' => $p->url(), 'lastmod' => $p->contentDate(), 'image' => $p->featured_image_path && $p->featured_image_width >= 400 ? asset($p->featured_image_path) : null]),
             $type === 'sections' => Section::where('is_active', true)->where('slug', '!=', 'dharabahik')->whereHas('posts', fn ($q) => $q->published())->get()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])
                 ->push(['loc' => Url::to('/archive'), 'lastmod' => now(), 'image' => null])

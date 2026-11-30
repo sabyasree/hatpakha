@@ -75,6 +75,9 @@ class CollectionController extends Controller
             \App\Support\Ads::allow();   // D111
         }
 
-        return view('collection', compact('c', 'posts', 'others', 'seo', 'preview'));
+        // D348: the সংকলন and the বিষয় page of the same name (ভূতের গল্প, প্রেমের কবিতা) point to each other instead of competing
+        $topic = collect(\App\Support\Topics::live())->keys()->first(fn ($s) => \App\Support\Topics::name($s) === $c->title);
+
+        return view('collection', compact('c', 'posts', 'others', 'seo', 'preview', 'topic'));
     }
 }

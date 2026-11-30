@@ -44,6 +44,9 @@ class TopicController extends Controller
             \App\Support\Ads::allow();   // D111: lists with pieces carry ads
         }
 
-        return view('archive', ['title' => $name, 'posts' => $posts, 'seo' => $seo, 'kicker' => 'বিষয়', 'intro' => $intro, 'topic' => $slug]);
+        // D348: the সংকলন of the same name, linked both ways
+        $collection = \App\Models\Collection::where('status', 'approved')->whereNotNull('slug')->where('title', $name)->first();
+
+        return view('archive', ['title' => $name, 'posts' => $posts, 'seo' => $seo, 'kicker' => 'বিষয়', 'intro' => $intro, 'topic' => $slug, 'collection' => $collection]);
     }
 }

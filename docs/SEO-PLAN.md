@@ -19,10 +19,16 @@ queries (weekly report, D333) are the real check.
 - Section titles and headings with the words people type (গল্প ও ছোটগল্প, অণুগল্প, ছোটদের গল্প ও ছড়া, রহস্যময়,
   ঐতিহ্য, রান্নাঘর, শায়েরি); games: Bangla Crossword, বাংলা কুইজ; বাংলা বর্ণমালা.
 
-## Next in code (not done yet)
-- Serial episodes: `CreativeWorkSeries`, "পর্ব n" in titles; topic hubs with editor-written intros and `ItemList`.
-- Seasonal pages ahead of time: শুভ বিজয়া and নববর্ষ greetings, বাংলা ক্যালেন্ডার ১৪৩৪ before mid-April 2027.
-- Warming the cache after publishing (uncached pages answer in ~1.2 s).
+## Also done (D347, D348)
+- Crawl fixes: paginated canonicals, 404 past the last page, content dates, sitemap sections, issue descriptions,
+  publisher data, one-hop /@name.
+- Cloudflare serves its copy while refreshing (a day for pieces); serial episodes marked as a series; picture-only pieces
+  out of Google until they get text; সংকলন and বিষয় pages of the same name link to each other.
+- Seasonal pages already run by themselves (শুভ বিজয়া and পয়লা বৈশাখ greetings, ক্যালেন্ডার ১৪৩৪).
+
+## Later, if wanted
+- A Cloudflare purge on publish (needs a Cloudflare API token from the owner) to cache pages even longer.
+- Topic hubs with editor-written introductions of 150–250 words.
 - Avoid: "choti" spellings (adult content), "… pdf" (piracy intent), a page per tithi date.
 
 ## Backlinks (white-hat only; the owner or editor does these; nothing paid, no link swaps or spam)

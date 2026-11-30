@@ -39,7 +39,11 @@ class GuestPageCache
         // for up to a day instead of an error page (stale-if-error).
         $edge = $request->is('/', 'category/*', 'tag/*', 'archive*') ? 300 : 600;
         $response->headers->set('Cache-Control', "public, max-age=0, must-revalidate, s-maxage={$edge}");
-        $response->headers->set('CDN-Cache-Control', "max-age={$edge}, stale-while-revalidate=60, stale-if-error=86400");
+        // D348 (SEO crawl: uncached pages took ~1.2 s, Google crawls mostly uncached ones): after the 5–10 minutes,
+        // Cloudflare answers at once with the copy it has and fetches a fresh one behind it (a piece for a day, lists
+        // for an hour), so readers and Google rarely wait for the server; content is still at most one visit behind.
+        $swr = $edge === 300 ? 3600 : 86400;
+        $response->headers->set('CDN-Cache-Control', "max-age={$edge}, stale-while-revalidate={$swr}, stale-if-error=86400");
         $response->headers->set('Vary', 'Accept-Encoding');
 
         return $response;

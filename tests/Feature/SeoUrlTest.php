@@ -162,6 +162,26 @@ class SeoUrlTest extends TestCase
         $this->get('/@test-writer')->assertStatus(301)->assertHeader('Location', \App\Support\Url::to('/author/test-writer'));
     }
 
+    public function test_picture_only_pieces_serials_and_the_edge_cache(): void
+    {
+        // D348: a piece that is only a picture stays out of Google and the sitemap
+        $pic = $this->makePost(['slug' => 'golap', 'title' => 'Golap', 'body_html' => '<p><img src="/media/g.jpg" alt=""></p>']);
+        $text = $this->makePost(['slug' => 'nodi-gaan', 'title' => 'নদীর গান', 'body_html' => '<p>নদী বয়ে যায় দূরে, আমি দাঁড়িয়ে থাকি।</p>']);
+        $this->get('/golap/')->assertOk()->assertSee('noindex', false);
+        $xml = $this->get('/sitemap-posts-1.xml')->getContent();
+        $this->assertStringNotContainsString('/golap/', $xml);
+        $this->assertStringContainsString('/nodi-gaan/', $xml);
+        // an episode is part of its serial in the structured data
+        $writer = \App\Models\User::factory()->create();
+        $serial = \App\Models\Serial::create(['title' => 'নদীর ওপারে', 'slug' => 'nodir-opare', 'status' => 'active', 'day' => 6, 'user_id' => $writer->id]);
+        $text->forceFill(['serial_id' => $serial->id, 'episode_no' => 2])->saveQuietly();
+        $html = $this->get('/nodi-gaan/')->assertOk()->getContent();
+        $this->assertStringContainsString('"@type":"CreativeWorkSeries"', $html);
+        $this->assertStringContainsString('"position":2', $html);
+        // Cloudflare answers from its copy while it fetches a fresh one (a piece: a day)
+        $this->assertStringContainsString('stale-while-revalidate=86400', (string) $this->get('/nodi-gaan/')->headers->get('CDN-Cache-Control'));
+    }
+
     public function test_old_member_profile_urls_go_to_the_writer_page(): void
     {
         $author = \App\Models\Author::create(['slug' => 'shee-maitree9', 'display_name' => 'Maitree Shee']);

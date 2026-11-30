@@ -325,6 +325,17 @@ class Post extends Model
         return $this->featured_image_path && ($this->featured_image_width ?? 0) >= 600;   // cards are ~300px wide: sharp at 2x
     }
 
+    /**
+     * D348 (SEO crawl): a piece that is only a picture (some 2013 pieces) has nothing a search engine can read; it stays
+     * on the site but out of Google until an editor adds its text or a description.
+     */
+    public function isTextless(): bool
+    {
+        $words = preg_split('/\s+/u', trim(html_entity_decode(strip_tags((string) $this->body_html), ENT_QUOTES | ENT_HTML5)), -1, PREG_SPLIT_NO_EMPTY);
+
+        return count($words) < 3 && blank($this->excerpt);
+    }
+
     /** D347: when the words last changed, for the sitemap and structured data (not every save of the row). */
     public function contentDate(): ?\Illuminate\Support\Carbon
     {
