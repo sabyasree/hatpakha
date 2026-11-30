@@ -67,6 +67,8 @@ class AdsTest extends TestCase
         $this->assertStringContainsString('লেখাটি চলছে', $html, 'Readers are told the story goes on after the ad');
         $this->assertSame(2, substr_count($html, 'data-side-ad'), 'D352: a long piece gets a second ad in the wide-screen margin');
         $this->assertSame(2, substr_count($html, 'data-ad-slot="5"'));
+        $this->assertDoesNotMatchRegularExpression('/data-ad-slot="5"[^>]*data-ad-format="vertical"/', $html, 'D353: the margin ad takes any size that fits');
+        $this->assertDoesNotMatchRegularExpression('/data-ad-slot="5"[^>]*full-width-responsive/', $html, 'and never stretches out of the margin');
 
         $short = $this->makePost(['slug' => 'short-story', 'format' => 'prose', 'body_html' => '<p>'.str_repeat('গল্পের লাইন। ', 300).'</p>']);
         $shortHtml = $this->get($short->url())->getContent();
