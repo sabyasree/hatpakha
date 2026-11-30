@@ -167,7 +167,7 @@
                     [['RSS', $U('/feed')]],
                     filled(config('services.support.upi')) ? [['পাশে থাকুন (সাহায্য)', $U('/pashe-thakun')]] : []),
             ];
-            $social = array_filter(['ফেসবুক' => config('services.social.facebook'), 'ইনস্টাগ্রাম' => config('services.social.instagram'), 'লিংকডইন' => config('services.social.linkedin'), 'হোয়াটসঅ্যাপ চ্যানেল' => config('services.social.whatsapp')], 'filled');
+            $social = array_filter(['ফেসবুক' => config('services.social.facebook'), 'ইনস্টাগ্রাম' => config('services.social.instagram'), 'লিংকডইন' => config('services.social.linkedin'), 'এক্স (টুইটার)' => config('services.social.x'), 'হোয়াটসঅ্যাপ চ্যানেল' => config('services.social.whatsapp')], 'filled');
         @endphp
         <nav data-footer-cols aria-label="{{ __('ফুটার') }}" class="mx-auto grid max-w-[1320px] gap-8 px-5 py-10 md:grid-cols-3">
             @foreach ($footCols as $head => $links)

@@ -516,3 +516,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Scheduler waits while a release copies files (D355), after a one-off crash during the Filament update.
 - [x] Response card right under the last line; feeling → one correct sentence (counts from 5) → comment box with a fitting question (D356).
 - [ ] Two weeks after release (about 17 Dec): compare taps and comments per 100 reads with the two weeks before.
+- [x] X profile in the footer, Organization sameAs and twitter:site (D357). [ ] Owner decides on paid automatic X posting (about $6 a month for one linked post a day).

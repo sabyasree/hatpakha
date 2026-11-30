@@ -16,6 +16,7 @@
 <meta property="og:locale" content="{{ $seo->lang === 'en' ? 'en_IN' : 'bn_IN' }}">
 @if ($seo->publishedAt)<meta property="article:published_time" content="{{ $seo->publishedAt }}">@endif
 <meta name="twitter:card" content="summary_large_image">
+@if (preg_match('#^https://(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/?$#', (string) config('services.social.x'), $xm))<meta name="twitter:site" content="{{ '@'.$xm[1] }}">@endif
 @if (filled($fbv = config('services.social.facebook_domain_verification')) && preg_match('/^[a-z0-9]{10,64}$/', $fbv))<meta name="facebook-domain-verification" content="{{ $fbv }}">@endif
 @if (filled($fbapp = config('services.social.facebook_app_id')) && preg_match('/^\d{5,20}$/', (string) $fbapp))<meta property="fb:app_id" content="{{ $fbapp }}">@endif
 <link rel="alternate" type="application/rss+xml" title="হাতপাখা" href="{{ \App\Support\Url::to('/feed') }}">

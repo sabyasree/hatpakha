@@ -32,6 +32,8 @@ return [
         'whatsapp' => env('WHATSAPP_CHANNEL_URL', 'https://whatsapp.com/channel/0029VbA3b0DICVfp4sWcgb1F'),
         // the LinkedIn page the owner opened (2026-11-29); footer link and Organization sameAs
         'linkedin' => env('LINKEDIN_PAGE_URL', 'https://www.linkedin.com/company/hatpakha/'),
+        // D357: the X (Twitter) profile the owner opened (2026-12-01); footer link, Organization sameAs and twitter:site
+        'x' => env('X_PROFILE_URL', 'https://x.com/Hatpakha'),
         'facebook_domain_verification' => env('FACEBOOK_DOMAIN_VERIFICATION'),
         'facebook_app_id' => env('FACEBOOK_APP_ID'),   // optional: only silences the Sharing Debugger's fb:app_id note
     ],
