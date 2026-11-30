@@ -16,8 +16,11 @@
     <article class="relative mx-auto max-w-[760px] px-5 pb-10 pt-8" data-reading @if ($post->isLive() && empty($preview)) data-view="{{ $post->id }}" @endif @if ($post->isLive() && ! $post->isKids()) data-quote-by="{{ $post->authors->map->publicName()->implode(', ') }}" data-quote-title="{{ $post->title }}" data-quote-url="{{ $post->url() }}" @endif @if ($post->isLive() && auth()->user()?->reading_history) data-read-track="{{ route('reading.progress', $post) }}" data-read-token="{{ csrf_token() }}" @endif>
         {{-- D111: wide computer screens only: a tall ad in the empty margin beside the text, starting below the first screen, never over the text.
              D167: from 1280px (common laptops) as a narrow 160px ad, the 300px one from 1500px; both fit the margin even with a 17px scrollbar. --}}
-        <div class="absolute left-full top-[85vh] ml-8 hidden h-[calc(100%-85vh)] w-[160px] min-[1280px]:block min-[1500px]:ml-10 min-[1500px]:w-[300px]">
-            <div class="sticky top-24"><x-ad-slot spot="sidebar" :height="600" class="!my-0" /></div>
+        {{-- D352: a long piece gets a second margin ad; the margin is split in two, each ad stays in view only through its own half. --}}
+        <div class="absolute left-full top-[85vh] ml-8 hidden h-[calc(100%-85vh)] w-[160px] flex-col min-[1280px]:flex min-[1500px]:ml-10 min-[1500px]:w-[300px]">
+            @foreach (range(1, \App\Support\Ads::sideCount($post)) as $i)
+                <div class="flex-1" data-side-ad><div class="sticky top-24"><x-ad-slot spot="sidebar" :height="600" class="!my-0" /></div></div>
+            @endforeach
         </div>
         {{-- C3: from 1280px, a quiet rail in the LEFT margin (the ad has the right one): how far, share, পরে পড়ব, text size, night --}}
         <aside class="absolute right-full top-0 mr-6 hidden h-full w-16 min-[1280px]:block" aria-label="পড়ার সুবিধা" data-md-skip data-read-rail>

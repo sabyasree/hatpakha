@@ -508,3 +508,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Sharp header logo, drawn from the original 2013 Illustrator file (same size and name, 4× detail); the vector kept in resources/brand/hatpakha-logo.svg.
 
 - [x] "জনপ্রিয় · ৫০০+ বার পড়া" on a piece from 500 reads, rounded down, never the exact number (D351).
+- [x] A long piece (4,000+ characters) gets a second ad in the wide-screen margin, lower down (D352).
