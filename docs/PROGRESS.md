@@ -511,3 +511,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] A long piece (4,000+ characters) gets a second ad in the wide-screen margin, lower down (D352).
 - [x] Margin ad accepts any fitting size, to raise AdSense coverage (D353). [ ] Check coverage again mid-December; at ~60% consider in-text ads in more stories.
 - [x] Filament 5.11 → 5.12.3 for the security advisories of 2026-11-28 (CI audit); five new desk strings in Bengali.
+- [x] Phone-first ads and a bot filter (D354): programs get no Analytics/ads/read count; empty ad spots hidden; in-text ad from 4,000 characters; first ad right after the response card.
+- [ ] Owner, about 2 weeks after release: Analytics → Tech: desktop share and the square screen sizes should drop; AdSense: impressions per page view and coverage.

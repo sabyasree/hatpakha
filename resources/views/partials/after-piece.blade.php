@@ -98,6 +98,12 @@
     @endunless
 </section>
 
+{{-- 1b. The first ad (D354: moved up from after the share buttons, where most phone readers never got to): after the response card, never between
+     the text and the card; a rule and clear space above it, so it is never under a thumb that was aiming at a button --}}
+@unless ($kids)
+    <div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot spot="article" :height="250" /></div>
+@endunless
+
 {{-- 2. More to read, right after the card (A5): cards in one line (owner: "cards, in one line, horizontal scroll") --}}
 @if ($related->isNotEmpty())
     <section class="mt-10" aria-labelledby="next-h">
@@ -153,11 +159,6 @@
         <a href="{{ Url::to($hpQuiz ? '/khela/quiz' : '/khela/dhadha') }}" class="mx-auto flex min-h-11 w-fit items-center text-center font-bold text-sky-night underline">{{ $hpQuiz ? 'এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন: পত্রিকা-কুইজ →' : 'পড়া শেষ? আজকের ধাঁধাটা একবার দেখবেন? →' }}</a>
     @endunless
 </div>
-
-{{-- 4. The first ad: a rule and clear space above it, so it is never under a thumb that was aiming at a button --}}
-@unless ($kids)
-    <div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot spot="article" :height="250" /></div>
-@endunless
 
 {{-- 5. The writer, in one row --}}
 @foreach ($post->authors as $a)

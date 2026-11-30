@@ -157,9 +157,10 @@ class ReaderFeaturesTest extends TestCase
         $at = fn (string $needle) => tap(strpos($html, $needle), fn ($p) => $this->assertNotFalse($p, $needle));
         // the order a reader meets things in
         // A5 (research 2026-11): more pieces come straight after the card
-        $order = [$at('পড়ে কেমন লাগল?'), $at('লেখককে দু লাইন লিখুন'), $at('মতামত পাঠান'), $at('৩টি মতামত পড়ুন ↓'), $at('id="next-h"'), $at('হোয়াটসঅ্যাপে পাঠান'), $at('data-ad-slot="3"'),
+        $order = [$at('পড়ে কেমন লাগল?'), $at('লেখককে দু লাইন লিখুন'), $at('মতামত পাঠান'), $at('৩টি মতামত পড়ুন ↓'), $at('data-ad-slot="3"'), $at('id="next-h"'), $at('হোয়াটসঅ্যাপে পাঠান'),
             $at('aria-label="লেখক"'), $at('id="comments"'), $at('data-ad-slot="4"'), $at('id="news-h"')];
-        $this->assertSame($order, collect($order)->sort()->values()->all(), 'Card, more pieces, sharing, ad, writer, every comment, ad, news');
+        // D354: the first ad comes right after the card (most phone readers never reached it after the sharing buttons), never between the text and the card
+        $this->assertSame($order, collect($order)->sort()->values()->all(), 'Card, ad, more pieces, sharing, writer, every comment, ad, news');
         // A5: each comment is shown once, in the full list; the card only leads there
         $card = substr($html, $at('id="reactions"'), $at('id="next-h"') - $at('id="reactions"'));
         foreach (['প্রথম মত', 'দ্বিতীয় মত', 'তৃতীয় মত'] as $body) {
@@ -171,7 +172,7 @@ class ReaderFeaturesTest extends TestCase
         $this->assertStringContainsString('name="name"', $card);
         $this->assertStringContainsString('name="not_featured"', $card);
         // no button or link between the rule above the first ad and the ad itself
-        $gap = substr($html, $at('পাঠকের পছন্দের লেখা দেখুন</a>'), $at('data-ad-slot="3"') - $at('পাঠকের পছন্দের লেখা দেখুন</a>'));
+        $gap = substr($html, $at('৩টি মতামত পড়ুন ↓'), $at('data-ad-slot="3"') - $at('৩টি মতামত পড়ুন ↓'));
         $this->assertStringNotContainsString('<button', $gap);
         $this->assertStringContainsString('border-t', $gap);
         // more pieces: cards in one line that scrolls sideways

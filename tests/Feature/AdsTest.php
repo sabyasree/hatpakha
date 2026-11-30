@@ -63,7 +63,7 @@ class AdsTest extends TestCase
         $mid = strpos($html, 'data-ad-slot="7"');
         $this->assertTrue(strpos($html, 'অনুচ্ছেদ 15 ') < $mid && $mid < strpos($html, 'অনুচ্ছেদ 26 '), 'Near the middle, never in the first screens');
         $this->assertSame(1, substr_count($html, 'অনুচ্ছেদ 20 '), 'The story itself is cut, not changed: every paragraph once');
-        $this->assertMatchesRegularExpression('#</p></div>\s*<aside class="my-8 !mb-2 !mt-10" aria-label="বিজ্ঞাপন">#', $html, 'Between whole paragraphs');
+        $this->assertMatchesRegularExpression('#</p></div>\s*<aside class="hp-ad my-8 !mb-2 !mt-10" aria-label="বিজ্ঞাপন">#', $html, 'Between whole paragraphs');
         $this->assertStringContainsString('লেখাটি চলছে', $html, 'Readers are told the story goes on after the ad');
         $this->assertSame(2, substr_count($html, 'data-side-ad'), 'D352: a long piece gets a second ad in the wide-screen margin');
         $this->assertSame(2, substr_count($html, 'data-ad-slot="5"'));
@@ -109,5 +109,35 @@ class AdsTest extends TestCase
         }
         $this->actingAs(User::factory()->create(['role' => Role::Writer]));
         $this->assertStringNotContainsString('adsbygoogle', $this->get('/account/')->getContent(), 'No ads on the account pages');
+    }
+
+    public function test_programs_driving_a_browser_get_no_analytics_ads_or_read_count(): void
+    {
+        // D354: Analytics showed most "desktop" users were programs (6 seconds, square 1600×1600 windows)
+        $this->slots();
+        $this->asLiveSite();
+        $post = $this->makePost(['slug' => 'bot-check', 'format' => 'prose', 'body_html' => '<p>'.str_repeat('গল্পের লাইন। ', 50).'</p>']);
+        $html = $this->get($post->url())->assertOk()->getContent();
+        $this->assertStringContainsString('window.hpBot = navigator.webdriver === true', $html);
+        $this->assertStringContainsString('screen.width === screen.height', $html);
+        $this->assertLessThan(strpos($html, "hpLater('https://pagead2"), strpos($html, 'window.hpBot ='), 'Decided before any Google script is asked for');
+        $this->assertSame(substr_count($html, 'window.hpLater = window.hpLater ||'), substr_count($html, '{ if (window.hpBot) return;'), 'Every loader skips programs');
+        $this->assertStringContainsString("if (window.hpBot) return;   // D354", $html, 'and the ad filler');
+        $this->assertStringContainsString('!window.hpBot', file_get_contents(resource_path('js/app.js')), 'and the read counter');
+    }
+
+    public function test_an_empty_ad_spot_is_hidden_and_stories_from_4000_characters_get_the_mid_ad(): void
+    {
+        // D354
+        $this->assertStringContainsString('.hp-ad:has(ins[data-ad-status="unfilled"]) { display: none; }', file_get_contents(resource_path('css/app.css')));
+        $this->slots();
+        config(['services.adsense.slots.article_mid' => '7']);
+        $this->asLiveSite();
+        $paras = collect(range(1, 12))->map(fn ($i) => '<p>অনুচ্ছেদ '.$i.' '.str_repeat('গল্পের লাইন। ', 30).'</p>')->implode("\n");   // about 4,400 characters
+        $post = $this->makePost(['slug' => 'mid-story', 'format' => 'prose', 'body_html' => $paras]);
+        $html = $this->get($post->url())->assertOk()->getContent();
+        $this->assertStringContainsString('class="hp-ad ', $html);
+        $this->assertSame(1, substr_count($html, 'data-ad-slot="7"'), 'A 4,400-character story now has the in-text ad');
+        $this->assertGreaterThan(strpos($html, 'অনুচ্ছেদ 6 '), strpos($html, 'data-ad-slot="7"'), 'and never in the first screens');
     }
 }

@@ -1,7 +1,7 @@
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.
 const article = document.querySelector('[data-view]');
-if (article && navigator.sendBeacon) {
+if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driving a browser are not readers
     const ref = document.referrer ? new URL(document.referrer).hostname : '';
     const src = !ref ? '' : ref === location.hostname ? 'internal'
         : /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(ref) ? 'search'

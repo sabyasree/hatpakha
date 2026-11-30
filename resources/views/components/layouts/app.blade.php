@@ -22,12 +22,17 @@
     {{-- C1/C2: this reader's own text size and night page, and "has seen the home page before", set before the page draws (no flash). Kept in this browser only. --}}
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){try{var d=document.documentElement,s=localStorage,z=s.getItem('hp.size');if(z==='1'||z==='2')d.setAttribute('data-read-size',z);if(s.getItem('hp.night')==='1')d.setAttribute('data-read-night','');}catch(e){}})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- D354: a browser driven by a program (it says so in navigator.webdriver, or runs headless, or has the square window such programs use:
+         1600×1600, 2000×2000 in Analytics) gets no Analytics, no ads and no read count. Real readers are never affected. --}}
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+        window.hpBot = navigator.webdriver === true || /HeadlessChrome|PhantomJS|Puppeteer|Playwright/i.test(navigator.userAgent) || (screen.width === screen.height && screen.width >= 1000);
+    </script>
     @if ($gaId = \App\Support\Analytics::id())
         {{-- D119: Google Analytics 4. Only the page's path (plus utm_ campaign labels) is sent, never the rest of the query: signed links stay private; no Google signals or ad
              personalisation from analytics; visitors in Europe are asked first (the consent message updates Google's consent mode). --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
             {{-- D246 (owner's PageSpeed, 2026-11-20): Google's scripts start after the page has drawn, never in its way. Calls made before are queued and sent then. --}}
-            window.hpLater = window.hpLater || ((src, attrs) => { const go = () => { const el = document.createElement('script'); el.src = src; el.async = true; el.nonce = @json(\Illuminate\Support\Facades\Vite::cspNonce()); Object.assign(el, attrs || {}); document.head.appendChild(el); };
+            window.hpLater = window.hpLater || ((src, attrs) => { if (window.hpBot) return; const go = () => { const el = document.createElement('script'); el.src = src; el.async = true; el.nonce = @json(\Illuminate\Support\Facades\Vite::cspNonce()); Object.assign(el, attrs || {}); document.head.appendChild(el); };
                 const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500)); document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true }); });
             hpLater('https://www.googletagmanager.com/gtag/js?id={{ $gaId }}');
             window.dataLayer = window.dataLayer || [];
@@ -42,7 +47,7 @@
         {{-- D111: only on page types that allow ads, on the live site --}}
         {{-- D246: started after the page has drawn (the ads themselves are only asked for when a reader scrolls near them) --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
-            window.hpLater = window.hpLater || ((src, attrs) => { const go = () => { const el = document.createElement('script'); el.src = src; el.async = true; el.nonce = @json(\Illuminate\Support\Facades\Vite::cspNonce()); Object.assign(el, attrs || {}); document.head.appendChild(el); };
+            window.hpLater = window.hpLater || ((src, attrs) => { if (window.hpBot) return; const go = () => { const el = document.createElement('script'); el.src = src; el.async = true; el.nonce = @json(\Illuminate\Support\Facades\Vite::cspNonce()); Object.assign(el, attrs || {}); document.head.appendChild(el); };
                 const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500)); document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true }); });
             hpLater('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ \App\Support\Ads::client() }}', { crossOrigin: 'anonymous' });
         </script>
@@ -271,6 +276,7 @@
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
             (() => {
                 const fill = (el) => { el.className = 'adsbygoogle'; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} };
+                if (window.hpBot) return;   // D354
                 const spots = document.querySelectorAll('ins.hp-ad-pending');
                 if (!('IntersectionObserver' in window)) { spots.forEach(fill); return; }
                 const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }), { rootMargin: '400px 0px' });
