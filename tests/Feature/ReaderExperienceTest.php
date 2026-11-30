@@ -152,7 +152,7 @@ class ReaderExperienceTest extends TestCase
 
         $author = $this->get('/author/bina/')->assertOk()->getContent();
         $this->assertStringNotContainsString($letter, $author);
-        $this->assertStringContainsString('!aspect-square', $author, 'The small title card in the phone list');
+        $this->assertStringContainsString('@container', $author, 'The writer page\'s big piece uses the title card (D343: the rest are a contents list, no pictures)');
 
         $piece = $this->get('/ek/')->assertOk()->getContent();
         $next = substr($piece, strpos($piece, 'id="next-h"'));

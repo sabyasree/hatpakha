@@ -178,36 +178,48 @@ html[data-read-night] [data-reading] .hp-on-page.text-red { color: var(--color-p
 
 /* লেখকের ঘর (D337): the writer's page as their own little magazine ("ছোট কাগজ"). Only the big line is tilted and
    hand-lettered; everything a reader must read stays straight, 16px or more, and sized in rem. */
+/* লেখকের ঘর (D337, redesigned D343): a little magazine's page about one writer. Paper, rules and type; one strip of
+   tape on the photo, one seal for an honour; no boxes where a rule will do. */
 .ghor-cover { background: var(--color-paper); }
-.ghor-night .ghor-cover { background: var(--color-navy); color: #fff; }
-.ghor-night .ghor-cover .ghor-quote { color: #fff; }
-.ghor-night .ghor-cover .ghor-soft { color: var(--color-peach); }
-.ghor-night .ghor-cover .ghor-issue { border-color: var(--color-peach); color: var(--color-peach); }
-.ghor-night .ghor-cover .ghor-name { background: var(--color-navy); }
-.ghor-night .ghor-photo { background: var(--color-rule); }
-.ghor-issue { border-top: 1.5px solid currentColor; border-bottom: 1px solid var(--color-rule); }
+.ghor-mast { border-bottom: 3px solid var(--color-navy); padding-bottom: .5rem; box-shadow: 0 4px 0 -2px var(--color-paper), 0 5px 0 -2px var(--color-navy); }
+.ghor-under { position: absolute; left: -.2rem; bottom: -.85rem; width: 104%; height: 1.1rem; color: var(--color-red); }
+.ghor-years-line li + li { border-top: 1px dotted var(--color-peach-deep); }
+@media (min-width: 640px) { .ghor-years-line li + li { border-top: 0; } .ghor-years-line li + li::before { content: "·"; margin: 0 .7rem; } }
+.ghor-pol { position: relative; background: #fff; padding: .45rem .45rem .5rem; transform: rotate(2.5deg); box-shadow: 1px 2px 0 rgba(19,33,44,.08), 6px 10px 20px rgba(19,33,44,.12); }
+@media (min-width: 1024px) { .ghor-pol { padding: .8rem .8rem 3rem; } .ghor-pol-cap { position: absolute; left: 0; right: 0; bottom: .6rem; } }
+.ghor-pol-tape { position: absolute; z-index: 1; top: -.7rem; left: 44%; width: 38%; height: 1.5rem; background: rgba(239,192,141,.75); transform: rotate(-5deg); }
+.ghor-pol-init { background: radial-gradient(circle at 30% 25%, var(--color-peach-light) 0, var(--color-peach) 72%); font-size: clamp(4rem, 14vw, 9rem); line-height: 1; }
+.ghor-seal { position: absolute; left: -2.6rem; top: 15rem; z-index: 2; width: 7rem; height: 7rem; border-radius: 50%; align-items: center; justify-content: center; text-align: center; padding: .9rem; background: var(--color-paper); color: var(--color-red); font-weight: 800; font-size: .9rem; line-height: 1.2; transform: rotate(-12deg); border: 2.5px solid var(--color-red); box-shadow: inset 0 0 0 4px var(--color-paper), inset 0 0 0 5.5px var(--color-red); }
+.ghor-ticket { clip-path: polygon(.8rem 0, 100% 0, 100% 100%, .8rem 100%, 0 50%); }
+.ghor-share { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.1rem; font-weight: 800; border: 2px solid var(--color-navy); background: #fff; padding: 0 1rem; }
+@media (min-width: 640px) { .ghor-share { border-width: 0 0 2px; background: transparent; padding: 0; } }
+.ghor-tab { position: relative; }
+.ghor-tab[aria-current="true"]::after { content: ""; position: absolute; left: -.25rem; right: -.25rem; bottom: .45rem; height: .55rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6 C20 2 40 9 60 5 S90 3 99 6' fill='none' stroke='%23CB1B32' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; background-size: 100% 100%; }
+.ghor-toc-h { position: relative; }
+.ghor-toc-h::before, .ghor-toc-h::after { content: ""; position: absolute; top: 1.15rem; width: 26%; border-top: 1.5px solid var(--color-navy); }
+.ghor-toc-h::before { left: 0; } .ghor-toc-h::after { right: 0; }
+.ghor-dots { border-bottom: 2px dotted var(--color-rule); filter: brightness(.85); transform: translateY(-.3rem); min-width: 2rem; }
+.ghor-new::before { content: "●"; font-size: .6em; margin-right: .2rem; vertical-align: .2em; }
+.ghor-art { box-shadow: 6px 8px 0 var(--color-peach); }
+.ghor-side-h { font-size: .9rem; font-weight: 800; letter-spacing: .1em; color: var(--color-red); border-bottom: 1.5px solid var(--color-navy); padding-bottom: .4rem; }
+.ghor-thread::before { content: ""; position: absolute; left: .4rem; top: .6rem; bottom: .6rem; border-left: 1.5px solid var(--color-navy); }
+.ghor-drop::first-letter { float: left; font-size: 3.1em; line-height: .9; font-weight: 800; color: var(--color-red); margin: .15em .2em 0 0; }
+/* the line, set by what the writer writes most (D340) */
 .ghor-quote span { display: block; }
-/* D340: the three ways a writer's line is set, from what they write most */
-.ghor-line-verse { border-left: 4px solid var(--color-red); padding-left: 1rem; }
-.ghor-line-story .ghor-drop::first-letter { float: left; font-size: 3.4em; line-height: .9; font-weight: 800; color: var(--color-red); margin: .12em .18em 0 0; }
-.ghor-line-essay { border-top: 5px solid var(--color-red); padding-top: .7rem; }
+.ghor-quote span:first-child { transform: rotate(-1.1deg); transform-origin: left; }
+.ghor-quote span + span { transform: rotate(.5deg); margin-left: 1.2em; }
+.ghor-line-verse .ghor-quote { border-left: 0; }
+.ghor-line-essay .ghor-quote { border-top: 5px solid var(--color-red); padding-top: .7rem; }
 .ghor-line-essay .ghor-mark { display: inline; color: var(--color-red); font-size: 1.9em; line-height: 0; vertical-align: -.35em; margin-right: .15em; }
-.ghor-night .ghor-line-verse, .ghor-night .ghor-line-essay { border-color: var(--color-peach); }
-.ghor-night .ghor-line-story .ghor-drop::first-letter, .ghor-night .ghor-line-essay .ghor-mark { color: var(--color-peach); }
-.ghor-years { border: 2px dashed currentColor; background: #fff; color: var(--color-navy); }
-.ghor-night .ghor-years { background: var(--color-navy); color: var(--color-peach); }
-.ghor-quote span:first-child { transform: rotate(-1.1deg); }
-.ghor-quote span + span { transform: rotate(.6deg); margin-left: 1.1em; }
-.ghor-photo { position: relative; background: #fff; padding: .4rem .4rem 1rem; transform: rotate(-2.2deg); box-shadow: 0 1px 0 var(--color-rule), 3px 4px 0 rgba(19,33,44,.13); }
-.ghor-photo::before, .ghor-photo::after { content: ""; position: absolute; top: -.4rem; width: 2.6rem; height: .95rem; background: rgba(251,235,216,.88); border: 1px solid rgba(227,154,106,.35); }
-.ghor-photo::before { left: -.75rem; transform: rotate(-38deg); }
-.ghor-photo::after { right: -.75rem; transform: rotate(38deg); }
-.ghor-stamp { border: 1.5px solid currentColor; outline: 1.5px solid currentColor; outline-offset: 2px; }
-.ghor-ticket { clip-path: polygon(.7rem 0, 100% 0, 100% 100%, .7rem 100%, 0 50%); }
-.ghor-clip { clip-path: polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 7px),85% 100%,80% calc(100% - 7px),75% 100%,70% calc(100% - 7px),65% 100%,60% calc(100% - 7px),55% 100%,50% calc(100% - 7px),45% 100%,40% calc(100% - 7px),35% 100%,30% calc(100% - 7px),25% 100%,20% calc(100% - 7px),15% 100%,10% calc(100% - 7px),5% 100%,0 calc(100% - 7px)); }
-.ghor-diary { background-image: repeating-linear-gradient(transparent 0 calc(1.9em - 1px), rgba(227,154,106,.45) calc(1.9em - 1px) 1.9em); line-height: 1.9em; }
-.ghor-tape { position: relative; }
-.ghor-tape::before { content: ""; position: absolute; top: -.55rem; left: 36%; width: 4rem; height: 1.1rem; background: rgba(239,192,141,.75); transform: rotate(-3deg); }
-.ghor-thread { border-left: 2.5px dashed var(--color-red); }
-@media (prefers-contrast: more) { .ghor-diary { background-image: none; } }
+/* night look: the cover in navy; text white, red details in peach */
+.ghor-night .ghor-cover { background: var(--color-navy); color: #fff; }
+.ghor-night .ghor-mast { border-color: var(--color-peach); box-shadow: 0 4px 0 -2px var(--color-navy), 0 5px 0 -2px var(--color-peach); }
+.ghor-night .ghor-cover .ghor-soft, .ghor-night .ghor-mast, .ghor-night .ghor-years-line { color: var(--color-peach) !important; }
+.ghor-night .ghor-cover .text-red, .ghor-night .ghor-under, .ghor-night .ghor-kick { color: var(--color-peach) !important; }
+.ghor-night .ghor-cover .ghor-quote { color: #fff; }
+.ghor-night .ghor-addr { color: #fff; }
+.ghor-night .ghor-share { color: var(--color-navy); }
+@media (min-width: 640px) { .ghor-night .ghor-share { color: #fff; border-color: #fff; } }
+.ghor-night .ghor-line-essay .ghor-quote { border-color: var(--color-peach); }
+.ghor-night .ghor-drop::first-letter, .ghor-night .ghor-line-essay .ghor-mark { color: var(--color-peach); }
 @media print { .ghor-noprint { display: none !important; } }
