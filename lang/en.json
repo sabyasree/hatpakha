@@ -3330,5 +3330,21 @@
     "সংযোগ সরান": "Remove connection",
     "LinkedIn-এ আবার সাইন ইন করুন": "Sign in to LinkedIn again",
     "না করলে কয়েক দিনের মধ্যে LinkedIn-এ পোস্ট থেমে যাবে": "If you do not, LinkedIn posts will stop within a few days",
-    "LinkedIn সংযোগ": "LinkedIn connection"
+    "LinkedIn সংযোগ": "LinkedIn connection",
+    "Buffer-এ X যুক্ত নেই": "X is not connected in Buffer",
+    "আগেই X-এ পোস্ট হয়েছে": "Already posted to X",
+    "এই ধরনের পোস্ট X-এ যায় না": "This kind of post does not go to X",
+    "Buffer-এর চাবি দেওয়া নেই": "The Buffer key is not set",
+    "শুধু আসল সাইট থেকে X-এ পোস্ট হয়": "Posts go to X only from the live site",
+    "X-এ পোস্ট (Buffer দিয়ে)": "Posting to X (through Buffer)",
+    "সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট, LinkedIn-এর মতোই বাছাই: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।": "One post Monday to Friday at 6:40pm, chosen as for LinkedIn: a new piece, an issue, a writer or an announcement. The Facebook text is shortened to fit X, with the piece's link last.",
+    "এটি আসল সাইট নয়: এখান থেকে X-এ কিছু যায় না।": "This is not the live site: nothing goes to X from here.",
+    "X-এ নিজে থেকে পোস্ট বন্ধ করবেন?": "Stop automatic posting to X?",
+    "চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে X-এ যাবে। চালু করবেন?": "Once on, one post a day Monday to Friday goes to X without you seeing it first. Turn it on?",
+    "পরের পোস্টটি এখনই X-এ দেবেন?": "Post the next one to X now?",
+    "X-এ নিজে থেকে পোস্ট চালু হয়েছে": "Automatic posting to X is on",
+    "X-এ নিজে থেকে পোস্ট বন্ধ হয়েছে": "Automatic posting to X is off",
+    "X-এ দেওয়ার মতো পোস্ট এখন নেই": "Nothing to post to X right now",
+    "X-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)": "Sent to X (it appears within two minutes)",
+    "X-এ যায়নি": "Did not go to X"
 }

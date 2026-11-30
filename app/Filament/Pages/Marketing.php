@@ -282,6 +282,34 @@ class Marketing extends Page
         Notification::make()->title($ok ? __('LinkedIn-এ পোস্ট হয়েছে') : __('LinkedIn-এ যায়নি').': '.$why)->{$ok ? 'success' : 'danger'}()->send();
     }
 
+    /** D358: X automatic mode (through Buffer), the owner's switch (D42), admins only. */
+    public function toggleXAuto(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $on = ! \App\Support\XPosts::auto();
+        \App\Models\Setting::put(\App\Support\XPosts::AUTO, $on ? '1' : '0');
+        AuditLog::record('marketing.x_auto', null, ['on' => $on]);
+        Notification::make()->title($on ? __('X-এ নিজে থেকে পোস্ট চালু হয়েছে') : __('X-এ নিজে থেকে পোস্ট বন্ধ হয়েছে'))->success()->send();
+    }
+
+    /** D358: send the next X post now (to try it, or on a busy day). */
+    public function xNow(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $s = \App\Support\XPosts::next();
+        if (! $s) {
+            Notification::make()->title(__('X-এ দেওয়ার মতো পোস্ট এখন নেই'))->warning()->send();
+
+            return;
+        }
+        [$ok, $why] = \App\Support\XPosts::publish($s, auth()->id());
+        Notification::make()->title($ok ? __('X-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)') : __('X-এ যায়নি').': '.$why)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
     public function linkedInDisconnect(): void
     {
         if (! \App\Filament\Support\Deleting::isAdmin()) {

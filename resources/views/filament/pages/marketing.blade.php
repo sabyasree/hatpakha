@@ -83,6 +83,36 @@
         </x-filament::section>
     @endif
 
+    {{-- D358: X (@Hatpakha), sent through Buffer's free plan: the switch and the next post --}}
+    @if (\App\Support\XPosts::configured())
+        @php
+            $xOn = \App\Support\XPosts::auto();
+            $xNext = \App\Support\XPosts::next();
+            $xLast = \App\Models\SocialPost::whereNotNull('x_post_id')->latest('updated_at')->first();
+            $xFailed = \App\Models\SocialPost::whereNotNull('x_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+        @endphp
+        <x-filament::section icon="heroicon-o-chat-bubble-bottom-center-text">
+            <x-slot name="heading">{{ __('X-এ পোস্ট (Buffer দিয়ে)') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
+                <div style="max-width:46rem">
+                    <b>{{ $xOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                    <p class="hp-muted" style="margin-top:.2rem">{{ __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট, LinkedIn-এর মতোই বাছাই: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।') }}</p>
+                    <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $xNext?->title ?? __('এখন কিছু নেই') }}</p>
+                    @if ($xLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: {{ $xLast->title }}</p>@endif
+                    @if ($xFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $xFailed->title }} ({{ $xFailed->x_error }})</p>@endif
+                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে X-এ কিছু যায় না।') }}</p>@endunless
+                </div>
+                @if ($isAdmin)
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <x-filament::button :color="$xOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleXAuto"
+                            wire:confirm="{{ $xOn ? __('X-এ নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে X-এ যাবে। চালু করবেন?') }}">{{ $xOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                        @if ($xNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="xNow" wire:confirm="{{ __('পরের পোস্টটি এখনই X-এ দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                    </div>
+                @endif
+            </div>
+        </x-filament::section>
+    @endif
+
     {{-- D182: the plan for today and tomorrow, today's WhatsApp message, and what the numbers taught --}}
     <x-filament::section icon="heroicon-o-calendar-days" collapsible>
         <x-slot name="heading">{{ __('আজ ও কালের পোস্ট') }}</x-slot>

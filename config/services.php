@@ -42,6 +42,13 @@ return [
     // live site (never staging), and only what the owner approved or what automatic mode (a desk switch) sends.
     // D342: posting to the LinkedIn page. A LinkedIn developer app with "Community Management API" access; the key
     // itself comes from an admin's sign-in in /desk (মার্কেটিং), never from ENV_FILE.
+    // D358: posting to X through Buffer's free plan. The key is made in Buffer (Settings → API) and kept only in ENV_FILE;
+    // the X channel is found in the Buffer account by itself unless BUFFER_X_CHANNEL_ID names it.
+    'buffer' => [
+        'key' => env('BUFFER_API_KEY'),
+        'x_channel' => env('BUFFER_X_CHANNEL_ID'),
+    ],
+
     'linkedin' => [
         'client_id' => env('LINKEDIN_CLIENT_ID'),
         'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
