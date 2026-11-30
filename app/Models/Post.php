@@ -33,6 +33,7 @@ class Post extends Model
     {
         return [
             'published_at' => 'datetime',
+            'content_modified_at' => 'datetime',
             'submitted_at' => 'datetime',
             'noindex' => 'boolean',
             'audit_reasons' => 'array',
@@ -123,6 +124,10 @@ class Post extends Model
             }
         });
         static::saving(function (self $post) {
+            // SEO audit, 2026-11-30 (D347): "last changed" for Google means the words changed, not any save
+            if ($post->exists && $post->isDirty(['title', 'body_html', 'excerpt'])) {
+                $post->content_modified_at = now();
+            }
             // D293: topics chosen in the desk are the desk's; the archivist never changes them. Saving a piece that was
             // never sorted, with no topic ticked, leaves it for the archivist.
             if ($post->isDirty('topics') && ! $post->isDirty('topics_by')) {
@@ -320,9 +325,49 @@ class Post extends Model
         return $this->featured_image_path && ($this->featured_image_width ?? 0) >= 600;   // cards are ~300px wide: sharp at 2x
     }
 
+    /**
+     * D348 (SEO crawl): a piece that is only a picture (some 2013 pieces) has nothing a search engine can read; it stays
+     * on the site but out of Google until an editor adds its text or a description.
+     */
+    public function isTextless(): bool
+    {
+        $words = preg_split('/\s+/u', trim(html_entity_decode(strip_tags((string) $this->body_html), ENT_QUOTES | ENT_HTML5)), -1, PREG_SPLIT_NO_EMPTY);
+
+        return count($words) < 3 && blank($this->excerpt);
+    }
+
+    /** D347: when the words last changed, for the sitemap and structured data (not every save of the row). */
+    public function contentDate(): ?\Illuminate\Support\Carbon
+    {
+        $changed = $this->content_modified_at ? \Illuminate\Support\Carbon::parse($this->content_modified_at) : null;
+
+        return $changed && $this->published_at && $changed->gt($this->published_at) ? $changed : ($this->published_at ?? $changed ?? $this->updated_at);
+    }
+
     public function metaTitle(): string
     {
         return self::withoutOldBrand((string) ($this->seo_title ?: $this->title)) ?: $this->title;
+    }
+
+    /**
+     * D346 (competitor study, 2026-11-30): what a piece's page is called in search results says what it is and whose
+     * it is, as the sites that rank do: "ঢেউ — কবিতা, সন্দীপ মিত্র". The writer is left out when the title already
+     * names them, for the desk's bylines, and for English pieces (their own title).
+     */
+    public function searchTitle(): string
+    {
+        $base = $this->metaTitle();
+        if ($this->language === 'en') {
+            return $base;
+        }
+        $kind = $this->kindLabel() !== 'লেখা' ? $this->kindLabel() : ($this->section?->name_bn ?? '');
+        $writer = $this->authors->first(fn ($a) => ! $a->is_desk)?->publicName() ?? '';
+        if ($writer !== '' && mb_stripos($base, $writer) !== false) {
+            $writer = '';
+        }
+        $more = implode(', ', array_filter([$kind !== '' && mb_stripos($base, $kind) === false ? $kind : '', $writer]));
+
+        return $more === '' ? $base : $base.' — '.$more;
     }
 
     /**

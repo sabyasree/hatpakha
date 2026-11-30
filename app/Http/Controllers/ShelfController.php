@@ -47,7 +47,7 @@ class ShelfController extends Controller
         $seo = new Seo(
             title: $title.($page > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $page) : ''),
             description: $intro,
-            canonical: $page > 1 ? $request->fullUrl() : Url::to('/tak/'.$slug),
+            canonical: $page > 1 ? Url::page($request, $page) : Url::to('/tak/'.$slug),
             noindex: $page > 1 || $posts->total() === 0,
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আর্কাইভ', Url::to('/archive')], [$title, Url::to('/tak/'.$slug)]])],
         );

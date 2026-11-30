@@ -6,7 +6,7 @@
 @endphp
 <a href="{{ $p->url() }}" {{ $attributes->merge(['class' => 'flex items-center gap-4 py-3 hover:bg-peach-light/60']) }}>
     @if ($p->hasCardImage())
-        <picture class="contents">{!! \App\Support\Images::source($p->featured_image_path, '88px') !!}<img src="{{ asset($p->featured_image_path) }}" alt="" loading="lazy" width="88" height="88" class="h-[88px] w-[88px] flex-none rounded-xl border-2 border-navy object-cover"></picture>
+        <picture class="contents">{!! \App\Support\Images::source($p->featured_image_path, '88px') !!}<img src="{{ asset($p->featured_image_path) }}" alt="{{ $p->title }}" loading="lazy" width="88" height="88" class="h-[88px] w-[88px] flex-none rounded-xl border-2 border-navy object-cover"></picture>
     @elseif ($tile)
         <x-title-card :post="$p" size="sm" class="h-[88px] w-[88px] flex-none !aspect-square !rounded-xl border-2 border-navy" />
     @endif

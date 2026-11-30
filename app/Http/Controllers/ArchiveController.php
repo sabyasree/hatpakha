@@ -29,7 +29,7 @@ class ArchiveController extends Controller
             ->latest('published_at')->paginate(24)->withQueryString();
 
         // D96: an empty new section still has a page: its introduction and an invitation to write (kept out of Google until it has a piece).
-        return $this->list($request, $section->name_bn, $section->searchDescription(), $posts, [
+        return $this->list($request, $section->heading(), $section->searchDescription(), $posts, [
             JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], [$section->name_bn, $section->url()]]),
         ], noindex: $posts->total() === 0 || $age, kicker: 'বিভাগ', section: $section, age: $age, seoTitle: $section->searchTitle());
     }
@@ -54,6 +54,7 @@ class ArchiveController extends Controller
             return app(LegacyController::class)->fallback($request);  // e.g. old house-account author URLs → 301
         }
         $posts = $author->posts()->published()->with(['authors', 'section'])->latest('published_at')->paginate(24);
+        abort_if($posts->currentPage() > max(1, $posts->lastPage()), 404);   // SEO audit: past the last page is not a page
 
         // D59: what the header shows: sections they write in, writing since, links.
         // Plain post query (the relation would add pivot columns, which strict MySQL refuses in GROUP BY).
@@ -85,9 +86,10 @@ class ArchiveController extends Controller
             $graph[] = JsonLd::book($b, $author);
         }
         $seo = new Seo(
-            title: $name.($latin ? ' ('.$latin.')' : '').' — লেখা ও পরিচয়',
+            // D346: what they write, in the title ("কবিতা ও গল্প"), as searches for a writer look for their work
+            title: $name.($latin ? ' ('.$latin.')' : '').' — '.($sections->isNotEmpty() ? $sections->take(2)->pluck('name')->implode(' ও ') : 'লেখা ও পরিচয়'),
             description: mb_substr(trim(($bioFirst !== '' ? $bioFirst.' ' : '').$facts), 0, 155),
-            canonical: $request->query('page') > 1 ? $request->fullUrl() : $author->url(),
+            canonical: $request->query('page') > 1 ? \App\Support\Url::page($request, (int) $request->query('page')) : $author->url(),
             noindex: ! $author->isIndexable() || $request->query('page') > 1,
             type: 'profile',
             image: $author->home_og_path ? asset(ltrim($author->home_og_path, '/')) : null,
@@ -279,7 +281,10 @@ class ArchiveController extends Controller
     {
         $issue = Issue::where('slug', $slug)->live()->firstOrFail();   // D272: from its day only
         $posts = \App\Support\IssueBook::withSerials($issue, $issue->posts()->published()->with(['authors', 'section', 'serial'])->orderBy('section_id')->orderBy('published_at')->get());   // D275
-        $seo = new Seo(title: $issue->title, description: $issue->editor_note ?? $issue->title, canonical: $issue->url(), jsonLd: [JsonLd::issue($issue)]);
+        // D347 (SEO audit): an issue without the editor's note says what is in it, instead of repeating its name
+        $kinds = $posts->map(fn ($p) => $p->kindLabel() !== 'লেখা' ? $p->kindLabel() : $p->section?->name_bn)->filter()->unique()->take(4)->implode(', ');
+        $about = trim(strip_tags((string) $issue->editor_note)) ?: 'হাতপাখার '.$issue->title.': '.\App\Support\Bn::num((string) $posts->count()).'টি লেখা'.($kinds !== '' ? ' ('.$kinds.')' : '').', '.$posts->flatMap->authors->unique('id')->take(4)->map->publicName()->implode(', ').($posts->flatMap->authors->unique('id')->count() > 4 ? ' প্রমুখের' : '').' লেখা। ISSN 2321-3035।';
+        $seo = new Seo(title: $issue->title, description: mb_substr($about, 0, 160), canonical: $issue->url(), jsonLd: [JsonLd::issue($issue) + ['description' => mb_substr($about, 0, 300)]]);
 
         \App\Support\Ads::allow();   // D111
 
@@ -288,10 +293,11 @@ class ArchiveController extends Controller
 
     private function list(Request $request, string $title, string $description, $posts, array $jsonLd, bool $noindex = false, string $kicker = '', ?Section $section = null, ?string $age = null, ?string $seoTitle = null)
     {
+        abort_if($posts->currentPage() > max(1, $posts->lastPage()), 404);   // SEO audit: past the last page is not a page
         $seo = new Seo(
-            title: ($seoTitle ?? $title).($posts->currentPage() > 1 ? " — পাতা {$posts->currentPage()}" : ''),
+            title: ($seoTitle ?? $title).($posts->currentPage() > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $posts->currentPage()) : ''),
             description: $description,
-            canonical: $age ? $section?->url() : ($posts->currentPage() > 1 ? $request->fullUrl() : null),
+            canonical: $age ? $section?->url() : ($posts->currentPage() > 1 ? \App\Support\Url::page($request, $posts->currentPage()) : null),
             noindex: $noindex || $posts->currentPage() > 1,
             jsonLd: $jsonLd,
         );

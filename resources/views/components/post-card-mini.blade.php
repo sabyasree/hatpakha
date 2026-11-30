@@ -17,7 +17,7 @@
         <span class="-mx-3 -mt-3 mb-2 block aspect-[4/3] overflow-hidden border-b-2 border-navy">
             <picture>
                 @if ($set = \App\Support\Images::srcset('/'.$post->featured_image_path))<source type="image/webp" srcset="{{ $set }}" sizes="(max-width: 640px) 50vw, 300px">@endif
-                <img src="{{ asset($post->featured_image_path) }}" alt="" loading="lazy" decoding="async" width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}" class="h-full w-full object-cover">
+                <img src="{{ asset($post->featured_image_path) }}" alt="{{ $post->title }}" loading="lazy" decoding="async" width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}" class="h-full w-full object-cover">
             </picture>
         </span>
     @else

@@ -120,7 +120,7 @@ class WriterHomeTest extends TestCase
             ->assertSee('হোয়াটসঅ্যাপে পাঠান')->assertSee('ফেসবুকে দিন')->assertSee('/@manorama/', false)
             ->assertDontSee('এই খবরটা শেয়ার করুন')                                // only the writer sees those
             ->getContent();
-        $this->assertStringContainsString('<title>মনোরমা চক্রবর্তী (Manorama Chakraborty) — লেখা ও পরিচয়', $html);
+        $this->assertStringContainsString('<title>মনোরমা চক্রবর্তী (Manorama Chakraborty) — কবিতা', $html);
         $this->assertStringContainsString('"@type":"ProfilePage"', $html);
         $this->assertStringContainsString('"alternateName":"Manorama Chakraborty"', $html);
         $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);
@@ -128,7 +128,7 @@ class WriterHomeTest extends TestCase
         $this->actingAs($user)->get('/author/manorama/')->assertSee('এই খবরটা শেয়ার করুন')->assertSee('ঘর সাজান');
 
         // page two is only the list
-        $this->get('/author/manorama/?page=2')->assertOk()->assertDontSee('id="jibonpoth"', false)->assertDontSee('যাত্রা শুরু');
+        $this->get('/author/manorama/?page=2')->assertNotFound();   // D347: past the last page is not a page
     }
 
     public function test_jibonpoth_follows_new_pieces(): void

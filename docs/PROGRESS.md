@@ -501,4 +501,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] **Owner:** create the LinkedIn developer app, get "Community Management API" approved, add the three keys to ENV_FILE, sign in once from /desk → মার্কেটিং, then switch automatic posting on.
 - [x] Writer page redesign for phone and computer (D343); checked on four real writers' pages locally.
 - [x] Writers whose pieces were scheduled are counted once the pieces are live; short address and visiting card fixed (D344).
+- [x] SEO: pictures described, shorter home title, searched words in titles (D345, D346); fixes from a full crawl (D347); plan in docs/SEO-PLAN.md.
+- [ ] **Owner:** Cloudflare redirect rule www → hatpakha.com (one hop); Wikidata and ISSN record checks; backlink weeks 1–4 (docs/SEO-PLAN.md).
+- [x] Cloudflare serves its copy while refreshing; serial episode markup; picture-only pieces out of Google; সংকলন ↔ বিষয় links (D348).
+- [ ] Later: Cloudflare purge on publish (needs an API token); editor-written intros for topic hubs.
 

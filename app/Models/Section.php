@@ -23,13 +23,27 @@ class Section extends Model
      */
     public const SEARCH = [
         'poetry' => ['বাংলা কবিতা (Bangla Kobita): নতুন ও চেনা কবিদের কবিতা', 'হাতপাখার বাংলা কবিতা: ২০১২ থেকে নতুন ও চেনা কবিদের কবিতা, এক জায়গায়। পড়ুন, আর নিজের কবিতা পাঠান বিনামূল্যে।'],
-        'short-stories' => ['বাংলা ছোটগল্প (Bangla Golpo): নতুন লেখকদের গল্প', 'হাতপাখার বাংলা ছোটগল্প: ২০১২ থেকে নতুন ও চেনা লেখকদের গল্প, এক জায়গায়। পড়ুন, আর নিজের গল্প পাঠান বিনামূল্যে।'],
+        'short-stories' => ['বাংলা গল্প ও ছোটগল্প (Bangla Golpo, Choto Golpo)', 'হাতপাখার বাংলা ছোটগল্প: ২০১২ থেকে নতুন ও চেনা লেখকদের গল্প, এক জায়গায়। পড়ুন, আর নিজের গল্প পাঠান বিনামূল্যে।'],
         'literature' => ['বাংলা প্রবন্ধ ও নিবন্ধ', 'হাতপাখার বাংলা প্রবন্ধ: সাহিত্য, সমাজ আর মানুষ নিয়ে লেখা, ২০১২ থেকে। পড়ুন, আর নিজের প্রবন্ধ পাঠান বিনামূল্যে।'],
         'travel' => ['বাংলা ভ্রমণকাহিনি ও ভ্রমণকথা (Bhromon Kahini)', 'হাতপাখার বাংলা ভ্রমণকাহিনি: লেখকদের নিজের চোখে দেখা পাহাড়, সমুদ্র, শহর আর গ্রাম। পড়ুন, আর নিজের ভ্রমণের গল্প পাঠান।'],
         'translated' => ['অনুবাদ সাহিত্য: বাংলায় অনুবাদ', 'হাতপাখার অনুবাদ: নানা ভাষার কবিতা, গল্প আর প্রবন্ধ, বাংলায়। পড়ুন, আর নিজের অনুবাদ পাঠান বিনামূল্যে।'],
-        'anugolpo' => ['বাংলা অণুগল্প', null],
+        'anugolpo' => ['বাংলা অণুগল্প (Anugolpo): এক মিনিটের গল্প', null],
+        // keyword research, 2026-11-30 (D346): the words people type, beside the section's own name
+        'chhotoder' => ['ছোটদের গল্প ও ছড়া (Bengali Stories for Kids)', null],
+        'rohosyomoy' => ['রহস্যময় বাংলা: লোককথা ও কিংবদন্তি', null],
+        'heritage' => ['ঐতিহ্য ও উৎসব: বাংলার মেলা, পার্বণ ও মন্দির', null],
+        'kitchen' => ['রান্নাঘরের গল্প: বাংলা রান্না ও স্মৃতি', null],
+        'sher-o-shayari' => ['শের-ও-শায়েরি (Bangla Shayari)', null],
         'english' => ['English poems, stories and essays', 'Poems, stories and essays in English from Hatpakha (হাতপাখা), an online Bengali literary magazine. ISSN 2321-3035.'],
     ];
+
+    /** D346: the visible heading of a section page; the two big sections say what they are in full. */
+    public const HEADINGS = ['poetry' => 'বাংলা কবিতা', 'short-stories' => 'বাংলা গল্প', 'chhotoder' => 'ছোটদের গল্প ও ছড়া'];
+
+    public function heading(): string
+    {
+        return self::HEADINGS[$this->slug] ?? $this->name_bn;
+    }
 
     /** The page title for Google (without " | হাতপাখা"). */
     public function searchTitle(): string

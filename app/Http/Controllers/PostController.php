@@ -79,10 +79,10 @@ class PostController extends Controller
         $crumbs[] = [$post->title, $post->url()];
 
         $seo = new Seo(
-            title: $post->metaTitle(),
+            title: $post->searchTitle(),
             description: $post->metaDescription(),
             canonical: $post->url(),
-            noindex: $preview || $post->noindex,
+            noindex: $preview || $post->noindex || $post->isTextless(),   // D348
             image: \App\Support\ShareImage::forPost($post),
             type: 'article',
             lang: $post->language,
@@ -110,7 +110,8 @@ class PostController extends Controller
 
         $crumbs = [['হাতপাখা', url('/').'/'], [$page->title, $page->url()]];
         $seo = new Seo(
-            title: $page->metaTitle(),
+            // D346: the alphabet page carries the words people search for, unless the owner wrote its own title
+            title: $page->slug === 'bornomala' && blank($page->seo_title ?? null) ? 'বাংলা বর্ণমালা: স্বরবর্ণ ও ব্যঞ্জনবর্ণ (Bengali Alphabet)' : $page->metaTitle(),
             description: $page->metaDescription(),
             canonical: $page->url(),
             noindex: $page->noindex,

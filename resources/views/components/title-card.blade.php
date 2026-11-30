@@ -19,7 +19,7 @@
     @if ($useImage)
         <picture>
             @if ($set = \App\Support\Images::srcset('/'.$post->featured_image_path))<source type="image/webp" srcset="{{ $set }}" sizes="(max-width: 640px) 100vw, 420px">@endif
-            <img src="{{ asset($post->featured_image_path) }}" alt="" loading="lazy" decoding="async" width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}" class="absolute inset-0 h-full w-full object-cover">
+            <img src="{{ asset($post->featured_image_path) }}" alt="{{ $post->title }}" loading="lazy" decoding="async" width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}" class="absolute inset-0 h-full w-full object-cover">
         </picture>
     @elseif ($size === 'sm')
         <x-fan class="absolute -right-[18%] -bottom-[6%] w-[110%] opacity-40" :colors="[$fg === '#FFFFFF' ? '#FFFFFF' : '#CB1B32', '#EFC08D']" :hub="null" />

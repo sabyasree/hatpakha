@@ -11,6 +11,7 @@
         <div class="mt-4 font-hand text-2xl text-red">সংকলন</div>
         <h1 class="font-display text-5xl font-extrabold leading-tight md:text-6xl" style="font-stretch: 85%">{{ $c->title }}</h1>
         @if ($c->intro)<p class="mt-5 font-serif text-lg leading-relaxed md:text-xl">{{ $c->intro }}</p>@endif
+        @if ($topic ?? null)<p class="mt-3"><a href="{{ \App\Support\Topics::url($topic) }}" class="inline-flex min-h-11 items-center font-bold text-red underline underline-offset-4">হাতপাখার সব {{ \App\Support\Topics::name($topic) }} →</a></p>@endif
         <p class="mt-4 text-sm font-bold text-ink2">{{ \App\Support\Bn::num((string) $posts->count()) }}টি লেখা · হাতপাখার আর্কাইভ থেকে বাছাই</p>
         @if ($posts->isNotEmpty())
             <div class="mt-5 flex flex-wrap gap-3">

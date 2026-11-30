@@ -13,7 +13,7 @@
         <div class="flex items-center gap-3">
             <a href="{{ $a->url() }}" class="flex-none" aria-label="{{ $a->publicName() }}">
                 @if ($a->avatar_path)
-                    <img src="{{ $a->avatar_path }}" alt="" loading="lazy" class="h-14 w-14 rounded-full object-cover outline outline-2 outline-navy">
+                    <img src="{{ $a->avatar_path }}" alt="{{ $a->publicName() }}" loading="lazy" class="h-14 w-14 rounded-full object-cover outline outline-2 outline-navy">
                 @else
                     <span class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-peach to-peach-deep text-2xl font-extrabold outline outline-2 outline-navy" aria-hidden="true">{{ $a->initial() }}</span>
                 @endif
@@ -44,7 +44,7 @@
         <div class="-mt-9 flex items-end justify-between gap-3">
             <a href="{{ $a->url() }}" class="flex-none" aria-label="{{ $a->publicName() }}">
                 @if ($a->avatar_path)
-                    <img src="{{ $a->avatar_path }}" alt="" loading="lazy" class="h-[4.5rem] w-[4.5rem] rounded-full border-4 border-white object-cover outline outline-2 outline-navy">
+                    <img src="{{ $a->avatar_path }}" alt="{{ $a->publicName() }}" loading="lazy" class="h-[4.5rem] w-[4.5rem] rounded-full border-4 border-white object-cover outline outline-2 outline-navy">
                 @else
                     <span class="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-peach to-peach-deep text-3xl font-extrabold outline outline-2 outline-navy" aria-hidden="true">{{ $a->initial() }}</span>
                 @endif

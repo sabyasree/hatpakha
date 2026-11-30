@@ -4,6 +4,7 @@
         <h1 class="font-display text-6xl font-extrabold leading-none" style="font-stretch: 78%">{{ $title }}</h1>
         @if (($section ?? null)?->about)<p class="mt-4 max-w-[720px] font-serif text-lg leading-relaxed text-ink2">{{ $section->about }}</p>@endif
         @if ($intro ?? null)<p class="mt-4 max-w-[720px] font-serif text-lg leading-relaxed text-ink2">{{ $intro }}</p>@endif
+        @if ($collection ?? null)<p class="mt-3"><a href="{{ $collection->url() }}" class="inline-flex min-h-11 items-center font-bold text-red underline underline-offset-4">সম্পাদকের বাছাই: {{ $collection->title }} সংকলন →</a></p>@endif
         @if (($shelf ?? null) && $posts->total() === 0)
             {{-- C4: a shelf with nothing on it yet (no reader has answered in 90 days) still leads somewhere (A8) --}}
             <p class="mt-6 font-serif text-lg">এই তাকে এখনও কোনো লেখা ওঠেনি। লেখার নিচে "পড়ে কেমন লাগল?" ছুঁয়ে আপনিও জানাতে পারেন।</p>

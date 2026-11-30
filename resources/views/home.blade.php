@@ -29,7 +29,7 @@
     <section class="border-b-2 border-navy bg-navy text-paper" aria-labelledby="issue-h">
         <div class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-5 px-5 py-6 sm:flex-nowrap">
             <a href="{{ \App\Support\Url::to('/sonkha/'.$issue->slug.'/boi') }}" class="relative block aspect-[1/1.41] w-24 flex-none overflow-hidden rounded-md border-2 border-paper bg-navy shadow-[4px_4px_0_#CB1B32] sm:w-28" aria-hidden="true" tabindex="-1">
-                @if ($issue->cover_path)<picture class="contents">{!! \App\Support\Images::source($issue->cover_path, '112px') !!}<img src="{{ asset(ltrim($issue->cover_path, '/')) }}" alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy"></picture>@else<x-fan class="absolute -bottom-3 -right-6 w-28" stroke="#FFFBF4" />@endif
+                @if ($issue->cover_path)<picture class="contents">{!! \App\Support\Images::source($issue->cover_path, '112px') !!}<img src="{{ asset(ltrim($issue->cover_path, '/')) }}" alt="{{ $issue->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy"></picture>@else<x-fan class="absolute -bottom-3 -right-6 w-28" stroke="#FFFBF4" />@endif
                 <span class="absolute left-1.5 top-1 font-hand text-lg text-paper [text-shadow:0_1px_3px_#13212C]">হাতপাখা</span>
             </a>
             <div class="min-w-0 flex-1">
@@ -168,7 +168,7 @@
                         @foreach ([$s->latestEpisode()] as $ep)
                             <li class="lift flex flex-col overflow-hidden rounded-2xl border-2 border-navy bg-white shadow-[5px_5px_0_#13212C]">
                                 <a href="{{ $s->url() }}" class="relative block">
-                                    @if ($s->cover_path)<picture class="contents">{!! \App\Support\Images::source($s->cover_path, '(max-width: 640px) 100vw, 420px') !!}<img src="{{ asset($s->cover_path) }}" alt="" width="{{ $s->cover_width }}" height="{{ $s->cover_height }}" loading="lazy" class="aspect-[3/2] w-full object-cover"></picture>@endif
+                                    @if ($s->cover_path)<picture class="contents">{!! \App\Support\Images::source($s->cover_path, '(max-width: 640px) 100vw, 420px') !!}<img src="{{ asset($s->cover_path) }}" alt="{{ $s->title }}" width="{{ $s->cover_width }}" height="{{ $s->cover_height }}" loading="lazy" class="aspect-[3/2] w-full object-cover"></picture>@endif
                                     @if ($ep && $ep->published_at->gt(now()->subDays(7)))<span class="absolute left-3 top-3 rounded-full bg-red px-3 py-1 text-sm font-extrabold text-white">নতুন পর্ব</span>@endif
                                 </a>
                                 <div class="flex flex-1 flex-col p-4">
@@ -200,7 +200,7 @@
             <div class="mx-auto grid max-w-[1320px] gap-6 px-5 py-12 md:grid-cols-[auto_1fr] md:items-center md:gap-12 md:py-16">
                 <div class="flex items-center gap-4 md:flex-col md:text-center">
                     @if ($sp->avatar_path)
-                        <img src="{{ $sp->avatar_path }}" alt="" width="200" height="200" loading="lazy" class="h-24 w-24 flex-none rounded-full border-4 border-red object-cover shadow-[4px_4px_0_#13212C] md:h-52 md:w-52 md:shadow-[6px_6px_0_#13212C]">
+                        <img src="{{ $sp->avatar_path }}" alt="{{ $sp->publicName() }}" width="200" height="200" loading="lazy" class="h-24 w-24 flex-none rounded-full border-4 border-red object-cover shadow-[4px_4px_0_#13212C] md:h-52 md:w-52 md:shadow-[6px_6px_0_#13212C]">
                     @else
                         <span class="flex h-24 w-24 flex-none items-center justify-center rounded-full border-4 border-red bg-gradient-to-br from-peach to-peach-deep font-display text-5xl font-extrabold shadow-[4px_4px_0_#13212C] md:h-52 md:w-52 md:text-7xl md:shadow-[6px_6px_0_#13212C]" aria-hidden="true">{{ $sp->initial() }}</span>
                     @endif
@@ -378,7 +378,7 @@
                     <article class="relative overflow-hidden rounded-3xl border-2 border-navy bg-white {{ $honoured->count() === 1 ? 'md:grid md:grid-cols-[auto_1fr]' : '' }}">
                         <div class="flex items-center gap-4 bg-peach-light p-5 {{ $honoured->count() === 1 ? 'md:flex-col md:justify-center md:px-10 md:text-center' : '' }}">
                             @if ($h->avatar_path)
-                                <img src="{{ $h->avatar_path }}" alt="" loading="lazy" width="96" height="96" class="h-20 w-20 flex-none rounded-full border-[3px] border-red object-cover md:h-24 md:w-24">
+                                <img src="{{ $h->avatar_path }}" alt="{{ $h->publicName() }}" loading="lazy" width="96" height="96" class="h-20 w-20 flex-none rounded-full border-[3px] border-red object-cover md:h-24 md:w-24">
                             @else
                                 <span class="flex h-20 w-20 flex-none items-center justify-center rounded-full border-[3px] border-red bg-gradient-to-br from-peach to-peach-deep text-3xl font-extrabold md:h-24 md:w-24" aria-hidden="true">{{ $h->initial() }}</span>
                             @endif
@@ -426,7 +426,7 @@
                         <span class="flex flex-1 flex-col overflow-hidden border-2 border-navy">
                             <picture class="relative block min-h-0 flex-1">
                                 @if ($set = \App\Support\Images::srcset('/'.$t->featured_image_path))<source type="image/webp" srcset="{{ $set }}" sizes="240px">@endif
-                                <img src="{{ asset($t->featured_image_path) }}" alt="" loading="lazy" decoding="async" width="{{ $t->featured_image_width }}" height="{{ $t->featured_image_height }}" class="absolute inset-0 h-full w-full object-cover">
+                                <img src="{{ asset($t->featured_image_path) }}" alt="{{ $t->title }}" loading="lazy" decoding="async" width="{{ $t->featured_image_width }}" height="{{ $t->featured_image_height }}" class="absolute inset-0 h-full w-full object-cover">
                             </picture>
                             <span class="block p-3 {{ ['bg-navy text-paper', 'bg-red text-white'][$i % 2] }}"><span class="line-clamp-2 font-display text-lg font-extrabold leading-tight">{{ $t->title }}</span></span>
                         </span>

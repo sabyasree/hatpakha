@@ -122,6 +122,66 @@ class SeoUrlTest extends TestCase
     }
 
     /** D93: old member-profile pages (/user/{login}/?profiletab=…) 301 to the writer's page, never 404. */
+    public function test_piece_pictures_are_described_by_their_titles(): void
+    {
+        // Seobility, 2026-11-30: 60 of 61 pictures on the home page had no description. A piece's picture is described by
+        // its title, so Google Images can show it (the piece's own description wins when the editor wrote one).
+        $p = $this->makePost(['slug' => 'nodir-dhare', 'title' => 'নদীর ধারে', 'featured_image_path' => 'media/n.jpg', 'featured_image_width' => 1200, 'featured_image_height' => 800]);
+        $this->get('/nodir-dhare/')->assertOk()->assertSee('alt="নদীর ধারে"', false);
+        $p->forceFill(['featured_image_alt' => 'নদীর ধারে নৌকো'])->saveQuietly();
+        $this->get('/nodir-dhare/')->assertSee('alt="নদীর ধারে নৌকো"', false);
+        $card = \Illuminate\Support\Facades\Blade::render('<x-title-card :post="$p" />', ['p' => $p->fresh()]);
+        $this->assertStringContainsString('alt="নদীর ধারে"', $card);
+        $this->assertStringContainsString('বাংলা অনলাইন সাহিত্য পত্রিকা | Bengali Magazine</title>', $this->get('/')->getContent());
+    }
+
+    public function test_site_audit_rules_hold(): void
+    {
+        // D347 (SEO crawl, 2026-11-30)
+        $poetry = \App\Models\Section::firstOrCreate(['slug' => 'poetry'], ['name_bn' => 'কবিতা', 'format' => 'poem']);
+        $writer = \App\Models\Author::create(['slug' => 'test-writer', 'display_name' => 'Test Writer']);
+        foreach (range(1, 25) as $i) {
+            $this->makePost(['slug' => 'k'.$i, 'title' => 'কবিতা '.$i, 'section_id' => $poetry->id, 'published_at' => now()->subDays($i)], $writer);
+        }
+        // page 2's canonical: the slashed path and only ?page=2 (not a redirect, not utm words)
+        $this->get('/category/poetry/?page=2&utm_source=x')->assertOk()->assertSee('<link rel="canonical" href="'.\App\Support\Url::to('/category/poetry').'?page=2">', false)
+            ->assertSee('পাতা ২');
+        $this->get('/category/poetry/?page=9')->assertNotFound();
+        // "last changed" follows the words, not any save
+        $p = \App\Models\Post::where('slug', 'k1')->first();
+        $p->forceFill(['noindex' => true])->save();
+        $this->assertNull($p->fresh()->content_modified_at);
+        $p->forceFill(['title' => 'কবিতা এক'])->save();
+        $this->assertNotNull($p->fresh()->content_modified_at);
+        // the sitemap lists only sections with live pieces
+        \App\Models\Section::firstOrCreate(['slug' => 'anugolpo'], ['name_bn' => 'অণুগল্প', 'format' => 'prose']);
+        $xml = $this->get('/sitemap-sections.xml')->getContent();
+        $this->assertStringContainsString('/category/poetry/', $xml);
+        $this->assertStringNotContainsString('/category/anugolpo/', $xml);
+        // /@name without the slash reaches the writer page in one step
+        $this->get('/@test-writer')->assertStatus(301)->assertHeader('Location', \App\Support\Url::to('/author/test-writer'));
+    }
+
+    public function test_picture_only_pieces_serials_and_the_edge_cache(): void
+    {
+        // D348: a piece that is only a picture stays out of Google and the sitemap
+        $pic = $this->makePost(['slug' => 'golap', 'title' => 'Golap', 'body_html' => '<p><img src="/media/g.jpg" alt=""></p>']);
+        $text = $this->makePost(['slug' => 'nodi-gaan', 'title' => 'নদীর গান', 'body_html' => '<p>নদী বয়ে যায় দূরে, আমি দাঁড়িয়ে থাকি।</p>']);
+        $this->get('/golap/')->assertOk()->assertSee('noindex', false);
+        $xml = $this->get('/sitemap-posts-1.xml')->getContent();
+        $this->assertStringNotContainsString('/golap/', $xml);
+        $this->assertStringContainsString('/nodi-gaan/', $xml);
+        // an episode is part of its serial in the structured data
+        $writer = \App\Models\User::factory()->create();
+        $serial = \App\Models\Serial::create(['title' => 'নদীর ওপারে', 'slug' => 'nodir-opare', 'status' => 'active', 'day' => 6, 'user_id' => $writer->id]);
+        $text->forceFill(['serial_id' => $serial->id, 'episode_no' => 2])->saveQuietly();
+        $html = $this->get('/nodi-gaan/')->assertOk()->getContent();
+        $this->assertStringContainsString('"@type":"CreativeWorkSeries"', $html);
+        $this->assertStringContainsString('"position":2', $html);
+        // Cloudflare answers from its copy while it fetches a fresh one (a piece: a day)
+        $this->assertStringContainsString('stale-while-revalidate=86400', (string) $this->get('/nodi-gaan/')->headers->get('CDN-Cache-Control'));
+    }
+
     public function test_old_member_profile_urls_go_to_the_writer_page(): void
     {
         $author = \App\Models\Author::create(['slug' => 'shee-maitree9', 'display_name' => 'Maitree Shee']);

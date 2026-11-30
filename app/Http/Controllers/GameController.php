@@ -98,7 +98,7 @@ class GameController extends Controller
 
         return view('game-quiz', ['quiz' => $quiz, 'posts' => $posts, 'played' => $quiz && $request->user() ? WeeklyQuiz::played($request->user(), now('Asia/Kolkata')->toDateString()) : false,
             'seo' => new Seo(
-                title: 'পত্রিকা-কুইজ: এ সপ্তাহের হাতপাখা কতটা পড়েছেন?',
+                title: 'বাংলা কুইজ (Bangla Quiz): এ সপ্তাহের পত্রিকা-কুইজ',
                 description: 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহে হাতপাখায় বেরোনো লেখা থেকে। পড়ে থাকলেই উত্তর জানা; প্রতিটি উত্তরের সঙ্গে লেখাটার লিঙ্ক।',
                 canonical: Url::to('/khela/quiz'),
             )]);
@@ -356,7 +356,7 @@ class GameController extends Controller
         \App\Support\Ads::allow();
 
         return view('crossword', ['game' => WordGame::crossword(null, $key), 'level' => $key, 'locked' => $key !== 'easy' && ! request()->user(), 'seo' => new Seo(
-            title: $key === 'medium' ? 'বাংলা শব্দজব্দ (Shobdojobdo): রোজ নতুন শব্দছক' : 'বাংলা শব্দজব্দ ('.$name.'): রোজকার শব্দছক',
+            title: $key === 'medium' ? 'বাংলা শব্দজব্দ (Bangla Crossword, Shobdojobdo): রোজ নতুন শব্দছক' : 'বাংলা শব্দজব্দ ('.$name.'): রোজকার শব্দছক',
             description: [
                 'easy' => 'হাতপাখার রোজকার সহজ শব্দজব্দ: ছোট ছক, চেনা ছোট শব্দ। কি-বোর্ড লাগে না, অক্ষরে টিপলেই হয়।',
                 'medium' => 'হাতপাখার রোজকার ছোট শব্দজব্দ। সূত্র দেখে ছক ভরুন; কি-বোর্ড লাগে না, অক্ষরে টিপলেই হয়।',

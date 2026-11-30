@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
-    public const TITLE = 'হাতপাখা — বাংলা অনলাইন সাহিত্য পত্রিকা | Bengali Online Magazine';
+    public const TITLE = 'হাতপাখা — বাংলা অনলাইন সাহিত্য পত্রিকা | Bengali Magazine';
 
     public function __invoke(Request $request)
     {
