@@ -224,9 +224,8 @@ html[data-read-night] [data-reading] .hp-on-page.text-red { color: var(--color-p
 .ghor-night .ghor-drop::first-letter, .ghor-night .ghor-line-essay .ghor-mark { color: var(--color-peach); }
 @media print { .ghor-noprint { display: none !important; } }
 
-/* D354: an ad spot AdSense could not fill is hidden (label and reserved space), never left as an empty "বিজ্ঞাপন" box.
-   It is only ever asked for when it is about to come into view (D111), so hiding it moves nothing the reader is looking at. */
-.hp-ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+/* D354/D361: an ad spot AdSense could not fill is hidden (label and reserved space), never left as an empty "বিজ্ঞাপন" box.
+   The layout's ad script hides it only once it is off the screen, so nothing the reader is looking at jumps. */
 
 /* D356: the response card. Counts show once the reader has chosen (and the server sends them only from 5 answers);
    the chosen feeling carries a tick as well as the red fill, so it does not rest on colour alone. */

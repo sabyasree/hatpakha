@@ -94,12 +94,19 @@ Route::get('/janun/bangla-calendar', [\App\Http\Controllers\BanglaCalendarContro
 Route::get('/janun/bangla-calendar/{year}', [\App\Http\Controllers\BanglaCalendarController::class, 'year'])->where('year', '1[45]\d\d');
 Route::get('/janun/bangla-calendar/{year}/{slug}', [\App\Http\Controllers\BanglaCalendarController::class, 'month'])->where('year', '1[45]\d\d')->where('slug', '[a-z]+');
 // D317/D321: বাংলা শিখি. Fixed words first, then the reference pages, then units and lessons.
+Route::get('/festivals', [\App\Http\Controllers\FestivalEnglishController::class, 'index']);   // D359: Bengali festivals in English
+Route::get('/festivals/{festival}', [\App\Http\Controllers\FestivalEnglishController::class, 'show'])->where('festival', '('.implode('|', array_column(\App\Support\FestivalPlan::PAGES, 0)).')-20\d\d');
+Route::get('/print/{slug}', [\App\Http\Controllers\PiecePrintController::class, 'show'])->where('slug', '[^/]+')->name('piece.print');   // D362: a piece as an A4 sheet to save as PDF
+Route::get('/bangla-typing', [\App\Http\Controllers\TypingController::class, 'show'])->name('typing');   // D360
+Route::get('/your-name-in-bengali', [\App\Http\Controllers\YourNameController::class, 'show'])->name('your-name');   // D359
 Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnController::class)->group(function () {
     Route::get('/', 'index');
     Route::get('/start', 'map');
     Route::get('/parents', 'parents');
     Route::get('/worksheets', 'worksheets');
     Route::get('/english', 'english');   // D322
+    Route::get('/numbers', 'numbers');   // D359: 1 to 100, in English
+    Route::get('/phrases', 'phrases');   // D359: everyday phrases, in English
     Route::get('/certificate', 'certificate');
     Route::get('/pdf/{file}', 'pdf')->where('file', '[a-z0-9-]{3,60}');
     Route::get('/charts/{chart}/print', 'chart')->whereIn('chart', ['alphabet', 'alphabet-tracing', 'kar', 'juktakkhor']);

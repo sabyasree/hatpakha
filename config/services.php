@@ -81,6 +81,12 @@ return [
             'article_mid' => env('ADSENSE_SLOT_ARTICLE_MID', env('ADSENSE_SLOT_ARTICLE')),   // D167: the article unit unless its own is set
             'sidebar' => env('ADSENSE_SLOT_SIDEBAR'),
             'list' => env('ADSENSE_SLOT_LIST'),
+            // D361 (E): own units so AdSense shows which placement earns; empty, each uses the unit it used before (Ads::FALLBACK)
+            'home_3' => env('ADSENSE_SLOT_HOME_3'),
+            'games' => env('ADSENSE_SLOT_GAMES'),
+            'reference' => env('ADSENSE_SLOT_REFERENCE'),
+            'typing' => env('ADSENSE_SLOT_TYPING'),
+            'english' => env('ADSENSE_SLOT_ENGLISH'),
         ],
     ],
 

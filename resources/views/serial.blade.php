@@ -48,6 +48,7 @@
                     <li><a href="{{ $e->url() }}" class="flex min-h-14 items-center justify-between gap-3 py-3 hover:text-red">
                         <span><span class="block font-serif text-lg font-bold">{{ $e->episodeLabel() }}@if ($loop->first && $episodes->count() > 1) <span class="ml-1 rounded-full bg-red px-2 align-middle font-sans text-xs text-white">শুরু এখান থেকে</span>@endif</span>
                             <span class="block text-sm text-ink2">{{ \App\Support\Bn::date($e->published_at) }}</span></span>@if ($m = \App\Support\EpisodeNav::mark($read, $e->id))<span class="flex-none text-sm font-bold {{ $m === 'অর্ধেক পড়া' ? 'text-red' : 'text-ink2' }}">{{ $m }}</span>@else<span aria-hidden="true">→</span>@endif</a></li>
+                    @if ($loop->iteration === 8 && $loop->remaining >= 2)<li class="list-none"><x-ad-slot spot="list" :height="250" /></li>@endif   {{-- D361 (B4): a long serial gets a second ad --}}
                 @endforeach
             </ol>
             @if ($serial->status === 'active')

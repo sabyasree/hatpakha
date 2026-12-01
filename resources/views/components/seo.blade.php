@@ -19,6 +19,8 @@
 @if (preg_match('#^https://(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/?$#', (string) config('services.social.x'), $xm))<meta name="twitter:site" content="{{ '@'.$xm[1] }}">@endif
 @if (filled($fbv = config('services.social.facebook_domain_verification')) && preg_match('/^[a-z0-9]{10,64}$/', $fbv))<meta name="facebook-domain-verification" content="{{ $fbv }}">@endif
 @if (filled($fbapp = config('services.social.facebook_app_id')) && preg_match('/^\d{5,20}$/', (string) $fbapp))<meta property="fb:app_id" content="{{ $fbapp }}">@endif
+@if ($seo->alternates)@foreach ([$seo->lang => $seo->canonical] + $seo->alternates as $hl => $href)<link rel="alternate" hreflang="{{ $hl }}" href="{{ $href }}">
+@endforeach @endif
 <link rel="alternate" type="application/rss+xml" title="হাতপাখা" href="{{ \App\Support\Url::to('/feed') }}">
 @if ($seo->jsonLd)
 <script type="application/ld+json" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{!! \App\Seo\JsonLd::graph($seo->jsonLd) !!}</script>

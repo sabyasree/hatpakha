@@ -80,6 +80,8 @@
             <h2 class="mt-4 font-display text-xl font-extrabold">{{ $riddle ? 'উত্তর' : 'আজকের শব্দ' }}</h2>
             <ul class="mt-2 divide-y divide-rule" data-khela-answers></ul>
             <div data-report></div>
+{{-- D361 (B2): the ad sits in the result card, shown only when the game is over, so every finisher sees it and it is never requested while nobody can see it, nor near the letters a player taps --}}
+            <x-ad-slot spot="games" :height="250" />
             <p class="mt-4 font-bold">নতুন খেলা আসবে রাত বারোটায়। <span class="text-ink2" data-khela-next></span></p>
             <a href="{{ url('/') }}/" class="mt-3 inline-flex min-h-11 items-center font-bold text-sky-night underline">এবার একটা ভালো লেখা পড়ুন →</a>
         </div>
@@ -105,8 +107,8 @@
             </ul>
         </details>
         @unless ($locked)<script type="application/json" data-khela-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endunless
-        {{-- D237: far below the letters a player taps, so no ad is touched by mistake --}}
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />
+        {{-- D237: far below the letters a player taps, so no ad is touched by mistake; D361: only when there is no result card (it carries the ad) --}}
+        @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif
         {{-- D331: a riddle sent by a reader, one a day, with their name (no points); and a way to send one --}}
         @if ($kind === 'riddle' && empty($practice))
             @php

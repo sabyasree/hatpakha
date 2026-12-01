@@ -111,7 +111,7 @@
             @if ($invited)<p class="mt-4 text-ink2">প্রশ্ন বদলায় প্রতি রবিবার (ভারতের সময়)। অ্যাকাউন্ট লাগে না। এই লড়াইয়ের পয়েন্ট রোজকার হিসেবে যোগ হয় না।</p>@endif
             <script type="application/json" data-c-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
         @endif
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />
+        <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>
     @if ($open && ! $played)<script src="{{ asset('js/hp-choice.js') }}?v=4" defer></script>@endif
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

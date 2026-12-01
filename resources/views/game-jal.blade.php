@@ -75,6 +75,8 @@
                 <ul class="mt-2 flex flex-wrap gap-2" data-jal-all></ul>
                 <div data-jal-mag hidden class="mt-4"><h3 class="font-bold">এই শব্দগুলো হাতপাখার লেখায়</h3><div class="mt-1 grid gap-2" data-jal-mag-list></div></div>
                 <p class="mt-2 min-h-5 text-center text-sm font-semibold text-sky-night" role="status" data-jal-share-msg></p>
+    {{-- D361 (B2): the ad sits in the result card, shown only when the game is over, so every finisher sees it and it is never requested while nobody can see it, nor near the letters a player taps --}}
+                <x-ad-slot spot="games" :height="250" />
                 <p class="mt-4 font-bold">নতুন জাল আসবে রাত বারোটায় (ভারতের সময়)।</p>
             </div>
             <script type="application/json" data-jal-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
@@ -84,7 +86,7 @@
             <summary class="flex min-h-11 cursor-pointer items-center justify-between font-bold">কোন শব্দ গোনা হয়? <span aria-hidden="true">▾</span></summary>
             <p class="mt-2 text-ink2">চেনা বাংলা শব্দ, ক্রিয়ার চেনা রূপ (খেলাম, যাবে) আর বাংলায় চলা ইংরেজি শব্দও (বাস, টেবিল) গোনা হয়। মানুষ বা জায়গার নাম নয়। পুরোনো আর নতুন, দুই রকম চেনা বানানই চলে (যেমন পাখি, পাখী)। খেলা শেষে জালের সব শব্দ দেখানো হয়।</p>
         </details>
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />
+        @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif   {{-- D361: otherwise in the result card --}}
     </section>
     @unless ($locked)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>

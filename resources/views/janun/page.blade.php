@@ -41,7 +41,7 @@
                 @endforeach
                 @php($before = $seen)
                 @php($seen += $entries->count())
-                @if (($before < 15 && $seen >= 15) || ($before >= 15 && intdiv($seen - 15, 25) > intdiv($before - 15, 25)))<div data-janun-ad><x-ad-slot spot="list" :height="250" /></div>@endif
+                @if (($before < 15 && $seen >= 15) || ($before >= 15 && intdiv($seen - 15, 25) > intdiv($before - 15, 25)))<div data-janun-ad><x-ad-slot spot="reference" :height="250" /></div>@endif
             @endforeach
             <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
                 (() => {
@@ -155,7 +155,7 @@
             <h2 class="mt-8 text-sm font-bold text-ink2">সূত্র</h2>
             <ul class="mt-1 list-disc pl-5 text-sm text-ink2">@foreach ($b['sources'] as $src)<li>{{ $src }}</li>@endforeach</ul>
         @endif
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         @if ($siblings->isNotEmpty())
             <h2 class="mt-8 font-display text-xl font-extrabold">আরও পড়ুন</h2>
             <ul class="mt-3 grid gap-2">@foreach ($siblings as $sib)<li><a href="{{ $sib->url() }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">{{ $sib->title }}</a></li>@endforeach</ul>

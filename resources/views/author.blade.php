@@ -210,11 +210,11 @@
                                     @if ($isNew && ($first = WriterHome::lines($p)[0] ?? null))<span class="basis-full font-serif text-base text-ink2">{{ \Illuminate\Support\Str::limit($first, 90) }}</span>@endif
                                 </a>
                             </li>
-                            @if ($row % 6 === 0 && $posts->count() - $row > 2)<li class="list-none"><x-ad-slot spot="list" :height="250" class="!my-4" /></li>@endif {{-- D167 --}}
+                            @if ($row % 6 === 0 && $posts->count() - $row > 2)<li class="list-none"><x-ad-slot spot="list" :height="250" /></li>@endif {{-- D167 --}}
                         @endforeach
                     </ul>
                 @endforeach
-                @if ($posts->count() >= 6)<x-ad-slot spot="list" :height="250" />@endif
+                @if ($posts->count() >= 3)<x-ad-slot spot="list" :height="250" />@endif   {{-- D361 (B3): from 3 pieces (was 6); fewer is a thin page, no ad --}}
                 <div class="mt-8">{{ $posts->links('pagination.hatpakha') }}</div>
             </div>
         </section>

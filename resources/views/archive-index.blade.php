@@ -114,5 +114,6 @@
                 </div>
             @endif
         </section>
+        <div class="mx-auto max-w-[1100px] px-5"><x-ad-slot spot="list" :height="250" /></div>   {{-- D361 (B3): this page had no ad --}}
     </div>
 </x-layouts.app>

@@ -519,3 +519,11 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] X profile in the footer, Organization sameAs and twitter:site (D357). [ ] Owner decides on paid automatic X posting (about $6 a month for one linked post a day).
 - [x] Automatic posting to X and LinkedIn through Buffer's free plan, a switch each in মার্কেটিং (D358).
 - [ ] **Owner:** Buffer → Settings → API → create a key; add `BUFFER_API_KEY=…` to production ENV_FILE; after the release press "পরেরটা এখনই দিন" once for X and once for LinkedIn in মার্কেটিং → Buffer, check both posts, then switch automatic posting on. When LinkedIn approves the direct app: connect it (D342), then remove LinkedIn from Buffer.
+- [x] English pages for readers anywhere (D359): "Your name in Bengali" with a share card, Bengali festivals in English (twins of the Bengali pages), numbers 1–100 and everyday phrases.
+- [ ] A native copy editor checks the numbers and phrases pages and the name list in app/Support/NameScript.php and BengaliBasics.php; recordings for numbers and phrases could follow the letter recordings.
+- [ ] In 6–8 weeks: Search Console for "your name in Bengali", "Bengali numbers", "Saraswati Puja 2027 date" etc.; AdSense by country.
+- [x] বাংলা টাইপিং (D360): English letters → Bengali, all in the browser, invitation to send a piece.
+- [x] Bijoy ↔ Unicode converter tabs on বাংলা টাইপিং (MIT package unicode2ascii, owner's choice, D360). [ ] Owner: try it once on a real old Bijoy file.
+- [x] Ad plan from the three reviews (D361): off the first screen, 48px from anything tappable, empty spots hidden only off screen, home 3rd ad, game ad in the result card, ads on pages that had none, 2nd ads on long lists, margin ads on typing/English pages, own ad units.
+- [x] A PDF of any piece for anyone (D362): "PDF হিসেবে রাখুন বা ছাপুন" under each piece opens an A4 sheet with logo, ISSN, the piece, writer card with QR to their page, the piece's QR and address, citation and page numbers; saved with the browser's "Save as PDF".
+- [ ] **Owner:** in AdSense create 5 display units (Home 3, Games, Reference, Typing, English), add ADSENSE_SLOT_HOME_3 / _GAMES / _REFERENCE / _TYPING / _ENGLISH to production ENV_FILE. Undecided from the review: cap of 3 phone ads site-wide (A-1), children's course pages (D), fixed ad heights (A-6).

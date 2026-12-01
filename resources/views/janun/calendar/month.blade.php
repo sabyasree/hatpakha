@@ -13,9 +13,9 @@
         <p lang="en" class="mt-1 text-sm text-ink2">{{ $latin }}</p>
         @include('janun.calendar.grids', ['grids' => $grids, 'year' => $year, 'month' => $month])
         @include('janun.calendar.next', ['festival' => $nextFestival])
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         <a href="{{ $B::url() }}" class="mt-4 inline-flex min-h-11 items-center font-bold text-sky-night underline">আজকের বাংলা তারিখ →</a>
         <p class="mt-6 font-serif text-lg leading-relaxed">{{ $B::MONTHS[$month - 1] }} মাস {{ $B::SEASONS[$month - 1] }} ঋতুর মাস। পশ্চিমবঙ্গে মাস শুরু হয় সংক্রান্তির পরের দিন, পঞ্জিকা মেনে; বাংলাদেশে মাসের দিনসংখ্যা বাঁধা। তাই দুই বাংলার তারিখ এক-আধ দিন আলাদা হতে পারে।</p>
-        <x-ad-slot spot="list" :height="250" />   {{-- a second ad below the page's text, away from the calendar (owner, 2026-11-27) --}}
+        <x-ad-slot spot="reference" :height="250" />   {{-- a second ad below the page's text, away from the calendar (owner, 2026-11-27) --}}
     </article>
 </x-layouts.app>

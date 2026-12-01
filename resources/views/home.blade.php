@@ -154,6 +154,9 @@
         </section>
     @endif
 
+    {{-- D361 (B1): a third ad about three phone screens down (the next one was at screen 7, where few phone readers get), between two whole sections --}}
+    <x-ad-slot spot="home_3" :height="250" class="mx-auto max-w-[1100px] px-5" />
+
     @if ($serials->isNotEmpty())
         {{-- D108 (owner): ধারাবাহিক near the top, each card straight to its newest episode --}}
         <section class="border-b-2 border-navy bg-paper" aria-labelledby="serials-h">

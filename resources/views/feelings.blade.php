@@ -31,7 +31,9 @@
                         <li><x-post-row :post="$p" :meta="($p->authors->first()?->publicName() ?? '').' · '.str_replace(':n', \App\Support\Bn::num((string) $p->feeling_n), \App\Support\Feelings::LIST[$key][1])" /></li>
                     @endforeach
                 </ul>
+                @if ($loop->iteration === 2 && ! $loop->last)<x-ad-slot spot="list" :height="250" />@endif   {{-- D361 (B3) --}}
             @endforeach
         @endif
+        <x-ad-slot spot="list" :height="250" />   {{-- D361 (B3): this page had no ad --}}
     </section>
 </x-layouts.app>

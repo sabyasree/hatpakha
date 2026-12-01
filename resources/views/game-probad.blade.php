@@ -69,7 +69,7 @@
             <a href="{{ $probadPage }}" class="mt-8 flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">বাংলা প্রবাদ-প্রবচন ও তার অর্থ: পুরো তালিকা →</a>   {{-- D301 --}}
         @endif
         {{-- far below the words a player taps, so no ad is touched by mistake --}}
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />
+        <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>
     @unless ($locked)
     <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>

@@ -12,6 +12,6 @@
                     <span class="mt-1 block text-sm text-ink2">{{ \App\Support\Bn::num((string) count($o->lines())) }}টি বার্তা</span></a></li>
             @endforeach
         </ul>
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
     </article>
 </x-layouts.app>

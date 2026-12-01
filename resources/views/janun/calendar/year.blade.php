@@ -24,7 +24,7 @@
                 </tbody>
             </table>
         </div>
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         @if ($days)
             <h2 class="mt-8 font-display text-2xl font-extrabold">এ বছরের পার্বণ ও বিশেষ দিন</h2>
             <ul class="mt-3 space-y-2">
@@ -36,7 +36,7 @@
                     @endforeach
                 @endforeach
             </ul>
-            @if (count($days) >= 6)<x-ad-slot spot="list" :height="250" />@endif   {{-- after the year's festival list, when it is long enough (owner, 2026-11-27) --}}
+            @if (count($days) >= 6)<x-ad-slot spot="reference" :height="250" />@endif   {{-- after the year's festival list, when it is long enough (owner, 2026-11-27) --}}
         @endif
         <a href="{{ $B::url() }}" class="mt-6 inline-flex min-h-11 items-center font-bold text-sky-night underline">আজকের বাংলা তারিখ →</a>
     </article>

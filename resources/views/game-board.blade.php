@@ -185,7 +185,7 @@
         </div>
 
         {{-- one ad, under the lists (nothing to tap beside it) --}}
-        <x-ad-slot spot="list" :height="250" class="!mt-12" />
+        <x-ad-slot spot="games" :height="250" class="!mt-12" />
         <p class="mt-6 text-sm text-ink2">লিডারবোর্ডে নাম দেখাতে না চাইলে <a href="{{ Url::to('/account/settings') }}#games" class="font-bold underline">সেটিংস</a>-এ গিয়ে বন্ধ করুন। খেলা আর ব্যাজ তাতে বন্ধ হবে না, তবে খেতাব পাওয়া যাবে না।</p>
     </section>
 

@@ -37,7 +37,7 @@
                 <a href="{{ Url::to('/khela/aaj') }}" class="mt-4 flex h-12 items-center justify-center rounded-full bg-red px-6 font-bold text-white shadow-[3px_3px_0_#13212C]">আজকের অন্য খেলা খেলুন</a>
             </div>
         @endif
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />
+        <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>
     @if ($quiz)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>

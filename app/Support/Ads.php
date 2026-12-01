@@ -20,7 +20,7 @@ final class Ads
     /** Hatpakha's AdSense publisher id (public: it is in every page and in ads.txt). */
     public const PUBLISHER = 'pub-4627594058272769';
 
-    public const SPOTS = ['home', 'home_2', 'article', 'article_2', 'article_mid', 'sidebar', 'list'];
+    public const SPOTS = ['home', 'home_2', 'home_3', 'article', 'article_2', 'article_mid', 'sidebar', 'list', 'games', 'reference', 'typing', 'english'];   // D361: home_3 and the four own units
 
     /** D352: a piece this long (about 2½ laptop screens of text; the margin beside it, comments and related pieces is far taller) gets a second ad in the wide-screen margin, lower down (owner: "if the piece is very big, give another ad beside it"). */
     public const SIDE_TWO_MIN_TEXT = 4000;
@@ -107,9 +107,15 @@ final class Ads
         return mb_strlen(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
     }
 
+    /** D361 (E): the own units fall back to the unit these places used before, until the owner creates them in AdSense. */
+    private const FALLBACK = ['home_3' => 'home', 'games' => 'list', 'reference' => 'list', 'typing' => 'list', 'english' => 'list'];
+
     public static function slot(string $spot): ?string
     {
         $id = config('services.adsense.slots.'.$spot);
+        if (blank($id) && isset(self::FALLBACK[$spot])) {
+            $id = config('services.adsense.slots.'.self::FALLBACK[$spot]);
+        }
 
         return filled($id) ? (string) $id : null;
     }

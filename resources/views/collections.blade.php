@@ -12,5 +12,6 @@
             <p class="mt-8 rounded-2xl border-2 border-dashed border-navy p-6 font-serif text-lg">প্রথম সংকলন তৈরি হচ্ছে। শিগগির এখানে পড়তে পাবেন।</p>
             @include('partials.read-next')
         @endforelse
+        <x-ad-slot spot="list" :height="250" />   {{-- D361 (B3): this page had no ad --}}
     </section>
 </x-layouts.app>

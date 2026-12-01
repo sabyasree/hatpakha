@@ -34,14 +34,14 @@
                             <td class="py-2 pr-2 align-top font-serif">{{ $n['meaning_bn'] }}<span lang="en" class="block font-sans text-sm text-ink2">{{ $n['meaning_en'] }}</span></td>
                             <td class="py-2 align-top text-sm">{{ $n['origin'] }}</td>
                         </tr>
-                        @if ($loop->iteration === 12)<tr data-name-ad><td colspan="3"><x-ad-slot spot="list" :height="250" /></td></tr>@endif
+                        @if ($loop->iteration === 12)<tr data-name-ad><td colspan="3"><x-ad-slot spot="reference" :height="250" /></td></tr>@endif
                     @endforeach
                 </tbody>
             </table>
         </div>
         <p data-name-none hidden class="mt-3 font-bold">এই নাম পাওয়া যায়নি। অন্য বানানে খুঁজে দেখুন, বা অর্থ দিয়ে (যেমন: আলো)।</p>
         <p class="mt-3 text-sm text-ink2">প্রতিটি অর্থ বাংলা একাডেমির বাংলা-ইংরেজি অভিধান (accessibledictionary.gov.bd) ও উইকিঅভিধানের অন্তত দুটির সঙ্গে মিলিয়ে দেখা। নাম রাখার আগে পরিবারের রীতি আর বানান নিজেরাও দেখে নিন।</p>
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         <div class="mt-4 flex flex-wrap gap-2">
             @if ($other)<a href="{{ $other->url() }}" class="flex min-h-11 items-center rounded-full bg-red px-4 font-bold text-white hover:bg-red-deep">{{ $other->title() }}</a>@endif
             @foreach ($same as $o)@if (! $o->is($p))<a href="{{ $o->url() }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-navy px-3 font-display text-lg font-extrabold hover:bg-peach-light" title="{{ $o->title() }}">{{ $NP::LETTERS[$o->letter] }}<span class="sr-only"> দিয়ে {{ $gBn }} নাম</span></a>@endif @endforeach

@@ -46,7 +46,7 @@
                 <li>রোজ রাত বারোটায় (ভারতের সময়) নতুন পাঁচটা।</li>
             </ul>
         </details>
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />
+        <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>
     @unless ($locked)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>

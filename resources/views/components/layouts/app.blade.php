@@ -160,7 +160,7 @@
                     collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [$t, $U('/tak/'.$slug)])->values()->all(),
                     [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['আর্কাইভ', $U('/archive')]],
                 ),
-                'লিখুন' => [['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['লেখা পাঠান', $U('/submit')], ['পাঠকের কলম', $U('/kolom')], ['খেলা', $U('/khela/aaj')]],
+                'লিখুন' => [['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['লেখা পাঠান', $U('/submit')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['পাঠকের কলম', $U('/kolom')], ['খেলা', $U('/khela/aaj')]],
                 'হাতপাখা' => array_merge($fixed,
                     // pages the owner chose for the footer in /desk, that are not above
                     array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $fixedUrls, true))),
@@ -275,7 +275,11 @@
         {{-- D111: request each ad only when the reader scrolls near it; hidden spots (e.g. the side ad on smaller screens) are never requested --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
             (() => {
-                const fill = (el) => { el.className = 'adsbygoogle'; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} };
+                // D361: a spot AdSense leaves unfilled is hidden, but only once it is off the screen, so nothing the reader is
+                // looking at jumps (above the screen the browser's scroll anchoring keeps the text still)
+                const away = (box) => { const o = new IntersectionObserver((es) => { if (!es[0].isIntersecting) { box.hidden = true; o.disconnect(); } }); o.observe(box); };
+                const watch = new MutationObserver((ms) => ms.forEach((m) => { if (m.target.getAttribute('data-ad-status') === 'unfilled') { const box = m.target.closest('.hp-ad'); if (box) away(box); } }));
+                const fill = (el) => { el.className = 'adsbygoogle'; watch.observe(el, { attributes: true, attributeFilter: ['data-ad-status'] }); try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} };
                 if (window.hpBot) return;   // D354
                 const spots = document.querySelectorAll('ins.hp-ad-pending');
                 if (!('IntersectionObserver' in window)) { spots.forEach(fill); return; }

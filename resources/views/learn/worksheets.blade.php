@@ -36,7 +36,7 @@
                 </ul>
                 <p class="mt-2"><a href="{{ $C::url('pdf/'.$slug.'-teacher-a4') }}" class="inline-flex min-h-11 items-center font-bold underline">শিক্ষকের পুরো সেট, উত্তরসহ (A4)</a> · <a href="{{ $C::url('pdf/'.$slug.'-teacher-letter') }}" class="inline-flex min-h-11 items-center font-bold underline">US Letter</a></p>
             </section>
-            @if ($u['n'] === 7)<x-ad-slot spot="list" :height="250" />@endif
+            @if ($u['n'] === 7 || $u['n'] === 12)<x-ad-slot spot="list" :height="250" />@endif   {{-- D361 (B6): a third after unit 12 on this long page --}}
         @endforeach
     </article>
 </x-layouts.app>

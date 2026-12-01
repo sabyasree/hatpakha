@@ -30,7 +30,7 @@
                     @if ($pg->kind === 'poem')<span class="mt-1 block text-sm text-ink2">পুরো কবিতা · শব্দের মানে · English translation</span>@endif
                     @if ($pg->kind === 'list')<span class="mt-1 block text-sm text-ink2">{{ \App\Support\Bn::num((string) count((array) ($pg->body['entries'] ?? []))) }}টি, অর্থ আর উদাহরণসহ</span>@endif
                 </a></li>
-                @if ($loop->iteration === 6 && $loop->remaining > 2)<li class="sm:col-span-2"><x-ad-slot spot="list" :height="250" class="!my-2" /></li>@endif
+                @if ($loop->iteration === 6 && $loop->remaining > 2)<li class="sm:col-span-2"><x-ad-slot spot="reference" :height="250" /></li>@endif
             @endforeach
         </ul>
         @php($others = collect(\App\Support\JanunPlan::SECTIONS)->keys()->reject(fn ($s) => $s === $section)->filter(fn ($s) => $live[$s]->isNotEmpty()))
