@@ -54,6 +54,10 @@
                             $mark = $dark ? 'text-white' : 'text-red';   // only white text on navy (DESIGN.md)
                             $share = '“'.\Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', $e->body), 300).'” — '.$e->shownName()."\n".'হাতপাখার পাঠকের কলম: '.$shown->url().'#e'.$e->id;
                         @endphp
+                        @if (! $fold && $i === 5 && $picks->count() >= 8)
+                            {{-- a week's own page shows all ten: one ad between the 5th and 6th, never inside a card --}}
+                            <li class="list-none"><x-ad-slot spot="list" :height="250" /></li>
+                        @endif
                         <li id="e{{ $e->id }}" class="relative scroll-mt-24 rounded-3xl border-2 border-navy {{ $bg }} {{ $best ? 'mt-3 p-6 shadow-[4px_4px_0_#CB1B32]' : 'p-5' }}">
                             @if ($best)
                                 <span class="absolute -top-4 left-5 -rotate-3 rounded-xl bg-red px-3 pb-0.5 font-hand text-2xl text-white" aria-hidden="true">সেরা</span>
@@ -81,6 +85,8 @@
                     <a href="{{ Url::to('/kolom') }}#form" class="mt-8 flex min-h-12 items-center justify-center rounded-full bg-red px-6 text-center text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">এ সপ্তাহের বিষয় “{{ $current->title }}”: আপনিও লিখুন</a>
                 @endif
             </section>
+            {{-- after the picks, between whole sections; the form and its buttons are at least 48px away (my-12, D361) --}}
+            <x-ad-slot spot="list" :height="250" />
         @endif
 
         @if ($readingFirst)
@@ -97,6 +103,7 @@
         @endif
 
         @if ($past->count() > 1)
+            <x-ad-slot spot="list" :height="250" />
             <section class="mt-10" aria-labelledby="past-title">
                 <h2 id="past-title" class="font-serif text-2xl font-extrabold">আগের সপ্তাহগুলো</h2>
                 <ul class="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
