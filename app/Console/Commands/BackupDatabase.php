@@ -61,6 +61,9 @@ class BackupDatabase extends Command
                 foreach ($iter as $row) {
                     $batch[] = '('.implode(',', array_map(fn ($v) => $v === null ? 'NULL' : $pdo->quote((string) $v), (array) $row)).')';
                     $rows++;
+                    if ($rows % 100000 === 0) {
+                        $this->line('… '.number_format($rows).' rows');   // output now and then: a silent minute made the deploy's connection hang up (2026-12-01)
+                    }
                     if (count($batch) >= 200) {
                         $w("INSERT INTO `{$table}` VALUES ".implode(",\n", $batch).";\n");
                         $batch = [];

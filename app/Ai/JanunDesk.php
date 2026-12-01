@@ -30,6 +30,7 @@ final class JanunDesk
     {
         $now ??= CarbonImmutable::now('Asia/Kolkata');
         self::seed();
+        self::holdMantraless();
         $n = self::publishDue();
         $n += NameDesk::publishDue();   // D316
         rescue(fn () => TithiDesk::run($now), null, false);   // D310: no AI, no cost: the published tithi checked by our own calculation
@@ -43,6 +44,8 @@ final class JanunDesk
         NameDesk::run($now);   // D316: baby names: a page being checked, or one new page a day
         if ($p = JanunPage::where('status', 'drafted')->orderBy('id')->first()) {
             self::check($p, $now);
+        } elseif (self::retryMantras($now)) {
+            // a mantra page found its mantras: that is this hour's work
         } elseif (Setting::get('janun.drafted_hour') !== $now->format('Y-m-d H')) {
             $next = JanunPage::where('status', 'planned')->where('tries', '<', 3)->get()
                 ->sortBy(fn ($p) => array_search($p->key, array_keys(JanunPlan::PAGES), true))->first();
@@ -147,12 +150,7 @@ final class JanunDesk
                 return;
             }
         }
-        $thin = match ($p->kind) {
-            'list' => count((array) ($body['entries'] ?? [])) < self::MIN_LIST,
-            'poem' => empty($body['text_checked_on']) || blank($body['english'] ?? '') || empty($body['about']) || empty($body['words']),
-            'guide' => collect((array) ($body['sections'] ?? []))->filter(fn ($s) => ! empty($s['paragraphs']) || ! empty($s['steps']) || ! empty($s['mantras']))->count() < 2,
-            default => collect((array) ($body['sections'] ?? []))->filter(fn ($s) => ! empty($s['paragraphs']))->count() < 2,
-        };
+        $thin = self::thin($p, $body);
         $check = ['problems' => array_slice($problems, 0, 20), 'removed' => $removed, 'mantras' => $mantras, 'poem' => $poem ?? null, 'at' => now()->toIso8601String()];
         if ($thin) {
             $p->forceFill(['body' => $body, 'check' => $check, 'status' => 'held', 'checked_at' => now()])->save();
@@ -162,6 +160,184 @@ final class JanunDesk
         }
         $p->forceFill(['body' => $body, 'check' => $check, 'status' => 'scheduled', 'checked_at' => now(), 'publish_at' => self::nextSlot($now)])->save();
         AuditLog::record('janun.scheduled', null, ['key' => $p->key, 'at' => $p->publish_at?->toIso8601String()]);
+    }
+
+    /**
+     * A page too thin to publish. A page whose title promises a mantra (মন্ত্র) needs at least one checked mantra
+     * (2026-12-01: the Saraswati page went out with every mantra taken out and its sentence "নিচে দেওয়া হলো" left).
+     */
+    public static function thin(JanunPage $p, array $body): bool
+    {
+        return match ($p->kind) {
+            'list' => count((array) ($body['entries'] ?? [])) < self::MIN_LIST,
+            'poem' => empty($body['text_checked_on']) || blank($body['english'] ?? '') || empty($body['about']) || empty($body['words']),
+            'guide' => collect((array) ($body['sections'] ?? []))->filter(fn ($s) => ! empty($s['paragraphs']) || ! empty($s['steps']) || ! empty($s['mantras']))->count() < 2
+                || (self::promisesMantra($p) && self::mantraCount($body) === 0),
+            default => collect((array) ($body['sections'] ?? []))->filter(fn ($s) => ! empty($s['paragraphs']))->count() < 2,
+        };
+    }
+
+    /**
+     * Owner (2026-12-01): "Without mantra page should not publish." A live or dated page that promises a mantra but
+     * has none is taken off and waits in /desk; its address sends readers to its part of জেনে রাখুন meanwhile.
+     */
+    public static function holdMantraless(): int
+    {
+        $n = 0;
+        foreach (JanunPage::whereIn('status', ['published', 'scheduled'])->where('kind', 'guide')->get() as $p) {
+            if (self::promisesMantra($p) && self::mantraCount((array) $p->body) === 0) {
+                $check = (array) $p->check;
+                $check['taken_down'] = now()->toIso8601String();
+                $p->forceFill(['status' => 'held', 'check' => $check])->save();
+                AuditLog::record('janun.held', null, ['key' => $p->key, 'why' => 'no checked mantra']);
+                $n++;
+            }
+        }
+        if ($n) {
+            cache()->forget('janun:any');
+        }
+
+        return $n;
+    }
+
+    /** Mantras that did not pass the check and wait for the owner (never shown to readers until approved). */
+    public static function uncheckedCount(array $body): int
+    {
+        return collect((array) ($body['sections'] ?? []))->sum(fn ($s) => count((array) ($s['unchecked'] ?? [])));
+    }
+
+    /**
+     * Owner (2026-12-01): "if there is any confusion, show me the draft and ask for publish." The owner read the draft
+     * in /desk and clicked: the mantras that did not pass are shown as the owner approved them, and the page goes live now.
+     */
+    public static function approve(JanunPage $p, string $by): bool
+    {
+        if ($p->status !== 'held') {
+            return false;
+        }
+        $body = (array) $p->body;
+        if (self::promisesMantra($p) && self::mantraCount($body) + self::uncheckedCount($body) === 0) {
+            return false;   // nothing to show yet: the desk writes the mantras again first
+        }
+        foreach ((array) ($body['sections'] ?? []) as $i => $s) {
+            if (! empty($s['unchecked'])) {
+                $body['sections'][$i]['mantras'] = array_merge((array) ($s['mantras'] ?? []),
+                    array_map(fn ($m) => $m + ['approved_by' => $by], (array) $s['unchecked']));
+                unset($body['sections'][$i]['unchecked']);
+            }
+        }
+        $check = (array) $p->check;
+        $check['approved'] = ['by' => $by, 'at' => now()->toIso8601String()];
+        $p->forceFill(['body' => $body, 'check' => $check, 'status' => 'published', 'publish_at' => now(), 'checked_at' => now()])->save();
+        cache()->forget('janun:any');
+        \App\Support\IndexNow::ping([$p->url(), \App\Support\Url::to('/janun/'.$p->section)]);
+        AuditLog::record('janun.approved', null, ['key' => $p->key]);
+
+        return true;
+    }
+
+    public static function promisesMantra(JanunPage $p): bool
+    {
+        return $p->kind === 'guide' && str_contains((string) $p->title, 'মন্ত্র');
+    }
+
+    public static function mantraCount(array $body): int
+    {
+        return collect((array) ($body['sections'] ?? []))->sum(fn ($s) => count((array) ($s['mantras'] ?? [])));
+    }
+
+    /**
+     * A page that promises a mantra but has none that passed: once a day at most, one page, a week between tries,
+     * four tries, pages taken off the site first. The mantras that failed are searched again (pages change, new ones
+     * appear); for a page checked before they were kept, the mantras are written again first. Once one passes, a page
+     * that was live goes back at once and a new one gets a date; until then it waits in /desk for the owner (approve()).
+     */
+    public static function retryMantras(CarbonImmutable $now): bool
+    {
+        if (Setting::get('janun.mantra_retry_day') === $now->format('Y-m-d')) {
+            return false;
+        }
+        $p = JanunPage::where('status', 'held')->where('kind', 'guide')->orderBy('id')->get()->sortByDesc(fn ($p) => ! empty(((array) $p->check)['taken_down']))
+            ->first(function ($p) use ($now) {
+                $r = (array) (((array) $p->check)['mantra_retry'] ?? []);
+
+                return self::promisesMantra($p) && self::mantraCount((array) $p->body) === 0 && ($r['n'] ?? 0) < 4
+                    && (empty($r['at']) || CarbonImmutable::parse($r['at'])->lessThanOrEqualTo($now->subDays(7)));
+            });
+        if (! $p) {
+            return false;
+        }
+        Setting::put('janun.mantra_retry_day', $now->format('Y-m-d'));
+        $body = (array) $p->body;
+        $waiting = collect((array) ($body['sections'] ?? []))->sum(fn ($s) => count((array) ($s['unchecked'] ?? [])));
+        if ($waiting === 0 && ! self::redraftMantras($p, $body)) {
+            return self::noteRetry($p, $now, 0);
+        }
+        $before = $body;
+        foreach ((array) ($body['sections'] ?? []) as $i => $s) {
+            if (! empty($s['unchecked'])) {
+                $body['sections'][$i]['mantras'] = array_values((array) $s['unchecked']);
+                unset($body['sections'][$i]['unchecked']);
+            }
+        }
+        $result = self::checkMantras($body);
+        if ($result === null) {
+            $p->forceFill(['body' => $before])->save();   // the search did not work: tried again tomorrow, the try is not counted
+
+            return false;
+        }
+        $kept = self::mantraCount($body);
+        $p->body = $body;
+        $check = (array) $p->check;
+        $check['mantras'] = $result;
+        $p->check = $check;
+        if ($kept > 0 && $p->status === 'held' && ! self::thin($p, $body)) {
+            $p->forceFill(! empty($check['taken_down']) ? ['status' => 'published'] : ['status' => 'scheduled', 'publish_at' => self::nextSlot($now)]);
+            cache()->forget('janun:any');
+        }
+        $p->save();
+
+        return self::noteRetry($p, $now, $kept);
+    }
+
+    private static function noteRetry(JanunPage $p, CarbonImmutable $now, int $kept): bool
+    {
+        $check = (array) $p->check;
+        $check['mantra_retry'] = ['at' => $now->toIso8601String(), 'n' => (int) (($check['mantra_retry']['n'] ?? 0)) + 1, 'kept' => $kept];
+        $p->forceFill(['check' => $check])->save();
+        AuditLog::record('janun.mantra_retry', null, ['key' => $p->key, 'kept' => $kept]);
+
+        return $kept > 0;
+    }
+
+    /** For a page checked before failed mantras were kept: the mantras alone are written again, into the sections about them. */
+    private static function redraftMantras(JanunPage $p, array &$body): bool
+    {
+        $str = ['type' => 'string'];
+        $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['sections'], 'properties' => ['sections' => ['type' => 'array', 'items' => [
+            'type' => 'object', 'additionalProperties' => false, 'required' => ['heading', 'mantras'], 'properties' => ['heading' => $str,
+                'mantras' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['name', 'text', 'roman', 'meaning', 'english'], 'properties' => ['name' => $str, 'text' => $str, 'roman' => $str, 'meaning' => $str, 'english' => $str]]],
+            ]]]]];
+        $headings = collect((array) ($body['sections'] ?? []))->pluck('heading')->filter(fn ($h) => str_contains((string) $h, 'মন্ত্র'))->values();
+        if ($headings->isEmpty()) {
+            return false;
+        }
+        [$d] = Claude::json('janun',
+            'You give the mantras for a section of a Bengali puja reference page of হাতপাখা (Hatpakha). A mantra only in its standard, widely published form in Bengali script, exactly as the common পূজাপদ্ধতি and well-known religious sites print it; if you are not certain of every word, leave it out. '
+            .'meaning: in simple Bengali; roman: a plain Roman-letter reading; english: the meaning in one or two plain English sentences. Use the headings exactly as given.',
+            "<page>\n<title>".e($p->title)."</title>\n".$headings->map(fn ($h) => '<heading>'.e($h).'</heading>')->implode("\n")."\n</page>",
+            $schema, (string) config('ai.anthropic.review_model'), 6000);
+        $added = 0;
+        foreach ((array) ($d['sections'] ?? []) as $got) {
+            foreach ((array) ($body['sections'] ?? []) as $i => $s) {
+                if (trim((string) $s['heading']) === trim((string) ($got['heading'] ?? '')) && $headings->contains($s['heading'])) {
+                    $body['sections'][$i]['unchecked'] = array_values(array_filter((array) ($got['mantras'] ?? []), fn ($m) => filled($m['text'] ?? '') && filled($m['name'] ?? '')));
+                    $added += count($body['sections'][$i]['unchecked']);
+                }
+            }
+        }
+
+        return $added > 0;
     }
 
     /** The next free Monday, Wednesday or Friday, 10am India, at least a day ahead and after every page already given a date. */
@@ -275,37 +451,62 @@ final class JanunDesk
         $out = [];
         foreach ((array) ($body['sections'] ?? []) as $i => $s) {
             $keep = [];
+            $failed = [];
             foreach ((array) ($s['mantras'] ?? []) as $m) {
                 [$d] = Claude::search('factcheck',
                     'Find this Sanskrit/Bengali mantra on independent, reliable web pages (temple, publisher, scholarly or well-known religious sites; not hatpakha.com; not forums). '
-                    .'Compare it word for word in Bengali script, ignoring only punctuation, spacing and line breaks. Answer ONLY with JSON: '
-                    .'{"exact_matches":[{"url":"...","site":"domain"}],"different":"short note if sources differ"}',
+                    .'Compare it word for word in Bengali script, ignoring only punctuation, spacing and line breaks. List pages that give this mantra, and for each copy the mantra exactly as that page writes it (its own spelling, in Bengali script). Answer ONLY with JSON: '
+                    .'{"exact_matches":[{"url":"...","site":"domain","text":"the mantra as written on that page"}],"different":"short note if sources differ"}',
                     '<mantra name="'.e((string) $m['name']).'">'.e((string) $m['text']).'</mantra>', 4);
                 if (! Claude::$fake && (Claude::$lastSearch['ok'] ?? 0) === 0) {
                     return null;
                 }
-                // SEO review: the model's word is not enough; the server opens each page and finds the mantra in it
-                $found = [];
-                foreach (collect((array) ($d['exact_matches'] ?? []))->pluck('url')->filter()->unique()->take(6) as $url) {
-                    $host = preg_replace('/^www\./', '', strtolower((string) parse_url((string) $url, PHP_URL_HOST)));
-                    if ($host === '' || str_contains($host, 'hatpakha') || isset($found[$host])) {
+                // SEO review: the model's word is not enough; the server opens each page and finds the mantra in it.
+                // Our draft's wording is tried first, then the wording the sources themselves print (a draft one vowel
+                // sign off failed everywhere, 2026-12-01): whichever is on two independent pages, letter for letter, is shown.
+                $matches = collect((array) ($d['exact_matches'] ?? []))->filter(fn ($x) => filled($x['url'] ?? null))->unique('url')->take(6);
+                $pages = [];   // host => [url, its letters]
+                foreach ($matches as $x) {
+                    $url = (string) $x['url'];
+                    $host = preg_replace('/^www\./', '', strtolower((string) parse_url($url, PHP_URL_HOST)));
+                    if ($host === '' || str_contains($host, 'hatpakha') || isset($pages[$host])) {
                         continue;
                     }
-                    if (self::pageHas((string) $url, (string) $m['text'])) {
-                        $found[$host] = (string) $url;
+                    if (($t = self::fetchText($url)) !== null) {
+                        $pages[$host] = [$url, self::letters($t)];
                     }
-                    if (count($found) >= 2) {
+                }
+                $candidates = collect([(string) $m['text']])->merge($matches->pluck('text')->filter()->map(fn ($t) => trim((string) $t)))
+                    ->unique(fn ($t) => self::letters($t))->filter(fn ($t) => mb_strlen(self::letters($t)) >= 8)->take(4);
+                $found = [];
+                $text = (string) $m['text'];
+                foreach ($candidates as $c) {
+                    $want = self::letters($c);
+                    $on = collect($pages)->filter(fn ($pg) => str_contains($pg[1], $want))->map(fn ($pg) => $pg[0])->take(2)->all();
+                    if (count($on) >= 2) {
+                        [$found, $text] = [$on, $c];
                         break;
                     }
                 }
                 $ok = count($found) >= 2;
-                $out[] = ['name' => $m['name'], 'kept' => $ok, 'sites' => array_keys($found)];
+                if (! $ok) {   // for the owner: the pages that did carry it, letter for letter (fewer than two)
+                    $found = collect($pages)->filter(fn ($pg) => $candidates->contains(fn ($c) => str_contains($pg[1], self::letters($c))))->map(fn ($pg) => $pg[0])->all();
+                }
+                $out[] = ['name' => $m['name'], 'kept' => $ok, 'sites' => array_keys($found), 'as_sources' => $ok && $text !== (string) $m['text'],
+                    'seen_on' => array_keys($pages), 'note' => mb_substr(trim((string) ($d['different'] ?? '')), 0, 300)];
                 if ($ok) {
-                    $keep[] = $m + ['checked_on' => array_keys($found), 'checked_urls' => array_values($found)];
+                    $keep[] = ['text' => $text] + $m + ['checked_on' => array_keys($found), 'checked_urls' => array_values($found)];
+                } else {
+                    $failed[] = $m;
                 }
             }
             if (isset($s['mantras'])) {
                 $body['sections'][$i]['mantras'] = $keep;
+                if ($failed) {
+                    $body['sections'][$i]['unchecked'] = $failed;   // never shown; searched again later (retryMantras)
+                } else {
+                    unset($body['sections'][$i]['unchecked']);
+                }
             }
         }
 

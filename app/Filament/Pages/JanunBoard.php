@@ -64,6 +64,28 @@ class JanunBoard extends Page
         return \App\Support\DeskInbox::join([[JanunPage::where('status', 'held')->count(), 'টি পাতা আটকে আছে'], [self::heldTimely(), 'টি শুভেচ্ছা বা নামের পাতা আটকে আছে']]);
     }
 
+    /**
+     * Owner (2026-12-01): "if there is any confusion, show me the draft and ask for publish." A held page is read in
+     * full (খসড়া দেখুন) and published only when the owner clicks; a mantra that did not pass goes out as shown.
+     */
+    public function approve(int $id): void
+    {
+        abort_unless(self::canAccess(), 403);
+        $p = JanunPage::findOrFail($id);
+        $ok = \App\Ai\JanunDesk::approve($p, (string) auth()->user()->name);
+        \Filament\Notifications\Notification::make()
+            ->title($ok ? __('প্রকাশ হয়েছে') : __('এখনও প্রকাশ করা যাবে না: মন্ত্র আবার লেখা হচ্ছে, পরে দেখুন'))
+            ->{$ok ? 'success' : 'warning'}()->send();
+    }
+
+    /** A held page the owner can publish now: not one that promises a mantra and has none to show yet. */
+    public static function canApprove(JanunPage $p): bool
+    {
+        $b = (array) $p->body;
+
+        return $p->status === 'held' && (! \App\Ai\JanunDesk::promisesMantra($p) || \App\Ai\JanunDesk::mantraCount($b) + \App\Ai\JanunDesk::uncheckedCount($b) > 0);
+    }
+
     /** Why a page is where it is, in plain words. */
     public static function reason(JanunPage $p): string
     {
@@ -81,7 +103,11 @@ class JanunBoard extends Page
         }
 
         return match ($p->status) {
-            'held' => 'আটকে আছে: '.($parts ? implode('; ', $parts).'; ' : '').'যাচাইয়ের পরে পাতা খুব ছোট হয়ে গেছে, তাই প্রকাশ হবে না',
+            'held' => (! empty($c['taken_down']) ? 'সাইট থেকে সরানো হয়েছে (মন্ত্র ছাড়া প্রকাশ হবে না); ' : '')
+                .(\App\Ai\JanunDesk::uncheckedCount((array) $p->body) > 0 ? 'আপনার সিদ্ধান্তের অপেক্ষায়: খসড়া দেখে প্রকাশ করতে পারেন; ' : '')
+                .'আটকে আছে: '.($parts ? implode('; ', $parts).'; ' : '').(\App\Ai\JanunDesk::promisesMantra($p) && \App\Ai\JanunDesk::mantraCount((array) $p->body) === 0
+                ? 'শিরোনামে মন্ত্রের কথা আছে কিন্তু কোনো মন্ত্র যাচাইয়ে টেকেনি, তাই প্রকাশ হবে না; সপ্তাহে একবার আবার খোঁজা হবে'
+                : 'যাচাইয়ের পরে পাতা খুব ছোট হয়ে গেছে, তাই প্রকাশ হবে না'),
             'planned' => $p->tries > 0 ? 'লেখা তৈরি হয়নি ('.\App\Support\Bn::num((string) $p->tries).' বার চেষ্টা'.($p->tries >= 3 ? '; আর চেষ্টা হবে না' : '').')' : 'অপেক্ষায় (ঘণ্টায় একটি করে লেখা হয়)',
             'drafted' => 'লেখা তৈরি; যাচাই চলছে',
             default => implode('; ', $parts),

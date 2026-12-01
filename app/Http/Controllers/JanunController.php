@@ -93,11 +93,37 @@ class JanunController extends Controller
 
     public function page(string $section, string $slug)
     {
-        $p = JanunPage::live()->where('section', $section)->where('slug', $slug)->firstOrFail();
+        $p = JanunPage::live()->where('section', $section)->where('slug', $slug)->first();
+        if (! $p) {
+            // 2026-12-01: a page taken off while its mantra waits for a check or the owner: its part of জেনে রাখুন, for now (302, it comes back)
+            $off = JanunPage::where('section', $section)->where('slug', $slug)->where('status', 'held')->whereNotNull('check')->get()
+                ->first(fn ($x) => ! empty(((array) $x->check)['taken_down']));
+            abort_unless($off, 404);
+
+            return redirect(Url::to('/janun/'.$section), 302);
+        }
+
+        return $this->render($p);
+    }
+
+    /** The owner reads a held page in /desk before deciding (the mantras that did not pass are shown, marked). */
+    public function preview(\Illuminate\Http\Request $request, JanunPage $page)
+    {
+        abort_unless($request->user()?->hasRole(\App\Enums\Role::Admin), 403);
+
+        return response($this->render($page, true)->render())
+            ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    private function render(JanunPage $p, bool $preview = false)
+    {
+        $section = $p->section;
         $seo = new Seo(image: asset('images/og/card-janun.jpg'), title: $p->seo_title ?: $p->title, description: (string) $p->seo_description, type: 'article',
             jsonLd: array_merge([JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], [$p->sectionName(), Url::to('/janun/'.$section)], [$p->title, $p->url()]])], JsonLd::janunPage($p)),
-            publishedAt: $p->publish_at?->toIso8601String());
-        Ads::allow();
+            publishedAt: $p->publish_at?->toIso8601String(), canonical: $p->url(), noindex: $preview);
+        if (! $preview) {
+            Ads::allow();
+        }
         // pages on the same subject first, from any part (SEO review), then the newest of this part
         $related = JanunPlan::related($p->key);
         $siblings = JanunPage::live()->whereIn('key', $related)->get(['id', 'key', 'section', 'slug', 'title'])->sortBy(fn ($x) => array_search($x->key, $related, true))
@@ -108,6 +134,6 @@ class JanunController extends Controller
         $times = $festival ? FestivalPlan::upcoming($festival)->take(1) : collect();
         $printable = $section === 'puja' && $p->kind === 'guide' && collect((array) ($p->body['sections'] ?? []))->contains(fn ($s) => ! empty($s['steps']) || ! empty($s['mantras']));
 
-        return view('janun.page', ['times' => $times, 'printable' => $printable, 'p' => $p, 'b' => (array) $p->body, 'siblings' => $siblings, 'seo' => $seo, 'deskUrl' => $desk?->url() ?? Url::to('/about')]);
+        return view('janun.page', ['preview' => $preview, 'times' => $times, 'printable' => $printable && ! $preview, 'p' => $p, 'b' => (array) $p->body, 'siblings' => $siblings, 'seo' => $seo, 'deskUrl' => $desk?->url() ?? Url::to('/about')]);
     }
 }
