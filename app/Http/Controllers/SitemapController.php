@@ -182,6 +182,7 @@ class SitemapController extends Controller
             $other[] = ['loc' => \App\Support\FestivalEnglish::url(), 'lastmod' => \App\Models\FestivalTime::where('status', 'verified')->max('updated_at'), 'image' => null];
         }
         $other[] = ['loc' => Url::to('/your-name-in-bengali'), 'lastmod' => null, 'image' => null];
+        $other[] = ['loc' => Url::to('/bangla-typing'), 'lastmod' => null, 'image' => null];   // D360
         $namePages = \App\Models\NamePage::where('status', 'live')->get()->filter->isLive();   // D316
         foreach ($namePages as $np) {
             $other[] = ['loc' => $np->url(), 'lastmod' => $np->checked_at, 'image' => null];

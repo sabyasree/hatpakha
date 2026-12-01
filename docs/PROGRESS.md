@@ -522,3 +522,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] English pages for readers anywhere (D359): "Your name in Bengali" with a share card, Bengali festivals in English (twins of the Bengali pages), numbers 1–100 and everyday phrases.
 - [ ] A native copy editor checks the numbers and phrases pages and the name list in app/Support/NameScript.php and BengaliBasics.php; recordings for numbers and phrases could follow the letter recordings.
 - [ ] In 6–8 weeks: Search Console for "your name in Bengali", "Bengali numbers", "Saraswati Puja 2027 date" etc.; AdSense by country.
+- [x] বাংলা টাইপিং (D360): English letters → Bengali, all in the browser, invitation to send a piece.
+- [ ] **Owner decides** the Bijoy ↔ Unicode converter: use the MIT package `unicode2ascii`, or send a real Bijoy file so Claude can write and test its own table.

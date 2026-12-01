@@ -160,7 +160,7 @@
                     collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [$t, $U('/tak/'.$slug)])->values()->all(),
                     [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['আর্কাইভ', $U('/archive')]],
                 ),
-                'লিখুন' => [['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['লেখা পাঠান', $U('/submit')], ['পাঠকের কলম', $U('/kolom')], ['খেলা', $U('/khela/aaj')]],
+                'লিখুন' => [['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['লেখা পাঠান', $U('/submit')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['পাঠকের কলম', $U('/kolom')], ['খেলা', $U('/khela/aaj')]],
                 'হাতপাখা' => array_merge($fixed,
                     // pages the owner chose for the footer in /desk, that are not above
                     array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $fixedUrls, true))),

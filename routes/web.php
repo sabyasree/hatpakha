@@ -96,6 +96,7 @@ Route::get('/janun/bangla-calendar/{year}/{slug}', [\App\Http\Controllers\Bangla
 // D317/D321: বাংলা শিখি. Fixed words first, then the reference pages, then units and lessons.
 Route::get('/festivals', [\App\Http\Controllers\FestivalEnglishController::class, 'index']);   // D359: Bengali festivals in English
 Route::get('/festivals/{festival}', [\App\Http\Controllers\FestivalEnglishController::class, 'show'])->where('festival', '('.implode('|', array_column(\App\Support\FestivalPlan::PAGES, 0)).')-20\d\d');
+Route::get('/bangla-typing', [\App\Http\Controllers\TypingController::class, 'show'])->name('typing');   // D360
 Route::get('/your-name-in-bengali', [\App\Http\Controllers\YourNameController::class, 'show'])->name('your-name');   // D359
 Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnController::class)->group(function () {
     Route::get('/', 'index');
