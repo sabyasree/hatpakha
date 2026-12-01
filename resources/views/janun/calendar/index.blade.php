@@ -29,7 +29,7 @@
         </section>
         @include('janun.calendar.grids', ['grids' => $grids, 'year' => $year, 'month' => $month])
         @include('janun.calendar.next', ['festival' => $nextFestival])
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         @php($lunarY = $d->year + ($d->month === 12 ? 1 : 0))
         @php($lunarLinks = collect(array_keys(\App\Support\LunarDays::TYPES))->filter(fn ($t) => count(\App\Support\LunarDays::year($t, $lunarY)) >= 6))
         @if ($lunarLinks->isNotEmpty())
@@ -50,6 +50,6 @@
         <p class="mt-3 font-serif text-lg leading-relaxed">বাংলাদেশে ১৯৮৭ সাল থেকে সংশোধিত বাংলা ক্যালেন্ডার চলে: পয়লা বৈশাখ প্রতি বছর ১৪ এপ্রিল, আর প্রতিটি মাসের দিনসংখ্যা বাঁধা (সর্বশেষ সংশোধন ২০১৯)। পশ্চিমবঙ্গে মাস শুরু হয় পঞ্জিকা মেনে, সূর্য যখন এক রাশি থেকে পরের রাশিতে যায় (সংক্রান্তি), তার পরের দিন; তাই মাসের দৈর্ঘ্য ২৯ থেকে ৩২ দিন, আর তারিখ বাংলাদেশের চেয়ে এক-আধ দিন আলাদা হয়।</p>
         <p class="mt-3 text-sm text-ink2">পশ্চিমবঙ্গের মাস: সংক্রান্তির হিসেব কষে, তারপর প্রকাশিত ক্যালেন্ডারের সঙ্গে মিলিয়ে দেখানো। পুজোর দিন: বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা অনুযায়ী, প্রকাশিত সূত্রে মিলিয়ে।</p>
         {{-- a second ad after the reading text, far from the calendar and its buttons (owner, 2026-11-27: "can i add some more ads"; D111/D167: at most 3 on a phone page) --}}
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
     </article>
 </x-layouts.app>

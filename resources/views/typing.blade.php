@@ -9,7 +9,8 @@
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/typing.js')
-    <article class="mx-auto max-w-[1120px] px-5 py-8" data-typing>
+    <article class="relative mx-auto max-w-[1120px] px-5 py-8" data-typing>
+        <x-side-ad :wide="true" />
         <h1 class="font-display text-4xl font-extrabold leading-tight sm:text-5xl">বাংলা টাইপিং</h1>
         <p class="mt-2 text-ink2">ইংরেজি অক্ষরে লিখুন, বাংলা হয়ে যাবে। <span lang="en">Type Bengali with English letters.</span></p>
 
@@ -47,7 +48,7 @@
             <span class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">লেখা পাঠান →</span></a>
 
         {{-- D360: the first ad only after the tool and the invitation --}}
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="typing" :height="250" />
 
         <h2 class="mt-10 font-display text-3xl font-extrabold">কোন অক্ষর কীভাবে লিখবেন</h2>
         <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -69,7 +70,7 @@
         </div>
         <p class="mt-2 text-sm text-ink2">রূপান্তর করে মুক্ত সফটওয়্যার unicode2ascii (MIT লাইসেন্স); এটাও আপনার ব্রাউজারেই চলে।</p>
 
-        <x-ad-slot spot="article_2" :height="250" />
+        <x-ad-slot spot="typing" :height="250" />
         <div class="mt-4 flex flex-wrap gap-x-4">
             <a href="{{ $U('/your-name-in-bengali') }}" lang="en" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Your name in Bengali →</a>
             <a href="{{ \App\Support\LearnCourse::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বাংলা শিখি (ছোটদের জন্য) →</a>

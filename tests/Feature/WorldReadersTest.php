@@ -58,8 +58,12 @@ class WorldReadersTest extends TestCase
     {
         config(['services.adsense.slots' => ['list' => '6', 'article_2' => '4'], 'services.adsense.force' => true]);
         $html = $this->get('/your-name-in-bengali/?name=Emma')->getContent();
+        // D361: both on the English unit (it falls back to the list unit until the owner creates it)
+        $this->assertSame(2, substr_count($html, 'data-ad-slot="6"'));
         $this->assertGreaterThan(strpos($html, 'data-yn-card'), strpos($html, 'data-ad-slot="6"'), 'The first ad comes after the name and the card');
-        $this->assertGreaterThan(strpos($html, 'Popular names in Bengali'), strpos($html, 'data-ad-slot="4"'));
+        $this->assertGreaterThan(strpos($html, 'Popular names in Bengali'), strrpos($html, 'data-ad-slot="6"'));
+        $empty = $this->get('/your-name-in-bengali/')->getContent();
+        $this->assertGreaterThan(strpos($empty, 'How English names become Bengali'), strpos($empty, 'data-ad-slot="6"'), 'D361: with no name yet, never on the first screen');
     }
 
     public function test_a_festival_in_english_uses_the_checked_times_and_links_to_its_bengali_twin(): void

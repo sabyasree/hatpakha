@@ -47,7 +47,7 @@
                     @endforeach
                 </ol>
             </section>
-            @if ($loop->first)<x-ad-slot spot="list" :height="250" />@endif
+            @if ($loop->first || ($loop->iteration === 4 && $loop->remaining >= 1))<x-ad-slot spot="reference" :height="250" />@endif   {{-- D361 (B6): a long page gets a third, after the 4th group --}}
         @endforeach
 
         @if (! empty($body['faq']))
@@ -58,7 +58,7 @@
                 @endforeach
             </section>
         @endif
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         @if ($others->isNotEmpty())
             <h2 class="mt-8 font-display text-xl font-extrabold">আরও শুভেচ্ছা বার্তা</h2>
             <div class="mt-3 flex flex-wrap gap-2">

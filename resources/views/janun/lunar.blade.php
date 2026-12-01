@@ -25,7 +25,7 @@
                             <td class="py-2 pr-2 align-top">{{ $F::show($e['start']) }}</td>
                             <td class="py-2 align-top">{{ $F::show($e['end']) }}</td>
                         </tr>
-                        @if ($loop->iteration === 6 && $loop->remaining > 3)<tr><td colspan="3"><x-ad-slot spot="list" :height="250" /></td></tr>@endif
+                        @if ($loop->iteration === 6 && $loop->remaining > 3)<tr><td colspan="3"><x-ad-slot spot="reference" :height="250" /></td></tr>@endif
                     @endforeach
                 </tbody>
             </table>
@@ -36,6 +36,6 @@
             <div class="mt-6 flex flex-wrap gap-2">@foreach ($others as $t)<a href="{{ $L::url($t, $year) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">{{ $L::TYPES[$t][0] }} {{ $N($year) }}</a>@endforeach
                 <a href="{{ $B::url() }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">বাংলা ক্যালেন্ডার</a></div>
         @endif
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
     </article>
 </x-layouts.app>

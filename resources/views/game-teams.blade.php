@@ -173,7 +173,7 @@
                 @endif
             </div>
         @endif
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />
+        <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         document.querySelectorAll('form[data-confirm]').forEach((f) => f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));

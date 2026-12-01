@@ -38,6 +38,8 @@
             <ul class="mt-6 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($writers as $w)
                     @if ($w['letter'] !== $prevLetter)
+                        @php $groupsSeen = ($groupsSeen ?? 0) + 1; @endphp
+                        @if ($groupsSeen === 4)<li class="col-span-full list-none"><x-ad-slot spot="list" :height="250" /></li>@endif   {{-- D361 (B3): partway, after the third letter group --}}
                         <li class="col-span-full mt-6 scroll-mt-20 border-b-2 border-navy pb-1" @if ($letters) id="harf-{{ array_search($w['letter'], array_keys($letters), true) }}" @endif><h2 class="font-display text-3xl font-extrabold text-red">{{ $w['letter'] }}</h2></li>
                         @php $prevLetter = $w['letter']; @endphp
                     @endif
@@ -57,6 +59,7 @@
                 @endforeach
             </ul>
         @endif
+        <x-ad-slot spot="list" :height="250" />   {{-- D361 (B3): this page had no ad --}}
         <div class="mt-10">{{ $paginator->links('pagination.hatpakha') }}</div>
     </section>
 </x-layouts.app>

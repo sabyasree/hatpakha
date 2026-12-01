@@ -66,6 +66,8 @@
             <p class="mt-2 min-h-5 text-center text-sm font-semibold text-sky-night" role="status" data-jobdo-share-msg></p>
             @include('partials.game-board-line')
             <div data-report></div>
+{{-- D361 (B2): the ad sits in the result card, shown only when the game is over, so every finisher sees it and it is never requested while nobody can see it, nor near the letters a player taps --}}
+            <x-ad-slot spot="games" :height="250" />
             <p class="mt-3 font-bold">নতুন ছক আসবে রাত বারোটায়।</p>
         </div>
 
@@ -81,7 +83,7 @@
             </ul>
         </details>
         @unless ($locked)<script type="application/json" data-jobdo-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endunless
-        <x-ad-slot spot="list" :height="250" class="!mt-16" />   {{-- D237: far below the grid --}}
+        @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif   {{-- D237: far below the grid; D361: otherwise in the result card --}}
     </section>
     @unless ($locked)
     <script src="{{ asset('js/hp-report.js') }}?v=1" defer></script>

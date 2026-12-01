@@ -49,6 +49,7 @@
             </div>
         @endif
 
+        @if ($editorial && $posts->count() >= 8)<x-ad-slot spot="list" :height="250" />@endif   {{-- D361 (B4): a full issue gets a second ad, after the editorial and before the contents --}}
         <h2 id="contents" class="mt-12 scroll-mt-24 font-display text-3xl font-extrabold">এই সংখ্যায়</h2>
         <div class="mt-4 grid gap-8 md:grid-cols-2">
             @if ($editorial)

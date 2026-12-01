@@ -14,10 +14,10 @@
     <div class="fixed inset-x-0 top-0 z-50 h-[3px] origin-left scale-x-0 bg-red" data-progress aria-hidden="true"></div>
     <x-desk-edit :url="\App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $post], panel: 'desk')" />
     <article class="relative mx-auto max-w-[760px] px-5 pb-10 pt-8" data-reading @if ($post->isLive() && empty($preview)) data-view="{{ $post->id }}" @endif @if ($post->isLive() && ! $post->isKids()) data-quote-by="{{ $post->authors->map->publicName()->implode(', ') }}" data-quote-title="{{ $post->title }}" data-quote-url="{{ $post->url() }}" @endif @if ($post->isLive() && auth()->user()?->reading_history) data-read-track="{{ route('reading.progress', $post) }}" data-read-token="{{ csrf_token() }}" @endif>
-        {{-- D111: wide computer screens only: a tall ad in the empty margin beside the text, starting below the first screen, never over the text.
+        {{-- D111: wide computer screens only: a tall ad in the empty margin beside the text, starting below the first screen (D361: a full screen down; at 85% its label showed on a laptop's first screen), never over the text.
              D167: from 1280px (common laptops) as a narrow 160px ad, the 300px one from 1500px; both fit the margin even with a 17px scrollbar. --}}
         {{-- D352: a long piece gets a second margin ad; the margin is split in two, each ad stays in view only through its own half. --}}
-        <div class="absolute left-full top-[85vh] ml-8 hidden h-[calc(100%-85vh)] w-[160px] flex-col min-[1280px]:flex min-[1500px]:ml-10 min-[1500px]:w-[300px]">
+        <div class="absolute left-full top-[100svh] ml-8 hidden h-[calc(100%-100svh)] w-[160px] flex-col min-[1280px]:flex min-[1500px]:ml-10 min-[1500px]:w-[300px]">
             @foreach (range(1, \App\Support\Ads::sideCount($post)) as $i)
                 <div class="flex-1" data-side-ad><div class="sticky top-24"><x-ad-slot spot="sidebar" :height="600" class="!my-0" /></div></div>
             @endforeach

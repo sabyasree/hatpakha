@@ -21,6 +21,6 @@
                 </li>
             @endforeach
         </ul>
-        <x-ad-slot spot="list" :height="250" class="!mt-12" />
+        <x-ad-slot spot="games" :height="250" class="!mt-12" />
     </section>
 </x-layouts.app>

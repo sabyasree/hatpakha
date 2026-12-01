@@ -23,6 +23,8 @@ class TopicController extends Controller
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['বিষয়', Url::to('/bishoy')]])],
         );
 
+        \App\Support\Ads::allow();   // D361 (B3)
+
         return view('topics', ['live' => $live, 'seo' => $seo]);
     }
 

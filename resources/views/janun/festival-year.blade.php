@@ -17,14 +17,14 @@
                     <span class="font-display text-lg font-extrabold">{{ $it['name'] }}</span>
                     @if ($it['day'])<span class="text-sm">{{ $F::show($it['day'], false) }}@if ($it['wb']) · {{ $B::text($it['wb']) }}@endif</span>@endif
                 </a></li>
-                @if ($loop->iteration === 5 && $loop->remaining > 1)<li><x-ad-slot spot="list" :height="250" class="!my-2" /></li>@endif
+                @if ($loop->iteration === 5 && $loop->remaining > 1)<li><x-ad-slot spot="reference" :height="250" /></li>@endif
             @endforeach
         </ul>
         <p class="mt-4 text-sm text-ink2">তারিখ: বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা (কলকাতা), প্রকাশিত সূত্রে মিলিয়ে। যে পার্বণের সময় এখনও মেলানো হয়নি, সেটি তালিকায় পরে আসবে।</p>
         @if ($years->count() > 1)
             <div class="mt-6 flex flex-wrap gap-2">@foreach ($years as $y)@if ($y !== $year)<a href="{{ $U('/janun/puja/'.$y) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">পুজো-পার্বণ {{ $N($y) }}</a>@endif @endforeach</div>
         @endif
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         <a href="{{ $U('/janun/puja/pujor-somoy') }}" class="mt-4 inline-flex min-h-11 items-center font-bold text-sky-night underline">তিথি আর সময়, আপনার দেশের ঘড়িতে →</a>
     </article>
 </x-layouts.app>

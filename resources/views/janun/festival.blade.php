@@ -33,7 +33,7 @@
                     </tbody>
                 </table>
             </div>
-            @if ($loop->first)<x-ad-slot spot="list" :height="250" />@endif
+            @if ($loop->first)<x-ad-slot spot="reference" :height="250" />@endif
         @endforeach
 
         @if ($guide || $printable)
@@ -64,7 +64,7 @@
             <h2 class="mt-8 font-display text-lg font-extrabold">{{ $N($year) }} সালের অন্য পুজো-পার্বণ</h2>
             <ul class="mt-2 grid gap-2 sm:grid-cols-2">@foreach ($others as [$k, $y])<li><a href="{{ $F::pageUrl($k, $y) }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">{{ $F::FESTIVALS[$k][0] }} {{ $N($y) }}</a></li>@endforeach</ul>
         @endif
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         <div class="mt-4 flex flex-wrap gap-x-4">
             @foreach (\App\Http\Controllers\GreetingController::live()->filter(fn ($g) => (\App\Support\GreetingPlan::OCCASIONS[$g->slug][2] ?? null) === $key) as $g)<a href="{{ $g->url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">{{ $g->name() }} বার্তা →</a>@endforeach   {{-- D315 --}}
             <a href="{{ $U('/janun/puja/'.$year) }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">পুজো-পার্বণ {{ $N($year) }}: সব তারিখ →</a>

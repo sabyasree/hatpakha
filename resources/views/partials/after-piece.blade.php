@@ -101,6 +101,10 @@
 @endforeach
 
 
+{{-- 5b. The second ad (D361, owner approved: few readers reached it after every comment; it was at the end since 2026-11-19, D241): after the
+     writer row and before the comments, still after the response card and never inside a poem --}}
+<x-ad-slot spot="article_2" :height="250" />
+
 {{-- 6. Every comment (D39, D74): who, when, what. Plain text, always escaped.
      D252: each with its published replies under it, and "উত্তর দিন" (a fold-out box: works without JavaScript). --}}
 @if (! $kids && $comments->isNotEmpty())
@@ -170,8 +174,7 @@
     <span id="comments" class="block scroll-mt-24"></span>   {{-- old links to #comments still land near the form --}}
 @endif
 
-{{-- 7. The second ad, at the end (owner's choice, 2026-11-19; D111 had it above the comments) --}}
-<x-ad-slot spot="article_2" :height="250" />
+{{-- 7. (The second ad moved up, before the comments: D361.) --}}
 
 {{-- 8. One way to hear of new pieces (A5). The WhatsApp channel when there is one (not for children's pieces); e-mail
      stays one tap away, folded (opened again after a sign-up from it, to show the answer). Without a channel, the e-mail card. --}}

@@ -63,7 +63,7 @@ class AdsTest extends TestCase
         $mid = strpos($html, 'data-ad-slot="7"');
         $this->assertTrue(strpos($html, 'অনুচ্ছেদ 15 ') < $mid && $mid < strpos($html, 'অনুচ্ছেদ 26 '), 'Near the middle, never in the first screens');
         $this->assertSame(1, substr_count($html, 'অনুচ্ছেদ 20 '), 'The story itself is cut, not changed: every paragraph once');
-        $this->assertMatchesRegularExpression('#</p></div>\s*<aside class="hp-ad my-8 !mb-2 !mt-10" aria-label="বিজ্ঞাপন">#', $html, 'Between whole paragraphs');
+        $this->assertMatchesRegularExpression('#</p></div>\s*<aside class="hp-ad my-12 !mb-2 !mt-10" aria-label="বিজ্ঞাপন">#', $html, 'Between whole paragraphs');
         $this->assertStringContainsString('লেখাটি চলছে', $html, 'Readers are told the story goes on after the ad');
         $this->assertSame(2, substr_count($html, 'data-side-ad'), 'D352: a long piece gets a second ad in the wide-screen margin');
         $this->assertSame(2, substr_count($html, 'data-ad-slot="5"'));
@@ -129,7 +129,11 @@ class AdsTest extends TestCase
     public function test_an_empty_ad_spot_is_hidden_and_stories_from_4000_characters_get_the_mid_ad(): void
     {
         // D354
-        $this->assertStringContainsString('.hp-ad:has(ins[data-ad-status="unfilled"]) { display: none; }', file_get_contents(resource_path('css/app.css')));
+        // D361: hidden by the ad script once it is off the screen (a CSS rule hid it even while the reader looked at it)
+        $layout = file_get_contents(resource_path('views/components/layouts/app.blade.php'));
+        $this->assertStringContainsString("getAttribute('data-ad-status') === 'unfilled'", $layout);
+        $this->assertStringContainsString('if (!es[0].isIntersecting) { box.hidden = true;', $layout);
+        $this->assertStringNotContainsString('data-ad-status="unfilled"', file_get_contents(resource_path('css/app.css')), 'No CSS rule that hides it at once');
         $this->slots();
         config(['services.adsense.slots.article_mid' => '7']);
         $this->asLiveSite();

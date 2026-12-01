@@ -5,7 +5,8 @@
     $B = \App\Support\BengaliBasics::class;
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="mx-auto max-w-[900px] px-5 py-8" lang="en">
+    <article class="relative mx-auto max-w-[900px] px-5 py-8" lang="en">
+        <x-side-ad />
         <nav aria-label="Breadcrumb" class="text-sm text-ink2 print:hidden"><a href="{{ $C::url() }}" class="inline-flex min-h-11 items-center underline">বাংলা শিখি</a> › <a href="{{ $C::url('english') }}" class="inline-flex min-h-11 items-center underline">Learn Bengali (English)</a> › <span>Numbers 1 to 100</span></nav>
         <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Bengali numbers 1 to 100</h1>
         <p class="mt-3 max-w-[62ch] font-serif text-lg leading-relaxed text-ink2">Bengali has its own ten digits, used exactly like ours: ১ is 1, ১০ is 10, ১০০ is 100. The words for 1 to 100 are worth learning one by one: most of them are not built from the ones before, the way "twenty-one" is in English.</p>
@@ -28,7 +29,7 @@
                     @endforeach
                 </tbody>
             </table>
-            @if ($loop->first)<div class="print:hidden"><x-ad-slot spot="list" :height="250" /></div>@endif
+            @if ($loop->first)<div class="print:hidden"><x-ad-slot spot="english" :height="250" /></div>@endif
         @endforeach
 
         <section class="mt-10 rounded-3xl bg-sky-tint p-5 text-sky-night print:hidden">
@@ -39,7 +40,7 @@
                 <li>Prices, dates and phone numbers are often written with English digits too; both are read the same.</li>
             </ul>
         </section>
-        <div class="print:hidden"><x-ad-slot spot="article_2" :height="250" /></div>
+        <div class="print:hidden"><x-ad-slot spot="english" :height="250" /></div>
         <div class="mt-4 flex flex-wrap gap-x-4 print:hidden">
             <a href="{{ $C::url('phrases') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Everyday Bengali phrases →</a>
             <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Your name in Bengali →</a>

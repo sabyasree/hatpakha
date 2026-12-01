@@ -133,6 +133,8 @@ class ArchiveController extends Controller
 
         $shelves = ShelfController::live();   // C4
 
+        \App\Support\Ads::allow();   // D361 (B3)
+
         return view('archive-index', compact('years', 'issues', 'latestIssue', 'olderIssues', 'sections', 'total', 'seo', 'collections', 'shelves'));
     }
 

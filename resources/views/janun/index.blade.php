@@ -21,9 +21,9 @@
                         <li><a href="{{ $pg->url() }}" class="block min-h-11 rounded-2xl border-2 border-navy bg-paper p-4 font-bold hover:bg-peach-light">{{ $pg->title }}</a></li>
                     @endforeach
                 </ul>
-                @if ($loop->first)<x-ad-slot spot="list" :height="250" />@endif
+                @if ($loop->iteration === 2)<x-ad-slot spot="reference" :height="250" />@endif   {{-- D361: not on the first screen --}}
             @endif
         @endforeach
-        @if (collect($live)->flatten()->count() >= 6)<x-ad-slot spot="list" :height="250" />@endif   {{-- at the end, once the hub has a few pages (owner, 2026-11-27) --}}
+        @if (collect($live)->flatten()->count() >= 6)<x-ad-slot spot="reference" :height="250" />@endif   {{-- at the end, once the hub has a few pages (owner, 2026-11-27) --}}
     </section>
 </x-layouts.app>

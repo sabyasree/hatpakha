@@ -20,6 +20,8 @@ class SerialController extends Controller
             canonical: Url::to('/dharabahik'), noindex: $serials->isEmpty(),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ধারাবাহিক', Url::to('/dharabahik')]])]);
 
+        \App\Support\Ads::allow();   // D361 (B3)
+
         return view('serials', compact('serials', 'seo'));
     }
 

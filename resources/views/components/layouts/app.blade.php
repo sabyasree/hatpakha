@@ -275,7 +275,11 @@
         {{-- D111: request each ad only when the reader scrolls near it; hidden spots (e.g. the side ad on smaller screens) are never requested --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
             (() => {
-                const fill = (el) => { el.className = 'adsbygoogle'; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} };
+                // D361: a spot AdSense leaves unfilled is hidden, but only once it is off the screen, so nothing the reader is
+                // looking at jumps (above the screen the browser's scroll anchoring keeps the text still)
+                const away = (box) => { const o = new IntersectionObserver((es) => { if (!es[0].isIntersecting) { box.hidden = true; o.disconnect(); } }); o.observe(box); };
+                const watch = new MutationObserver((ms) => ms.forEach((m) => { if (m.target.getAttribute('data-ad-status') === 'unfilled') { const box = m.target.closest('.hp-ad'); if (box) away(box); } }));
+                const fill = (el) => { el.className = 'adsbygoogle'; watch.observe(el, { attributes: true, attributeFilter: ['data-ad-status'] }); try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} };
                 if (window.hpBot) return;   // D354
                 const spots = document.querySelectorAll('ins.hp-ad-pending');
                 if (!('IntersectionObserver' in window)) { spots.forEach(fill); return; }

@@ -19,6 +19,8 @@ class CollectionController extends Controller
             canonical: Url::to('/sonkolon'), noindex: $collections->isEmpty(),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['সংকলন', Url::to('/sonkolon')]])]);
 
+        \App\Support\Ads::allow();   // D361 (B3)
+
         return view('collections', compact('collections', 'seo'));
     }
 

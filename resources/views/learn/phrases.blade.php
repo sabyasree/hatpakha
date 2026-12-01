@@ -4,7 +4,8 @@
     $C = \App\Support\LearnCourse::class;
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="mx-auto max-w-[860px] px-5 py-8" lang="en">
+    <article class="relative mx-auto max-w-[860px] px-5 py-8" lang="en">
+        <x-side-ad />
         <nav aria-label="Breadcrumb" class="text-sm text-ink2"><a href="{{ $C::url() }}" class="inline-flex min-h-11 items-center underline">বাংলা শিখি</a> › <a href="{{ $C::url('english') }}" class="inline-flex min-h-11 items-center underline">Learn Bengali (English)</a> › <span>Everyday phrases</span></nav>
         <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Everyday Bengali phrases</h1>
         <p class="mt-3 max-w-[62ch] font-serif text-lg leading-relaxed text-ink2">The words you need on a first visit to a Bengali home, or to surprise a Bengali friend. Each comes with how it sounds and, where it matters, how people really use it.</p>
@@ -18,9 +19,9 @@
                     </div>
                 @endforeach
             </dl>
-            @if ($loop->first)<x-ad-slot spot="list" :height="250" />@endif
+            @if ($loop->first)<x-ad-slot spot="english" :height="250" />@endif
         @endforeach
-        <x-ad-slot spot="article_2" :height="250" />
+        <x-ad-slot spot="english" :height="250" />
         <div class="mt-4 flex flex-wrap gap-x-4">
             <a href="{{ $C::url('numbers') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Bengali numbers 1 to 100 →</a>
             <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Your name in Bengali →</a>

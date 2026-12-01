@@ -29,6 +29,7 @@
                     <span class="w-8 flex-none pt-4 text-right font-display text-xl font-extrabold text-red" aria-hidden="true">{{ \App\Support\Bn::num((string) ($i + 1)) }}</span>
                     <div class="min-w-0 flex-1"><x-post-row :post="$p" :tile="false" :meta="($p->authors->first()?->publicName() ?? '').($p->section ? ' · '.$p->section->name_bn : '')" /></div>
                 </li>
+                @if ($loop->iteration === 8 && $loop->remaining >= 2)<li class="list-none"><x-ad-slot spot="list" :height="250" /></li>@endif   {{-- D361 (B4): a long collection gets a second ad --}}
             @endforeach
         </ol>
         <x-ad-slot spot="list" :height="250" />

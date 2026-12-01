@@ -75,6 +75,8 @@ class FeelingsController extends Controller
             canonical: Url::to('/pathoker-pochhondo'), noindex: $winners->isEmpty() && $lists->isEmpty(),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['পাঠকের পছন্দ', Url::to('/pathoker-pochhondo')]])]);
 
+        \App\Support\Ads::allow();   // D361 (B3)
+
         return view('feelings', compact('winners', 'lists', 'seo'));
     }
 }

@@ -6,7 +6,8 @@
     $row = fn ($l, $s) => ['l' => $l, 'r' => $s[0], 'h' => $s[1]];
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="mx-auto max-w-[860px] px-5 py-8" lang="en">
+    <article class="relative mx-auto max-w-[860px] px-5 py-8" lang="en">
+        <x-side-ad />
         <nav aria-label="Breadcrumb" class="text-sm text-ink2"><a href="{{ $U('/janun') }}" class="inline-flex min-h-11 items-center underline">জেনে রাখুন</a> › <a href="{{ $C::url() }}" class="inline-flex min-h-11 items-center underline">বাংলা শিখি</a> › <span aria-current="page">In English</span></nav>
         <span class="mt-3 inline-block rounded-full bg-sky-tint px-3 py-1 text-sm font-bold text-sky-night">Free · no account · no sign-up</span>
         <h1 class="mt-2 font-display text-3xl font-extrabold leading-tight sm:text-5xl">Learn to read Bengali, even if you don't read it yourself</h1>
@@ -32,7 +33,7 @@
             <li><b>4. Consonants can join into one shape (juktakkhor).</b> Often you can still see both letters: <span lang="bn" class="font-display text-2xl font-extrabold">ন্ত = ন + ত</span> "nt". A few look quite new: <span lang="bn" class="font-display text-2xl font-extrabold">ক্ষ</span> is ক + ষ, said "kkh".</li>
             <li><b>5. There are no capital letters.</b> Words hang from a line along the top (matra). A sentence ends with a vertical bar <span lang="bn" class="font-display text-2xl font-extrabold">।</span> instead of a full stop. It is read left to right, like English.</li>
         </ol>
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="english" :height="250" />
 
         <h2 id="sounds" class="mt-10 scroll-mt-20 font-display text-3xl font-extrabold">How each letter sounds</h2>
         <p class="mt-2 font-serif text-lg">English comparisons are only approximate. Two things English doesn't have: <b>soft and hard t/d</b> (soft: tongue on the teeth, ত দ; hard: tongue curled back, ট ড), and <b>breathy pairs</b> (ক k and খ kh: the second has a puff of air). Recordings in a human voice are being added to the lessons.</p>
@@ -48,7 +49,7 @@
                     </tbody>
                 </table>
             </div>
-            @if ($group === 'consonants')<x-ad-slot spot="list" :height="250" />@endif
+            @if ($group === 'consonants')<x-ad-slot spot="english" :height="250" />@endif
         @endforeach
 
         <h2 class="mt-10 font-display text-3xl font-extrabold">If you are a parent who doesn't read Bengali</h2>
@@ -60,6 +61,7 @@
             <li><b>Words from both Bengals.</b> Some everyday words differ between families and between West Bengal and Bangladesh (জল / পানি for water). Both are right; use your family's.</li>
         </ul>
 
+        <x-ad-slot spot="english" :height="250" />   {{-- D361 (B6): the third, between the parents' part and the course --}}
         <h2 class="mt-10 font-display text-3xl font-extrabold">The course, step by step</h2>
         <ol class="mt-3 space-y-2">
             @foreach ($units as $slug => $u)

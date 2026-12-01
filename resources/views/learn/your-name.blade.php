@@ -6,7 +6,8 @@
     $shareUrl = $url.($name !== '' ? '?name='.rawurlencode($name) : '');
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="mx-auto max-w-[1120px] px-5 py-8" lang="en">
+    <article class="relative mx-auto max-w-[1120px] px-5 py-8" lang="en">
+        <x-side-ad :wide="true" />
         <nav aria-label="Breadcrumb" class="text-sm text-ink2"><a href="{{ $U('/') }}" class="inline-flex min-h-11 items-center underline">Hatpakha</a> › <a href="{{ $C::url('english') }}" class="inline-flex min-h-11 items-center underline">Learn Bengali</a> › <span>Your name in Bengali</span></nav>
         <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Your name in Bengali</h1>
         <p class="mt-3 max-w-[60ch] font-serif text-lg leading-relaxed text-ink2">Type your name and see it written in Bengali script, letter by letter. Then share it as a card, or learn to read those letters yourself.</p>
@@ -61,8 +62,8 @@
             @endif
         </div>
 
-        {{-- D359: the first ad only after the tool and the card, so the reader always sees their name first --}}
-        <x-ad-slot spot="list" :height="250" />
+        {{-- D359/D361: the first ad only after the tool and the card; on the empty page (just the form) it would be on the first screen, so it waits for the explanation below --}}
+        @if ($result)<x-ad-slot spot="english" :height="250" />@endif
 
         <h2 class="mt-10 font-display text-3xl font-extrabold">How English names become Bengali</h2>
         <div class="mt-4 grid gap-6 sm:grid-cols-3">
@@ -71,6 +72,7 @@
             <div class="border-t-4 border-red pt-2"><h3 class="text-lg font-extrabold">Vowels attach to letters</h3><p class="mt-1 text-ink2">After a consonant, a vowel becomes a small sign on it. "Li" is <span lang="bn" class="font-serif">লি</span>: the sign ি comes first on paper, but is read after the ল.</p></div>
         </div>
 
+        @unless ($result)<x-ad-slot spot="english" :height="250" />@endunless
         <h2 class="mt-10 font-display text-3xl font-extrabold">Popular names in Bengali</h2>
         <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             @foreach ($popular as $en => $bn)
@@ -79,7 +81,7 @@
         </ul>
 
         {{-- D359: the second ad, between whole sections, after the reader has their name and the examples --}}
-        <x-ad-slot spot="article_2" :height="250" />
+        <x-ad-slot spot="english" :height="250" />
 
         <section class="mt-10 rounded-3xl bg-peach-light p-5 sm:p-6">
             <h2 class="font-display text-2xl font-extrabold">Want to read Bengali yourself?</h2>

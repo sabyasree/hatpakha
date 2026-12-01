@@ -6,7 +6,8 @@
     $U = fn ($p) => \App\Support\Url::to($p);
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="mx-auto max-w-[760px] px-5 py-8" lang="en">
+    <article class="relative mx-auto max-w-[760px] px-5 py-8" lang="en">
+        <x-side-ad />
         <nav aria-label="Breadcrumb" class="text-sm text-ink2"><a href="{{ $U('/') }}" class="inline-flex min-h-11 items-center underline">Hatpakha</a> › <a href="{{ $E::url() }}" class="inline-flex min-h-11 items-center underline">Bengali festivals</a> › <span>{{ $title }}</span></nav>
         <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{{ $title }}: date and time</h1>
         <p class="mt-1 text-sm text-ink2">Last checked {{ \Carbon\Carbon::parse($rows->max('updated_at'))->format('j M Y') }} · <a href="{{ $F::pageUrl($key, $year) }}" lang="bn" class="underline">বাংলায় পড়ুন</a></p>
@@ -32,7 +33,7 @@
                     </tbody>
                 </table>
             </div>
-            @if ($loop->first)<x-ad-slot spot="list" :height="250" />@endif
+            @if ($loop->first)<x-ad-slot spot="english" :height="250" />@endif
         @endforeach
         @if ($timed->isEmpty() && $day)
             <p class="mt-6 text-ink2">This is kept as a day, not by tithi times.</p>
@@ -58,7 +59,7 @@
             <ul class="mt-2 grid gap-2 sm:grid-cols-2">@foreach ($others as [$k, $y])<li><a href="{{ $E::url($k, $y) }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">{{ $F::PAGES[$k][1] }} {{ $y }}</a></li>@endforeach</ul>
         @endif
 
-        <x-ad-slot spot="article_2" :height="250" />
+        <x-ad-slot spot="english" :height="250" />
         <div class="mt-4 flex flex-wrap gap-x-4">
             <a href="{{ $E::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">All Bengali festivals →</a>
             <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Your name in Bengali →</a>

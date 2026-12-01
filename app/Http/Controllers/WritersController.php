@@ -54,6 +54,8 @@ class WritersController extends Controller
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আর্কাইভ', Url::to('/archive')], ['লেখকেরা', Url::to('/lekhok')]])],
         );
 
+        \App\Support\Ads::allow();   // D361 (B3)
+
         return view('writers', ['writers' => $writers, 'paginator' => $paginator, 'letters' => $letters, 'q' => $q, 'count' => $count, 'seo' => $seo]);
     }
 

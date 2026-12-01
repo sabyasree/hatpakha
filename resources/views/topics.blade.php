@@ -22,5 +22,6 @@
                 </ul>
             @endif
         @endforeach
+        <x-ad-slot spot="list" :height="250" />   {{-- D361 (B3): this page had no ad --}}
     </section>
 </x-layouts.app>

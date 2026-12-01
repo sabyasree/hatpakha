@@ -11,7 +11,7 @@
                     <span class="mt-1 block text-sm text-ink2">{{ \App\Support\Bn::num((string) $l->holidays()->where('status', 'verified')->count()) }}টি ছুটির দিন</span></a></li>
             @endforeach
         </ul>
-        <x-ad-slot spot="list" :height="250" />
+        <x-ad-slot spot="reference" :height="250" />
         <a href="{{ \App\Support\BanglaDate::url() }}" class="mt-4 inline-flex min-h-11 items-center font-bold text-sky-night underline">বাংলা ক্যালেন্ডার →</a>
     </article>
 </x-layouts.app>

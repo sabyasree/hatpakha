@@ -16,7 +16,7 @@
                     @endif
                 @endforeach
             </ul>
-            @if ($loop->first)<x-ad-slot spot="list" :height="250" />@endif
+            @if ($loop->iteration === 2)<x-ad-slot spot="reference" :height="250" />@endif   {{-- D361: after the 2nd group, never on the first screen --}}
         @endforeach
         <section lang="en" class="mt-8">
             <h2 class="font-display text-2xl font-extrabold">Bengali baby names A–Z</h2>
