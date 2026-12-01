@@ -54,9 +54,10 @@ class JanunRunTest extends TestCase
         $this->artisan('hatpakha:janun-run', ['--pages' => 3])->assertSuccessful();
         $this->assertSame(2, count(array_filter($this->asked, fn ($a) => str_ends_with($a, ':calendar'))), 'this year and next');
         $this->assertSame(10, count(array_filter($this->asked, fn ($a) => str_ends_with($a, ':festival'))), 'in November only next year\'s festivals');
-        $this->assertSame(3, JanunPage::where('status', 'scheduled')->count());
+        $this->assertSame(2, JanunPage::where('status', 'scheduled')->count());
+        $this->assertSame(['saraswati-mantra'], JanunPage::where('status', 'held')->pluck('key')->all(), 'a mantra page with no checked mantra is held');
         $this->assertSame(0, JanunPage::where('status', 'published')->count(), 'nothing goes live early');
-        $this->assertSame(['2026-11-27 10:00', '2026-11-30 10:00', '2026-12-02 10:00'],
+        $this->assertSame(['2026-11-27 10:00', '2026-11-30 10:00'],
             JanunPage::where('status', 'scheduled')->orderBy('publish_at')->get()->map(fn ($p) => $p->publish_at->timezone('Asia/Kolkata')->format('Y-m-d H:i'))->all());
         $this->assertSame(0, BanglaMonth::where('status', 'verified')->count(), 'no month without two pages');
     }

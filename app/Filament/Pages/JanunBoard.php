@@ -81,7 +81,9 @@ class JanunBoard extends Page
         }
 
         return match ($p->status) {
-            'held' => 'আটকে আছে: '.($parts ? implode('; ', $parts).'; ' : '').'যাচাইয়ের পরে পাতা খুব ছোট হয়ে গেছে, তাই প্রকাশ হবে না',
+            'held' => 'আটকে আছে: '.($parts ? implode('; ', $parts).'; ' : '').(\App\Ai\JanunDesk::promisesMantra($p) && \App\Ai\JanunDesk::mantraCount((array) $p->body) === 0
+                ? 'শিরোনামে মন্ত্রের কথা আছে কিন্তু কোনো মন্ত্র যাচাইয়ে টেকেনি, তাই প্রকাশ হবে না; সপ্তাহে একবার আবার খোঁজা হবে'
+                : 'যাচাইয়ের পরে পাতা খুব ছোট হয়ে গেছে, তাই প্রকাশ হবে না'),
             'planned' => $p->tries > 0 ? 'লেখা তৈরি হয়নি ('.\App\Support\Bn::num((string) $p->tries).' বার চেষ্টা'.($p->tries >= 3 ? '; আর চেষ্টা হবে না' : '').')' : 'অপেক্ষায় (ঘণ্টায় একটি করে লেখা হয়)',
             'drafted' => 'লেখা তৈরি; যাচাই চলছে',
             default => implode('; ', $parts),
