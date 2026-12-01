@@ -26,6 +26,8 @@ final class Seo
         /** What social previews show as the title (defaults to the page title). */
         public ?string $shareTitle = null,
         public ?string $imageAlt = null,
+        /** D359: the same page in other languages, language code => address (hreflang). */
+        public array $alternates = [],
     ) {
         $this->canonical ??= Url::to(request()->getPathInfo());
         $this->description = mb_substr(trim(preg_replace('/\s+/u', ' ', $this->description)), 0, 155);

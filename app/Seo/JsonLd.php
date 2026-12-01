@@ -186,9 +186,9 @@ final class JsonLd
     }
 
     /** D308: a festival's yearly page (built from checked times): an Article by the magazine, no Event markup (a holiday is not an event to attend). */
-    public static function festivalPage(string $headline, string $url, $modified, $published = null, ?string $description = null): array
+    public static function festivalPage(string $headline, string $url, $modified, $published = null, ?string $description = null, string $lang = 'bn'): array
     {
-        return array_filter(['@type' => 'Article', '@id' => $url.'#article', 'headline' => $headline, 'inLanguage' => 'bn', 'url' => $url, 'mainEntityOfPage' => $url,
+        return array_filter(['@type' => 'Article', '@id' => $url.'#article', 'headline' => $headline, 'inLanguage' => $lang, 'url' => $url, 'mainEntityOfPage' => $url,
             'description' => $description ?: null, 'image' => asset('images/og/card-janun.jpg'),
             'datePublished' => $published ? \Carbon\Carbon::parse($published)->toIso8601String() : null,
             'dateModified' => $modified ? \Carbon\Carbon::parse($modified)->toIso8601String() : null,

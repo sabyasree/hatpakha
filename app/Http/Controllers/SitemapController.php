@@ -174,6 +174,14 @@ class SitemapController extends Controller
             $times[] = ['loc' => \App\Support\FestivalPlan::pageUrl($k, $y), 'lastmod' => \App\Models\FestivalTime::where(['festival' => $k, 'cycle' => $y, 'status' => 'verified'])->max('updated_at'), 'image' => null];
         }
         $other = [];   // pages outside /janun/puja/: they never make the puja section count as live
+        // D359: the English festival pages (twins of the Bengali ones) and the name tool
+        foreach ($fest as [$k, $y]) {
+            $other[] = ['loc' => \App\Support\FestivalEnglish::url($k, $y), 'lastmod' => \App\Models\FestivalTime::where(['festival' => $k, 'cycle' => $y, 'status' => 'verified'])->max('updated_at'), 'image' => null];
+        }
+        if ($fest->isNotEmpty()) {
+            $other[] = ['loc' => \App\Support\FestivalEnglish::url(), 'lastmod' => \App\Models\FestivalTime::where('status', 'verified')->max('updated_at'), 'image' => null];
+        }
+        $other[] = ['loc' => Url::to('/your-name-in-bengali'), 'lastmod' => null, 'image' => null];
         $namePages = \App\Models\NamePage::where('status', 'live')->get()->filter->isLive();   // D316
         foreach ($namePages as $np) {
             $other[] = ['loc' => $np->url(), 'lastmod' => $np->checked_at, 'image' => null];
@@ -214,7 +222,7 @@ class SitemapController extends Controller
             }
         }
         $learnMod = \Illuminate\Support\Carbon::parse(\App\Http\Controllers\LearnController::VERSION);
-        foreach (array_merge(['', '/parents', '/worksheets', '/english'], array_map(fn ($k) => '/'.$k, \App\Http\Controllers\LearnController::LESSONS),
+        foreach (array_merge(['', '/parents', '/worksheets', '/english', '/numbers', '/phrases'], array_map(fn ($k) => '/'.$k, \App\Http\Controllers\LearnController::LESSONS),
             array_map(fn ($k) => '/'.$k, array_keys(\App\Support\LearnCourse::units()))) as $lk) {   // D317/D321: the parent pages (lessons and the map are not indexed)
             $img = $lk === '/worksheets' ? \App\Http\Controllers\LearnController::preview('chart-alphabet')
                 : (isset(\App\Support\LearnCourse::units()[ltrim($lk, '/')]) ? \App\Http\Controllers\LearnController::preview(ltrim($lk, '/').'-1') : null);   // D324: worksheet pictures

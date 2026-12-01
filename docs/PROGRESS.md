@@ -519,3 +519,6 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] X profile in the footer, Organization sameAs and twitter:site (D357). [ ] Owner decides on paid automatic X posting (about $6 a month for one linked post a day).
 - [x] Automatic posting to X and LinkedIn through Buffer's free plan, a switch each in মার্কেটিং (D358).
 - [ ] **Owner:** Buffer → Settings → API → create a key; add `BUFFER_API_KEY=…` to production ENV_FILE; after the release press "পরেরটা এখনই দিন" once for X and once for LinkedIn in মার্কেটিং → Buffer, check both posts, then switch automatic posting on. When LinkedIn approves the direct app: connect it (D342), then remove LinkedIn from Buffer.
+- [x] English pages for readers anywhere (D359): "Your name in Bengali" with a share card, Bengali festivals in English (twins of the Bengali pages), numbers 1–100 and everyday phrases.
+- [ ] A native copy editor checks the numbers and phrases pages and the name list in app/Support/NameScript.php and BengaliBasics.php; recordings for numbers and phrases could follow the letter recordings.
+- [ ] In 6–8 weeks: Search Console for "your name in Bengali", "Bengali numbers", "Saraswati Puja 2027 date" etc.; AdSense by country.

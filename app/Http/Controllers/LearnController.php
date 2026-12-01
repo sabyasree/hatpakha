@@ -168,6 +168,32 @@ class LearnController extends Controller
         return view('learn.english', ['sounds' => LearnCourse::data()['sounds_en'], 'units' => LearnCourse::units(), 'seo' => $seo]);
     }
 
+    /** D359: the numbers 1 to 100 in Bengali, for English speakers (grown-ups' reference page; ads allowed). */
+    public function numbers()
+    {
+        $url = LearnCourse::url('numbers');
+        $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'Bengali Numbers 1 to 100: Digits, Words and How to Say Them',
+            description: 'Every Bengali number from 1 to 100: the digit (১, ২, ৩…), the word, and how it sounds, with the Bangladesh forms where they differ. Free and printable.',
+            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Numbers 1 to 100', $url]])),
+                JsonLd::learningResource('Bengali numbers 1 to 100', $url, 'Bengali numerals and number words', 'Every Bengali number from 1 to 100: digit, word and pronunciation.', 'en')]);
+        Ads::allow();
+
+        return view('learn.numbers', ['seo' => $seo]);
+    }
+
+    /** D359: everyday Bengali phrases for English speakers. */
+    public function phrases()
+    {
+        $url = LearnCourse::url('phrases');
+        $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'Basic Bengali Phrases: Hello, Thank You and Everyday Words',
+            description: 'Everyday Bengali phrases with how to say them: hello, how are you, thank you, my name is, and the little customs behind them. West Bengal and Bangladesh forms.',
+            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Everyday phrases', $url]])),
+                JsonLd::learningResource('Basic Bengali phrases', $url, 'Everyday spoken Bengali', 'Everyday Bengali phrases with pronunciation and notes.', 'en')]);
+        Ads::allow();
+
+        return view('learn.phrases', ['seo' => $seo]);
+    }
+
     public function worksheets()
     {
         $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'বাংলা ওয়ার্কশিট PDF · Bengali Alphabet Worksheets (Free)',

@@ -16,6 +16,14 @@
             <a href="#sounds" class="flex min-h-20 flex-col justify-center rounded-2xl border-2 border-navy bg-paper px-5 py-4"><span class="font-display text-2xl font-extrabold">How each letter sounds ↓</span><span class="text-base">compared with English</span></a>
         </div>
 
+        {{-- D359: the English reference pages and the name tool --}}
+        <div class="mt-4 flex flex-wrap gap-2">
+            <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Your name in Bengali</a>
+            <a href="{{ $C::url('numbers') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Numbers 1 to 100</a>
+            <a href="{{ $C::url('phrases') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Everyday phrases</a>
+            <a href="{{ \App\Support\FestivalEnglish::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali festivals</a>
+        </div>
+
         <h2 class="mt-10 font-display text-3xl font-extrabold">How Bengali writing works, in five ideas</h2>
         <ol class="mt-4 space-y-4 font-serif text-lg leading-relaxed">
             <li><b>1. Every consonant has a built-in vowel, "o".</b> <span lang="bn" class="font-display text-2xl font-extrabold">ক</span> is read "ko", not "k". So <span lang="bn" class="font-display text-2xl font-extrabold">কলম</span> (pen) is "ko-lom". At the end of a word the "o" is usually dropped: <span lang="bn" class="font-display text-2xl font-extrabold">কাক</span> is "kak".</li>

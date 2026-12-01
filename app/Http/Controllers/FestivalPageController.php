@@ -39,7 +39,7 @@ class FestivalPageController extends Controller
         $url = FestivalPlan::pageUrl($key, $year);
         $nameY = $name.' '.Bn::num((string) $year);
         $when = $day ? FestivalPlan::show($day, false) : '';
-        $seo = new Seo(image: asset('images/og/card-puja.jpg'), title: $en.' '.$year.' Date & Time · '.$nameY.': তারিখ, তিথি ও সময়',
+        $seo = new Seo(image: asset('images/og/card-puja.jpg'), alternates: ['en' => \App\Support\FestivalEnglish::url($key, $year)], title: $en.' '.$year.' Date & Time · '.$nameY.': তারিখ, তিথি ও সময়',
             description: JanunPlan::clip($nameY.' কবে: '.$when.($wb ? ' ('.BanglaDate::text($wb).', পশ্চিমবঙ্গ)' : '').'। তিথি শুরু ও শেষের সময় ভারত, বাংলাদেশ, ব্রিটেন, আমেরিকা, কানাডা, অস্ট্রেলিয়ার সময়ে। '.$en.' '.$year.' date and tithi time.', 158),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], ['পুজো-পার্বণ', Url::to('/janun/puja')], ['পুজো-পার্বণ '.Bn::num((string) $year), Url::to('/janun/puja/'.$year)], [$nameY, $url]]),
                 JsonLd::festivalPage($nameY, $url, $rows->max('updated_at'))]);

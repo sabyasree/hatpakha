@@ -1007,3 +1007,56 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
         open();
     };
 })();
+
+// D359 "Your name in Bengali": the share card, drawn on a canvas like the quote card (D173); saved or shared from the phone.
+(() => {
+    const box = document.querySelector('[data-yn-card]');
+    if (!box) return;
+    const canvas = box.querySelector('[data-yn-canvas]');
+    const msg = box.querySelector('[data-yn-msg]');
+    const { bn, en, url } = box.dataset;
+    const W = 1080;
+    const draw = async () => {
+        const g = canvas.getContext('2d');
+        try {
+            await Promise.all([document.fonts.load("700 160px 'Noto Serif Bengali'", bn), document.fonts.load("64px 'Galada'", 'আমার নাম বাংলায়'), document.fonts.load("700 40px 'Anek Bangla'", en + 'হাতপাখা')]);
+        } catch (e) { /* the system's Bengali font is used */ }
+        g.fillStyle = '#FBEBD8'; g.fillRect(0, 0, W, W);
+        // the fan, top right
+        const cx = W + 40; const cy = -40; const r = 560;
+        for (let a = 0; a < 360; a += 7) {
+            g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, (a * Math.PI) / 180, ((a + 7) * Math.PI) / 180); g.closePath();
+            g.fillStyle = (a / 7) % 2 ? '#F08D90' : '#CB1B32'; g.fill();
+        }
+        for (let a = 0; a < 360; a += 7) {
+            g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 200, (a * Math.PI) / 180, ((a + 7) * Math.PI) / 180); g.closePath();
+            g.fillStyle = (a / 7) % 2 ? '#FFFBF4' : '#EFC08D'; g.fill();
+        }
+        g.textBaseline = 'alphabetic';
+        g.fillStyle = '#CB1B32'; g.font = "64px 'Galada', 'Anek Bangla', sans-serif"; g.fillText('আমার নাম বাংলায়', 80, 170);
+        let size = 200;
+        g.fillStyle = '#13212C';
+        for (; size > 70; size -= 8) { g.font = `700 ${size}px 'Noto Serif Bengali', serif`; if (g.measureText(bn).width <= W - 160) break; }
+        g.fillText(bn, 80, 560);
+        g.font = "700 52px 'Anek Bangla', sans-serif";
+        let line = en + ', in Bengali';
+        while (g.measureText(line).width > W - 160 && line.length > 12) line = line.slice(0, -2);
+        g.fillText(line, 84, 680);
+        g.fillStyle = '#13212C'; g.fillRect(0, 930, W, 150);
+        g.fillStyle = '#FFFBF4'; g.font = "64px 'Galada', 'Anek Bangla', sans-serif"; g.fillText('হাতপাখা', 80, 1030);
+        g.font = "600 34px 'Anek Bangla', sans-serif";
+        const site = 'hatpakha.com/your-name-in-bengali';
+        g.fillText(site, W - 80 - g.measureText(site).width, 1022);
+    };
+    const file = () => new Promise((ok) => canvas.toBlob((b) => ok(b ? new File([b], 'my-name-in-bengali.png', { type: 'image/png' }) : null), 'image/png'));
+    box.querySelector('[data-yn-download]').addEventListener('click', async () => {
+        const f = await file();
+        if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+            try { await navigator.share({ files: [f], text: `My name in Bengali: ${bn}\n${url}` }); return; } catch (e) { return; }
+        }
+        const a = document.createElement('a');
+        a.download = 'my-name-in-bengali.png'; a.href = canvas.toDataURL('image/png'); a.click();
+        msg.textContent = 'Saved. Share it on WhatsApp, Instagram or Facebook.';
+    });
+    draw();
+})();
