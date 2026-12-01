@@ -30,6 +30,8 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # 2026-12-01: a quiet minute (the database backup) made the server hang up the connection: keep it alive
+          printf 'Host *\n  ServerAliveInterval 15\n  ServerAliveCountMax 8\n' > ~/.ssh/config
 
       - name: Run the blind test on the server
         env:
