@@ -525,4 +525,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] বাংলা টাইপিং (D360): English letters → Bengali, all in the browser, invitation to send a piece.
 - [x] Bijoy ↔ Unicode converter tabs on বাংলা টাইপিং (MIT package unicode2ascii, owner's choice, D360). [ ] Owner: try it once on a real old Bijoy file.
 - [x] Ad plan from the three reviews (D361): off the first screen, 48px from anything tappable, empty spots hidden only off screen, home 3rd ad, game ad in the result card, ads on pages that had none, 2nd ads on long lists, margin ads on typing/English pages, own ad units.
+- [x] A PDF of any piece for anyone (D362): "PDF হিসেবে রাখুন বা ছাপুন" under each piece opens an A4 sheet with logo, ISSN, the piece, writer card with QR to their page, the piece's QR and address, citation and page numbers; saved with the browser's "Save as PDF".
 - [ ] **Owner:** in AdSense create 5 display units (Home 3, Games, Reference, Typing, English), add ADSENSE_SLOT_HOME_3 / _GAMES / _REFERENCE / _TYPING / _ENGLISH to production ENV_FILE. Undecided from the review: cap of 3 phone ads site-wide (A-1), children's course pages (D), fixed ad heights (A-6).

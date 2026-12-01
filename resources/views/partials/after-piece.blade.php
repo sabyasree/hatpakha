@@ -82,6 +82,10 @@
             <a href="{{ $loginNext }}" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">পরে পড়ব</a>
         @endauth
     </div>
+    {{-- D362: the piece as an A4 sheet to save as PDF or print (logo, ISSN, the writer's card and QR codes) --}}
+    @if ($post->isLive())
+        <a href="{{ route('piece.print', ['slug' => $post->slug]) }}/" rel="nofollow" class="mt-2 flex h-12 w-full items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">PDF হিসেবে রাখুন বা ছাপুন</a>
+    @endif
     @if ($post->isLive() && ! $kids)
         <p class="mt-3 text-center text-sm text-ink2"><span aria-hidden="true" class="font-serif text-lg text-red">❝</span> কোনো লাইন ভালো লাগল? আঙুল চেপে ধরে লাইনটা বেছে নিন, তারপর “এই লাইন শেয়ার করুন” টিপুন। হাতপাখার কার্ড হয়ে যাবে।</p>
     @endif
