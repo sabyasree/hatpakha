@@ -224,15 +224,21 @@ class JanunPagesTest extends TestCase
         $this->assertArrayNotHasKey('unchecked', $p->body['sections'][0]);
     }
 
-    public function test_a_live_page_that_lost_its_mantras_says_so_and_gets_them_once_found(): void
+    public function test_a_live_page_without_its_mantra_is_taken_off_and_waits_for_the_owner(): void
     {
         $b = $this->guideBody();
         $b['sections'][0]['heading'] = 'পুষ্পাঞ্জলি মন্ত্র';
-        $b['sections'][0]['mantras'] = [];   // checked before failed mantras were kept: nothing to search again
+        $b['sections'][0]['mantras'] = [];   // checked before failed mantras were kept: nothing to show the owner yet
         $p = $this->live('saraswati-mantra', $b, 'guide');
-        $p->forceFill(['check' => ['mantras' => [['name' => 'পুষ্পাঞ্জলি', 'kept' => false, 'sites' => []]]]])->save();
-        $this->get($p->url())->assertOk()->assertSee('এই মন্ত্রের যাচাই এখনও শেষ হয়নি');
+        $this->get($p->url())->assertOk();
 
+        // owner: "Without mantra page should not publish."
+        $this->assertSame(1, JanunDesk::holdMantraless());
+        $this->assertSame('held', $p->fresh()->status);
+        $this->get($p->url())->assertRedirect(\App\Support\Url::to('/janun/puja'));
+        $this->get('/janun/bhasha/no-such-page/')->assertNotFound();
+
+        // the desk writes the mantras again; only one page has it: it waits for the owner, never shown to readers
         $drafts = 0;
         Claude::$fake = function ($purpose, $user) use (&$drafts) {
             if ($purpose === 'janun') {
@@ -243,15 +249,46 @@ class JanunPagesTest extends TestCase
                 return ['sections' => [['heading' => 'পুষ্পাঞ্জলি মন্ত্র', 'mantras' => [['name' => 'পুষ্পাঞ্জলি', 'text' => 'ওঁ সরস্বতী মহাভাগে', 'roman' => 'Om', 'meaning' => 'হে দেবী', 'english' => 'O goddess.']]]]];
             }
 
-            return ['exact_matches' => [['url' => 'https://a.org/x'], ['url' => 'https://www.b.in/y']]];
+            return ['exact_matches' => [['url' => 'https://a.org/x'], ['url' => 'https://c.net/z']], 'different' => 'একটি সাইটে অন্য পাঠ'];
         };
+        $admin = \App\Models\User::factory()->create(['role' => \App\Enums\Role::Admin]);
+        $this->assertFalse(\App\Filament\Pages\JanunBoard::canApprove($p->fresh()), 'nothing to read yet');
         $now = CarbonImmutable::parse('2026-11-26 15:00', 'Asia/Kolkata');
-        $this->assertTrue(JanunDesk::retryMantras($now));
+        $this->assertFalse(JanunDesk::retryMantras($now));
         $this->assertFalse(JanunDesk::retryMantras($now->addHour()), 'once a day');
         $this->assertSame(1, $drafts);
         $p->refresh();
-        $this->assertSame('published', $p->status, 'it stayed live all along');
-        $this->get($p->url())->assertOk()->assertSee('ওঁ সরস্বতী মহাভাগে')->assertDontSee('এই মন্ত্রের যাচাই এখনও শেষ হয়নি');
+        $this->assertSame('held', $p->status);
+        $this->assertCount(1, $p->body['sections'][0]['unchecked']);
+        $this->get($p->url())->assertRedirect();
+
+        // the owner reads the draft in /desk …
+        $this->get(route('janun.preview', $p).'/')->assertRedirect();   // signed out: the sign-in page
+        $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Enums\Role::Editor]))->get(route('janun.preview', $p).'/')->assertForbidden();
+        $this->actingAs($admin)->get(route('janun.preview', $p).'/')->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('noindex', false)
+            ->assertSee('যাচাইয়ে টেকেনি')->assertSee('ওঁ সরস্বতী মহাভাগে')->assertSee('একটি সূত্রে হুবহু (a.org)', false)->assertSee('একটি সাইটে অন্য পাঠ');
+        \Livewire\Livewire::test(\App\Filament\Pages\JanunBoard::class)->assertSee('খসড়া দেখুন')->assertSee('প্রকাশ করুন')
+            // … and clicks
+            ->call('approve', $p->id);
+        $p->refresh();
+        $this->assertSame('published', $p->status);
+        $this->assertSame($admin->name, $p->body['sections'][0]['mantras'][0]['approved_by']);
+        $this->get($p->url())->assertOk()->assertSee('ওঁ সরস্বতী মহাভাগে')->assertDontSee('যাচাইয়ে টেকেনি');
+    }
+
+    public function test_a_page_taken_off_comes_back_by_itself_once_its_mantra_passes(): void
+    {
+        $b = $this->guideBody();
+        $b['sections'][0]['heading'] = 'প্রণাম মন্ত্র';
+        $b['sections'][0]['mantras'] = [];
+        $b['sections'][0]['unchecked'] = [['name' => 'প্রণাম', 'text' => 'ওঁ সরস্বতী মহাভাগে', 'meaning' => 'হে দেবী']];
+        $p = $this->live('saraswati-mantra', $b, 'guide');
+        JanunDesk::holdMantraless();
+        Claude::$fake = fn ($purpose, $user) => ['exact_matches' => [['url' => 'https://a.org/x'], ['url' => 'https://www.b.in/y']]];
+        $this->assertTrue(JanunDesk::retryMantras(CarbonImmutable::parse('2026-11-26 15:00', 'Asia/Kolkata')));
+        $this->assertSame('published', $p->fresh()->status, 'all good: no click needed');
+        $this->get($p->url())->assertOk()->assertSee('ওঁ সরস্বতী মহাভাগে');
     }
 
     public function test_mantra_retries_wait_a_week_and_stop_after_four(): void
@@ -261,6 +298,7 @@ class JanunPagesTest extends TestCase
         $b['sections'][0]['mantras'] = [];
         $b['sections'][0]['unchecked'] = [['name' => 'প্রণাম', 'text' => 'ওঁ সরস্বতী মহাভাগে', 'meaning' => 'হে দেবী']];
         $p = $this->live('saraswati-mantra', $b, 'guide');
+        JanunDesk::holdMantraless();
         $searches = 0;
         Claude::$fake = function ($purpose, $user) use (&$searches) {
             $searches++;
@@ -276,7 +314,7 @@ class JanunPagesTest extends TestCase
         }
         $this->assertSame(4, $searches, 'four tries in all');
         $this->assertSame(4, $p->fresh()->check['mantra_retry']['n']);
-        $this->assertSame('published', $p->fresh()->status);
+        $this->assertSame('held', $p->fresh()->status, 'never published without its mantra; it waits for the owner');
     }
 
     public function test_a_thin_page_is_held_not_published(): void

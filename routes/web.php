@@ -192,6 +192,7 @@ Route::post('/dharabahik/{serial}/guess', [\App\Http\Controllers\SerialControlle
 Route::get('/sonkolon', [\App\Http\Controllers\CollectionController::class, 'index']);
 Route::get('/sonkolon/{slug}', [\App\Http\Controllers\CollectionController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('/sonkolon/{slug}/boi', [\App\Http\Controllers\CollectionController::class, 'book'])->name('collection.book');   // বর্ষসেরা as a magazine (2026-11-12)
+Route::get('/janun-preview/{page}', [\App\Http\Controllers\JanunController::class, 'preview'])->middleware('auth')->name('janun.preview');   // 2026-12-01: the owner reads a held জেনে রাখুন page
 Route::get('/collection-preview/{collection}', [\App\Http\Controllers\CollectionController::class, 'bookPreview'])->middleware('auth')->name('collection.preview');
 
 // Old member-profile pages (Ultimate Member plugin: /user/{login}/?profiletab=…) → the writer's page (D93).

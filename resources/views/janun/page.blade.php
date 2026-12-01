@@ -5,7 +5,7 @@
     $U = fn ($p) => \App\Support\Url::to($p);
     $crumbs = [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], [$p->sectionName(), $U('/janun/'.$p->section)], [$p->title, '']];
     $trust = ($p->kind === 'list' ? \App\Support\Bn::num((string) count((array) ($b['entries'] ?? []))).'টি · ' : '').'শেষ যাচাই: '.\App\Support\Bn::date($p->modifiedAt());
-    $sections = collect((array) ($b['sections'] ?? []))->filter(fn ($s) => ! empty($s['paragraphs']) || ! empty($s['steps']) || ! empty($s['mantras']))->values();
+    $sections = collect((array) ($b['sections'] ?? []))->filter(fn ($s) => ! empty($s['paragraphs']) || ! empty($s['steps']) || ! empty($s['mantras']) || (($preview ?? false) && ! empty($s['unchecked'])))->values();
 @endphp
 <x-layouts.app :seo="$seo">
     <article class="mx-auto max-w-[760px] px-5 py-8">
@@ -141,6 +141,22 @@
                         @endif
                     </div>
                 @endforeach
+                @if ($preview ?? false)
+                    @foreach ((array) ($s['unchecked'] ?? []) as $m)
+                        {{-- desk preview only: a mantra that did not pass the two-page check, for the owner to read before deciding --}}
+                        <div class="mt-4 rounded-2xl border-2 border-dashed border-red bg-white p-4">
+                            <div class="text-sm font-bold text-red">যাচাইয়ে টেকেনি: আপনি প্রকাশ করলে এভাবেই দেখাবে · {{ $m['name'] }}</div>
+                            <p lang="sa" class="mt-1 whitespace-pre-line font-serif text-xl font-bold leading-relaxed">{{ $m['text'] }}</p>
+                            @if (filled($m['roman'] ?? ''))<p lang="sa-Latn" class="mt-1 text-base italic text-ink2">{{ $m['roman'] }}</p>@endif
+                            <p class="mt-2 font-serif text-base leading-relaxed"><b>অর্থ:</b> {{ $m['meaning'] ?? '' }}</p>
+                            @if (filled($m['english'] ?? ''))<p lang="en" class="mt-1 text-base leading-relaxed text-ink2">{{ $m['english'] }}</p>@endif
+                            @php($why = collect((array) (((array) $p->check)['mantras'] ?? []))->where('name', $m['name'])->last())
+                            @if ($why)
+                                <p class="mt-2 text-sm text-ink2">যা পাওয়া গেছে: @if (! empty($why['sites'])) একটি সূত্রে হুবহু ({{ implode(', ', (array) $why['sites']) }}) @elseif (! empty($why['seen_on'])) খোলা গেছে {{ implode(', ', (array) $why['seen_on']) }}, কিন্তু অক্ষরে অক্ষরে মেলেনি @else কোনো খোলা যায় এমন সূত্রে মেলেনি @endif @if (filled($why['note'] ?? ''))· {{ $why['note'] }}@endif</p>
+                            @endif
+                        </div>
+                    @endforeach
+                @endif
                 @if (empty($s['mantras']) && str_contains((string) $s['heading'], 'মন্ত্র'))
                     {{-- 2026-12-01: a mantra is shown only once two independent pages give it letter for letter; until then the page says so plainly, never an empty promise --}}
                     <p class="mt-4 rounded-2xl border-2 border-dashed border-rule p-4 font-serif text-base leading-relaxed text-ink2">মন্ত্রটি আমরা দুটি আলাদা নির্ভরযোগ্য সূত্রে অক্ষরে অক্ষরে মিলিয়ে তবেই এখানে দিই। এই মন্ত্রের যাচাই এখনও শেষ হয়নি। ততদিন পরিবারের পুরোহিত যেভাবে পড়ান, সেভাবেই বলুন।</p>

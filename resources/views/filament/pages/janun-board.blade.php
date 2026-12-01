@@ -41,6 +41,14 @@
                         <td>
                             @if ($p->status === 'published')<a class="hp-j-link" href="{{ $p->url() }}" target="_blank" rel="noopener">{{ $p->title }}</a>@else<b>{{ $p->title }}</b>@endif
                             <div class="hp-j-why">{{ $sec[$p->section] ?? $p->section }}@if ($why = \App\Filament\Pages\JanunBoard::reason($p)) · {{ $why }}@endif</div>
+                            @if ($p->status === 'held')
+                                <div style="margin-top:.4rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+                                    <a class="hp-j-link" href="{{ route('janun.preview', $p) }}/" target="_blank" rel="noopener">{{ __('খসড়া দেখুন') }}</a>
+                                    @if (\App\Filament\Pages\JanunBoard::canApprove($p))
+                                        <button type="button" class="hp-j-chip hp-j-red" wire:click="approve({{ $p->id }})" wire:confirm="{{ __('খসড়াটি পড়েছেন? যাচাইয়ে না টেকা মন্ত্রও যেমন আছে তেমনই প্রকাশ হবে।') }}">{{ __('প্রকাশ করুন') }}</button>
+                                    @endif
+                                </div>
+                            @endif
                         </td>
                         <td><span class="hp-j-chip {{ $cls[$p->status] ?? 'hp-j-muted' }}">{{ $label[$p->status] ?? $p->status }}</span></td>
                         <td>{{ $p->publish_at ? $p->publish_at->timezone('Asia/Kolkata')->format('j M, g:ia') : '—' }}</td>

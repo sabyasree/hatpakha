@@ -3349,5 +3349,8 @@
     ":network-এ নিজে থেকে পোস্ট বন্ধ হয়েছে": "Automatic posting to :network is off",
     ":network-এ দেওয়ার মতো পোস্ট এখন নেই": "Nothing to post to :network right now",
     ":network-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)": "Sent to :network (it appears within two minutes)",
-    ":network-এ যায়নি": "Did not go to :network"
+    ":network-এ যায়নি": "Did not go to :network",
+    "এখনও প্রকাশ করা যাবে না: মন্ত্র আবার লেখা হচ্ছে, পরে দেখুন": "Cannot publish yet: the mantras are being written again, check back later",
+    "খসড়া দেখুন": "See the draft",
+    "খসড়াটি পড়েছেন? যাচাইয়ে না টেকা মন্ত্রও যেমন আছে তেমনই প্রকাশ হবে।": "Have you read the draft? Mantras that did not pass the check will be published as they are."
 }
