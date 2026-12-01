@@ -13,15 +13,34 @@ if (root) {
         set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } },
     };
     let choices = store.get('hp.typing.choices', {});
+    // D360: three modes; Bijoy conversion loads only when its tab is first used
+    const MODES = {
+        phonetic: { inLabel: 'আপনি লিখছেন (ইংরেজি অক্ষরে)', outLabel: 'বাংলা', placeholder: 'ami banglay gan gai', outFont: 'font-serif text-2xl' },
+        bijoy: { inLabel: 'বিজয়ের লেখা এখানে পেস্ট করুন', outLabel: 'ইউনিকোড বাংলা', placeholder: 'Avwg evsjvq Mvb MvB', outFont: 'font-serif text-2xl' },
+        unicode: { inLabel: 'ইউনিকোড বাংলা এখানে দিন', outLabel: 'বিজয় (ওয়ার্ডে SutonnyMJ ফন্টে দেখুন)', placeholder: 'আমি বাংলায় গান গাই', outFont: 'font-mono text-lg' },
+    };
+    let mode = MODES[store.get('hp.typing.mode', 'phonetic')] ? store.get('hp.typing.mode', 'phonetic') : 'phonetic';
+    let bijoy = null;   // the converter module, once loaded
+    const loadBijoy = async () => (bijoy ??= await import('unicode2ascii'));
     const bn = (n) => new Intl.NumberFormat('bn-BD').format(n);
 
     const render = () => {
         const text = input.value;
+        store.set('hp.typing.draft.' + mode, text);
+        if (mode !== 'phonetic') {
+            alts.replaceChildren();
+            if (!bijoy) { loadBijoy().then(render); return; }
+            let result = '';
+            try { result = mode === 'bijoy' ? bijoy.ConvertToUnicode('bijoy', text) : bijoy.ConvertToASCII('bijoy', text); } catch (e) { result = ''; }
+            out.textContent = result;
+            const n = result.trim() ? result.trim().split(/\s+/).length : 0;
+            count.textContent = n ? `${bn(n)}টি শব্দ` : '';
+            return;
+        }
         const result = convert(text, choices);
         out.textContent = result;
         const words = result.trim() ? result.trim().split(/\s+/).length : 0;
         count.textContent = words ? `${bn(words)}টি শব্দ` : '';
-        store.set('hp.typing.draft', text);
         // other spellings of the word being typed (the last one)
         const last = (text.match(/[A-Za-z`^:]+\.?$/) || [''])[0].replace(/\.$/, '');
         alts.replaceChildren();
@@ -49,7 +68,21 @@ if (root) {
         }
     };
 
-    input.value = store.get('hp.typing.draft', '');
+    const setMode = (m) => {
+        mode = m;
+        store.set('hp.typing.mode', m);
+        const c = MODES[m];
+        root.querySelector('[data-typing-in-label]').textContent = c.inLabel;
+        root.querySelector('[data-typing-out-label]').textContent = c.outLabel;
+        input.placeholder = c.placeholder;
+        input.lang = m === 'unicode' ? 'bn' : 'en';
+        out.className = out.className.replace(/\b(font-serif|font-mono|text-2xl|text-lg)\b/g, '').trim() + ' ' + c.outFont;
+        out.lang = m === 'unicode' ? 'en' : 'bn';
+        root.querySelectorAll('[data-typing-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.typingMode === m ? 'true' : 'false'));
+        input.value = store.get('hp.typing.draft.' + m, m === 'phonetic' ? store.get('hp.typing.draft', '') : '');
+        render();
+    };
+    root.querySelectorAll('[data-typing-mode]').forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.typingMode); input.focus(); }));
     input.addEventListener('input', render);
     root.querySelector('[data-typing-clear]').addEventListener('click', () => { input.value = ''; render(); input.focus(); });
     root.querySelector('[data-typing-copy]').addEventListener('click', async () => {
@@ -64,5 +97,5 @@ if (root) {
             msg.textContent = 'লেখাটা বেছে রাখা হয়েছে: এবার কপি করুন (Ctrl+C বা আঙুল চেপে ধরে)।';
         }
     });
-    render();
+    setMode(mode);
 }

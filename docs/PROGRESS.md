@@ -523,4 +523,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] A native copy editor checks the numbers and phrases pages and the name list in app/Support/NameScript.php and BengaliBasics.php; recordings for numbers and phrases could follow the letter recordings.
 - [ ] In 6–8 weeks: Search Console for "your name in Bengali", "Bengali numbers", "Saraswati Puja 2027 date" etc.; AdSense by country.
 - [x] বাংলা টাইপিং (D360): English letters → Bengali, all in the browser, invitation to send a piece.
-- [ ] **Owner decides** the Bijoy ↔ Unicode converter: use the MIT package `unicode2ascii`, or send a real Bijoy file so Claude can write and test its own table.
+- [x] Bijoy ↔ Unicode converter tabs on বাংলা টাইপিং (MIT package unicode2ascii, owner's choice, D360). [ ] Owner: try it once on a real old Bijoy file.

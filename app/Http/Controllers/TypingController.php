@@ -14,8 +14,8 @@ class TypingController extends Controller
     {
         $url = Url::to('/bangla-typing');
         $seo = new Seo(
-            title: 'বাংলা টাইপিং: ইংরেজি অক্ষরে বাংলা লিখুন · Bangla Typing Online',
-            description: 'ইংরেজি অক্ষরে লিখুন, সঙ্গে সঙ্গে বাংলা হয়ে যাবে: ami → আমি। কিছু ইনস্টল করতে হয় না, লেখা কোথাও যায় না। কপি করে ফেসবুক, ই-মেল বা ওয়ার্ডে দিন। Free Bangla typing.',
+            title: 'বাংলা টাইপিং ও বিজয় থেকে ইউনিকোড · Bangla Typing, Bijoy to Unicode',
+            description: 'ইংরেজি অক্ষরে লিখুন, বাংলা হয়ে যাবে: ami → আমি। বিজয়ের লেখা ইউনিকোডে, ইউনিকোড বিজয়ে। কিছু ইনস্টল করতে হয় না, লেখা কোথাও যায় না। Free Bangla typing and Bijoy to Unicode converter.',
             image: asset('images/og/card-learn.jpg'),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['বাংলা টাইপিং', $url]]),
                 ['@type' => 'WebApplication', 'name' => 'বাংলা টাইপিং (Bangla typing)', 'url' => $url, 'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any',
