@@ -15,6 +15,7 @@ class KolomController extends Controller
 {
     public function index()
     {
+        \App\Support\Ads::allow();   // 2026-12-01 (owner: "I can't see any ad on /kolom/"): missed by the D361 review
         $current = ReaderPrompt::current();
         $past = ReaderPrompt::where('status', 'published')->latest('published_at')->limit(12)->with('picked')->get();
         $latest = $past->first();
@@ -33,6 +34,7 @@ class KolomController extends Controller
             return redirect(Url::to('/kolom'));   // open or being judged: the main page has the form
         }
         $prompt->load('picked');
+        \App\Support\Ads::allow();
 
         $current = ReaderPrompt::current();
 

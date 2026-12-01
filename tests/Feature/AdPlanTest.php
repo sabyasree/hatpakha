@@ -77,4 +77,25 @@ class AdPlanTest extends TestCase
         $this->assertStringContainsString('data-ad-slot="5"', $this->get('/bangla-typing/')->getContent(), 'B7');
         $this->assertStringContainsString('data-ad-slot="5"', $this->get('/janun/learn-bengali/phrases/')->getContent(), 'B7');
     }
+
+    /** 2026-12-01 (owner: "I can't see any ad on /kolom/"): পাঠকের কলম had none; ads after the picks and before the past weeks, never by the form. */
+    public function test_the_readers_column_has_ads_away_from_its_form(): void
+    {
+        $weeks = [];
+        foreach (['bristi' => 3, 'chithi' => 2] as $slug => $ago) {
+            $w = \App\Models\ReaderPrompt::create(['slug' => $slug, 'kind' => 'letter', 'title' => 'বিষয় '.$slug, 'ask' => 'লিখুন', 'max_chars' => 600,
+                'status' => 'published', 'opens_at' => now()->subDays($ago * 7), 'closes_at' => now()->subDays($ago * 7 - 5), 'published_at' => now()->subDays($ago * 7 - 6)]);
+            foreach (range(1, 10) as $i) {
+                \App\Models\ReaderEntry::create(['reader_prompt_id' => $w->id, 'name' => 'পাঠক '.$i, 'body' => 'লেখা নম্বর '.$i, 'sender_hash' => $slug.$i, 'status' => 'picked']);
+            }
+            $weeks[] = $w;
+        }
+        $html = $this->get('/kolom/')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, 'data-ad-slot="6"'), 'after the picks and before the past weeks');
+        $this->assertGreaterThan(strpos($html, 'id="picks"'), strpos($html, 'data-ad-slot="6"'), 'never above the picks or the form');
+
+        $week = $this->get($weeks[0]->url())->assertOk()->getContent();
+        $this->assertSame(2, substr_count($week, 'data-ad-slot="6"'), 'a week\'s own page: between the 5th and 6th of ten, and after them');
+        $this->assertLessThan(strpos($week, 'লেখা নম্বর 6'), strpos($week, 'data-ad-slot="6"'));
+    }
 }
