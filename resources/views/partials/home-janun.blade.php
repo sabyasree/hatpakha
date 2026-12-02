@@ -1,10 +1,13 @@
-{{-- D311, D368: জেনে রাখুন at the end of the home page, as a short list (the same three ways in as partials.janun-strip) --}}
+{{-- D311, D368: জেনে রাখুন at the end of the home page, as a short list: the calendar, festival times, the language pages --}}
 @php
     $janunToday = rescue(fn () => \App\Http\Controllers\BanglaCalendarController::todayLine(), null, false);
     $janunNext = rescue(fn () => \App\Http\Controllers\BanglaCalendarController::nextFestival(), null, false);
 @endphp
-<section aria-labelledby="janun-h" data-home="janun">
-    <h2 id="janun-h" class="mb-1.5 font-display text-xl font-extrabold md:text-2xl">জেনে রাখুন</h2>
+<section aria-labelledby="janun-h" data-home="janun" class="lg:order-11 lg:col-span-5 lg:self-start">
+    <div class="flex items-baseline justify-between gap-3 lg:mb-2 lg:border-t-2 lg:border-navy lg:pt-3">
+        <h2 id="janun-h" class="mb-1.5 font-display text-xl font-extrabold md:text-2xl lg:mb-0 lg:text-[26px]">জেনে রাখুন</h2>
+        <a href="{{ \App\Support\Url::to('/janun') }}" class="hidden min-h-11 items-center font-bold text-sky-night lg:inline-flex" aria-label="জেনে রাখুন: সব">সব →</a>
+    </div>
     <a href="{{ \App\Support\BanglaDate::url() }}" class="flex min-h-12 items-center justify-between gap-3 border-t border-rule py-2 hover:text-red">
         <span class="font-bold">বাংলা ক্যালেন্ডার</span><span class="text-right text-ink2">{{ $janunToday[0] ?? 'আজ বাংলা কত তারিখ?' }}</span>
     </a>

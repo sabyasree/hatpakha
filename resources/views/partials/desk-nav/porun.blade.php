@@ -1,0 +1,93 @@
+{{-- The computer's "পড়ুন" menu (board DNav1): the phone's পড়ুন sheet laid out wide. গল্প, কবিতা, ধারাবাহিক first; every section
+     by group; the ways to find something; where the reader stopped and the latest issue. Full width under the header. --}}
+@php
+    use App\Support\Url;
+    $prGroups = collect($menu['groups'] ?? []);
+    $prLit = $prGroups->firstWhere('label', \App\Models\Section::GROUPS['literature']);
+    $prRest = $prGroups->reject(fn ($g) => $g['label'] === \App\Models\Section::GROUPS['literature'])->values();
+    $prResume = ($u = auth()->user()) && $u->reading_history ? rescue(fn () => \App\Support\ReadingHistory::unfinished($u, 1)->first(), null, false) : null;
+    $prShelves = \App\Http\Controllers\ShelfController::live();
+    $prFind = array_merge(
+        \App\Support\Topics::live() !== [] ? [[Url::to('/bishoy'), __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')]] : [],   // D293: only when topics are live
+        [[Url::to('/lekhok'), __('লেখকেরা'), __('সব লেখক, নাম ধরে')], [Url::to('/pathoker-pochhondo'), __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')]],
+        collect($prShelves)->map(fn ($name, $slug) => [Url::to('/tak/'.$slug), __($name), __(\App\Http\Controllers\ShelfController::SHELVES[$slug][1] ?? '')])->values()->all(),
+        \App\Models\Collection::live() ? [[Url::to('/sonkolon'), __('সংকলন'), __('বিষয় ধরে বাছাই করা লেখা')]] : [],
+        [[Url::to('/archive'), __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num('2012')])]],
+    );
+    $prIssue = $hpIssue ?? null;
+    $prIssueCount = $prIssue ? (int) rescue(fn () => $prIssue->posts()->published()->count(), 0, false) : 0;
+    $prThisMonth = $prIssue && $prIssue->slug === now('Asia/Kolkata')->format('Y-m');
+    $prHead = 'mb-1.5 border-b-2 border-navy pb-2 text-sm font-extrabold text-ink2';
+    $prLink = 'flex min-h-11 items-center border-b border-rule py-1 text-[17px] font-semibold leading-snug last:border-b-0 hover:text-red';
+@endphp
+<section id="dnav-porun" data-dnav-panel hidden aria-labelledby="dnav-porun-h"
+    class="absolute inset-x-0 top-full z-10 mt-0.5 overflow-y-auto overscroll-contain border-b-2 border-navy bg-paper text-navy shadow-[0_6px_0_rgb(19_33_44/0.12)]">
+    <h2 id="dnav-porun-h" class="sr-only">{{ __('পড়ুন') }}</h2>
+    <div class="mx-auto grid max-w-[1320px] grid-cols-4 gap-6 px-5 pb-8 pt-7 lg:grid-cols-[13rem_1fr_1fr_1fr_16rem] xl:grid-cols-[15rem_1fr_1fr_1fr_18rem] xl:gap-8">
+        <div class="flex flex-col gap-2.5">
+            <a href="{{ Url::to('/category/short-stories') }}" class="block rounded-2xl border-2 border-navy bg-peach-light px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('গল্প') }}</span><span class="block text-sm text-ink2">{{ __('ছোটগল্প, অণুগল্প') }}</span></a>
+            <a href="{{ Url::to('/category/poetry') }}" class="block rounded-2xl border-2 border-navy bg-sky-tint px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('কবিতা') }}</span><span class="block text-sm text-ink2">{{ __('নতুন ও চেনা কবিদের') }}</span></a>
+            <a href="{{ Url::to('/dharabahik') }}" class="block rounded-2xl border-2 border-navy bg-white px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[19px] font-extrabold">{{ __('ধারাবাহিক') }}</span><span class="block text-sm text-ink2">{{ __('পর্বে পর্বে চলা লেখা') }}</span></a>
+        </div>
+        <div>
+            @if ($prLit)
+                <h3 class="{{ $prHead }}">{{ __($prLit['label']) }}</h3>
+                <ul>
+                    @foreach ($prLit['links'] as [$name, $href, $lang])
+                        <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="{{ $prLink }}">{{ $name }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+        <div>
+            @foreach ($prRest as $g)
+                <h3 class="{{ $prHead }} {{ $loop->first ? '' : 'mt-4' }}">{{ __($g['label']) }}</h3>
+                <ul>
+                    @foreach ($g['links'] as [$name, $href, $lang])
+                        <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="{{ $prLink }}">{{ $name }}</a></li>
+                    @endforeach
+                </ul>
+            @endforeach
+        </div>
+        <div>
+            <h3 class="{{ $prHead }}">{{ __('খুঁজে পড়ুন') }}</h3>
+            <ul>
+                @foreach ($prFind as [$href, $name, $sub])
+                    <li><a href="{{ $href }}" class="{{ $prLink }}"><span>{{ $name }}@if (filled($sub))<span class="block text-[13px] font-medium text-ink2">{{ $sub }}</span>@endif</span></a></li>
+                @endforeach
+            </ul>
+        </div>
+        {{-- where the reader stopped, and the latest issue; on a tablet a strip under the four columns --}}
+        <div class="col-span-4 flex flex-row items-start gap-3 lg:col-span-1 lg:flex-col">
+            @if ($prResume)
+                <a href="{{ $prResume->url() }}#resume-{{ $prResume->progress }}" class="block min-w-0 flex-1 rounded-2xl border-2 border-navy bg-white p-3 hover:shadow-[3px_3px_0_#13212C] lg:w-full lg:flex-none">
+                    <span class="block text-[13px] font-extrabold text-red">{{ __('পড়া চালিয়ে যান') }} · {{ \App\Support\Bn::num((string) $prResume->progress) }}%</span>
+                    <span class="block truncate font-serif text-[17px] font-bold">{{ $prResume->title }}</span>
+                    <span class="mt-1.5 block h-1.5 rounded-full bg-rule"><span class="block h-1.5 rounded-full bg-red" style="width: {{ max(0, min(100, (int) $prResume->progress)) }}%"></span></span>
+                </a>
+            @endif
+            @guest
+                {{-- a guest's unfinished piece, remembered on this device only (resources/js/desk-nav.js fills and shows it) --}}
+                <a data-dnav-resume hidden href="#" class="block min-w-0 flex-1 rounded-2xl border-2 border-navy bg-white p-3 hover:shadow-[3px_3px_0_#13212C] lg:w-full lg:flex-none">
+                    <span class="block text-[13px] font-extrabold text-red">{{ __('পড়া চালিয়ে যান') }} · <span data-dnav-resume-pct></span>%</span>
+                    <span data-dnav-resume-title class="block truncate font-serif text-[17px] font-bold"></span>
+                    <span class="mt-1.5 block h-1.5 rounded-full bg-rule"><span data-dnav-resume-bar class="block h-1.5 w-0 rounded-full bg-red"></span></span>
+                </a>
+            @endguest
+            <div class="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl bg-navy p-3.5 text-white lg:w-full lg:flex-none">
+                @if ($prIssue)
+                    <a href="{{ $prIssue->url() }}" class="flex-none" tabindex="-1" aria-hidden="true"><x-issue-cover :issue="$prIssue" size="sm" class="!h-[7.5rem] !w-[5.25rem] !shadow-none" /></a>
+                    <span class="min-w-0">
+                        <span class="block text-[13px] font-extrabold text-peach">{{ $prThisMonth ? __('এই মাসের সংখ্যা') : __('সাম্প্রতিক সংখ্যা') }}</span>
+                        <a href="{{ $prIssue->url() }}" class="my-1 block text-xl font-extrabold leading-tight hover:underline">{{ $prIssue->title }}</a>
+                        @if ($prIssueCount > 0)<span class="block text-sm">{{ __(':countটি লেখা', ['count' => \App\Support\Bn::num((string) $prIssueCount)]) }}</span>@endif
+                        <a href="{{ Url::to('/sonkha') }}" class="inline-flex min-h-11 items-center font-bold underline underline-offset-2">{{ __('সব সংখ্যা') }} →</a>
+                    </span>
+                @else
+                    <x-fan class="h-12 w-24 flex-none" />
+                    <a href="{{ Url::to('/sonkha') }}" class="inline-flex min-h-11 items-center font-bold underline underline-offset-2">{{ __('সব সংখ্যা') }} →</a>
+                @endif
+            </div>
+        </div>
+    </div>
+</section>

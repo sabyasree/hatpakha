@@ -12,7 +12,20 @@
             // D369 (owner, after a UX review): inside the text the phone's bottom bar gives way to a reading toolbar (partials/read-bar)
             request()->attributes->set('hp.read-bar', ['post' => $post, 'saved' => $saved, 'waShare' => $waShare, 'backTo' => $backTo]);
         }
+        // Desktop reading (2026-12): the standfirst under the title is the piece's excerpt, but only when it says something of
+        // its own: an excerpt that merely repeats the title or the opening lines (an automatic copy) is not shown.
+        $standfirst = trim(preg_replace('/\s+/u', ' ', (string) $post->excerpt));
+        if ($standfirst !== '') {
+            $squash = fn (string $t) => preg_replace('/[\s\p{P}\p{S}]+/u', '', html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $head = $squash(mb_substr(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], ' ', (string) $post->body_html)), 0, 1500));
+            $probe = mb_substr($squash($standfirst), 0, 40);
+            if (mb_strlen($probe) < 12 || $squash($standfirst) === $squash($post->title) || str_contains($head, $probe)) {
+                $standfirst = '';
+            }
+        }
     @endphp
+    {{-- "শুধু লেখা" (focus mode, computers only) is put back before the page draws, like the text size in the layout --}}
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){try{if(localStorage.getItem('hp.focus')==='1'&&matchMedia('(min-width: 768px)').matches)document.documentElement.setAttribute('data-read-focus','');}catch(e){}})();</script>
     @if (! empty($preview))
         {{-- D251: the desk's preview; readers never see this page --}}
         <div class="sticky top-0 z-40 bg-navy px-4 py-2.5 text-center font-bold text-white">প্রিভিউ: পাঠকেরা ঠিক এভাবেই দেখবেন। @if (! $post->isLive())এখনও প্রকাশিত হয়নি।@endif <span class="font-semibold text-peach">ডেস্কে যা সেভ করেছেন, সেটাই দেখাচ্ছে।</span></div>
@@ -31,9 +44,9 @@
         </div>
         {{-- C3: from 1280px, a quiet rail in the LEFT margin (the ad has the right one): how far, share, পরে পড়ব, text size, night --}}
         <aside class="absolute right-full top-0 mr-6 hidden h-full w-16 min-[1280px]:block" aria-label="পড়ার সুবিধা" data-md-skip data-read-rail>
-            <div class="sticky top-24 mt-40 flex flex-col items-center gap-3">
+            <div class="sticky top-24 mt-40 flex flex-col items-center gap-3" data-rail-tools>
                 <div class="relative h-14 w-14" aria-hidden="true">
-                    <svg viewBox="0 0 48 48" class="h-14 w-14 -rotate-90"><circle cx="24" cy="24" r="20" fill="none" stroke="#E8DCCB" stroke-width="4"/><circle data-progress-ring cx="24" cy="24" r="20" fill="none" stroke="#CB1B32" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
+                    <svg viewBox="0 0 48 48" class="h-14 w-14 -rotate-90"><circle class="hp-ring-track" cx="24" cy="24" r="20" fill="none" stroke-width="4"/><circle data-progress-ring class="hp-ring-bar" cx="24" cy="24" r="20" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
                     <span data-progress-pct class="absolute inset-0 flex items-center justify-center text-xs font-bold"></span>
                 </div>
                 <a href="{{ $waShare }}" data-share="{{ $post->url() }}" data-share-title="{{ $post->title }}" data-share-text="{{ $post->share_text }}" rel="noopener" target="_blank" class="flex w-14 flex-col items-center gap-0.5 rounded-2xl border-2 border-navy py-1.5 text-xs font-bold hover:bg-peach-light" aria-label="শেয়ার করুন">
@@ -49,13 +62,14 @@
                     @endauth
                 @endif
                 @include('partials.reading-controls', ['where' => 'rail'])
+                @include('partials.reading-controls', ['where' => 'focus'])
             </div>
         </aside>
         {{-- D369: on phones a plain way back replaces the breadcrumb: the previous Hatpakha page, else the piece's section --}}
         <a href="{{ $backTo[1] }}" data-back data-parent-url="{{ $backTo[1] }}" class="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full bg-peach-light pl-2 pr-4 font-bold md:hidden">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-back-label>{{ $backTo[0] }}</span>
         </a>
-        <nav aria-label="অবস্থান" class="hidden flex-wrap items-center text-base text-ink2 md:flex">
+        <nav aria-label="অবস্থান" data-crumbs class="hidden flex-wrap items-center text-base text-ink2 md:flex">
             @foreach (array_slice($crumbs, 0, -1) as $c)
                 @if (! $loop->first)<span class="px-1" aria-hidden="true">›</span>@endif
                 <a href="{{ $c[1] }}" class="inline-flex min-h-11 items-center hover:text-red">{{ $c[0] }}</a>
@@ -69,7 +83,11 @@
             @if ($post->isKids() && $post->ageLabel())<span class="rounded-full bg-sky-tint px-3 py-1 font-bold text-sky-night">বয়স {{ $post->ageLabel() }}</span>@endif
             @if (\App\Support\Debut::is($post))<span class="rounded-full border-2 border-red bg-peach-light px-3 py-0.5 font-bold text-red-dark" data-debut title="হাতপাখায় এই লেখকের প্রথম লেখা">নতুন কলম</span>@endif
         </div>
-        <h1 class="mt-4 font-display text-[2.4rem] font-extrabold leading-[1.1] sm:text-5xl sm:leading-[1.05] md:text-6xl" style="font-stretch: 80%">{{ $post->title }}</h1>
+        <h1 class="mt-4 font-display text-[2.4rem] font-extrabold leading-[1.1] sm:text-5xl sm:leading-[1.05] md:text-[48px] md:leading-[1.2] md:[text-wrap:balance] xl:text-[56px]" style="font-stretch: 80%">{{ $post->title }}</h1>
+        @if ($standfirst !== '')
+            {{-- the writer's own few lines about the piece (computers; on a phone the text itself comes first) --}}
+            <p class="mt-3 hidden font-serif text-[22px] leading-[1.6] text-ink2 md:line-clamp-3" data-standfirst>{{ $standfirst }}</p>
+        @endif
         <div class="mt-5 flex items-center gap-3">
             @foreach ($post->authors->take(1) as $a)
                 <a href="{{ $a->url() }}" class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-gradient-to-br from-red to-red-dark text-xl font-extrabold text-white" aria-hidden="true" tabindex="-1">{{ $a->initial() }}</a>
@@ -94,13 +112,21 @@
 
         @if ($nav)
             {{-- D281 (owner: "no way to go to the previous episode or start from the 1st"): where you are, and the way back --}}
-            <nav aria-label="ধারাবাহিক" class="mt-5 rounded-2xl border-2 border-navy bg-peach-light p-3">
+            {{-- Computers (2026-12): the same box folds into one ~52px strip above the cover: where you are on the left,
+                 the way back to episode 1 and the list of every episode on the right (still a native <details>). --}}
+            @php
+                $epNo = (int) ($post->episode_no ?: $nav['index'] + 1);
+                $epOf = 'পর্ব '.\App\Support\Bn::num((string) $epNo).($epNo <= $nav['count'] ? '/'.\App\Support\Bn::num((string) $nav['count']) : '');
+            @endphp
+            <nav aria-label="ধারাবাহিক" data-serial-strip class="mt-5 rounded-2xl border-2 border-navy bg-peach-light p-3 md:mt-6 md:flex md:min-h-[52px] md:flex-wrap md:items-center md:gap-x-4 md:gap-y-1 md:rounded-xl md:px-4 md:py-1.5">
+                <div class="hidden min-w-0 flex-1 font-bold md:block">ধারাবাহিক · <a href="{{ $post->serial->url() }}" class="underline">{{ $post->serial->title }}</a> · {{ $epOf }}</div>
                 @if ($nav['index'] <= 0)
-                    <div class="font-bold">ধারাবাহিক · <a href="{{ $post->serial->url() }}" class="underline">{{ $post->serial->title }}</a> · পর্ব ১ (শুরু)</div>
+                    <div class="font-bold md:hidden">ধারাবাহিক · <a href="{{ $post->serial->url() }}" class="underline">{{ $post->serial->title }}</a> · পর্ব ১ (শুরু)</div>
                 @else
-                    <div class="text-sm font-bold text-ink2">ধারাবাহিক · <a href="{{ $post->serial->url() }}" class="text-navy underline">{{ $post->serial->title }}</a></div>
-                    <div class="mt-0.5 font-bold">এটি পর্ব {{ \App\Support\Bn::num((string) $post->episode_no) }} · মোট {{ \App\Support\Bn::num((string) $nav['count']) }}টি পর্ব বেরিয়েছে</div>
-                    <a href="{{ $nav['first']->url() }}" class="mt-2 flex min-h-12 items-center justify-center rounded-xl bg-navy px-3 font-bold text-white">← প্রথম পর্ব থেকে পড়ুন</a>
+                    <div class="text-sm font-bold text-ink2 md:hidden">ধারাবাহিক · <a href="{{ $post->serial->url() }}" class="text-navy underline">{{ $post->serial->title }}</a></div>
+                    <div class="mt-0.5 font-bold md:hidden">এটি পর্ব {{ \App\Support\Bn::num((string) $post->episode_no) }} · মোট {{ \App\Support\Bn::num((string) $nav['count']) }}টি পর্ব বেরিয়েছে</div>
+                    <a href="{{ $nav['first']->url() }}" class="mt-2 flex min-h-12 items-center justify-center rounded-xl bg-navy px-3 font-bold text-white md:hidden">← প্রথম পর্ব থেকে পড়ুন</a>
+                    <a href="{{ $nav['first']->url() }}" class="hidden min-h-10 items-center font-bold underline md:inline-flex" aria-label="প্রথম পর্ব থেকে পড়ুন">← প্রথম পর্ব</a>
                 @endif
                 @include('partials.episode-nav', ['nav' => $nav, 'where' => 'top'])
             </nav>
@@ -110,7 +136,7 @@
             {{-- Every cover shows (owner, 2026-11-07): never larger than its own size, never taller than the screen. --}}
             <picture>
                 @if ($set = \App\Support\Images::srcset('/'.$post->featured_image_path))<source type="image/webp" srcset="{{ $set }}" sizes="(max-width: 760px) 100vw, 720px">@endif
-                <img src="{{ asset($post->featured_image_path) }}" alt="{{ $post->featured_image_alt ?: $post->title }}" width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}" fetchpriority="high" class="mx-auto mt-7 block h-auto max-h-[80vh] w-auto max-w-full rounded-2xl">
+                <img src="{{ asset($post->featured_image_path) }}" alt="{{ $post->featured_image_alt ?: $post->title }}" width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}" fetchpriority="high" class="mx-auto mt-7 block h-auto max-h-[80vh] w-auto max-w-full rounded-2xl md:max-h-[70vh]">
             </picture>
             @if ($post->image_is_ai)<p class="mt-1 text-right text-[11px] leading-none text-ink2">ছবি: এআই</p>@endif
         @elseif (! $post->isPoem())
@@ -135,16 +161,21 @@
         {{-- body_html is sanitised on save (App\Support\HtmlSanitizer) — the only raw output allowed. --}}
         @php
             $bodyHtml = \App\Support\Images::renderBody(\App\Support\Embeds::render($post->body_html));
-            $bodyClass = ($post->isPoem() ? 'poem-bn mt-8 text-center'.($post->poemLinesAreParagraphs() ? ' poem-tight' : '') : 'prose-bn mt-6').($post->isKids() ? ' kids-read' : '');
+            // Poems (2026-12): lines sit left inside a block centred on the page, never centred one by one; each line is a
+            // .ln so a long one wraps with a hanging indent (presentation only: App\Support\PoemLines keeps every word and tag).
+            if ($post->isPoem()) {
+                $bodyHtml = \App\Support\PoemLines::wrap($bodyHtml);
+            }
+            $bodyClass = ($post->isPoem() ? 'poem-bn mt-8'.($post->poemLinesAreParagraphs() ? ' poem-tight' : '') : 'prose-bn mt-6').($post->isKids() ? ' kids-read' : '');
             $bodyHalves = \App\Support\Ads::splitForMid($bodyHtml, $post);   // D167: one ad near the middle of a long story only
         @endphp
         @if ($bodyHalves)
-            <div class="{{ $bodyClass }}" lang="{{ $post->language }}">{!! $bodyHalves[0] !!}</div>
+            <div class="{{ $bodyClass }}" lang="{{ $post->language }}" data-read-body>{!! $bodyHalves[0] !!}</div>
             <x-ad-slot spot="article_mid" :height="280" class="!mb-2 !mt-10" />
             <p class="mb-8 text-center text-sm font-semibold text-ink2">লেখাটি চলছে <span aria-hidden="true">↓</span></p>
-            <div class="prose-bn" lang="{{ $post->language }}">{!! $bodyHalves[1] !!}</div>
+            <div class="prose-bn" lang="{{ $post->language }}" data-read-body>{!! $bodyHalves[1] !!}</div>
         @else
-            <div class="{{ $bodyClass }}" lang="{{ $post->language }}">{!! $bodyHtml !!}</div>
+            <div class="{{ $bodyClass }}" lang="{{ $post->language }}" data-read-body>{!! $bodyHtml !!}</div>
         @endif
 
         @if ($post->isKids() && $post->glossaryRows())
@@ -201,6 +232,8 @@
         @endif
         {{-- D356: how the piece left the reader, right where it ends --}}
         @include('partials.reaction-card')
+        {{-- Sending it on (2026-12): one compact row right under the card, on every screen --}}
+        @include('partials.share-row')
         @foreach (\App\Models\Collection::forPost($post->id) as $col)
             {{-- D97 (UX review): right where the piece ends, the next piece of its collection --}}
             @foreach ([\App\Models\Collection::nextAfter($col['ids'], $post->id)] as $nextPost)
@@ -210,12 +243,12 @@
             @endforeach
         @endforeach
 
-        @if ($post->isLive())
-            {{-- D293: this piece's topic pages --}}
-            @include('partials.topic-chips', ['topics' => \App\Support\Topics::forPost($post), 'heading' => 'এই বিষয়ের আরও লেখা', 'class' => 'mb-8'])
-        @endif
+        {{-- D293: the topic pages now follow "পরের লেখা" (partials/after-piece) --}}
         @include('partials.after-piece')
     </article>
+    {{-- "শুধু লেখা" on (computers): the one control left on screen, top right --}}
+    <button type="button" data-read-focus-set="0" data-read-focus-exit class="fixed right-6 top-5 z-50 hidden h-10 items-center gap-2 rounded-full border-2 border-navy bg-white px-4 font-bold text-navy hover:bg-peach-light">
+        শুধু লেখা <span aria-hidden="true">✕</span><kbd class="rounded border border-rule bg-paper px-1.5 font-sans text-xs font-semibold text-ink2">Esc</kbd></button>
 
     @if ($post->isLive() && ! $post->isKids())
         {{-- D173 (owner): a reader picks a line and shares it as a Hatpakha card. The card is drawn in the browser. --}}

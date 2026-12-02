@@ -20,7 +20,7 @@
     <link rel="preload" href="{{ asset('fonts/noto-serif-bengali-bengali.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}?v=1">
     {{-- C1/C2: this reader's own text size and night page, and "has seen the home page before", set before the page draws (no flash). Kept in this browser only. --}}
-    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){try{var d=document.documentElement,s=localStorage,z=s.getItem('hp.size');if(z==='1'||z==='2')d.setAttribute('data-read-size',z);if(s.getItem('hp.night')==='1')d.setAttribute('data-read-night','');}catch(e){}})();</script>
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){var d=document.documentElement;d.classList.add('hp-js');try{var s=localStorage,z=s.getItem('hp.size');if(z==='1'||z==='2')d.setAttribute('data-read-size',z);if(s.getItem('hp.night')==='1')d.setAttribute('data-read-night','');}catch(e){}})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- D354: a browser driven by a program (it says so in navigator.webdriver, or runs headless, or has the square window such programs use:
          1600×1600, 2000×2000 in Analytics) gets no Analytics, no ads and no read count. Real readers are never affected. --}}
@@ -104,47 +104,28 @@
     @endif
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-paper focus:p-2">{{ __('মূল লেখায় যান') }}</a>
 
-    <header class="border-b-2 border-navy bg-paper">
-        <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-5 px-5 py-3 max-[359px]:gap-2 max-[359px]:px-4">
+    @php
+        $menu = \App\Models\Section::menu();
+        $hpIssue = \App\Models\Issue::latestLive();
+        $hpIssueUrl = $hpIssue ? $hpIssue->url() : \App\Support\Url::to('/sonkha');
+        // the reading pages (পড়ুন is marked on them) and "today's games not finished" (a red dot on খেলা): the phone bar and the computer header
+        $hpReading = request()->is('category/*', 'dharabahik*', 'sonkha*', 'bishoy*', 'tak/*', 'archive*', 'sonkolon*', 'lekhok*')
+            || (($seo->type ?? null) === 'article' && ! request()->is('janun*', 'khela*'));
+        $hpGameDot = auth()->check() && rescue(fn () => \App\Support\GameScores::lifetime(auth()->user()) > 0
+            && collect(\App\Support\GameScores::today(auth()->user())['groups'])->where('done', true)->count() < 3, false, false);
+    @endphp
+    <header data-dnav class="relative border-b-2 border-navy bg-paper md:z-40">
+        {{-- phones (D369): logo, search and the account; everything else is in the bottom bar --}}
+        <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-5 px-5 py-3 max-[359px]:gap-2 max-[359px]:px-4 md:hidden">
             {{-- D369: only in the installed app (no browser bar there; iPhone has no back at all): back, left of the logo --}}
             <button type="button" data-back data-app-back hidden aria-label="{{ __('ফিরে যান') }}" class="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy bg-paper max-[359px]:-mr-1">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
             </button>
             <a href="{{ url('/') }}/" class="flex flex-none flex-col items-end" aria-label="{{ __('হাতপাখা — প্রথম পাতা') }}">
-                <img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-9 w-auto max-[359px]:h-7 md:h-12">
+                <img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-9 w-auto max-[359px]:h-7">
                 <span class="-mt-1 text-[11px] font-bold max-[359px]:text-[9px]">ISSN: 2321-3035</span>
             </a>
-            @php
-                $menu = \App\Models\Section::menu();
-                $hpIssue = \App\Models\Issue::latestLive();
-                $hpIssueUrl = $hpIssue ? $hpIssue->url() : \App\Support\Url::to('/sonkha');
-            @endphp
-            {{-- D95 (UX review): big screens show the chosen sections and "সব বিভাগ" for every section, grouped --}}
-            <nav aria-label="{{ __('প্রধান বিভাগ') }}" class="hidden min-w-0 items-center gap-1 text-lg font-semibold lg:flex">
-                {{-- C8 (research 2026-11): সংখ্যা and ধারাবাহিক always, before the games; the chosen sections fit around them --}}
-                @foreach (array_values(array_filter($menu['top'], fn ($l) => $l[1] !== \App\Support\Url::to('/dharabahik'))) as $i => [$name, $href, $lang])
-                    <a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="{{ $i >= 3 ? 'hidden 2xl:inline-block' : ($i === 2 ? 'hidden xl:inline-block' : '') }} whitespace-nowrap rounded-full px-3 py-2 hover:text-red" @if (url()->current().'/' === $href || url()->current() === rtrim($href, '/')) aria-current="page" @endif>{{ $name }}</a>
-                @endforeach
-                <a href="{{ $hpIssueUrl }}" class="whitespace-nowrap rounded-full px-3 py-2 hover:text-red" @if (request()->is('sonkha*')) aria-current="page" @endif>{{ __('সংখ্যা') }}</a>
-                <a href="{{ \App\Support\Url::to('/dharabahik') }}" class="whitespace-nowrap rounded-full px-3 py-2 hover:text-red" @if (request()->is('dharabahik*')) aria-current="page" @endif>{{ __('ধারাবাহিক') }}</a>
-                {{-- Owner, 2026-11-14: games and পাঠকের কলম in the top bar on wide screens (always in "সব বিভাগ" too) --}}
-                <a href="{{ \App\Support\Url::to('/khela/aaj') }}" class="hidden whitespace-nowrap rounded-full px-3 py-2 hover:text-red xl:inline-block" @if (request()->is('khela*')) aria-current="page" @endif>{{ __('খেলা') }}</a>
-                <a href="{{ \App\Support\Url::to('/kolom') }}" class="hidden whitespace-nowrap rounded-full px-3 py-2 hover:text-red xl:inline-block" @if (request()->is('kolom*')) aria-current="page" @endif>{{ __('পাঠকের কলম') }}</a>
-                <details class="relative" data-menu>
-                    <summary class="flex h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-full px-3 hover:text-red [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>
-                    <div class="absolute right-0 top-12 z-50 w-[36rem] rounded-2xl border-2 border-navy bg-paper p-4 text-base shadow-[4px_4px_0_#13212C]">
-                        <x-menu-panel :menu="$menu" :wide="true" />
-                    </div>
-                </details>
-            </nav>
             <div class="flex min-w-0 items-center gap-1 max-[359px]:gap-0 sm:gap-3">
-                {{-- Tablets: every section, grouped. Phones use "আরও" in the bottom bar instead (D166). --}}
-                <details class="relative hidden md:block lg:hidden" data-menu>
-                    <summary class="flex h-11 cursor-pointer list-none items-center gap-1 rounded-full px-3 font-bold max-[359px]:px-2 hover:bg-peach-light [&::-webkit-details-marker]:hidden">{{ __('বিভাগ') }} <span aria-hidden="true">▾</span></summary>
-                    <div class="fixed inset-x-3 top-[4.75rem] z-50 max-h-[calc(100dvh-10.5rem)] overflow-y-auto rounded-2xl border-2 border-navy bg-paper p-3 shadow-[4px_4px_0_#13212C] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[22rem]">
-                        <x-menu-panel :menu="$menu" />
-                    </div>
-                </details>
                 {{-- D369: the installed app has no address bar to copy a link from --}}
                 <button type="button" data-app-share hidden class="flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-peach-light max-[359px]:w-10" aria-label="{{ __('শেয়ার') }}">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
@@ -163,9 +144,9 @@
                 @else
                     <a href="{{ \App\Support\Url::to('/login') }}" class="flex h-11 flex-none items-center whitespace-nowrap rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">{{ __('সাইন ইন') }}</a>
                 @endauth
-                <a href="{{ \App\Support\Url::to('/submit') }}" class="hidden h-11 items-center whitespace-nowrap rounded-full border-2 border-navy bg-red px-5 font-bold text-white shadow-[4px_4px_0_#13212C] md:flex">{{ __('লেখা পাঠান') }}</a>
             </div>
         </div>
+        @include('partials.desk-nav.header')
     </header>
 
     <main id="main">{{ $slot }}</main>
@@ -185,7 +166,8 @@
             </div>
             @if (! auth()->check() && ! request()->attributes->get('hp.newsletter.card'))<x-newsletter-signup variant="footer" />@endif
         </div>
-        {{-- A9 (research 2026-11): three columns on a computer, one under another on a phone: পড়ুন / লিখুন / হাতপাখা --}}
+        {{-- A9 (research 2026-11): columns on a computer, one under another on a phone. Owner, 2026-12-02 (computer menus): the
+             same groups as the header's menus: পড়ুন / লিখুন / আরও (জেনে রাখুন, the calendar, the games) / হাতপাখা. --}}
         @php
             $U = fn (string $p) => \App\Support\Url::to($p);
             $fixed = [['আমাদের কথা', $U('/about-hatpakha')], ['হাতপাখায় কী কী আছে', $U('/hatpakhay-ki-ache')], ['যোগাযোগ', $U('/contact-us')], ['বিজ্ঞাপন', $U('/advertise')], ['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')]];
@@ -195,12 +177,16 @@
                     array_map(fn ($l) => [$l[0], $l[1], $l[2]], array_values(array_filter($menu['top'], fn ($l) => $l[1] !== $U('/dharabahik')))),
                     [['সংখ্যা', $hpIssueUrl], ['ধারাবাহিক', $U('/dharabahik')], ['লেখকেরা', $U('/lekhok')]],
                     \App\Support\Topics::live() !== [] ? [['বিষয় ধরে পড়ুন', $U('/bishoy')]] : [],   // D293
-                    [['জেনে রাখুন', $U('/janun')]],   // D301; always there since the hub holds the calendar (D303, D311)
-                    [['বাংলা ক্যালেন্ডার', $U('/janun/bangla-calendar')]],   // D303
                     collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [$t, $U('/tak/'.$slug)])->values()->all(),
-                    [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['আর্কাইভ', $U('/archive')]],
+                    [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['পুরনো লেখা', $U('/archive')]],
                 ),
-                'লিখুন' => [['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['লেখা পাঠান', $U('/submit')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['পাঠকের কলম', $U('/kolom')], ['খেলা', $U('/khela/aaj')]],
+                'লিখুন' => [['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['লেখা পাঠান', $U('/submit')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['পাঠকের কলম', $U('/kolom')]],
+                'আরও' => [
+                    ['বাংলা ক্যালেন্ডার', \App\Support\BanglaDate::url()],   // D303
+                    ['জেনে রাখুন', $U('/janun')],   // D301; always there since the hub holds the calendar (D303, D311)
+                    ['বাংলা শিখি', $U('/janun/learn-bengali')],
+                    ['আজকের খেলা', $U('/khela/aaj')],
+                ],
                 'হাতপাখা' => array_merge($fixed,
                     // pages the owner chose for the footer in /desk, that are not above
                     array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $fixedUrls, true))),
@@ -209,7 +195,7 @@
             ];
             $social = array_filter(['ফেসবুক' => config('services.social.facebook'), 'ইনস্টাগ্রাম' => config('services.social.instagram'), 'লিংকডইন' => config('services.social.linkedin'), 'এক্স (টুইটার)' => config('services.social.x'), 'হোয়াটসঅ্যাপ চ্যানেল' => config('services.social.whatsapp')], 'filled');
         @endphp
-        <nav data-footer-cols aria-label="{{ __('ফুটার') }}" class="mx-auto grid max-w-[1320px] gap-8 px-5 py-10 md:grid-cols-3">
+        <nav data-footer-cols aria-label="{{ __('ফুটার') }}" class="mx-auto grid max-w-[1320px] gap-8 px-5 py-10 md:grid-cols-4">
             @foreach ($footCols as $head => $links)
                 <div>
                     <h2 class="border-b border-white/20 pb-2 font-display text-xl font-extrabold text-sky">{{ $head }}</h2>
@@ -247,10 +233,6 @@
          centre "লিখুন" opens a sheet (a plain link to the form without JavaScript). On a piece the bar gives way to the
          reading toolbar while the reader is inside the text (partials/read-bar). --}}
     @php
-        $hpReading = request()->is('category/*', 'dharabahik*', 'sonkha*', 'bishoy*', 'tak/*', 'archive*', 'sonkolon*', 'lekhok*')
-            || (($seo->type ?? null) === 'article' && ! request()->is('janun*', 'khela*'));
-        $hpGameDot = auth()->check() && rescue(fn () => \App\Support\GameScores::lifetime(auth()->user()) > 0
-            && collect(\App\Support\GameScores::today(auth()->user())['groups'])->where('done', true)->count() < 3, false, false);
         $tabs = [
             [__('হোম'), url('/').'/', request()->is('/'), 'home'],
             [__('পড়ুন'), '#porun-sheet', $hpReading, 'read'],

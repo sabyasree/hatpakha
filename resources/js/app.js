@@ -1,3 +1,5 @@
+import './desk-nav';
+import './read-desktop';
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.
 const article = document.querySelector('[data-view]');

@@ -1,8 +1,10 @@
 {{-- C2/C3 (owner-approved research, 2026-11): the reader's text size (three steps) and the night page, kept in this
      browser (resources/js/app.js; applied before the page draws by the layout's first script).
-     $where: 'top' (the "অ অ" button beside share, every screen) or 'rail' (the quiet side rail on wide screens). --}}
+     $where: 'top' (the "অ অ" button beside share, every screen), 'rail' (the quiet side rail on wide screens) or 'focus'
+     (the rail's "শুধু লেখা" button: focus mode on computers, resources/js/read-desktop.js). --}}
 @php
     $sizes = ['0' => ['স্বাভাবিক', 'text-base'], '1' => ['বড়', 'text-xl'], '2' => ['আরও বড়', 'text-2xl']];
+    $corners = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
     $moon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>';
 @endphp
 @if ($where === 'top')
@@ -23,8 +25,15 @@
             <button type="button" data-read-night-set="toggle" aria-pressed="false"
                 class="mt-2 flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-navy px-3 font-bold aria-pressed:bg-navy aria-pressed:text-white">
                 {!! $moon !!}<span>রাতের পাতা</span><span class="ml-auto text-xs font-semibold">নেভি পাতা, হালকা লেখা</span></button>
+            {{-- computers only: everything but the text steps aside (F key; Esc brings it back) --}}
+            <button type="button" data-read-focus-set="toggle" aria-pressed="false"
+                class="mt-2 hidden min-h-12 w-full items-center gap-2 rounded-xl border-2 border-navy px-3 font-bold aria-pressed:bg-navy aria-pressed:text-white md:flex">
+                {!! $corners !!}<span>শুধু লেখা</span><span class="ml-auto text-xs font-semibold">F চাপুন</span></button>
         </div>
     </div>
+@elseif ($where === 'focus')
+    <button type="button" data-read-focus-set="toggle" aria-pressed="false" title="শুধু লেখা (F)"
+        class="flex w-14 flex-col items-center gap-0.5 rounded-2xl bg-navy py-1.5 text-xs font-bold leading-tight text-white">{!! $corners !!}<span>শুধু লেখা</span></button>
 @else
     <div class="flex flex-col items-center gap-1.5" role="group" aria-label="লেখার মাপ">
         <span class="text-xs font-bold" aria-hidden="true">মাপ</span>

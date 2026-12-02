@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
+    /** The home page's daily cache key (plus the date). /desk clears it after a pick or an honour; one name for both. */
+    public const CACHE = 'home:v3:';
+
     public const TITLE = 'হাতপাখা — বাংলা অনলাইন সাহিত্য পত্রিকা | Bengali Magazine';
 
     public function __invoke(Request $request)
@@ -34,7 +37,7 @@ class HomeController extends Controller
         }
 
         // Cache only IDs/scalars: Laravel refuses to unserialize models from the cache (a good default).
-        $ids = Cache::remember('home:v3:'.now()->toDateString(), now()->addMinutes(15), function () {
+        $ids = Cache::remember(self::CACHE.now()->toDateString(), now()->addMinutes(15), function () {
             $base = fn () => Post::published()->latest('published_at');
             // Owner (2026-11-09): "it can be anything, why only poem?" The daily piece rotates: a poem, then a story,
             // then other prose (essay, travel, heritage…), each chosen afresh per date. Never children's, editorial,
@@ -62,7 +65,7 @@ class HomeController extends Controller
                 // "পাঠকের চিঠি": real reader comments, opted-in only (docs/SECURITY.md §8).
                 'letters' => Comment::where('status', 'approved')->where('feature_opt_out', false)
                     ->latest()->limit(200)->get(['id', 'body'])
-                    ->filter(fn ($c) => mb_strlen($c->body) >= 40 && mb_strlen($c->body) <= 260 && preg_match('/[\x{0985}-\x{09B9}]/u', $c->body))
+                    ->filter(fn ($c) => \App\Support\HomeLetters::ok((string) $c->body))   // 2026-12-02: no greetings, adverts, links or numbers
                     ->unique(fn ($c) => \App\Models\Comment::sameText($c->body))   // 2026-12-02: one reader's comment sent twice showed twice
                     ->take(12)->pluck('id')->all(),   // D289: a pool of 12, chosen per visit (D368: two shown)
                 // D368: the "কী পড়বেন আজ?" tiles, each with the cover of the newest piece there that has one (paths only)

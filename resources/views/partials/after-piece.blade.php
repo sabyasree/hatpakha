@@ -3,9 +3,9 @@
      a reader needs it:
        1. one card: how the piece left them, the comment box, and the way to the comments (D356: now right under the
           last line, partials/reaction-card, included from post.blade.php)
-       2. more pieces, as cards in one line that scrolls sideways (A5: right after the card)
-       3. sending the piece on, in worded buttons
-       4. the first ad, after a clear gap (never against a button)
+       2. sending the piece on: one compact row (2026-12, partials/share-row, included from post.blade.php under the card)
+       3. the first ad, after a clear gap (never against a button)
+       4. more pieces (three cards side by side on a computer; one line that scrolls sideways on a phone), then topic pages
        5. the writer, in one row
        6. every comment (shown once: A5 dropped the two-comment preview from the card)
        7. the second ad
@@ -46,9 +46,10 @@
             <h2 id="next-h" class="font-display text-3xl font-extrabold">পরের লেখা</h2>
             @if ($related->count() > 2)<span class="text-sm font-bold text-ink2 sm:hidden" aria-hidden="true">পাশে সরান →</span>@endif
         </div>
-        <ul class="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3" tabindex="0" aria-label="পরের লেখা">
+        {{-- computers: three cards side by side (2026-12); phones keep the line that scrolls sideways --}}
+        <ul class="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0" tabindex="0" aria-label="পরের লেখা">
             @foreach ($related as $r)
-                <li class="w-[44%] flex-none snap-start sm:w-[calc(25%-.6rem)]">
+                <li class="w-[44%] flex-none snap-start sm:w-[calc(25%-.6rem)] md:w-auto {{ $loop->index >= 3 ? 'md:hidden' : '' }}">
                     <a href="{{ $r->url() }}" class="lift block h-full overflow-hidden rounded-2xl border-2 border-navy bg-white hover:bg-peach-light">
                         @if ($r->hasCardImage())
                             <picture class="contents">{!! \App\Support\Images::source($r->featured_image_path, '300px') !!}<img src="{{ asset($r->featured_image_path) }}" alt="{{ $r->title }}" loading="lazy" width="300" height="200" class="aspect-[3/2] w-full object-cover"></picture>
@@ -67,37 +68,12 @@
     </section>
 @endif
 
-{{-- 3. Sending it on: worded buttons; red outline here, so the one solid red button on screen is "মতামত পাঠান" --}}
-<div data-md-skip id="share" data-share-block class="mt-6 scroll-mt-24 rounded-2xl transition-shadow">
-    <p class="text-center text-sm font-bold text-ink2">ভালো লাগলে বন্ধুকে পাঠান</p>
-    <a href="https://wa.me/?text={{ rawurlencode(($post->share_text ?: $post->title).' — '.$post->url()) }}" rel="noopener" target="_blank" class="mt-2 flex h-12 w-full items-center justify-center rounded-full border-2 border-red bg-white px-5 text-lg font-bold text-red">হোয়াটসঅ্যাপে পাঠান</a>
-    <div class="mt-2 grid grid-cols-2 gap-2">
-        <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($post->url()) }}" rel="noopener" target="_blank" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">ফেসবুকে শেয়ার</a>
-        @auth
-            <form method="POST" action="{{ route('save', $post) }}" data-toggle="save">@csrf
-                <button class="flex h-12 w-full items-center justify-center rounded-full border-2 border-navy px-3 font-bold {{ $saved ? 'bg-navy text-white' : 'bg-white' }}" aria-pressed="{{ $saved ? 'true' : 'false' }}"
-                    data-on="✓ তালিকায় আছে" data-off="পরে পড়ব">{{ $saved ? '✓ তালিকায় আছে' : 'পরে পড়ব' }}</button>
-            </form>
-        @else
-            <a href="{{ $loginNext }}" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">পরে পড়ব</a>
-        @endauth
-    </div>
-    {{-- D362: the piece as an A4 sheet to save as PDF or print (logo, ISSN, the writer's card and QR codes) --}}
-    @if ($post->isLive())
-        <a href="{{ route('piece.print', ['slug' => $post->slug]) }}/" rel="nofollow" class="mt-2 flex h-12 w-full items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">PDF হিসেবে রাখুন বা ছাপুন</a>
-    @endif
-    @if ($post->isLive() && ! $kids)
-        <p class="mt-3 text-center text-sm text-ink2"><span aria-hidden="true" class="font-serif text-lg text-red">❝</span> কোনো লাইন ভালো লাগল? আঙুল চেপে ধরে লাইনটা বেছে নিন, তারপর “এই লাইন শেয়ার করুন” টিপুন। হাতপাখার কার্ড হয়ে যাবে।</p>
-    @endif
-    <a href="{{ Url::to('/pathoker-pochhondo') }}" class="mx-auto flex min-h-11 w-fit items-center font-bold text-sky-night underline">পাঠকের পছন্দের লেখা দেখুন</a>
-    {{-- D330 (UX panel): one quiet way from a piece into the games --}}
-    @unless ($kids)
-        @php
-            $hpQuiz = \App\Support\WeeklyQuiz::live();
-        @endphp
-        <a href="{{ Url::to($hpQuiz ? '/khela/quiz' : '/khela/dhadha') }}" class="mx-auto flex min-h-11 w-fit items-center text-center font-bold text-sky-night underline">{{ $hpQuiz ? 'এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন: পত্রিকা-কুইজ →' : 'পড়া শেষ? আজকের ধাঁধাটা একবার দেখবেন? →' }}</a>
-    @endunless
-</div>
+{{-- 3. Sending it on moved up (desktop reading, 2026-12): one compact row right under the response card, partials/share-row --}}
+
+{{-- 4. This piece's topic pages (D293), next to the other ways on --}}
+@if ($post->isLive())
+    @include('partials.topic-chips', ['topics' => \App\Support\Topics::forPost($post), 'heading' => 'এই বিষয়ের আরও লেখা', 'class' => 'mt-8'])
+@endif
 
 {{-- 5. The writer, in one row --}}
 @foreach ($post->authors as $a)

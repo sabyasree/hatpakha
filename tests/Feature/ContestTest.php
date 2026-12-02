@@ -33,14 +33,14 @@ class ContestTest extends TestCase
     public function test_entry_only_for_open_contest_and_once_per_writer(): void
     {
         $open = Contest::create(['title' => 'বর্ষার কবিতা', 'status' => 'open', 'ends_at' => now()->addWeek()]);
-        $closed = Contest::create(['title' => 'পুরনো', 'status' => 'open', 'ends_at' => now()->subDay()]);
+        $closed = Contest::create(['title' => 'গত শীতের ছড়া-প্রতিযোগিতা', 'status' => 'open', 'ends_at' => now()->subDay()]);
         $writer = User::factory()->create(['role' => Role::Writer]);
 
         $this->submit($writer, ['contest_id' => $closed->id])->assertSessionHasErrors('contest_id');
         $this->submit($writer, ['contest_id' => $open->id])->assertSessionHasNoErrors();
         $this->assertSame(1, $open->entries()->count());
         $this->submit($writer, ['contest_id' => $open->id, 'title' => 'আরেকটি'])->assertSessionHasErrors('contest_id');
-        $this->actingAs($writer)->get('/submit/')->assertSee('বর্ষার কবিতা')->assertDontSee('পুরনো');
+        $this->actingAs($writer)->get('/submit/')->assertSee('বর্ষার কবিতা')->assertDontSee('গত শীতের ছড়া-প্রতিযোগিতা');
     }
 
     public function test_shortlist_is_advice_and_owner_announces_winners_as_a_draft_with_certificates(): void

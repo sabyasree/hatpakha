@@ -146,9 +146,11 @@ class AccountRedesignTest extends TestCase
             $sheet = substr($html, strpos($html, 'id="more-sheet"'));
             $top = substr($sheet, 0, strpos($sheet, 'পড়ুন ও খুঁজুন'));
             $this->assertStringContainsString('/kolom/', $top, 'পাঠকের কলম sits at the top of the phone menu');
-            $bar = substr($html, strpos($html, 'aria-label="প্রধান বিভাগ"'), 9000);
-            $this->assertStringContainsString('/khela/', $bar, 'Games are in the computer menu');
-            $this->assertStringContainsString('/kolom/', $bar, 'পাঠকের কলম is in the computer menu');
+            // the computer header (owner, 2026-12-02): খেলা is a top item, পাঠকের কলম in the লিখুন and আরও menus
+            $bar = substr($html, strpos($html, 'aria-label="প্রধান মেনু"'));
+            $bar = substr($bar, 0, strpos($bar, '</nav>'));
+            $this->assertStringContainsString('/khela/aaj/', $bar, 'Games are in the computer menu');
+            $this->assertStringContainsString('/kolom/', substr($bar, strpos($bar, 'id="dnav-likhun"')), 'পাঠকের কলম is in the computer menu');
         }
     }
 }

@@ -95,7 +95,7 @@
             @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
             {!! $rowLink(Url::to('/lekhok'), 'person', __('লেখকেরা'), __('সব লেখক, নাম ধরে')) !!}
             {!! $rowLink(Url::to('/pathoker-pochhondo'), 'heart', __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')) !!}
-            {!! $rowLink(Url::to('/archive'), 'archive', __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num(2012)])) !!}
+            {!! $rowLink(Url::to('/archive'), 'archive', __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])) !!}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('লিখুন ও অংশ নিন') }}</p>
             {!! $rowLink(Url::to('/kolom'), 'chat', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}

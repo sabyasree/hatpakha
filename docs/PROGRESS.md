@@ -536,3 +536,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Home page lower half with pictures (D368): pick card, আজকের লেখা with নতুন কলম pills, serial cards to swipe, কী পড়বেন আজ? tiles and chips, সংকলন panel, লেখকদের কথা, two letters, জেনে রাখুন list; three ads as before. [ ] Owner: look at the home page on a phone after the release (tile pictures come from the newest cover in each section/topic).
 - [x] Phone navigation and reading (D369): bar হোম · পড়ুন · লিখুন · খেলা · আরও with three sheets (পড়ুন, লিখুন with the writer's draft first, a calmer আরও with আমার হাতপাখা), back link on pieces, reading toolbar inside the text, guest resume on the device, back and share buttons in the installed app.
 - [ ] Owner: try D369 on a phone (back after opening a piece from home and from a shared link; the installed app on iPhone).
+- [x] Computer view (D370): one navigation with the phone (পড়ুন · লিখুন · খেলা · আরও menus, search, আমার হাতপাখা, slim bar on scroll up), editorial home grid with the first screen above the fold, reading at ~55 letters a line, poems with hanging indents, "শুধু লেখা" mode, compact ending; spam kept out of readers' letters; footer regrouped.
+- [ ] Owner: look at the computer view on staging at your usual screen width (home, a story, a poem, a serial episode); try the menus with the keyboard.
+- [ ] Later: the phone header still says "অ্যাকাউন্ট" (kept so the phone stays as approved); the লিখুন menu and the phone sheet each look up the draft (could share one query).
+
