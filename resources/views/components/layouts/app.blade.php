@@ -40,7 +40,39 @@
             gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: @json(\App\Support\Analytics::CONSENT_REGIONS)});
             gtag('js', new Date());
             const utm = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => k.startsWith('utm_'))).toString();
-            gtag('config', @json($gaId), {page_location: location.origin + location.pathname + (utm ? '?' + utm : ''), page_referrer: document.referrer.split('?')[0], allow_google_signals: false, allow_ad_personalization_signals: false});
+            gtag('config', @json($gaId), {page_location: location.origin + location.pathname + (utm ? '?' + utm : ''), page_referrer: document.referrer.split('?')[0], allow_google_signals: false, allow_ad_personalization_signals: false,
+                content_group: @json(\App\Support\Analytics::group(request()->getPathInfo(), $seo->type ?? null))});   {{-- 2026-12-02: readers, players and writers apart --}}
+            @if ($gaEvent = session('ga_event'))gtag('event', @json($gaEvent));@endif
+            {{-- 2026-12-02: what readers do, as events: a share (which way), a piece read to its end, a game finished. Nothing about the person. --}}
+            addEventListener('DOMContentLoaded', () => {
+                const group = @json(\App\Support\Analytics::group(request()->getPathInfo(), $seo->type ?? null));
+                document.addEventListener('click', (e) => {
+                    const a = e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"], a[href*="facebook.com/sharer"], a[href*="twitter.com/intent"], a[href*="x.com/intent"], a[href*="t.me/share"], [data-share], [data-khela-share], [data-copy-link], [data-copy], [data-badge-share]');
+                    if (!a) return;
+                    const h = a.getAttribute('href') || '';
+                    const method = /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /facebook/.test(h) ? 'facebook' : /twitter|x\.com/.test(h) ? 'x' : /t\.me/.test(h) ? 'telegram' : a.matches('[data-copy-link], [data-copy]') ? 'copy' : 'share_sheet';
+                    gtag('event', 'share', {method, content_type: group, item_id: location.pathname});
+                });
+                const piece = document.querySelector('[data-view]');
+                if (piece && 'IntersectionObserver' in window) {
+                    const start = Date.now();
+                    const end = document.createElement('span');
+                    end.setAttribute('aria-hidden', 'true');
+                    piece.appendChild(end);
+                    new IntersectionObserver((entries, o) => {
+                        if (entries.some((x) => x.isIntersecting) && Date.now() - start > 15000) {   // reached the end, not just scrolled past
+                            gtag('event', 'read_complete', {content_group: group, item_id: location.pathname});
+                            o.disconnect();
+                        }
+                    }).observe(end);
+                }
+                document.querySelectorAll('[data-khela-done], [data-jobdo-done], [data-jal-done], [data-probad-done]').forEach((card) => {
+                    const game = location.pathname.split('/')[2] || 'shobdo';
+                    const done = () => { if (!card.hidden) { gtag('event', 'game_complete', {game}); return true; } };
+                    if (done()) return;
+                    new MutationObserver((m, o) => { if (done()) o.disconnect(); }).observe(card, {attributes: true, attributeFilter: ['hidden']});
+                });
+            });
         </script>
     @endif
     @if (\App\Support\Ads::on())

@@ -530,4 +530,6 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Deploy: SSH keep-alive, backup progress lines, backup tried twice (D364).
 - [x] Ads on পাঠকের কলম (D365): after the picks, before past weeks, mid-list on a week's own page.
 - [x] Outside-review fixes (D366): /amp/ and /faq/ and AMP copies of list pages 301; a comment sent twice kept once and shown once; no reader counts in the মাসের লেখক note; "লেখা বদলান" on an honoured writer's card; /submit/ straight to /login/.
+- [x] D367: first-visit check (no pop-ups; home 17.6 screens: simpler home proposed to the owner); Analytics content groups and events (share, read_complete, game_complete, sign_up, submit_piece, newsletter_signup); /khela/dhadha/uttor/ riddles with answers.
+- 🟡 Owner: in Google Analytics → Admin → Events, mark `sign_up`, `submit_piece` and `newsletter_signup` as key events; reports can be split by "Content group".
 - [ ] **Owner:** in AdSense create 5 display units (Home 3, Games, Reference, Typing, English), add ADSENSE_SLOT_HOME_3 / _GAMES / _REFERENCE / _TYPING / _ENGLISH to production ENV_FILE. Undecided from the review: cap of 3 phone ads site-wide (A-1), children's course pages (D), fixed ad heights (A-6).

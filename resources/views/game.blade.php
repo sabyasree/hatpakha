@@ -93,6 +93,7 @@
                 <summary class="flex min-h-11 cursor-pointer items-center font-bold text-red">কালকের ধাঁধার উত্তর দেখুন</summary>
                 <p class="mt-1 font-serif text-lg leading-relaxed">“{{ $yesterday['clue'] }}” — <strong>{{ $yesterday['answer'] }}</strong></p>
             </details>
+            <a href="{{ \App\Support\Url::to('/khela/dhadha/uttor') }}" class="mt-2 inline-flex min-h-11 items-center font-bold text-sky-night underline">আগের সব ধাঁধা, উত্তর সহ →</a>
         @endif
 
         <noscript><p class="mt-5 rounded-xl border-2 border-red bg-peach-light p-4 font-bold">খেলাটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</p></noscript>

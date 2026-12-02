@@ -48,4 +48,22 @@ class OutsideReviewFixesTest extends TestCase
         $this->assertSame('তাঁর ভাষা সংযত, দৃষ্টি তীক্ষ্ণ। আমরা তাঁকে ধন্যবাদ জানাই।', Honours::withoutCounts($praise));
         $this->assertSame('শুধু সংখ্যা: ৭০ জন পড়েছেন।', Honours::withoutCounts('শুধু সংখ্যা: ৭০ জন পড়েছেন।'), 'never an empty praise');
     }
+
+    /** 2026-12-02: "বাংলা ধাঁধা উত্তর সহ": past riddles with answers; today's is a game, so its answer is never shown. */
+    public function test_past_riddles_with_answers_never_today(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-02 12:00:00');
+        $today = \App\Support\WordGame::riddle(now('Asia/Kolkata'))['words'][0];
+        $yesterday = \App\Support\WordGame::riddle(now('Asia/Kolkata')->subDay())['words'][0];
+        $html = $this->get('/khela/dhadha/uttor/')->assertOk()->assertSee('বাংলা ধাঁধা, উত্তর সহ')->getContent();
+        $this->assertStringContainsString(e($yesterday['clue']), $html);
+        $this->assertStringContainsString(e($yesterday['answer']), $html);
+        if ($today['answer'] !== $yesterday['answer']) {
+            $this->assertStringNotContainsString('<p class="font-serif text-2xl font-bold">'.e($today['answer']).'</p>', $html, 'today\'s answer stays a game');
+        }
+        $this->assertStringContainsString('<details', $html, 'each answer behind a tap, without JavaScript');
+        $this->get('/khela/dhadha/')->assertSee('আগের সব ধাঁধা, উত্তর সহ');
+        $this->assertStringContainsString('/khela/dhadha/uttor/', $this->get('/sitemap-sections.xml')->getContent());
+        \Illuminate\Support\Carbon::setTestNow();
+    }
 }

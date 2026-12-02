@@ -59,6 +59,7 @@ class NewsletterController extends Controller
     {
         $subscriber->forceFill(['status' => 'subscribed', 'consented_at' => $subscriber->consented_at ?? now(), 'suppressed' => false])->save();
         AuditLog::record('newsletter.confirmed', $subscriber);
+        session()->now('ga_event', 'newsletter_signup');   // Analytics: a confirmed subscription (shown on this page)
 
         return response()->view('newsletter-message', ['seo' => new Seo(title: 'চিঠি চালু হয়েছে', noindex: true),
             'title' => 'ধন্যবাদ! চিঠি চালু হয়েছে', 'text' => 'এখন থেকে সপ্তাহে একবার হাতপাখার নতুন লেখার খবর আপনার ই-মেলে যাবে। প্রতিটি চিঠির নিচে বন্ধ করার লিংক থাকবে।']);

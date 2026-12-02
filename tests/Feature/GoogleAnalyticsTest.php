@@ -107,4 +107,35 @@ class GoogleAnalyticsTest extends TestCase
         $this->assertStringContainsString('5 readers', ReaderInsights::brief());
         $this->assertFalse(GoogleData::configured() && config('services.google.ga_property') === null);
     }
+
+    /** 2026-12-02 (outside review): readers, players and writers apart, and what they do as events; never anything about the person. */
+    public function test_each_page_says_what_kind_it_is_and_reader_actions_are_events(): void
+    {
+        $g = fn (string $p, ?string $t = null) => \App\Support\Analytics::group($p, $t);
+        $this->assertSame('home', $g('/'));
+        $this->assertSame('game', $g('/khela/shobdojobdo/'));
+        $this->assertSame('english', $g('/your-name-in-bengali/'));
+        $this->assertSame('learn', $g('/janun/learn-bengali/bornomala/'));
+        $this->assertSame('reference', $g('/janun/puja/saraswati-puja-mantra/'));
+        $this->assertSame('tool', $g('/bangla-typing/'));
+        $this->assertSame('writer', $g('/golpo-kobita-likhun/'));
+        $this->assertSame('list', $g('/category/poetry/'));
+        $this->assertSame('reader_column', $g('/kolom/'));
+        $this->assertSame('piece', $g('/nodi/', 'article'));
+        $this->assertSame('other', $g('/contact-us/', 'website'));
+
+        config(['services.google.measurement_id' => 'G-ABC123XYZ9']);
+        $this->asLiveSite();
+        $this->makePost(['slug' => 'nodi']);
+        $html = $this->get('/nodi/')->assertOk()->getContent();
+        $this->assertStringContainsString('content_group: "piece"', $html);
+        foreach (["'share'", "'read_complete'", "'game_complete'"] as $event) {
+            $this->assertStringContainsString("gtag('event', ".$event, $html);
+        }
+        $this->assertStringContainsString('content_group: "game"', $this->get('/khela/')->getContent());
+
+        // a new account is counted once, on the page after signing up
+        $html = $this->withSession(['ga_event' => 'sign_up'])->get('/')->getContent();
+        $this->assertStringContainsString('gtag(\'event\', "sign_up")', $html);
+    }
 }

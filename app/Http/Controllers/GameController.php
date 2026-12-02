@@ -45,6 +45,43 @@ class GameController extends Controller
             )]);
     }
 
+    /**
+     * 2026-12-02 (outside review: people search "বাংলা ধাঁধা উত্তর সহ"): the riddles of the last ninety days with their
+     * answers, newest first, each answer behind a tap. Only days that are over: today's answer is never here.
+     */
+    public function riddleAnswers()
+    {
+        \App\Support\Ads::allow();
+        $today = now('Asia/Kolkata')->toDateString();
+        $rows = \Illuminate\Support\Facades\Cache::remember('riddles:answers:'.$today, 86400, function () {
+            $out = [];
+            $seen = [];
+            foreach (range(1, 90) as $back) {
+                $day = now('Asia/Kolkata')->startOfDay()->subDays($back);
+                foreach (['easy', 'hard'] as $level) {
+                    if ($level === 'hard' && $day->toDateString() < WordGame::EXTRA_FROM) {
+                        continue;
+                    }
+                    $w = WordGame::riddle($day, $level)['words'][0] ?? null;
+                    if (! $w || isset($seen[$w['answer']])) {
+                        continue;
+                    }
+                    $seen[$w['answer']] = true;
+                    $out[] = ['date' => $day->toDateString(), 'hard' => $level === 'hard', 'clue' => $w['clue'], 'answer' => $w['answer']];
+                }
+            }
+
+            return $out;
+        });
+        abort_if(! $rows, 404);
+
+        return view('riddle-answers', ['rows' => $rows, 'seo' => new Seo(
+            title: 'বাংলা ধাঁধা উত্তর সহ: '.\App\Support\Bn::num((string) count($rows)).'টি মজার ধাঁধা',
+            description: 'উত্তর সহ বাংলা ধাঁধা: সহজ আর কঠিন, ছোট-বড় সবার জন্য। আগে ভাবুন, তারপর টিপে উত্তর দেখুন। রোজ নতুন ধাঁধা খেলুন হাতপাখায়।',
+            canonical: Url::to('/khela/dhadha/uttor'),
+        )]);
+    }
+
     /** D243: প্রবাদ পূরণ, the fourth daily game (with an account). */
     public function proverb(Request $request)
     {
