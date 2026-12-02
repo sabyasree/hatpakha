@@ -539,4 +539,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Computer view (D370): one navigation with the phone (পড়ুন · লিখুন · খেলা · আরও menus, search, আমার হাতপাখা, slim bar on scroll up), editorial home grid with the first screen above the fold, reading at ~55 letters a line, poems with hanging indents, "শুধু লেখা" mode, compact ending; spam kept out of readers' letters; footer regrouped.
 - [ ] Owner: look at the computer view on staging at your usual screen width (home, a story, a poem, a serial episode); try the menus with the keyboard.
 - [ ] Later: the phone header still says "অ্যাকাউন্ট" (kept so the phone stays as approved); the লিখুন menu and the phone sheet each look up the draft (could share one query).
-
+- [x] Under a piece (D371): writer before পরের লেখা; no ad between the reactions and the next piece; second ad after the comments.

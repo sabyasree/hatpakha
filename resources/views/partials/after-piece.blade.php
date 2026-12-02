@@ -4,13 +4,12 @@
        1. one card: how the piece left them, the comment box, and the way to the comments (D356: now right under the
           last line, partials/reaction-card, included from post.blade.php)
        2. sending the piece on: one compact row (2026-12, partials/share-row, included from post.blade.php under the card)
-       3. the first ad, after a clear gap (never against a button)
+       3. the writer, in one row (D371: before more to read)
        4. more pieces (three cards side by side on a computer; one line that scrolls sideways on a phone), then topic pages
-       5. the writer, in one row
-       6. every comment (shown once: A5 dropped the two-comment preview from the card)
-       7. the second ad
-       8. ONE way to hear of new pieces (A5): the WhatsApp channel, with e-mail folded under "ই-মেলে চান?"
-     A children's piece has no comments and no first ad (D101). $post, $related, $comments. --}}
+       5. the first ad, after a clear gap (D371: never between the response card and the next piece to read)
+       6. every comment, then the second ad (only when there are comments, so the two ads never meet)
+       7. ONE way to hear of new pieces (A5): the WhatsApp channel, with e-mail folded under "ই-মেলে চান?"
+     A children's piece has no comments and one ad, after the topic pages (D101). $post, $related, $comments. --}}
 @php
     use App\Support\Bn;
     use App\Support\Feelings;
@@ -33,13 +32,13 @@
 
 {{-- 1. The response card now sits right under the last line (D356): partials/reaction-card, included from post.blade.php --}}
 
-{{-- 1b. The first ad (D354: moved up from after the share buttons, where most phone readers never got to): after the response card, never between
-     the text and the card; a rule and clear space above it, so it is never under a thumb that was aiming at a button --}}
-@unless ($kids)
-    <div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot spot="article" :height="250" /></div>
-@endunless
 
-{{-- 2. More to read, right after the card (A5): cards in one line (owner: "cards, in one line, horizontal scroll") --}}
+{{-- 2. The writer, in one row (owner, 2026-12-02: the writer first, then more to read) --}}
+@foreach ($post->authors as $a)
+    <x-author-card :author="$a" compact />
+@endforeach
+
+{{-- 3. More to read, right after the card (A5): cards in one line (owner: "cards, in one line, horizontal scroll") --}}
 @if ($related->isNotEmpty())
     <section class="mt-10" aria-labelledby="next-h">
         <div class="flex items-baseline justify-between gap-3">
@@ -75,15 +74,12 @@
     @include('partials.topic-chips', ['topics' => \App\Support\Topics::forPost($post), 'heading' => 'এই বিষয়ের আরও লেখা', 'class' => 'mt-8'])
 @endif
 
-{{-- 5. The writer, in one row --}}
-@foreach ($post->authors as $a)
-    <x-author-card :author="$a" compact />
-@endforeach
 
 
-{{-- 5b. The second ad (D361, owner approved: few readers reached it after every comment; it was at the end since 2026-11-19, D241): after the
-     writer row and before the comments, still after the response card and never inside a poem --}}
-<x-ad-slot spot="article_2" :height="250" />
+
+{{-- 4b. The first ad (owner, 2026-12-02, D371: never between "পড়ে কেমন লাগল?" and the next piece to read): after the writer,
+     "পরের লেখা" and the topic pages, before the comments; a rule and clear space above it. A children's piece keeps its one ad here. --}}
+<div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot :spot="$kids ? 'article_2' : 'article'" :height="250" /></div>
 
 {{-- 6. Every comment (D39, D74): who, when, what. Plain text, always escaped.
      D252: each with its published replies under it, and "উত্তর দিন" (a fold-out box: works without JavaScript). --}}
@@ -150,11 +146,12 @@
             @endforeach
         </ol>
     </section>
+    {{-- 6b. The second ad (D361, moved by D371): after the comments, so it is never next to the first ad; only when there are comments --}}
+    <x-ad-slot spot="article_2" :height="250" />
 @elseif (! $kids)
     <span id="comments" class="block scroll-mt-24"></span>   {{-- old links to #comments still land near the form --}}
 @endif
 
-{{-- 7. (The second ad moved up, before the comments: D361.) --}}
 
 {{-- 8. One way to hear of new pieces (A5). The WhatsApp channel when there is one (not for children's pieces); e-mail
      stays one tap away, folded (opened again after a sign-up from it, to show the answer). Without a channel, the e-mail card. --}}
