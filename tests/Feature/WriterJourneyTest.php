@@ -258,8 +258,12 @@ class WriterJourneyTest extends TestCase
         $this->assertSame([$first->id], Debut::ids());
         $this->get($first->url())->assertOk()->assertSee('data-debut', false)->assertSee('নতুন কলম');
         $this->get($second->url())->assertOk()->assertDontSee('data-debut', false);
-        $this->get('/')->assertOk()->assertSee('নতুন কলম: প্রথম লেখা')->assertSee('প্রথম কবিতা');
-        \Illuminate\Support\Facades\Notification::assertNothingSent();   // a label and a strip only: no new automatic message
+        // D368: on the home page the first piece carries the "নতুন কলম" pill (in আজকের লেখা, or on the pick card)
+        $home = $this->get('/')->assertOk()->assertSee('প্রথম কবিতা')->getContent();
+        $this->assertSame(1, substr_count($home, 'data-debut>'), 'One pill, on the first piece only');
+        $pill = strpos($home, 'data-debut>');
+        $this->assertLessThan(1500, abs(strpos($home, 'প্রথম কবিতা', max(0, $pill - 1500)) - $pill), 'The pill sits with the first piece');
+        \Illuminate\Support\Facades\Notification::assertNothingSent();   // a label only: no new automatic message
 
         // Desk list: a submission from a writer with nothing published yet
         [$u4, $fresh] = $this->writer('একদম নতুন');
@@ -273,7 +277,7 @@ class WriterJourneyTest extends TestCase
         $this->makePost(['published_at' => now()->subYears(2)], $old);
         $this->makePost(['published_at' => now()->subDay()], $old);
         Debut::forget();
-        $this->get('/')->assertOk()->assertDontSee('data-debut-strip', false);
+        $this->get('/')->assertOk()->assertDontSee('data-debut', false);
     }
 
     // 7. Portfolio

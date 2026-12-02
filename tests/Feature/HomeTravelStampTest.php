@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
-/** A travel piece's cover shows on its home-page stamp (owner found it missing). */
+/** A travel piece's cover shows on the home page (owner found it missing); D368: on the ভ্রমণ tile of "কী পড়বেন আজ?". */
 class HomeTravelStampTest extends TestCase
 {
     use RefreshDatabase;
@@ -20,8 +20,11 @@ class HomeTravelStampTest extends TestCase
         $this->makePost(['slug' => 'no-picture', 'title' => 'ছবি ছাড়া ভ্রমণ', 'status' => 'published', 'published_at' => now()->subDays(2), 'section_id' => $travel->id]);
         Cache::flush();
 
-        $this->get('/')->assertOk()->assertSee('ভ্রমণের ডাকটিকিট')
-            ->assertSee('media/covers/2026/11/abcdefabcdefabcdefabcdef.jpg', false)
-            ->assertSee('ছোট্ট ছোট্ট পায়ে চত্তিশগড়')->assertSee('ছবি ছাড়া ভ্রমণ');
+        $html = $this->get('/')->assertOk()->assertDontSee('ভ্রমণের ডাকটিকিট')
+            ->assertSee('ছোট্ট ছোট্ট পায়ে চত্তিশগড়')->assertSee('ছবি ছাড়া ভ্রমণ')->getContent();
+        $tiles = substr($html, strpos($html, 'id="choose-h"'));
+        $tiles = substr($tiles, 0, strpos($tiles, '</section>'));
+        $this->assertStringContainsString($travel->url(), $tiles);
+        $this->assertStringContainsString('media/covers/2026/11/abcdefabcdefabcdefabcdef.jpg', $tiles, 'The newest travel cover is the tile\'s picture');
     }
 }
