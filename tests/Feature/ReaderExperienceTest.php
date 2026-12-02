@@ -73,7 +73,7 @@ class ReaderExperienceTest extends TestCase
         foreach (['0', '1', '2'] as $v) {
             $this->assertStringContainsString('data-read-size-set="'.$v.'"', $html);
         }
-        $this->assertSame(2, substr_count($html, 'data-read-night-set="toggle"'), 'Beside share, and in the rail');
+        $this->assertSame(3, substr_count($html, 'data-read-night-set="toggle"'), 'Beside share, in the rail, and in the phone reading toolbar (D369)');
         $this->assertMatchesRegularExpression('/data-read-size-set="0" aria-pressed="true"/', $html);
         $this->assertStringContainsString('aria-controls="read-panel"', $html);
         $this->assertStringContainsString('লেখার মাপ', $html);
@@ -95,7 +95,7 @@ class ReaderExperienceTest extends TestCase
         $me = $this->reader();
         DB::table('saved_posts')->insert(['user_id' => $me->id, 'post_id' => $post->id, 'created_at' => now()]);
         $html = $this->actingAs($me)->get('/raat/')->getContent();
-        $this->assertSame(2, substr_count($html, 'action="'.route('save', $post).'" data-toggle="save"'));
+        $this->assertSame(3, substr_count($html, 'action="'.route('save', $post).'" data-toggle="save"'), 'rail, under the piece, and the phone reading toolbar (D369)');
         $this->assertSame(2, substr_count($html, '✓ তালিকায় আছে</button>'));
     }
 

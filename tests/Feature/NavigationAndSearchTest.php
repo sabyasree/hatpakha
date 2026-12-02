@@ -232,7 +232,7 @@ class NavigationAndSearchTest extends TestCase
     {
         $this->makePost(['slug' => 'tap']);
         $html = $this->get('/tap/')->assertOk()->getContent();
-        $this->assertStringContainsString('<nav aria-label="অবস্থান" class="flex flex-wrap items-center text-base text-ink2">', $html);
+        $this->assertStringContainsString('<nav aria-label="অবস্থান" class="hidden flex-wrap items-center text-base text-ink2 md:flex">', $html);
         $this->assertMatchesRegularExpression('~class="inline-flex min-h-11 items-center rounded-full bg-red px-4 font-bold text-white">কবিতা</a>~u', $html);
         $this->assertMatchesRegularExpression('~<a href="[^"]+/author/[^"]+/" class="inline-flex min-h-11 items-center font-semibold hover:text-red">~', $html);
     }

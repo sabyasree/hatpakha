@@ -5,6 +5,13 @@
         // পরে পড়ব: the same answer for the side rail and the buttons under the piece
         $saved = auth()->check() && \Illuminate\Support\Facades\DB::table('saved_posts')->where(['user_id' => auth()->id(), 'post_id' => $post->id])->exists();
         $waShare = 'https://wa.me/?text='.rawurlencode(($post->share_text ?: $post->title).' — '.$post->url());
+        // D369: where "back" goes when the reader did not come from another Hatpakha page (Facebook, WhatsApp, a new tab)
+        $backTo = $post->serial_id && $post->serial?->isPublic() ? [$post->serial->title, $post->serial->url()]
+            : ($post->section ? [$post->section->name_bn, $post->section->url()] : [__('হোম'), url('/').'/']);
+        if (empty($preview) && $post->isLive()) {
+            // D369 (owner, after a UX review): inside the text the phone's bottom bar gives way to a reading toolbar (partials/read-bar)
+            request()->attributes->set('hp.read-bar', ['post' => $post, 'saved' => $saved, 'waShare' => $waShare, 'backTo' => $backTo]);
+        }
     @endphp
     @if (! empty($preview))
         {{-- D251: the desk's preview; readers never see this page --}}
@@ -44,7 +51,11 @@
                 @include('partials.reading-controls', ['where' => 'rail'])
             </div>
         </aside>
-        <nav aria-label="অবস্থান" class="flex flex-wrap items-center text-base text-ink2">
+        {{-- D369: on phones a plain way back replaces the breadcrumb: the previous Hatpakha page, else the piece's section --}}
+        <a href="{{ $backTo[1] }}" data-back data-parent-url="{{ $backTo[1] }}" class="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full bg-peach-light pl-2 pr-4 font-bold md:hidden">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-back-label>{{ $backTo[0] }}</span>
+        </a>
+        <nav aria-label="অবস্থান" class="hidden flex-wrap items-center text-base text-ink2 md:flex">
             @foreach (array_slice($crumbs, 0, -1) as $c)
                 @if (! $loop->first)<span class="px-1" aria-hidden="true">›</span>@endif
                 <a href="{{ $c[1] }}" class="inline-flex min-h-11 items-center hover:text-red">{{ $c[0] }}</a>

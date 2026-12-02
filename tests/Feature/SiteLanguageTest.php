@@ -40,7 +40,7 @@ class SiteLanguageTest extends TestCase
 
         $this->get('/account/reading/')->assertOk()->assertSee('Library')->assertSee('Profile')->assertSee('Settings')->assertSee('Log out');
         $this->makePost(['slug' => 'pub']);
-        $this->get('/pub/')->assertOk()->assertSee('Account')->assertSee('Menu');   // their pages are never shared
+        $this->get('/pub/')->assertOk()->assertSee('Account')->assertSee('My Hatpakha')->assertSee('Search pieces, writers or topics');   // their pages are never shared (D369: the আরও sheet in English)
 
         $this->get('/language/bn/?back=/account/settings/')->assertRedirect('/account/settings/');
         $this->assertNull($reader->fresh()->site_locale);

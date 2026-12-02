@@ -1,6 +1,8 @@
-{{-- D166 (owner, UX-reviewed and tested 2026-11-13): "আরও" in the phone's bottom bar opens this sheet, "সব কিছু": the
-     account first (each row says what is inside it; লগ-আউট right after), this month's issue, the quick links, every
-     section in the open, then the rest. Closes with ✕, the dim area, the phone's back button, Esc, or "আরও" again. --}}
+{{-- D166, redesigned by D369 (owner, 2026-12-02, "build all of it" after a UX review): "আরও" in the phone's bottom bar.
+     Search first (topic chips: people tap more readily than they type Bengali), then the writing cards (লেখা পাঠান beside
+     লেখার ডাক), this week's three things, three short groups of at most five rows, every section folded under
+     "সব বিভাগ", and last "আমার হাতপাখা": nothing on the way says an account is needed. Replaces D166's account-first
+     order and brings back the writing entry D287 took out. Closes with ✕, the dim area, Esc, the phone's back, or "আরও". --}}
 @php
     use App\Support\Url;
     $me = auth()->user();
@@ -14,103 +16,128 @@
         'person' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
         'key' => '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
         'out' => '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
-        'issue' => '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8M8 11h8M8 15h5"/>',
-        'search' => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+        'serial' => '<path d="M4 5h16M4 12h16M4 19h10"/>',
+        'grid' => '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+        'heart' => '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
         'archive' => '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
+        'chat' => '<path d="M4 4h16v12H8l-4 4z"/>',
         'help' => '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',
-        'stack' => '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+        'star' => '<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>',
+        'cal' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        'note' => '<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>',
+        'cap' => '<path d="M4 6l8-3 8 3-8 3z"/><path d="M7 8v5c0 2 2.5 3 5 3s5-1 5-3V8"/>',
+        'save' => '<path d="M6 3h12v18l-6-4-6 4z"/>',
+        'clock' => '<path d="M4 12a8 8 0 1 0 2.3-5.6L4 9"/><path d="M4 4v5h5M12 8v4l3 2"/>',
         'phone' => '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
     ];
-    $row = 'flex min-h-14 items-center gap-3 border-b border-rule px-4 py-2 text-lg font-bold hover:bg-peach-light';
-    $accountRows = $me ? array_values(array_filter([
-        $acct['writer'] ? ['/account', 'pen', __('আমার লেখা'), __('পাঠানো লেখা, সম্পাদকের নোট, ড্রাফট')] : null,
-        ['/account/reading', 'book', __('লাইব্রেরি'), __('সেভ করা লেখা, পড়া চালিয়ে যান, ফলো করছেন')],
-        ['/account/profile', 'person', __('প্রোফাইল'), $acct['writer'] ? __('ছবি, নাম, নিজের কথা') : __('ছবি, নাম')],
-        ['/account/settings', 'key', __('সেটিংস'), __('ই-মেল, পাসওয়ার্ড, সাপ্তাহিক ই-মেল, ফোনে নোটিফিকেশন')],
-        $acct['reviewer'] ? ['/account/review', 'book', __('রিভিউ করার লেখা'), $acct['toReview'] ? __(':countটি লেখা পড়া বাকি', ['count' => \App\Support\Bn::num((string) $acct['toReview'])]) : __('সম্পাদকরা যা পড়তে দিয়েছেন')] : null,   // D168
-    ])) : [];
+    $row = 'flex min-h-14 items-center gap-3 border-b border-rule px-1 py-2 hover:bg-peach-light';
+    $rowLink = fn (string $href, string $ic, string $label, ?string $sub = null) => '<a href="'.e($href).'" class="'.$row.'"'.($path === '/'.trim(parse_url($href, PHP_URL_PATH) ?? '', '/') ? ' aria-current="page"' : '').'>'.$icon($I[$ic]).'<span class="min-w-0 flex-1 text-lg font-bold">'.e($label).($sub ? '<span class="block text-sm font-medium text-ink2">'.e($sub).'</span>' : '').'</span><span class="text-ink2" aria-hidden="true">›</span></a>';
+    $topicsLive = \App\Support\Topics::liveIn();
+    $bnToday = rescue(fn () => \App\Http\Controllers\BanglaCalendarController::todayLine(), null, false);
+    $loginTo = fn (string $next) => Url::to('/login').'?next='.rawurlencode($next);
 @endphp
-<div data-more-sheet hidden class="md:hidden">
-    <button type="button" data-more-close class="fixed inset-0 z-30 block h-full w-full cursor-default bg-navy/55" aria-label="{{ __('মেনু বন্ধ করুন') }}" tabindex="-1"></button>
+<div data-sheet="more" data-more-sheet hidden class="md:hidden">
+    <button type="button" data-sheet-close class="fixed inset-0 z-30 block h-full w-full cursor-default bg-navy/55" aria-label="{{ __('মেনু বন্ধ করুন') }}" tabindex="-1"></button>
     <section id="more-sheet" role="dialog" aria-modal="true" aria-labelledby="more-sheet-h"
         class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[35] flex max-h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] flex-col rounded-t-3xl border-t-2 border-navy bg-paper">
-        <div class="flex flex-none items-center justify-between border-b-2 border-rule px-4 py-3">
-            <h2 id="more-sheet-h" class="font-display text-xl font-extrabold">{{ __('মেনু') }}</h2>
-            <button type="button" data-more-close class="flex h-11 items-center gap-1 rounded-full border-2 border-navy bg-white px-4 font-bold">{{ __('✕ বন্ধ') }}</button>
+        <div class="flex flex-none items-center justify-between px-4 pb-2 pt-3">
+            <h2 id="more-sheet-h" class="font-display text-2xl font-extrabold">{{ __('আরও') }}</h2>
+            <button type="button" data-sheet-close class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-navy bg-white text-lg font-extrabold" aria-label="{{ __('বন্ধ করুন') }}">✕</button>
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
-            {{-- Owner, 2026-11-14 ("পাঠকের কলম and games are not in the menu"): the two things to do every day come first,
-                 above the account, for everyone. --}}
-            <div class="grid grid-cols-2 gap-2 px-3 pt-3">
-                <a href="{{ Url::to('/khela/aaj') }}" class="flex min-h-16 flex-col justify-center rounded-2xl border-2 border-navy bg-peach-light px-3 py-2 font-bold hover:bg-peach">
-                    <span class="text-lg leading-tight">{{ __('খেলা') }}</span><span class="text-sm font-medium text-ink2">@auth{{-- D330 (UX panel): how today stands, for one-tap return --}}@php $gt = \App\Support\GameScores::today(auth()->user()); @endphp@if (collect($gt['groups'])->where('done', true)->count() >= 3){{ __('আজকের দিন পূর্ণ ✓') }}@else{{ __('আজ') }} {{ \App\Support\Bn::num((string) $gt['total']) }} / ৩০০ · {{ __('বাকি আছে') }}@endif @else{{ __('রোজ নতুন ধাঁধা, শব্দজব্দ, কুইজ') }}@endauth</span></a>
-                <a href="{{ Url::to('/kolom') }}" class="flex min-h-16 flex-col justify-center rounded-2xl border-2 border-navy bg-sky-tint px-3 py-2 font-bold hover:bg-sky-light">
-                    <span class="text-lg leading-tight">{{ __('পাঠকের কলম') }}</span><span class="text-sm font-medium text-ink2">{{ __('এ সপ্তাহে আপনিও লিখুন') }}</span></a>
-                {{-- D311 (UX review): today's date at a glance; the calendar and the puja times one tap away --}}
-                @if ($bnToday = rescue(fn () => \App\Http\Controllers\BanglaCalendarController::todayLine(), null, false))
-                    <a href="{{ \App\Support\BanglaDate::url() }}" class="col-span-2 flex min-h-16 flex-col justify-center rounded-2xl border-2 border-navy bg-white px-3 py-2 font-bold hover:bg-peach-light">
-                        <span class="text-lg leading-tight">{{ $bnToday[0] }}</span><span class="text-sm font-medium text-ink2">{{ __('বাংলা ক্যালেন্ডার · পুজোর তিথি ও সময়') }}</span></a>
-                @endif
-            </div>
-            @if ($me)
-                <div class="flex items-center gap-3 px-4 py-3">
-                    @if ($acct['avatar'])<img src="{{ $acct['avatar'] }}" alt="" class="h-12 w-12 flex-none rounded-full border-2 border-navy object-cover">
-                    @else<span class="flex h-12 w-12 flex-none items-center justify-center rounded-full border-2 border-navy bg-peach text-xl font-extrabold" aria-hidden="true">{{ $acct['initial'] }}</span>@endif
-                    <span class="text-xl font-extrabold">{{ __('নমস্কার, :name', ['name' => $acct['first']]) }}</span>
-                </div>
-                @foreach ($accountRows as [$href, $ic, $label, $sub])
-                    @php($here = $path === $href)
-                    <a href="{{ Url::to($href) }}" class="{{ $row }}" @if ($here) aria-current="page" @endif>
-                        {!! $icon($I[$ic]) !!}
-                        <span class="min-w-0 flex-1">{{ $label }}<span class="block text-sm font-medium text-ink2">{{ $sub }}</span></span>
-                        @if ($here)<span class="flex-none rounded-full bg-navy px-2.5 py-0.5 text-sm text-white">{{ __('এখানে আছেন') }}</span>
-                        @elseif ($ic === 'pen' && $acct['act'] > 0)<span class="flex-none text-sm text-red">● {{ __(':countটি কাজ আছে', ['count' => \App\Support\Bn::num((string) $acct['act'])]) }} ›</span>
-                        @else<span class="flex-none text-ink2" aria-hidden="true">›</span>@endif
-                    </a>
-                    @if ($ic === 'pen')
-                        <a href="{{ Url::to('/submit') }}" class="{{ $row }} text-red"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-red text-lg text-white" aria-hidden="true">+</span><span class="flex-1">{{ __('নতুন লেখা পাঠান') }}</span><span aria-hidden="true">›</span></a>
-                    @endif
-                @endforeach
-                {{-- D169: the menus and account in বাংলা or English --}}
-                <div class="flex min-h-14 items-center gap-3 border-b border-rule px-4 py-2"><span class="flex-1 text-lg font-bold">{{ __('ভাষা') }} <span class="text-ink2">· Language</span></span>@include('partials.language-switch')</div>
-                <form method="POST" action="{{ Url::to('/logout') }}">@csrf
-                    <button class="{{ $row }} w-full text-left">{!! $icon($I['out']) !!}<span class="flex-1">{{ __('লগ আউট') }}<span class="block text-sm font-medium text-ink2">{{ __('পরে আবার ই-মেল আর পাসওয়ার্ড দিয়ে সাইন ইন করবেন') }}</span></span></button>
-                </form>
-            @else
-                <div class="px-4 pb-2 pt-4">
-                    <p>{{ __('অ্যাকাউন্ট থাকলে লেখা সেভ করে পরে পড়তে পারবেন, আর কোথায় থেমেছিলেন তা মনে থাকবে।') }}</p>
-                    <a href="{{ Url::to('/login') }}" class="mt-3 flex h-12 items-center justify-center rounded-full bg-red font-bold text-white shadow-[3px_3px_0_#13212C]">{{ __('সাইন ইন') }}</a>
-                    <p class="mt-2 text-center text-ink2">{{ __('নতুন?') }} <a href="{{ Url::to('/register') }}" class="font-bold text-sky-night underline">{{ __('সাইন আপ') }}</a> {{ __('(বিনা পয়সায়)') }}</p>
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
+            <form method="GET" action="{{ Url::to('/search') }}" role="search" class="flex min-h-12 items-center gap-2 rounded-2xl border-2 border-navy bg-white px-3">
+                <svg class="h-5 w-5 flex-none text-ink2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <label for="more-q" class="sr-only">{{ __('খুঁজুন') }}</label>
+                <input id="more-q" name="q" type="search" enterkeyhint="search" placeholder="{{ __('লেখা, লেখক বা বিষয় খুঁজুন') }}" class="min-w-0 flex-1 border-0 bg-transparent py-2 text-base outline-none focus:ring-0">
+            </form>
+            @if ($topicsLive)
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                    @foreach (array_slice($topicsLive, 0, 4, true) as $tSlug => $tName)
+                        <a href="{{ \App\Support\Topics::url($tSlug) }}" class="inline-flex min-h-10 items-center rounded-full bg-peach-light px-3 text-sm font-bold">{{ $tName }}</a>
+                    @endforeach
                 </div>
             @endif
 
-            @if ($issue)
-                <a href="{{ $issue->url() }}" class="mx-4 mt-3 flex min-h-14 items-center gap-3 rounded-2xl bg-red px-4 text-lg font-bold text-white">{!! $icon($I['issue']) !!}<span class="flex-1">{{ __('এই মাসের সংখ্যা: :title', ['title' => $issue->title]) }}</span><span aria-hidden="true">›</span></a>
-            @endif
-            <div class="mt-2">
-                <a href="{{ Url::to('/search') }}" class="{{ $row }}">{!! $icon($I['search']) !!}<span class="flex-1">{{ __('সার্চ') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ Url::to('/archive') }}" class="{{ $row }}">{!! $icon($I['archive']) !!}<span class="flex-1">{{ __('পুরনো লেখা') }}<span class="block text-sm font-medium text-ink2">{{ __(':year থেকে, বছর ধরে (আর্কাইভ)', ['year' => \App\Support\Bn::num(2012)]) }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ Url::to('/lekhok') }}" class="{{ $row }}">{!! $icon($I['person']) !!}<span class="flex-1">{{ __('লেখকেরা') }}<span class="block text-sm font-medium text-ink2">{{ __('সব লেখক, নাম ধরে') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ Url::to('/janun') }}" class="{{ $row }}">{!! $icon($I['book']) !!}<span class="flex-1">{{ __('জেনে রাখুন') }}<span class="block text-sm font-medium text-ink2">{{ __('বাংলা ক্যালেন্ডার, পুজোর নিয়ম ও মন্ত্র, প্রবাদ, বানান') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>   {{-- D311 --}}
-                @foreach (\App\Http\Controllers\ShelfController::live() as $shelfSlug => $shelfName)
-                    <a href="{{ Url::to('/tak/'.$shelfSlug) }}" class="{{ $row }}">{!! $icon($I['stack']) !!}<span class="flex-1">{{ __($shelfName) }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
-                @endforeach
-                @if ($issue)<a href="{{ Url::to('/sonkha') }}" class="{{ $row }}">{!! $icon($I['issue']) !!}<span class="flex-1">{{ __('সব সংখ্যা') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>@endif
-                <a href="{{ Url::to('/contact-us') }}" class="{{ $row }}">{!! $icon($I['help']) !!}<span class="flex-1">{{ __('সাহায্য ও যোগাযোগ') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
+            <div class="mt-4 grid grid-cols-2 gap-2.5">
+                <a href="{{ Url::to('/submit') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl bg-red p-3 text-white shadow-[3px_3px_0_#13212C]">{!! $icon($I['pen']) !!}<span class="text-lg font-extrabold">{{ __('লেখা পাঠান') }}</span><span class="text-sm">{{ __('গল্প, কবিতা, প্রবন্ধ · বিনামূল্যে') }}</span></a>
+                <a href="{{ Url::to('/lekhar-dak') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl border-2 border-navy bg-sky-tint p-3 text-sky-night">{!! $icon('<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>') !!}<span class="text-lg font-extrabold">{{ __('লেখার ডাক') }}</span><span class="text-sm">{{ __('চলতি বিষয় ও আহ্বান') }}</span></a>
             </div>
-            @foreach ($menu['groups'] as $g)
-                <p class="px-4 pb-1 pt-4 text-sm font-extrabold text-ink2">{{ __($g['label']) }}</p>
-                <ul class="grid grid-cols-2 gap-1.5 px-3">
-                    @foreach ($g['links'] as [$name, $href, $lang])
-                        <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="flex min-h-12 items-center rounded-xl border border-rule bg-white px-3 font-bold leading-tight hover:bg-peach-light">{{ $name }}</a></li>
-                    @endforeach
-                </ul>
-            @endforeach
-            <p class="px-4 pb-1 pt-4 text-sm font-extrabold text-ink2">{{ __('আরও') }}</p>
-            @if (\App\Models\Collection::live())
-                <a href="{{ Url::to('/sonkolon') }}" class="{{ $row }}">{!! $icon($I['stack']) !!}<span class="flex-1">{{ __('বিষয় ধরে বাছাই করা লেখা') }}<span class="block text-sm font-medium text-ink2">{{ __('সংকলন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
-            @endif
-            <a href="{{ Url::to('/app') }}" data-app-link class="{{ $row }} border-b-0">{!! $icon($I['phone']) !!}<span class="flex-1">{{ __('হাতপাখা ফোনে রাখুন') }}<span class="block text-sm font-medium text-ink2">{{ __('অ্যাপের মতো, হোম স্ক্রিন থেকে খুলুন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+            {{-- Signed in (UX review, 2026-12-02): "আমার হাতপাখা" right under the writing cards, not at the bottom. --}}
+            @auth
+                <section aria-labelledby="mine-h" class="mt-3 rounded-2xl bg-peach-light px-3">
+                    <div class="flex items-center gap-3 border-b border-rule py-2.5">
+                        @if ($acct['avatar'])<img src="{{ $acct['avatar'] }}" alt="" class="h-11 w-11 flex-none rounded-full border-2 border-navy object-cover">
+                        @else<span class="flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy bg-white text-lg font-extrabold" aria-hidden="true">{{ $acct['initial'] }}</span>@endif
+                        <span class="min-w-0 flex-1"><span id="mine-h" class="block text-sm font-bold text-ink2">{{ __('আমার হাতপাখা') }}</span><span class="block text-lg font-extrabold">{{ __('নমস্কার, :name', ['name' => $acct['first']]) }}</span></span>
+                    </div>
+                    @if ($acct['writer'])
+                        <a href="{{ Url::to('/account/writings') }}{{ $acct['act'] > 0 ? '?status=action' : '' }}" class="{{ $row }}">{!! $icon('<path d="M4 12l16-8-6 16-2-6z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('আমার জমা দেওয়া লেখা') }}</span>
+                            @if ($acct['act'] > 0)<span class="flex-none rounded-full bg-red px-2 text-sm font-extrabold text-white">{{ \App\Support\Bn::num((string) $acct['act']) }}<span class="sr-only"> {{ __('টি লেখায় সম্পাদকের নতুন কথা') }}</span></span>@else<span class="text-ink2" aria-hidden="true">›</span>@endif</a>
+                    @endif
+                    {!! $rowLink(Url::to('/account/reading').'#saved', 'save', __('সেভ করা লেখা')) !!}
+                    {!! $rowLink(Url::to('/account/reading').'#history', 'clock', __('পড়ার ইতিহাস')) !!}
+                    @if ($acct['reviewer']){!! $rowLink(Url::to('/account/review'), 'book', __('রিভিউ করার লেখা'), $acct['toReview'] ? __(':countটি লেখা পড়া বাকি', ['count' => \App\Support\Bn::num((string) $acct['toReview'])]) : null) !!}@endif
+                    <a href="{{ Url::to('/account/settings') }}" class="{{ $row }} border-b-0">{!! $icon($I['person']) !!}<span class="flex-1 text-lg font-bold">{{ __('প্রোফাইল ও সেটিংস') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                </section>
+            @endauth
+            <div class="mt-2.5 grid grid-cols-3 gap-2">
+                <a href="{{ Url::to('/kolom') }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('এ সপ্তাহে') }}</span><span class="font-extrabold leading-tight">{{ __('পাঠকের কলম') }}</span></a>
+                <a href="{{ \App\Support\BanglaDate::url() }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('আজ') }}</span><span class="font-extrabold leading-tight">{{ $bnToday ? preg_replace('/^আজ\s*/u', '', \Illuminate\Support\Str::before($bnToday[0], ' (')) : __('বাংলা ক্যালেন্ডার') }}</span></a>
+                @if ($issue)
+                    <a href="{{ $issue->url() }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('এই মাসের') }}</span><span class="font-extrabold leading-tight">{{ \Illuminate\Support\Str::limit($issue->title, 18) }}</span></a>
+                @else
+                    <a href="{{ Url::to('/sonkha') }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('সব') }}</span><span class="font-extrabold leading-tight">{{ __('সংখ্যা') }}</span></a>
+                @endif
+            </div>
+
+            <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>
+            {!! $rowLink(Url::to('/dharabahik'), 'serial', __('ধারাবাহিক'), __('পর্বে পর্বে চলা লেখা')) !!}
+            @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
+            {!! $rowLink(Url::to('/lekhok'), 'person', __('লেখকেরা'), __('সব লেখক, নাম ধরে')) !!}
+            {!! $rowLink(Url::to('/pathoker-pochhondo'), 'heart', __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')) !!}
+            {!! $rowLink(Url::to('/archive'), 'archive', __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num(2012)])) !!}
+
+            <p class="mt-5 text-sm font-bold text-ink2">{{ __('লিখুন ও অংশ নিন') }}</p>
+            {!! $rowLink(Url::to('/kolom'), 'chat', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
+            {!! $rowLink(Url::to('/submissions'), 'help', __('লেখা পাঠানোর নিয়ম'), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
+            {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('লেখকদের জন্য হাতপাখা'), __('শংসাপত্র, লেখকের পাতা, পাঠকের সাড়া')) !!}
+
+            <p class="mt-5 text-sm font-bold text-ink2">{{ __('জেনে রাখুন ও শিখুন') }}</p>
+            {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), __('তারিখ, উৎসব, সময়')) !!}
+            {!! $rowLink(Url::to('/janun'), 'note', __('জেনে রাখুন'), __('মন্ত্র, প্রবাদ, বানান')) !!}
+            {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')) !!}
+
+            <details class="mt-5 rounded-2xl border-2 border-navy px-3">
+                <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-extrabold [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>
+                @foreach ($menu['groups'] as $g)
+                    <p class="pb-1 pt-2 text-sm font-extrabold text-ink2">{{ __($g['label']) }}</p>
+                    <ul class="grid grid-cols-2 gap-1.5 pb-2">
+                        @foreach ($g['links'] as [$name, $href, $lang])
+                            <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="flex min-h-12 items-center rounded-xl border border-rule bg-white px-3 font-bold leading-tight hover:bg-peach-light">{{ $name }}</a></li>
+                        @endforeach
+                    </ul>
+                @endforeach
+                @if (\App\Models\Collection::live())
+                    <a href="{{ Url::to('/sonkolon') }}" class="mb-3 flex min-h-12 items-center rounded-xl border border-rule bg-white px-3 font-bold">{{ __('সংকলন') }} · {{ __('বিষয় ধরে বাছাই করা লেখা') }}</a>
+                @endif
+            </details>
+
+            {{-- Guest (UX review, 2026-12-02): one compact box near the end; the reason to sign in is told here once. --}}
+            @guest
+                <section aria-labelledby="mine-h" class="mt-5 rounded-2xl bg-peach-light p-4">
+                    <h3 id="mine-h" class="text-lg font-extrabold">{{ __('আমার হাতপাখা') }}</h3>
+                    <p class="mt-1 text-sm text-ink2">{{ __('প্রিয় লেখা সেভ করুন, পড়ার ইতিহাস রাখুন ও নিজের লেখা পরিচালনা করুন।') }}</p>
+                    <p class="mt-1"><a href="{{ Url::to('/login') }}" class="inline-flex min-h-11 items-center font-extrabold text-red">{{ __('সাইন ইন') }}</a> <span class="text-red" aria-hidden="true">/</span> <a href="{{ Url::to('/register') }}" class="inline-flex min-h-11 items-center font-extrabold text-red">{{ __('নতুন অ্যাকাউন্ট') }}</a></p>
+                </section>
+            @endguest
+            <p class="mt-3 flex flex-wrap items-center gap-x-1 text-sm text-ink2">
+                @auth
+                    <form method="POST" action="{{ Url::to('/logout') }}" class="inline">@csrf<button class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('লগ আউট') }}</button></form><span aria-hidden="true">·</span>
+                @endauth
+                @include('partials.language-switch', ['class' => 'inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline'])<span aria-hidden="true">·</span>
+                <a href="{{ Url::to('/contact-us') }}" class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('সাহায্য ও যোগাযোগ') }}</a><span data-app-link aria-hidden="true">·</span>
+                <a href="{{ Url::to('/app') }}" data-app-link class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('অ্যাপ ইনস্টল') }}</a>
+            </p>
         </div>
     </section>
 </div>

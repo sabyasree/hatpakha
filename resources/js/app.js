@@ -163,12 +163,12 @@ document.querySelectorAll('form[data-toggle]').forEach((form) => {
                 const c = btn.querySelector('[data-count]');
                 if (c) c.textContent = d.count ? new Intl.NumberFormat('bn-BD').format(d.count) : '';
             } else {
-                btn.textContent = d.on ? btn.dataset.on : btn.dataset.off;
+                (btn.querySelector('[data-label]') || btn).textContent = d.on ? btn.dataset.on : btn.dataset.off;
                 if (kind === 'save') {
                     // C3: the side rail and the buttons under the piece say the same
                     [...document.querySelectorAll('form[data-toggle="save"]')].filter((f) => f.action === form.action).forEach((f) => {
                         const b = f.querySelector('button');
-                        b.textContent = d.on ? b.dataset.on : b.dataset.off;
+                        (b.querySelector('[data-label]') || b).textContent = d.on ? b.dataset.on : b.dataset.off;   // D369: the reading toolbar keeps its icon
                         b.setAttribute('aria-pressed', d.on ? 'true' : 'false');
                         b.classList.toggle('bg-navy', d.on); b.classList.toggle('text-white', d.on); b.classList.toggle('bg-white', !d.on);
                     });
@@ -550,57 +550,92 @@ const hpPush = (() => {
     if (hpStandalone()) setTimeout(show, 1500);
 })();
 
-// D166: "আরও" in the phone's bottom bar opens the "সব কিছু" sheet. It closes with ✕ বন্ধ করুন, the dim area, Esc,
-// "আরও" again, or the phone's back button (opening adds a history step, so back closes the sheet, not the page).
+// D166, D369: the phone's bottom-bar sheets (পড়ুন, লিখুন, আরও). One open at a time. Each closes with ✕, the dim area,
+// Esc, its tab again, or the phone's back button (opening adds a history step, so back closes the sheet, not the page).
+// The centre "লিখুন" is a real link to the form: without this script it simply opens the form.
 (() => {
-    const sheet = document.querySelector('[data-more-sheet]');
-    const opener = document.querySelector('[data-more-open]');
-    if (!sheet || !opener) return;
-    const panel = sheet.querySelector('[role=dialog]');
-    let open = false;
-    const focusables = () => [...panel.querySelectorAll('a[href], button, input, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hidden);
-    const show = () => {
-        if (open) return;
-        open = true;
-        sheet.hidden = false;
-        opener.setAttribute('aria-expanded', 'true');
+    const sheets = new Map([...document.querySelectorAll('[data-sheet]')].map((el) => [el.dataset.sheet, el]));
+    if (!sheets.size) return;
+    let current = null;
+    let opener = null;
+    const panelOf = (el) => el.querySelector('[role=dialog]');
+    const openersOf = (name) => document.querySelectorAll(`[data-sheet-open="${name}"]`);
+    const show = (name, from) => {
+        const el = sheets.get(name);
+        if (!el) return;
+        if (current === name) { hide(false); return; }
+        const switching = !!current;
+        if (current) hide(true, true);
+        current = name;
+        opener = from;
+        el.hidden = false;
+        const sc = panelOf(el).querySelector('.overflow-y-auto');
+        if (sc) { try { sc.scrollTop = Number(sessionStorage.getItem('hp.sheet.' + name) || 0); } catch (e) { /* storage off */ } }   // the আরও menu opens where it was left
+        openersOf(name).forEach((b) => b.setAttribute('aria-expanded', 'true'));
         document.documentElement.style.overflow = 'hidden';
-        document.querySelectorAll('[data-install]').forEach((el) => { el.dataset.wasHidden = el.hidden ? '1' : ''; el.hidden = true; });
-        history.pushState({ hpMore: true }, '');
-        panel.querySelector('[data-more-close]')?.focus();
+        document.querySelectorAll('[data-install]').forEach((i) => { i.dataset.wasHidden = i.hidden ? '1' : ''; i.hidden = true; });
+        // switching from one sheet to another replaces the step instead of adding a second one
+        history[switching ? 'replaceState' : 'pushState']({ ...(history.state || {}), hpSheet: name }, '');
+        panelOf(el).querySelector('[data-sheet-close]:not([tabindex="-1"])')?.focus();
     };
-    const hide = (fromHistory) => {
-        if (!open) return;
-        open = false;
-        sheet.hidden = true;
-        opener.setAttribute('aria-expanded', 'false');
+    const hide = (fromHistory, keepStep) => {
+        if (!current) return;
+        const el = sheets.get(current);
+        const sc = panelOf(el).querySelector('.overflow-y-auto');
+        if (sc) { try { sessionStorage.setItem('hp.sheet.' + current, String(Math.round(sc.scrollTop))); } catch (e) { /* storage off */ } }
+        el.hidden = true;
+        openersOf(current).forEach((b) => b.setAttribute('aria-expanded', 'false'));
+        current = null;
         document.documentElement.style.overflow = '';
-        document.querySelectorAll('[data-install]').forEach((el) => { if (el.dataset.wasHidden === '') el.hidden = false; });
-        if (!fromHistory && history.state && history.state.hpMore) history.back();
-        opener.focus();
+        document.querySelectorAll('[data-install]').forEach((i) => { if (i.dataset.wasHidden === '') i.hidden = false; });
+        if (!fromHistory && !keepStep && history.state && history.state.hpSheet) history.back();
+        opener?.focus();
     };
-    opener.addEventListener('click', () => (open ? hide(false) : show()));
-    sheet.querySelectorAll('[data-more-close]').forEach((b) => b.addEventListener('click', () => hide(false)));
-    addEventListener('popstate', () => hide(true));
+    document.querySelectorAll('[data-sheet-open]').forEach((b) => b.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        show(b.dataset.sheetOpen, b);
+    }));
+    sheets.forEach((el) => {
+        el.querySelectorAll('[data-sheet-close]').forEach((b) => b.addEventListener('click', () => hide(false)));
+        // Swipe down to close (UX review): only when the list is at its top, so scrolling the list still works.
+        const panel = panelOf(el);
+        const sc = panel.querySelector('.overflow-y-auto');
+        let y0 = null;
+        let dy = 0;
+        panel.addEventListener('touchstart', (e) => { y0 = (!sc || sc.scrollTop <= 0 || !sc.contains(e.target)) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+        panel.addEventListener('touchmove', (e) => {
+            if (y0 === null) return;
+            dy = e.touches[0].clientY - y0;
+            if (dy > 0) panel.style.transform = `translateY(${dy}px)`;
+        }, { passive: true });
+        panel.addEventListener('touchend', () => {
+            panel.style.transform = '';
+            if (y0 !== null && dy > 90) hide(false);
+            y0 = null;
+        });
+        // Following a link inside a sheet: first take back the history step the sheet added, then go (so "back" on
+        // the next page returns to this page, not to this page with the sheet).
+        panelOf(el).addEventListener('click', (e) => {
+            const a = e.target.closest('a[href]');
+            if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !(history.state && history.state.hpSheet)) return;
+            e.preventDefault();
+            try { sessionStorage.setItem('hp.sheet.' + el.dataset.sheet, String(Math.round(sc?.scrollTop || 0))); } catch (x) { /* storage off */ }
+            current = null;
+            addEventListener('popstate', () => location.assign(a.href), { once: true });
+            history.back();
+        });
+    });
+    addEventListener('popstate', () => { if (current) hide(true); });
     addEventListener('keydown', (e) => {
-        if (!open) return;
+        if (!current) return;
         if (e.key === 'Escape') hide(false);
         if (e.key === 'Tab') {
-            const f = focusables();
+            const f = [...panelOf(sheets.get(current)).querySelectorAll('a[href], button, input, summary, [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null);
             if (!f.length) return;
             if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
             else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
         }
-    });
-    // Following a link inside the sheet: first take back the history step the sheet added, then go (so "back" on the
-    // next page returns to this page, not to this page with the sheet).
-    panel.addEventListener('click', (e) => {
-        const a = e.target.closest('a[href]');
-        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !(history.state && history.state.hpMore)) return;
-        e.preventDefault();
-        open = false;
-        addEventListener('popstate', () => location.assign(a.href), { once: true });
-        history.back();
     });
 })();
 
@@ -1059,4 +1094,155 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
         msg.textContent = 'Saved. Share it on WhatsApp, Instagram or Facebook.';
     });
     draw();
+})();
+
+// D369 (owner, after a UX review): going back, the reading toolbar, sheets that close with a swipe.
+// Back: to the previous Hatpakha page when the reader came from one (its scroll position kept), otherwise up to the
+// page's parent (a piece → its section or serial; elsewhere → home). location.replace for the parent, so no loop.
+(() => {
+    const st = history.state || {};
+    if (st.hpDepth === undefined) {
+        let fromUs = false;
+        try { fromUs = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* bad referrer */ }
+        let prev = 0;
+        try { prev = Number(sessionStorage.getItem('hp.depth') || 0); } catch (e) { /* storage off */ }
+        st.hpDepth = fromUs ? prev + 1 : 0;
+        try { history.replaceState(st, ''); } catch (e) { /* ignore */ }
+    }
+    try { sessionStorage.setItem('hp.depth', String(st.hpDepth)); } catch (e) { /* storage off */ }
+    if (st.hpDepth > 0) document.querySelectorAll('[data-back-label]').forEach((l) => { l.textContent = 'ফিরুন'; });
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-back]');
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if ((history.state?.hpDepth || 0) > 0) history.back();
+        else location.replace(a.dataset.parentUrl || document.querySelector('[data-back][data-parent-url]')?.dataset.parentUrl || '/');
+    });
+    // The installed app has no browser bar (iPhone has no back at all): a back and a share button in the header.
+    if (hpStandalone()) {
+        if (location.pathname !== '/') document.querySelectorAll('[data-app-back]').forEach((b) => { b.hidden = false; });
+        document.querySelectorAll('[data-app-share]').forEach((b) => {
+            b.hidden = false;
+            b.addEventListener('click', () => {
+                const url = location.origin + location.pathname;
+                if (navigator.share) navigator.share({ title: document.title, url }).catch(() => {});
+                else navigator.clipboard?.writeText(url);
+            });
+        });
+        // হোম tapped on the home page: to the top and fresh (no pull-to-refresh on iPhone)
+        document.querySelector('[data-bottom-nav] a[aria-current="page"]')?.addEventListener('click', (e) => {
+            if (location.pathname !== '/') return;
+            e.preventDefault();
+            scrollTo({ top: 0 });
+            location.reload();
+        });
+    }
+})();
+
+// D369: the reading toolbar. Inside the text of a piece (phones) the bottom bar gives way to it; scrolling down hides it,
+// a small scroll up brings it back; it never shows over an ad (AdSense: nothing floats over an ad); at "সমাপ্ত" the
+// bottom bar returns. A guest's unfinished piece is remembered on this device only (for "পড়া চালিয়ে যান").
+(() => {
+    const bar = document.querySelector('[data-read-bar]');
+    const nav = document.querySelector('[data-bottom-nav]');
+    const art = document.querySelector('[data-reading]');
+    const text = art?.querySelector('.prose-bn, .poem-bn');
+    if (!bar || !nav || !text) return;
+    const end = art.querySelector('.hp-mark');
+    const panel = document.querySelector('[data-read-bar-panel]');
+    const sizeBtn = bar.querySelector('[data-read-bar-size-open]');
+    const left = bar.querySelector('[data-read-left]');
+    const minutes = Number(bar.dataset.minutes || 0);
+    const bn = (n) => new Intl.NumberFormat('bn-BD').format(n);
+    const small = matchMedia('(max-width: 767px)');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let mode = 'nav';
+    let hidden = false;
+    let lastY = scrollY;
+    let acc = 0;
+    const closePanel = () => { if (panel && !panel.hidden) { panel.hidden = true; sizeBtn?.setAttribute('aria-expanded', 'false'); } };
+    const set = (m, barHidden) => {
+        const showBar = m === 'read' && !barHidden;
+        if (still.matches) { nav.style.transition = 'none'; bar.style.transition = 'none'; }
+        nav.style.transform = m === 'nav' ? '' : 'translateY(110%)';
+        nav.inert = m !== 'nav';
+        bar.style.transform = showBar ? 'translateY(0)' : 'translateY(110%)';
+        bar.inert = !showBar;
+        if (!showBar) closePanel();
+        mode = m;
+    };
+    const adInBand = () => [...document.querySelectorAll('.hp-ad')].some((a) => {
+        const r = a.getBoundingClientRect();
+        return r.height > 0 && r.bottom > innerHeight - 96 && r.top < innerHeight;
+    });
+    const progress = () => {
+        const r = text.getBoundingClientRect();
+        const span = Math.max(1, r.height - innerHeight * 0.6);
+        return Math.min(1, Math.max(0, -r.top / span));
+    };
+    const remember = (p) => {
+        if (bar.dataset.guest === undefined) return;
+        try {
+            if (p > 0.97) localStorage.removeItem('hp.lastRead');
+            else if (p > 0.05) localStorage.setItem('hp.lastRead', JSON.stringify({ u: location.pathname, t: bar.dataset.title, p: Math.round(p * 100), at: Date.now() }));
+        } catch (e) { /* private window */ }
+    };
+    const tick = () => {
+        if (!small.matches) { set('nav'); return; }
+        const tTop = text.getBoundingClientRect().top;
+        const eTop = end ? end.getBoundingClientRect().top : Infinity;
+        const inText = tTop < innerHeight * 0.33 && eTop > innerHeight * 0.85;
+        const y = scrollY;
+        const d = y - lastY;
+        lastY = y;
+        const p = progress();
+        if (left && minutes) left.textContent = p < 0.98 ? `${bn(Math.max(1, Math.ceil(minutes * (1 - p))))} মিনিট বাকি` : '';
+        if (!inText) { acc = 0; hidden = false; set('nav'); return; }
+        if (y < 0 || y + innerHeight > document.documentElement.scrollHeight) return;   // iPhone's bounce
+        acc = (d > 0) === (acc > 0) ? acc + d : d;
+        if (acc > 24) hidden = true;
+        if (acc < -48) hidden = false;
+        if (bar.contains(document.activeElement) || (panel && !panel.hidden)) hidden = false;
+        set('read', hidden || adInBand());
+    };
+    let raf = 0;
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); }); }, { passive: true });
+    addEventListener('resize', tick);
+    addEventListener('pagehide', () => remember(progress()));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') remember(progress()); });
+    bar.addEventListener('focusin', () => { if (mode === 'read') set('read', false); });
+    sizeBtn?.addEventListener('click', () => {
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        sizeBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+    });
+    const audioBtn = bar.querySelector('[data-read-audio]');
+    const audio = document.querySelector('[data-reading] audio');
+    if (audioBtn && audio) {
+        const label = audioBtn.querySelector('[data-read-audio-label]');
+        const sync = () => { label.textContent = audio.paused ? audioBtn.dataset.play : audioBtn.dataset.pause; };
+        audioBtn.addEventListener('click', () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
+        audio.addEventListener('play', sync);
+        audio.addEventListener('pause', sync);
+    }
+    // a guest's "পড়া চালিয়ে যান" (#resume-N): the signed-in reader's own code above handles theirs
+    const rs = location.hash.match(/^#resume-(\d{1,3})$/);
+    if (rs && !document.querySelector('[data-read-track]')) {
+        const r = text.getBoundingClientRect();
+        scrollTo({ top: Math.max(0, scrollY + r.top + (r.height * Math.min(95, +rs[1])) / 100 - innerHeight * 0.6) });
+    }
+    tick();
+})();
+
+// D369: a guest's "পড়া চালিয়ে যান" in the পড়ুন sheet, from this device only.
+(() => {
+    const slot = document.querySelector('[data-local-resume]');
+    if (!slot) return;
+    let last = null;
+    try { last = JSON.parse(localStorage.getItem('hp.lastRead') || 'null'); } catch (e) { /* none */ }
+    if (!last || !last.u || last.u === location.pathname || !/^\/[^/]/.test(last.u) || Date.now() - (last.at || 0) > 30 * 864e5) return;
+    slot.href = `${last.u}#resume-${Number(last.p) || 0}`;
+    slot.querySelector('[data-local-resume-title]').textContent = String(last.t || '').slice(0, 120);
+    slot.querySelector('[data-local-resume-pct]').textContent = new Intl.NumberFormat('bn-BD').format(Number(last.p) || 0);
+    slot.hidden = false;
 })();

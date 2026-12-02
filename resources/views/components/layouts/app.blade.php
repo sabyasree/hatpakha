@@ -106,6 +106,10 @@
 
     <header class="border-b-2 border-navy bg-paper">
         <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-5 px-5 py-3 max-[359px]:gap-2 max-[359px]:px-4">
+            {{-- D369: only in the installed app (no browser bar there; iPhone has no back at all): back, left of the logo --}}
+            <button type="button" data-back data-app-back hidden aria-label="{{ __('ফিরে যান') }}" class="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy bg-paper max-[359px]:-mr-1">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
             <a href="{{ url('/') }}/" class="flex flex-none flex-col items-end" aria-label="{{ __('হাতপাখা — প্রথম পাতা') }}">
                 <img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-9 w-auto max-[359px]:h-7 md:h-12">
                 <span class="-mt-1 text-[11px] font-bold max-[359px]:text-[9px]">ISSN: 2321-3035</span>
@@ -141,6 +145,10 @@
                         <x-menu-panel :menu="$menu" />
                     </div>
                 </details>
+                {{-- D369: the installed app has no address bar to copy a link from --}}
+                <button type="button" data-app-share hidden class="flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-peach-light max-[359px]:w-10" aria-label="{{ __('শেয়ার') }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
+                </button>
                 <a href="{{ \App\Support\Url::to('/search') }}" class="flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-peach-light max-[359px]:w-10" aria-label="{{ __('সার্চ') }}" title="{{ __('সার্চ') }}">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg>
                 </a>
@@ -234,46 +242,59 @@
     @endif
 
     {{-- Mobile bottom tab bar (mobile UX review): icons, the current tab in red, the centre as a raised sticker, safe-area padding.
-         D287 (owner, after trying "সংখ্যা" there: "+ লিখুন is good, so writers will easily find it"): the raised centre stays
-         "+ লিখুন"; this month's issue is in the আরও sheet and in the computer's top menu. --}}
+         D369 (owner, 2026-12-02, "build all of it" after the UX review; replaces D311's five tabs): হোম · পড়ুন · লিখুন · খেলা · আরও.
+         কবিতা and গল্প became one "পড়ুন" sheet; খেলা took the free slot (the one thing that is new every day); the raised
+         centre "লিখুন" opens a sheet (a plain link to the form without JavaScript). On a piece the bar gives way to the
+         reading toolbar while the reader is inside the text (partials/read-bar). --}}
     @php
+        $hpReading = request()->is('category/*', 'dharabahik*', 'sonkha*', 'bishoy*', 'tak/*', 'archive*', 'sonkolon*', 'lekhok*')
+            || (($seo->type ?? null) === 'article' && ! request()->is('janun*', 'khela*'));
+        $hpGameDot = auth()->check() && rescue(fn () => \App\Support\GameScores::lifetime(auth()->user()) > 0
+            && collect(\App\Support\GameScores::today(auth()->user())['groups'])->where('done', true)->count() < 3, false, false);
         $tabs = [
             [__('হোম'), url('/').'/', request()->is('/'), 'home'],
-            [__('কবিতা'), \App\Support\Url::to('/category/poetry'), request()->is('category/poetry*'), 'poem'],
-            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*'), 'write'],
-            [__('গল্প'), \App\Support\Url::to('/category/short-stories'), request()->is('category/short-stories*'), 'story'],
-            [__('আরও'), '#more-sheet', false, 'more'],   // D166 (owner): "আরও" opens one sheet with everything, the account included
+            [__('পড়ুন'), '#porun-sheet', $hpReading, 'read'],
+            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*', 'golpo-kobita-likhun*', 'lekhar-dak*'), 'write'],
+            [__('খেলা'), \App\Support\Url::to('/khela/aaj'), request()->is('khela*'), 'game'],
+            [__('আরও'), '#more-sheet', false, 'more'],   // D166: "আরও" opens one sheet with everything
         ];
         $icons = [
             'home' => '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
-            'poem' => '<path d="M20 4c-7 1-12 6-13 13l-3 3"/><path d="M7 17c4 0 8-3 9-8"/>',
+            'read' => '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
             'write' => '<path d="M12 5v14M5 12h14"/>',
-            'story' => '<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',
+            'game' => '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/>',
             'more' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
         ];
     @endphp
     @unless (request()->is('sonkha/*/boi*') || request()->attributes->get('hp.no-bottom-nav'))
+    @include('partials.sheets.porun')
+    @include('partials.sheets.likhun')
     @include('partials.more-sheet', ['menu' => $menu])
-    <nav aria-label="{{ __('প্রধান') }}" data-bottom-nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-navy bg-paper pb-[env(safe-area-inset-bottom)] text-[13px] font-bold md:hidden">
+    <nav aria-label="{{ __('প্রধান') }}" data-bottom-nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-navy bg-paper pb-[env(safe-area-inset-bottom)] text-[13px] font-bold transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">
         @foreach ($tabs as [$label, $href, $on, $ic])
             @if ($ic === 'write')
-                <a href="{{ $href }}" data-tab-centre class="flex h-16 flex-col items-center justify-center" @if ($on) aria-current="page" @endif>
+                <a href="{{ $href }}" data-tab-centre data-sheet-open="likhun" aria-controls="likhun-sheet" class="flex h-16 flex-col items-center justify-center" @if ($on) aria-current="page" @endif>
                     <span class="-mt-5 flex h-11 w-11 items-center justify-center rounded-full border-2 border-navy bg-red text-white shadow-[2px_2px_0_#13212C]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">{!! $icons[$ic] !!}</svg></span>
                     <span class="mt-0.5 text-red">{{ $label }}</span>
                 </a>
-            @elseif ($ic === 'more')
-                <button type="button" data-more-open aria-controls="more-sheet" aria-expanded="false" class="flex h-16 flex-col items-center justify-center gap-0.5 font-bold aria-expanded:text-red">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">{!! $icons[$ic] !!}</svg>
+            @elseif ($ic === 'more' || $ic === 'read')
+                @php($sheet = $ic === 'more' ? 'more' : 'porun')
+                <button type="button" data-sheet-open="{{ $sheet }}" aria-controls="{{ $sheet }}-sheet" aria-expanded="false" @if ($on) aria-current="page" @endif class="flex h-16 flex-col items-center justify-center gap-0.5 font-bold aria-expanded:text-red {{ $on ? 'text-red' : '' }}">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $ic === 'more' ? '2.4' : '2' }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icons[$ic] !!}</svg>
                     <span>{{ $label }}</span>
                 </button>
             @else
-                <a href="{{ $href }}" class="flex h-16 flex-col items-center justify-center gap-0.5 {{ $on ? 'text-red' : '' }}" @if ($on) aria-current="page" @endif>
+                <a href="{{ $href }}" class="relative flex h-16 flex-col items-center justify-center gap-0.5 {{ $on ? 'text-red' : '' }}" @if ($on) aria-current="page" @endif>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icons[$ic] !!}</svg>
+                    @if ($ic === 'game' && $hpGameDot)<span data-game-dot class="absolute left-1/2 top-2.5 ml-2 h-2.5 w-2.5 rounded-full border-2 border-paper bg-red"></span><span class="sr-only">{{ __('আজকের খেলা বাকি') }}</span>@endif
                     <span>{{ $label }}</span>
                 </a>
             @endif
         @endforeach
     </nav>
+    @if ($hpReadBar = request()->attributes->get('hp.read-bar'))
+        @include('partials.read-bar', $hpReadBar)   {{-- set by the piece page (post.blade) --}}
+    @endif
     @endunless
     {{-- D127: "keep Hatpakha on your phone" hint (phones only, from the third page, never again for 30 days after "পরে") --}}
     <div data-install hidden role="dialog" aria-labelledby="hp-install-h" class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#CB1B32] md:hidden">

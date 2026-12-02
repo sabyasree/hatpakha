@@ -19,14 +19,14 @@ class AccountRedesignTest extends TestCase
     {
         $this->get('/')->assertOk()
             ->assertSee('>সাইন ইন</a>', false)                 // header, before signing in
-            ->assertSee('data-more-open', false)->assertSee('মেনু')->assertSee('সাইন আপ')
+            ->assertSee('data-sheet-open="more"', false)->assertSee('আরও')->assertSee('নতুন অ্যাকাউন্ট')   // D369: a quiet "আমার হাতপাখা" box for guests
             ->assertSee('পুরনো লেখা')->assertSee('সাহায্য ও যোগাযোগ')
             ->assertDontSee('>আর্কাইভ</span>', false);         // the archive moved from the bar into the sheet
 
         $reader = User::factory()->create(['role' => Role::Reader, 'name' => 'মিতা সেন']);
         $this->actingAs($reader)->get('/')->assertOk()
             ->assertSee('aria-label="আমার অ্যাকাউন্ট"', false)->assertSee('নমস্কার, মিতা')
-            ->assertSee('ই-মেল, পাসওয়ার্ড, সাপ্তাহিক ই-মেল, ফোনে নোটিফিকেশন')   // each account row says what is inside
+            ->assertSee('আমার হাতপাখা')->assertSee('প্রোফাইল ও সেটিংস')->assertSee('/account/reading/#saved', false)->assertSee('/account/reading/#history', false)   // D369
             ->assertSee('লগ আউট')->assertDontSee('নতুন লেখা পাঠান</span>', false);
     }
 
@@ -110,7 +110,7 @@ class AccountRedesignTest extends TestCase
             ->assertSee('লেখাটি খুলে ঠিক করুন')->assertSee('১৮ বার খোলা হয়েছে')
             ->assertSee('https://wa.me/?text=', false)->assertSee('শংসাপত্র')->assertSee('লিংক কপি')
             ->assertSee('ছবি ও নাম বদলান')->assertSee('grid-cols-4', false);
-        $this->get('/')->assertSee('১টি কাজ আছে');   // the "আরও" sheet tells the writer
+        $this->get('/')->assertSee('/account/writings/?status=action', false);   // D369: the আরও and লিখুন sheets show a red number for pieces with a new note
     }
 
     public function test_writer_can_save_a_bengali_name_alone_and_is_told_it_is_kept(): void
@@ -140,9 +140,11 @@ class AccountRedesignTest extends TestCase
         foreach ([null, User::factory()->create(['role' => Role::Reader])] as $who) {
             $who ? $this->actingAs($who) : null;
             $html = $this->get('/')->assertOk()->getContent();
+            // D369: games have their own tab in the phone bar; পাঠকের কলম is near the top of the আরও sheet
+            $bottom = substr($html, strpos($html, 'data-bottom-nav'), 6000);
+            $this->assertStringContainsString('/khela/aaj/', $bottom, 'Games are a tab in the phone bar');
             $sheet = substr($html, strpos($html, 'id="more-sheet"'));
-            $top = substr($sheet, 0, strpos($sheet, 'সার্চ'));
-            $this->assertStringContainsString('/khela/', $top, 'Games sit at the top of the phone menu');
+            $top = substr($sheet, 0, strpos($sheet, 'পড়ুন ও খুঁজুন'));
             $this->assertStringContainsString('/kolom/', $top, 'পাঠকের কলম sits at the top of the phone menu');
             $bar = substr($html, strpos($html, 'aria-label="প্রধান বিভাগ"'), 9000);
             $this->assertStringContainsString('/khela/', $bar, 'Games are in the computer menu');
