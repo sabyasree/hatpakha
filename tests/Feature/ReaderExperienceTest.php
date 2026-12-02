@@ -38,10 +38,10 @@ class ReaderExperienceTest extends TestCase
         $this->assertStringNotContainsString('data-home-slim', $html);
         $this->assertStringNotContainsString('hp.back', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertStringContainsString('আরও আজকের লেখা', $html);
-        $grid = substr($html, strpos($html, 'id="more-today-h"'));
+        // D368: "আজকের লেখা": one large card and three rows
+        $grid = substr($html, strpos($html, 'id="today-h"'));
         $grid = substr($grid, 0, strpos($grid, '</section>'));
-        $this->assertSame(4, substr_count($grid, 'min-h-[10.5rem]'), 'Four cards');
+        $this->assertSame(4, substr_count($grid, 'নতুন লেখা '), 'Four pieces');
         $this->assertStringContainsString('এই মাসের সংখ্যা', $html, 'The phone band offers this month\'s issue');
         $this->assertStringNotContainsString('যেখানে থেমেছিলেন', $html);
     }

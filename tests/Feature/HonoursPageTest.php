@@ -41,7 +41,7 @@ class HonoursPageTest extends TestCase
         $this->assertSame('সম্পাদকের পছন্দের লেখক', $a->honour_label);
         $this->assertSame('বহু বছর ধরে হাতপাখায় লিখছেন।', $a->honour_note);
         $this->assertTrue(\App\Models\Certificate::where('author_id', $a->id)->where('kind', 'honour')->exists());
-        $this->get('/')->assertSee('হাতপাখা সম্মান জানায়')->assertSee('শ্রাবণী দে');
+        $this->get('/')->assertSee('লেখকদের কথা')->assertSee('শ্রাবণী দে');
         $this->get($a->url())->assertSee('সম্পাদকের পছন্দের লেখক')->assertSee('বহু বছর ধরে হাতপাখায় লিখছেন।');
         $this->assertSame('বহু বছর ধরে হাতপাখায় লিখছেন।', \App\Ai\Honours::draftPraise($a));
 
@@ -86,7 +86,7 @@ class HonoursPageTest extends TestCase
         $p = $this->makePost(['status' => 'published', 'slug' => 'brishti', 'title' => 'বৃষ্টির দিন', 'published_at' => now()->subDays(5),
             'body_html' => '<p>জানলার কাচে বৃষ্টি আঁকে নদীর মানচিত্র।</p><p>দ্বিতীয় লাইন।</p>'], $a);
         \App\Ai\Honours::give($a, 'month', 'ছোট ছবিতে বড় কথা বলেন।', false, $p->id, 'জানলার কাচে বৃষ্টি আঁকে নদীর মানচিত্র।');
-        $this->get('/')->assertSee('হাতপাখা সম্মান জানায়')->assertSee('মৌমিতা পাল')->assertSee('জানলার কাচে বৃষ্টি আঁকে নদীর মানচিত্র।')->assertSee('বৃষ্টির দিন');
+        $this->get('/')->assertSee('লেখকদের কথা')->assertSee('মৌমিতা পাল')->assertSee('জানলার কাচে বৃষ্টি আঁকে নদীর মানচিত্র।')->assertSee('বৃষ্টির দিন');
 
         \App\Ai\Honours::give($a->fresh(), 'month', 'x', false, $p->id, 'এই লাইন লেখায় নেই');
         $this->assertNull($a->fresh()->honour_quote, 'An invented line never reaches the home page');

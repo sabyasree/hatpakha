@@ -34,7 +34,7 @@ class HomeController extends Controller
         }
 
         // Cache only IDs/scalars: Laravel refuses to unserialize models from the cache (a good default).
-        $ids = Cache::remember('home:v2:'.now()->toDateString(), now()->addMinutes(15), function () {
+        $ids = Cache::remember('home:v3:'.now()->toDateString(), now()->addMinutes(15), function () {
             $base = fn () => Post::published()->latest('published_at');
             // Owner (2026-11-09): "it can be anything, why only poem?" The daily piece rotates: a poem, then a story,
             // then other prose (essay, travel, heritage…), each chosen afresh per date. Never children's, editorial,
@@ -63,7 +63,9 @@ class HomeController extends Controller
                 'letters' => Comment::where('status', 'approved')->where('feature_opt_out', false)
                     ->latest()->limit(200)->get(['id', 'body'])
                     ->filter(fn ($c) => mb_strlen($c->body) >= 40 && mb_strlen($c->body) <= 260 && preg_match('/[\x{0985}-\x{09B9}]/u', $c->body))
-                    ->take(12)->pluck('id')->all(),   // D289: a pool of 12, four shown, chosen per visit
+                    ->take(12)->pluck('id')->all(),   // D289: a pool of 12, chosen per visit (D368: two shown)
+                // D368: the "কী পড়বেন আজ?" tiles, each with the cover of the newest piece there that has one (paths only)
+                'tiles' => self::tileCovers(),
                 'counts' => [
                     'years' => now()->year - 2012,
                     'writers' => Author::where('published_count', '>', 0)->count(),
@@ -88,15 +90,11 @@ class HomeController extends Controller
         $data = [
             'pickNote' => $pickPost ? ($pick['note'] ?? null) : null,
             'poemOfDay' => $ids['poemOfDay'] ? Post::with('authors', 'section')->find($ids['poemOfDay']) : null,
-            // Owner (2026-11-08): new pieces first, then archive pieces that change daily (+ spares for read ones).
-            'stories' => $load(($rot = \App\Support\HomeRotation::today())['stories']),
-            'travel' => $load($rot['travel']),
-            'freshIds' => $rot['fresh'],
             'readersChoice' => \App\Support\Feelings::latest(),   // D232
             'onThisDay' => $ids['onThisDay'] ? Post::with('authors')->find($ids['onThisDay']) : null,
             'letters' => Comment::with('post')->whereKey($ids['letters'])->get(),
             'counts' => $ids['counts'],
-            // D66: writers honoured in the last 60 days.
+            // D66: writers honoured in the last 60 days (D368: the home page shows the one in the spotlight).
             'honoured' => $honoured = Author::whereNotNull('honour_label')->where('honoured_at', '>=', now()->subDays(60))->latest('honoured_at')->limit(4)->get(),
             // D78: the spotlight near the top: this month's writer (else the latest honour, 45 days), with a piece and an exact line.
             'spotlight' => $spot = $honoured->where('honoured_at', '>=', now()->subDays(45))->sortByDesc(fn ($a) => [str_starts_with((string) $a->honour_label, 'মাসের লেখক') ? 1 : 0, $a->honoured_at])->first(),
@@ -104,18 +102,17 @@ class HomeController extends Controller
             'milestones' => \App\Support\Milestones::forHome(),
             // D97: the collection in season (else the newest)
             'collection' => $col = \App\Models\Collection::featured(),
-            'collectionPosts' => $col ? $col->posts()->take(9) : collect(),   // D289: three shown, chosen per visit
+            'collectionPosts' => $col ? $col->posts()->take(9) : collect(),   // D289: three shown, chosen per visit (D368: the first large)
             'isPick' => (bool) $pickPost,
             // D108: running serials, the one with the newest episode first
             'serials' => \App\Models\Serial::live()->limit(3)->get(),
-            // D101: ছোটদের হাতপাখা — the alphabet and the newest children's piece
-            'kids' => $kids = \App\Models\Section::where('slug', \App\Models\Section::KIDS)->where('is_active', true)->first(),
             // Owner (2026-11-12, found in the full check): the month's issue had no way in from the home page.
             'issue' => $issue = \App\Models\Issue::latestLive(),
             'issueEditorial' => $issue?->liveEditorial(),
             'issueCount' => $issue ? $issue->posts()->published()->count() : 0,
-            'kidsPosts' => $kids ? $kids->posts()->published()->with('authors')->latest('published_at')->limit(2)->get() : collect(),
-            // D288: the newest pieces; four of them (not today's piece) in "আরও আজকের লেখা" under today's piece
+            // D368: "কী পড়বেন আজ?" (picture tiles to sections, topics and the children's pages)
+            'tiles' => self::tiles($ids['tiles']),
+            // D288, D368: the newest pieces; four of them (not the pick above) in "আজকের লেখা"
             'newest' => Post::published()->with(['authors', 'section'])->whereDoesntHave('section', fn ($q) => $q->where('slug', \App\Models\Section::KIDS))
                 ->latest('published_at')->limit(6)->get(),
             // C1: "যেখানে থেমেছিলেন" for a signed-in reader who keeps a reading history (their pages are never shared, D65)
@@ -132,5 +129,51 @@ class HomeController extends Controller
         \App\Support\Ads::allow();   // D111
 
         return view('home', $data + ['seo' => $seo]);
+    }
+
+    /**
+     * D368: the six "কী পড়বেন আজ?" tiles: key => [label, kind (section|topic), slug]. A topic tile shows only while
+     * the topic page is live (Topics::live), a section tile only while the section is active.
+     */
+    public const TILES = [
+        'golpo' => ['গল্প', 'section', 'short-stories'],
+        'kobita' => ['কবিতা', 'section', 'poetry'],
+        'bhromon' => ['ভ্রমণ', 'section', 'travel'],
+        'prem' => ['প্রেমের গল্প', 'topic', 'premer-golpo'],
+        'rohosyo' => ['রহস্য গল্প', 'topic', 'rohosyo-golpo'],
+        'chhotoder' => ['ছোটদের হাতপাখা', 'section', \App\Models\Section::KIDS],
+    ];
+
+    /** @return array<string, array{0:string,1:int,2:int}|null> tile key => [cover path, width, height] (scalars, cached with the home data) */
+    private static function tileCovers(): array
+    {
+        $out = [];
+        foreach (self::TILES as $key => [, $kind, $slug]) {
+            $p = Post::published()->where('noindex', false)->whereNotNull('featured_image_path')->where('featured_image_width', '>=', 600)
+                ->when($kind === 'section', fn ($q) => $q->whereHas('section', fn ($s) => $s->where('slug', $slug)))
+                ->when($kind === 'topic', fn ($q) => $q->whereJsonContains('topics', $slug))
+                ->latest('published_at')->first(['featured_image_path', 'featured_image_width', 'featured_image_height']);
+            $out[$key] = $p ? [(string) $p->featured_image_path, (int) $p->featured_image_width, (int) $p->featured_image_height] : null;
+        }
+
+        return $out;
+    }
+
+    /** @return list<array{label:string,url:string,img:?array}> the tiles that have somewhere to go */
+    private static function tiles(array $covers): array
+    {
+        $live = \App\Support\Topics::live();
+        $sections = \App\Models\Section::where('is_active', true)->whereIn('slug', collect(self::TILES)->where(1, 'section')->pluck(2))->get()->keyBy('slug');
+        $out = [];
+        foreach (self::TILES as $key => [$label, $kind, $slug]) {
+            $url = $kind === 'topic'
+                ? (isset($live[$slug]) ? \App\Support\Topics::url($slug) : null)
+                : $sections->get($slug)?->url();
+            if ($url) {
+                $out[] = ['label' => $label, 'url' => $url, 'img' => $covers[$key] ?? null];
+            }
+        }
+
+        return $out;
     }
 }

@@ -49,14 +49,6 @@ class HomeRotationTest extends TestCase
         $this->assertEmpty(array_intersect(array_slice($day1['stories'], 1, 3), array_slice($day2['stories'], 1, 3)), 'Archive pieces shown yesterday rest for two weeks');
     }
 
-    public function test_home_page_marks_new_and_archive_pieces_and_offers_spares(): void
-    {
-        $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('আর্কাইভ থেকে', $html);
-        $this->assertStringContainsString('data-rotate="4"', $html);
-        $this->assertSame(4 + HomeRotation::SPARE, substr_count(explode('data-rotate="3"', explode('data-rotate="4"', $html)[1])[0], 'data-pid='));
-    }
-
     public function test_serials_are_featured_near_the_top_with_the_newest_episode(): void
     {
         $sec = Section::firstOrCreate(['slug' => 'dharabahik'], ['name_bn' => 'ধারাবাহিক', 'format' => 'prose']);
@@ -66,7 +58,8 @@ class HomeRotationTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('পর্ব ২: দ্বিতীয় রাত', $html, 'Straight to the newest episode');
         $this->assertStringContainsString('নতুন পর্ব', $html);
-        $this->assertLessThan(strpos($html, 'গল্পের পাতা'), strpos($html, 'id="serials-h"'), 'Serials come before the story shelf');
+        $this->assertLessThan(strpos($html, 'id="choose-h"'), strpos($html, 'id="serials-h"'), 'Serials come before "কী পড়বেন আজ?"');
+        $this->assertStringContainsString('href="'.\App\Models\Post::where('slug', 'ep2')->first()->url().'"', $html, 'The card opens the newest episode');
     }
 
     public function test_a_long_prose_pick_shows_only_its_opening_on_the_home_page(): void
@@ -97,7 +90,7 @@ class HomeRotationTest extends TestCase
             Carbon::setTestNow($start->copy()->addDays($d));
             cache()->flush();
             $html = $this->get('/')->getContent();
-            preg_match('/-rotate-3 rounded-full bg-sky[^>]*>([^<]+)</u', $html, $m);
+            preg_match('/id="pick-h"[^>]*>([^<]+)</u', $html, $m);
             $seen[] = trim($m[1] ?? '');
         }
         $this->assertContains('আজকের কবিতা', $seen);
@@ -105,21 +98,24 @@ class HomeRotationTest extends TestCase
         $this->assertContains('আজকের লেখা', $seen);
     }
 
-    /** D289 (owner, UX review): a pool in the page, the same for every guest; the browser picks per visit; ↻ for a new set. */
+    /** D289 (owner, UX review): a pool in the page, the same for every guest; the browser picks per visit; ↻ for a new set (D368: the letters). */
     public function test_the_page_holds_a_pool_the_browser_orders_per_visit(): void
     {
         Carbon::setTestNow('2026-11-25 10:00:00');
-        $sec = Section::where('slug', 'short-stories')->first();
-        $this->makePost(['slug' => 'fresh-1', 'title' => 'নতুন গল্প', 'format' => 'prose', 'section_id' => $sec->id, 'published_at' => now()->subDays(2)]);
+        $post = \App\Models\Post::where('slug', 'old-1')->first();
+        foreach (range(1, 5) as $i) {
+            \App\Models\Comment::create(['post_id' => $post->id, 'author_name' => 'পাঠক '.$i, 'status' => 'approved',
+                'body' => 'গল্পটা পড়ে অনেকক্ষণ চুপ করে বসে ছিলাম, এমন লেখা আরও চাই। চিঠি '.$i]);
+        }
         $first = $this->get('/')->assertOk()->getContent();
         $second = $this->get('/')->getContent();
-        $shelf = fn (string $html) => substr($html, strpos($html, 'data-shelf="stories"'), 4000);
+        $shelf = fn (string $html) => substr($html, strpos($html, 'data-shelf="letters"'), 4000);
         $this->assertSame($shelf($first), $shelf($second), 'The same page for every guest (it can be cached); the browser picks the order');
-        $box = substr($first, strpos($first, 'data-shelf="stories"'));
-        $box = substr($box, 0, strpos($box, 'data-skip-first'));   // the cards, up to the phone list
-        $this->assertSame(HomeRotation::SPARE + 4, substr_count($box, 'data-pid='), 'A pool of 12 in the page');
-        $this->assertStringContainsString('data-pin="1"', substr($first, strpos($first, 'data-shelf="stories"') - 300, 600), 'The fresh piece keeps the first place');
-        $this->assertStringContainsString('data-reshuffle="stories"', $first);
+        $box = substr($first, strpos($first, 'data-shelf="letters"'));
+        $box = substr($box, 0, strpos($box, '</section>'));
+        $this->assertSame(5, substr_count($box, 'data-pid='), 'The whole pool is in the page');
+        $this->assertSame(3, substr_count($box, ' hidden '), 'Two shown');
+        $this->assertStringContainsString('data-reshuffle="letters"', $first);
         $this->assertStringContainsString("sessionStorage", $first);
     }
 }
