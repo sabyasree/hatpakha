@@ -261,6 +261,15 @@ final class Honours
         }
     }
 
+    /** The note, piece and line of an honour already given; nothing else changes and nobody is told (2026-12-02). */
+    public static function editNote(Author $author, string $praise, ?int $postId = null, ?string $quote = null): void
+    {
+        $post = $postId ? Post::published()->whereKey($postId)->whereHas('authors', fn ($q) => $q->whereKey($author->id))->first() : null;
+        $author->forceFill(['honour_note' => trim(strip_tags($praise)) ?: null, 'honour_post_id' => $post?->id,
+            'honour_quote' => $post && $quote ? self::exactQuote($post, $quote) : null])->save();
+        AuditLog::record('author.honour_edited', $author);
+    }
+
     /** The praise without any sentence that counts readers, reads, likes or comments. */
     public static function withoutCounts(string $praise): string
     {

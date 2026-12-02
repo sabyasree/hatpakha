@@ -3352,5 +3352,9 @@
     ":network-এ যায়নি": "Did not go to :network",
     "এখনও প্রকাশ করা যাবে না: মন্ত্র আবার লেখা হচ্ছে, পরে দেখুন": "Cannot publish yet: the mantras are being written again, check back later",
     "খসড়া দেখুন": "See the draft",
-    "খসড়াটি পড়েছেন? যাচাইয়ে না টেকা মন্ত্রও যেমন আছে তেমনই প্রকাশ হবে।": "Have you read the draft? Mantras that did not pass the check will be published as they are."
+    "খসড়াটি পড়েছেন? যাচাইয়ে না টেকা মন্ত্রও যেমন আছে তেমনই প্রকাশ হবে।": "Have you read the draft? Mantras that did not pass the check will be published as they are.",
+    "লেখা বদলান": "Edit the note",
+    "সম্পাদকের কথা বদলান": "Edit the editor's note",
+    "শুধু লেখা, প্রথম পাতার লেখা আর লাইন বদলাবে। সম্মান, তারিখ আর শংসাপত্র একই থাকবে; লেখককে আবার ই-মেল যাবে না।": "Only the note, the featured piece and the line change. The honour, its date and the certificate stay the same; the writer is not e-mailed again.",
+    "কতজন পড়েছেন বা পছন্দ করেছেন, সেই সংখ্যা না লিখে লেখার গুণের কথা লিখুন।": "Write about what makes the writing good, not how many people read or liked it."
 }

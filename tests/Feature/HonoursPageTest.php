@@ -49,6 +49,32 @@ class HonoursPageTest extends TestCase
         $this->assertNull($a->fresh()->honour_label);
     }
 
+    /** 2026-12-02 (owner: "I can't see this option"): this month's writer's note can be changed without touching the honour or e-mailing them. */
+    public function test_the_note_of_an_honour_already_given_can_be_changed_alone(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $a = Author::create(['display_name' => 'গৌতম ভট্টাচার্য্য', 'slug' => 'goutam', 'user_id' => User::factory()->create()->id]);
+        $p = $this->makePost(['status' => 'published', 'slug' => 'tin-desh', 'title' => 'তিন দেশের গল্প', 'published_at' => now()->subDays(5)], $a);
+        \App\Ai\Honours::give($a, 'month', 'সত্তরজনের বেশি পড়েছেন।', false, $p->id);
+        $a->refresh();
+        $label = $a->honour_label;
+        $this->assertStringStartsWith('মাসের লেখক', $label);
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        Filament::setCurrentPanel(Filament::getPanel('desk'));
+
+        Livewire::test(Honours::class)->assertSee('লেখা বদলান')
+            ->callAction('editNote', ['praise' => 'তাঁর ভাষা সংযত, দৃষ্টি তীক্ষ্ণ।', 'post' => $p->id, 'quote' => null], ['author' => $a->id])->assertHasNoActionErrors();
+        $a->refresh();
+        $this->assertSame('তাঁর ভাষা সংযত, দৃষ্টি তীক্ষ্ণ।', $a->honour_note);
+        $this->assertSame($label, $a->honour_label, 'still মাসের লেখক');
+        \Illuminate\Support\Facades\Notification::assertNothingSent();
+        $this->assertSame(1, \App\Models\Certificate::where('author_id', $a->id)->count());
+
+        // the full honour form, opened for someone already honoured, starts on their honour and does not e-mail again
+        Livewire::test(Honours::class)->mountAction('honour', ['author' => $a->id])
+            ->assertActionDataSet(['label' => 'month', 'tell' => false]);
+    }
+
     /** D77: the writing leads; a prolific writer does not outrank a better one just by count. */
     public function test_writing_quality_outranks_number_of_pieces(): void
     {
