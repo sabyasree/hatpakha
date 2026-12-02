@@ -34,7 +34,7 @@ class AccountTest extends TestCase
         $this->get('/account/reading/')->assertOk()->assertSee('নমস্কার, রিনা')->assertSee('লাইব্রেরি')->assertSee('পরে পড়ব')->assertDontSee('আমার লেখা</span>', false);
 
         $this->post('/logout/')->assertRedirect(url('/').'/');
-        $this->get('/account/')->assertRedirect(url('/login'));
+        $this->get('/account/')->assertRedirect(\App\Support\Url::to('/login'));
         $this->post('/login/', ['email' => 'rina@example.com', 'password' => 'wrong-pass1'])->assertSessionHasErrors('email');
         $this->post('/login/', ['email' => 'RINA@example.com', 'password' => 'kobita12345'])->assertRedirectContains('/account');
     }

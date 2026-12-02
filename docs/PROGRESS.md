@@ -529,4 +529,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Mantra pages (D363): never published without a checked mantra; the check also tries the sources' own spelling; failed mantras are searched again weekly; a page with doubt waits in /desk → জেনে রাখুন with "খসড়া দেখুন" and "প্রকাশ করুন"; the live সরস্বতী পুজোর মন্ত্র page is taken off until its mantra passes or the owner publishes it.
 - [x] Deploy: SSH keep-alive, backup progress lines, backup tried twice (D364).
 - [x] Ads on পাঠকের কলম (D365): after the picks, before past weeks, mid-list on a week's own page.
+- [x] Outside-review fixes (D366): /amp/ and /faq/ and AMP copies of list pages 301; a comment sent twice kept once and shown once; no reader counts in the মাসের লেখক note; /submit/ straight to /login/.
 - [ ] **Owner:** in AdSense create 5 display units (Home 3, Games, Reference, Typing, English), add ADSENSE_SLOT_HOME_3 / _GAMES / _REFERENCE / _TYPING / _ENGLISH to production ENV_FILE. Undecided from the review: cap of 3 phone ads site-wide (A-1), children's course pages (D), fixed ad heights (A-6).

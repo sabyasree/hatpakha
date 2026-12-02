@@ -12,6 +12,12 @@ class Comment extends Model
 
     protected function casts(): array { return ['feature_opt_out' => 'boolean']; }
 
+    /** The words alone (spaces, line breaks and punctuation do not count), to tell one comment sent twice. */
+    public static function sameText(string $body): string
+    {
+        return mb_strtolower((string) preg_replace('/[\s\p{P}]+/u', '', $body));
+    }
+
     public function post(): BelongsTo { return $this->belongsTo(Post::class); }
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }

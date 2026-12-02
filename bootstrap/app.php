@@ -31,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Behind Cloudflare/LiteSpeed: trust forwarded proto/host so HTTPS is detected.
         $middleware->trustProxies(at: '*');
         $middleware->alias(['throttle' => \App\Http\Middleware\PerRouteThrottle::class]);   // D166: one counter per route
+        $middleware->redirectGuestsTo(fn () => \App\Support\Url::to('/login'));   // 2026-12-02: straight to /login/, not via a second redirect
         // RFC 8058 one-click unsubscribe: mail apps POST to the signed link without a form token (the signature is the proof).
         $middleware->validateCsrfTokens(except: ['newsletter/unsubscribe/*']);
         // docs/SEO.md §1 and docs/SECURITY.md §1

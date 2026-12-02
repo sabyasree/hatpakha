@@ -74,6 +74,10 @@ class LegacyController extends Controller
     /** WordPress child categories (/category/literature/poetry/) → the child's own URL, which then resolves or 301s. */
     public function nestedCategory(string $parent, string $child)
     {
+        if ($child === 'amp') {   // an old AMP copy of the section page itself
+            return redirect(Url::to('/category/'.Slug::encode(Slug::normalize($parent))), 301);
+        }
+
         return redirect(Url::to('/category/'.Slug::encode(Slug::normalize($child))), 301);
     }
 
@@ -105,6 +109,8 @@ class LegacyController extends Controller
         '/about/' => '/about-hatpakha/',
         '/about-us/' => '/about-hatpakha/',
         '/contact/' => '/contact-us/',
+        '/amp/' => '/',          // 2026-12-02 (outside review): the old AMP home page is still in search
+        '/faq/' => '/faqs/',     // the WordPress FAQ lived at /faqs/
     ];
 
     public function fallback(Request $request)
@@ -122,6 +128,10 @@ class LegacyController extends Controller
         // Short names people type or other sites link to (2026-11-25: /about/ went to a poem that links to /about-hatpakha/).
         if (isset(self::ALIASES[$path])) {
             return redirect(Url::to(self::ALIASES[$path]), 301);
+        }
+        // Old AMP copies of writer, section and tag pages (/author/x/amp/): the page itself (a piece's /x/amp/ has its own route)
+        if (str_ends_with($path, '/amp/') && substr_count($path, '/') > 2) {
+            return redirect(Url::to(substr($path, 0, -4)), 301);
         }
         // Old WordPress image pages ("/img_20190731_092351_057/", "/images-4-2/"): the piece that shows that picture.
         if ($post = self::pieceWithPicture($path)) {

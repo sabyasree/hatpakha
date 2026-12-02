@@ -93,7 +93,7 @@ class PageTest extends TestCase
         $this->assertStringNotContainsString('mailto:', $guide);
         $this->assertStringContainsString('href="/submit/"', ImportWordPress::revisedPage('faqs')['body']);
 
-        $this->get('/submit/')->assertRedirect(url('/login'));   // the form needs an account
+        $this->get('/submit/')->assertRedirect(\App\Support\Url::to('/login'));   // the form needs an account
     }
 
     /** D234 (owner: "add this video and pdf to the rules page, at the top... so users will find this easily"). */

@@ -69,6 +69,17 @@ class CommentController extends Controller
             $parent = $parent->parent_id ? ($parent->parent ?? $parent) : $parent;
             $back = (($data['from'] ?? null) === 'account' && $user ? \App\Support\Url::to('/account/comments') : $post->url()).'#comment-'.$parent->id;
         }
+        // 2026-12-02: the same words sent twice by the same person on the same piece (a double tap, or sending again
+        // because the first seemed lost) are kept once; the reader is told it has already arrived.
+        $same = Comment::sameText($data['body']);
+        $twice = Comment::where('post_id', $post->id)->where('status', '!=', 'rejected')
+            ->where(fn ($q) => $user ? $q->where('user_id', $user->id) : $q->whereNull('user_id')->where('author_name', trim((string) $data['name'])))
+            ->latest()->limit(20)->get(['id', 'body'])->first(fn ($c) => Comment::sameText((string) $c->body) === $same);
+        if ($twice) {
+            $message = 'এই মন্তব্যটি আগেই পৌঁছেছে, তাই আবার যোগ করা হলো না।';
+
+            return redirect($back)->with($parent ? 'reply_status' : 'comment_status', $parent ? ['to' => $parent->id, 'text' => $message] : $message);
+        }
         $status = Comment::statusFor($user);
         $comment = Comment::create([
             'post_id' => $post->id,

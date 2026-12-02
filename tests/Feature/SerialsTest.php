@@ -158,7 +158,7 @@ class SerialsTest extends TestCase
         $shy = \App\Models\User::factory()->create(['name' => 'Rina Basu']);
         $wrong = \App\Models\User::factory()->create(['name' => 'Amal Roy']);
         $url = '/dharabahik/'.$case->id.'/guess/';
-        $this->post($url, ['suspect' => 'অবনী দত্ত'])->assertRedirect(url('/login'));
+        $this->post($url, ['suspect' => 'অবনী দত্ত'])->assertRedirect(\App\Support\Url::to('/login'));
         $this->actingAs($wrong)->post($url, ['suspect' => 'অবনী দত্ত', 'show_name' => '1']);
         $this->actingAs($wrong)->post($url, ['suspect' => 'নীলিমা সেন', 'why' => 'ভেজা ছাতা', 'show_name' => '1'])->assertSessionHas('guess_status');
         $this->actingAs($wrong)->post($url, ['suspect' => 'শশধর পাকড়াশী'])->assertSessionHas('guess_status', 'এই কেসের অনুমান নেওয়া এখন বন্ধ।');

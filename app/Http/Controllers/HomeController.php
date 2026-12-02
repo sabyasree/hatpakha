@@ -63,6 +63,7 @@ class HomeController extends Controller
                 'letters' => Comment::where('status', 'approved')->where('feature_opt_out', false)
                     ->latest()->limit(200)->get(['id', 'body'])
                     ->filter(fn ($c) => mb_strlen($c->body) >= 40 && mb_strlen($c->body) <= 260 && preg_match('/[\x{0985}-\x{09B9}]/u', $c->body))
+                    ->unique(fn ($c) => \App\Models\Comment::sameText($c->body))   // 2026-12-02: one reader's comment sent twice showed twice
                     ->take(12)->pluck('id')->all(),   // D289: a pool of 12, four shown, chosen per visit
                 'counts' => [
                     'years' => now()->year - 2012,

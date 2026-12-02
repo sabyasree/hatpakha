@@ -121,7 +121,7 @@ class SubmissionTest extends TestCase
 
     public function test_guests_are_sent_to_login_first(): void
     {
-        $this->get('/submit/')->assertRedirect(url('/login'));
+        $this->get('/submit/')->assertRedirect(\App\Support\Url::to('/login'));
     }
 
     public function test_writer_submits_a_poem_and_sees_it_pending(): void
