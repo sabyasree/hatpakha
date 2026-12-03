@@ -149,7 +149,7 @@ final class Honours
             ['type' => 'object', 'additionalProperties' => false, 'required' => ['praise'], 'properties' => ['praise' => ['type' => 'string']]],
             (string) config('ai.anthropic.tags_model'), 800);
 
-        return $d ? mb_substr(trim(strip_tags((string) $d['praise'])), 0, 800) : null;
+        return $d ? self::withoutCounts(mb_substr(trim(strip_tags((string) $d['praise'])), 0, 800)) : null;
     }
 
     public static function proposeWriterOfMonth(bool $force = false): ?EditorTask
@@ -186,11 +186,16 @@ final class Honours
             'You are the editor of Hatpakha (হাতপাখা). Choose this month\'s writer to honour ("মাসের লেখক") from the writers of the last two months (DATA): '
             .'quality first (the AI scores), then readers (likes, reads); prefer someone whose work shows craft and growth. Then write the editor\'s words of praise '
             .'in warm, specific Bengali (2-3 sentences) about their writing as shown by the titles given; never invent facts about the person or quote lines you were not given. '
+            .'The numbers (reads, likes, comments, scores) are only for choosing: never mention them, or any count of readers, in the praise; say what makes the writing good and why the editors chose it. '
             .'Also give one sentence to the owner on why.',
             "<writers>\n".e($list)."\n</writers>",
             ['type' => 'object', 'additionalProperties' => false, 'required' => ['author_id', 'praise', 'why'], 'properties' => [
                 'author_id' => ['type' => 'integer'], 'praise' => ['type' => 'string'], 'why' => ['type' => 'string']]],
             null, 1500);
+        if (is_array($d) && isset($d['praise'])) {
+            // 2026-12-02 (outside review: "70 people read it, four liked it" reads weak in an award): a sentence that counts readers is dropped
+            $d['praise'] = self::withoutCounts((string) $d['praise']);
+        }
         $author = $d ? Author::find((int) $d['author_id']) : null;
         if (! $author || ! isset($byAuthor[$author->id])) {
             return null;
@@ -254,5 +259,24 @@ final class Honours
             $author->user->notify(new \App\Notifications\TemplateMail('honour',
                 ['{নাম}' => $author->publicName(), '{সম্মান}' => $label, '{প্রশংসা}' => (string) $praise], $cert?->verifyUrl() ?? $author->url()));   // D123
         }
+    }
+
+    /** The note, piece and line of an honour already given; nothing else changes and nobody is told (2026-12-02). */
+    public static function editNote(Author $author, string $praise, ?int $postId = null, ?string $quote = null): void
+    {
+        $post = $postId ? Post::published()->whereKey($postId)->whereHas('authors', fn ($q) => $q->whereKey($author->id))->first() : null;
+        $author->forceFill(['honour_note' => trim(strip_tags($praise)) ?: null, 'honour_post_id' => $post?->id,
+            'honour_quote' => $post && $quote ? self::exactQuote($post, $quote) : null])->save();
+        AuditLog::record('author.honour_edited', $author);
+    }
+
+    /** The praise without any sentence that counts readers, reads, likes or comments. */
+    public static function withoutCounts(string $praise): string
+    {
+        $sentences = preg_split('/(?<=[।!?])\s+/u', trim($praise)) ?: [];
+        $count = '/[০-৯0-9]|জন(?:ের)?\s*(?:বেশি\s*)?(?:পড়েছেন|পাঠক)|পড়েছেন|পছন্দ জানিয়েছেন|লাইক|ভিউ|মন্তব্য করেছেন/u';
+        $keep = array_filter($sentences, fn ($s) => ! preg_match($count, $s));
+
+        return trim(implode(' ', $keep ?: $sentences));
     }
 }

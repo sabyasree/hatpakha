@@ -355,7 +355,7 @@ class Dashboard extends BaseDashboard
                 \App\Models\Setting::put('home.pick', json_encode(['post_id' => $post->id, 'note' => filled($data['note'] ?? null) ? strip_tags((string) $data['note']) : null], JSON_UNESCAPED_UNICODE));
                 \App\Models\AuditLog::record('home.pick_set', $post, ['by_hand' => true]);
                 \App\Models\EditorTask::open('pick')->get()->each->close('dismissed');   // the AI's waiting proposal is answered
-                Cache::forget('home:v2:'.now()->toDateString());
+                Cache::forget(\App\Http\Controllers\HomeController::CACHE.now()->toDateString());
                 Notification::make()->title(__('প্রথম পাতায় বসানো হয়েছে'))->success()->send();
             });
     }
@@ -365,7 +365,7 @@ class Dashboard extends BaseDashboard
         abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
         \App\Models\Setting::put('home.pick', '');
         \App\Models\AuditLog::record('home.pick_removed');
-        Cache::forget('home:v2:'.now()->toDateString());
+        Cache::forget(\App\Http\Controllers\HomeController::CACHE.now()->toDateString());
         Notification::make()->title(__('প্রথম পাতা থেকে সরানো হয়েছে'))->success()->send();
     }
 
@@ -390,7 +390,7 @@ class Dashboard extends BaseDashboard
                 \App\Models\Setting::put('home.pick', json_encode(['post_id' => $id, 'note' => $data['note'] ?? null], JSON_UNESCAPED_UNICODE));
                 \App\Models\AuditLog::record('home.pick_set', Post::find($id), ['ai_pick' => $task->payload['pick_id'], 'changed' => (int) $id !== (int) $task->payload['pick_id']]);
                 \App\Models\Setting::put('home.on_this_day', json_encode($task->payload['on_this_day'] ?? []));
-                Cache::forget('home:v2:'.now()->toDateString());
+                Cache::forget(\App\Http\Controllers\HomeController::CACHE.now()->toDateString());
                 $task->close();
                 Notification::make()->title(__('প্রথম পাতায় বসানো হয়েছে'))->success()->send();
             });

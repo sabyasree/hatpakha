@@ -27,7 +27,7 @@
                     @unless (\App\Support\FacebookPage::ready())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে ফেসবুকে কিছু যায় না।') }}</p>@endunless
                     <p style="margin-top:.5rem"><x-filament::button size="xs" color="gray" icon="heroicon-o-shield-check" wire:click="checkFacebook">{{ __('ফেসবুক কী কী করতে দিচ্ছে, দেখুন') }}</x-filament::button></p>
                     @if ($this->fbCheck)
-                        <div class="hp-mk-text" style="margin-top:.4rem">@if (! $this->fbCheck['ok'])⚠ {{ __('ফেসবুক উত্তর দেয়নি') }}: {{ $this->fbCheck['error'] }}
+                        <div tabindex="0" class="hp-mk-text" style="margin-top:.4rem">@if (! $this->fbCheck['ok'])⚠ {{ __('ফেসবুক উত্তর দেয়নি') }}: {{ $this->fbCheck['error'] }}
 {{ __('নিজে দেখতে: developers.facebook.com → Tools → Access Token Debugger-এ পেজের চাবিটি বসান (চাবিটি আর কোথাও দেবেন না)।') }}@else
 @foreach (\App\Support\FacebookPage::NEEDS as $scope => $what){{ in_array($scope, $this->fbCheck['scopes'], true) ? '✓' : '✗' }} {{ __($what) }} ({{ $scope }})
 @endforeach
@@ -173,7 +173,7 @@
         <div style="margin-top:1rem" x-data="{ copied: false }">
             <b>{{ __('আজকের হোয়াটসঅ্যাপ চ্যানেলের বার্তা') }}</b>
             <p class="hp-muted">{{ __('হোয়াটসঅ্যাপ চ্যানেলে বাইরে থেকে নিজে পোস্ট করার ব্যবস্থা নেই। তাই দিনে একবার এটি কপি করে চ্যানেলে পেস্ট করে দিন।') }}</p>
-            <div class="hp-mk-text" x-ref="wa">{{ $whatsapp }}</div>
+            <div tabindex="0" class="hp-mk-text" x-ref="wa">{{ $whatsapp }}</div>
             <x-filament::button size="sm" color="gray" icon="heroicon-o-clipboard" style="margin-top:.4rem" x-on:click="navigator.clipboard.writeText($refs.wa.innerText); copied = true; setTimeout(() => copied = false, 2000)"><span x-show="!copied">{{ __('কপি') }}</span><span x-show="copied" x-cloak>{{ __('কপি হয়েছে') }}</span></x-filament::button>
             @if (filled($wa = config('services.social.whatsapp')))<x-filament::button size="sm" color="gray" tag="a" :href="$wa" target="_blank" icon="heroicon-o-arrow-top-right-on-square" style="margin-top:.4rem">{{ __('চ্যানেল খুলুন') }}</x-filament::button>@endif
         </div>
@@ -207,14 +207,14 @@
                     <ul style="margin:.2rem 0 0;padding-left:1.2rem;line-height:1.8">@foreach ($review['asks'] as $l)<li>{{ $l }}</li>@endforeach</ul>
                 @endif
                 <div class="hp-mk-cols" style="margin-top:.6rem;font-size:.9rem">
-                    <div class="hp-mk-text"><b>{{ __('সাইট') }}</b>
+                    <div tabindex="0" class="hp-mk-text"><b>{{ __('সাইট') }}</b>
 {{ __('নতুন সদস্য') }}: {{ $pair($card['site']['signups'] ?? null) }}
 {{ __('খেলেছেন') }}: {{ $pair($card['site']['players'] ?? null) }}
 {{ __('পাঠকের কলমে লেখা') }}: {{ $pair($card['site']['kolom_entries'] ?? null) }}
 {{ __('নিউজলেটারে নতুন') }}: {{ $pair($card['site']['newsletter_signups'] ?? null) }}
 {{ __('কমেন্ট') }}: {{ $pair($card['site']['comments'] ?? null) }}</div>
                     @if ($card['ga']['now'] ?? null)
-                        <div class="hp-mk-text"><b>{{ __('গুগল অ্যানালিটিক্স (৭ দিন)') }}</b>
+                        <div tabindex="0" class="hp-mk-text"><b>{{ __('গুগল অ্যানালিটিক্স (৭ দিন)') }}</b>
 {{ __('পাঠক') }}: {{ $bn((int) $card['ga']['now']['activeUsers']) }} ({{ __('আগের সপ্তাহে') }} {{ $bn((int) ($card['ga']['before']['activeUsers'] ?? 0)) }})
 @if ($card['ga']['returning_share'] !== null){{ __('ফিরে আসা পাঠক') }}: {{ $bn($card['ga']['returning_share']) }}%
 @endif
@@ -223,12 +223,12 @@
 @if ($card['ga']['campaigns']){{ __('কোন পোস্ট থেকে') }}: @foreach (array_slice($card['ga']['campaigns'], 0, 6) as $r){{ $r['sessionCampaignName'] }} {{ $bn((int) $r['sessions']) }}@if (! $loop->last), @endif @endforeach
 @endif</div>
                     @endif
-                    <div class="hp-mk-text"><b>{{ __('ফেসবুক ও ইনস্টাগ্রাম') }}</b>
+                    <div tabindex="0" class="hp-mk-text"><b>{{ __('ফেসবুক ও ইনস্টাগ্রাম') }}</b>
 @foreach ($card['social']['followers'] ?? [] as $net => $n){{ $net }}: {{ $bn($n) }} {{ __('অনুসরণকারী') }}
 @endforeach
 @foreach (array_slice($card['social']['by_kind'] ?? [], 0, 6) as $t){{ $t['what'] }}: {{ __('গড়ে দেখেছেন') }} {{ $bn($t['reach']) }}, {{ __('সাড়া') }} {{ $bn($t['talk']) }}
 @endforeach</div>
-                    <div class="hp-mk-text"><b>{{ __('নিউজলেটার ও নোটিফিকেশন') }}</b>
+                    <div tabindex="0" class="hp-mk-text"><b>{{ __('নিউজলেটার ও নোটিফিকেশন') }}</b>
 @foreach ($card['newsletter'] ?? [] as $n){{ \Illuminate\Support\Str::limit($n['subject'], 40) }}: {{ $bn($n['sent']) }} {{ __('জনকে পাঠানো') }}, {{ $bn($n['click_rate']) }}% {{ __('ক্লিক করেছেন') }}
 @endforeach
 @foreach ($card['push'] ?? [] as $n){{ $n['kind'] }}: {{ $bn($n['sent']) }} {{ __('পাঠানো') }}, {{ $bn($n['opened']) }} {{ __('খুলেছেন') }}
@@ -313,7 +313,7 @@
                                             <span style="font-weight:600">{{ __($label) }}</span>
                                             @include('filament.partials.share-buttons', ['ch' => $ch, 'link' => \App\Support\Url::to('/')])
                                         </div>
-                                        <div class="hp-mk-text" x-ref="t">{{ $plan->texts[$ch] }}</div>
+                                        <div tabindex="0" class="hp-mk-text" x-ref="t">{{ $plan->texts[$ch] }}</div>
                                         <div class="hp-muted" x-show="msg" x-text="msg" role="status" style="margin-top:.3rem"></div>
                                     </div>
                                 @endif
@@ -333,7 +333,7 @@
         <p class="hp-muted" style="margin:0 0 .5rem">{{ __('যাঁরা নিজে সম্মতি দিয়েছেন, শুধু তাঁরাই পান') }}: <strong>{{ \App\Support\Bn::num((string) $d['readers']) }}</strong> {{ __('জন') }}।
             {{ __('প্রতি শনিবার পাঠকদের আর প্রতি মাসের ২১ তারিখে লেখকদের চিঠির খসড়া তৈরি হয়। সব চিঠি:') }} <a href="{{ \App\Filament\Resources\Newsletters\NewsletterResource::getUrl() }}" style="text-decoration:underline">{{ __('চিঠি') }}</a></p>
         @if ($nl = $d['newsletter'])
-            <div class="hp-mk-text" style="max-height:none">
+            <div tabindex="0" class="hp-mk-text" style="max-height:none">
                 <strong>{{ $nl->subject }}</strong>
 
 {{ $nl->intro }}
@@ -371,7 +371,7 @@
                                     <span style="font-weight:600">{{ __($label) }}</span>
                                     @include('filament.partials.share-buttons', ['ch' => $ch, 'link' => $link])
                                 </div>
-                                <div class="hp-mk-text" x-ref="t">{{ $s->texts[$ch] }}</div>
+                                <div tabindex="0" class="hp-mk-text" x-ref="t">{{ $s->texts[$ch] }}</div>
                                 <div class="hp-muted" x-show="msg" x-text="msg" role="status" style="margin-top:.3rem"></div>
                             </div>
                         @endif

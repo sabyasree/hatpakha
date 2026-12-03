@@ -6,7 +6,7 @@
     $today = (int) now('Asia/Kolkata')->dayOfWeek;
     $count = count(array_filter($days));
 @endphp
-<div aria-label="এ সপ্তাহে {{ \App\Support\Bn::num((string) $count) }} দিন খেলেছেন">
+<div role="group" aria-label="এ সপ্তাহে {{ \App\Support\Bn::num((string) $count) }} দিন খেলেছেন">
     <ol class="flex justify-between" aria-hidden="true">
         @foreach ($days as $i => $on)
             <li class="flex flex-col items-center gap-0.5">

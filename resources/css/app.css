@@ -32,16 +32,23 @@
 }
 
 @layer base {
+    /* A <picture class="contents"> inside a grid: its <source> lines must not take a grid cell (D368 home pick card left an empty half). */
+    picture > source { display: none; }
     /* Checkboxes big enough for a thumb, in our red (mobile UX review). */
     input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--color-red); }
     html { background: var(--color-paper); color: var(--color-navy); -webkit-text-size-adjust: 100%; }
     body { font-family: var(--font-sans); }
     :focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
     a { text-underline-offset: 3px; }
+    /* WCAG 2.2, 2.4.11 Focus Not Obscured (D372): a field or link reached with Tab never ends up under the phone's
+       bottom bar or the computer's compact top bar; the browser keeps this much room when it scrolls to it. */
+    html { scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+    @media (min-width: 768px) { html { scroll-padding-top: 4rem; scroll-padding-bottom: 1rem; } }
 }
 
 /* Reading text (stories, essays). Structure comes from App\Support\BodyFormatter. */
-.prose-bn { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.95; text-wrap: pretty; overflow-wrap: anywhere; }
+/* Left-aligned, never justified; no letter-spacing on Bengali text; break-word (not anywhere) so a word only breaks when it must. */
+.prose-bn { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.95; text-align: left; text-wrap: pretty; hyphens: none; overflow-wrap: break-word; }
 .prose-bn p { margin: 0 0 1.05em; }
 .prose-bn h2, .prose-bn h3, .prose-bn h4 { font-family: var(--font-display); font-weight: 800; line-height: 1.3; margin: 1.6em 0 .6em; }
 .prose-bn h2 { font-size: 1.5em; }
@@ -75,11 +82,21 @@
 .prose-bn.kids-read, .poem-bn.kids-read { font-size: 1.4rem; line-height: 2.05; }   /* D101: bigger text for children */
 .poem-bn.poem-tight p { margin: 0 0 .3em; } /* home page excerpt: lines, not stanzas (UX review D78) */
 .poem-bn h2, .poem-bn h3, .poem-bn h4 { font-family: var(--font-display); font-weight: 800; margin: 1.4em 0 .6em; }
+/* A poem's line (App\Support\PoemLines): a long line that wraps gets a hanging indent, so it never looks like a new line. */
+.poem-bn .ln { display: block; padding-left: 1.25em; text-indent: -1.25em; }
+.poem-bn .ln-gap { min-height: 1.75em; min-height: 1lh; }
+.poem-bn .ln ~ br { display: none; }   /* the line break stays in the HTML for copies; the block spans draw the lines */
+.poem-bn :is(.ta-center, .ta-right) .ln { padding-left: 0; text-indent: 0; }
 @media (max-width: 480px) {
     .prose-bn { font-size: 1.12rem; line-height: 1.9; }
     .poem-bn { font-size: 1.18rem; }
     /* Long centred lines that wrap read badly on a phone: poems sit left there (mobile UX review). */
     .poem-bn.text-center { text-align: left; }
+}
+/* From a tablet up, a poem is never centred line by line: its lines sit left inside a block centred on the page. */
+@media (min-width: 481px) {
+    div.poem-bn { width: fit-content; max-width: min(30em, 100%); margin-inline: auto; text-align: left; }
+    .poem-bn .ln { padding-left: 2em; text-indent: -2em; }
 }
 
 .tilt-a { transform: rotate(-1.6deg); }
@@ -128,16 +145,54 @@
 /* Home stories shelf on phones: only the first (unread) taped card; the rest are in the list below (owner, 2026-11-08). */
 @media (max-width: 639px) { .hp-first-only > [data-pid]:not([data-first]) { display: none; } }
 
-/* C2: the reader's text size (3 steps) for the reading text of a piece */
-html[data-read-size="1"] [data-reading] .prose-bn { font-size: 1.38rem; }
-html[data-read-size="1"] [data-reading] .poem-bn { font-size: 1.5rem; }
-html[data-read-size="2"] [data-reading] .prose-bn { font-size: 1.58rem; line-height: 1.9; }
-html[data-read-size="2"] [data-reading] .poem-bn { font-size: 1.72rem; }
+/* C2: the reader's text size (3 steps) for the reading text of a piece (phones and small tablets; computers below) */
+@media (max-width: 767px) {
+    html[data-read-size="1"] [data-reading] .prose-bn { font-size: 1.38rem; }
+    html[data-read-size="1"] [data-reading] .poem-bn { font-size: 1.5rem; }
+    html[data-read-size="2"] [data-reading] .prose-bn { font-size: 1.58rem; line-height: 1.9; }
+    html[data-read-size="2"] [data-reading] .poem-bn { font-size: 1.72rem; }
+}
 @media (max-width: 480px) {
     html[data-read-size="1"] [data-reading] .prose-bn { font-size: 1.28rem; }
     html[data-read-size="1"] [data-reading] .poem-bn { font-size: 1.34rem; }
     html[data-read-size="2"] [data-reading] .prose-bn { font-size: 1.46rem; }
     html[data-read-size="2"] [data-reading] .poem-bn { font-size: 1.52rem; }
+}
+
+/* Desktop reading (owner-approved mock-up DRead1-4, 2026-12). From 768px the text column is 34em of the reading text
+   (about 55 aksharas a line), so it grows with the reader's own size (স্বাভাবিক ×1, বড় ×1.15, আরও বড় ×1.3); the whole
+   piece (title, cover, cards) takes that width. 19px to 1279px, 20px to 1799px, 21px beyond; line-height 1.8.
+   The cap keeps both margins wide enough for the rail (left) and the margin ad (right, D167/D352). */
+@media (min-width: 768px) {
+    [data-reading] { --rd-fs: 19px; --rd-poem: 21px; --rd-k: 1; }
+    html[data-read-size="1"] [data-reading] { --rd-k: 1.15; }
+    html[data-read-size="2"] [data-reading] { --rd-k: 1.3; }
+    article[data-reading] { max-width: calc(34 * var(--rd-fs) * var(--rd-k) + 2.5rem); }
+    [data-reading] .prose-bn { font-size: calc(var(--rd-fs) * var(--rd-k)); line-height: 1.8; max-width: 34em; }
+    [data-reading] .prose-bn p { margin: 0 0 .8em; text-indent: 0; }
+    [data-reading] .poem-bn { font-size: calc(var(--rd-poem) * var(--rd-k)); line-height: 1.75; }
+    [data-reading] .poem-bn p { margin: 0 0 1.4em; }
+    [data-reading] .poem-bn.poem-tight p { margin: 0 0 .3em; }
+    [data-reading] :is(.prose-bn, .poem-bn).kids-read { font-size: calc(22px * var(--rd-k)); line-height: 2; }
+}
+@media (min-width: 1280px) {
+    [data-reading] { --rd-fs: 20px; --rd-poem: 22px; }
+    article[data-reading] { max-width: min(calc(34 * var(--rd-fs) * var(--rd-k) + 2.5rem), calc(100vw - 440px)); }
+}
+@media (min-width: 1500px) { article[data-reading] { max-width: min(calc(34 * var(--rd-fs) * var(--rd-k) + 2.5rem), calc(100vw - 720px)); } }
+@media (min-width: 1800px) { [data-reading] { --rd-fs: 21px; } }
+
+/* The rail fades to 70% once the reader is in the text (read-desktop.js), and comes back on hover or keyboard focus. */
+[data-rail-tools] { transition: opacity .3s ease; }
+[data-read-rail][data-faded] [data-rail-tools] { opacity: .7; } /* not lower: the rail's words must keep 4.5:1 (WCAG 1.4.3, D372) */
+[data-read-rail][data-faded]:is(:hover, :focus-within) [data-rail-tools] { opacity: 1; }
+
+/* "শুধু লেখা" (focus mode, computers): header, compact bar, rail and breadcrumb step aside; the text and the red progress
+   line stay. Ads are never hidden (AdSense: hiding a placed ad unit is not allowed), so the margin and in-text ads stay. */
+@media (min-width: 768px) {
+    html[data-read-focus] header, html[data-read-focus] [data-compact-bar],
+    html[data-read-focus] [data-read-rail], html[data-read-focus] [data-crumbs] { display: none !important; }
+    html[data-read-focus] [data-read-focus-exit] { display: flex; }
 }
 
 /* C2: the night page ("রাত"): navy page, paper text, peach links. Inside the logo palette: white/paper text on navy only.
@@ -162,6 +217,16 @@ html[data-read-night] [data-reading] {
 html[data-read-night] [data-reading] .border-navy { border-color: var(--hp-line); }
 html[data-read-night] [data-reading] .bg-navy { box-shadow: inset 0 0 0 2px rgba(255, 251, 244, .35); }
 html[data-read-night] [data-reading] :is(.prose-bn, .poem-bn) a { color: var(--color-peach); }
+/* the reading text in paper at 92% (softer on navy), a little more air between lines */
+html[data-read-night] [data-reading] :is(.prose-bn, .poem-bn) { color: rgb(255 251 244 / .92); }
+html[data-read-night] [data-reading] .prose-bn { line-height: 2; }
+html[data-read-night] [data-reading] .poem-bn { line-height: 1.95; }
+@media (max-width: 480px) { html[data-read-night] [data-reading] .prose-bn { line-height: 1.95; } }
+@media (min-width: 768px) {
+    html[data-read-night] [data-reading] .prose-bn { line-height: 1.85; }
+    html[data-read-night] [data-reading] .poem-bn { line-height: 1.8; }
+}
+html[data-read-night] [data-read-focus-exit] { background: var(--color-navy); color: var(--color-paper); border-color: var(--color-peach); }
 html[data-read-night] [data-reading] .prose-bn blockquote { color: var(--color-peach-light); border-left-color: var(--color-peach); }
 html[data-read-night] [data-reading] .prose-bn h4 { color: var(--color-peach); }
 html[data-read-night] [data-reading] .prose-bn th { color: var(--color-navy); }
@@ -169,8 +234,12 @@ html[data-read-night] [data-reading] .hp-mark { color: var(--color-peach); }
 html[data-read-night] [data-reading] :is([data-read-size-set], [data-read-night-set="toggle"])[aria-pressed="true"] { background-color: var(--color-peach); color: var(--color-navy); }
 html[data-read-night] [data-reading] .hp-on-page.text-red { color: var(--color-peach); }
 
-/* C3: the progress ring in the desktop rail */
+/* C3: the progress ring in the desktop rail (colours here, not in the SVG, so the night page can switch them) */
 [data-progress-ring] { transition: stroke-dashoffset .1s linear; }
+.hp-ring-track { stroke: var(--color-rule); }
+.hp-ring-bar { stroke: var(--color-red); }
+html[data-read-night] .hp-ring-track { stroke: rgb(255 251 244 / .25); }
+html[data-read-night] .hp-ring-bar { stroke: var(--color-peach); }
 
 /* D321: বাংলা শিখি: a wrong answer gives a small shake (none for people who ask for less motion) */
 @keyframes hp-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
@@ -201,7 +270,7 @@ html[data-read-night] [data-reading] .hp-on-page.text-red { color: var(--color-p
 .ghor-dots { border-bottom: 2px dotted var(--color-rule); filter: brightness(.85); transform: translateY(-.3rem); min-width: 2rem; }
 .ghor-new::before { content: "●"; font-size: .6em; margin-right: .2rem; vertical-align: .2em; }
 .ghor-art { box-shadow: 6px 8px 0 var(--color-peach); }
-.ghor-side-h { font-size: .9rem; font-weight: 800; letter-spacing: .1em; color: var(--color-red); border-bottom: 1.5px solid var(--color-navy); padding-bottom: .4rem; }
+.ghor-side-h { font-size: .9rem; font-weight: 800; color: var(--color-red); border-bottom: 1.5px solid var(--color-navy); padding-bottom: .4rem; }
 .ghor-thread::before { content: ""; position: absolute; left: .4rem; top: .6rem; bottom: .6rem; border-left: 1.5px solid var(--color-navy); }
 .ghor-drop::first-letter { float: left; font-size: 3.1em; line-height: .9; font-weight: 800; color: var(--color-red); margin: .15em .2em 0 0; }
 /* the line, set by what the writer writes most (D340) */

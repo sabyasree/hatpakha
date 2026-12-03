@@ -40,7 +40,7 @@ class AdsTest extends TestCase
         $this->assertStringContainsString('ca-pub-4627594058272769', $html);
         $this->assertStringNotContainsString('src="https://pagead2.googlesyndication.com', $html, 'D246: the ad script starts after the page has drawn');
         $this->assertStringContainsString("hpLater('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4627594058272769'", $html);
-        $this->assertSame(3, substr_count($html, 'class="hp-ad-pending"'), 'Article, second article and the wide-screen side ad');
+        $this->assertSame(2, substr_count($html, 'class="hp-ad-pending"'), 'Article and the wide-screen side ad; with no comments there is no second article ad (D371: it follows the comments, so the two never meet)');
         $this->assertStringContainsString('>বিজ্ঞাপন<', $html);
         $this->assertGreaterThan(strpos($html, 'গল্পের লাইন'), strpos($html, 'data-ad-slot="3"'), 'Never before or inside the text');
         $this->assertStringContainsString('min-[1280px]:flex', $html, 'The side ad only on laptop-wide screens (D167: from 1280px, narrow)');

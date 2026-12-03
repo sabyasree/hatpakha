@@ -34,7 +34,7 @@ class UsersTable
                 TextColumn::make('role')->label(__('ভূমিকা'))->badge()
                     ->formatStateUsing(fn ($state) => UserForm::roles()[$roleValue($state)] ?? $roleValue($state))
                     ->color(fn ($state) => in_array($roleValue($state), ['editor', 'chief_editor', 'admin'], true) ? 'danger' : 'gray'),
-                IconColumn::make('is_reviewer')->label(__('যাচাইকারী'))->boolean()->trueColor('success')->falseIcon('')->toggleable(),   // D168
+                IconColumn::make('is_reviewer')->label(__('যাচাইকারী'))->boolean()->trueColor('success')->falseIcon('heroicon-m-minus-small')->falseColor('gray')->toggleable(),   // D168
                 IconColumn::make('twofa')->label(__('২-ধাপ'))->boolean()
                     ->state(fn (User $record) => filled($record->app_authentication_secret) || $record->hasEmailAuthentication()),
                 TextColumn::make('legacy_role')->label(__('পুরনো ভূমিকা'))->placeholder('—')->toggleable(),

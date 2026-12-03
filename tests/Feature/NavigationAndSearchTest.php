@@ -174,7 +174,7 @@ class NavigationAndSearchTest extends TestCase
     {
         $this->makePost(['slug' => 'ek']);
         $html = $this->get('/ek/')->assertOk()->getContent();
-        foreach (['পড়ুন', 'লিখুন', 'হাতপাখা'] as $head) {
+        foreach (['পড়ুন', 'লিখুন', 'আরও', 'হাতপাখা'] as $head) {
             $this->assertStringContainsString('font-extrabold text-sky">'.$head.'</h2>', $html);
         }
         foreach (['/lekhok', '/sonkha', '/dharabahik', '/submissions', '/submit', '/kolom', '/khela/aaj', '/about-hatpakha', '/contact-us', '/advertise', '/privacy-policy', '/terms-conditions', '/feed', '/archive'] as $path) {
@@ -183,10 +183,19 @@ class NavigationAndSearchTest extends TestCase
         // D287 (owner): the raised centre of the phone bar is "+ লিখুন"; this month's issue is in the আরও sheet
         $this->assertMatchesRegularExpression('~data-tab-centre[^>]*>.*?লিখুন~s', $html);
         $this->assertStringContainsString('href="'.url('/submit').'/" data-tab-centre', $html);
-        // Desktop: সংখ্যা and ধারাবাহিক come before খেলা.
-        $nav = substr($html, strpos($html, 'aria-label="প্রধান বিভাগ"'), 6000);
-        $this->assertLessThan(strpos($nav, '>খেলা<'), strpos($nav, '>সংখ্যা<'));
-        $this->assertLessThan(strpos($nav, '>খেলা<'), strpos($nav, '>ধারাবাহিক<'));
+        // Computer (owner, 2026-12-02): পড়ুন ▾ · লিখুন ▾ · খেলা · আরও ▾; ধারাবাহিক is inside পড়ুন (DesktopNavigationTest has the rest).
+        $nav = substr($html, strpos($html, 'aria-label="প্রধান মেনু"'));
+        $nav = substr($nav, 0, strpos($nav, '</nav>'));
+        $this->assertLessThan(strpos($nav, 'id="dnav-porun"'), strpos($nav, 'id="dnav-porun-btn"'));
+        $this->assertStringContainsString('href="'.url('/dharabahik').'/"', substr($nav, strpos($nav, 'id="dnav-porun"')));
+        // the footer follows the same groups: খেলা and জেনে রাখুন under আরও, the archive called পুরনো লেখা
+        $footer = substr($html, strpos($html, 'data-footer-cols'));
+        $more = substr($footer, strpos($footer, '>আরও</h2>'), 1500);
+        foreach (['/khela/aaj', '/janun', '/janun/bangla-calendar'] as $path) {
+            $this->assertStringContainsString('href="'.url($path).'/"', $more, $path.' in the footer\'s আরও');
+        }
+        $this->assertStringContainsString('>পুরনো লেখা</a>', $footer);
+        $this->assertStringNotContainsString('আর্কাইভ', $footer);
 
         $issue = Issue::create(['slug' => '2026-11', 'title' => 'নভেম্বর সংখ্যা', 'status' => 'published', 'published_at' => '2026-11-01 00:00:00']);
         $p = $this->makePost(['slug' => 'issue-piece']);
@@ -232,7 +241,7 @@ class NavigationAndSearchTest extends TestCase
     {
         $this->makePost(['slug' => 'tap']);
         $html = $this->get('/tap/')->assertOk()->getContent();
-        $this->assertStringContainsString('<nav aria-label="অবস্থান" class="flex flex-wrap items-center text-base text-ink2">', $html);
+        $this->assertStringContainsString('<nav aria-label="অবস্থান" data-crumbs class="hidden flex-wrap items-center text-base text-ink2 md:flex">', $html);
         $this->assertMatchesRegularExpression('~class="inline-flex min-h-11 items-center rounded-full bg-red px-4 font-bold text-white">কবিতা</a>~u', $html);
         $this->assertMatchesRegularExpression('~<a href="[^"]+/author/[^"]+/" class="inline-flex min-h-11 items-center font-semibold hover:text-red">~', $html);
     }

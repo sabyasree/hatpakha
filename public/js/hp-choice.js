@@ -71,8 +71,9 @@
     };
     $('next').addEventListener('click', () => {
         day.i++;
-        if (day.i >= data.items.length) { day.end = day.end || Date.now(); save(); finish(); return; }
-        save(); render(); $('board').scrollIntoView({ block: 'nearest' });
+        // WCAG 2.4.3 (D372): the button that was pressed disappears, so keyboard and screen-reader focus moves on with the reader
+        if (day.i >= data.items.length) { day.end = day.end || Date.now(); save(); finish(); const c = $('cheer'); c.tabIndex = -1; c.focus(); return; }
+        save(); render(); $('board').scrollIntoView({ block: 'nearest' }); $('options').firstElementChild?.focus({ preventScroll: true });
     });
 
     const seconds = () => Math.max(1, Math.round(((day.end || Date.now()) - (day.start || Date.now())) / 1000));

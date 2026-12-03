@@ -12,11 +12,12 @@
     }
 @endphp
 @if ($nav['count'] > 1)
-    <details class="group mt-2" @if ($where === 'end') id="sob-porbo" @endif>
-        <summary class="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-xl border-2 border-navy bg-white px-3 font-bold [&::-webkit-details-marker]:hidden">
+    {{-- 'top' on a computer: the right end of the one-line serial strip, its list dropping down over the page --}}
+    <details class="group mt-2 {{ $where === 'top' ? 'md:relative md:mt-0' : '' }}" @if ($where === 'end') id="sob-porbo" @endif>
+        <summary class="flex min-h-12 cursor-pointer list-none items-center justify-center rounded-xl border-2 border-navy bg-white px-3 font-bold [&::-webkit-details-marker]:hidden {{ $where === 'top' ? 'md:min-h-10' : '' }}">
             সব পর্ব ({{ Bn::num((string) $nav['count']) }}) <span class="ml-1 group-open:hidden" aria-hidden="true">▾</span><span class="ml-1 hidden group-open:inline" aria-hidden="true">▴</span>
         </summary>
-        <ol class="mt-2 rounded-xl border-2 border-navy bg-white p-1">
+        <ol class="mt-2 rounded-xl border-2 border-navy bg-white p-1 {{ $where === 'top' ? 'md:absolute md:right-0 md:top-full md:z-30 md:max-h-[60vh] md:w-80 md:overflow-y-auto md:shadow-[4px_4px_0_#13212C]' : '' }}">
             @foreach ($list as $k => $e)
                 @if ($nav['episodes']->count() > 12 && $k === 1 && $nav['index'] > 4)<li class="px-3 py-1 text-ink2" aria-hidden="true">…</li>@endif
                 @php

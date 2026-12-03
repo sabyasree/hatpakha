@@ -41,6 +41,6 @@
     </section>
     @if ($quiz)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>
-        <script src="{{ asset('js/hp-choice.js') }}?v=4" defer></script>
+        <script src="{{ asset('js/hp-choice.js') }}?v=5" defer></script>
     @endif
 </x-layouts.app>

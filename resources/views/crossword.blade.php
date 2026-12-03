@@ -43,7 +43,7 @@
             <div class="mx-auto grid {{ $level === 'hard' ? 'max-w-[520px] gap-0.5' : 'max-w-[420px] gap-1' }}" style="grid-template-columns: repeat({{ $game['size'] }}, minmax(0, 1fr))" data-jobdo-grid role="group" aria-label="শব্দছক"></div>
             <p class="mt-4 min-h-14 rounded-2xl border-2 border-navy bg-white p-3 font-serif text-lg font-bold leading-snug" aria-live="polite" data-jobdo-clue></p>
             <p class="mt-2 min-h-6 text-center font-bold" role="status" aria-live="polite" data-jobdo-msg></p>
-            <div class="mt-2 flex flex-wrap justify-center gap-1.5" data-jobdo-bank aria-label="অক্ষর"></div>
+            <div role="group" class="mt-2 flex flex-wrap justify-center gap-1.5" data-jobdo-bank aria-label="অক্ষর"></div>
             <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <button type="button" data-jobdo-back class="flex h-11 items-center rounded-full border-2 border-navy bg-paper px-4 font-bold">⌫ মুছুন</button>
                 <button type="button" data-jobdo-check class="flex h-11 items-center rounded-full border-2 border-navy bg-paper px-4 font-bold">মিলিয়ে দেখুন</button>

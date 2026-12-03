@@ -48,7 +48,10 @@ class Honours extends Page
                 $a = Author::find($arguments['author'] ?? 0);
                 $best = $a ? (HonourJobs::candidates(60)->firstWhere('author_id', $a->id)['best_id'] ?? $a->posts()->published()->latest('published_at')->value('posts.id')) : null;
 
-                return ['label' => 'pick', 'praise' => $a?->honour_note, 'tell' => true, 'post' => $a?->honour_post_id ?? $best, 'quote' => $a?->honour_quote];
+                // 2026-12-02: an honoured writer's form keeps their honour and does not e-mail them again by default
+                $current = $a?->honour_label ? collect(HonourJobs::LABELS)->search(fn ($l) => str_starts_with((string) $a->honour_label, $l)) : false;
+
+                return ['label' => $current ?: 'pick', 'praise' => $a?->honour_note, 'tell' => ! $a?->honour_label, 'post' => $a?->honour_post_id ?? $best, 'quote' => $a?->honour_quote];
             })
             ->schema(fn (array $arguments) => [
                 Select::make('label')->label(__('কোন সম্মান'))->required()->options(\App\Support\Lang::t(HonourJobs::LABELS)),
@@ -79,6 +82,37 @@ class Honours extends Page
                 }
                 \App\Ai\Marketer::spotlight($author);
                 Notification::make()->title(__('সম্মান দেওয়া হয়েছে'))->body(__('প্রথম পাতা আর লেখকের পাতায় দেখুন। মার্কেটিং পাতায় একটি পোস্টও তৈরি হচ্ছে।'))->success()->send();
+            });
+    }
+
+    /**
+     * 2026-12-02 (owner: "I can't see this option"): change an honoured writer's note, piece or line only: the honour,
+     * its date and certificate stay, nobody is e-mailed and no new marketing post is made.
+     */
+    public function editNoteAction(): Action
+    {
+        return Action::make('editNote')->label(__('লেখা বদলান'))->icon('heroicon-o-pencil-square')->size('sm')->color('gray')
+            ->modalHeading(fn (array $arguments) => __('সম্পাদকের কথা বদলান').': '.(Author::find($arguments['author'] ?? 0)?->publicName() ?? ''))
+            ->modalDescription(__('শুধু লেখা, প্রথম পাতার লেখা আর লাইন বদলাবে। সম্মান, তারিখ আর শংসাপত্র একই থাকবে; লেখককে আবার ই-মেল যাবে না।'))
+            ->fillForm(fn (array $arguments) => ($a = Author::find($arguments['author'] ?? 0)) ? ['praise' => $a->honour_note, 'post' => $a->honour_post_id, 'quote' => $a->honour_quote] : [])
+            ->schema(fn (array $arguments) => [
+                Textarea::make('praise')->label(__('সম্পাদকের কথা (লেখক-পাতায় দেখা যাবে)'))->rows(5)->maxLength(800)->required()
+                    ->helperText(__('কতজন পড়েছেন বা পছন্দ করেছেন, সেই সংখ্যা না লিখে লেখার গুণের কথা লিখুন।'))
+                    ->hintAction(Action::make('draft')->label(__('এআই-কে লিখতে বলুন'))->icon('heroicon-o-sparkles')
+                        ->action(function ($set) use ($arguments) {
+                            $text = ($a = Author::find($arguments['author'] ?? 0)) ? HonourJobs::draftPraise($a) : null;
+                            $text ? $set('praise', $text) : Notification::make()->title(__('এখন লেখা গেল না; এআই থামানো আছে কি না দেখুন'))->warning()->send();
+                        })),
+                Select::make('post')->label(__('প্রথম পাতায় কোন লেখাটি দেখাবে'))->searchable()
+                    ->options(fn () => \App\Models\Post::published()->whereHas('authors', fn ($q) => $q->whereKey($arguments['author'] ?? 0))->latest('published_at')->limit(200)->pluck('title', 'id')),
+                Textarea::make('quote')->label(__('লেখা থেকে একটি লাইন (হুবহু)'))->rows(2)->maxLength(300)
+                    ->helperText(__('লেখায় হুবহু না থাকলে দেখানো হবে না।')),
+            ])
+            ->modalSubmitActionLabel(__('রাখুন'))
+            ->action(function (array $data, array $arguments) {
+                $author = Author::where('is_desk', false)->whereNotNull('honour_label')->findOrFail($arguments['author'] ?? 0);
+                HonourJobs::editNote($author, (string) $data['praise'], $data['post'] ? (int) $data['post'] : null, $data['quote'] ?? null);
+                Notification::make()->title(__('বদলানো হয়েছে'))->success()->send();
             });
     }
 

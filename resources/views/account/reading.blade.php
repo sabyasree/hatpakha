@@ -34,7 +34,7 @@
             </div>
         @endif
         @if ($unfinished->isNotEmpty())
-            <h2 class="font-display text-2xl font-extrabold">{{ __('পড়া চালিয়ে যান') }}</h2>
+            <h2 id="history" class="scroll-mt-24 font-display text-2xl font-extrabold">{{ __('পড়া চালিয়ে যান') }}</h2>
             <p class="text-ink2">{{ __('লেখার নামে টিপুন, যেখানে থেমেছিলেন সেখান থেকেই খুলবে।') }}</p>
             <ul class="mt-3 divide-y divide-rule rounded-2xl border-2 border-navy bg-white px-4">
                 @foreach ($unfinished as $p)
@@ -63,7 +63,7 @@
             </ul>
         @endif
 
-        <h2 class="{{ $unfinished->isNotEmpty() || $fresh->isNotEmpty() ? 'mt-8' : '' }} font-display text-2xl font-extrabold">{{ __('সেভ করা লেখা') }} <span class="text-ink2">({{ Bn::num((string) $saved->total()) }})</span></h2>
+        <h2 id="saved" class="{{ $unfinished->isNotEmpty() || $fresh->isNotEmpty() ? 'mt-8' : '' }} scroll-mt-24 font-display text-2xl font-extrabold">{{ __('সেভ করা লেখা') }} <span class="text-ink2">({{ Bn::num((string) $saved->total()) }})</span></h2>
         @if ($saved->isEmpty())
             <div class="mt-2 rounded-2xl border-2 border-dashed border-peach-deep p-4">
                 <p>{{ __('পড়তে পড়তে লেখার নিচে “পরে পড়ব” টিপলে লেখাটি এখানে সেভ থাকবে।') }}</p>

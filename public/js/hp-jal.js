@@ -39,6 +39,7 @@
     const paint = () => {
         tiles.forEach((b, i) => {
             const on = path.includes(i);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
             b.className = 'flex items-center justify-center rounded-2xl border-2 font-serif text-[clamp(26px,8vw,38px)] font-bold transition-colors '
                 + (on ? (i === path[path.length - 1] ? 'border-navy bg-sky text-navy' : 'border-sky-deep bg-sky-light text-navy') : 'border-peach-deep bg-peach-light text-navy');
         });
@@ -74,19 +75,28 @@
         const r = b.getBoundingClientRect(); const dx = x - (r.left + r.width / 2); const dy = y - (r.top + r.height / 2);
         return Math.hypot(dx, dy) < r.width * 0.42 ? Number(b.dataset.i) : null;
     };
+    // one letter at a time: a tap after the first, or Enter/Space on a letter (keyboards, screen readers; WCAG 2.1.1, D372)
+    const tap = (i) => {
+        if (mode === 'tap' && path.length) {
+            if (i === path[path.length - 1]) path.pop();
+            else if (near(path[path.length - 1], i) && !path.includes(i)) path.push(i);
+            else path = [i];
+        } else { path = [i]; }
+        mode = path.length ? 'tap' : null;
+        paint();
+    };
     const wrapEl = $('wrap');
+    wrapEl.addEventListener('click', (e) => {
+        if (e.detail !== 0 || store.ended) return;   // detail 0: pressed with a key, not a pointer
+        const b = e.target.closest('button[data-i]'); if (!b) return;
+        tap(Number(b.dataset.i));
+    });
     wrapEl.addEventListener('pointerdown', (e) => {
         if (store.ended) return;
         const b = e.target.closest('button'); if (!b) return;
         e.preventDefault();
         const i = Number(b.dataset.i);
-        if (mode === 'tap' && path.length) {
-            if (i === path[path.length - 1]) path.pop();
-            else if (near(path[path.length - 1], i) && !path.includes(i)) path.push(i);
-            else path = [i];
-            if (!path.length) mode = null;
-            paint(); return;
-        }
+        if (mode === 'tap' && path.length) { tap(i); return; }
         path = [i]; mode = 'drag'; moved = false;
         try { wrapEl.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
         paint();

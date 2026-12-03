@@ -21,4 +21,35 @@ final class Analytics
 
         return $id;
     }
+
+    /**
+     * 2026-12-02 (outside review: "distinguish readers, writers and players"): what kind of page this is, sent to
+     * Google Analytics as its content group, so game traffic never looks like readers. Decided by the address; a
+     * page Seo calls an article and no rule claims is a piece.
+     */
+    public const GROUPS = [
+        'game' => '#^/khela(/|$)#',
+        'english' => '#^/(english|festivals|numbers|phrases|your-name-in-bengali)(/|$)#',
+        'learn' => '#^/(janun/learn-bengali|worksheets|charts|start|parents)(/|$)#',
+        'tool' => '#^/(bangla-typing|print|pdf)(/|$)#',
+        'reference' => '#^/janun(/|$)#',
+        'reader_column' => '#^/kolom(/|$)#',
+        'writer' => '#^/(submit|account|login|register|golpo-kobita-likhun|lekhar-dak|hatpakhay-ki-ache|lekhok-porichiti|@)#',
+        'list' => '#^/(category|tag|author|archive|bishoy|lekhok|dharabahik|sonkha|sonkolon|pathoker-pochhondo|search)(/|$)#',
+    ];
+
+    public static function group(string $path, ?string $seoType = null): string
+    {
+        $path = '/'.ltrim(rawurldecode($path), '/');
+        if ($path === '/' || $path === '') {
+            return 'home';
+        }
+        foreach (self::GROUPS as $group => $pattern) {
+            if (preg_match($pattern, $path)) {
+                return $group;
+            }
+        }
+
+        return $seoType === 'article' ? 'piece' : 'other';
+    }
 }

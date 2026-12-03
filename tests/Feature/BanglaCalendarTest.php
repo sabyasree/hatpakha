@@ -144,7 +144,7 @@ class BanglaCalendarTest extends TestCase
         $this->get('/janun/')->assertOk()->assertSee('বাংলা ক্যালেন্ডার');
         // the home strip (D311): today's date, puja times, ভাষার ভাণ্ডার, after the literature
         $home = $this->get('/')->assertSee('id="janun-h"', false)->assertSee('ভাষার ভাণ্ডার')->getContent();
-        $this->assertGreaterThan(strpos($home, 'id="janun-h"'), strpos($home, 'ভ্রমণের ডাকটিকিট') ?: PHP_INT_MAX);
+        $this->assertGreaterThan(strpos($home, 'id="choose-h"'), strpos($home, 'id="janun-h"'), 'After the literature (D368: at the end)');
     }
 
     public function test_the_desk_checks_once_an_hour(): void

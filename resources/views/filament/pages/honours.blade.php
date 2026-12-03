@@ -69,7 +69,7 @@
                         @if ($a->honour_note)<p style="margin:0;font-size:.9rem;line-height:1.6">“{{ \Illuminate\Support\Str::limit($a->honour_note, 220) }}”</p>@endif
                         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
                             <x-filament::button size="xs" color="gray" tag="a" target="_blank" :href="$a->url()" icon="heroicon-o-arrow-top-right-on-square">{{ __('সাইটে দেখুন') }}</x-filament::button>
-                            {{ ($this->honourAction)(['author' => $a->id]) }}
+                            {{ ($this->editNoteAction)(['author' => $a->id]) }}
                             <x-filament::button size="xs" color="gray" icon="heroicon-o-x-mark" wire:click="unhonour({{ $a->id }})" wire:confirm="{{ __('সম্মানটি সরাবেন?') }}">{{ __('সরান') }}</x-filament::button>
                         </div>
                     </div>

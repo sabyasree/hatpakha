@@ -35,7 +35,7 @@
         @if ($writers->isEmpty())
             <p class="mt-6 font-serif text-lg">এই নামে কোনো লেখক পাওয়া গেল না। <a href="{{ Url::to('/search') }}?q={{ rawurlencode($q) }}" class="font-bold text-sky-night underline">সব লেখায় খুঁজে দেখুন</a></p>
         @else
-            <ul class="mt-6 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul class="mt-6 grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($writers as $w)
                     @if ($w['letter'] !== $prevLetter)
                         @php $groupsSeen = ($groupsSeen ?? 0) + 1; @endphp

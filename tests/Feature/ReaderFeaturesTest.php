@@ -157,10 +157,11 @@ class ReaderFeaturesTest extends TestCase
         $at = fn (string $needle) => tap(strpos($html, $needle), fn ($p) => $this->assertNotFalse($p, $needle));
         // the order a reader meets things in
         // A5 (research 2026-11): more pieces come straight after the card
-        $order = [$at('পড়ে কেমন লাগল?'), $at('লেখককে দু লাইন লিখুন'), $at('মতামত পাঠান'), $at('৩টি মতামত পড়ুন ↓'), $at('data-ad-slot="3"'), $at('id="next-h"'), $at('হোয়াটসঅ্যাপে পাঠান'),
-            $at('aria-label="লেখক"'), $at('data-ad-slot="4"'), $at('id="comments"'), $at('id="news-h"')];   // D361: the second ad before the comments
-        // D354: the first ad comes right after the card (most phone readers never reached it after the sharing buttons), never between the text and the card
-        $this->assertSame($order, collect($order)->sort()->values()->all(), 'Card, ad, more pieces, sharing, writer, ad, every comment, news');
+        // Desktop reading (2026-12): sharing is one compact row straight under the card
+        // D371 (owner): the writer comes before more to read, and no ad between the card and the next piece to read
+        $order = [$at('পড়ে কেমন লাগল?'), $at('লেখককে দু লাইন লিখুন'), $at('মতামত পাঠান'), $at('৩টি মতামত পড়ুন ↓'), $at('data-share-row'), $at('হোয়াটসঅ্যাপে পাঠান'), $at('aria-label="লেখক"'), $at('id="next-h"'),
+            $at('data-ad-slot="3"'), $at('id="comments"'), $at('data-ad-slot="4"'), $at('id="news-h"')];
+        $this->assertSame($order, collect($order)->sort()->values()->all(), 'Card, sharing, writer, more pieces, ad, every comment, ad, news');
         // A5: each comment is shown once, in the full list; the card only leads there
         $card = substr($html, $at('id="reactions"'), $at('id="next-h"') - $at('id="reactions"'));
         foreach (['প্রথম মত', 'দ্বিতীয় মত', 'তৃতীয় মত'] as $body) {
@@ -171,8 +172,8 @@ class ReaderFeaturesTest extends TestCase
         // a guest still writes with a name only, and may keep the comment off the front page
         $this->assertStringContainsString('name="name"', $card);
         $this->assertStringContainsString('name="not_featured"', $card);
-        // no button or link between the rule above the first ad and the ad itself
-        $gap = substr($html, $at('৩টি মতামত পড়ুন ↓'), $at('data-ad-slot="3"') - $at('৩টি মতামত পড়ুন ↓'));
+        // no button right before the ad, and a rule above it
+        $gap = substr($html, $at('data-ad-slot="3"') - 700, 700);
         $this->assertStringNotContainsString('<button', $gap);
         $this->assertStringContainsString('border-t', $gap);
         // more pieces: cards in one line that scrolls sideways

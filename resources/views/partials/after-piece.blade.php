@@ -3,14 +3,13 @@
      a reader needs it:
        1. one card: how the piece left them, the comment box, and the way to the comments (D356: now right under the
           last line, partials/reaction-card, included from post.blade.php)
-       2. more pieces, as cards in one line that scrolls sideways (A5: right after the card)
-       3. sending the piece on, in worded buttons
-       4. the first ad, after a clear gap (never against a button)
-       5. the writer, in one row
-       6. every comment (shown once: A5 dropped the two-comment preview from the card)
-       7. the second ad
-       8. ONE way to hear of new pieces (A5): the WhatsApp channel, with e-mail folded under "ই-মেলে চান?"
-     A children's piece has no comments and no first ad (D101). $post, $related, $comments. --}}
+       2. sending the piece on: one compact row (2026-12, partials/share-row, included from post.blade.php under the card)
+       3. the writer, in one row (D371: before more to read)
+       4. more pieces (three cards side by side on a computer; one line that scrolls sideways on a phone), then topic pages
+       5. the first ad, after a clear gap (D371: never between the response card and the next piece to read)
+       6. every comment, then the second ad (only when there are comments, so the two ads never meet)
+       7. ONE way to hear of new pieces (A5): the WhatsApp channel, with e-mail folded under "ই-মেলে চান?"
+     A children's piece has no comments and one ad, after the topic pages (D101). $post, $related, $comments. --}}
 @php
     use App\Support\Bn;
     use App\Support\Feelings;
@@ -33,22 +32,23 @@
 
 {{-- 1. The response card now sits right under the last line (D356): partials/reaction-card, included from post.blade.php --}}
 
-{{-- 1b. The first ad (D354: moved up from after the share buttons, where most phone readers never got to): after the response card, never between
-     the text and the card; a rule and clear space above it, so it is never under a thumb that was aiming at a button --}}
-@unless ($kids)
-    <div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot spot="article" :height="250" /></div>
-@endunless
 
-{{-- 2. More to read, right after the card (A5): cards in one line (owner: "cards, in one line, horizontal scroll") --}}
+{{-- 2. The writer, in one row (owner, 2026-12-02: the writer first, then more to read) --}}
+@foreach ($post->authors as $a)
+    <x-author-card :author="$a" compact />
+@endforeach
+
+{{-- 3. More to read, right after the card (A5): cards in one line (owner: "cards, in one line, horizontal scroll") --}}
 @if ($related->isNotEmpty())
     <section class="mt-10" aria-labelledby="next-h">
         <div class="flex items-baseline justify-between gap-3">
             <h2 id="next-h" class="font-display text-3xl font-extrabold">পরের লেখা</h2>
             @if ($related->count() > 2)<span class="text-sm font-bold text-ink2 sm:hidden" aria-hidden="true">পাশে সরান →</span>@endif
         </div>
-        <ul class="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3" tabindex="0" aria-label="পরের লেখা">
+        {{-- computers: three cards side by side (2026-12); phones keep the line that scrolls sideways --}}
+        <ul class="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0" tabindex="0" aria-label="পরের লেখা">
             @foreach ($related as $r)
-                <li class="w-[44%] flex-none snap-start sm:w-[calc(25%-.6rem)]">
+                <li class="w-[44%] flex-none snap-start sm:w-[calc(25%-.6rem)] md:w-auto {{ $loop->index >= 3 ? 'md:hidden' : '' }}">
                     <a href="{{ $r->url() }}" class="lift block h-full overflow-hidden rounded-2xl border-2 border-navy bg-white hover:bg-peach-light">
                         @if ($r->hasCardImage())
                             <picture class="contents">{!! \App\Support\Images::source($r->featured_image_path, '300px') !!}<img src="{{ asset($r->featured_image_path) }}" alt="{{ $r->title }}" loading="lazy" width="300" height="200" class="aspect-[3/2] w-full object-cover"></picture>
@@ -67,47 +67,19 @@
     </section>
 @endif
 
-{{-- 3. Sending it on: worded buttons; red outline here, so the one solid red button on screen is "মতামত পাঠান" --}}
-<div data-md-skip id="share" data-share-block class="mt-6 scroll-mt-24 rounded-2xl transition-shadow">
-    <p class="text-center text-sm font-bold text-ink2">ভালো লাগলে বন্ধুকে পাঠান</p>
-    <a href="https://wa.me/?text={{ rawurlencode(($post->share_text ?: $post->title).' — '.$post->url()) }}" rel="noopener" target="_blank" class="mt-2 flex h-12 w-full items-center justify-center rounded-full border-2 border-red bg-white px-5 text-lg font-bold text-red">হোয়াটসঅ্যাপে পাঠান</a>
-    <div class="mt-2 grid grid-cols-2 gap-2">
-        <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($post->url()) }}" rel="noopener" target="_blank" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">ফেসবুকে শেয়ার</a>
-        @auth
-            <form method="POST" action="{{ route('save', $post) }}" data-toggle="save">@csrf
-                <button class="flex h-12 w-full items-center justify-center rounded-full border-2 border-navy px-3 font-bold {{ $saved ? 'bg-navy text-white' : 'bg-white' }}" aria-pressed="{{ $saved ? 'true' : 'false' }}"
-                    data-on="✓ তালিকায় আছে" data-off="পরে পড়ব">{{ $saved ? '✓ তালিকায় আছে' : 'পরে পড়ব' }}</button>
-            </form>
-        @else
-            <a href="{{ $loginNext }}" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">পরে পড়ব</a>
-        @endauth
-    </div>
-    {{-- D362: the piece as an A4 sheet to save as PDF or print (logo, ISSN, the writer's card and QR codes) --}}
-    @if ($post->isLive())
-        <a href="{{ route('piece.print', ['slug' => $post->slug]) }}/" rel="nofollow" class="mt-2 flex h-12 w-full items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">PDF হিসেবে রাখুন বা ছাপুন</a>
-    @endif
-    @if ($post->isLive() && ! $kids)
-        <p class="mt-3 text-center text-sm text-ink2"><span aria-hidden="true" class="font-serif text-lg text-red">❝</span> কোনো লাইন ভালো লাগল? আঙুল চেপে ধরে লাইনটা বেছে নিন, তারপর “এই লাইন শেয়ার করুন” টিপুন। হাতপাখার কার্ড হয়ে যাবে।</p>
-    @endif
-    <a href="{{ Url::to('/pathoker-pochhondo') }}" class="mx-auto flex min-h-11 w-fit items-center font-bold text-sky-night underline">পাঠকের পছন্দের লেখা দেখুন</a>
-    {{-- D330 (UX panel): one quiet way from a piece into the games --}}
-    @unless ($kids)
-        @php
-            $hpQuiz = \App\Support\WeeklyQuiz::live();
-        @endphp
-        <a href="{{ Url::to($hpQuiz ? '/khela/quiz' : '/khela/dhadha') }}" class="mx-auto flex min-h-11 w-fit items-center text-center font-bold text-sky-night underline">{{ $hpQuiz ? 'এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন: পত্রিকা-কুইজ →' : 'পড়া শেষ? আজকের ধাঁধাটা একবার দেখবেন? →' }}</a>
-    @endunless
-</div>
+{{-- 3. Sending it on moved up (desktop reading, 2026-12): one compact row right under the response card, partials/share-row --}}
 
-{{-- 5. The writer, in one row --}}
-@foreach ($post->authors as $a)
-    <x-author-card :author="$a" compact />
-@endforeach
+{{-- 4. This piece's topic pages (D293), next to the other ways on --}}
+@if ($post->isLive())
+    @include('partials.topic-chips', ['topics' => \App\Support\Topics::forPost($post), 'heading' => 'এই বিষয়ের আরও লেখা', 'class' => 'mt-8'])
+@endif
 
 
-{{-- 5b. The second ad (D361, owner approved: few readers reached it after every comment; it was at the end since 2026-11-19, D241): after the
-     writer row and before the comments, still after the response card and never inside a poem --}}
-<x-ad-slot spot="article_2" :height="250" />
+
+
+{{-- 4b. The first ad (owner, 2026-12-02, D371: never between "পড়ে কেমন লাগল?" and the next piece to read): after the writer,
+     "পরের লেখা" and the topic pages, before the comments; a rule and clear space above it. A children's piece keeps its one ad here. --}}
+<div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot :spot="$kids ? 'article_2' : 'article'" :height="250" /></div>
 
 {{-- 6. Every comment (D39, D74): who, when, what. Plain text, always escaped.
      D252: each with its published replies under it, and "উত্তর দিন" (a fold-out box: works without JavaScript). --}}
@@ -174,11 +146,12 @@
             @endforeach
         </ol>
     </section>
+    {{-- 6b. The second ad (D361, moved by D371): after the comments, so it is never next to the first ad; only when there are comments --}}
+    <x-ad-slot spot="article_2" :height="250" />
 @elseif (! $kids)
     <span id="comments" class="block scroll-mt-24"></span>   {{-- old links to #comments still land near the form --}}
 @endif
 
-{{-- 7. (The second ad moved up, before the comments: D361.) --}}
 
 {{-- 8. One way to hear of new pieces (A5). The WhatsApp channel when there is one (not for children's pieces); e-mail
      stays one tap away, folded (opened again after a sign-up from it, to show the answer). Without a channel, the e-mail card. --}}

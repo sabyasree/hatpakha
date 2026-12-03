@@ -137,7 +137,7 @@
                 </div>
                 @if ($authorAddr)
                     <div class="scan">
-                        @if ($authorQr)<div class="qr" aria-label="লেখকের পাতার QR কোড">{!! $authorQr !!}</div>@endif
+                        @if ($authorQr)<div role="img" class="qr" aria-label="লেখকের পাতার QR কোড">{!! $authorQr !!}</div>@endif
                         <p><b>স্ক্যান করে লেখকের সব লেখা</b><span class="addr">{{ $authorAddr }}</span></p>
                     </div>
                 @endif
@@ -146,7 +146,7 @@
                 <p class="lbl">লেখাটি অনলাইনে</p>
                 <p class="bio" style="margin:0">ভালো লাগলে লেখককে জানান, বন্ধুকে পাঠান। অনলাইনে পাঠকের মতামতও পড়তে পারবেন।</p>
                 <div class="scan">
-                    @if ($pieceQr)<div class="qr" aria-label="এই লেখার QR কোড">{!! $pieceQr !!}</div>@endif
+                    @if ($pieceQr)<div role="img" class="qr" aria-label="এই লেখার QR কোড">{!! $pieceQr !!}</div>@endif
                     <p><b>স্ক্যান করে লেখাটি অনলাইনে পড়ুন</b><span class="addr">{{ $addr }}</span></p>
                 </div>
             </div>

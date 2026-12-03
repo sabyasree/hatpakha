@@ -228,7 +228,7 @@ class AuthController extends Controller
         self::checkHuman($request, 'email', 'register');
         $email = strtolower($data['email']);
         $realMail = \App\Http\Controllers\AccountController::verificationRequired();
-        $check = redirect(Url::to('/register/check-email'))->with('register_email', $email);
+        $check = redirect(Url::to('/register/check-email'))->with('register_email', $email)->with('ga_event', 'sign_up');
 
         // D59: never say whether an address already has an account. Its owner gets a note instead.
         if ($existing = User::where('email', $email)->first()) {
@@ -260,7 +260,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect(Url::to('/account'));
+        return redirect(Url::to('/account'))->with('ga_event', 'sign_up');   // Analytics: a new account
     }
 
     public function checkEmail(Request $request)

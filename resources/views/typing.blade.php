@@ -29,7 +29,7 @@
             </div>
             <div class="grid grid-rows-[auto_1fr_auto] gap-2 border-t-2 border-rule p-4 md:border-l-2 md:border-t-0">
                 <span class="text-sm font-extrabold text-ink2" id="typing-out-h" data-typing-out-label>বাংলা</span>
-                <div data-typing-out lang="bn" aria-labelledby="typing-out-h" aria-live="polite" class="min-h-24 whitespace-pre-wrap md:min-h-48 break-words font-serif text-2xl leading-relaxed">
+                <div data-typing-out lang="bn" role="region" aria-labelledby="typing-out-h" aria-live="polite" class="min-h-24 whitespace-pre-wrap md:min-h-48 break-words font-serif text-2xl leading-relaxed">
                     <noscript><span class="text-base text-ink2">এই টুলটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকা দরকার।</span></noscript>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2">

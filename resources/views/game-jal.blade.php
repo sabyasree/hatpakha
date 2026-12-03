@@ -48,7 +48,7 @@
                 <p class="mt-2 flex h-11 items-center justify-center rounded-2xl bg-sky-tint font-serif text-[26px] font-bold text-sky-night" data-jal-word aria-live="polite"></p>
                 {{-- small enough that the whole grid and its buttons fit a 360×640 phone (UX review) --}}
                 <div class="relative mx-auto mt-2 aspect-square w-full max-w-[min(400px,52vh)] touch-none select-none" data-jal-wrap>
-                    <div class="grid h-full grid-cols-4 gap-2.5" data-jal-grid role="grid" aria-label="অক্ষরের জাল"></div>
+                    <div class="grid h-full grid-cols-4 gap-2.5" data-jal-grid role="group" aria-label="অক্ষরের জাল"></div>
                     <svg class="pointer-events-none absolute inset-0 h-full w-full" data-jal-line aria-hidden="true"></svg>
                 </div>
                 <p class="mt-2 min-h-6 text-center text-lg font-bold" role="status" aria-live="polite" data-jal-msg></p>
@@ -91,6 +91,6 @@
     @unless ($locked)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>
         <script src="{{ asset('js/hp-mag.js') }}?v=1" defer></script>
-        <script src="{{ asset('js/hp-jal.js') }}?v=3" defer></script>
+        <script src="{{ asset('js/hp-jal.js') }}?v=4" defer></script>
     @endunless
 </x-layouts.app>

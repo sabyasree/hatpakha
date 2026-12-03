@@ -55,7 +55,7 @@
                     <label class="block text-sm font-bold" for="{{ $id }}-email">আপনার ই-মেল</label>
                     <div class="mt-1 flex flex-col gap-2 sm:flex-row">
                         <input id="{{ $id }}-email" name="email" type="email" required maxlength="190" autocomplete="email" value="{{ $email }}" placeholder="name@example.com"
-                            class="h-12 min-w-0 flex-1 rounded-xl border-2 border-navy bg-white px-4">
+                            class="h-12 w-full min-w-0 flex-1 rounded-xl border-2 border-navy bg-white px-4 sm:w-auto">
                         <button class="h-12 flex-none rounded-full bg-red px-6 font-bold text-white">চিঠি চাই</button>
                     </div>
                     <details class="mt-2 text-sm">
