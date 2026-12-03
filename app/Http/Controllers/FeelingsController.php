@@ -61,9 +61,13 @@ class FeelingsController extends Controller
     public function card(Post $post)
     {
         abort_unless($post->isLive(), 404);
-        $by = $post->authors->map(fn ($a) => $a->publicName())->implode(', ');
+        $post->loadMissing('authors', 'section');
+        $by = $post->authors->reject(fn ($a) => $a->is_desk)->map(fn ($a) => $a->publicName())->implode(', ');
+        // D374: the share kit. ?m= opens on a picture size, ?to=ig on the Instagram step (links from the go-live e-mail)
+        $size = in_array(request()->query('m'), ['post', 'square', 'tall', 'wide'], true) ? request()->query('m') : 'post';
+        $to = request()->query('to') === 'ig' ? 'ig' : '';
 
-        return view('share-card', ['post' => $post, 'by' => $by, 'seo' => new Seo(title: 'লেখার ছবি: '.$post->title, description: 'হাতপাখায় প্রকাশিত “'.$post->title.'”-এর ছবি।',
+        return view('share-card', ['post' => $post, 'by' => $by, 'size' => $size, 'to' => $to, 'seo' => new Seo(title: 'লেখার ছবি: '.$post->title, description: 'হাতপাখায় প্রকাশিত “'.$post->title.'”-এর ছবি।',
             canonical: Url::to('/chhobi/'.$post->id), noindex: true)]);
     }
 

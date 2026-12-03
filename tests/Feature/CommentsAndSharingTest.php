@@ -159,7 +159,7 @@ class CommentsAndSharingTest extends TestCase
             && str_contains($n->values['{হোয়াটসঅ্যাপ}'], 'wa.me') && str_ends_with($n->values['{ছবি}'], '/chhobi/'.$new->id.'/'));
         $this->assertSame(0, PieceLive::send(), 'Once');
         $this->assertNull($later->fresh()->writer_live_told_at, 'Not before it is out');
-        $this->get('/chhobi/'.$new->id.'/')->assertOk()->assertSee('data-share-card', false)->assertSee('নতুন কবিতা')->assertSee('noindex', false);
+        $this->get('/chhobi/'.$new->id.'/')->assertOk()->assertSee('data-kit', false)->assertSee('নতুন কবিতা')->assertSee('noindex', false);
         $this->get('/chhobi/'.$later->id.'/')->assertNotFound();
     }
 

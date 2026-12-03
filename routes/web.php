@@ -186,6 +186,7 @@ Route::get('/@{slug}', [\App\Http\Controllers\WriterPagesController::class, 'sho
 Route::post('/feel/{post}', [\App\Http\Controllers\FeelingsController::class, 'later'])->whereNumber('post')->middleware('throttle:20,1');   // D241
 Route::get('/pathoker-pochhondo', [\App\Http\Controllers\FeelingsController::class, 'index']);   // D232
 Route::get('/chhobi/{post}', [\App\Http\Controllers\FeelingsController::class, 'card'])->whereNumber('post');   // D252: a piece's picture card
+Route::get('/l/{post}/{via}', \App\Http\Controllers\ShareLinkController::class)->whereNumber('post')->whereIn('via', ['w', 'f', 'i', 'l'])->middleware('throttle:60,1')->name('share.link');   // D374: a writer's counted share link
 Route::get('/dharabahik', [\App\Http\Controllers\SerialController::class, 'index']);
 Route::get('/dharabahik/{slug}', [\App\Http\Controllers\SerialController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::post('/dharabahik/{serial}/follow', [\App\Http\Controllers\SerialController::class, 'follow'])->middleware(['auth', 'throttle:20,1'])->name('serial.follow');

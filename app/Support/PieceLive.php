@@ -19,18 +19,18 @@ final class PieceLive
             return 0;   // D271: wait for real mail (a piece was marked told while mail was off, and the note was lost)
         }
         $sent = 0;
-        $due = Post::published()->with('authors.user')->whereNull('writer_live_told_at')->where('published_at', '>=', now()->subDays(3))->limit(50)->get();
+        $due = Post::published()->with('authors.user', 'section')->whereNull('writer_live_told_at')->where('published_at', '>=', now()->subDays(3))->limit(50)->get();
         foreach ($due as $post) {
             foreach ($post->authors as $a) {
                 $user = $a->user;
                 if ($a->is_desk || ! $user || blank($user->email) || $user->spam_reason) {
                     continue;
                 }
-                $wa = 'https://wa.me/?text='.rawurlencode('হাতপাখায় আমার নতুন লেখা “'.$post->title.'” পড়ুন: '.$post->url());
-                $card = Url::to('/chhobi/'.$post->id);
+                $wa = ShareKit::whatsapp($post);   // D374: counted links, and the whole kit inside the e-mail
+                $card = ShareKit::page($post);
                 if (! $user->mail_opt_out && BulkMail::real()) {
                     $sent += (int) rescue(function () use ($user, $post, $wa, $card) {
-                        $user->notify(new \App\Notifications\TemplateMail('piece_live', ['{লেখা}' => $post->title, '{হোয়াটসঅ্যাপ}' => $wa, '{ছবি}' => $card], $post->url(), $post->id));
+                        $user->notify(new \App\Notifications\TemplateMail('piece_live', ['{লেখা}' => $post->title, '{হোয়াটসঅ্যাপ}' => $wa, '{ছবি}' => $card, MailTemplates::KIT => ShareKit::mail(ShareKit::data($post))], $post->url(), $post->id));
 
                         return true;
                     }, false, true);
