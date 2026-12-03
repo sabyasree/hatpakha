@@ -85,7 +85,12 @@
         </script>
     @endif
 </head>
-<body class="min-h-screen bg-paper text-navy antialiased {{ request()->is('sonkha/*/boi*') || request()->attributes->get('hp.no-bottom-nav') ? '' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' }} md:pb-0">
+@php
+    // room for the phone's bottom bar; with the full footer the room is inside the footer, so its navy reaches the bar (D375)
+    $hpBottomPad = ! (request()->is('sonkha/*/boi*') || request()->attributes->get('hp.no-bottom-nav'));
+    $hpCompactFoot = (bool) request()->attributes->get('hp.compact-footer');
+@endphp
+<body class="min-h-screen bg-paper text-navy antialiased {{ $hpBottomPad && $hpCompactFoot ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : '' }} md:pb-0">
     @if ($va = request()->attributes->get('view_as'))
         {{-- D85: the admin is looking through a writer's eyes --}}
         <div data-view-as class="sticky top-0 z-[60] flex flex-wrap items-center gap-x-3 gap-y-1 bg-red px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-sm font-bold text-white" role="status">
@@ -151,80 +156,13 @@
 
     <main id="main">{{ $slot }}</main>
 
-    @if (request()->attributes->get('hp.compact-footer'))
+    @if ($hpCompactFoot)
     {{-- D166: account pages end with one quiet line, not the whole footer --}}
     <footer class="mt-10 border-t-2 border-navy px-5 py-4 text-sm text-ink2">
         <div class="mx-auto flex max-w-[1000px] items-center justify-between gap-4"><span>{{ __('হাতপাখা') }} · ISSN 2321-3035</span><a href="{{ \App\Support\Url::to('/contact-us') }}" class="flex min-h-11 items-center font-bold text-sky-night underline">{{ __('সাহায্য') }}</a></div>
     </footer>
     @else
-    <footer class="mt-16 bg-navy text-paper">
-        <div class="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-8 px-5 pt-12">
-            <div>
-                <div class="font-hand text-6xl leading-none text-sky md:text-8xl">আবার আসবেন</div>
-                <p class="mt-3 text-base text-peach-light">ISSN 2321-3035 · ২০১২ থেকে · লেখা প্রকাশ সবসময় বিনামূল্যে</p>
-                <p lang="en" class="mt-1 text-sm text-peach-light">Hatpakha: an online Bengali literary magazine</p>
-            </div>
-            @if (! auth()->check() && ! request()->attributes->get('hp.newsletter.card'))<x-newsletter-signup variant="footer" />@endif
-        </div>
-        {{-- A9 (research 2026-11): columns on a computer, one under another on a phone. Owner, 2026-12-02 (computer menus): the
-             same groups as the header's menus: পড়ুন / লিখুন / আরও (জেনে রাখুন, the calendar, the games) / হাতপাখা. --}}
-        @php
-            $U = fn (string $p) => \App\Support\Url::to($p);
-            $fixed = [['আমাদের কথা', $U('/about-hatpakha')], ['হাতপাখায় কী কী আছে', $U('/hatpakhay-ki-ache')], ['যোগাযোগ', $U('/contact-us')], ['বিজ্ঞাপন', $U('/advertise')], ['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')]];
-            $fixedUrls = array_merge(array_column($fixed, 1), [$U('/submissions')]);
-            $footCols = [
-                'পড়ুন' => array_merge(
-                    array_map(fn ($l) => [$l[0], $l[1], $l[2]], array_values(array_filter($menu['top'], fn ($l) => $l[1] !== $U('/dharabahik')))),
-                    [['সংখ্যা', $hpIssueUrl], ['ধারাবাহিক', $U('/dharabahik')], ['লেখকেরা', $U('/lekhok')]],
-                    \App\Support\Topics::live() !== [] ? [['বিষয় ধরে পড়ুন', $U('/bishoy')]] : [],   // D293
-                    collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [$t, $U('/tak/'.$slug)])->values()->all(),
-                    [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['পুরনো লেখা', $U('/archive')]],
-                ),
-                'লিখুন' => [['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['লেখা পাঠান', $U('/submit')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['পাঠকের কলম', $U('/kolom')]],
-                'আরও' => [
-                    ['বাংলা ক্যালেন্ডার', \App\Support\BanglaDate::url()],   // D303
-                    ['জেনে রাখুন', $U('/janun')],   // D301; always there since the hub holds the calendar (D303, D311)
-                    ['বাংলা শিখি', $U('/janun/learn-bengali')],
-                    ['আজকের খেলা', $U('/khela/aaj')],
-                ],
-                'হাতপাখা' => array_merge($fixed,
-                    // pages the owner chose for the footer in /desk, that are not above
-                    array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $fixedUrls, true))),
-                    [['RSS', $U('/feed')]],
-                    filled(config('services.support.upi')) ? [['পাশে থাকুন (সাহায্য)', $U('/pashe-thakun')]] : []),
-            ];
-            $social = array_filter(['ফেসবুক' => config('services.social.facebook'), 'ইনস্টাগ্রাম' => config('services.social.instagram'), 'লিংকডইন' => config('services.social.linkedin'), 'এক্স (টুইটার)' => config('services.social.x'), 'হোয়াটসঅ্যাপ চ্যানেল' => config('services.social.whatsapp')], 'filled');
-        @endphp
-        <nav data-footer-cols aria-label="{{ __('ফুটার') }}" class="mx-auto grid max-w-[1320px] gap-8 px-5 py-10 md:grid-cols-4">
-            @foreach ($footCols as $head => $links)
-                <div>
-                    <h2 class="border-b border-white/20 pb-2 font-display text-xl font-extrabold text-sky">{{ $head }}</h2>
-                    <ul class="mt-2 grid grid-cols-2 gap-x-6 text-base md:grid-cols-1">
-                        @foreach ($links as $l)
-                            <li><a href="{{ $l[1] }}" @if (($l[2] ?? 'bn') === 'en') lang="en" @endif class="flex min-h-11 items-center hover:text-sky">{{ $l[0] }}</a></li>
-                        @endforeach
-                        @if ($head === 'হাতপাখা')
-                            @foreach ($social as $name => $href)
-                                <li><a href="{{ $href }}" rel="noopener me" target="_blank" class="flex min-h-11 items-center hover:text-sky">{{ $name }}</a></li>
-                            @endforeach
-                        @endif
-                    </ul>
-                </div>
-            @endforeach
-        </nav>
-        {{-- D128: always a way to keep Hatpakha on a phone, like the store buttons other sites show (hidden inside the app itself) --}}
-        <div data-app-badges class="mx-auto max-w-[1320px] border-t border-white/20 px-5 pb-12 pt-8">
-            <p class="font-bold text-peach-light">হাতপাখা ফোনে রাখুন, অ্যাপের মতো · বিনামূল্যে</p>
-            <div class="mt-3 flex flex-wrap gap-3">
-                @foreach ([['android', 'Android ফোনে', '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'], ['iphone', 'iPhone-এ', '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 4.5h4"/>'], ['computer', 'কম্পিউটারে', '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>']] as [$id, $name, $icon])
-                    <a href="{{ \App\Support\Url::to('/app') }}#{{ $id }}" @if ($id === 'android') data-install-now @endif class="inline-flex h-14 items-center gap-3 rounded-2xl bg-paper px-4 text-navy hover:bg-peach-light">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">{!! $icon !!}</svg>
-                        <span class="leading-tight"><span class="block text-xs font-semibold">যোগ করুন</span><span class="block font-extrabold">{{ $name }}</span></span>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </footer>
+    @include('partials.site-footer')
     @endif
 
     {{-- Mobile bottom tab bar (mobile UX review): icons, the current tab in red, the centre as a raised sticker, safe-area padding.
