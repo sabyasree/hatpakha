@@ -174,7 +174,7 @@ class NavigationAndSearchTest extends TestCase
     {
         $this->makePost(['slug' => 'ek']);
         $html = $this->get('/ek/')->assertOk()->getContent();
-        foreach (['পড়ুন', 'লিখুন', 'আরও', 'হাতপাখা'] as $head) {
+        foreach (['পড়ুন', 'খুঁজে পড়ুন', 'লিখুন', 'প্রতিদিন', 'হাতপাখা সম্পর্কে'] as $head) {   // D375b
             $this->assertStringContainsString('font-extrabold text-sky">'.$head.'</h2>', $html);
         }
         foreach (['/lekhok', '/sonkha', '/dharabahik', '/submissions', '/submit', '/kolom', '/khela/aaj', '/about-hatpakha', '/contact-us', '/advertise', '/privacy-policy', '/terms-conditions', '/feed', '/archive'] as $path) {
@@ -188,11 +188,11 @@ class NavigationAndSearchTest extends TestCase
         $nav = substr($nav, 0, strpos($nav, '</nav>'));
         $this->assertLessThan(strpos($nav, 'id="dnav-porun"'), strpos($nav, 'id="dnav-porun-btn"'));
         $this->assertStringContainsString('href="'.url('/dharabahik').'/"', substr($nav, strpos($nav, 'id="dnav-porun"')));
-        // the footer follows the same groups: খেলা and জেনে রাখুন under আরও, the archive called পুরনো লেখা
+        // the footer: খেলা and জেনে রাখুন under প্রতিদিন (D375b), the archive called পুরনো লেখা
         $footer = substr($html, strpos($html, 'data-footer-cols'));
-        $more = substr($footer, strpos($footer, '>আরও</h2>'), 1500);
+        $more = substr($footer, strpos($footer, '>প্রতিদিন</h2>'), 1500);
         foreach (['/khela/aaj', '/janun', '/janun/bangla-calendar'] as $path) {
-            $this->assertStringContainsString('href="'.url($path).'/"', $more, $path.' in the footer\'s আরও');
+            $this->assertStringContainsString('href="'.url($path).'/"', $more, $path.' in the footer\'s প্রতিদিন');
         }
         $this->assertStringContainsString('>পুরনো লেখা</a>', $footer);
         $this->assertStringNotContainsString('আর্কাইভ', $footer);

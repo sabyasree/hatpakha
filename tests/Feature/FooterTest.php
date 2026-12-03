@@ -36,9 +36,9 @@ class FooterTest extends TestCase
         $this->assertSame(1, substr_count($html, '<footer'), 'one footer');
         $f = $this->footer($html);
 
-        // four groups, each a <details> whose <summary> holds the heading; sent open, so without JavaScript nothing is hidden
-        $this->assertSame(4, substr_count($f, '<details data-foot-sec open'));
-        foreach (['পড়ুন', 'লিখুন', 'আরও', 'হাতপাখা'] as $h) {
+        // five groups (D375b), each a <details> whose <summary> holds the heading; sent open, so without JavaScript nothing is hidden
+        $this->assertSame(5, substr_count($f, '<details data-foot-sec open'));
+        foreach (['পড়ুন', 'খুঁজে পড়ুন', 'লিখুন', 'প্রতিদিন', 'হাতপাখা সম্পর্কে'] as $h) {
             $this->assertMatchesRegularExpression('~<summary[^>]*>\s*<h2[^>]*>'.$h.'</h2>~u', $f, $h);
         }
         $this->assertStringContainsString('[&::-webkit-details-marker]:hidden', $f);
@@ -67,6 +67,15 @@ class FooterTest extends TestCase
         $this->assertStringContainsString('হোয়াটসঅ্যাপ চ্যানেল', $f);
         $this->assertStringContainsString('© ২০১২–২০২৭ হাতপাখা', $f);
         $this->assertStringContainsString('data-app-badges', $f);
+        // D375b: each install button is marked with its device so app.js can show only the reader's one
+        foreach (['android', 'iphone', 'computer'] as $d) {
+            $this->assertStringContainsString('data-app-badge="'.$d.'"', $f);
+        }
+        $this->assertStringContainsString('কম্পিউটারে ইনস্টল করুন', $f);
+        // English is always in the footer, once: in পড়ুন when the English section is in the menu, else in the bottom line
+        $this->assertMatchesRegularExpression('~href="[^"]*/english/"\s+lang="en"~', $f);
+        // with no issue yet, the issues link says পত্রিকার সংখ্যা
+        $this->assertStringContainsString('>পত্রিকার সংখ্যা</a>', $f);
     }
 
     public function test_the_bottom_bar_room_sits_inside_the_navy_footer(): void

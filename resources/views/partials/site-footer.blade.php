@@ -11,32 +11,36 @@
     $taken = array_column(array_merge($legal, $about, $write), 1);
     $issueLabel = $hpIssue && $hpIssue->slug === now('Asia/Kolkata')->format('Y-m') ? 'এই মাসের সংখ্যা' : 'সাম্প্রতিক সংখ্যা';
     $groups = [
-        'পড়ুন' => [
-            array_merge(
+        'পড়ুন' => array_merge(
                 array_map(fn ($l) => [$l[0], $l[1], $l[2] ?? 'bn'], array_values(array_filter($menu['top'], fn ($l) => $l[1] !== $U('/dharabahik')))),
-                [['ধারাবাহিক', $U('/dharabahik')], [$hpIssue ? $issueLabel : 'সংখ্যা', $hpIssueUrl]],
+                [['ধারাবাহিক', $U('/dharabahik')], [$hpIssue ? $issueLabel : 'পত্রিকার সংখ্যা', $hpIssueUrl]],
             ),
-            array_merge(
+        // D375b (second review): its own column, not a sub-list under পড়ুন
+        'খুঁজে পড়ুন' => array_merge(
                 \App\Support\Topics::live() !== [] ? [['বিষয় ধরে পড়ুন', $U('/bishoy')]] : [],   // D293
                 [['লেখকেরা', $U('/lekhok')]],
                 rescue(fn () => \App\Models\Collection::where('status', 'approved')->whereNotNull('slug')->exists(), false, false) ? [['সংকলন', $U('/sonkolon')]] : [],
                 collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [$t, $U('/tak/'.$slug)])->values()->all(),
                 [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['পুরনো লেখা', $U('/archive')]],
             ),
-        ],
-        'লিখুন' => [$write],
-        'আরও' => [[
+        'লিখুন' => $write,
+        // D375b: named for what it holds (the header's menu is still "আরও", which holds more than this)
+        'প্রতিদিন' => [
             ['বাংলা ক্যালেন্ডার', \App\Support\BanglaDate::url()],   // D303
             ['জেনে রাখুন', $U('/janun')],   // D301
             ['বাংলা শিখি', $U('/janun/learn-bengali')],
             ['আজকের খেলা', $U('/khela/aaj')],
             ['পুরনো খেলা', $U('/khela/purono')],
-        ]],
-        'হাতপাখা' => [array_merge($about,
+        ],
+        'হাতপাখা সম্পর্কে' => array_merge($about,
             // pages the owner chose for the footer in /desk, that are not shown already
             array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $taken, true))),
-            filled(config('services.support.upi')) ? [['পাশে থাকুন', $U('/pashe-thakun')]] : [])],
+            filled(config('services.support.upi')) ? [['পাশে থাকুন', $U('/pashe-thakun')]] : []),
     ];
+    // D375b: the English page in the bottom line, unless পড়ুন already has the English section
+    if (! collect($groups['পড়ুন'])->contains(fn ($l) => ($l[2] ?? 'bn') === 'en')) {
+        $legal[] = ['English', $U('/english'), 'en'];
+    }
     $icons = [
         'facebook' => ['ফেসবুকে', '<path fill="currentColor" stroke="none" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/>'],
         'instagram' => ['ইনস্টাগ্রামে', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>'],
@@ -59,25 +63,18 @@
     </div>
 
     <div class="mx-auto max-w-[1320px] px-5">
-        <nav data-footer-cols aria-label="{{ __('ফুটার') }}" class="mt-8 grid border-t border-white/20 md:grid-cols-2 md:gap-x-8 md:gap-y-6 md:pt-8 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-            @foreach ($groups as $head => $lists)
+        <nav data-footer-cols aria-label="{{ __('ফুটার') }}" class="mt-8 grid border-t border-white/20 md:grid-cols-2 md:gap-x-8 md:gap-y-6 md:pt-8 md:grid-cols-3 lg:grid-cols-5">
+            @foreach ($groups as $head => $links)
                 <details data-foot-sec open class="group border-b border-white/20 md:border-0">
                     <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 md:min-h-0 md:cursor-default md:border-b md:border-white/20 md:pb-2 [&::-webkit-details-marker]:hidden">
                         <h2 class="font-display text-xl font-extrabold text-sky">{{ $head }}</h2>
                         <svg class="h-5 w-5 flex-none md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14" class="group-open:hidden"/></svg>
                     </summary>
-                    <div class="grid {{ count($lists) > 1 ? 'grid-cols-2 gap-x-6' : '' }} pb-3 md:pt-2">
-                        @foreach ($lists as $i => $links)
-                            <div>
-                                @if (count($lists) > 1 && $i === 1)<p class="flex min-h-11 items-center text-sm font-bold text-peach">{{ __('খুঁজে পড়ুন') }}</p>@endif
-                                <ul class="{{ count($lists) > 1 ? '' : 'grid grid-cols-2 gap-x-6 md:grid-cols-1' }} text-base">
-                                    @foreach ($links as $l)
-                                        <li><a href="{{ $l[1] }}" @if (($l[2] ?? 'bn') === 'en') lang="en" @endif class="{{ $link }}">{{ $l[0] }}</a></li>
-                                    @endforeach
-                                </ul>
-                            </div>
+                    <ul class="grid grid-cols-2 gap-x-6 pb-3 text-base md:grid-cols-1 md:pt-2">
+                        @foreach ($links as $l)
+                            <li><a href="{{ $l[1] }}" @if (($l[2] ?? 'bn') === 'en') lang="en" @endif class="{{ $link }}">{{ $l[0] }}</a></li>
                         @endforeach
-                    </div>
+                    </ul>
                 </details>
             @endforeach
         </nav>
@@ -98,14 +95,16 @@
                     </ul>
                 </div>
             @endif
-            {{-- D128: always a way to keep Hatpakha on a phone (hidden inside the installed app, app.js) --}}
+            {{-- D128: always a way to keep Hatpakha on a phone (hidden inside the installed app, app.js). D375b: app.js shows only
+                 the button for this device (all three without JavaScript); each opens the browser's own install offer when there
+                 is one, or the steps on /app/ --}}
             <div data-app-badges>
-                <p class="font-bold text-peach-light">হাতপাখা ফোনে রাখুন, অ্যাপের মতো · বিনামূল্যে</p>
+                <h2 class="font-bold text-peach-light">হাতপাখা অ্যাপের মতো রাখুন · বিনামূল্যে</h2>
                 <div class="mt-2 flex flex-wrap gap-2">
-                    @foreach ([['android', 'Android ফোনে', '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'], ['iphone', 'iPhone-এ', '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 4.5h4"/>'], ['computer', 'কম্পিউটারে', '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>']] as [$id, $name, $icon])
-                        <a href="{{ $U('/app') }}#{{ $id }}" @if ($id === 'android') data-install-now @endif class="inline-flex h-12 items-center gap-2.5 rounded-2xl bg-paper px-3.5 text-navy hover:bg-peach-light">
+                    @foreach ([['android', 'Android ফোনে', 'যোগ করুন', '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'], ['iphone', 'iPhone-এ', 'যোগ করুন', '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 4.5h4"/>'], ['computer', 'কম্পিউটারে', 'ইনস্টল করুন', '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>']] as [$id, $name, $verb, $icon])
+                        <a href="{{ $U('/app') }}#{{ $id }}" data-app-badge="{{ $id }}" @if ($id !== 'iphone') data-install-now @endif class="inline-flex h-12 items-center gap-2.5 rounded-2xl bg-paper px-3.5 text-navy hover:bg-peach-light">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">{!! $icon !!}</svg>
-                            <span class="leading-tight"><span class="block text-xs font-semibold">যোগ করুন</span><span class="block text-sm font-extrabold">{{ $name }}</span></span>
+                            <span class="font-extrabold">{{ $name }} {{ $verb }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -116,7 +115,7 @@
             <p>© ২০১২–{{ $year }} {{ __('হাতপাখা') }}</p>
             <ul class="flex flex-wrap gap-x-5">
                 @foreach ($legal as $l)
-                    <li><a href="{{ $l[1] }}" class="flex min-h-11 items-center hover:text-sky">{{ $l[0] }}</a></li>
+                    <li><a href="{{ $l[1] }}" @if (($l[2] ?? 'bn') === 'en') lang="en" @endif class="flex min-h-11 items-center hover:text-sky">{{ $l[0] }}</a></li>
                 @endforeach
             </ul>
         </div>

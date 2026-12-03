@@ -547,3 +547,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: in /desk → ই-মেলের নমুনা, open “লেখা প্রকাশিত” → দেখুন to see the new e-mail. If you had reworded it before, the kit is added after your button; add the line [শেয়ার-কিট] where you want it. On a phone, open /chhobi/{a piece}/ on staging and try “ছবিটি শেয়ার করুন” with Instagram.
 - [ ] Later (D374): a picture of the counted visits per place (WhatsApp / Facebook / Instagram / copied) for the writer; the same kit for পাঠকের কলম winners.
 - [x] Shorter footer (D375): four groups matching the header menus, folding on phones, social icons, legal line with the year; phone footer 1581px → 891px.
+- [x] Footer refinements (D375b): খুঁজে পড়ুন its own column; প্রতিদিন and হাতপাখা সম্পর্কে headings; one install button per device; English in the bottom line.

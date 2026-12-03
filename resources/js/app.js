@@ -407,6 +407,14 @@ if (hpStandalone()) {
     document.querySelectorAll('[data-app-badges], [data-app-link]').forEach((el) => { el.hidden = true; });
     document.querySelector('[data-app-installed]')?.removeAttribute('hidden');
 }
+// D375b: the footer offers only the install button for this device (all three stay when the device is unclear, e.g. a tablet)
+(() => {
+    const box = document.querySelector('[data-app-badges]');
+    if (!box || hpStandalone()) return;
+    const mine = hpIos ? 'iphone' : /android/i.test(navigator.userAgent) ? 'android'
+        : window.matchMedia('(pointer: fine)').matches ? 'computer' : null;
+    if (mine) box.querySelectorAll('[data-app-badge]').forEach((a) => { a.hidden = a.dataset.appBadge !== mine; });
+})();
 window.addEventListener('appinstalled', () => {
     document.querySelector('[data-install]')?.setAttribute('hidden', '');
     hpInstallButtons().forEach((b) => { if (b.tagName === 'BUTTON') b.hidden = true; });
