@@ -5,6 +5,7 @@
     $n = fn ($v) => Bn::num((string) $v);
     $max = max(1, $s['days']->max());
     $writerName = $authors->first()?->publicName() ?? $user->name;
+    $shares = \App\Support\ShareKit::counts($s['rows']->map(fn ($r) => $r['post']->id)->all());   // D374
 @endphp
 <x-layouts.app :seo="$seo">
     <x-account-shell tab="writings" :user="$user" :author="$author" :counts="$counts" :two-factor-on="$twoFactorOn" :cert-count="$certCount">
@@ -38,8 +39,15 @@
                         <p class="text-sm text-peach-light">{{ __(':count বার পড়া হয়েছে', ['count' => $n($s['best']['reads'])]) }}</p>
                     </div>
                     <button type="button" class="h-12 rounded-full bg-red px-5 font-bold text-white" data-share-card
-                        data-title="{{ $s['best']['post']->title }}" data-by="{{ $writerName }}" data-section="{{ $s['best']['post']->section?->name_bn }}" data-url="{{ $s['best']['post']->url() }}">{{ __('শেয়ার কার্ড বানান') }}</button>
+                        data-title="{{ $s['best']['post']->title }}" data-by="{{ $writerName }}" data-section="{{ $s['best']['post']->section?->name_bn }}" data-url="{{ \App\Support\ShareKit::link($s['best']['post'], 'l') }}">{{ __('শেয়ার কার্ড বানান') }}</button>
                 </div>
+            @endif
+
+            {{-- D374: readers the writer's own shares brought (the counted links in the kit) --}}
+            @if (array_sum($shares))
+                <p class="mt-4 rounded-2xl bg-sky-tint p-4 text-sky-night"><b class="font-display text-2xl tabular-nums">{{ $n(array_sum($shares)) }}</b> {{ __('জন পাঠক আপনার শেয়ার করা লিংক থেকে এসেছেন।') }}</p>
+            @else
+                <p class="mt-4 text-ink2">{{ __('“শেয়ার-কিট” থেকে লেখা শেয়ার করলে, সেই লিংক থেকে কতজন এলেন তা এখানে দেখবেন।') }}</p>
             @endif
 
             {{-- 30 days --}}
@@ -67,10 +75,12 @@
                                 <p class="mt-1 text-sm"><b class="tabular-nums">{{ $n($r['reads']) }}</b> {{ __('বার পড়া · গত ৩০ দিনে :count', ['count' => $n($r['month'])]) }}</p>
                                 <p class="text-sm text-ink2">{{ __(':likes জন লাইক করেছেন · :saves জন সেভ করেছেন', ['likes' => $n($r['likes']), 'saves' => $n($r['saves'])]) }}</p>
                                 @if (! empty($r['feelings']))<p class="text-sm font-semibold text-sky-night">{{ $r['feelings'] }}</p>@endif
+                                @if ($shares[$r['post']->id] ?? 0)<p class="text-sm font-bold text-sky-night">{{ __('আপনার শেয়ার থেকে :count জন পড়তে এসেছেন', ['count' => $n($shares[$r['post']->id])]) }}</p>@endif
                                 @if ($r['post']->readers_choice)<p class="text-sm font-bold text-red">পাঠকের পছন্দ · {{ \App\Support\Feelings::monthLabel($r['post']->readers_choice) }}</p>@endif
                             </div>
+                            <a href="{{ \App\Support\ShareKit::page($r['post']) }}" class="flex h-11 flex-none items-center rounded-full bg-red px-4 font-bold text-white">{{ __('শেয়ার-কিট') }}</a>
                             <button type="button" class="h-11 flex-none rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light" data-share-card
-                                data-title="{{ $r['post']->title }}" data-by="{{ $writerName }}" data-section="{{ $r['post']->section?->name_bn }}" data-url="{{ $r['post']->url() }}">{{ __('শেয়ার কার্ড') }}</button>
+                                data-title="{{ $r['post']->title }}" data-by="{{ $writerName }}" data-section="{{ $r['post']->section?->name_bn }}" data-url="{{ \App\Support\ShareKit::link($r['post'], 'l') }}">{{ __('শেয়ার কার্ড') }}</button>
                         </li>
                     @endforeach
                 </ul>
@@ -81,5 +91,5 @@
         {{-- The share card ("আমার লেখা হাতপাখায়"): drawn in the browser, so Bengali letters come out right. --}}
         @include('partials.share-card-dialog')
     </x-account-shell>
-    <script src="{{ asset('js/hp-share-card.js') }}?v=3" defer></script>
+    <script src="{{ asset('js/hp-share-card.js') }}?v=4" defer></script>
 </x-layouts.app>

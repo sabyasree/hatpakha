@@ -181,6 +181,13 @@ img { max-width: 100%; }
     border-right: 30px solid #CB1B32;
     border-top: 13px solid #CB1B32;
 }
+/* D374: a white main button, when another button in the e-mail matters more (the writer's share kit) */
+.button-quiet {
+    background-color: #FFFFFF;
+    border: 2px solid #13212C;
+    color: #13212C;
+    padding: 11px 28px;
+}
 
 /* Panels and tables (rare) */
 .panel { border-left: #CB1B32 solid 4px; margin: 21px 0; }

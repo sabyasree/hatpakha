@@ -15,7 +15,7 @@
 @isset($actionText)
 <?php
     $color = match ($level) {
-        'success', 'error' => $level,
+        'success', 'error', 'quiet' => $level,   // D374: quiet = a white button
         default => 'primary',
     };
 ?>

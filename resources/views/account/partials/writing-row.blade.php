@@ -42,7 +42,8 @@
                 <div class="mb-1 flex items-center justify-between px-3 sm:hidden"><strong class="truncate font-serif">{{ $p->title }}</strong><button type="button" data-close-menu class="flex h-11 items-center rounded-full px-3 font-bold text-ink2">{{ __('✕ বন্ধ') }}</button></div>
                 @if ($p->status === 'published')
                     <a href="{{ $p->url() }}" class="flex min-h-12 items-center rounded-xl px-3 font-bold hover:bg-peach-light">{{ __('লেখাটি দেখুন') }}</a>
-                    <a href="https://wa.me/?text={{ rawurlencode($p->title.' — '.$p->url()) }}" target="_blank" rel="noopener" class="flex min-h-11 items-center rounded-xl px-3 font-bold hover:bg-peach-light">{{ __('শেয়ার করুন') }}</a>
+                    <a href="{{ \App\Support\ShareKit::whatsapp($p) }}" target="_blank" rel="noopener" class="flex min-h-11 items-center rounded-xl px-3 font-bold hover:bg-peach-light">{{ __('হোয়াটসঅ্যাপে শেয়ার') }}</a>
+                    <a href="{{ \App\Support\ShareKit::page($p) }}" class="flex min-h-11 items-center rounded-xl px-3 font-bold hover:bg-peach-light">{{ __('ছবি ও শেয়ার-কিট') }}</a>
                     @if ($cert)
                         <a href="{{ $cert->verifyUrl() }}" class="flex min-h-11 items-center rounded-xl px-3 font-bold hover:bg-peach-light">{{ __('সার্টিফিকেট দেখুন') }}</a>
                     @elseif (in_array($p->id, $certRequested ?? [], true))

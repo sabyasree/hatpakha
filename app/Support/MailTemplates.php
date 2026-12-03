@@ -17,6 +17,12 @@ final class MailTemplates
 {
     public const BUTTON = '[বোতাম]';
 
+    /** D374: where the writer's share kit goes in the go-live e-mail (a block, not words; ShareKit). */
+    public const KIT = '[শেয়ার-কিট]';
+
+    /** D374: e-mails whose main button is white, so the only red button is the one that matters more (sharing). */
+    public const QUIET_BUTTON = ['piece_live'];
+
     private const NAME = ['{নাম}' => 'যাঁকে পাঠানো হচ্ছে তাঁর নাম'];
 
     private const PIECE = ['{লেখা}' => 'লেখার শিরোনাম'];
@@ -103,8 +109,8 @@ final class MailTemplates
             // D252: the day a writer's piece goes live
             'piece_live' => ['লেখা প্রকাশিত', 'লেখকের লেখা যেদিন সাইটে প্রকাশিত হয় (নিজে থেকে যায়)', 'লেখক', self::NAME + self::PIECE + ['{হোয়াটসঅ্যাপ}' => 'বন্ধুদের পাঠানোর লিংক', '{ছবি}' => 'লেখার ছবির লিংক'],
                 'আপনার লেখা “{লেখা}” আজ হাতপাখায় প্রকাশিত হয়েছে', 'নমস্কার, {নাম}',
-                "## “{লেখা}” এখন পাঠকের হাতে\n\nআনন্দের খবর: আপনার লেখা আজ হাতপাখায় প্রকাশিত হয়েছে। এখন থেকে যে কেউ পড়তে পারবেন।\n\n[বোতাম]\n\n**বন্ধু আর পরিচিতদের জানান।** যত বেশি মানুষ পড়বেন, তত বেশি মতামত আসবে:\n\n[হোয়াটসঅ্যাপে বন্ধুদের পাঠান]({হোয়াটসঅ্যাপ})\n\n[লেখার ছবিটি নামিয়ে নিন]({ছবি}) (ফেসবুক বা হোয়াটসঅ্যাপ স্ট্যাটাসে দেওয়ার জন্য)\n\nদু-এক দিনের মধ্যে এই লেখার শংসাপত্রও পাবেন, সেটিও ফেসবুকে দিতে পারবেন।\n\nকেউ মতামত লিখলে আমরা আপনাকে ই-মেলে জানাব।",
-                'লেখাটি পড়ুন', '— হাতপাখা সম্পাদকমণ্ডলী', ['{নাম}' => 'মেঘলা দাস', '{লেখা}' => 'বৃষ্টির দিন', '{হোয়াটসঅ্যাপ}' => 'https://wa.me/', '{ছবি}' => 'https://hatpakha.com/chhobi/1/']],
+                "## “{লেখা}” এখন পাঠকের হাতে\n\nআনন্দের খবর: আপনার লেখা আজ হাতপাখায় প্রকাশিত হয়েছে। এখন থেকে যে কেউ পড়তে পারবেন।\n\n[বোতাম]\n\n[শেয়ার-কিট]\n\nকেউ মতামত লিখলে আমরা আপনাকে ই-মেলে জানাব।",
+                'লেখাটি পড়ুন', '— হাতপাখা সম্পাদকমণ্ডলী', ['{নাম}' => 'মেঘলা দাস', '{লেখা}' => 'বৃষ্টির দিন', '{হোয়াটসঅ্যাপ}' => 'https://wa.me/', '{ছবি}' => 'https://hatpakha.com/chhobi/1/', self::KIT => 'sample']],
             'confirm_reminder' => ['সম্মতির কথা মনে করানো', 'লেখক তিন দিনেও সম্মতি বা আপত্তি না জানালে (একবারই, নিজে থেকে যায়)', 'লেখক', self::NAME + self::PIECE,
                 'হাতপাখা: “{লেখা}” আপনার উত্তরের অপেক্ষায়', 'নমস্কার, {নাম}',
                 "## “{লেখা}” আপনার উত্তরের অপেক্ষায়\n\nক’দিন আগে জানিয়েছিলাম, আপনার লেখা “{লেখা}” প্রকাশের জন্য মনোনীত হয়েছে। প্রকাশের আগে সম্পাদক কয়েকটি শব্দে সামান্য বদল প্রস্তাব করেছেন, আর আপনার উত্তর পেলেই লেখাটি নিয়ে এগোতে পারব।\n\nবদলগুলো দেখে ঠিক মনে হলে “ঠিক আছে, প্রকাশ করুন” টিপুন। কোনো বদল পছন্দ না হলে সেখানেই “আপত্তি জানান”: আপনার সম্মতি ছাড়া লেখার কিছুই বদলাবে না।\n\n[বোতাম]",
@@ -216,6 +222,9 @@ final class MailTemplates
     public static function mail(string $key, array $values, ?string $url = null, ?MailMessage $m = null): MailMessage
     {
         $t = self::text($key);
+        $kit = $values[self::KIT] ?? null;   // D374: HTML made by ShareKit, never mixed into the words
+        unset($values[self::KIT]);
+        $kit = $kit === 'sample' ? ShareKit::sample() : $kit;   // the /desk preview
         $fill = fn (?string $s) => $s === null ? null : trim(strtr($s, array_map(fn ($v) => (string) $v, $values)));
         $m ??= new MailMessage;
         $m->subject((string) $fill($t['subject']));
@@ -229,12 +238,29 @@ final class MailTemplates
             array_splice($paras, 1, 0, [(string) $t['greeting']]);
         }
         $placed = false;
+        $kitPlaced = false;
+        if (in_array($key, self::QUIET_BUTTON, true)) {
+            $m->level('quiet');
+        }
         foreach ($paras as $para) {
             $para = trim($para);
+            if ($para === self::KIT) {
+                if (filled($kit)) {
+                    $m->line(new \Illuminate\Support\HtmlString($kit));
+                    $kitPlaced = true;
+                }
+
+                continue;
+            }
             if ($para === self::BUTTON) {
                 if ($url && filled($t['button'])) {
                     $m->action((string) $fill($t['button']), $url);
                     $placed = true;
+                }
+                if (filled($kit) && ! str_contains($t['body'], self::KIT)) {
+                    // a text saved in /desk before the kit existed: the kit still comes, right after the button
+                    $m->line(new \Illuminate\Support\HtmlString($kit));
+                    $kitPlaced = true;
                 }
 
                 continue;
@@ -248,6 +274,9 @@ final class MailTemplates
         }
         if (! $placed && $url && filled($t['button'])) {
             $m->action((string) $fill($t['button']), $url);   // the owner removed [বোতাম]: the button still comes, at the end
+        }
+        if (! $kitPlaced && filled($kit) && ! str_contains($t['body'], self::KIT)) {
+            $m->line(new \Illuminate\Support\HtmlString($kit));
         }
         if (filled($t['salutation'])) {
             $m->salutation((string) $fill($t['salutation']));
