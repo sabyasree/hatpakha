@@ -56,7 +56,7 @@
 .hp-cv.full .flag{position:absolute;left:0;top:52%;max-width:86cqw;padding:2.2cqw 5cqw 2.6cqw}
 .hp-cv.full.k-special .flag{background:var(--red);color:#fff} .hp-cv.full.k-monthly .flag{background:var(--navy);color:#fff} .hp-cv.full.k-festival .flag{background:var(--pink);color:var(--navy)}
 .hp-cv.full .flag .kind{font-size:3.1cqw;font-weight:700;letter-spacing:.08em}
-.hp-cv.full.k-special .flag .kind,.hp-cv.full.k-monthly .flag .kind{color:var(--peach)} .hp-cv.full.k-festival .flag .kind{color:var(--red-d)}
+/* WCAG 2.2 AA (D372): small text needs 4.5:1; peach on red (3.4) and dark red on pink (3.3) fell short */ .hp-cv.full.k-special .flag .kind{color:#fff} .hp-cv.full.k-monthly .flag .kind{color:var(--peach)} .hp-cv.full.k-festival .flag .kind{color:var(--navy)}
 .hp-cv.full .flag .main{font-weight:700;line-height:1.28}
 .hp-cv.full .panel{bottom:0;height:24%;background:var(--paper);color:var(--navy);padding:3cqw 5cqw 0;display:flex;gap:4cqw}
 .hp-cv.full .panel .ls{flex:1;min-width:0}

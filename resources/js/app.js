@@ -216,7 +216,7 @@ if (progress && readArticle) {
         const r = readArticle.getBoundingClientRect();
         const total = r.height - window.innerHeight;
         const done = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-        progress.style.transform = `scaleX(${done})`;
+        progress.style.scale = `${done} 1`;   // `scale`, not `transform`: the class scale-x-0 sets `scale` (D373)
         ticking = false;
     };
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
@@ -1142,7 +1142,7 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
 })();
 
 // D369: the reading toolbar. Inside the text of a piece (phones) the bottom bar gives way to it; scrolling down hides it,
-// a small scroll up brings it back; it never shows over an ad (AdSense: nothing floats over an ad); at "সমাপ্ত" the
+// a small scroll up or stopping (D373) brings it back; it never shows over an ad (AdSense: nothing floats over an ad); at "সমাপ্ত" the
 // bottom bar returns. A guest's unfinished piece is remembered on this device only (for "পড়া চালিয়ে যান").
 (() => {
     const bar = document.querySelector('[data-read-bar]');
@@ -1166,9 +1166,11 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
     const set = (m, barHidden) => {
         const showBar = m === 'read' && !barHidden;
         if (still.matches) { nav.style.transition = 'none'; bar.style.transition = 'none'; }
-        nav.style.transform = m === 'nav' ? '' : 'translateY(110%)';
+        // the CSS `translate` property, not `transform`: the bar's class (translate-y-full) sets `translate`, and an inline
+        // transform never undid it, so the toolbar stayed below the screen and a piece had no menu at all (D373)
+        nav.style.translate = m === 'nav' ? '' : '0 110%';
         nav.inert = m !== 'nav';
-        bar.style.transform = showBar ? 'translateY(0)' : 'translateY(110%)';
+        bar.style.translate = showBar ? '0 0' : '0 110%';
         bar.inert = !showBar;
         if (!showBar) closePanel();
         mode = m;
@@ -1207,8 +1209,15 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
         if (bar.contains(document.activeElement) || (panel && !panel.hidden)) hidden = false;
         set('read', hidden || adInBand());
     };
+    // D373 (owner: "if I scroll and stop, there is no menu"): when the scrolling stops, the toolbar comes back
+    // (still never over an ad: tick() keeps that rule)
+    let idle = 0;
     let raf = 0;
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); }); }, { passive: true });
+    addEventListener('scroll', () => {
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); });
+        clearTimeout(idle);
+        idle = setTimeout(() => { hidden = false; acc = 0; tick(); }, 450);
+    }, { passive: true });
     addEventListener('resize', tick);
     addEventListener('pagehide', () => remember(progress()));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') remember(progress()); });

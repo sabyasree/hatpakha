@@ -540,3 +540,6 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: look at the computer view on staging at your usual screen width (home, a story, a poem, a serial episode); try the menus with the keyboard.
 - [ ] Later: the phone header still says "অ্যাকাউন্ট" (kept so the phone stays as approved); the লিখুন menu and the phone sheet each look up the draft (could share one query).
 - [x] Under a piece (D371): writer before পরের লেখা; no ad between the reactions and the next piece; second ad after the comments.
+- [x] WCAG 2.2 AA across the site (D372): axe audit of public pages, signed-in pages, menus, games and /desk; contrast, roles, reflow at 320px, focus not obscured, keyboard play in অক্ষরজাল, desk greys. AccessibilityTest guards it.
+- [x] Menu back when scrolling stops (D373): the phone reading toolbar and progress line never showed (CSS translate/scale vs inline transform); now both work, and the bars return when the reader stops.
+- [ ] Owner: on a phone, open a piece on staging, scroll down and stop: the reading toolbar should stay at the bottom. A screen-reader pass (TalkBack/VoiceOver) by a person is still worth doing before launch; automated checks cover about a third of WCAG.

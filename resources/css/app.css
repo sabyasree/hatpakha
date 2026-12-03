@@ -40,6 +40,10 @@
     body { font-family: var(--font-sans); }
     :focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
     a { text-underline-offset: 3px; }
+    /* WCAG 2.2, 2.4.11 Focus Not Obscured (D372): a field or link reached with Tab never ends up under the phone's
+       bottom bar or the computer's compact top bar; the browser keeps this much room when it scrolls to it. */
+    html { scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+    @media (min-width: 768px) { html { scroll-padding-top: 4rem; scroll-padding-bottom: 1rem; } }
 }
 
 /* Reading text (stories, essays). Structure comes from App\Support\BodyFormatter. */
@@ -178,9 +182,9 @@
 @media (min-width: 1500px) { article[data-reading] { max-width: min(calc(34 * var(--rd-fs) * var(--rd-k) + 2.5rem), calc(100vw - 720px)); } }
 @media (min-width: 1800px) { [data-reading] { --rd-fs: 21px; } }
 
-/* The rail fades to 40% once the reader is in the text (read-desktop.js), and comes back on hover or keyboard focus. */
+/* The rail fades to 70% once the reader is in the text (read-desktop.js), and comes back on hover or keyboard focus. */
 [data-rail-tools] { transition: opacity .3s ease; }
-[data-read-rail][data-faded] [data-rail-tools] { opacity: .4; }
+[data-read-rail][data-faded] [data-rail-tools] { opacity: .7; } /* not lower: the rail's words must keep 4.5:1 (WCAG 1.4.3, D372) */
 [data-read-rail][data-faded]:is(:hover, :focus-within) [data-rail-tools] { opacity: 1; }
 
 /* "শুধু লেখা" (focus mode, computers): header, compact bar, rail and breadcrumb step aside; the text and the red progress

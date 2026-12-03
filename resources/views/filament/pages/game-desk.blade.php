@@ -42,7 +42,7 @@
                     </div>
                     <div class="hp-g-row">
                         <span>{{ __('লেখা') }}</span>
-                        <select class="hp-g-in" wire:model="edit.{{ $w }}.{{ $i }}.post_id">
+                        <select class="hp-g-in" wire:model="edit.{{ $w }}.{{ $i }}.post_id" aria-label="{{ __('লেখা') }}">
                             <option value="">{{ __('কোনোটা নয়') }}</option>
                             @foreach ($pieces[$w] as $id => $title)<option value="{{ $id }}">{{ $title }}</option>@endforeach
                         </select>

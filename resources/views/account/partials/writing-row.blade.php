@@ -18,7 +18,7 @@
         <span class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink2">
             <span class="rounded-full px-2 py-0.5 text-xs font-bold {{ $chip }}">{{ __($label) }}</span>
             {{ $p->section?->name_bn }} · {{ Bn::date($p->published_at ?? $p->submitted_at ?? $p->updated_at) }}
-            @if ($p->audio_status === 'approved')<span title="{{ __('লেখকের গলায় অডিও আছে') }}" aria-label="{{ __('অডিও আছে') }}">🎙</span>@endif
+            @if ($p->audio_status === 'approved')<span role="img" title="{{ __('লেখকের গলায় অডিও আছে') }}" aria-label="{{ __('অডিও আছে') }}">🎙</span>@endif
             @if ($cert)<span title="{{ __('সার্টিফিকেট আছে') }}" class="text-red"><svg class="inline h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="{{ __('সার্টিফিকেট আছে') }}"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg></span>@endif
         </span>
     </a>

@@ -64,7 +64,7 @@ class PostsTable
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw(self::statusOrder().' '.($direction === 'desc' ? 'desc' : 'asc')))
                     ->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => match ($state) { 'published' => 'success', 'pending' => 'warning', 'archived', 'rejected' => 'gray', default => 'info' }),
-                TextColumn::make('published_at')->label(__('প্রকাশ'))->date('j M Y')->sortable()->toggleable()
+                TextColumn::make('published_at')->label(__('প্রকাশ'))->date('j M Y')->placeholder('—')->sortable()->toggleable()
                     // a scheduled piece also shows its hour, in Kolkata time
                     ->description(fn ($record) => $record->status === 'scheduled' && $record->published_at ? $record->published_at->timezone('Asia/Kolkata')->format('g:i A').' '.__('(ভারতীয় সময়)') : null),
                 TextColumn::make('submitted_at')->label(__('জমা'))->date('j M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
@@ -74,7 +74,7 @@ class PostsTable
                     ->formatStateUsing(fn ($state) => \App\Support\Bn::num((string) $state).__('/১০'))
                     ->color(fn ($state) => $state >= 7 ? 'success' : ($state >= 5 ? 'warning' : 'gray'))
                     ->tooltip(fn (Post $record) => $record->latestAiReview?->report['summary'] ?? null)->toggleable(),
-                TextColumn::make('audit_label')->label(__('অডিট'))->badge()->sortable()
+                TextColumn::make('audit_label')->label(__('অডিট'))->badge()->placeholder('—')->sortable()
                     ->formatStateUsing(fn ($state, Post $p) => __(ContentAudit::LABELS[$state] ?? $state).($p->audit_decision ? ' ✓' : ''))
                     ->color(fn ($state) => match ($state) { 'remove' => 'danger', 'noindex' => 'warning', 'merge' => 'info', 'improve' => 'gray', default => 'success' })
                     ->tooltip(fn (Post $p) => implode(' · ', $p->audit_reasons ?? []))->toggleable(),

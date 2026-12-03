@@ -1,5 +1,5 @@
 // Desktop reading (owner-approved mock-up DRead1-4, 2026-12) on a piece:
-//  - the side rail fades to 40% once the reader is in the text (CSS brings it back on hover or keyboard focus);
+//  - the side rail fades to 70% once the reader is in the text (CSS brings it back on hover or keyboard focus);
 //  - "শুধু লেখা" (focus mode): header, compact bar, rail and breadcrumb step aside. The rail's button, the "অ অ" panel's
 //    button and the F key switch it; Esc leaves. Kept in this browser (like the text size); the piece's first script puts
 //    it back before the page draws. Computers only (768px and up): a phone never gets it.

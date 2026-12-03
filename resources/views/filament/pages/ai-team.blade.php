@@ -66,7 +66,7 @@
         .dark .hp-step-mark--done { background: #FFFBF4; color: #13212C; }
         .dark .hp-step-mark--pending, .dark .hp-step-mark--skipped { border-color: rgba(255,251,244,.45); }
         .hp-step--current .hp-step-label { font-weight: 700; }
-        .hp-step--pending .hp-step-label, .hp-step--skipped .hp-step-label { opacity: .55; }
+        .hp-step--pending .hp-step-label, .hp-step--skipped .hp-step-label { opacity: .72; }   /* not lower: 4.5:1 (D372) */
         .hp-step--failed .hp-step-label { color: #CB1B32; font-weight: 700; }
         @media (prefers-reduced-motion: no-preference) {
             .hp-step-mark--current { animation: hp-pulse 1.8s ease-in-out infinite; }

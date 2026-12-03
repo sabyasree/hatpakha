@@ -1,7 +1,7 @@
 {{-- D277: the issue cover, drawn from App\Support\IssueCover::data() ($c). One cover for the magazine, the issue page,
      the lists and the desk; $fill: fill the parent's height (the magazine page). Styles in public/css/issue-cover.css. --}}
 @once
-    <link rel="stylesheet" href="{{ asset('css/issue-cover.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/issue-cover.css') }}?v=2">
 @endonce
 @php
     $tag = fn (array $l) => $l['serial'] ? '<span class="tag">ধারাবাহিক</span>' : '';

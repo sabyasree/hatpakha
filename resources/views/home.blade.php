@@ -467,7 +467,7 @@
     <x-ad-slot spot="home_2" :height="250" class="mx-auto max-w-[1100px] px-5 lg:order-9 lg:col-span-12 lg:my-0 lg:w-full lg:max-w-[970px] lg:px-0" />
 
     <div class="mx-auto grid max-w-[1320px] gap-8 px-4 pb-12 pt-6 sm:px-5 md:grid-cols-2 md:items-start lg:contents">
-        <div class="lg:order-10 lg:col-span-7 lg:self-start lg:[&>*]:mt-0"><x-newsletter-signup variant="home" /></div>
+        <div class="min-w-0 lg:order-10 lg:col-span-7 lg:self-start lg:[&>*]:mt-0"><x-newsletter-signup variant="home" /></div>
         {{-- D311: জেনে রাখুন near the end, after the literature (D368: a short list) --}}
         @include('partials.home-janun')
     </div>

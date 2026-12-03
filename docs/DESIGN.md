@@ -34,6 +34,9 @@ Slight tilts (`.tilt-a`, `.tilt-b`), paper grain/halftone, ruled-paper letters (
 - Long stories (story format) → story page with reading time and progress.
 - Authors with < 3 posts, guests → compact profile; desk byline → desk page.
 
+## Accessibility (D372)
+Target: **WCAG 2.2 Level AA** for the whole site, /desk included. Small text 4.5:1, large text and controls 3:1 (check faded or translucent states too); no `aria-label` on a plain div/span; nothing scrolls sideways at 320px; every game and menu works with a keyboard; focus never ends up under a fixed bar. `tests/Feature/AccessibilityTest.php` guards it; run axe in a browser on any new page.
+
 ## Mobile
 Design for 360px first. Tap targets ≥ 44px, no horizontal scroll, sticky bottom actions on post pages only.
 

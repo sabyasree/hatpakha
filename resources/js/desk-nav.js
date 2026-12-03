@@ -2,7 +2,7 @@
 // Disclosure buttons (aria-expanded + aria-controls), not role=menu. Opened by a click, Enter or Space, never by hovering;
 // while one is open, resting the pointer on another top item switches to it. ←/→ move along the top items, ↓ opens and
 // goes to the first link, Esc closes and gives the focus back. A click outside, following a link or scrolling far closes.
-// "/" goes to search. Once the header has scrolled away, a small bar slides in on the way up.
+// "/" goes to search. Once the header has scrolled away, a small bar slides in on the way up and whenever the scrolling stops (D373).
 (() => {
     const root = document.querySelector('[data-dnav]');
     if (!root) return;
@@ -151,8 +151,19 @@
         if (acc > 12 && !(open && open.trigger.closest('[data-dnav-compact]'))) setShown(false);
         if (acc < (reading ? -48 : -12)) setShown(true);   // on a piece, only a deliberate scroll up
     };
+    // D373 (owner: "if I scroll and stop, there is no menu"): when the scrolling stops, the small bar comes back
+    let idle = 0;
+    const rest = () => {
+        if (!wide.matches || !full || full.getBoundingClientRect().bottom > 0) return;
+        acc = 0;
+        setShown(true);
+    };
     let raf = 0;
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); }); }, { passive: true });
+    addEventListener('scroll', () => {
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); });
+        clearTimeout(idle);
+        idle = setTimeout(rest, 450);
+    }, { passive: true });
 
     // a guest's "পড়া চালিয়ে যান", from this device only (the piece's reading toolbar keeps it: resources/js/app.js)
     const slot = root.querySelector('[data-dnav-resume]');

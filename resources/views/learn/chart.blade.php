@@ -27,7 +27,7 @@
             <h1 class="text-center font-display text-3xl font-extrabold">বর্ণমালা: লিখে শিখি</h1>
             <p class="text-center text-sm">প্রথম ঘর দেখো, পরের তিন ঘর ধূসরের ওপর, শেষ তিন ঘর নিজে। <span lang="en">Bengali alphabet tracing: look, trace the grey, then write alone.</span></p>
             @foreach (collect($letters)->whereIn(3, ['vowel', 'consonant'])->reject(fn ($l) => in_array($l[0], ['ং', 'ঃ', 'ঁ'], true)) as [$l, $w])
-                <div class="trow" aria-label="{{ $l }}">@for ($i = 0; $i < 7; $i++)<div class="tbox {{ $i > 0 && $i < 4 ? 'trace' : '' }}">{{ $i < 4 ? $l : '' }}</div>@endfor</div>
+                <div role="group" class="trow" aria-label="{{ $l }}">@for ($i = 0; $i < 7; $i++)<div class="tbox {{ $i > 0 && $i < 4 ? 'trace' : '' }}">{{ $i < 4 ? $l : '' }}</div>@endfor</div>
             @endforeach
         @elseif ($chart === 'juktakkhor')
             <h1 class="text-center font-display text-4xl font-extrabold">যুক্তাক্ষরের তালিকা</h1>

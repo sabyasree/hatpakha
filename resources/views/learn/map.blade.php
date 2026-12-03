@@ -2,15 +2,15 @@
 @php($N = fn ($n) => \App\Support\Bn::num((string) $n))
 <x-layouts.learn :seo="$seo" :data="['units' => collect($units)->map(fn ($u, $slug) => ['slug' => $slug, 'n' => $u['n'], 'count' => count($u['lessons']), 'sticker' => $u['sticker']])->values()]">
     <div data-learn-map class="mx-auto max-w-[720px] px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))]">
-        <header class="flex items-center gap-3">
+        <header class="flex flex-wrap items-center gap-3">
             <a href="{{ \App\Support\LearnCourse::url() }}" class="flex h-12 flex-none items-center rounded-full border-2 border-navy bg-paper px-4 font-bold" aria-label="বাংলা শিখি, বাবা-মায়ের পাতা" data-en-label="Learn Bengali, page for grown-ups">← হাতপাখা</a>
             <button type="button" data-ui-toggle class="flex h-12 flex-none items-center rounded-full border-2 border-navy bg-paper px-3 font-bold"><span data-en="বাংলা">English</span></button>
-            <button type="button" data-who class="ml-auto flex h-12 items-center gap-2 rounded-full border-2 border-navy bg-paper px-4 font-bold"><span data-who-face class="text-2xl" aria-hidden="true">🐟</span><span data-who-name>কে শিখছে?</span></button>
+            <button type="button" data-who class="ml-auto flex h-12 min-w-0 max-w-full items-center gap-2 rounded-full border-2 border-navy bg-paper px-4 font-bold"><span data-who-face class="text-2xl" aria-hidden="true">🐟</span><span data-who-name class="truncate">কে শিখছে?</span></button>
         </header>
         <h1 class="mt-5 font-display text-4xl font-extrabold">বাংলা শিখি</h1>
         <p lang="en" class="text-base text-ink2">Learn to read Bengali</p>
         <p class="mt-1 text-lg"><span data-done>{{ $N(0) }}</span>/{{ \App\Support\LearnCourse::count() }} <span data-en="lessons">পাঠ</span> · <span data-stars>{{ $N(0) }}</span> ⭐</p>
-        <div data-sticker-book class="mt-2 flex min-h-9 flex-wrap gap-1" aria-label="আমার স্টিকার" data-en-label="My stickers"></div>
+        <div data-sticker-book role="group" class="mt-2 flex min-h-9 flex-wrap gap-1" aria-label="আমার স্টিকার" data-en-label="My stickers"></div>
         <a data-continue href="{{ \App\Support\LearnCourse::url('first-letters', 1) }}" class="mt-4 flex min-h-16 items-center justify-center rounded-2xl bg-red px-6 font-display text-2xl font-extrabold text-white shadow-[4px_4px_0_#13212C]">শুরু করো →</a>
         <ol class="mt-8 space-y-6">
             @foreach ($units as $slug => $u)

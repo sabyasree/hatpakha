@@ -11,12 +11,13 @@
         <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Bengali numbers 1 to 100</h1>
         <p class="mt-3 max-w-[62ch] font-serif text-lg leading-relaxed text-ink2">Bengali has its own ten digits, used exactly like ours: ১ is 1, ১০ is 10, ১০০ is 100. The words for 1 to 100 are worth learning one by one: most of them are not built from the ones before, the way "twenty-one" is in English.</p>
 
-        <div class="mt-6 grid grid-cols-5 gap-2 rounded-2xl bg-peach-light p-4 text-center sm:grid-cols-10" aria-label="The ten digits">
+        <div role="group" class="mt-6 grid grid-cols-5 gap-2 rounded-2xl bg-peach-light p-4 text-center sm:grid-cols-10" aria-label="The ten digits">
             @foreach (range(0, 9) as $d)<div><span class="block font-serif text-4xl font-bold" lang="bn">{{ \App\Support\Bn::num((string) $d) }}</span><span class="text-sm text-ink2">{{ $d }}</span></div>@endforeach
         </div>
 
         @foreach (array_chunk($B::NUMBERS, 30, true) as $chunk)
-            <table class="mt-6 w-full text-left">
+            <div class="mt-6 overflow-x-auto" tabindex="0" role="region" aria-label="Numbers {{ array_key_first($chunk) }} to {{ array_key_last($chunk) }}">
+            <table class="w-full text-left">
                 <thead class="sr-only"><tr><th>Number</th><th>Bengali digit</th><th>Word</th><th>Sounds like</th></tr></thead>
                 <tbody>
                     @foreach ($chunk as $n => $word)
@@ -29,6 +30,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
             @if ($loop->first)<div class="print:hidden"><x-ad-slot spot="english" :height="250" /></div>@endif
         @endforeach
 
