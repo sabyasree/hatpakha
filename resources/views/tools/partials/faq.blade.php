@@ -1,0 +1,23 @@
+{{-- D376: the questions people ask (the same words feed the page's FAQPage data), one more ad, and the other tools --}}
+@if ($faq)
+    <h2 class="mt-10 font-display text-3xl font-extrabold" id="prosno">সাধারণ প্রশ্ন</h2>
+    <div class="mt-4 divide-y-2 divide-rule rounded-2xl border-2 border-rule bg-white">
+        @foreach ($faq as [$q, $a])
+            <details class="group p-4" @if ($loop->first) open @endif>
+                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-extrabold [&::-webkit-details-marker]:hidden">
+                    <h3 class="text-lg">{{ $q }}</h3><span aria-hidden="true" class="text-2xl text-red transition group-open:rotate-45">+</span></summary>
+                <p class="mt-2 font-serif text-lg leading-relaxed">{{ $a }}</p>
+            </details>
+        @endforeach
+    </div>
+@endif
+
+<x-ad-slot spot="typing" :height="250" />
+
+<h2 class="mt-10 font-display text-2xl font-extrabold">আরও বাংলা টুল</h2>
+<ul class="mt-3 grid gap-3 sm:grid-cols-2">
+    @foreach (\App\Support\Tools::others($slug) as $s => $t)
+        <li><a href="{{ \App\Support\Tools::url($s) }}" class="flex h-full min-h-11 flex-col rounded-2xl border-2 border-navy bg-white p-4 hover:bg-paper">
+            <b class="font-display text-lg">{{ $t['name'] }} →</b><span class="text-sm text-ink2">{{ $t['what'] }}</span></a></li>
+    @endforeach
+</ul>

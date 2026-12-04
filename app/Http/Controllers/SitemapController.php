@@ -183,6 +183,9 @@ class SitemapController extends Controller
         }
         $other[] = ['loc' => Url::to('/your-name-in-bengali'), 'lastmod' => null, 'image' => null];
         $other[] = ['loc' => Url::to('/bangla-typing'), 'lastmod' => null, 'image' => null];   // D360
+        foreach (array_merge([null], array_diff(array_keys(\App\Support\Tools::LIST), ['bangla-typing'])) as $tool) {   // D376
+            $other[] = ['loc' => \App\Support\Tools::url($tool), 'lastmod' => null, 'image' => null];
+        }
         $namePages = \App\Models\NamePage::where('status', 'live')->get()->filter->isLive();   // D316
         foreach ($namePages as $np) {
             $other[] = ['loc' => $np->url(), 'lastmod' => $np->checked_at, 'image' => null];

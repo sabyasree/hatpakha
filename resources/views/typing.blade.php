@@ -14,13 +14,9 @@
         <h1 class="font-display text-4xl font-extrabold leading-tight sm:text-5xl">বাংলা টাইপিং</h1>
         <p class="mt-2 text-ink2">ইংরেজি অক্ষরে লিখুন, বাংলা হয়ে যাবে। <span lang="en">Type Bengali with English letters.</span></p>
 
-        {{-- D360: three ways to use the desk; the Bijoy converter (MIT package unicode2ascii) loads only when its tab is opened --}}
-        <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="কী করবেন">
-            <button type="button" data-typing-mode="phonetic" aria-pressed="true" class="min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white">ইংরেজি অক্ষরে বাংলা</button>
-            <button type="button" data-typing-mode="bijoy" aria-pressed="false" class="min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white">বিজয় → ইউনিকোড</button>
-            <button type="button" data-typing-mode="unicode" aria-pressed="false" class="min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white">ইউনিকোড → বিজয়</button>
-        </div>
-        <div class="mt-3 grid grid-cols-1 overflow-hidden rounded-3xl border-2 border-navy bg-white shadow-[4px_4px_0_#13212C] md:grid-cols-2">
+        {{-- D376: the Bijoy converter has its own page now (/bijoy-converter/) --}}
+        <p class="mt-3 text-sm text-ink2">বিজয়ের (SutonnyMJ) লেখা ইউনিকোডে বদলাতে চান? <a href="{{ $U('/bijoy-converter') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বিজয় থেকে ইউনিকোড কনভার্টার →</a></p>
+        <div class="mt-2 grid grid-cols-1 overflow-hidden rounded-3xl border-2 border-navy bg-white shadow-[4px_4px_0_#13212C] md:grid-cols-2">
             <div class="grid grid-rows-[auto_1fr_auto] gap-2 p-4">
                 <label for="typing-in" class="text-sm font-extrabold text-ink2" data-typing-in-label>আপনি লিখছেন (ইংরেজি অক্ষরে)</label>
                 <textarea id="typing-in" data-typing-in rows="4" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" lang="en"
@@ -63,18 +59,11 @@
             <p>সংখ্যা বাংলায় হয়ে যায়: 2026 → ২০২৬। দাঁড়ি পেতে একটা ফুলস্টপ (.), ইংরেজি ফুলস্টপ পেতে দুটো (..)।</p>
         </div>
 
-        <h2 class="mt-10 font-display text-3xl font-extrabold">বিজয়ের লেখা ইউনিকোডে</h2>
-        <p class="mt-2 font-serif text-lg leading-relaxed">পুরোনো অফিসের ফাইল বা বিজয়ে টাইপ করা লেখা (SutonnyMJ ফন্টে) “বিজয় → ইউনিকোড” ঘরে পেস্ট করুন: ফেসবুক, ই-মেল আর ওয়েবসাইটে চলবে এমন বাংলা পাবেন। উল্টোটাও হয়: ইউনিকোড বাংলা দিলে বিজয়ের লেখা পাবেন, যা ওয়ার্ডে SutonnyMJ ফন্ট বেছে নিলে ঠিকঠাক দেখাবে।</p>
-        <div class="mt-3 grid grid-cols-1 items-center gap-2 rounded-2xl border-2 border-rule bg-white p-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-            <code class="font-mono text-lg [overflow-wrap:anywhere]" lang="en">Avwg evsjvq Mvb MvB</code><span class="text-xl font-extrabold text-red" aria-hidden="true">→</span><span class="font-serif text-xl" lang="bn">আমি বাংলায় গান গাই</span>
-        </div>
-        <p class="mt-2 text-sm text-ink2">রূপান্তর করে মুক্ত সফটওয়্যার unicode2ascii (MIT লাইসেন্স); এটাও আপনার ব্রাউজারেই চলে।</p>
-
-        <x-ad-slot spot="typing" :height="250" />
         <div class="mt-4 flex flex-wrap gap-x-4">
             <a href="{{ $U('/your-name-in-bengali') }}" lang="en" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Your name in Bengali →</a>
             <a href="{{ \App\Support\LearnCourse::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বাংলা শিখি (ছোটদের জন্য) →</a>
             <a href="{{ $U('/khela') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বাংলা শব্দের খেলা →</a>
         </div>
+        @include('tools.partials.faq')
     </article>
 </x-layouts.app>

@@ -42,6 +42,7 @@
             <li><a href="{{ Url::to('/submissions') }}" class="{{ $lkRow }}">{{ __('লেখা পাঠানোর নিয়ম') }}</a></li>
             <li><a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lkRow }}">{{ __('লেখকদের জন্য হাতপাখা') }}</a></li>
             <li><a href="{{ Url::to('/bangla-typing') }}" class="{{ $lkRow }}">{{ __('বাংলা টাইপিং') }}</a></li>
+            <li><a href="{{ \App\Support\Tools::url() }}" class="{{ $lkRow }}">{{ __('বাংলা টুলস') }}</a></li>
         </ul>
     </div>
 </section>

@@ -232,6 +232,22 @@ final class JsonLd
             'description' => $description, 'author' => self::org(), 'publisher' => self::org()], fn ($v) => $v !== null);
     }
 
+    /** D376: a free tool that runs in the browser. */
+    public static function webApp(string $name, string $url, string $description, string $alternate = ''): array
+    {
+        return array_filter(['@type' => 'WebApplication', '@id' => $url.'#app', 'name' => $name, 'alternateName' => $alternate ?: null, 'url' => $url,
+            'description' => $description, 'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any', 'browserRequirements' => 'Requires JavaScript',
+            'inLanguage' => 'bn', 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'INR'],
+            'publisher' => self::org()], fn ($v) => $v !== null);
+    }
+
+    /** D376: the questions shown on a tool page, word for word. @param list<array{0:string,1:string}> $qa */
+    public static function faq(array $qa): array
+    {
+        return ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($x) => ['@type' => 'Question', 'name' => $x[0],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], $qa)];
+    }
+
     /** @param array<int,array{0:string,1:string}> $crumbs [name, url] */
     public static function breadcrumbs(array $crumbs): array
     {

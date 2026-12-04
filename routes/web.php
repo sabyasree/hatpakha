@@ -98,7 +98,14 @@ Route::get('/janun/bangla-calendar/{year}/{slug}', [\App\Http\Controllers\Bangla
 Route::get('/festivals', [\App\Http\Controllers\FestivalEnglishController::class, 'index']);   // D359: Bengali festivals in English
 Route::get('/festivals/{festival}', [\App\Http\Controllers\FestivalEnglishController::class, 'show'])->where('festival', '('.implode('|', array_column(\App\Support\FestivalPlan::PAGES, 0)).')-20\d\d');
 Route::get('/print/{slug}', [\App\Http\Controllers\PiecePrintController::class, 'show'])->where('slug', '[^/]+')->name('piece.print');   // D362: a piece as an A4 sheet to save as PDF
-Route::get('/bangla-typing', [\App\Http\Controllers\TypingController::class, 'show'])->name('typing');   // D360
+Route::get('/bangla-typing', [\App\Http\Controllers\ToolsController::class, 'typing'])->name('typing');   // D360 (D376: shares the tool pages' steps and questions)
+Route::controller(\App\Http\Controllers\ToolsController::class)->group(function () {   // D376: বাংলা টুলস, a page per tool
+    Route::get('/tools', 'index')->name('tools');
+    Route::get('/bijoy-converter', 'bijoy')->name('tools.bijoy');
+    Route::get('/bangla-number-to-words', 'numbers')->name('tools.numbers');
+    Route::get('/bangla-word-counter', 'counter')->name('tools.counter');
+    Route::get('/bangla-date-converter', 'date')->name('tools.date');
+});
 Route::get('/your-name-in-bengali', [\App\Http\Controllers\YourNameController::class, 'show'])->name('your-name');   // D359
 Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnController::class)->group(function () {
     Route::get('/', 'index');

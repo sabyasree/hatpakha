@@ -124,6 +124,10 @@ class Post extends Model
             }
         });
         static::saving(function (self $post) {
+            // D376: a tool page owns its address; a piece may not take it (the route would win and hide the piece)
+            if ($post->slug && in_array($post->slug, \App\Support\Tools::reservedSlugs(), true)) {
+                $post->slug .= '-2';
+            }
             // SEO audit, 2026-11-30 (D347): "last changed" for Google means the words changed, not any save
             if ($post->exists && $post->isDirty(['title', 'body_html', 'excerpt'])) {
                 $post->content_modified_at = now();

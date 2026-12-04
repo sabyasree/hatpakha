@@ -547,4 +547,6 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: in /desk → ই-মেলের নমুনা, open “লেখা প্রকাশিত” → দেখুন to see the new e-mail. If you had reworded it before, the kit is added after your button; add the line [শেয়ার-কিট] where you want it. On a phone, open /chhobi/{a piece}/ on staging and try “ছবিটি শেয়ার করুন” with Instagram.
 - [ ] Later (D374): a picture of the counted visits per place (WhatsApp / Facebook / Instagram / copied) for the writer; the same kit for পাঠকের কলম winners.
 - [x] Shorter footer (D375): four groups matching the header menus, folding on phones, social icons, legal line with the year; phone footer 1581px → 891px.
+- [x] বাংলা টুলস (D376): /tools/ hub; /bijoy-converter/ (text and whole Word files, layout kept, nothing uploaded); /bangla-number-to-words/; /bangla-word-counter/; /bangla-date-converter/; typing page joined; UX + SEO reviews applied
+- [ ] Tools next (owner): Bangladesh dates before 2019 (needs the pre-2019 rule checked); a share picture per tool; a Bangla typing-speed test; check Search Console for tool queries a month after launch
 - [x] Footer refinements (D375b): খুঁজে পড়ুন its own column; প্রতিদিন and হাতপাখা সম্পর্কে headings; one install button per device; English in the bottom line.
