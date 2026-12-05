@@ -74,13 +74,6 @@ final class Tools
             'en' => 'Bengali handwriting worksheet maker',
             'icon' => 'pencil',
         ],
-        'bangla-biodata' => [
-            'name' => 'বাংলা জীবনবৃত্তান্ত ও বায়োডাটা',
-            'short' => 'জীবনবৃত্তান্ত',
-            'what' => 'চাকরির জীবনবৃত্তান্ত (সিভি) বা বিয়ের বায়োডাটা বাংলায়: ঘর ভরুন, ছবি দিন, ছাপুন বা PDF রাখুন। তথ্য আপনার যন্ত্রেই থাকে।',
-            'en' => 'Bengali CV and biodata maker',
-            'icon' => 'cv',
-        ],
         'bangla-age-calculator' => [
             'name' => 'বয়স ক্যালকুলেটর',
             'short' => 'বয়স ক্যালকুলেটর',
@@ -153,20 +146,19 @@ final class Tools
         'bijoy-converter' => ['unicode-to-bijoy', 'bangla-text-fixer', 'bangla-word-counter'],
         'unicode-to-bijoy' => ['bijoy-converter', 'bangla-text-fixer', 'bangla-word-counter'],
         'bangla-typing' => ['bangla-typing-test', 'bijoy-converter', 'bangla-text-on-photo'],
-        'bangla-typing-test' => ['bangla-typing', 'photo-signature-resizer', 'bangla-biodata'],
+        'bangla-typing-test' => ['bangla-typing', 'photo-signature-resizer', 'bangla-age-calculator'],
         'bangla-text-on-photo' => ['bangla-invitation-card', 'bangla-typing', 'bangla-date-converter'],
         'bangla-text-fixer' => ['bijoy-converter', 'bangla-word-counter'],
         'bangla-number-to-words' => ['land-measurement-converter', 'bangla-date-converter', 'bangla-word-counter'],
         'bangla-word-counter' => ['bangla-text-fixer', 'bijoy-converter'],
         'bangla-date-converter' => ['bangla-calendar-pdf', 'bangla-age-calculator', 'bangla-number-to-words'],
         'bangla-handwriting-sheet' => ['bangla-typing', 'bangla-text-on-photo'],
-        'bangla-biodata' => ['photo-signature-resizer', 'bangla-typing-test', 'bangla-age-calculator'],
         'bangla-age-calculator' => ['bangla-date-converter', 'photo-signature-resizer', 'gpa-calculator'],
         // D380
         'bangla-calendar-pdf' => ['bangla-date-converter', 'bangla-age-calculator', 'bangla-invitation-card'],
-        'photo-signature-resizer' => ['bangla-biodata', 'bangla-typing-test', 'bangla-age-calculator'],
+        'photo-signature-resizer' => ['bangla-typing-test', 'bangla-age-calculator', 'gpa-calculator'],
         'land-measurement-converter' => ['bangla-number-to-words', 'bangla-date-converter'],
-        'gpa-calculator' => ['bangla-age-calculator', 'photo-signature-resizer', 'bangla-biodata'],
+        'gpa-calculator' => ['bangla-age-calculator', 'photo-signature-resizer', 'bangla-typing-test'],
         'bangla-invitation-card' => ['bangla-text-on-photo', 'bangla-calendar-pdf', 'bangla-date-converter'],
     ];
 
@@ -210,9 +202,6 @@ final class Tools
             ],
             'bangla-handwriting-sheet' => [
                 [null, ['যা লেখা অনুশীলন করাতে চান লিখুন: প্রতি লাইনে একটা অক্ষর, শব্দ বা নাম। চাইলে তৈরি তালিকা (স্বরবর্ণ, ব্যঞ্জনবর্ণ, অঙ্ক) থেকে নিন।', 'অক্ষরের মাপ, কত লাইন বোলাবে আর কত লাইন নিজে লিখবে, আর কাগজের মাপ (A4 বা US Letter) বেছে নিন। পাশে পাতাটা দেখা যাবে।', '“ছাপুন বা PDF রাখুন” টিপুন। ছাপার জায়গায় “Save as PDF” বেছে নিলে PDF ফাইল হয়।']],
-            ],
-            'bangla-biodata' => [
-                [null, ['কোনটা বানাবেন বেছে নিন: চাকরির জীবনবৃত্তান্ত, না বিয়ের বায়োডাটা।', 'ঘরগুলো ভরুন; যে ঘর ফাঁকা রাখবেন, সেটা পাতায় আসবে না। শিক্ষা, অভিজ্ঞতা বা রেফারেন্সের সারি “আরও একটা” টিপে বাড়ান। চাইলে ছবি দিন।', 'পাশে পাতাটা দেখে নিন, তারপর “ছাপুন বা PDF রাখুন” টিপুন। লেখা এই যন্ত্রেই রাখা থাকে, পরে এসে আবার বদলাতে পারবেন।']],
             ],
             'bangla-typing-test' => [
                 [null, ['কোন উপায়ে টাইপ করবেন বেছে নিন: নিজের বাংলা কিবোর্ড (অভ্র, বিজয়, ফোনের কিবোর্ড) বা ইংরেজি অক্ষরে।', 'সময় (১, ২ বা ৫ মিনিট) আর অনুচ্ছেদ বেছে নিন। ঘরে টাইপ শুরু করলেই ঘড়ি চলবে।', 'ওপরের লেখাটা দেখে দেখে টাইপ করুন। ভুল শব্দ লাল হবে। সময় শেষে গতি (মিনিটে শব্দ) আর নির্ভুলতা দেখাবে।']],
@@ -308,13 +297,6 @@ final class Tools
                 ['PDF কীভাবে রাখব?', '“ছাপুন বা PDF রাখুন” টিপলে ছাপার জানলা খোলে। প্রিন্টারের জায়গায় “Save as PDF” বা “PDF হিসেবে রাখুন” বেছে নিন। ফোনে শেয়ার মেনু থেকেও “Print” পাওয়া যায়।'],
                 ['তৈরি ওয়ার্কশিট আছে?', 'হ্যাঁ, বাংলা শিখির প্রতিটা পাঠের ওয়ার্কশিট, বর্ণমালা আর কারের চার্ট PDF হিসেবে আছে। এই টুল সেগুলোর বাইরে নিজের পছন্দের শব্দের জন্য।'],
                 ['বিনামূল্যে ছাপিয়ে স্কুলে দেওয়া যায়?', 'হ্যাঁ, যত খুশি ছাপুন আর বিলি করুন।'],
-            ],
-            'bangla-biodata' => [
-                ['জীবনবৃত্তান্তে কী কী থাকে?', 'সাধারণত ব্যক্তিগত তথ্য, যোগাযোগ, ক্যারিয়ারের লক্ষ্য, শিক্ষাগত যোগ্যতা, অভিজ্ঞতা, প্রশিক্ষণ ও দক্ষতা, ভাষা আর রেফারেন্স, শেষে ঘোষণা আর স্বাক্ষর। এখানে সব ঘর আছে; যা লাগবে না, ফাঁকা রাখুন।'],
-                ['বিয়ের বায়োডাটায় কী দেব?', 'নিজের পরিচয়, শিক্ষা আর পেশা, পরিবারের কথা আর যোগাযোগ। কোন তথ্য দেবেন, সেটা আপনার আর পরিবারের সিদ্ধান্ত; যে ঘর ফাঁকা রাখবেন, পাতায় আসবে না। নিজের মতো ঘরও যোগ করা যায়।'],
-                ['আমার তথ্য কোথায় থাকে?', 'শুধু আপনার এই ফোন বা কম্পিউটারের ব্রাউজারে, যাতে পরে এসে বদলাতে পারেন। আমাদের কাছে কিছু আসে না। অন্যের বা অফিসের কম্পিউটারে বানালে শেষে “সব মুছে দিন” টিপুন। ছবি রাখা হয় না, প্রতিবার দিতে হয়।'],
-                ['PDF কীভাবে পাব?', '“ছাপুন বা PDF রাখুন” টিপে ছাপার জানলায় “Save as PDF” বেছে নিন। A4 কাগজে ঠিক বসে।'],
-                ['বাংলায় টাইপ করতে পারি না, কী করব?', 'বাংলা টাইপিং টুলে ইংরেজি অক্ষরে লিখে (ami → আমি) কপি করে এখানে পেস্ট করুন।'],
             ],
             'bangla-typing-test' => [
                 ['গতি কীভাবে মাপা হয়?', 'যতগুলো শব্দ ঠিক বানানে টাইপ করেছেন, তাকে মিনিট দিয়ে ভাগ করে: মিনিটে শব্দ। ভুল শব্দ গতিতে ধরা হয় না, নির্ভুলতায় দেখায়।'],

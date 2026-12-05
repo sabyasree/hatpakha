@@ -25,8 +25,8 @@ class ToolsController extends Controller
     public function index()
     {
         $seo = new Seo(
-            title: 'বাংলা টুলস: বিজয় কনভার্টার, টাইপিং, বায়োডাটা · Bangla Tools',
-            description: 'বিনামূল্যে বাংলা টুলস: বিজয় থেকে ইউনিকোড, বাংলা টাইপিং ও টাইপিং টেস্ট, বায়োডাটা, বয়স ক্যালকুলেটর, টাকার অঙ্ক কথায়, বাংলা তারিখ, হাতের লেখার শিট।',
+            title: 'বাংলা টুলস: বিজয় কনভার্টার, টাইপিং, জিপিএ · Bangla Tools',
+            description: 'বিনামূল্যে বাংলা টুলস: বিজয় থেকে ইউনিকোড, বাংলা টাইপিং ও টাইপিং টেস্ট, জিপিএ, জমির মাপ, বয়স ক্যালকুলেটর, টাকার অঙ্ক কথায়, বাংলা তারিখ, হাতের লেখার শিট।',
             image: asset('images/og/card-learn.jpg'),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['বাংলা টুলস', Tools::url()]]),
                 ['@type' => 'ItemList', 'itemListElement' => collect(Tools::LIST)->keys()->values()->map(fn ($s, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => Tools::url($s), 'name' => Tools::LIST[$s]['name']])->all()]],
@@ -197,13 +197,6 @@ class ToolsController extends Controller
     {
         return $this->tool('bangla-handwriting-sheet', 'বাংলা হাতের লেখা অনুশীলন শিট (PDF) · Handwriting Worksheet',
             'যেকোনো বাংলা অক্ষর, শব্দ বা নাম দিয়ে হাতের লেখা অনুশীলনের পাতা: দেখে লেখা, বোলানো, নিজে লেখা। A4 বা US Letter, ছাপুন বা PDF রাখুন। বিনামূল্যে।');
-    }
-
-    /** D378 জীবনবৃত্তান্ত ও বায়োডাটা: filled and printed in the browser (resources/js/tools/biodata.js); nothing is sent. */
-    public function biodata()
-    {
-        return $this->tool('bangla-biodata', 'বায়োডাটা ফরম্যাট: বিয়ের ও চাকরির বাংলা সিভি · Biodata',
-            'চাকরির জন্য বাংলা জীবনবৃত্তান্ত বা বিয়ের বায়োডাটা বানান: ঘর ভরুন, ছবি দিন, PDF রাখুন। তৈরি ফরম্যাট, বিনামূল্যে, তথ্য আপনার যন্ত্রেই থাকে।');
     }
 
     /** One Gregorian day in both Bengali calendars. */

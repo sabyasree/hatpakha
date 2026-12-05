@@ -183,7 +183,7 @@ class ToolsTest extends TestCase
         }
     }
 
-    public function test_the_fixer_the_sheet_maker_and_the_biodata_maker_run_in_the_browser(): void
+    public function test_the_fixer_and_the_sheet_maker_run_in_the_browser(): void
     {
         $fixer = $this->get('/bangla-text-fixer/')->getContent();
         foreach (['order', 'spaces', 'lines', 'invisible', 'dari'] as $o) {
@@ -197,10 +197,7 @@ class ToolsTest extends TestCase
         $this->assertStringContainsString('data-paper="letter"', $sheet);
         $this->assertStringContainsString('href="'.url('/janun/learn-bengali/worksheets').'/"', $sheet, 'the ready-made sheets are linked');
 
-        $bio = $this->get('/bangla-biodata/')->getContent();
-        $this->assertStringContainsString('data-tpl="marriage"', $bio);
-        $this->assertStringContainsString('আমাদের কাছে আসে না', $bio);
-        foreach ([$fixer, $sheet, $bio] as $html) {
+        foreach ([$fixer, $sheet] as $html) {
             // nothing is posted, and no name the site-wide script already uses (a data-sheet once broke the menus)
             $tool = substr($html, strpos($html, 'data-tool="'), 9000);
             $this->assertStringNotContainsString('method="post"', $tool);
@@ -255,7 +252,9 @@ class ToolsTest extends TestCase
         }
         // the age limit: facts only
         $this->get('/bangla-age-calculator/?dob=1996-06-10&on=2026-12-05&limit=30')->assertSee('৩০ বছর পূর্ণ হয়েছে', false)->assertSee('১৭৮ দিন আগে', false);
-        $this->get('/bangla-biodata/')->assertSee('data-bio-word', false);
+        // D381: the biodata maker was removed; its address goes to the tools page
+        $this->get('/bangla-biodata/')->assertRedirect(\App\Support\Url::to('/tools'))->assertStatus(301);
+        $this->assertArrayNotHasKey('bangla-biodata', Tools::LIST);
         $this->get('/janun/learn-bengali/worksheets/')->assertSee(\App\Support\Tools::url('bangla-handwriting-sheet'), false);
     }
 

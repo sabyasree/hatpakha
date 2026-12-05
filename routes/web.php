@@ -110,7 +110,6 @@ Route::controller(\App\Http\Controllers\ToolsController::class)->group(function 
     Route::get('/bangla-text-on-photo', 'photo')->name('tools.photo');
     Route::get('/bangla-text-fixer', 'fixer')->name('tools.fixer');   // D378
     Route::get('/bangla-handwriting-sheet', 'sheet')->name('tools.sheet');
-    Route::get('/bangla-biodata', 'biodata')->name('tools.biodata');
     Route::get('/unicode-to-bijoy', 'unicodeToBijoy')->name('tools.unicode-bijoy');   // D380
     Route::get('/bangla-calendar-pdf', 'calendarPdf')->name('tools.calendar-pdf');
     Route::get('/photo-signature-resizer', 'resizer')->name('tools.resizer');
@@ -183,6 +182,7 @@ Route::any('/wp-json/{rest?}', [LegacyController::class, 'wpJson'])->where('rest
 Route::get('/{slug}/amp', [LegacyController::class, 'amp'])->where('slug', '[^/]+');
 
 // Other old WordPress URL shapes (Phase 2 URL audit, docs/SEO.md §1) → 301 to the closest page
+Route::get('/bangla-biodata', fn () => redirect(\App\Support\Url::to('/tools'), 301));   // D381: the biodata maker was removed by the owner
 Route::get('/comments/feed', fn () => redirect(\App\Support\Url::to('/feed'), 301));
 Route::get('/page/{n}', fn () => redirect(url('/').'/', 301))->where('n', '\d+');
 Route::get('/{type}/{slug}/page/{n}', [LegacyController::class, 'paged'])->where(['type' => 'category|tag|author', 'n' => '\d+']);

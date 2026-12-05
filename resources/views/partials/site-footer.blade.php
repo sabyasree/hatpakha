@@ -7,7 +7,7 @@
     $U = fn (string $p) => \App\Support\Url::to($p);
     $legal = [['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')], ['RSS', $U('/feed')]];
     $about = [['আমাদের কথা', $U('/about-hatpakha')], ['হাতপাখায় কী কী আছে', $U('/hatpakhay-ki-ache')], ['যোগাযোগ', $U('/contact-us')], ['বিজ্ঞাপন', $U('/advertise')]];
-    $write = [['লেখা পাঠান', $U('/submit')], ['লেখার ডাক', $U('/lekhar-dak')], ['পাঠকের কলম', $U('/kolom')], ['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['বিজয় থেকে ইউনিকোড', $U('/bijoy-converter')], ['বাংলা টাইপিং টেস্ট', $U('/bangla-typing-test')], ['বায়োডাটা ফরম্যাট', $U('/bangla-biodata')], ['সব বাংলা টুলস', $U('/tools')]];   // D376, D379
+    $write = [['লেখা পাঠান', $U('/submit')], ['লেখার ডাক', $U('/lekhar-dak')], ['পাঠকের কলম', $U('/kolom')], ['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['বিজয় থেকে ইউনিকোড', $U('/bijoy-converter')], ['বাংলা টাইপিং টেস্ট', $U('/bangla-typing-test')], ['সব বাংলা টুলস', $U('/tools')]];   // D376, D379
     $taken = array_column(array_merge($legal, $about, $write), 1);
     $issueLabel = $hpIssue && $hpIssue->slug === now('Asia/Kolkata')->format('Y-m') ? 'এই মাসের সংখ্যা' : 'সাম্প্রতিক সংখ্যা';
     $groups = [

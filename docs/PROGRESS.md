@@ -551,7 +551,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] More tools (D377): Bangladesh dates from 1988 (1987 rule); /bangla-age-calculator/; /bangla-typing-test/ (any keyboard, Bijoy ANSI, English letters; result picture); /bangla-text-on-photo/; a share picture per tool. Next: watch Search Console for which tools people find, then build more of what they ask for.
 - [x] Tools round 3 (D378): /bangla-handwriting-sheet/ (any words, printable, PDF), /bangla-text-fixer/ (Bengali copied from PDFs), /bangla-biodata/ (job CV and marriage biodata, PDF); share pictures.
 - [x] Tools review round (D379): SEO titles and links, share bar, next steps, Word CV/biodata, age limit, typing target, own ad units, tool_use events, phone UX fixes.
-- [x] Six new tool pages (D380): Unicode → Bijoy, printable calendar PDF, photo/signature resizer, land measure converter, GPA calculator, invitation card. Biodata 'made with' line and tool marketing posts dropped by the owner.
+- [x] Six new tool pages (D380): Unicode → Bijoy, printable calendar PDF, photo/signature resizer, land measure converter, GPA calculator, invitation card. Tool marketing posts dropped by the owner.
+- [x] Biodata / CV maker removed by the owner (D381); `/bangla-biodata/` 301s to `/tools/`.
 - [ ] Owner: decide the font weight (CLS) item from D379; create AdSense units ADSENSE_SLOT_TOOL and ADSENSE_SLOT_TOOL_FAQ.
 - [ ] Tools next: check Search Console for tool queries a month after launch (pre-2019 dates, share pictures and the typing test: done, D377)
 - [x] Footer refinements (D375b): খুঁজে পড়ুন its own column; প্রতিদিন and হাতপাখা সম্পর্কে headings; one install button per device; English in the bottom line.

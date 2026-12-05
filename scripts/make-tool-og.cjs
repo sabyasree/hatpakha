@@ -18,7 +18,6 @@ const example = {
   'bangla-age-calculator': ['জন্মতারিখ', 'বছর · মাস · দিন'],
   'bangla-text-fixer': ['আিম েতামােক', 'আমি তোমাকে'],
   'bangla-handwriting-sheet': ['নাম বা শব্দ', 'দেখে লেখা · বোলানো · নিজে লেখা'],
-  'bangla-biodata': ['ঘর ভরুন', 'জীবনবৃত্তান্ত · বায়োডাটা PDF'],
   // D380
   'unicode-to-bijoy': ['আমি বাংলায় গান গাই', 'Avwg evsjvq Mvb MvB'],
   'bangla-calendar-pdf': ['বঙ্গাব্দ ১৪৩৩', '১২ মাস · ছাপার PDF'],
