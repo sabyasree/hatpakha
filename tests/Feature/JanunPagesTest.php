@@ -117,6 +117,8 @@ class JanunPagesTest extends TestCase
 
     public function test_drafting_checking_and_scheduling(): void
     {
+        JanunDesk::seed();   // D383: seasonal pages go first in November; set them aside so this test follows probad
+        JanunPage::whereIn('key', array_keys(JanunPlan::DUE))->update(['tries' => 3]);
         JanunDesk::run(CarbonImmutable::now('Asia/Kolkata'));
         $p = JanunPage::where('key', 'probad')->first();
         $this->assertSame('drafted', $p->status);
@@ -401,5 +403,17 @@ class JanunPagesTest extends TestCase
         }
         $this->assertSame(JanunDesk::letters('ওঁ সরস্বতী, মহাভাগে।'), JanunDesk::letters("ওঁ সরস্বতী\nমহাভাগে ॥"));
         $this->assertSame(JanunDesk::letters("\u{09DF}"), JanunDesk::letters("\u{09AF}\u{09BC}"));
+    }
+
+    public function test_seasonal_pages_are_written_before_their_searches(): void   // D383
+    {
+        $dec = JanunPlan::order(Carbon::parse('2026-12-05'));
+        $this->assertSame('rochona-shit', $dec[0], 'winter essay, due 10 January, comes first in early December');
+        $this->assertLessThan(array_search('probad', $dec, true), array_search('ekushey', $dec, true));
+        $this->assertSame(array_keys(JanunPlan::PAGES), JanunPlan::order(Carbon::parse('2026-06-01')), 'out of season: the plan order');
+        $this->assertCount(count(JanunPlan::PAGES), $dec);
+        foreach (array_keys(JanunPlan::DUE) as $key) {
+            $this->assertArrayHasKey($key, JanunPlan::PAGES, $key);
+        }
     }
 }

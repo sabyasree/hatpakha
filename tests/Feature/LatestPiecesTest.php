@@ -87,4 +87,10 @@ class LatestPiecesTest extends TestCase
         $this->makePost(['title' => 'অনেক আগের কবিতা', 'published_at' => '2026-11-20 10:00:00']);
         $this->get('/notun-lekha/')->assertOk()->assertSee('গত পাঁচ দিনে নতুন লেখা আসেনি', false)->assertSee('অনেক আগের কবিতা', false);
     }
+
+    public function test_the_page_is_in_the_sitemap(): void   // D383
+    {
+        $this->makePost(['published_at' => '2026-12-05 06:00:00']);
+        $this->get('/sitemap-sections.xml')->assertOk()->assertSee(url('/notun-lekha').'/', false);
+    }
 }

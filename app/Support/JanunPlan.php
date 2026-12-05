@@ -75,7 +75,49 @@ final class JanunPlan
         'bishwokarma' => ['puja', 'guide', 'bishwokarma-puja', 'বিশ্বকর্মা পুজো: নিয়ম ও মন্ত্র', 'বিশ্বকর্মা পুজোর নিয়ম, ঘুড়ি ওড়ানো ও প্রণাম মন্ত্র', 'Vishwakarma Puja (ভাদ্র সংক্রান্তি): its meaning, the puja in workshops and homes, kite flying, the pranam mantra with meaning (only if checked).'],
         'sotpatro' => ['chhora', 'poem', 'sotpatro', 'সৎপাত্র: সুকুমার রায়', 'সৎপাত্র: সুকুমার রায়-এর কবিতা, অর্থ ও ইংরেজি অনুবাদ', 'Sukumar Ray, "সৎপাত্র" ("শুনতে পেলাম পোস্তা গিয়ে"). The complete poem, the hard words, and our own English translation.'],
         'ramgorur' => ['chhora', 'poem', 'ramgorurer-chhana', 'রামগরুড়ের ছানা: সুকুমার রায়', 'রামগরুড়ের ছানা: সুকুমার রায়-এর কবিতা, অর্থ ও ইংরেজি অনুবাদ', 'Sukumar Ray, "রামগরুড়ের ছানা". The complete poem, the hard words, and our own English translation.'],
+        // D383 (AdSense plan, SEO review): two school essays searched before their days
+        'rochona-saraswati' => ['pathshala', 'study', 'rochona-saraswati-puja', 'রচনা: সরস্বতী পুজো', 'রচনা: সরস্বতী পুজো — ছাত্রছাত্রীদের জন্য', 'A school essay (রচনা) on সরস্বতী পুজো as it is kept in schools and homes, with headings (ভূমিকা … উপসংহার), our own writing; no date (that is on the festival page).'],
+        'rochona-projatontro' => ['pathshala', 'study', 'rochona-projatontro-dibos', 'রচনা: প্রজাতন্ত্র দিবস', 'রচনা: প্রজাতন্ত্র দিবস (২৬ জানুয়ারি) — ছাত্রছাত্রীদের জন্য', 'A school essay (রচনা) on India\'s Republic Day, 26 January: why the day is kept (the Constitution came into force on 26 January 1950), how schools keep it, with headings (ভূমিকা … উপসংহার); only well-documented facts, our own writing.'],
     ];
+
+    /**
+     * D383 (AdSense plan): pages people search for before a day of the year (month-day). A page whose day is less than
+     * SEASON_DAYS away is written first, nearest day first, so it is live while the searches rise (Ekushey counts from
+     * early February: school essays are searched weeks before the day); the rest keep the order
+     * above. Exam pages count from mid-February (Madhyamik and SSC); the exact exam dates do not matter for the order.
+     */
+    public const DUE = [
+        'rochona-shit' => '01-10', 'rochona-projatontro' => '01-26', 'saraswati-mantra' => '01-25', 'rochona-saraswati' => '01-25',
+        'ekushey' => '02-05', 'shiboratri' => '02-20', 'dol' => '03-10', 'boishakh' => '04-14', 'rochona-noboborsho' => '04-14',
+        'porishrom' => '02-15', 'kirtiman' => '02-15', 'bhab-songroho' => '02-15', 'bhabsomprosaron-niyom' => '02-15',
+        'somarthok' => '02-15', 'biporit' => '02-15', 'ek-kothay' => '02-15', 'somas' => '02-15', 'karok' => '02-15', 'sondhi' => '02-15', 'potro' => '02-15',
+    ];
+
+    public const SEASON_DAYS = 90;   // three pages a week: about 18 seasonal pages need six weeks
+
+    /** @return list<string> the plan's keys in writing order on this day (seasonal pages due soon first) */
+    public static function order(?\Carbon\CarbonInterface $now = null): array
+    {
+        $now = ($now ?? now())->copy()->startOfDay();
+        $keys = array_keys(self::PAGES);
+        $soon = [];
+        foreach (self::DUE as $key => $md) {
+            if (! isset(self::PAGES[$key])) {
+                continue;
+            }
+            $day = \Illuminate\Support\Carbon::parse($now->year.'-'.$md);
+            if ($day->lt($now)) {
+                $day->addYear();
+            }
+            $left = (int) $now->diffInDays($day);
+            if ($left <= self::SEASON_DAYS) {
+                $soon[$key] = $left;
+            }
+        }
+        asort($soon);
+
+        return array_values(array_unique([...array_keys($soon), ...$keys]));
+    }
 
     /** D302: poets whose work may be printed in full: out of copyright in India and Bangladesh (60 years after death). */
     public const POETS = ['রবীন্দ্রনাথ ঠাকুর' => 1941, 'সুকুমার রায়' => 1923, 'সত্যেন্দ্রনাথ দত্ত' => 1922, 'কুসুমকুমারী দাশ' => 1948];
@@ -89,7 +131,7 @@ final class JanunPlan
         ['saraswati-mantra', 'durga-anjali', 'kali-pranam', 'bhaiphonta'],
         ['boishakh', 'rochona-noboborsho', 'mas-ritu'],
         ['bhabsomprosaron-niyom', 'porishrom', 'kirtiman', 'bhab-songroho'],
-        ['rochona-borsha', 'rochona-shit', 'rochona-noboborsho', 'potro'],
+        ['rochona-borsha', 'rochona-shit', 'rochona-noboborsho', 'potro', 'rochona-saraswati', 'rochona-projatontro'],
         ['sondhi', 'somas', 'karok', 'lingo'],
         ['bornomala', 'juktakkhor', 'somboddhon'],
         ['nobanno', 'jamai', 'dol', 'bishwokarma', 'shiboratri'],
