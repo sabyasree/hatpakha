@@ -16,6 +16,9 @@ const example = {
   'bangla-word-counter': ['শব্দ · অক্ষর · বাক্য', 'সঙ্গে সঙ্গে গোনা'],
   'bangla-date-converter': ['৪ ডিসেম্বর ২০২৬', '১৯ অগ্রহায়ণ ১৪৩৩'],
   'bangla-age-calculator': ['জন্মতারিখ', 'বছর · মাস · দিন'],
+  'bangla-text-fixer': ['আিম েতামােক', 'আমি তোমাকে'],
+  'bangla-handwriting-sheet': ['নাম বা শব্দ', 'দেখে লেখা · বোলানো · নিজে লেখা'],
+  'bangla-biodata': ['ঘর ভরুন', 'জীবনবৃত্তান্ত · বায়োডাটা PDF'],
 };
 const card = (name, [a, b]) => `<link rel="stylesheet" href="${base}/fonts/fonts.css"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:'Anek Bangla',sans-serif;color:#13212C;background:#FFFBF4;position:relative;overflow:hidden}</style>
 <body>

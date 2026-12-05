@@ -31,7 +31,7 @@ final class Analytics
         'game' => '#^/khela(/|$)#',
         'english' => '#^/(english|festivals|numbers|phrases|your-name-in-bengali)(/|$)#',
         'learn' => '#^/(janun/learn-bengali|worksheets|charts|start|parents)(/|$)#',
-        'tool' => '#^/(bangla-typing|tools|bijoy-converter|bangla-number-to-words|bangla-word-counter|bangla-date-converter|bangla-age-calculator|bangla-typing-test|bangla-text-on-photo|print|pdf)(/|$)#',
+        'tool' => '#^/(bangla-typing|tools|bijoy-converter|bangla-number-to-words|bangla-word-counter|bangla-date-converter|bangla-age-calculator|bangla-typing-test|bangla-text-on-photo|bangla-text-fixer|bangla-handwriting-sheet|bangla-biodata|print|pdf)(/|$)#',
         'reference' => '#^/janun(/|$)#',
         'reader_column' => '#^/kolom(/|$)#',
         'writer' => '#^/(submit|account|login|register|golpo-kobita-likhun|lekhar-dak|hatpakhay-ki-ache|lekhok-porichiti|@)#',

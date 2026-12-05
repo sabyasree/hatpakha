@@ -177,6 +177,27 @@ class ToolsController extends Controller
             'বাংলা লেখা দিয়ে ফেসবুক, WhatsApp আর ইনস্টাগ্রামের ছবি বানান, নিজের ছবির ওপরেও। যুক্তাক্ষর ঠিকঠাক, তিন মাপ, বিনামূল্যে, অ্যাকাউন্ট লাগে না।');
     }
 
+    /** D378 ভাঙা বাংলা লেখা ঠিক করা: in the browser (resources/js/tools/fixer.js). */
+    public function fixer()
+    {
+        return $this->tool('bangla-text-fixer', 'PDF থেকে কপি করা ভাঙা বাংলা লেখা ঠিক করুন · Fix Broken Bengali Text',
+            'PDF থেকে বাংলা কপি করলে ি-কার আগে চলে আসে, অক্ষর ভাঙে, লাইন ছিঁড়ে যায়? পেস্ট করুন, একবারে ঠিক হয়ে যাবে। বিনামূল্যে, লেখা কোথাও যায় না।');
+    }
+
+    /** D378 হাতের লেখার পাতা: drawn and printed in the browser (resources/js/tools/sheet.js). */
+    public function sheet()
+    {
+        return $this->tool('bangla-handwriting-sheet', 'বাংলা হাতের লেখা অনুশীলনের পাতা বানান · Bengali Handwriting Worksheet Maker',
+            'যেকোনো বাংলা অক্ষর, শব্দ বা নাম দিয়ে হাতের লেখা অনুশীলনের পাতা: দেখে লেখা, বোলানো, নিজে লেখা। A4 বা US Letter, ছাপুন বা PDF রাখুন। বিনামূল্যে।');
+    }
+
+    /** D378 জীবনবৃত্তান্ত ও বায়োডাটা: filled and printed in the browser (resources/js/tools/biodata.js); nothing is sent. */
+    public function biodata()
+    {
+        return $this->tool('bangla-biodata', 'বাংলা জীবনবৃত্তান্ত (সিভি) ও বিয়ের বায়োডাটা ফরম্যাট · Bangla CV & Biodata Maker',
+            'চাকরির জন্য বাংলা জীবনবৃত্তান্ত বা বিয়ের বায়োডাটা বানান: ঘর ভরুন, ছবি দিন, PDF রাখুন। তৈরি ফরম্যাট, বিনামূল্যে, তথ্য আপনার যন্ত্রেই থাকে।');
+    }
+
     /** One Gregorian day in both Bengali calendars. */
     private function describe(CarbonImmutable $g): array
     {

@@ -3,6 +3,8 @@
 import { describe, bnWords, enWords, indianGroups, parse } from '../../resources/js/tools/number-words.js';
 import { count, frequent } from '../../resources/js/tools/counter.js';
 import { score, speed, looksAnsi, norm } from '../../resources/js/tools/typing-test.js';
+import { fix } from '../../resources/js/tools/fixer.js';
+import { filled, bnDate, TEMPLATES } from '../../resources/js/tools/biodata.js';
 
 const [wb, bd] = JSON.parse(process.argv[2]);
 const bad = [];
@@ -57,4 +59,29 @@ eq(JSON.stringify(speed({ right: 30, done: 32 }, 60)), JSON.stringify({ wpm: 30,
 eq(speed({ right: 30, done: 30 }, 120).wpm, 15);
 ok(looksAnsi('Avwg evsjvq') && !looksAnsi('আমি') && !looksAnsi('১২'), 'Bijoy ANSI is recognised');
 eq(norm('ক\u200Dষ'), 'কষ');
+
+// D378 text fixer: drawn-order copies from PDFs
+eq(fix('আিম েতামােক ভােলাবািস').text, 'আমি তোমাকে ভালোবাসি');
+eq(fix('আজ িবেকেল আমরা মােঠ েখলেত যাব। তুিম িক আসেব?').text, 'আজ বিকেলে আমরা মাঠে খেলতে যাব। তুমি কি আসবে?');
+eq(fix('পৃিথবী').text, 'পৃথিবী');
+eq(fix('স্িত্র').text, 'স্ত্রি');   // the sign goes after the whole conjunct
+eq(fix('বিকেল আমি কি করি').text, 'বিকেল আমি কি করি');   // right text is left alone
+eq(fix('আম ার বাড়ি ফির ে এলাম').text, 'আমার বাড়ি ফিরে এলাম');
+eq(fix('কি সু').text, 'কি সু');   // a space between words is never taken out
+eq(fix('ক্\u200Cষ ত্\u200C').text, 'ক্ষ ত্\u200C');   // খণ্ড-ত keeps its joiner
+eq(fix('শেষ |').text, 'শেষ।');
+eq(fix('এক লাইন\nআর এক লাইন।\nনতুন বাক্য।').text, 'এক লাইন আর এক লাইন।\nনতুন বাক্য।');
+eq(fix('এক লাইন\nআর এক', { lines: false }).text, 'এক লাইন\nআর এক');
+eq(fix('কা\uE001ল').unknown, 1);
+eq(fix('আিম েতামােক').fixed.order, 3);
+
+// D378 biodata: empty parts stay off the page
+const f = filled('job', { objective: '  ', education: [{ exam: 'এসএসসি', year: '২০১০' }, {}], personal: { father: 'ক', dob: '' }, references: [{}] });
+eq(f.map((s) => s.key).join(','), 'education,personal,declaration');
+eq(f[0].cols.map(([k]) => k).join(','), 'exam,year');
+eq(filled('job', { declaration: false }).length, 0);
+eq(bnDate('1995-06-10', '2026-12-05'), '১০ জুন ১৯৯৫ (বয়স ৩১ বছর)');
+eq(bnDate('1995-12-06', '2026-12-05'), '৬ ডিসেম্বর ১৯৯৫ (বয়স ৩০ বছর)');
+eq(bnDate('2000-01-01'), '১ জানুয়ারি ২০০০');
+ok(Object.keys(TEMPLATES).join() === 'job,marriage', 'two templates');
 console.log(bad.length ? bad.join('\n') : 'ok');

@@ -183,6 +183,31 @@ class ToolsTest extends TestCase
         }
     }
 
+    public function test_the_fixer_the_sheet_maker_and_the_biodata_maker_run_in_the_browser(): void
+    {
+        $fixer = $this->get('/bangla-text-fixer/')->getContent();
+        foreach (['order', 'spaces', 'lines', 'invisible', 'dari'] as $o) {
+            $this->assertStringContainsString('data-opt="'.$o.'"', $fixer, 'each fix can be switched off');
+        }
+        $this->assertStringContainsString('আমি তোমাকে ভালোবাসি', $fixer, 'the example table (checked by tools.check.mjs)');
+        $this->assertStringContainsString('href="'.url('/bijoy-converter').'/"', $fixer, 'Bijoy text is sent to the converter');
+
+        $sheet = $this->get('/bangla-handwriting-sheet/')->getContent();
+        $this->assertStringContainsString('data-preset="অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ"', $sheet);
+        $this->assertStringContainsString('data-paper="letter"', $sheet);
+        $this->assertStringContainsString('href="'.url('/janun/learn-bengali/worksheets').'/"', $sheet, 'the ready-made sheets are linked');
+
+        $bio = $this->get('/bangla-biodata/')->getContent();
+        $this->assertStringContainsString('data-tpl="marriage"', $bio);
+        $this->assertStringContainsString('আমাদের কাছে আসে না', $bio);
+        foreach ([$fixer, $sheet, $bio] as $html) {
+            // nothing is posted, and no name the site-wide script already uses (a data-sheet once broke the menus)
+            $tool = substr($html, strpos($html, 'data-tool="'), 9000);
+            $this->assertStringNotContainsString('method="post"', $tool);
+            $this->assertDoesNotMatchRegularExpression('/data-(sheet|share|list)[ =>]/', $tool);
+        }
+    }
+
     public function test_each_tool_has_its_own_share_picture(): void
     {
         foreach (array_keys(Tools::LIST) as $slug) {

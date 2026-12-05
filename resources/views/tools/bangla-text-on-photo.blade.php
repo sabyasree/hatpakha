@@ -64,7 +64,7 @@
             <div class="flex min-w-0 flex-col items-center gap-3">
                 <canvas data-canvas width="1080" height="1080" role="img" aria-label="আপনার ছবি" class="h-auto max-h-[70vh] w-auto max-w-full rounded-2xl border-2 border-rule"></canvas>
                 <div class="flex flex-wrap justify-center gap-2">
-                    <button type="button" data-share class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">শেয়ার করুন</button>
+                    <button type="button" data-photo-share class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">শেয়ার করুন</button>
                     <button type="button" data-save class="flex min-h-11 items-center rounded-full border-2 border-navy px-5 font-extrabold hover:bg-paper">ছবি নামান</button>
                 </div>
                 <p class="text-center text-sm text-ink2" data-msg role="status">আপনার লেখা আর ছবি আমাদের কাছে আসে না: ছবি আপনার ফোন বা কম্পিউটারেই তৈরি হয়।</p>

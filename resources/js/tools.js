@@ -276,6 +276,28 @@ function wrapLines(g, text, width) {
     return lines;
 }
 
+/**
+ * Print one part of the page alone (a worksheet, a CV): a copy of it becomes the only thing in <body> while the
+ * print dialog is open, on the paper asked for. Works for the browser's own Print too (beforeprint).
+ */
+function printOnly(getEl, getPaper) {
+    const style = document.createElement('style');
+    document.head.append(style);
+    let copyNode = null;
+    addEventListener('beforeprint', () => {
+        style.textContent = `@page { size: ${getPaper() === 'letter' ? 'letter' : 'A4'}; margin: 11mm; }
+            @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing body { background: #fff !important; }
+            [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`;
+        copyNode?.remove();   // never two copies, whatever fires the event
+        copyNode = getEl().cloneNode(true);
+        copyNode.setAttribute('data-print-copy', '');
+        copyNode.removeAttribute('role');
+        document.body.append(copyNode);
+        document.documentElement.classList.add('hp-printing');
+    });
+    addEventListener('afterprint', () => { copyNode?.remove(); copyNode = null; document.documentElement.classList.remove('hp-printing'); });
+}
+
 // ---------- টাইপিং স্পিড টেস্ট (D377) ----------
 const ttRoot = document.querySelector('[data-tool="typing-test"]');
 if (ttRoot) {
@@ -523,6 +545,342 @@ if (phRoot) {
     $('[data-photo-clear]').addEventListener('click', (e) => { photo = null; e.currentTarget.hidden = true; msg.textContent = 'ছবি সরানো হয়েছে।'; draw(); });
     const name = () => `hatpakha-${st.size}.png`;
     $('[data-save]').addEventListener('click', async () => { await draw(); canvas.toBlob((b) => { if (b) { download(b, name()); msg.textContent = 'ছবিটি নামানো হয়েছে।'; } }, 'image/png'); });
-    $('[data-share]').addEventListener('click', async () => { await draw(); shareCanvas(canvas, name(), '', msg); });
+    $('[data-photo-share]').addEventListener('click', async () => { await draw(); shareCanvas(canvas, name(), '', msg); });
     draw();
+}
+
+// ---------- ভাঙা বাংলা লেখা ঠিক করা (D378) ----------
+const fxRoot = document.querySelector('[data-tool="fixer"]');
+if (fxRoot) {
+    const $ = (s) => fxRoot.querySelector(s);
+    const input = $('[data-in]');
+    const out = $('[data-out]');
+    const msg = $('[data-msg]');
+    const opts = [...fxRoot.querySelectorAll('[data-opt]')];
+    const NAMES = { order: 'ি/ে/ৈ-কার জায়গামতো', joined: 'ো/ৌ-কার জোড়া', spaces: 'বাড়তি ফাঁকা', lines: 'লাইন জোড়া', invisible: 'অদৃশ্য চিহ্ন', dari: 'দাঁড়ি' };
+    let lib = null;
+    let timer;
+    const saved = store.get('hp.fixer.opts', {});
+    opts.forEach((o) => { if (saved[o.dataset.opt] === false) o.checked = false; });
+    input.value = store.get('hp.fixer.draft', '');
+    const run = async () => {
+        lib ??= await import('./tools/fixer.js');
+        const choice = Object.fromEntries(opts.map((o) => [o.dataset.opt, o.checked]));
+        const r = lib.fix(input.value, choice);
+        out.textContent = r.text;
+        for (const o of opts) {
+            const k = o.dataset.opt;
+            const n = k === 'order' ? r.fixed.order + r.fixed.joined : r.fixed[k];
+            fxRoot.querySelector(`[data-n="${k}"]`).textContent = input.value && o.checked ? `(${bn(n)})` : '';
+        }
+        const total = Object.values(r.fixed).reduce((a, b) => a + b, 0);
+        const parts = Object.entries(r.fixed).filter(([, n]) => n).map(([k, n]) => `${NAMES[k]} ${bn(n)}`);
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (input.value.trim()) msg.textContent = total ? `ঠিক করা হল: ${parts.join(', ')}।` : 'ঠিক করার মতো কিছু পাওয়া গেল না।'; }, 600);
+        $('[data-ansi]').hidden = !(/[A-Za-z]{3}/.test(input.value) && !/[ঀ-৿]/.test(input.value));
+        const u = $('[data-unknown]');
+        u.hidden = !r.unknown;
+        u.textContent = r.unknown ? `${bn(r.unknown)}টি অক্ষর PDF আসল লেখা হিসেবে দেয়নি, তাই চেনা গেল না (□ বা অদ্ভুত চিহ্ন)। সেগুলো নিজে ঠিক করে নিন।` : '';
+        store.set('hp.fixer.draft', input.value);
+        store.set('hp.fixer.opts', choice);
+    };
+    input.addEventListener('input', run);
+    opts.forEach((o) => o.addEventListener('change', run));
+    $('[data-copy-out]').addEventListener('click', (e) => copy(out.textContent, out, msg, e.currentTarget));
+    $('[data-save]').addEventListener('click', () => { if (out.textContent) download(new Blob(['﻿' + out.textContent], { type: 'text/plain;charset=utf-8' }), 'hatpakha-thik-kora.txt'); });
+    $('[data-clear]').addEventListener('click', () => { input.value = ''; run(); input.focus(); msg.textContent = 'মুছে দেওয়া হয়েছে।'; });
+    run();
+}
+
+// ---------- হাতের লেখার পাতা (D378) ----------
+const shRoot = document.querySelector('[data-tool="sheet"]');
+if (shRoot) {
+    const $ = (s) => shRoot.querySelector(s);
+    const input = $('[data-in]');
+    const sheet = $('[data-hw-sheet]');
+    const scaleBox = $('[data-hw-scale]');
+    const box = $('[data-hw-box]');
+    // row height and letter size in mm; widths of the printable area
+    const SIZES = { big: [22, 15], mid: [16, 11], small: [12, 8] };
+    const WIDTH = { a4: 188, letter: 194 };
+    const FONTS = { sans: "'Anek Bangla', sans-serif", serif: "'Noto Serif Bengali', serif" };
+    const st = { size: 'big', style: 'grey', font: 'sans', paper: 'a4', trace: 2, blank: 1, title: '', namebox: true, phonetic: false, ...store.get('hp.sheet', {}) };
+    let ph = null;
+    let timer;
+    const press = (attr, value) => shRoot.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)));
+    const el = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; };
+
+    const items = async () => {
+        let raw = input.value;
+        if (st.phonetic) { ph ??= await import('./bangla-phonetic.js'); raw = ph.convert(raw); }
+        return raw.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 80);
+    };
+    // where the মাত্রা and the base line fall for this font, measured once (ratios of the font size)
+    const metrics = () => {
+        const g = document.createElement('canvas').getContext('2d');
+        g.font = `${st.font === 'sans' ? 500 : 400} 100px ${FONTS[st.font]}`;
+        const m = g.measureText('কখগ');
+        return { asc: (m.fontBoundingBoxAscent ?? 90) / 100, desc: (m.fontBoundingBoxDescent ?? 40) / 100, matra: (m.actualBoundingBoxAscent ?? 70) / 100 };
+    };
+    let M = null;
+    // a row: the text's base line at 72% of the row; lines on the মাত্রা, the base, and a light one for ু ূ ৃ
+    const row = (h, fs) => {
+        const base = h * 0.72;
+        const top = base - (M.matra - 0.035) * fs;
+        const low = base + 0.3 * fs;
+        const line = (y, c, w) => `linear-gradient(${c},${c}) 0 ${y.toFixed(2)}mm/100% ${w}mm no-repeat`;
+        const r = el('div', `position:relative;height:${h}mm;margin-top:2.5mm;display:flex;align-items:flex-start;gap:6mm;overflow:hidden;white-space:nowrap;`
+            + `background:${line(top, '#E39A6A', 0.3)},${line(base, '#E39A6A', 0.4)},${line(low, '#F08D90', 0.25)};`);
+        r.dataset.y = String(base - M.asc * fs);
+        return r;
+    };
+    const word = (text, kind, fs, y) => {
+        const s = el('span', `font-family:${FONTS[st.font]};font-size:${fs}mm;line-height:${(M.asc + M.desc).toFixed(3)};margin-top:${y}mm;font-weight:${st.font === 'sans' ? 500 : 400};`, text);
+        if (kind === 'trace') s.style.cssText += st.style === 'outline' ? 'color:transparent;-webkit-text-stroke:0.25mm rgba(19,33,44,.55);' : 'color:rgba(19,33,44,.22);';
+        return s;
+    };
+    // as many copies as fit, never a cut letter
+    const fill = (r, text, first, fs) => {
+        const y = r.dataset.y;
+        r.append(word(text, first ? 'model' : 'trace', fs, y));
+        for (let i = 0; i < 40; i++) {
+            const s = word(text, 'trace', fs, y);
+            r.append(s);
+            if (r.scrollWidth > r.clientWidth + 1) { s.remove(); break; }
+        }
+    };
+    const draw = async () => {
+        const [h, fs] = SIZES[st.size];
+        const list = await items();
+        try { await document.fonts.load(`500 40px ${FONTS[st.font]}`, 'কখগ'); } catch (e) { /* system font */ }
+        M = metrics();
+        sheet.style.cssText = `width:${WIDTH[st.paper]}mm;padding:0;font-family:'Anek Bangla',sans-serif;`;
+        sheet.replaceChildren();
+        const head = el('div', 'display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:0.4mm solid #13212C;padding-bottom:2mm;');
+        head.append(el('div', "font-size:7mm;font-weight:800;", st.title || 'হাতের লেখা অনুশীলন'), el('div', 'font-size:3.2mm;color:#4D5A63;', 'হাতপাখা · hatpakha.com'));
+        sheet.append(head);
+        if (st.namebox) sheet.append(el('div', 'display:flex;gap:8mm;margin-top:4mm;font-size:4.2mm;', 'নাম: ______________________________   তারিখ: ______________'));
+        if (!list.length) { sheet.append(el('p', 'margin-top:8mm;font-size:5mm;color:#4D5A63;', 'বাঁ দিকের ঘরে অক্ষর, শব্দ বা নাম লিখুন: এখানে পাতাটা দেখা যাবে।')); }
+        for (const text of list) {
+            const g = el('div', 'break-inside:avoid;page-break-inside:avoid;margin-top:4mm;');
+            sheet.append(g);
+            for (let i = 0; i < 1 + st.trace; i++) { const r = row(h, fs); g.append(r); fill(r, text, i === 0, fs); }
+            for (let i = 0; i < st.blank; i++) g.append(row(h, fs));
+        }
+        fit();
+        store.set('hp.sheet', st);
+        store.set('hp.sheet.text', input.value);
+    };
+    // the preview shows the real sheet, scaled down to the box
+    const fit = () => {
+        const s = Math.min(1, (box.clientWidth - 16) / sheet.offsetWidth);
+        scaleBox.style.transform = `scale(${s})`;
+        scaleBox.style.height = sheet.offsetHeight * s + 'px';
+        scaleBox.style.width = sheet.offsetWidth * s + 'px';
+    };
+    const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 150); };
+
+    printOnly(() => sheet, () => st.paper);
+    $('[data-print]').addEventListener('click', async () => { await draw(); await document.fonts.ready; print(); });
+
+    input.value = store.get('hp.sheet.text', '');
+    $('[data-title]').value = st.title;
+    $('[data-namebox]').checked = st.namebox;
+    $('[data-phonetic]').checked = st.phonetic;
+    $('[data-trace]').value = String(st.trace);
+    $('[data-blank]').value = String(st.blank);
+    for (const [attr, key] of [['data-size', 'size'], ['data-style', 'style'], ['data-font', 'font'], ['data-paper', 'paper']]) {
+        press(attr, st[key]);
+        shRoot.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener('click', () => { st[key] = b.getAttribute(attr); press(attr, st[key]); redraw(); }));
+    }
+    shRoot.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+        st.phonetic = false; $('[data-phonetic]').checked = false;
+        input.value = b.dataset.preset.split(' ').join('\n');
+        draw();
+        $('[data-msg]').textContent = `${b.textContent} বসানো হয়েছে। চাইলে বদলে নিন।`;
+    }));
+    input.addEventListener('input', redraw);
+    $('[data-title]').addEventListener('input', (e) => { st.title = e.target.value.trim(); redraw(); });
+    $('[data-namebox]').addEventListener('change', (e) => { st.namebox = e.target.checked; redraw(); });
+    $('[data-phonetic]').addEventListener('change', (e) => { st.phonetic = e.target.checked; input.lang = st.phonetic ? 'en' : 'bn'; redraw(); });
+    $('[data-trace]').addEventListener('change', (e) => { st.trace = +e.target.value; redraw(); });
+    $('[data-blank]').addEventListener('change', (e) => { st.blank = +e.target.value; redraw(); });
+    addEventListener('resize', fit);
+    document.fonts.ready.then(draw);
+    draw();
+}
+
+// ---------- জীবনবৃত্তান্ত ও বায়োডাটা (D378) ----------
+const bioRoot = document.querySelector('[data-tool="biodata"]');
+if (bioRoot) {
+    const $ = (s) => bioRoot.querySelector(s);
+    const form = $('[data-bio-form]');
+    const sheet = $('[data-bio-sheet]');
+    const scaleBox = $('[data-bio-scale]');
+    const box = $('[data-bio-box]');
+    const msg = $('[data-msg]');
+    const today = new Date().toISOString().slice(0, 10);
+    let lib = null;
+    let tpl = store.get('hp.bio.tpl', 'job') === 'marriage' ? 'marriage' : 'job';
+    let data = {};
+    let photo = null;   // a data: URL, this visit only
+    let timer;
+    let uid = 0;
+    const el = (tag, attrs = {}, ...kids) => {
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (v !== null && v !== undefined) e.setAttribute(k, v); }
+        e.append(...kids.filter((k) => k !== null && k !== undefined));
+        return e;
+    };
+    const input = (label, type, value, onInput) => {
+        const id = 'bio-' + (++uid);
+        const field = type === 'textarea'
+            ? el('textarea', { id, rows: '2', lang: 'bn', class: 'mt-1 w-full resize-y rounded-xl border-2 border-rule bg-paper p-2 text-lg focus:border-sky-deep focus:bg-white' })
+            : el('input', { id, type: type || 'text', lang: type ? null : 'bn', class: 'mt-1 min-h-11 w-full rounded-xl border-2 border-rule bg-paper px-3 text-lg focus:border-sky-deep focus:bg-white',
+                autocomplete: { tel: 'tel', email: 'email' }[type] || 'off' });
+        field.value = value ?? '';
+        field.addEventListener('input', () => onInput(field.value));
+        return el('div', {}, el('label', { for: id, class: 'text-sm font-extrabold text-ink2' }, label), field);
+    };
+    const save = () => { store.set('hp.bio.' + tpl, data); store.set('hp.bio.tpl', tpl); };
+    const changed = () => { clearTimeout(timer); timer = setTimeout(() => { save(); render(); }, 200); };
+
+    const buildForm = () => {
+        const T = lib.TEMPLATES[tpl];
+        data = store.get('hp.bio.' + tpl, {});
+        form.replaceChildren();
+        const head = el('fieldset', { class: 'grid gap-3 rounded-2xl border-2 border-rule p-3 sm:grid-cols-2' }, el('legend', { class: 'px-1 font-display text-xl font-extrabold' }, 'নাম আর ছবি'));
+        data.head ??= {};
+        for (const [k, label, type] of T.head) head.append(input(label, type, data.head[k], (v) => { data.head[k] = v; changed(); }));
+        const pid = 'bio-photo';
+        const photoIn = el('input', { id: pid, type: 'file', accept: 'image/*', class: 'sr-only' });
+        photoIn.addEventListener('change', () => {
+            const f = photoIn.files[0];
+            if (!f || !f.type.startsWith('image/')) return;
+            const r = new FileReader();
+            r.onload = () => { photo = r.result; render(); msg.textContent = 'ছবি বসানো হয়েছে (এই যন্ত্রেও রাখা হয় না)।'; };
+            r.readAsDataURL(f);
+            photoIn.value = '';
+        });
+        head.append(el('div', { class: 'flex flex-wrap items-center gap-2 sm:col-span-2' },
+            el('label', { for: pid, class: 'flex min-h-11 cursor-pointer items-center rounded-full bg-navy px-4 font-extrabold text-white' }, 'ছবি দিন'), photoIn,
+            el('span', { class: 'text-sm text-ink2' }, 'পাসপোর্ট মাপের ছবি ভালো দেখায়।')));
+        form.append(head);
+
+        for (const s of T.sections) {
+            const fs = el('fieldset', { class: 'rounded-2xl border-2 border-rule p-3' }, el('legend', { class: 'px-1 font-display text-xl font-extrabold' }, s.title));
+            if (s.type === 'text') fs.append(input(s.title, 'textarea', data[s.key], (v) => { data[s.key] = v; changed(); }));
+            if (s.type === 'fields') {
+                data[s.key] ??= {};
+                const g = el('div', { class: 'grid gap-3 sm:grid-cols-2' });
+                for (const [k, label, type] of s.fields) g.append(input(label, type, data[s.key][k], (v) => { data[s.key][k] = v; changed(); }));
+                fs.append(g);
+            }
+            if (['table', 'list', 'pairs'].includes(s.type)) {
+                if (!Array.isArray(data[s.key]) || !data[s.key].length) data[s.key] = [{}];
+                const rowsBox = el('div', { class: 'flex flex-col gap-3' });
+                const drawRows = () => {
+                    rowsBox.replaceChildren(...data[s.key].map((r, i) => {
+                        const card = el('div', { class: 'grid gap-2 rounded-xl bg-paper p-2 sm:grid-cols-2' });
+                        for (const [k, label, type] of s.cols) card.append(input(label, type, r[k], (v) => { r[k] = v; changed(); }));
+                        if (data[s.key].length > 1) {
+                            const del = el('button', { type: 'button', class: 'min-h-11 justify-self-start rounded-full border-2 border-navy px-4 text-sm font-bold sm:col-span-2' }, `এই সারি সরান (${bn(i + 1)})`);
+                            del.addEventListener('click', () => { data[s.key].splice(i, 1); drawRows(); changed(); });
+                            card.append(del);
+                        }
+                        return card;
+                    }));
+                };
+                drawRows();
+                const add = el('button', { type: 'button', class: 'mt-2 min-h-11 rounded-full border-2 border-navy px-4 font-bold' }, '+ ' + s.add);
+                add.addEventListener('click', () => { data[s.key].push({}); drawRows(); changed(); rowsBox.lastElementChild?.querySelector('input,textarea')?.focus(); });
+                fs.append(rowsBox, add);
+            }
+            if (s.type === 'declare') {
+                const id = 'bio-declare';
+                const cb = el('input', { id, type: 'checkbox' });
+                cb.checked = data[s.key] !== false;
+                cb.addEventListener('change', () => { data[s.key] = cb.checked; changed(); });
+                fs.append(el('label', { for: id, class: 'flex min-h-11 items-center gap-2 font-bold' }, cb, 'ঘোষণা আর স্বাক্ষরের জায়গা রাখুন'), el('p', { class: 'mt-1 font-serif text-ink2' }, s.text));
+            }
+            form.append(fs);
+        }
+    };
+
+    const render = () => {
+        const T = lib.TEMPLATES[tpl];
+        const h = data.head || {};
+        sheet.style.cssText = 'width:188mm;padding:2mm 0;font-family:\'Anek Bangla\',sans-serif;font-size:4mm;line-height:1.5;';
+        const top = el('div', { style: 'display:flex;gap:6mm;align-items:flex-start;border-bottom:0.6mm solid #CB1B32;padding-bottom:4mm;' });
+        const who = el('div', { style: 'flex:1;min-width:0;' },
+            el('div', { style: 'font-size:3.4mm;font-weight:700;color:#CB1B32;letter-spacing:.02em;' }, T.title),
+            el('div', { style: 'font-size:8.5mm;font-weight:800;line-height:1.2;' }, h.name || 'আপনার নাম'));
+        for (const [k, label] of T.head.slice(1)) if (h[k]) who.append(el('div', { style: 'white-space:pre-line;' }, el('b', {}, label + ': '), h[k]));
+        top.append(who);
+        if (photo) top.append(el('img', { src: photo, alt: 'ছবি', style: 'width:32mm;height:40mm;object-fit:cover;border:0.4mm solid #13212C;' }));
+        sheet.replaceChildren(top);
+        for (const s of lib.filled(tpl, data)) {
+            const sec = el('section', { style: 'margin-top:5mm;break-inside:avoid;page-break-inside:avoid;' },
+                el('h2', { style: 'font-size:5mm;font-weight:800;border-bottom:0.3mm solid #E8DCCB;padding-bottom:1mm;margin-bottom:2mm;' }, s.title));
+            if (s.type === 'text') sec.append(el('p', { style: 'white-space:pre-line;font-family:\'Noto Serif Bengali\',serif;' }, s.value));
+            if (s.type === 'fields') {
+                const t = el('table', { style: 'width:100%;border-collapse:collapse;' });
+                for (const [label, value, type] of s.value) {
+                    t.append(el('tr', {}, el('td', { style: 'width:42mm;padding:0.8mm 2mm 0.8mm 0;vertical-align:top;font-weight:700;' }, label),
+                        el('td', { style: 'padding:0.8mm 0;white-space:pre-line;' }, ': ' + (type === 'date' ? lib.bnDate(value, tpl === 'marriage' ? today : null) : value))));
+                }
+                sec.append(t);
+            }
+            if (s.type === 'table') {
+                const t = el('table', { style: 'width:100%;border-collapse:collapse;font-size:3.6mm;' });
+                t.append(el('tr', {}, ...s.cols.map(([, label]) => el('th', { style: 'border:0.3mm solid #13212C;padding:1mm;text-align:left;background:#FBEBD8;' }, label))));
+                for (const r of s.value) t.append(el('tr', {}, ...s.cols.map(([k]) => el('td', { style: 'border:0.3mm solid #13212C;padding:1mm;vertical-align:top;' }, r[k] || ''))));
+                sec.append(t);
+            }
+            if (s.type === 'list') {
+                for (const r of s.value) {
+                    const [first, ...rest] = s.cols.filter(([k]) => r[k]);
+                    const item = el('div', { style: 'margin-bottom:2.5mm;' });
+                    if (first) item.append(el('div', { style: 'font-weight:800;' }, r[first[0]]));
+                    for (const [k] of rest) item.append(el('div', { style: 'white-space:pre-line;' }, r[k]));
+                    sec.append(item);
+                }
+            }
+            if (s.type === 'pairs') {
+                const t = el('table', { style: 'width:100%;border-collapse:collapse;' });
+                for (const r of s.value) t.append(el('tr', {}, el('td', { style: 'width:42mm;padding:0.8mm 2mm 0.8mm 0;font-weight:700;vertical-align:top;' }, r.label || ''), el('td', { style: 'padding:0.8mm 0;' }, ': ' + (r.value || ''))));
+                sec.append(t);
+            }
+            if (s.type === 'declare') {
+                sec.append(el('p', { style: 'font-family:\'Noto Serif Bengali\',serif;' }, s.text),
+                    el('div', { style: 'display:flex;justify-content:space-between;margin-top:14mm;' },
+                        el('div', {}, 'তারিখ: ____________'), el('div', { style: 'text-align:center;' }, '____________________', el('br'), 'স্বাক্ষর')));
+            }
+            sheet.append(sec);
+        }
+        fit();
+    };
+    const fit = () => {
+        const sc = Math.min(1, (box.clientWidth - 16) / sheet.offsetWidth);
+        scaleBox.style.transform = `scale(${sc})`;
+        scaleBox.style.height = sheet.offsetHeight * sc + 'px';
+        scaleBox.style.width = sheet.offsetWidth * sc + 'px';
+    };
+    const bn = (n) => String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+    const press = () => bioRoot.querySelectorAll('[data-tpl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tpl === tpl)));
+
+    printOnly(() => sheet, () => 'a4');
+    $('[data-bio-print]').addEventListener('click', async () => { render(); await document.fonts.ready; print(); });
+    $('[data-bio-wipe]').addEventListener('click', () => {
+        if (!confirm('এই ফর্মের সব লেখা মুছে যাবে। মুছবেন?')) return;
+        try { localStorage.removeItem('hp.bio.' + tpl); } catch (e) { /* private window */ }
+        photo = null; buildForm(); render(); msg.textContent = 'সব মুছে দেওয়া হয়েছে।';
+    });
+    bioRoot.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => { tpl = b.dataset.tpl; press(); save(); buildForm(); render(); }));
+    addEventListener('resize', () => fit());
+    (async () => {
+        lib = await import('./tools/biodata.js');
+        press(); buildForm(); render();
+        document.fonts.ready.then(render);
+    })();
 }
