@@ -14,7 +14,7 @@
                     <span class="mt-auto hidden pt-1 text-sm text-ink2 sm:block" lang="en">{{ $t['en'] }}</span></a></li>
             @endforeach
         </ul>
-        <x-ad-slot spot="typing" :height="250" />
+        <x-ad-slot spot="tool" :height="250" />
         <a href="{{ \App\Support\Url::to('/submit') }}" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-tint p-4 text-sky-night">
             <span><b class="block text-lg">কবিতা বা গল্প লেখেন?</b>হাতপাখায় পাঠান। ছাপা হলে শংসাপত্র আর আপনার নিজের লেখকের পাতা।</span>
             <span class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">লেখা পাঠান →</span></a>

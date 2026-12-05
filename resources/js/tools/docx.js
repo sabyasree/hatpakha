@@ -203,3 +203,43 @@ export async function makeDocx(text, bijoy) {
     ]);
     return writeZip(files);
 }
+
+/**
+ * D379: a formatted Word file from simple blocks (the biodata maker's "Word" download):
+ * {t:'title', text} {t:'h', text} {t:'p', text} {t:'kv', rows:[[label, value]]} {t:'table', head:[], rows:[[]]} {t:'sign', left, right}
+ */
+export async function makeDocxBlocks(blocks) {
+    const enc = new TextEncoder();
+    const F = `<w:rFonts w:ascii="${UNICODE_FONT}" w:hAnsi="${UNICODE_FONT}" w:cs="${UNICODE_FONT}"/>`;
+    const run = (text, { b = false, sz = 22, color = '' } = {}) => String(text).split('\n').map((line, i) =>
+        `${i ? '<w:r><w:br/></w:r>' : ''}<w:r><w:rPr>${F}${b ? '<w:b/><w:bCs/>' : ''}${color ? `<w:color w:val="${color}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz + 2}"/></w:rPr><w:t xml:space="preserve">${encode(line)}</w:t></w:r>`).join('');
+    const para = (inner, { after = 80, before = 0, border = false, jc = '' } = {}) =>
+        `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}"/>${border ? '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="E8DCCB"/></w:pBdr>' : ''}${jc ? `<w:jc w:val="${jc}"/>` : ''}</w:pPr>${inner}</w:p>`;
+    const cell = (inner, w, { fill = '', lines = true } = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}</w:tcPr>${para(inner, { after: 0 })}</w:tc>`;
+    const table = (rows, widths, lines) => {
+        const b = lines ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((e) => `<w:${e} w:val="single" w:sz="4" w:space="0" w:color="13212C"/>`).join('') + '</w:tblBorders>' : '';
+        return `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/>${b}<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+    };
+    const body = blocks.map((k) => {
+        if (k.t === 'title') return para(run(k.text, { b: true, sz: 40 }), { after: 120 });
+        if (k.t === 'small') return para(run(k.text, { b: true, sz: 20, color: 'CB1B32' }), { after: 0 });
+        if (k.t === 'h') return para(run(k.text, { b: true, sz: 28 }), { before: 240, after: 100, border: true });
+        if (k.t === 'p') return para(run(k.text));
+        if (k.t === 'kv') return table(k.rows.map(([l, v]) => `<w:tr>${cell(run(l, { b: true }), 2900)}${cell(run(': ' + v), 6738)}</w:tr>`), [2900, 6738], false);
+        if (k.t === 'table') {
+            const w = Math.floor(9638 / k.head.length);
+            const ws = k.head.map(() => w);
+            return table([`<w:tr>${k.head.map((h) => cell(run(h, { b: true, sz: 20 }), w, { fill: 'FBEBD8' })).join('')}</w:tr>`,
+                ...k.rows.map((r) => `<w:tr>${r.map((c) => cell(run(c || '', { sz: 20 }), w)).join('')}</w:tr>`)], ws, true);
+        }
+        if (k.t === 'sign') return para('', { after: 600 }) + table([`<w:tr>${cell(run(k.left), 4819)}${cell(run(k.right), 4819)}</w:tr>`], [4819, 4819], false);
+        return '';
+    }).join('');
+    const sect = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+    const files = new Map([
+        ['[Content_Types].xml', enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')],
+        ['_rels/.rels', enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')],
+        ['word/document.xml', enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}${sect}</w:body></w:document>`)],
+    ]);
+    return writeZip(files);
+}

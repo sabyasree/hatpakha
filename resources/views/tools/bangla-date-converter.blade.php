@@ -12,7 +12,7 @@
         @include('tools.partials.head', ['lead' => 'যেকোনো ইংরেজি তারিখের বাংলা তারিখ, বার আর ঋতু: বাংলাদেশ আর পশ্চিমবঙ্গ, দুই ক্যালেন্ডারেই। নিচে বাংলা থেকে ইংরেজিও।', 'leadEn' => 'English to Bengali date, and back.'])
 
         <div class="mt-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6">
-            <form method="get" action="{{ \App\Support\Tools::url('bangla-date-converter') }}#fol" class="flex flex-wrap items-end gap-3">
+            <form method="get" data-bn-required action="{{ \App\Support\Tools::url('bangla-date-converter') }}#fol" class="flex flex-wrap items-end gap-3">
                 <div class="min-w-0 flex-1 basis-56">
                     <label for="date-in" class="text-sm font-extrabold text-ink2">ইংরেজি তারিখ</label>
                     <input id="date-in" type="date" name="date" value="{{ $day->toDateString() }}" min="{{ \App\Http\Controllers\ToolsController::BD_FROM }}" max="{{ \App\Http\Controllers\ToolsController::BD_TO }}" class="{{ $field }}">
@@ -20,6 +20,8 @@
                 <button class="flex min-h-12 items-center rounded-full bg-red px-6 font-extrabold text-white">বাংলা তারিখ দেখুন</button>
             </form>
             @if ($error)<p class="mt-3 font-bold text-red" role="alert">{{ $error }}</p>@endif
+            {{-- D379 (SEO review): the month-by-month calendar is the page for "আজ বাংলা কত তারিখ"; send people there, don't compete --}}
+            <p class="mt-2"><a href="{{ \App\Support\Url::to('/janun/bangla-calendar') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">পুরো মাসের বাংলা ক্যালেন্ডার, তিথি আর পার্বণ →</a></p>
 
             <h2 id="fol" tabindex="-1" class="mt-5 scroll-mt-24 font-display text-2xl font-extrabold">{{ $forward['english'] }}@if ($forward['iso'] === $today->toDateString()) <span class="text-base font-bold text-ink2">(আজ)</span>@endif</h2>
             <div class="mt-3 grid gap-3 sm:grid-cols-2">
@@ -37,16 +39,16 @@
                         <p class="text-ink2">{{ $forward['weekday'] }} · {{ $forward['wbSeason'] }}কাল</p>
                         @if ($forward['wbUrl'])<a href="{{ $forward['wbUrl'] }}" class="mt-1 inline-flex min-h-11 items-center font-bold text-sky-night underline">পুরো মাসের ক্যালেন্ডার →</a>@endif
                     @else
-                        <p class="mt-1 text-ink2" data-wb-none>এই মাসটা এখনও পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই আন্দাজে তারিখ দিচ্ছি না।</p>
+                        <p class="mt-1 text-ink2" data-wb-none>এই মাসটা এখনও পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই আন্দাজে তারিখ দিচ্ছি না। <a href="{{ \App\Support\Url::to('/janun/bangla-calendar') }}" class="font-bold text-sky-night underline">মেলানো মাসগুলো ক্যালেন্ডারে দেখুন</a>।</p>
                     @endif
                 </section>
             </div>
         </div>
 
         <h2 class="mt-8 font-display text-2xl font-extrabold" id="bangla-theke">বাংলা তারিখ থেকে ইংরেজি</h2>
-        <form method="get" action="{{ \App\Support\Tools::url('bangla-date-converter') }}#fol-back" class="mt-3 grid grid-cols-2 gap-3 rounded-2xl border-2 border-navy bg-white p-4 sm:grid-cols-[1fr_1.4fr_1fr_1.4fr_auto] sm:items-end">
+        <form method="get" data-bn-required action="{{ \App\Support\Tools::url('bangla-date-converter') }}#fol-back" class="mt-3 grid grid-cols-2 gap-3 rounded-2xl border-2 border-navy bg-white p-4 sm:grid-cols-[1fr_1.4fr_1fr_1.4fr_auto] sm:items-end">
             <div><label for="r-din" class="text-sm font-extrabold text-ink2">তারিখ</label>
-                <input id="r-din" name="din" type="text" inputmode="numeric" maxlength="2" value="{{ $reverse ? Bn::num((string) $reverse['d']) : '' }}" placeholder="১" required class="{{ $field }}"></div>
+                <input id="r-din" name="din" type="text" inputmode="numeric" maxlength="2" value="{{ $reverse ? Bn::num((string) $reverse['d']) : '' }}" placeholder="যেমন ১" required class="{{ $field }}"></div>
             <div><label for="r-mas" class="text-sm font-extrabold text-ink2">মাস</label>
                 <select id="r-mas" name="mas" class="{{ $field }}">
                     @foreach (BanglaDate::MONTHS as $i => $mName)<option value="{{ $i + 1 }}" @selected(($reverse['m'] ?? 0) === $i + 1)>{{ $mName }}</option>@endforeach

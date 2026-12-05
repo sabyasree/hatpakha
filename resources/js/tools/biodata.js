@@ -81,3 +81,22 @@ export function filled(tpl, data) {
     }
     return out;
 }
+
+/** D379: the same page as blocks for the Word download (resources/js/tools/docx.js makeDocxBlocks). */
+export function toBlocks(tpl, data, today) {
+    const t = TEMPLATES[tpl];
+    const h = data.head || {};
+    const out = [{ t: 'small', text: t.title }, { t: 'title', text: h.name || 'আপনার নাম' }];
+    const head = t.head.slice(1).filter(([k]) => !blank(h[k])).map(([k, label]) => [label, String(h[k]).trim()]);
+    if (head.length) out.push({ t: 'kv', rows: head });
+    for (const s of filled(tpl, data)) {
+        out.push({ t: 'h', text: s.title });
+        if (s.type === 'text') out.push({ t: 'p', text: s.value });
+        if (s.type === 'fields') out.push({ t: 'kv', rows: s.value.map(([label, value, type]) => [label, type === 'date' ? bnDate(value, tpl === 'marriage' ? today : null) : value]) });
+        if (s.type === 'table') out.push({ t: 'table', head: s.cols.map(([, l]) => l), rows: s.value.map((r) => s.cols.map(([k]) => String(r[k] || '').trim())) });
+        if (s.type === 'list') for (const r of s.value) out.push({ t: 'p', text: s.cols.filter(([k]) => !blank(r[k])).map(([k]) => String(r[k]).trim()).join('\n') });
+        if (s.type === 'pairs') out.push({ t: 'kv', rows: s.value.map((r) => [String(r.label || '').trim(), String(r.value || '').trim()]) });
+        if (s.type === 'declare') out.push({ t: 'p', text: s.text }, { t: 'sign', left: 'তারিখ: ____________', right: '____________________\nস্বাক্ষর' });
+    }
+    return out;
+}

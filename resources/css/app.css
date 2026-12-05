@@ -292,6 +292,8 @@ html[data-read-night] .hp-ring-bar { stroke: var(--color-peach); }
 .ghor-night .ghor-line-essay .ghor-quote { border-color: var(--color-peach); }
 .ghor-night .ghor-drop::first-letter, .ghor-night .ghor-line-essay .ghor-mark { color: var(--color-peach); }
 @media print { .ghor-noprint { display: none !important; } }
+/* D379: no ad on any printed page (an age or date answer printed with the browser's own print) */
+@media print { .hp-ad, ins.adsbygoogle { display: none !important; } }
 
 /* D354/D361: an ad spot AdSense could not fill is hidden (label and reserved space), never left as an empty "বিজ্ঞাপন" box.
    The layout's ad script hides it only once it is off the screen, so nothing the reader is looking at jumps. */

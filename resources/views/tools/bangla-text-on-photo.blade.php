@@ -14,17 +14,21 @@
         @include('tools.partials.head', ['lead' => 'বাংলা লেখা দিয়ে স্ট্যাটাস, পোস্ট বা কভারের ছবি বানান, চাইলে নিজের ছবির ওপরে। যুক্তাক্ষর ঠিকঠাক থাকে, অক্ষর ভাঙে না।', 'leadEn' => 'Bengali text on a picture, with conjuncts drawn right.'])
 
         <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div class="flex min-w-0 flex-col gap-4">
+            {{-- D379 (UX review): on a phone the picture comes straight after the words, so typing visibly works; the options follow.
+                 On a computer the picture stays in view (sticky) beside both parts. --}}
+            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
                 <div>
                     <label for="ph-in" class="text-sm font-extrabold text-ink2">লেখা</label>
                     <textarea id="ph-in" data-in rows="4" lang="bn" maxlength="400" placeholder="আজ আকাশ ভরা মেঘ, মনটা ভালো নেই…"
                         class="mt-1 w-full resize-y rounded-xl border-2 border-rule bg-paper p-3 font-serif text-xl leading-relaxed focus:border-sky-deep focus:bg-white"></textarea>
-                    <label class="mt-1 flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" data-phonetic> ইংরেজি অক্ষরে লিখছি (ami → আমি)</label>
+                    <label class="mt-1 flex min-h-11 items-center gap-3 text-base font-bold"><input type="checkbox" data-phonetic class="h-6 w-6"> ইংরেজি অক্ষরে লিখছি (ami → আমি)</label>
                 </div>
                 <div>
                     <label for="ph-by" class="text-sm font-extrabold text-ink2">নিচে নাম বা সূত্র <span class="font-normal">(ঐচ্ছিক)</span></label>
                     <input id="ph-by" data-by type="text" maxlength="60" lang="bn" class="mt-1 w-full rounded-xl border-2 border-rule bg-paper p-3 text-lg focus:border-sky-deep focus:bg-white">
                 </div>
+            </div>
+            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">
                 <div role="group" aria-labelledby="ph-size" class="flex flex-wrap gap-2">
                     <span id="ph-size" class="w-full text-sm font-extrabold text-ink2">মাপ</span>
                     <button type="button" data-size="square" aria-pressed="true" class="{{ $chip }}">চৌকো পোস্ট</button>
@@ -61,7 +65,7 @@
                 </div>
                 <label class="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" data-mark checked> নিচে ছোট করে hatpakha.com থাকুক</label>
             </div>
-            <div class="flex min-w-0 flex-col items-center gap-3">
+            <div class="row-start-2 flex min-w-0 flex-col items-center gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24 lg:self-start">
                 <canvas data-canvas width="1080" height="1080" role="img" aria-label="আপনার ছবি" class="h-auto max-h-[70vh] w-auto max-w-full rounded-2xl border-2 border-rule"></canvas>
                 <div class="flex flex-wrap justify-center gap-2">
                     <button type="button" data-photo-share class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">শেয়ার করুন</button>

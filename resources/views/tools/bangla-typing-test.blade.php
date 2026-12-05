@@ -21,9 +21,14 @@
                 </div>
                 <div role="group" aria-labelledby="tt-time" class="flex flex-wrap gap-2">
                     <span id="tt-time" class="w-full text-sm font-extrabold text-ink2">সময়</span>
-                    @foreach ([1, 2, 5] as $m)
+                    @foreach ([1, 2, 5, 10] as $m)
                         <button type="button" data-time="{{ $m * 60 }}" aria-pressed="{{ $m === 1 ? 'true' : 'false' }}" class="{{ $chip }}">{{ \App\Support\Bn::num((string) $m) }} মিনিট</button>
                     @endforeach
+                </div>
+                {{-- D379: the speed the reader's own job circular asks for (circulars differ by post, so we never assume one) --}}
+                <div class="w-36">
+                    <label for="tt-goal" class="text-sm font-extrabold text-ink2">লক্ষ্য (মিনিটে শব্দ)</label>
+                    <input id="tt-goal" data-goal type="text" inputmode="numeric" maxlength="3" placeholder="যেমন ২০" class="mt-1 min-h-11 w-full rounded-xl border-2 border-rule bg-paper px-3 text-lg font-bold">
                 </div>
                 <div class="min-w-0 flex-1 basis-48">
                     <label for="tt-passage" class="text-sm font-extrabold text-ink2">অনুচ্ছেদ</label>
@@ -53,7 +58,9 @@
                 <button type="button" data-restart class="flex min-h-11 items-center rounded-full border-2 border-navy px-5 font-extrabold hover:bg-paper">আবার শুরু করুন</button>
                 <span class="text-sm text-ink2" data-msg role="status"></span>
             </div>
-            <p data-phonetic-help hidden class="mt-2 text-sm text-ink2">ইংরেজি অক্ষরে কোন বাংলা অক্ষর কীভাবে লিখবেন, <a href="{{ \App\Support\Tools::url('bangla-typing') }}" class="font-bold text-sky-night underline">বাংলা টাইপিং</a> পাতার তালিকায় আছে (যেমন bRishTi নয়, brriShTi → বৃষ্টি)।</p>
+            <p data-phonetic-help hidden class="mt-2 text-base text-ink2">{{-- D379 (UX review): the common mix-ups, checked against our own converter --}}
+                অভ্রের নিয়মে লিখুন: <b lang="en">ca</b> → চা, <b lang="en">cha</b> → ছা, <b lang="en">Dhaka</b> → ঢাকা, <b lang="en">sokal</b> → সকাল (<b lang="en">sh</b> দিলে শ), দুটো অক্ষর জুড়ে যাওয়া আটকাতে মাঝে <b lang="en">`</b> (<b lang="en">jan`lar</b> → জানলার)।
+                পুরো তালিকা <a href="{{ \App\Support\Tools::url('bangla-typing') }}" class="font-bold text-sky-night underline">বাংলা টাইপিং</a> পাতায়।</p>
         </div>
 
         {{-- the result, after the time is up or the passage is done --}}
@@ -61,6 +68,12 @@
             <h2 id="tt-result-h" class="font-display text-2xl font-extrabold">আপনার ফল</h2>
             <p class="mt-2 font-display text-5xl font-extrabold text-red"><span data-r-wpm></span> <span class="text-2xl text-navy">শব্দ প্রতি মিনিটে</span></p>
             <p class="mt-1 text-lg" data-r-line></p>
+            <p class="mt-1 text-lg font-extrabold" data-r-goal hidden></p>
+            <div data-r-history hidden class="mt-3 rounded-2xl bg-paper p-3">
+                <p class="text-sm font-extrabold text-ink2">এই যন্ত্রে আপনার আগের চেষ্টা (সবচেয়ে ভালো: <span data-r-best></span>)</p>
+                <ol class="mt-1 flex flex-wrap gap-2 text-lg" data-r-tries></ol>
+                <p class="mt-1 text-sm text-ink2">রোজ একবার করলে গতি বাড়ে। কাল আবার দেখুন।</p>
+            </div>
             <div data-r-wrong hidden class="mt-3">
                 <h3 class="font-extrabold">যে শব্দগুলো মেলেনি</h3>
                 <ul class="mt-1 flex flex-wrap gap-2 font-serif text-lg" data-r-list></ul>

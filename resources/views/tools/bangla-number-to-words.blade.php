@@ -58,6 +58,7 @@
             </table>
         </div>
 
+        <x-ad-slot spot="tool_faq" :height="250" />   {{-- D379: a long page; between reading sections, far from the tool --}}
         <h2 class="mt-10 font-display text-3xl font-extrabold">১ থেকে ১০০ বাংলা সংখ্যা কথায়</h2>
         <p class="mt-2 text-ink2">পশ্চিমবঙ্গের বানানে; যেখানে বাংলাদেশে আলাদা চলে, পাশে দেওয়া আছে।</p>
         <ol class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">

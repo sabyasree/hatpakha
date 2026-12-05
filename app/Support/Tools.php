@@ -102,9 +102,36 @@ final class Tools
     }
 
     /** The other tools, for the "আরও টুলস" list at the foot of each tool. */
+    /**
+     * D379 (ads review): the tools a person using this one most likely needs next, nearest first (the first is the
+     * "next step" under the tool). The rest of the list follows in its own order.
+     */
+    public const RELATED = [
+        'bijoy-converter' => ['bangla-text-fixer', 'bangla-word-counter', 'bangla-typing'],
+        'bangla-typing' => ['bangla-typing-test', 'bijoy-converter', 'bangla-text-on-photo'],
+        'bangla-typing-test' => ['bangla-typing', 'bangla-age-calculator', 'bangla-biodata'],
+        'bangla-text-on-photo' => ['bangla-typing', 'bangla-date-converter'],
+        'bangla-text-fixer' => ['bijoy-converter', 'bangla-word-counter'],
+        'bangla-number-to-words' => ['bangla-date-converter', 'bangla-word-counter'],
+        'bangla-word-counter' => ['bangla-text-fixer', 'bijoy-converter'],
+        'bangla-date-converter' => ['bangla-age-calculator', 'bangla-number-to-words'],
+        'bangla-handwriting-sheet' => ['bangla-typing', 'bangla-text-on-photo'],
+        'bangla-biodata' => ['bangla-typing-test', 'bangla-age-calculator', 'bijoy-converter'],
+        'bangla-age-calculator' => ['bangla-date-converter', 'bangla-biodata', 'bangla-typing-test'],
+    ];
+
+    /** The other tools, the related ones first. */
     public static function others(string $slug): array
     {
-        return array_diff_key(self::LIST, [$slug => true]);
+        $rest = array_diff_key(self::LIST, [$slug => true]);
+        $first = [];
+        foreach (self::RELATED[$slug] ?? [] as $s) {
+            if (isset($rest[$s])) {
+                $first[$s] = $rest[$s];
+            }
+        }
+
+        return $first + $rest;
     }
 
     /** How to use each tool: [heading or null, [steps]]. */

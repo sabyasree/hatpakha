@@ -9,6 +9,8 @@
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['বাংলা শিখি', $C::url()], ['ওয়ার্কশিট', '']], 'kicker' => 'বাংলা শিখি · বিনা পয়সায়', 'title' => 'বাংলা ওয়ার্কশিট (PDF)'])
         <p lang="en" class="mt-1 text-base text-ink2">Free Bengali worksheets: alphabet, vowel signs (kar), phola and conjunct letters. A4 and US Letter.</p>
         <p class="mt-4 font-serif text-xl leading-relaxed">প্রতিটি পাঠের একটি ওয়ার্কশিট: আগে দেখে, তারপর ধূসর অক্ষরের ওপর, শেষে নিজে লেখা; ছবির সঙ্গে শব্দ মেলানো। বাংলা স্কুল আর পুজো কমিটির জন্য প্রতিটি ধাপের পুরো সেট, উত্তরসহ। বিনা পয়সায় ছাপুন, বিলি করুন।</p>
+        {{-- D379: own words, names or letters: the sheet maker --}}
+        <p class="mt-3 text-lg"><a href="{{ \App\Support\Tools::url('bangla-handwriting-sheet') }}" class="inline-flex min-h-11 items-center font-bold underline">নিজের পছন্দের অক্ষর, শব্দ বা নাম দিয়ে শিট বানান →</a></p>
         <section id="schools" lang="en" class="mt-6 scroll-mt-20 rounded-2xl border-2 border-sky-deep bg-sky-tint p-4">
             <h2 class="font-display text-2xl font-extrabold">For Bengali schools and teachers</h2>
             <p class="mt-1 text-lg">Every unit has a teacher's set: a page on how to use it in class, every worksheet of the unit, and an answer page. Free to print and hand out. Lessons can also be played on a phone at home, with English instructions for families who don't read Bengali.</p>

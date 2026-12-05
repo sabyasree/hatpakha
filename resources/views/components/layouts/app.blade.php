@@ -48,7 +48,7 @@
                 const group = @json(\App\Support\Analytics::group(request()->getPathInfo(), $seo->type ?? null));
                 document.addEventListener('click', (e) => {
                     const a = e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"], a[href*="facebook.com/sharer"], a[href*="twitter.com/intent"], a[href*="x.com/intent"], a[href*="t.me/share"], [data-share], [data-khela-share], [data-copy-link], [data-copy], [data-badge-share]');
-                    if (!a) return;
+                    if (!a || (a.closest('[data-tool]') && !a.closest('[data-tool-share]') && a.matches('[data-copy]'))) return;   // D379: copying a tool's result is use, not a share
                     const h = a.getAttribute('href') || '';
                     const method = /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /facebook/.test(h) ? 'facebook' : /twitter|x\.com/.test(h) ? 'x' : /t\.me/.test(h) ? 'telegram' : a.matches('[data-copy-link], [data-copy]') ? 'copy' : 'share_sheet';
                     gtag('event', 'share', {method, content_type: group, item_id: location.pathname});

@@ -4,6 +4,8 @@ const store = {
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } },
 };
+/** D379: which tool was used, and how (copy, download, print, share, finish, answer), for the owner's reports. Never the text. */
+const used = (action) => { try { window.gtag?.('event', 'tool_use', { tool: location.pathname.replace(/\//g, '') || 'tools', action }); } catch (e) { /* no analytics */ } };
 const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
 /** Copy, or (old browsers) select the text so the reader can copy it. */
@@ -11,6 +13,7 @@ async function copy(text, el, msg, button) {
     if (!text.trim()) return;
     try {
         await navigator.clipboard.writeText(text);
+        used('copy');
         msg.textContent = 'কপি হয়েছে। এবার যেখানে চান পেস্ট করুন।';
         // UX review: the status line can be off-screen on a phone, so the tapped button says it too
         if (button && !button.dataset.label) {
@@ -26,6 +29,7 @@ async function copy(text, el, msg, button) {
 }
 
 function download(blob, name) {
+    used('download');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -74,7 +78,7 @@ if (bijoyRoot) {
         out.textContent = r;
         const n = words(r);
         $('[data-count]').textContent = n ? `${bn(n)}টি শব্দ` : '';
-        bijoyRoot.querySelectorAll('[data-copy],[data-save]').forEach((b) => { b.disabled = !r.trim(); });
+        bijoyRoot.querySelectorAll('[data-copy],[data-save]').forEach((b) => { if (!b.closest('[data-tool-share]')) b.disabled = !r.trim(); });   // not the page's own share bar (UX review)
         // a short spoken note once typing pauses, instead of reading the whole result aloud (UX review)
         clearTimeout(say);
         if (n) say = setTimeout(() => { msg.textContent = `রূপান্তর হয়েছে: ${bn(n)}টি শব্দ।`; }, 700);
@@ -134,7 +138,7 @@ if (bijoyRoot) {
                 input.value = '';
                 out.textContent = r.text;
                 $('[data-count]').textContent = words(r.text) ? `${bn(words(r.text))}টি শব্দ` : '';
-                bijoyRoot.querySelectorAll('[data-copy]').forEach((b) => { b.disabled = !r.text.trim(); });
+                bijoyRoot.querySelectorAll('[data-copy]').forEach((b) => { if (!b.closest('[data-tool-share]')) b.disabled = !r.text.trim(); });
                 // only the converted file keeps the layout; a new plain file from the text would lose it (UX review)
                 saves().forEach((b) => { b.hidden = true; });
                 const none = r.count === 0;
@@ -252,6 +256,7 @@ if (countRoot) {
 
 /** Share a picture through the phone's share sheet, or download it. */
 async function shareCanvas(canvas, name, text, msg) {
+    used('share_image');
     const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'));
     if (!blob) return;
     const file = new File([blob], name, { type: 'image/png' });
@@ -285,6 +290,7 @@ function printOnly(getEl, getPaper) {
     document.head.append(style);
     let copyNode = null;
     addEventListener('beforeprint', () => {
+        used('print');
         style.textContent = `@page { size: ${getPaper() === 'letter' ? 'letter' : 'A4'}; margin: 11mm; }
             @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing body { background: #fff !important; }
             [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`;
@@ -381,6 +387,9 @@ if (ttRoot) {
         }
         if (last.finished) finish();
     };
+    const goalOf = () => { const v = parseInt(($('[data-goal]').value || '').replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)), 10); return v > 0 && v < 300 ? v : 0; };
+    $('[data-goal]').value = store.get('hp.tt.goal', '');
+    $('[data-goal]').addEventListener('input', (e) => store.set('hp.tt.goal', e.target.value));
     const finish = () => {
         if (over) return;
         over = true; clearInterval(timer); input.disabled = true;
@@ -393,7 +402,20 @@ if (ttRoot) {
         list.replaceChildren(...r.wrong.slice(0, 12).map((w) => { const li = document.createElement('li'); li.className = 'rounded-xl border-2 border-rule px-3 py-1'; li.textContent = `${w.got} → ${w.want}`; return li; }));
         $('[data-r-wrong]').hidden = !r.wrong.length;
         result.hidden = false;
+        used('finish');
         result.dataset.say = `মিনিটে ${bn(s.wpm)} শব্দ, নির্ভুল ${bn(s.accuracy)}%`;
+        // D379: against the reader's own target, and their last tries on this device (a reason to come back)
+        const goal = goalOf();
+        const g = $('[data-r-goal]');
+        g.hidden = !goal;
+        if (goal) g.textContent = s.wpm >= goal ? `✓ লক্ষ্য ${bn(goal)} শব্দ পেরিয়েছেন।` : `লক্ষ্য ${bn(goal)} শব্দ: আর ${bn(goal - s.wpm)} শব্দ বাড়াতে হবে।`;
+        if (used >= 20) {
+            const tries = [{ w: s.wpm, a: s.accuracy }, ...store.get('hp.tt.tries', [])].slice(0, 8);
+            store.set('hp.tt.tries', tries);
+            $('[data-r-best]').textContent = bn(Math.max(...tries.map((t) => t.w)));
+            $('[data-r-tries]').replaceChildren(...tries.map((t, i) => { const li = document.createElement('li'); li.className = 'rounded-xl border-2 border-rule bg-white px-3 py-1' + (i ? '' : ' border-navy font-extrabold'); li.textContent = `${bn(t.w)} (${bn(t.a)}%)`; return li; }));
+            $('[data-r-history]').hidden = tries.length < 2;
+        }
         msg.textContent = 'সময় শেষ। ' + result.dataset.say + '।';
         drawCard(s);
         result.focus();
@@ -660,7 +682,7 @@ if (shRoot) {
         head.append(el('div', "font-size:7mm;font-weight:800;", st.title || 'হাতের লেখা অনুশীলন'), el('div', 'font-size:3.2mm;color:#4D5A63;', 'হাতপাখা · hatpakha.com'));
         sheet.append(head);
         if (st.namebox) sheet.append(el('div', 'display:flex;gap:8mm;margin-top:4mm;font-size:4.2mm;', 'নাম: ______________________________   তারিখ: ______________'));
-        if (!list.length) { sheet.append(el('p', 'margin-top:8mm;font-size:5mm;color:#4D5A63;', 'বাঁ দিকের ঘরে অক্ষর, শব্দ বা নাম লিখুন: এখানে পাতাটা দেখা যাবে।')); }
+        if (!list.length) { sheet.append(el('p', 'margin-top:8mm;font-size:5mm;color:#4D5A63;', 'লেখার ঘরে অক্ষর, শব্দ বা নাম লিখুন, বা তৈরি তালিকা বেছে নিন: এখানে পাতাটা দেখা যাবে।')); }
         for (const text of list) {
             const g = el('div', 'break-inside:avoid;page-break-inside:avoid;margin-top:4mm;');
             sheet.append(g);
@@ -681,7 +703,11 @@ if (shRoot) {
     const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 150); };
 
     printOnly(() => sheet, () => st.paper);
-    $('[data-print]').addEventListener('click', async () => { await draw(); await document.fonts.ready; print(); });
+    $('[data-print]').addEventListener('click', async () => {
+        // D379 (UX review): an empty box printed a blank sheet; the grey hint in the box is not real text
+        if (!(await items()).length) { input.focus(); $('[data-msg]').textContent = 'আগে ওপরের ঘরে কিছু লিখুন, বা তৈরি তালিকা (স্বরবর্ণ, ব্যঞ্জনবর্ণ…) বেছে নিন।'; return; }
+        await draw(); await document.fonts.ready; print();
+    });
 
     input.value = store.get('hp.sheet.text', '');
     $('[data-title]').value = st.title;
@@ -871,6 +897,13 @@ if (bioRoot) {
 
     printOnly(() => sheet, () => 'a4');
     $('[data-bio-print]').addEventListener('click', async () => { render(); await document.fonts.ready; print(); });
+    // D379 (competitor review): a Word file too; "biodata format word" is what many people search for. The photo stays out.
+    $('[data-bio-word]').addEventListener('click', async () => {
+        const docx = await import('./tools/docx.js');
+        // a plain Latin file name: some browsers drop a Bengali one and save the file as "download"
+        download(await docx.makeDocxBlocks(lib.toBlocks(tpl, data, today)), `hatpakha-${tpl === 'job' ? 'cv' : 'biodata'}.docx`);
+        msg.textContent = photo ? 'Word ফাইল নামানো হয়েছে। ছবিটি Word-এ নিজে বসিয়ে নিন।' : 'Word ফাইল নামানো হয়েছে।';
+    });
     $('[data-bio-wipe]').addEventListener('click', () => {
         if (!confirm('এই ফর্মের সব লেখা মুছে যাবে। মুছবেন?')) return;
         try { localStorage.removeItem('hp.bio.' + tpl); } catch (e) { /* private window */ }

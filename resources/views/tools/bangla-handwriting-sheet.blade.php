@@ -3,7 +3,7 @@
      The fixed lesson sheets stay at /janun/learn-bengali/worksheets/ (D321). --}}
 @php
     $chip = 'min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white';
-    $field = 'mt-1 min-h-11 w-full rounded-xl border-2 border-rule bg-paper px-3 font-bold';
+    $field = 'mt-1 min-h-11 w-full rounded-xl border-2 border-rule bg-paper px-3 text-base font-bold';
     $lists = [
         'swar' => ['স্বরবর্ণ', 'অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ'],
         'byanjan' => ['ব্যঞ্জনবর্ণ', 'ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য় ৎ ং ঃ'],
@@ -22,7 +22,7 @@
                 <div>
                     <label for="sh-in" class="text-sm font-extrabold text-ink2">কী লেখা অনুশীলন হবে <span class="font-normal">(প্রতি লাইনে একটা অক্ষর, শব্দ বা নাম)</span></label>
                     <textarea id="sh-in" data-in rows="5" lang="bn" maxlength="2000" placeholder="মা&#10;বাবা&#10;আমার নাম" class="mt-1 w-full resize-y rounded-xl border-2 border-rule bg-paper p-3 font-serif text-xl leading-relaxed focus:border-sky-deep focus:bg-white"></textarea>
-                    <label class="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" data-phonetic> ইংরেজি অক্ষরে লিখছি (ma → মা)</label>
+                    <label class="flex min-h-11 items-center gap-3 text-base font-bold"><input type="checkbox" data-phonetic class="h-6 w-6"> ইংরেজি অক্ষরে লিখছি (ma → মা)</label>
                     <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink2">তৈরি তালিকা:
                         @foreach ($lists as $k => [$label, $items])
                             <button type="button" data-preset="{{ $items }}" class="min-h-11 rounded-full border-2 border-rule px-3 font-bold text-navy hover:border-navy">{{ $label }}</button>

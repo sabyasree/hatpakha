@@ -12,12 +12,13 @@
     </div>
 @endif
 
-<x-ad-slot spot="typing" :height="250" />
+<x-ad-slot spot="tool_faq" :height="250" />
 
 <h2 class="mt-10 font-display text-2xl font-extrabold">আরও বাংলা টুল</h2>
 <ul class="mt-3 grid gap-3 sm:grid-cols-2">
-    @foreach (\App\Support\Tools::others($slug) as $s => $t)
+    @foreach (array_slice(\App\Support\Tools::others($slug), 0, 4, true) as $s => $t)
         <li><a href="{{ \App\Support\Tools::url($s) }}" class="flex h-full min-h-11 flex-col rounded-2xl border-2 border-navy bg-white p-4 hover:bg-paper">
             <b class="font-display text-lg">{{ $t['name'] }} →</b><span class="text-sm text-ink2">{{ $t['what'] }}</span></a></li>
     @endforeach
 </ul>
+<p class="mt-3"><a href="{{ \App\Support\Tools::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">সব বাংলা টুল দেখুন →</a></p>

@@ -29,7 +29,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="mr-auto text-sm text-ink2" data-count></span>
-                    <button type="button" data-copy class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">কপি করুন</button>
+                    <button type="button" data-copy class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white disabled:opacity-40">কপি করুন</button>
                     <button type="button" data-save="docx" class="{{ $btn }}">Word ফাইল নামান</button>
                     <button type="button" data-save="txt" class="{{ $btn }}">টেক্সট ফাইল নামান</button>
                     <button type="button" data-clear class="{{ $btn }}">মুছে দিন</button>
@@ -63,6 +63,7 @@
             <li class="rounded-2xl border-2 border-rule bg-white p-4"><b class="font-sans">ফোনেও চলে।</b> কিছু ইনস্টল করতে হয় না, অ্যাকাউন্টও লাগে না।</li>
         </ul>
 
+        <x-ad-slot spot="tool_faq" :height="250" />   {{-- D379: a long page; between reading sections, far from the tool --}}
         <h2 class="mt-10 font-display text-3xl font-extrabold">বিজয় আর ইউনিকোড: তফাত কী</h2>
         <div class="mt-3 grid gap-3 font-serif text-lg leading-relaxed md:grid-cols-2">
             <p>বিজয় পুরোনো পদ্ধতি। কম্পিউটার আসলে ইংরেজি অক্ষরই রাখে, আর SutonnyMJ-এর মতো বিশেষ ফন্ট সেগুলোকে বাংলার মতো আঁকে। তাই সেই ফন্ট না থাকলে, বা ফেসবুকে পেস্ট করলে, লেখা “Avwg evsjvq”-এর মতো হিজিবিজি দেখায়।</p>

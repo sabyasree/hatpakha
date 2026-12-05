@@ -649,6 +649,22 @@ const hpPush = (() => {
     });
 })();
 
+// D379 (UX review): a tool form's empty or wrong date says so in Bengali, not in the browser's English bubble
+document.querySelectorAll('form[data-bn-required]').forEach((f) => f.querySelectorAll('input[required], input[min]').forEach((i) => {
+    i.addEventListener('invalid', () => i.setCustomValidity(i.validity.valueMissing ? (i.type === 'date' ? 'তারিখটা বেছে নিন।' : 'এই ঘরটা ভরুন।') : 'ঠিক মাপের সংখ্যা বা তারিখ দিন।'));
+    i.addEventListener('input', () => i.setCustomValidity(''));
+}));
+
+// D379 (UX review): on a tool page, while the phone keyboard is up, the bottom menu steps aside so the box being typed in has room
+(() => {
+    const nav = document.querySelector('[data-bottom-nav]');
+    if (!nav || !document.querySelector('[data-tool]')) return;
+    const small = matchMedia('(max-width: 767px)');
+    const typing = (t) => t?.matches?.('textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="date"]), select') && t.closest('[data-tool]');
+    document.addEventListener('focusin', (e) => { if (small.matches && typing(e.target)) { nav.style.translate = '0 110%'; nav.inert = true; } });
+    document.addEventListener('focusout', (e) => { if (typing(e.target)) { nav.style.translate = ''; nav.inert = false; } });
+})();
+
 // D166: "লিংক কপি" (the writer page's address): copy, then say so on the button.
 document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
     const done = () => { const t = b.textContent; b.textContent = b.dataset.copied || '✓'; setTimeout(() => { b.textContent = t; }, 2500); };

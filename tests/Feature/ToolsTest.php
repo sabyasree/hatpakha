@@ -47,8 +47,8 @@ class ToolsTest extends TestCase
             }
             // the first ad comes after the tool (the invitation to send writing comes first)
             $this->assertGreaterThan(strpos($html, 'লেখা পাঠান →'), strpos($html, 'data-ad-slot="6"'), $slug);
-            // every other tool is linked from the foot
-            foreach (array_keys(Tools::others($slug)) as $o) {
+            // D379: the four nearest tools are linked from the foot (the hub has them all), and the next step under the tool
+            foreach (array_slice(array_keys(Tools::others($slug)), 0, 4) as $o) {
                 $this->assertStringContainsString('href="'.url('/'.$o).'/"', $html, $slug.' → '.$o);
             }
         }
@@ -240,5 +240,22 @@ class ToolsTest extends TestCase
             $p->run();
             $this->assertSame('ok', trim($p->getOutput()), $args[0].': '.$p->getOutput().$p->getErrorOutput());
         }
+    }
+
+    public function test_round_four_review_fixes_hold(): void   // D379
+    {
+        // descriptions are never cut inside a word; titles stay short enough for Google
+        $this->assertSame('এক দুই', \App\Seo\Seo::cut('এক দুই তিন', 8));
+        foreach (array_keys(\App\Support\Tools::LIST) as $slug) {
+            $html = $this->get(\App\Support\Tools::url($slug))->assertOk()->getContent();
+            preg_match('/<title>([^<]*)<\/title>/u', $html, $t);
+            $this->assertLessThanOrEqual(72, mb_strlen(html_entity_decode($t[1])), $slug.' title');
+            $this->assertStringContainsString('data-tool-share', $html, $slug.' share bar');
+            $this->assertStringContainsString('utm_campaign='.$slug, $html);
+        }
+        // the age limit: facts only
+        $this->get('/bangla-age-calculator/?dob=1996-06-10&on=2026-12-05&limit=30')->assertSee('৩০ বছর পূর্ণ হয়েছে', false)->assertSee('১৭৮ দিন আগে', false);
+        $this->get('/bangla-biodata/')->assertSee('data-bio-word', false);
+        $this->get('/janun/learn-bengali/worksheets/')->assertSee(\App\Support\Tools::url('bangla-handwriting-sheet'), false);
     }
 }

@@ -4,7 +4,9 @@ import { describe, bnWords, enWords, indianGroups, parse } from '../../resources
 import { count, frequent } from '../../resources/js/tools/counter.js';
 import { score, speed, looksAnsi, norm } from '../../resources/js/tools/typing-test.js';
 import { fix } from '../../resources/js/tools/fixer.js';
-import { filled, bnDate, TEMPLATES } from '../../resources/js/tools/biodata.js';
+import { filled, bnDate, TEMPLATES, toBlocks } from '../../resources/js/tools/biodata.js';
+import { makeDocxBlocks } from '../../resources/js/tools/docx.js';
+import { readZip } from '../../resources/js/tools/zip.js';
 
 const [wb, bd] = JSON.parse(process.argv[2]);
 const bad = [];
@@ -84,4 +86,12 @@ eq(bnDate('1995-06-10', '2026-12-05'), '১০ জুন ১৯৯৫ (বয়
 eq(bnDate('1995-12-06', '2026-12-05'), '৬ ডিসেম্বর ১৯৯৫ (বয়স ৩০ বছর)');
 eq(bnDate('2000-01-01'), '১ জানুয়ারি ২০০০');
 ok(Object.keys(TEMPLATES).join() === 'job,marriage', 'two templates');
+// D379 biodata as a Word file: the same parts, a real .docx that opens (zip with document.xml)
+const blocks = toBlocks('job', { head: { name: 'রহিম', mobile: '০১৭' }, education: [{ exam: 'এসএসসি', year: '২০১০' }] }, '2026-12-05');
+eq(blocks.map((b) => b.t).join(','), 'small,title,kv,h,table,h,p,sign');
+eq(blocks[4].head.join('|'), 'পরীক্ষা / ডিগ্রি|পাসের সাল');
+const docx = await makeDocxBlocks(blocks);
+const parts = await readZip(await docx.arrayBuffer());
+const xml = new TextDecoder().decode(parts.get('word/document.xml'));
+ok(xml.includes('রহিম') && xml.includes('<w:tbl>') && xml.includes('এসএসসি'), 'docx has the name and the table');
 console.log(bad.length ? bad.join('\n') : 'ok');

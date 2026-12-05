@@ -25,8 +25,8 @@ class ToolsController extends Controller
     public function index()
     {
         $seo = new Seo(
-            title: 'বাংলা টুলস: বাংলা লেখার বিনামূল্যের টুল · Bangla Tools',
-            description: 'বাংলায় লেখার বিনামূল্যের টুল: বিজয় ⇄ ইউনিকোড (Word ফাইলসহ), বাংলা টাইপিং, টাকার অঙ্ক কথায়, শব্দ গণনা আর বাংলা তারিখ। লেখা কোথাও যায় না।',
+            title: 'বাংলা টুলস: বিজয় কনভার্টার, টাইপিং, বায়োডাটা · Bangla Tools',
+            description: 'বিনামূল্যে বাংলা টুলস: বিজয় থেকে ইউনিকোড, বাংলা টাইপিং ও টাইপিং টেস্ট, বায়োডাটা, বয়স ক্যালকুলেটর, টাকার অঙ্ক কথায়, বাংলা তারিখ, হাতের লেখার শিট।',
             image: asset('images/og/card-learn.jpg'),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['বাংলা টুলস', Tools::url()]]),
                 ['@type' => 'ItemList', 'itemListElement' => collect(Tools::LIST)->keys()->values()->map(fn ($s, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => Tools::url($s), 'name' => Tools::LIST[$s]['name']])->all()]],
@@ -47,7 +47,7 @@ class ToolsController extends Controller
         $ones = [0 => 'শূন্য'] + array_slice(BengaliBasics::NUMBERS, 0, 99, true);
         $onesBd = array_replace($ones, array_intersect_key(BengaliBasics::NUMBERS_BD, $ones));
 
-        return $this->tool('bangla-number-to-words', 'সংখ্যা কথায়: টাকার অঙ্ক বাংলায় (Number to Words)',
+        return $this->tool('bangla-number-to-words', 'টাকার অঙ্ক কথায় লিখুন (Taka in Words) · সংখ্যা কথায়',
             'টাকার অঙ্ক কথায়, চেক বা রসিদের মতো: ১২৫০০ → বারো হাজার পাঁচ শত টাকা মাত্র। লক্ষ-কোটি, পয়সা, ইংরেজিতেও (amount in words)।',
             ['ones' => array_values($ones), 'onesBd' => array_values($onesBd), 'hundred' => BengaliBasics::NUMBERS, 'bd' => BengaliBasics::NUMBERS_BD],
             request()->has('n'));   // ?n=… is the same page with a number filled in (a ?fbclid= visit stays indexable)
@@ -146,7 +146,15 @@ class ToolsController extends Controller
                 $next = \App\Support\Age::nextBirthday($born, $on);
                 $bd = $born->toDateString() >= self::BD_FROM ? BanglaDate::bd($born) : null;
                 $wb = BanglaDate::wb($born);
+                // D379 (competitor review): a job circular's age limit. Only facts: the day the reader turns that age; the circular's own rule decides
+                $limit = (int) $request->query('limit');
+                $limitRow = null;
+                if ($limit >= 10 && $limit <= 80) {
+                    $turns = $born->addYears($limit);
+                    $limitRow = ['years' => $limit, 'date' => $this->english($turns), 'reached' => $turns->lte($on), 'gap' => (int) abs($on->diffInDays($turns))];
+                }
                 $result = $age + [
+                    'limit' => $limitRow,
                     'bornText' => $this->english($born), 'onText' => $this->english($on), 'isToday' => $on->equalTo($today),
                     'weeks' => intdiv($age['days'], 7), 'weekDays' => $age['days'] % 7, 'months' => $age['y'] * 12 + $age['m'],
                     'next' => $this->english($next), 'nextIn' => (int) $on->diffInDays($next), 'nextAge' => $next->year - $born->year,
@@ -164,7 +172,7 @@ class ToolsController extends Controller
     public function typingTest()
     {
         return $this->tool('bangla-typing-test', 'বাংলা টাইপিং স্পিড টেস্ট · Bangla Typing Speed Test',
-            'মিনিটে কটা বাংলা শব্দ টাইপ করেন দেখুন: অভ্র, বিজয় (ইউনিকোড বা ANSI), ফোনের কিবোর্ড বা ইংরেজি অক্ষরে। নির্ভুলতা, ভুল শব্দ, চাকরির পরীক্ষার অনুশীলন। বিনামূল্যে।',
+            'মিনিটে কটা বাংলা শব্দ টাইপ করেন দেখুন: অভ্র, বিজয় বা ফোনের কিবোর্ডে। নির্ভুলতা, ভুল শব্দ আর সরকারি চাকরির টাইপিং পরীক্ষার অনুশীলন।',
             ['passages' => \App\Support\TypingPassages::LIST, 'passagesJson' => json_encode(
                 collect(\App\Support\TypingPassages::LIST)->map(fn ($p, $k) => ['key' => $k, 'title' => $p[0], 'level' => $p[1], 'text' => $p[2]])->values(),
                 JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)]);
@@ -173,28 +181,28 @@ class ToolsController extends Controller
     /** D377 ছবিতে বাংলা লেখা: drawn on a canvas in the reader's browser; their photo never leaves it. */
     public function photo()
     {
-        return $this->tool('bangla-text-on-photo', 'ছবিতে বাংলা লেখা: বাংলা স্ট্যাটাস ছবি বানান · Bengali Text on Photo',
+        return $this->tool('bangla-text-on-photo', 'ছবিতে বাংলা লেখা: স্ট্যাটাস ছবি বানান · Bangla Text on Photo',
             'বাংলা লেখা দিয়ে ফেসবুক, WhatsApp আর ইনস্টাগ্রামের ছবি বানান, নিজের ছবির ওপরেও। যুক্তাক্ষর ঠিকঠাক, তিন মাপ, বিনামূল্যে, অ্যাকাউন্ট লাগে না।');
     }
 
     /** D378 ভাঙা বাংলা লেখা ঠিক করা: in the browser (resources/js/tools/fixer.js). */
     public function fixer()
     {
-        return $this->tool('bangla-text-fixer', 'PDF থেকে কপি করা ভাঙা বাংলা লেখা ঠিক করুন · Fix Broken Bengali Text',
+        return $this->tool('bangla-text-fixer', 'PDF থেকে কপি করা ভাঙা বাংলা ঠিক করুন · Fix Bangla Text',
             'PDF থেকে বাংলা কপি করলে ি-কার আগে চলে আসে, অক্ষর ভাঙে, লাইন ছিঁড়ে যায়? পেস্ট করুন, একবারে ঠিক হয়ে যাবে। বিনামূল্যে, লেখা কোথাও যায় না।');
     }
 
     /** D378 হাতের লেখার পাতা: drawn and printed in the browser (resources/js/tools/sheet.js). */
     public function sheet()
     {
-        return $this->tool('bangla-handwriting-sheet', 'বাংলা হাতের লেখা অনুশীলনের পাতা বানান · Bengali Handwriting Worksheet Maker',
+        return $this->tool('bangla-handwriting-sheet', 'বাংলা হাতের লেখা অনুশীলন শিট (PDF) · Handwriting Worksheet',
             'যেকোনো বাংলা অক্ষর, শব্দ বা নাম দিয়ে হাতের লেখা অনুশীলনের পাতা: দেখে লেখা, বোলানো, নিজে লেখা। A4 বা US Letter, ছাপুন বা PDF রাখুন। বিনামূল্যে।');
     }
 
     /** D378 জীবনবৃত্তান্ত ও বায়োডাটা: filled and printed in the browser (resources/js/tools/biodata.js); nothing is sent. */
     public function biodata()
     {
-        return $this->tool('bangla-biodata', 'বাংলা জীবনবৃত্তান্ত (সিভি) ও বিয়ের বায়োডাটা ফরম্যাট · Bangla CV & Biodata Maker',
+        return $this->tool('bangla-biodata', 'বায়োডাটা ফরম্যাট: বিয়ের ও চাকরির বাংলা সিভি · Biodata',
             'চাকরির জন্য বাংলা জীবনবৃত্তান্ত বা বিয়ের বায়োডাটা বানান: ঘর ভরুন, ছবি দিন, PDF রাখুন। তৈরি ফরম্যাট, বিনামূল্যে, তথ্য আপনার যন্ত্রেই থাকে।');
     }
 

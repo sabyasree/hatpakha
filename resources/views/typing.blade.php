@@ -9,7 +9,7 @@
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/typing.js')
-    <article class="relative mx-auto max-w-[1120px] px-5 py-8" data-typing>
+    <article class="relative mx-auto max-w-[1120px] px-5 py-8" data-typing data-tool="typing">
         <x-side-ad :wide="true" />
         <h1 class="font-display text-4xl font-extrabold leading-tight sm:text-5xl">বাংলা টাইপিং</h1>
         <p class="mt-2 text-ink2">ইংরেজি অক্ষরে লিখুন, বাংলা হয়ে যাবে। <span lang="en">Type Bengali with English letters.</span></p>
@@ -44,7 +44,7 @@
             <span class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">লেখা পাঠান →</span></a>
 
         {{-- D360: the first ad only after the tool and the invitation --}}
-        <x-ad-slot spot="typing" :height="250" />
+        <x-ad-slot spot="tool" :height="250" />
 
         <h2 class="mt-10 font-display text-3xl font-extrabold">কোন অক্ষর কীভাবে লিখবেন</h2>
         <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -64,6 +64,7 @@
             <a href="{{ \App\Support\LearnCourse::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বাংলা শিখি (ছোটদের জন্য) →</a>
             <a href="{{ $U('/khela') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বাংলা শব্দের খেলা →</a>
         </div>
+        @include('tools.partials.share')
         @include('tools.partials.faq')
     </article>
 </x-layouts.app>

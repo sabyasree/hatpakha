@@ -87,6 +87,9 @@ return [
             'reference' => env('ADSENSE_SLOT_REFERENCE'),
             'typing' => env('ADSENSE_SLOT_TYPING'),
             'english' => env('ADSENSE_SLOT_ENGLISH'),
+            // D379: tool pages: under the tool, and lower down (after the questions / long tables), so AdSense shows which earns
+            'tool' => env('ADSENSE_SLOT_TOOL'),
+            'tool_faq' => env('ADSENSE_SLOT_TOOL_FAQ'),
         ],
     ],
 

@@ -20,7 +20,7 @@ final class Ads
     /** Hatpakha's AdSense publisher id (public: it is in every page and in ads.txt). */
     public const PUBLISHER = 'pub-4627594058272769';
 
-    public const SPOTS = ['home', 'home_2', 'home_3', 'article', 'article_2', 'article_mid', 'sidebar', 'list', 'games', 'reference', 'typing', 'english'];   // D361: home_3 and the four own units
+    public const SPOTS = ['home', 'home_2', 'home_3', 'article', 'article_2', 'article_mid', 'sidebar', 'list', 'games', 'reference', 'typing', 'english', 'tool', 'tool_faq'];   // D361: home_3 and the four own units; D379: the tool pages' own two
 
     /** D352: a piece this long (about 2½ laptop screens of text; the margin beside it, comments and related pieces is far taller) gets a second ad in the wide-screen margin, lower down (owner: "if the piece is very big, give another ad beside it"). */
     public const SIDE_TWO_MIN_TEXT = 4000;
@@ -108,13 +108,15 @@ final class Ads
     }
 
     /** D361 (E): the own units fall back to the unit these places used before, until the owner creates them in AdSense. */
-    private const FALLBACK = ['home_3' => 'home', 'games' => 'list', 'reference' => 'list', 'typing' => 'list', 'english' => 'list'];
+    private const FALLBACK = ['home_3' => 'home', 'games' => 'list', 'reference' => 'list', 'typing' => 'list', 'english' => 'list', 'tool' => 'typing', 'tool_faq' => 'typing'];
 
     public static function slot(string $spot): ?string
     {
         $id = config('services.adsense.slots.'.$spot);
-        if (blank($id) && isset(self::FALLBACK[$spot])) {
-            $id = config('services.adsense.slots.'.self::FALLBACK[$spot]);
+        // D379: follow the chain (tool → typing → list), so a new unit never leaves a spot empty
+        for ($seen = [$spot]; blank($id) && isset(self::FALLBACK[$spot]) && ! in_array(self::FALLBACK[$spot], $seen, true); $seen[] = $spot) {
+            $spot = self::FALLBACK[$spot];
+            $id = config('services.adsense.slots.'.$spot);
         }
 
         return filled($id) ? (string) $id : null;
