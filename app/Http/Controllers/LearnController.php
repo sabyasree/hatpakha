@@ -6,6 +6,7 @@ use App\Models\LearnAudio;
 use App\Seo\JsonLd;
 use App\Seo\Seo;
 use App\Support\Ads;
+use App\Support\BengaliWords;
 use App\Support\Bn;
 use App\Support\JanunPlan;
 use App\Support\LearnCourse;
@@ -192,6 +193,32 @@ class LearnController extends Controller
         Ads::allow();
 
         return view('learn.phrases', ['seo' => $seo]);
+    }
+
+    /** Bengali words by topic, for English speakers: the hub (BengaliWords). */
+    public function words()
+    {
+        $url = BengaliWords::url();
+        $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'Bengali Words by Topic: Free Vocabulary Lists',
+            description: 'Learn Bengali words by topic: days of the week, months, colours, family members, body parts, fruits, animals, food and more, with how to say each word.',
+            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Bengali words', $url]])),
+                JsonLd::learningResource('Bengali words by topic', $url, 'Bengali vocabulary', 'Bengali vocabulary lists by topic, with pronunciation for English speakers.', 'en')]);
+        Ads::allow();
+
+        return view('learn.words', ['seo' => $seo]);
+    }
+
+    /** One topic's word list (the route only lets known topics in). */
+    public function wordTopic(string $topic)
+    {
+        $t = BengaliWords::TOPICS[$topic] ?? abort(404);
+        $url = BengaliWords::url($topic);
+        $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: $t['title'], description: $t['description'],
+            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Bengali words', BengaliWords::url()], [$t['name'], $url]])),
+                JsonLd::learningResource($t['h1'], $url, 'Bengali vocabulary: '.strtolower($t['name']), $t['description'], 'en')]);
+        Ads::allow();
+
+        return view('learn.word-topic', ['slug' => $topic, 't' => $t, 'seo' => $seo]);
     }
 
     public function worksheets()

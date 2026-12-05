@@ -6,6 +6,8 @@
     use App\Support\Url;
     $total = array_sum(array_column($days, 'n'));
     $short = fn (string $key) => Bn::num((string) (int) substr($key, 8, 2)).' '.Bn::MONTHS[(int) substr($key, 5, 2) - 1];
+    $row = 0;
+    $ads = 0;
     $chip = 'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-navy px-4 font-bold';
     $meta = fn ($p) => trim(($p->authors->first()?->publicName() ?? '').($p->section ? ' · '.$p->section->name_bn : '').' · '.Bn::num((string) $p->reading_minutes).' মিনিট', ' ·');
 @endphp
@@ -38,12 +40,14 @@
                 </h2>
                 <ul class="divide-y divide-rule">
                     @foreach ($items as $p)
+                        @php $row++; @endphp
                         <li><x-post-row :post="$p" :meta="$meta($p)" /></li>
+                        {{-- D383: one ad every 10 pieces (D167), never as the last row, at most 3 on a page (D354) --}}
+                        @if ($row % 10 === 0 && $row < $posts->count() - 2 && $ads < 2)@php $ads++; @endphp<li class="list-none"><x-ad-slot spot="list" :height="250" /></li>@endif
                     @endforeach
                 </ul>
-                @if ($loop->iteration === 1 && $groups->count() > 1)<x-ad-slot spot="list" :height="250" class="!my-6" />@endif
             @endforeach
-            @if ($groups->count() === 1 && $posts->count() >= 8)<x-ad-slot spot="list" :height="250" class="!my-6" />@endif
+            @if ($posts->count() >= 6)<x-ad-slot spot="list" :height="250" />@endif
             <div class="mt-10">{{ $posts->links('pagination.hatpakha') }}</div>
         @elseif ($older->isNotEmpty())
             <p class="mt-8 rounded-2xl border-2 border-dashed border-navy p-5 font-serif text-lg">গত পাঁচ দিনে নতুন লেখা আসেনি। শেষ যে লেখাগুলো এসেছে:</p>

@@ -132,6 +132,8 @@ class SitemapController extends Controller
                 ->map(fn (Post $p) => ['loc' => $p->url(), 'lastmod' => $p->contentDate(), 'image' => $p->featured_image_path && $p->featured_image_width >= 400 ? asset($p->featured_image_path) : null]),
             $type === 'sections' => Section::where('is_active', true)->where('slug', '!=', 'dharabahik')->whereHas('posts', fn ($q) => $q->published())->get()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])
                 ->push(['loc' => Url::to('/archive'), 'lastmod' => now(), 'image' => null])
+                ->push(['loc' => Url::to('/notun-lekha'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D382, D383
+                ->when(\App\Models\Serial::live()->exists(), fn ($c) => $c->push(['loc' => Url::to('/dharabahik'), 'lastmod' => null, 'image' => null]))   // D383: all serials
                 ->when(ArchiveController::liveIssues()->isNotEmpty(), fn ($c) => $c->push(['loc' => Url::to('/sonkha'), 'lastmod' => now(), 'image' => null]))   // all issues (2026-11-12)
                 ->push(['loc' => Url::to('/khela'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D174: the daily word game
                 ->push(['loc' => Url::to('/khela/dhadha'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/dhadha/kothin'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/dhadha/uttor'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/probad'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/aaj'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/shobdojobdo'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D177
@@ -156,6 +158,7 @@ class SitemapController extends Controller
                 ->push(['loc' => Url::to('/lekhar-dak'), 'lastmod' => now()->startOfDay(), 'image' => null])   // লেখার ডাক (2026-11-24)
                 ->push(['loc' => Url::to('/golpo-kobita-likhun'), 'lastmod' => null, 'image' => null])   // for writers who search (2026-11-28)
                 ->push(['loc' => Url::to('/hatpakhay-ki-ache'), 'lastmod' => null, 'image' => null])   // what Hatpakha offers (2026-11-29)
+                ->concat(\App\Support\Gitanjali::sitemap())   // the Gitanjali study pages, in English
                 ->concat(self::janun()),   // D301: জেনে রাখুন, only what is live
             $type === 'issues' => Issue::live()->get()->map(fn ($i) => ['loc' => $i->url(), 'lastmod' => $i->updated_at, 'image' => null]),
         };
@@ -231,6 +234,9 @@ class SitemapController extends Controller
             $img = $lk === '/worksheets' ? \App\Http\Controllers\LearnController::preview('chart-alphabet')
                 : (isset(\App\Support\LearnCourse::units()[ltrim($lk, '/')]) ? \App\Http\Controllers\LearnController::preview(ltrim($lk, '/').'-1') : null);   // D324: worksheet pictures
             $cal->push(['loc' => Url::to('/janun/learn-bengali'.$lk), 'lastmod' => $learnMod, 'image' => $img]);
+        }
+        foreach (array_merge([null], array_keys(\App\Support\BengaliWords::TOPICS)) as $topic) {   // the English word lists by topic
+            $cal->push(['loc' => \App\Support\BengaliWords::url($topic), 'lastmod' => $learnMod, 'image' => null]);
         }
         $live = array_filter(JanunController::live(), fn ($pages, $s) => $pages->isNotEmpty() || ($s === 'puja' && $times !== []), ARRAY_FILTER_USE_BOTH);
         if ($live === []) {

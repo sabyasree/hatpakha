@@ -553,6 +553,10 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Tools review round (D379): SEO titles and links, share bar, next steps, Word CV/biodata, age limit, typing target, own ad units, tool_use events, phone UX fixes.
 - [x] Six new tool pages (D380): Unicode → Bijoy, printable calendar PDF, photo/signature resizer, land measure converter, GPA calculator, invitation card. Tool marketing posts dropped by the owner.
 - [x] Biodata / CV maker removed by the owner (D381); `/bangla-biodata/` 301s to `/tools/`.
+- [x] English pages (D384): Bengali words by topic (16 lists, 422 words) and Tagore's Gitanjali study pages (12 poems).
+- [ ] Copy editor: check the West Bengal/Bangladesh word notes in `App\Support\BengaliWords` (Thursday, খিদা, ডালিম, রাঙা আলু, বটি, উঠান, ঝিঙা, কয়টা, বাসা/বাড়ি, খিরা).
+- [x] AdSense plan for $200/month (D383, docs/ADSENSE-PLAN.md): date-aware জেনে রাখুন queue, two seasonal essays, 2027 in titles, sitemap and footer links, ads on নতুন লেখা.
+- [ ] Owner (D383): publish the Saraswati mantra page before 10 January; create the missing AdSense units; check Googlebot crawl stats for 403; decide overlay ads, Multiplex, second in-text ad, two more poets.
 - [x] নতুন লেখা page `/notun-lekha/` (D382): the last five days by day, 20 a page; the home page's "সব" now goes there, not the archive.
 - [ ] Owner: decide the font weight (CLS) item from D379; create AdSense units ADSENSE_SLOT_TOOL and ADSENSE_SLOT_TOOL_FAQ.
 - [ ] Tools next: check Search Console for tool queries a month after launch (pre-2019 dates, share pictures and the typing test: done, D377)

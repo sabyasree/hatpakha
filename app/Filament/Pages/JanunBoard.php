@@ -116,7 +116,7 @@ class JanunBoard extends Page
 
     protected function getViewData(): array
     {
-        $order = array_keys(JanunPlan::PAGES);
+        $order = JanunPlan::order();   // D383
         $pages = JanunPage::all()->sortBy(fn ($p) => array_search($p->key, $order, true))->values();
         $festivals = collect(FestivalPlan::FESTIVALS)->map(function ($f, $key) {
             $rows = FestivalTime::where('festival', $key)->orderBy('cycle')->orderBy('position')->get()->groupBy('cycle');

@@ -93,7 +93,7 @@ class JanunRun extends Command
         }
 
         $this->line('3. জেনে রাখুন pages');
-        $order = array_keys(JanunPlan::PAGES);
+        $order = JanunPlan::order($now);   // D383
         $todo = JanunPage::whereIn('status', ['planned', 'drafted'])->where('tries', '<', 3)->get()
             ->sortBy(fn ($p) => array_search($p->key, $order, true))->take((int) $this->option('pages'));
         foreach ($todo as $p) {

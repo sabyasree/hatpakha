@@ -22,6 +22,7 @@
             <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Your name in Bengali</a>
             <a href="{{ $C::url('numbers') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Numbers 1 to 100</a>
             <a href="{{ $C::url('phrases') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Everyday phrases</a>
+            <a href="{{ \App\Support\BengaliWords::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali words by topic</a>
             <a href="{{ \App\Support\FestivalEnglish::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali festivals</a>
         </div>
 

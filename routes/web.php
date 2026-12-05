@@ -118,6 +118,9 @@ Route::controller(\App\Http\Controllers\ToolsController::class)->group(function 
     Route::get('/gpa-calculator', 'gpa')->name('tools.gpa');
     Route::get('/bangla-invitation-card', 'invitation')->name('tools.invitation');
 });
+// Gitanjali study pages, in English: Tagore's own 1912 text (App\Support\Gitanjali). '/tagore' is reserved from pieces.
+Route::get('/tagore/gitanjali', [\App\Http\Controllers\TagoreController::class, 'index'])->name('gitanjali');
+Route::get('/tagore/gitanjali/{slug}', [\App\Http\Controllers\TagoreController::class, 'show'])->whereIn('slug', \App\Support\Gitanjali::slugs())->name('gitanjali.poem');
 Route::get('/your-name-in-bengali', [\App\Http\Controllers\YourNameController::class, 'show'])->name('your-name');   // D359
 Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnController::class)->group(function () {
     Route::get('/', 'index');
@@ -127,6 +130,8 @@ Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnCon
     Route::get('/english', 'english');   // D322
     Route::get('/numbers', 'numbers');   // D359: 1 to 100, in English
     Route::get('/phrases', 'phrases');   // D359: everyday phrases, in English
+    Route::get('/words', 'words');   // Bengali words by topic, in English
+    Route::get('/words/{topic}', 'wordTopic')->whereIn('topic', array_keys(\App\Support\BengaliWords::TOPICS));
     Route::get('/certificate', 'certificate');
     Route::get('/pdf/{file}', 'pdf')->where('file', '[a-z0-9-]{3,60}');
     Route::get('/charts/{chart}/print', 'chart')->whereIn('chart', ['alphabet', 'alphabet-tracing', 'kar', 'juktakkhor']);

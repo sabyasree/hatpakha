@@ -98,7 +98,7 @@ class BanglaCalendarController extends Controller
         $latin = BanglaDate::EN[$m - 1].' '.$year.' Bengali calendar';
         $desc = $name.' '.Bn::num((string) $year).': '.($grids['wb'] ? 'পশ্চিমবঙ্গে '.$range($grids['wb']).', ' : '').'বাংলাদেশে '.$range($grids['bd']).', ঋতু '.BanglaDate::SEASONS[$m - 1].'।'
             .($first ? ' '.$first['events'][0][0].'।' : '').' '.$latin.'.';
-        $seo = new Seo(image: asset('images/og/card-calendar.jpg'), title: $name.' '.Bn::num((string) $year).': বাংলা ক্যালেন্ডার ('.$span.')',
+        $seo = new Seo(image: asset('images/og/card-calendar.jpg'), title: $name.' '.Bn::num((string) $year).': বাংলা ক্যালেন্ডার ('.strtr($span, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']).')',   // D383: people type the year as 2027
             description: \App\Support\JanunPlan::clip($desc, 160),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], ['বাংলা ক্যালেন্ডার', BanglaDate::url()], ['বঙ্গাব্দ '.Bn::num((string) $year), BanglaDate::url($year)], [$name, BanglaDate::url($year, $m)]])]);
         Ads::allow();

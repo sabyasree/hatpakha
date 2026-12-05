@@ -21,7 +21,7 @@
                 [['লেখকেরা', $U('/lekhok')]],
                 rescue(fn () => \App\Models\Collection::where('status', 'approved')->whereNotNull('slug')->exists(), false, false) ? [['সংকলন', $U('/sonkolon')]] : [],
                 collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [$t, $U('/tak/'.$slug)])->values()->all(),
-                [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['পুরনো লেখা', $U('/archive')]],
+                [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['নতুন লেখা', $U('/notun-lekha')], ['পুরনো লেখা', $U('/archive')]],   // D383: নতুন লেখা
             ),
         'লিখুন' => $write,
         // D375b: named for what it holds (the header's menu is still "আরও", which holds more than this)
