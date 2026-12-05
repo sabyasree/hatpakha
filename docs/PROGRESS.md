@@ -548,5 +548,6 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Later (D374): a picture of the counted visits per place (WhatsApp / Facebook / Instagram / copied) for the writer; the same kit for পাঠকের কলম winners.
 - [x] Shorter footer (D375): four groups matching the header menus, folding on phones, social icons, legal line with the year; phone footer 1581px → 891px.
 - [x] বাংলা টুলস (D376): /tools/ hub; /bijoy-converter/ (text and whole Word files, layout kept, nothing uploaded); /bangla-number-to-words/; /bangla-word-counter/; /bangla-date-converter/; typing page joined; UX + SEO reviews applied
-- [ ] Tools next (owner): Bangladesh dates before 2019 (needs the pre-2019 rule checked); a share picture per tool; a Bangla typing-speed test; check Search Console for tool queries a month after launch
+- [x] More tools (D377): Bangladesh dates from 1988 (1987 rule); /bangla-age-calculator/; /bangla-typing-test/ (any keyboard, Bijoy ANSI, English letters; result picture); /bangla-text-on-photo/; a share picture per tool. Next: watch Search Console for which tools people find, then build more of what they ask for.
+- [ ] Tools next: check Search Console for tool queries a month after launch (pre-2019 dates, share pictures and the typing test: done, D377)
 - [x] Footer refinements (D375b): খুঁজে পড়ুন its own column; প্রতিদিন and হাতপাখা সম্পর্কে headings; one install button per device; English in the bottom line.

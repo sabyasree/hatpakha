@@ -109,12 +109,86 @@ class ToolsTest extends TestCase
         $this->assertStringContainsString('১ বৈশাখ ১৪৩৩', $page);
         $this->assertStringContainsString('<meta name="robots" content="noindex, follow"', $page);
         $this->assertStringContainsString('বোঝা গেল না', $this->get('/bangla-date-converter/?date=2026-02-30')->getContent());
-        $this->assertStringContainsString('১৪ এপ্রিল ২০১৯ থেকে', $this->get('/bangla-date-converter/?date=2001-01-01')->getContent());
+        $this->assertStringContainsString('১৪ এপ্রিল ১৯৮৮ থেকে', $this->get('/bangla-date-converter/?date=1980-01-01')->getContent());
 
         $back = $this->get('/bangla-date-converter/?din=১৯&mas=8&sal=১৪৩৩&where=bd')->getContent();
         $this->assertMatchesRegularExpression('~data-reverse>৪ ডিসেম্বর ২০২৬, শুক্রবার<~u', $back);
         $this->assertStringContainsString('মাসে ৩০ দিন', $this->get('/bangla-date-converter/?din=31&mas=8&sal=1433&where=bd')->getContent());
         $this->assertStringContainsString('এখনও পঞ্জিকার সঙ্গে মেলানো হয়নি', $this->get('/bangla-date-converter/?din=1&mas=1&sal=1440&where=wb')->getContent());
+    }
+
+    public function test_bangladesh_dates_before_2019_follow_the_1987_rule(): void
+    {
+        // the dates the newspapers gave for the old rule (bdnews24, Prothom Alo, October 2019)
+        $old = $this->get('/bangla-date-converter/?date=2018-02-21')->getContent();
+        $this->assertStringContainsString('৯ ফাল্গুন ১৪২৪', $old);
+        $this->assertStringContainsString('data-bd-old', $old, 'says which rule');
+        $this->assertStringContainsString('২ পৌষ ১৪২৫', $this->get('/bangla-date-converter/?date=2018-12-16')->getContent());
+        $this->assertStringContainsString('৩১ ফাল্গুন ১৪২২', $this->get('/bangla-date-converter/?date=2016-03-14')->getContent(), 'Falgun had 31 days in a leap year');
+        // the switch: 31 আশ্বিন 1426 was 16 October 2019
+        $this->assertStringContainsString('৩১ আশ্বিন ১৪২৬', $this->get('/bangla-date-converter/?date=2019-10-16')->getContent());
+        $this->assertStringNotContainsString('data-bd-old', $this->get('/bangla-date-converter/?date=2019-10-16')->getContent());
+        $this->assertStringContainsString('১ বৈশাখ ১৩৯৫', $this->get('/bangla-date-converter/?date=1988-04-14')->getContent());
+        $back = $this->get('/bangla-date-converter/?din=9&mas=11&sal=1424&where=bd')->getContent();
+        $this->assertMatchesRegularExpression('~data-reverse>২১ ফেব্রুয়ারি ২০১৮~u', $back);
+        $this->assertStringContainsString('সন ১৩৯৫ থেকে', $this->get('/bangla-date-converter/?din=1&mas=1&sal=1390&where=bd')->getContent());
+    }
+
+    public function test_the_age_calculator(): void
+    {
+        $html = $this->get('/bangla-age-calculator/?dob=2000-01-31&on=2026-12-04')->getContent();
+        $this->assertStringContainsString('data-age>২৬ বছর ১০ মাস ৪ দিন<', $html);
+        $this->assertStringContainsString('<meta name="robots" content="noindex, follow"', $html);
+        $this->assertStringContainsString('বাংলাদেশ: ১৮ মাঘ ১৪০৬', $html, 'the Bengali birth date by the 1987 rule');
+        $this->assertStringContainsString('৩১ জানুয়ারি ২০২৭, রবিবার', $html, 'next birthday');
+        $this->assertStringContainsString('আর ৫৮ দিন বাকি (২৭ বছর হবে)', $html);
+        // months are counted from the birth day: 31 January + 1 month = 29 February 2000
+        $this->assertStringContainsString('data-age>০ বছর ১ মাস ১ দিন<', $this->get('/bangla-age-calculator/?dob=2000-01-31&on=2000-03-01')->getContent());
+        // a 29 February birthday counts on 28 February
+        $this->assertStringContainsString('data-age>২৫ বছর ০ মাস ০ দিন<', $this->get('/bangla-age-calculator/?dob=2000-02-29&on=2025-02-28')->getContent());
+        // today, with no "on" date; and today's birthday
+        $this->assertStringContainsString('শুভ জন্মদিন', $this->get('/bangla-age-calculator/?dob=1990-12-04')->getContent());
+        $this->assertStringContainsString('জন্মতারিখ “কোন তারিখে বয়স”-এর পরে', $this->get('/bangla-age-calculator/?dob=2027-01-01')->getContent());
+        $this->assertStringContainsString('বোঝা গেল না', $this->get('/bangla-age-calculator/?dob=2000-02-30')->getContent());
+        $this->assertStringContainsString('আন্দাজে দিচ্ছি না', $this->get('/bangla-age-calculator/?dob=1970-05-01')->getContent(), 'before 1988 no Bengali date is guessed');
+        $this->assertStringContainsString('index, follow', $this->get('/bangla-age-calculator/')->getContent());
+    }
+
+    public function test_the_typing_test_and_the_photo_maker_run_in_the_browser(): void
+    {
+        $html = $this->get('/bangla-typing-test/')->getContent();
+        preg_match('~<script type="application/json" data-passages>(.*?)</script>~s', $html, $m);
+        $passages = json_decode($m[1], true);
+        $this->assertCount(count(\App\Support\TypingPassages::LIST), $passages);
+        foreach ($passages as $p) {
+            $this->assertGreaterThan(40, count(preg_split('/\s+/u', $p['text'])), $p['title'].': long enough for a minute');
+            $this->assertMatchesRegularExpression('/।$/u', $p['text'], $p['title'].' ends with a দাঁড়ি');
+        }
+        $this->assertStringContainsString('data-mode="phonetic"', $html);
+        $this->assertStringNotContainsString('<form', substr($html, strpos($html, 'data-tool="typing-test"'), 8000));
+
+        $photo = $this->get('/bangla-text-on-photo/')->getContent();
+        $this->assertStringContainsString('data-canvas', $photo);
+        $this->assertStringContainsString('আপনার লেখা আর ছবি আমাদের কাছে আসে না', $photo);
+        // only logo colours on the picture (docs/DESIGN.md)
+        preg_match_all('/data-bg="(#[0-9A-F]{6})" data-fg="(#[0-9A-F]{6})"/', $photo, $c);
+        $this->assertNotEmpty($c[1]);
+        $palette = ['#FBEBD8', '#13212C', '#CB1B32', '#DDF1FA', '#F08D90', '#EFC08D', '#FFFFFF', '#12304A'];
+        $this->assertSame([], array_diff([...$c[1], ...$c[2]], $palette));
+        // white words only on red or navy
+        foreach ($c[1] as $i => $bg) {
+            if ($c[2][$i] === '#FFFFFF') {
+                $this->assertContains($bg, ['#CB1B32', '#13212C']);
+            }
+        }
+    }
+
+    public function test_each_tool_has_its_own_share_picture(): void
+    {
+        foreach (array_keys(Tools::LIST) as $slug) {
+            $this->assertFileExists(public_path('images/og/tool-'.$slug.'.jpg'), $slug.': run node scripts/make-tool-og.cjs');
+            $this->assertStringContainsString('images/og/tool-'.$slug.'.jpg', $this->get('/'.$slug.'/')->getContent());
+        }
     }
 
     public function test_a_piece_cannot_take_a_tool_page_address(): void

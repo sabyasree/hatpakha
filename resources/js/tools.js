@@ -249,3 +249,280 @@ if (countRoot) {
     if (input.value.trim()) $('[data-status]').textContent = 'আগের বার লেখা লেখাটা ফিরিয়ে আনা হয়েছে। নতুন করে শুরু করতে “মুছে দিন” টিপুন।';
     render();
 }
+
+/** Share a picture through the phone's share sheet, or download it. */
+async function shareCanvas(canvas, name, text, msg) {
+    const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'));
+    if (!blob) return;
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    download(blob, name);
+    if (msg) msg.textContent = 'ছবিটি নামানো হয়েছে। WhatsApp, ফেসবুক বা ইনস্টাগ্রামে দিন।';
+}
+
+/** Lines that fit a width, breaking at spaces (Bengali has no hyphenation). */
+function wrapLines(g, text, width) {
+    const lines = [];
+    for (const para of text.split('\n')) {
+        let line = '';
+        for (const w of para.split(' ')) {
+            const next = line ? line + ' ' + w : w;
+            if (line && g.measureText(next).width > width) { lines.push(line); line = w; } else line = next;
+        }
+        lines.push(line);
+    }
+    return lines;
+}
+
+// ---------- টাইপিং স্পিড টেস্ট (D377) ----------
+const ttRoot = document.querySelector('[data-tool="typing-test"]');
+if (ttRoot) {
+    const $ = (s) => ttRoot.querySelector(s);
+    const passages = JSON.parse($('[data-passages]').textContent);
+    const box = $('[data-text]');
+    const input = $('[data-type]');
+    const preview = $('[data-preview]');
+    const msg = $('[data-msg]');
+    const result = $('[data-result]');
+    let mode = store.get('hp.tt.mode', 'own') === 'phonetic' ? 'phonetic' : 'own';
+    let seconds = [60, 120, 300].includes(store.get('hp.tt.time', 60)) ? store.get('hp.tt.time', 60) : 60;
+    let target = [];
+    let spans = [];
+    let started = 0;
+    let timer = null;
+    let over = false;
+    let last = null;
+    let lib = null;   // the scorer
+    let ph = null;    // phonetic rules
+    let ansi = null;  // unicode2ascii, for Bijoy typed in its ANSI mode
+
+    const clock = (s) => { s = Math.max(0, Math.ceil(s)); return bn(Math.floor(s / 60)) + ':' + bn(s % 60).padStart(2, '০'); };
+    const press = (attr, value) => ttRoot.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(value))));
+
+    const build = () => {
+        // the chosen passage first, then the rest, so a fast typist never runs out
+        const key = $('[data-passage]').value;
+        const order = [...passages.filter((p) => p.key === key), ...passages.filter((p) => p.key !== key)];
+        target = order.map((p) => p.text).join(' ').split(/\s+/);
+        box.replaceChildren(...target.flatMap((w, i) => { const s = document.createElement('span'); s.textContent = w; s.className = 'rounded px-0.5'; return i ? [document.createTextNode(' '), s] : [s]; }));
+        spans = [...box.querySelectorAll('span')];
+        box.scrollTop = 0;
+    };
+    const reset = () => {
+        clearInterval(timer); timer = null; started = 0; over = false; last = null;
+        input.value = ''; input.disabled = false; preview.textContent = '';
+        result.hidden = true; msg.textContent = '';
+        $('[data-left]').textContent = clock(seconds); $('[data-wpm]').textContent = bn(0); $('[data-acc]').textContent = '–';
+        build(); paint({ right: 0, wrong: [], current: 0, currentOk: true, done: 0 });
+    };
+    const setMode = (m) => {
+        mode = m; store.set('hp.tt.mode', m); press('data-mode', m);
+        input.lang = m === 'phonetic' ? 'en' : 'bn';
+        input.classList.toggle('font-serif', m !== 'phonetic');
+        preview.hidden = m !== 'phonetic';
+        $('[data-phonetic-help]').hidden = m !== 'phonetic';
+        $('[data-type-label]').textContent = m === 'phonetic' ? 'এখানে ইংরেজি অক্ষরে টাইপ করুন (ami → আমি): প্রথম অক্ষরেই ঘড়ি চালু হবে' : 'এখানে টাইপ করুন: প্রথম অক্ষরেই ঘড়ি চালু হবে';
+        reset();
+    };
+
+    const bengali = async (raw) => {
+        if (mode === 'phonetic') { ph ??= await import('./bangla-phonetic.js'); return ph.convert(raw); }
+        if (lib.looksAnsi(raw)) {   // Bijoy in its old ANSI mode types Latin letters
+            ansi ??= await import('unicode2ascii');
+            return raw.split(/(\s+)/).map((p) => (/\s/.test(p) ? p : ansi.ConvertToUnicode('bijoy', p))).join('');
+        }
+        return raw;
+    };
+    const paint = (r) => {
+        const wrong = new Set(r.wrong.map((w) => w.at));
+        spans.forEach((s, i) => {
+            s.classList.toggle('text-ink2', i < r.current && !wrong.has(i));
+            s.classList.toggle('text-red', wrong.has(i) || (i === r.current && !r.currentOk));
+            s.classList.toggle('line-through', wrong.has(i));
+            s.classList.toggle('bg-sky-tint', i === r.current);
+        });
+        const cur = spans[r.current];
+        if (cur) { const top = cur.offsetTop - box.offsetTop; if (top > box.scrollTop + box.clientHeight - 60 || top < box.scrollTop) box.scrollTop = top - 8; }
+    };
+    const update = async () => {
+        lib ??= await import('./tools/typing-test.js');
+        const text = await bengali(input.value);
+        if (mode === 'phonetic') preview.textContent = text.split(/\s+/).slice(-6).join(' ');
+        last = lib.score(target, text);
+        paint(last);
+        const used = started ? (Date.now() - started) / 1000 : 0;
+        if (used >= 5) {   // too early a figure jumps about
+            const s = lib.speed(last, used);
+            $('[data-wpm]').textContent = bn(s.wpm); $('[data-acc]').textContent = bn(s.accuracy) + '%';
+        }
+        if (last.finished) finish();
+    };
+    const finish = () => {
+        if (over) return;
+        over = true; clearInterval(timer); input.disabled = true;
+        const used = Math.min(seconds, (Date.now() - started) / 1000);
+        const r = last || { right: 0, done: 0, wrong: [] };
+        const s = lib.speed(r, used);
+        $('[data-r-wpm]').textContent = bn(s.wpm);
+        $('[data-r-line]').textContent = `নির্ভুল ${bn(s.accuracy)}% · ${bn(r.done)}টি শব্দের ${bn(r.right)}টি ঠিক · সময় ${clock(used)} মিনিট`;
+        const list = $('[data-r-list]');
+        list.replaceChildren(...r.wrong.slice(0, 12).map((w) => { const li = document.createElement('li'); li.className = 'rounded-xl border-2 border-rule px-3 py-1'; li.textContent = `${w.got} → ${w.want}`; return li; }));
+        $('[data-r-wrong]').hidden = !r.wrong.length;
+        result.hidden = false;
+        result.dataset.say = `মিনিটে ${bn(s.wpm)} শব্দ, নির্ভুল ${bn(s.accuracy)}%`;
+        msg.textContent = 'সময় শেষ। ' + result.dataset.say + '।';
+        drawCard(s);
+        result.focus();
+        result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const drawCard = async (s) => {
+        const c = $('[data-card]'); const g = c.getContext('2d'); const W = 1080;
+        try { await Promise.all([document.fonts.load("800 200px 'Anek Bangla'", '০১২৩৪৫৬৭৮৯'), document.fonts.load("64px 'Galada'", 'হাতপাখা')]); } catch (e) { /* system font */ }
+        g.fillStyle = '#FBEBD8'; g.fillRect(0, 0, W, W);
+        g.fillStyle = '#CB1B32'; g.font = "64px 'Galada', 'Anek Bangla', sans-serif"; g.fillText('হাতপাখা', 80, 140);
+        g.fillStyle = '#13212C'; g.font = "800 56px 'Anek Bangla', sans-serif"; g.fillText('আমার বাংলা টাইপিং গতি', 80, 300);
+        g.fillStyle = '#CB1B32'; g.font = "800 260px 'Anek Bangla', sans-serif"; g.fillText(bn(s.wpm), 70, 580);
+        g.fillStyle = '#13212C'; g.font = "700 52px 'Anek Bangla', sans-serif"; g.fillText('শব্দ প্রতি মিনিটে', 80, 680);
+        g.fillText(`নির্ভুল ${bn(s.accuracy)}%`, 80, 770);
+        g.fillStyle = '#CB1B32'; g.fillRect(80, 860, W - 160, 4);
+        g.fillStyle = '#4D5A63'; g.font = "600 34px 'Anek Bangla', sans-serif"; g.fillText('আপনিও দেখুন: hatpakha.com/bangla-typing-test', 80, 950);
+    };
+    const tick = () => {
+        const left = seconds - (Date.now() - started) / 1000;
+        $('[data-left]').textContent = clock(left);
+        if (left <= 0) { update().then(finish); }
+    };
+
+    input.addEventListener('input', () => {
+        if (over) return;
+        if (!started && input.value.trim()) { started = Date.now(); timer = setInterval(tick, 250); msg.textContent = 'ঘড়ি চলছে…'; }
+        update();
+    });
+    input.addEventListener('paste', (e) => { e.preventDefault(); msg.textContent = 'টেস্টে পেস্ট চলবে না: টাইপ করুন।'; });
+    ttRoot.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    ttRoot.querySelectorAll('[data-time]').forEach((b) => b.addEventListener('click', () => { seconds = +b.dataset.time; store.set('hp.tt.time', seconds); press('data-time', seconds); reset(); }));
+    $('[data-passage]').addEventListener('change', reset);
+    ttRoot.querySelectorAll('[data-restart]').forEach((b) => b.addEventListener('click', () => { reset(); input.focus(); }));
+    $('[data-r-copy]').addEventListener('click', (e) => copy(`আমার বাংলা টাইপিং গতি: ${result.dataset.say}। আপনিও দেখুন: ${location.origin}/bangla-typing-test/`, $('[data-r-line]'), msg, e.currentTarget));
+    $('[data-r-share]').addEventListener('click', () => shareCanvas($('[data-card]'), 'hatpakha-typing-speed.png', `আমার বাংলা টাইপিং গতি: ${result.dataset.say}। ${location.origin}/bangla-typing-test/`, msg));
+
+    press('data-time', seconds);
+    setMode(mode);
+}
+
+// ---------- ছবিতে বাংলা লেখা (D377) ----------
+const phRoot = document.querySelector('[data-tool="photo"]');
+if (phRoot) {
+    const $ = (s) => phRoot.querySelector(s);
+    const canvas = $('[data-canvas]');
+    const input = $('[data-in]');
+    const msg = $('[data-msg]');
+    const SIZES = { square: [1080, 1080], story: [1080, 1920], cover: [1640, 624] };
+    const FONTS = { serif: "'Noto Serif Bengali', serif", sans: "'Anek Bangla', sans-serif", hand: "'Galada', 'Anek Bangla', cursive" };
+    const saved = store.get('hp.photo', {});
+    const st = { size: 'square', theme: 'kagoj', font: 'serif', align: 'center', scale: 100, mark: true, phonetic: false, ...saved, by: saved.by ?? '' };
+    let photo = null;   // an ImageBitmap or Image of the reader's own picture (never stored)
+    let ph = null;
+    let timer;
+
+    const press = (attr, value) => phRoot.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)));
+    const text = async () => {
+        const raw = input.value.trim();
+        if (!st.phonetic) return raw;
+        ph ??= await import('./bangla-phonetic.js');
+        return ph.convert(raw);
+    };
+    const draw = async () => {
+        const [W, H] = SIZES[st.size];
+        canvas.width = W; canvas.height = H;
+        const g = canvas.getContext('2d');
+        const t = phRoot.querySelector(`[data-theme="${st.theme}"]`) || phRoot.querySelector('[data-theme]');
+        const words = (await text()) || 'এখানে আপনার লেখা দেখাবে';
+        const family = FONTS[st.font] || FONTS.serif;
+        const weight = st.font === 'hand' ? '' : (st.font === 'sans' ? '700 ' : '600 ');
+        try { await Promise.all([document.fonts.load(`${weight}60px ${family}`, words), document.fonts.load("700 30px 'Anek Bangla'", st.by || 'ক')]); } catch (e) { /* system font */ }
+        let fg = t.dataset.fg;
+        if (photo) {
+            const s = Math.max(W / photo.width, H / photo.height);
+            const w = photo.width * s; const h = photo.height * s;
+            g.drawImage(photo, (W - w) / 2, (H - h) / 2, w, h);
+            g.fillStyle = 'rgba(19,33,44,0.55)'; g.fillRect(0, 0, W, H);   // navy veil so white words read on any photo
+            fg = '#FFFFFF';
+        } else {
+            g.fillStyle = t.dataset.bg; g.fillRect(0, 0, W, H);
+        }
+        const pad = Math.round(Math.min(W, H) * 0.09);
+        const boxW = W - pad * 2;
+        const boxH = H - pad * 2 - (st.by ? 90 : 0) - (st.mark ? 50 : 0);
+        // the largest size that fits, then the reader's own scale
+        let size = Math.round(Math.min(W, H) / 7);
+        let lines = [];
+        for (; size > 18; size -= 2) {
+            g.font = `${weight}${size}px ${family}`;
+            lines = wrapLines(g, words, boxW);
+            if (lines.length * size * 1.55 <= boxH && lines.every((l) => g.measureText(l).width <= boxW)) break;
+        }
+        size = Math.max(18, Math.round(size * st.scale / 100));
+        g.font = `${weight}${size}px ${family}`;
+        lines = wrapLines(g, words, boxW);
+        const lh = size * 1.55;
+        let y = (H - lines.length * lh - (st.by ? 90 : 0)) / 2 + size;
+        g.fillStyle = fg; g.textBaseline = 'alphabetic';
+        if (photo) { g.shadowColor = 'rgba(19,33,44,0.9)'; g.shadowBlur = Math.round(size / 5); }
+        g.textAlign = st.align === 'left' ? 'left' : 'center';
+        const x = st.align === 'left' ? pad : W / 2;
+        for (const l of lines) { g.fillText(l, x, y); y += lh; }
+        if (st.by) {
+            g.font = `700 ${Math.round(Math.min(W, H) / 26)}px 'Anek Bangla', sans-serif`;
+            g.fillText('— ' + st.by, x, y + 30);
+        }
+        g.shadowBlur = 0;
+        if (st.mark) {
+            g.textAlign = 'right'; g.globalAlpha = 0.8;
+            g.font = `600 ${Math.round(Math.min(W, H) / 40)}px 'Anek Bangla', sans-serif`;
+            g.fillText('hatpakha.com', W - pad / 2, H - pad / 2);
+            g.globalAlpha = 1;
+        }
+        g.textAlign = 'left';
+        canvas.setAttribute('aria-label', 'আপনার ছবি: ' + words);
+    };
+    const save = () => { const { by, size, theme, font, align, scale, mark, phonetic } = st; store.set('hp.photo', { by, size, theme, font, align, scale, mark, phonetic }); store.set('hp.photo.text', input.value); };
+    const redraw = () => { clearTimeout(timer); timer = setTimeout(() => { draw(); save(); }, 120); };
+
+    input.value = store.get('hp.photo.text', '');
+    $('[data-by]').value = st.by;
+    $('[data-scale]').value = st.scale;
+    $('[data-mark]').checked = st.mark;
+    $('[data-phonetic]').checked = st.phonetic;
+    const setLang = () => { input.lang = st.phonetic ? 'en' : 'bn'; input.classList.toggle('font-serif', !st.phonetic); };
+    setLang();
+    for (const [attr, key] of [['data-size', 'size'], ['data-theme', 'theme'], ['data-font', 'font'], ['data-align', 'align']]) {
+        press(attr, st[key]);
+        phRoot.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener('click', () => { st[key] = b.getAttribute(attr); press(attr, st[key]); redraw(); }));
+    }
+    input.addEventListener('input', redraw);
+    $('[data-by]').addEventListener('input', (e) => { st.by = e.target.value.trim(); redraw(); });
+    $('[data-scale]').addEventListener('input', (e) => { st.scale = +e.target.value; redraw(); });
+    $('[data-mark]').addEventListener('change', (e) => { st.mark = e.target.checked; redraw(); });
+    $('[data-phonetic]').addEventListener('change', (e) => { st.phonetic = e.target.checked; setLang(); redraw(); });
+    $('[data-photo]').addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (!f.type.startsWith('image/')) { msg.textContent = 'এটা ছবির ফাইল নয়।'; return; }
+        try {
+            photo = typeof createImageBitmap === 'function' ? await createImageBitmap(f)
+                : await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = r.result; }; r.onerror = no; r.readAsDataURL(f); });
+            $('[data-photo-clear]').hidden = false;
+            msg.textContent = 'ছবি বসানো হয়েছে। লেখা সাদা হয়ে ছবির ওপরে বসবে।';
+            draw();
+        } catch (err) { msg.textContent = 'ছবিটা খোলা গেল না। অন্য ছবি (JPG বা PNG) দিয়ে দেখুন।'; }
+        e.target.value = '';
+    });
+    $('[data-photo-clear]').addEventListener('click', (e) => { photo = null; e.currentTarget.hidden = true; msg.textContent = 'ছবি সরানো হয়েছে।'; draw(); });
+    const name = () => `hatpakha-${st.size}.png`;
+    $('[data-save]').addEventListener('click', async () => { await draw(); canvas.toBlob((b) => { if (b) { download(b, name()); msg.textContent = 'ছবিটি নামানো হয়েছে।'; } }, 'image/png'); });
+    $('[data-share]').addEventListener('click', async () => { await draw(); shareCanvas(canvas, name(), '', msg); });
+    draw();
+}

@@ -2,6 +2,7 @@
 // The words 1–99 are passed in as the page passes them (from App\Support\BengaliBasics), as JSON on argv[2].
 import { describe, bnWords, enWords, indianGroups, parse } from '../../resources/js/tools/number-words.js';
 import { count, frequent } from '../../resources/js/tools/counter.js';
+import { score, speed, looksAnsi, norm } from '../../resources/js/tools/typing-test.js';
 
 const [wb, bd] = JSON.parse(process.argv[2]);
 const bad = [];
@@ -39,4 +40,21 @@ eq(c.paragraphs, 2);
 eq(count('ক্ষ').graphemes, 1);
 eq(count('').words, 0);
 eq(JSON.stringify(frequent('আকাশ নীল, আকাশ মেঘলা। আকাশে মেঘ; নীল নীল')), JSON.stringify([['নীল', 3], ['আকাশ', 2]]));
+
+// D377 typing test
+const T = ['আমি', 'বাংলায়', 'গান', 'গাই।'];
+let r = score(T, 'আমি বাংলায় গা');
+eq(r.right, 2); eq(r.current, 2); ok(r.currentOk, 'a word half typed is fine'); ok(!r.finished, 'not finished');
+r = score(T, 'আমি বাংলায় গন ');
+eq(r.right, 2); eq(r.wrong.length, 1); eq(r.wrong[0].want, 'গান');
+r = score(T, 'আমি বাংলায় গান গাই|');   // | for the দাঁড়ি, last word needs no space
+ok(r.finished && r.right === 4 && r.done === 4, 'finished: ' + JSON.stringify(r));
+r = score(['বাংলায়'], 'বাংলায়'.normalize('NFD') + ' ');   // decomposed য় from a phone keyboard
+eq(r.right, 1);
+eq(score(T, '').current, 0);
+eq(score(T, 'আমি বান').currentOk, false);
+eq(JSON.stringify(speed({ right: 30, done: 32 }, 60)), JSON.stringify({ wpm: 30, accuracy: 94 }));
+eq(speed({ right: 30, done: 30 }, 120).wpm, 15);
+ok(looksAnsi('Avwg evsjvq') && !looksAnsi('আমি') && !looksAnsi('১২'), 'Bijoy ANSI is recognised');
+eq(norm('ক\u200Dষ'), 'কষ');
 console.log(bad.length ? bad.join('\n') : 'ok');

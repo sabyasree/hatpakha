@@ -105,6 +105,9 @@ Route::controller(\App\Http\Controllers\ToolsController::class)->group(function 
     Route::get('/bangla-number-to-words', 'numbers')->name('tools.numbers');
     Route::get('/bangla-word-counter', 'counter')->name('tools.counter');
     Route::get('/bangla-date-converter', 'date')->name('tools.date');
+    Route::get('/bangla-age-calculator', 'age')->name('tools.age');   // D377
+    Route::get('/bangla-typing-test', 'typingTest')->name('tools.typing-test');
+    Route::get('/bangla-text-on-photo', 'photo')->name('tools.photo');
 });
 Route::get('/your-name-in-bengali', [\App\Http\Controllers\YourNameController::class, 'show'])->name('your-name');   // D359
 Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnController::class)->group(function () {

@@ -27,6 +27,7 @@
                     <h3 class="text-sm font-extrabold text-ink2">বাংলাদেশ</h3>
                     <p class="mt-1 font-serif text-3xl font-bold" data-bd>{{ $forward['bd'] }}</p>
                     <p class="text-ink2">{{ $forward['weekday'] }} · {{ $forward['bdSeason'] }}কাল</p>
+                    @if ($forward['bdOld'])<p class="mt-1 text-sm text-ink2" data-bd-old>২০১৯-এর আগের তারিখ, তখনকার নিয়মে (১৯৮৭ সালের বাংলা একাডেমি পঞ্জিকা)।</p>@endif
                     @if ($forward['bdUrl'])<a href="{{ $forward['bdUrl'] }}" class="mt-1 inline-flex min-h-11 items-center font-bold text-sky-night underline">পুরো মাসের ক্যালেন্ডার →</a>@endif
                 </section>
                 <section class="{{ $card }}">

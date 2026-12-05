@@ -17,8 +17,8 @@ use Illuminate\Http\Request;
 /** D376: হাতপাখার টুলস: a page per tool, each with its steps and questions; the writing never leaves the reader's browser. */
 class ToolsController extends Controller
 {
-    /** The first and last Gregorian days the Bangladesh date is given for (the revised calendar starts with 1426). */
-    public const BD_FROM = '2019-04-14';
+    /** The first and last Gregorian days the Bangladesh date is given for (from 1 বৈশাখ 1395, the 1987 rule, D377). */
+    public const BD_FROM = '1988-04-14';
 
     public const BD_TO = '2100-04-13';
 
@@ -75,7 +75,7 @@ class ToolsController extends Controller
             if (! $parsed) {
                 $error = 'তারিখটা বোঝা গেল না। ক্যালেন্ডার থেকে বেছে নিন।';
             } elseif ($asked < self::BD_FROM || $asked > self::BD_TO) {
-                $error = '১৪ এপ্রিল ২০১৯ থেকে ১৩ এপ্রিল ২১০০-এর মধ্যে একটা তারিখ বেছে নিন।';
+                $error = '১৪ এপ্রিল ১৯৮৮ থেকে ১৩ এপ্রিল ২১০০-এর মধ্যে একটা তারিখ বেছে নিন।';
             } else {
                 $day = $parsed;
             }
@@ -89,8 +89,8 @@ class ToolsController extends Controller
             $d = (int) self::ascii((string) $request->query('din'));
             $where = $request->query('where') === 'wb' ? 'wb' : 'bd';
             $reverse = ['y' => $y, 'm' => $m, 'd' => $d, 'where' => $where, 'date' => null, 'error' => null];
-            if ($m < 1 || $m > 12 || $d < 1 || $y < 1426 || $y > 1506) {
-                $reverse['error'] = 'সন ১৪২৬ থেকে ১৫০৬-এর মধ্যে, আর মাস ও তারিখ ঠিকঠাক দিন।';
+            if ($m < 1 || $m > 12 || $d < 1 || $y < BanglaDate::BD_FIRST_YEAR || $y > 1506) {
+                $reverse['error'] = 'সন ১৩৯৫ থেকে ১৫০৬-এর মধ্যে, আর মাস ও তারিখ ঠিকঠাক দিন।';
             } elseif ($where === 'bd') {
                 $len = BanglaDate::bdLengths($y + 594)[$m - 1];
                 $d > $len ? $reverse['error'] = BanglaDate::MONTHS[$m - 1].' '.Bn::num((string) $y).' (বাংলাদেশ) মাসে '.Bn::num((string) $len).' দিন।'
@@ -113,11 +113,68 @@ class ToolsController extends Controller
         }
 
         $title = 'ইংরেজি থেকে বাংলা তারিখ · English to Bangla Date Converter';
-        $description = 'ইংরেজি তারিখ থেকে বাংলা তারিখ, বার আর ঋতু, বাংলাদেশ ও পশ্চিমবঙ্গ দুই ক্যালেন্ডারে (২০১৯–২১০০); বাংলা থেকে ইংরেজিও। Date converter.';
+        $description = 'ইংরেজি তারিখ থেকে বাংলা তারিখ, বার আর ঋতু, বাংলাদেশ ও পশ্চিমবঙ্গ দুই ক্যালেন্ডারে (১৯৮৮–২১০০); বাংলা থেকে ইংরেজিও। Date converter.';
         // an answer page (?date=…) is for the reader, not for search: one indexed page, the tool itself
         $noindex = $request->hasAny(['date', 'sal', 'mas', 'din', 'where']);   // not ?fbclid= or ?utm_
 
         return $this->tool('bangla-date-converter', $title, $description, compact('forward', 'reverse', 'error', 'today', 'day') + ['asked' => $asked], $noindex);
+    }
+
+    /** D377 বয়স ক্যালকুলেটর: a plain GET form, worked out here (App\Support\Age); an answer page is noindex. */
+    public function age(Request $request)
+    {
+        $today = BanglaCalendarController::today();
+        $read = function (string $key) use ($request): ?CarbonImmutable {
+            $v = $request->query($key);
+
+            return is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && checkdate((int) substr($v, 5, 2), (int) substr($v, 8, 2), (int) substr($v, 0, 4))
+                ? CarbonImmutable::createFromFormat('!Y-m-d', $v) : null;
+        };
+        $born = $read('dob');
+        $on = $read('on') ?? $today;
+        $error = null;
+        $result = null;
+        if ($request->filled('dob')) {
+            if (! $born || ($request->filled('on') && ! $read('on'))) {
+                $error = 'তারিখটা বোঝা গেল না। ক্যালেন্ডার থেকে বেছে নিন।';
+            } elseif ($born->year < 1900 || $on->year > 2100) {
+                $error = '১৯০০ থেকে ২১০০ সালের মধ্যে তারিখ দিন।';
+            } elseif ($born->gt($on)) {
+                $error = 'জন্মতারিখ “কোন তারিখে বয়স”-এর পরে হতে পারে না।';
+            } else {
+                $age = \App\Support\Age::between($born, $on);
+                $next = \App\Support\Age::nextBirthday($born, $on);
+                $bd = $born->toDateString() >= self::BD_FROM ? BanglaDate::bd($born) : null;
+                $wb = BanglaDate::wb($born);
+                $result = $age + [
+                    'bornText' => $this->english($born), 'onText' => $this->english($on), 'isToday' => $on->equalTo($today),
+                    'weeks' => intdiv($age['days'], 7), 'weekDays' => $age['days'] % 7, 'months' => $age['y'] * 12 + $age['m'],
+                    'next' => $this->english($next), 'nextIn' => (int) $on->diffInDays($next), 'nextAge' => $next->year - $born->year,
+                    'bd' => $bd ? BanglaDate::text($bd) : null, 'wb' => $wb ? BanglaDate::text($wb) : null,
+                ];
+            }
+        }
+
+        return $this->tool('bangla-age-calculator', 'বয়স ক্যালকুলেটর: আজ বয়স কত (Age Calculator)',
+            'জন্মতারিখ দিন, বয়স কত বছর, মাস আর দিন দেখুন: আজ বা চাকরির বিজ্ঞপ্তির যেকোনো তারিখে। বাংলা জন্মতারিখ, জন্মের বার, পরের জন্মদিন। Age calculator.',
+            ['born' => $born, 'on' => $on, 'error' => $error, 'r' => $result, 'today' => $today], $request->hasAny(['dob', 'on']));
+    }
+
+    /** D377 টাইপিং স্পিড টেস্ট: the test runs in the browser (resources/js/tools.js); passages from App\Support\TypingPassages. */
+    public function typingTest()
+    {
+        return $this->tool('bangla-typing-test', 'বাংলা টাইপিং স্পিড টেস্ট · Bangla Typing Speed Test',
+            'মিনিটে কটা বাংলা শব্দ টাইপ করেন দেখুন: অভ্র, বিজয় (ইউনিকোড বা ANSI), ফোনের কিবোর্ড বা ইংরেজি অক্ষরে। নির্ভুলতা, ভুল শব্দ, চাকরির পরীক্ষার অনুশীলন। বিনামূল্যে।',
+            ['passages' => \App\Support\TypingPassages::LIST, 'passagesJson' => json_encode(
+                collect(\App\Support\TypingPassages::LIST)->map(fn ($p, $k) => ['key' => $k, 'title' => $p[0], 'level' => $p[1], 'text' => $p[2]])->values(),
+                JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)]);
+    }
+
+    /** D377 ছবিতে বাংলা লেখা: drawn on a canvas in the reader's browser; their photo never leaves it. */
+    public function photo()
+    {
+        return $this->tool('bangla-text-on-photo', 'ছবিতে বাংলা লেখা: বাংলা স্ট্যাটাস ছবি বানান · Bengali Text on Photo',
+            'বাংলা লেখা দিয়ে ফেসবুক, WhatsApp আর ইনস্টাগ্রামের ছবি বানান, নিজের ছবির ওপরেও। যুক্তাক্ষর ঠিকঠাক, তিন মাপ, বিনামূল্যে, অ্যাকাউন্ট লাগে না।');
     }
 
     /** One Gregorian day in both Bengali calendars. */
@@ -132,6 +189,7 @@ class ToolsController extends Controller
             'bd' => BanglaDate::text($bd), 'bdSeason' => BanglaDate::SEASONS[$bd[1] - 1], 'bdUrl' => BanglaCalendarController::offered($bd[0]) ? BanglaDate::url($bd[0], $bd[1]) : null,
             'wb' => $wb ? BanglaDate::text($wb) : null, 'wbSeason' => $wb ? BanglaDate::SEASONS[$wb[1] - 1] : null, 'wbUrl' => $wb && BanglaCalendarController::offered($wb[0]) ? BanglaDate::url($wb[0], $wb[1]) : null,
             'iso' => $g->toDateString(),
+            'bdOld' => $bd[0] < 1426,   // the 1987 rule (D377): said under the date
         ];
     }
 
@@ -159,7 +217,8 @@ class ToolsController extends Controller
         $t = Tools::LIST[$slug];
         $url = Tools::url($slug);
         $faq = Tools::faq($slug);
-        $seo = new Seo(title: $title, description: $description, canonical: $url, noindex: $noindex, image: asset('images/og/card-learn.jpg'),
+        $card = 'images/og/tool-'.$slug.'.jpg';   // D377: each tool's own share picture (scripts/make-tool-og.cjs)
+        $seo = new Seo(title: $title, description: $description, canonical: $url, noindex: $noindex, image: asset(is_file(public_path($card)) ? $card : 'images/og/card-learn.jpg'),
             jsonLd: array_values(array_filter([
                 JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['বাংলা টুলস', Tools::url()], [$t['short'], $url]]),   // as the visible breadcrumb
                 JsonLd::webApp($t['name'], $url, $t['what'], $t['en']),

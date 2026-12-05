@@ -23,6 +23,9 @@ final class BanglaDate
 
     public const EN = ['Boishakh', 'Joishtho', 'Asharh', 'Srabon', 'Bhadro', 'Ashwin', 'Kartik', 'Agrahayan', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
 
+    /** The first Bangladesh year we give dates for: 1395 (14 April 1988), the first whole year of the 1987 rule. */
+    public const BD_FIRST_YEAR = 1395;
+
     public const WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 
     public const SEASONS = ['গ্রীষ্ম', 'গ্রীষ্ম', 'বর্ষা', 'বর্ষা', 'শরৎ', 'শরৎ', 'হেমন্ত', 'হেমন্ত', 'শীত', 'শীত', 'বসন্ত', 'বসন্ত'];
@@ -49,6 +52,9 @@ final class BanglaDate
     public static function bdLengths(int $endYear): array
     {
         $leap = CarbonImmutable::create($endYear, 1, 1)->isLeapYear();
+        if ($endYear <= 2019) {   // 1425 and before: the 1987 rule
+            return [31, 31, 31, 31, 31, 30, 30, 30, 30, 30, $leap ? 31 : 30, 30];
+        }
 
         return [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, $leap ? 30 : 29, 30];
     }
