@@ -30,7 +30,7 @@ class ReaderExperienceTest extends TestCase
     public function test_the_home_page_is_the_same_for_everyone_with_more_new_pieces_under_todays(): void
     {
         foreach (range(1, 6) as $n) {
-            $this->makePost(['slug' => 'notun-'.$n, 'title' => 'নতুন লেখা '.$n, 'published_at' => now()->subHours($n)]);
+            $this->makePost(['slug' => 'notun-'.$n, 'title' => 'পরখের লেখা '.$n, 'published_at' => now()->subHours($n)]);
         }
         $res = $this->get('/')->assertOk();
         $html = $res->getContent();
@@ -41,7 +41,7 @@ class ReaderExperienceTest extends TestCase
         // D368: "আজকের লেখা": one large card and three rows
         $grid = substr($html, strpos($html, 'id="today-h"'));
         $grid = substr($grid, 0, strpos($grid, '</section>'));
-        $this->assertSame(4, substr_count($grid, 'নতুন লেখা '), 'Four pieces');
+        $this->assertSame(4, substr_count($grid, 'পরখের লেখা '), 'Four pieces');
         $this->assertStringContainsString('এই মাসের সংখ্যা', $html, 'The phone band offers this month\'s issue');
         $this->assertStringNotContainsString('যেখানে থেমেছিলেন', $html);
     }

@@ -219,7 +219,7 @@
         <section class="mx-auto max-w-[1320px] px-4 py-6 sm:px-5 lg:order-1 lg:col-span-12 lg:mx-0 lg:max-w-none lg:p-0 {{ $serials->isNotEmpty() ? 'xl:col-span-8' : '' }}" aria-labelledby="today-h" data-home="today">
             <div class="flex items-baseline justify-between gap-3 {{ $bandHead }}">
                 <h2 id="today-h" class="font-display text-[26px] font-extrabold md:text-4xl {{ $bandH2 }}">আজকের লেখা</h2>
-                <a href="{{ \App\Support\Url::to('/archive') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night" aria-label="সব নতুন লেখা">সব →</a>
+                <a href="{{ \App\Support\Url::to('/notun-lekha') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night" aria-label="গত পাঁচ দিনের সব নতুন লেখা">সব নতুন লেখা →</a>
             </div>
             <div class="mt-3 grid gap-4 md:grid-cols-[1.15fr_1fr] md:items-start md:gap-8 lg:mt-0 lg:grid-cols-[5fr_3fr] lg:gap-6">
                 @php $f = $todayPieces->first(); @endphp

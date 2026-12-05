@@ -138,6 +138,78 @@ class ArchiveController extends Controller
         return view('archive-index', compact('years', 'issues', 'latestIssue', 'olderIssues', 'sections', 'total', 'seo', 'collections', 'shelves'));
     }
 
+    /** D382: how many days /notun-lekha/ covers, and pieces per page. */
+    public const LATEST_DAYS = 5;
+
+    public const LATEST_PER_PAGE = 20;
+
+    public const WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+
+    /**
+     * D382 (owner: "আজকের লেখা → সব" went to the archive): /notun-lekha/, every piece of the last five days as India
+     * sees them, newest first, under a heading per day, 20 a page. ?din=YYYY-MM-DD narrows it to one of those days
+     * (kept out of Google). The children's pieces stay on their own pages, as on the home page.
+     */
+    public function latest(Request $request)
+    {
+        $tz = 'Asia/Kolkata';
+        $today = now($tz)->startOfDay();
+        $from = $today->copy()->subDays(self::LATEST_DAYS - 1);
+        $base = fn () => Post::published()->whereDoesntHave('section', fn ($query) => $query->where('slug', Section::KIDS))
+            ->where('published_at', '>=', $from->copy()->utc());
+
+        // the days with pieces, newest first: date => [label, count]
+        $counts = $base()->pluck('published_at')->countBy(fn ($t) => $t->copy()->setTimezone($tz)->format('Y-m-d'));
+        $days = [];
+        for ($d = $today->copy(); $d->gte($from); $d->subDay()) {
+            $key = $d->format('Y-m-d');
+            $days[$key] = ['label' => self::dayLabel($d, $today), 'n' => (int) ($counts[$key] ?? 0)];
+        }
+        $din = array_key_exists((string) $request->query('din'), $days) ? (string) $request->query('din') : null;
+
+        $query = $base()->with(['authors', 'section']);
+        if ($din) {
+            $start = \Illuminate\Support\Carbon::parse($din, $tz);
+            $query->whereBetween('published_at', [$start->copy()->utc(), $start->copy()->endOfDay()->utc()]);
+        }
+        $posts = $query->latest('published_at')->paginate(self::LATEST_PER_PAGE)->withQueryString();
+        abort_if($posts->currentPage() > max(1, $posts->lastPage()), 404);
+
+        // nothing in five days: the newest pieces still, said plainly (no empty page)
+        $older = $posts->total() === 0 && ! $din
+            ? Post::published()->with(['authors', 'section'])->whereDoesntHave('section', fn ($query) => $query->where('slug', Section::KIDS))->latest('published_at')->limit(10)->get()
+            : collect();
+
+        $page = $posts->currentPage();
+        $seo = new Seo(
+            title: 'নতুন লেখা: গত পাঁচ দিনের কবিতা, গল্প ও প্রবন্ধ'.($page > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $page) : ''),
+            description: 'হাতপাখায় গত পাঁচ দিনে প্রকাশিত সব নতুন লেখা: কবিতা, গল্প, প্রবন্ধ, দিন ধরে সাজানো, নতুন থেকে পুরনো।',
+            canonical: $din ? \App\Support\Url::to('/notun-lekha') : ($page > 1 ? \App\Support\Url::page($request, $page) : \App\Support\Url::to('/notun-lekha')),
+            noindex: $din !== null || $page > 1,
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['নতুন লেখা', \App\Support\Url::to('/notun-lekha')]])],
+        );
+        if ($posts->total() > 0 || $older->isNotEmpty()) {
+            \App\Support\Ads::allow();
+        }
+
+        // the pieces of this page under their day
+        $dayOf = fn ($t) => $t?->copy()->setTimezone($tz)->format('Y-m-d');
+        $groups = $posts->getCollection()->groupBy(fn ($p) => $dayOf($p->published_at));
+        // the first day on this page began on the page before ("আগের পাতার পর")
+        $continued = $posts->currentPage() > 1 && $posts->isNotEmpty() && $dayOf($posts->first()->published_at) === $dayOf(
+            (clone $query)->latest('published_at')->offset(($posts->currentPage() - 1) * self::LATEST_PER_PAGE - 1)->limit(1)->first()?->published_at);
+
+        return view('latest', compact('posts', 'groups', 'days', 'din', 'seo', 'older', 'continued'));
+    }
+
+    /** "আজ", "গতকাল", or the weekday; the date follows in the view. */
+    public static function dayLabel(\Carbon\CarbonInterface $d, \Carbon\CarbonInterface $today): string
+    {
+        $ago = (int) $d->copy()->startOfDay()->diffInDays($today->copy()->startOfDay(), true);
+
+        return match ($ago) { 0 => 'আজ', 1 => 'গতকাল', default => self::WEEKDAYS[$d->dayOfWeek] };
+    }
+
     /** /sonkha/: every issue, newest first, grouped by year (owner, 2026-11-12). */
     public function issues()
     {

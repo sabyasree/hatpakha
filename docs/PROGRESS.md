@@ -553,6 +553,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Tools review round (D379): SEO titles and links, share bar, next steps, Word CV/biodata, age limit, typing target, own ad units, tool_use events, phone UX fixes.
 - [x] Six new tool pages (D380): Unicode → Bijoy, printable calendar PDF, photo/signature resizer, land measure converter, GPA calculator, invitation card. Tool marketing posts dropped by the owner.
 - [x] Biodata / CV maker removed by the owner (D381); `/bangla-biodata/` 301s to `/tools/`.
+- [x] নতুন লেখা page `/notun-lekha/` (D382): the last five days by day, 20 a page; the home page's "সব" now goes there, not the archive.
 - [ ] Owner: decide the font weight (CLS) item from D379; create AdSense units ADSENSE_SLOT_TOOL and ADSENSE_SLOT_TOOL_FAQ.
 - [ ] Tools next: check Search Console for tool queries a month after launch (pre-2019 dates, share pictures and the typing test: done, D377)
 - [x] Footer refinements (D375b): খুঁজে পড়ুন its own column; প্রতিদিন and হাতপাখা সম্পর্কে headings; one install button per device; English in the bottom line.

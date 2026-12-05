@@ -12,6 +12,7 @@
         [[Url::to('/lekhok'), __('লেখকেরা'), __('সব লেখক, নাম ধরে')], [Url::to('/pathoker-pochhondo'), __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')]],
         collect($prShelves)->map(fn ($name, $slug) => [Url::to('/tak/'.$slug), __($name), __(\App\Http\Controllers\ShelfController::SHELVES[$slug][1] ?? '')])->values()->all(),
         \App\Models\Collection::live() ? [[Url::to('/sonkolon'), __('সংকলন'), __('বিষয় ধরে বাছাই করা লেখা')]] : [],
+        [[Url::to('/notun-lekha'), __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')]],
         [[Url::to('/archive'), __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num('2012')])]],
     );
     $prIssue = $hpIssue ?? null;
