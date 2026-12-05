@@ -232,6 +232,17 @@ final class JsonLd
             'description' => $description, 'author' => self::org(), 'publisher' => self::org()], fn ($v) => $v !== null);
     }
 
+    /** Tagore's English Gitanjali (1912): the book, or one poem of it ($n), as the thing a study page is about. */
+    public static function gitanjali(?int $n = null, ?string $firstLine = null): array
+    {
+        $book = ['@type' => 'Book', 'name' => 'Gitanjali (Song Offerings)', 'inLanguage' => 'en', 'datePublished' => '1912',
+            'author' => ['@type' => 'Person', 'name' => 'Rabindranath Tagore', 'sameAs' => 'https://en.wikipedia.org/wiki/Rabindranath_Tagore'],
+            'publisher' => ['@type' => 'Organization', 'name' => 'The India Society, London'], 'url' => \App\Support\Gitanjali::url()];
+
+        return $n === null ? $book : ['@type' => 'CreativeWork', 'genre' => 'Poem', 'name' => 'Gitanjali '.$n.': '.$firstLine, 'position' => $n,
+            'inLanguage' => 'en', 'author' => $book['author'], 'isPartOf' => $book];
+    }
+
     /** D376: a free tool that runs in the browser. */
     public static function webApp(string $name, string $url, string $description, string $alternate = ''): array
     {

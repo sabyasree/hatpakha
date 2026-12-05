@@ -158,6 +158,7 @@ class SitemapController extends Controller
                 ->push(['loc' => Url::to('/lekhar-dak'), 'lastmod' => now()->startOfDay(), 'image' => null])   // লেখার ডাক (2026-11-24)
                 ->push(['loc' => Url::to('/golpo-kobita-likhun'), 'lastmod' => null, 'image' => null])   // for writers who search (2026-11-28)
                 ->push(['loc' => Url::to('/hatpakhay-ki-ache'), 'lastmod' => null, 'image' => null])   // what Hatpakha offers (2026-11-29)
+                ->concat(\App\Support\Gitanjali::sitemap())   // the Gitanjali study pages, in English
                 ->concat(self::janun()),   // D301: জেনে রাখুন, only what is live
             $type === 'issues' => Issue::live()->get()->map(fn ($i) => ['loc' => $i->url(), 'lastmod' => $i->updated_at, 'image' => null]),
         };
@@ -233,6 +234,9 @@ class SitemapController extends Controller
             $img = $lk === '/worksheets' ? \App\Http\Controllers\LearnController::preview('chart-alphabet')
                 : (isset(\App\Support\LearnCourse::units()[ltrim($lk, '/')]) ? \App\Http\Controllers\LearnController::preview(ltrim($lk, '/').'-1') : null);   // D324: worksheet pictures
             $cal->push(['loc' => Url::to('/janun/learn-bengali'.$lk), 'lastmod' => $learnMod, 'image' => $img]);
+        }
+        foreach (array_merge([null], array_keys(\App\Support\BengaliWords::TOPICS)) as $topic) {   // the English word lists by topic
+            $cal->push(['loc' => \App\Support\BengaliWords::url($topic), 'lastmod' => $learnMod, 'image' => null]);
         }
         $live = array_filter(JanunController::live(), fn ($pages, $s) => $pages->isNotEmpty() || ($s === 'puja' && $times !== []), ARRAY_FILTER_USE_BOTH);
         if ($live === []) {

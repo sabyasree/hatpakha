@@ -33,6 +33,9 @@ New writers' poems and stories bring almost no searches; they keep readers on th
 - `/notun-lekha/` has an ad every 10 pieces and one at the end, at most 3 (same rule as other lists).
 - Checked on the live site: AdSense scripts are not blocked, ads.txt is right, and Google's consent message for Europe loads.
 
+### English (D384)
+- Bengali words for English speakers (16 topic lists) and Tagore's Gitanjali in English for students (12 poems): readers abroad and Indian students, a higher ad rate than Bengali-only pages.
+
 ### Weeks 1–6 (Dec – mid-Jan): be ready before the searches rise
 | What | Who |
 |---|---|

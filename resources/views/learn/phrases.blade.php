@@ -24,6 +24,7 @@
         <x-ad-slot spot="english" :height="250" />
         <div class="mt-4 flex flex-wrap gap-x-4">
             <a href="{{ $C::url('numbers') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Bengali numbers 1 to 100 →</a>
+            <a href="{{ \App\Support\BengaliWords::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Bengali words by topic →</a>
             <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Your name in Bengali →</a>
             <a href="{{ $C::url('english') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Learn to read Bengali, free →</a>
         </div>
