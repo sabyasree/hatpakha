@@ -57,7 +57,8 @@ if (bijoyRoot) {
         bijoy: { in: 'বিজয়ের লেখা এখানে পেস্ট করুন', out: 'ইউনিকোড বাংলা', placeholder: 'Avwg evsjvq Mvb MvB', inLang: 'en', outLang: 'bn', outFont: 'font-serif text-xl' },
         unicode: { in: 'ইউনিকোড বাংলা এখানে দিন', out: 'বিজয় (Word-এ ফন্ট SutonnyMJ করলে বাংলা দেখাবে)', placeholder: 'আমি বাংলায় গান গাই', inLang: 'bn', outLang: 'en', outFont: 'font-mono text-lg' },
     };
-    let dir = store.get('hp.bijoy.dir', 'bijoy') === 'unicode' ? 'unicode' : 'bijoy';
+    // D380: /unicode-to-bijoy/ always opens the other way round (its own search); /bijoy-converter/ remembers the last choice
+    let dir = bijoyRoot.dataset.startDir === 'unicode' ? 'unicode' : (store.get('hp.bijoy.dir', 'bijoy') === 'unicode' ? 'unicode' : 'bijoy');
     let lib = null;
     let docx = null;
     let lastFile = null;   // {buffer, name} of the Word file, to convert again with "সব লেখা"
@@ -916,4 +917,54 @@ if (bioRoot) {
         press(); buildForm(); render();
         document.fonts.ready.then(render);
     })();
+}
+
+// D380: the newer tools keep their code in their own file, fetched only on their own page; they get the shared helpers
+const ownTools = {
+    resizer: () => import('./tools/resizer-page.js'),
+    gpa: () => import('./tools/gpa-page.js'),
+    invitation: () => import('./tools/invitation-page.js'),
+    land: () => import('./tools/land-page.js'),
+};
+const ownRoot = document.querySelector('[data-tool]');
+if (ownRoot && ownTools[ownRoot.dataset.tool]) {
+    ownTools[ownRoot.dataset.tool]().then((m) => m.init(ownRoot, { bn, store, used, copy, download, shareCanvas, printOnly }));
+}
+
+// D380 বাংলা ক্যালেন্ডার PDF: the layout and paper choice, and printing only the year's sheet
+const calRoot = document.querySelector('[data-tool="calendar-pdf"]');
+if (calRoot) {
+    const sheet = calRoot.querySelector('[data-cal-sheet]');
+    const st = { layout: store.get('hp.calpdf.layout', 'one') === 'six' ? 'six' : 'one', paper: store.get('hp.calpdf.paper', 'a4') === 'letter' ? 'letter' : 'a4' };
+    const press = () => {
+        calRoot.querySelectorAll('[data-cal-layout]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.calLayout === st.layout)));
+        calRoot.querySelectorAll('[data-cal-paper]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.calPaper === st.paper)));
+        sheet.dataset.layout = st.layout;
+    };
+    calRoot.querySelectorAll('[data-cal-layout]').forEach((b) => b.addEventListener('click', () => { st.layout = b.dataset.calLayout; store.set('hp.calpdf.layout', st.layout); press(); }));
+    calRoot.querySelectorAll('[data-cal-paper]').forEach((b) => b.addEventListener('click', () => { st.paper = b.dataset.calPaper; store.set('hp.calpdf.paper', st.paper); press(); }));
+    calRoot.querySelector('[data-cal-go]').addEventListener('click', async () => { await document.fonts.ready; print(); });
+    calRoot.querySelector('[data-cal-tools]').hidden = false;
+    // a page per month, or six months to a page, each page with the year's name on top
+    const printCopy = () => {
+        const out = document.createElement('div');
+        out.dataset.layout = st.layout;
+        out.lang = 'bn';
+        const months = [...sheet.querySelectorAll('.cal-month')];
+        const per = st.layout === 'six' ? 6 : 1;
+        for (let i = 0; i < months.length; i += per) {
+            const page = document.createElement('div');
+            page.className = 'cal-page';
+            const h = document.createElement('h1');
+            h.textContent = sheet.dataset.calTitle;
+            const body = document.createElement('div');
+            if (per > 1) body.className = 'cal-six';
+            months.slice(i, i + per).forEach((m) => body.append(m.cloneNode(true)));
+            page.append(h, body);
+            out.append(page);
+        }
+        return out;
+    };
+    printOnly(printCopy, () => st.paper);
+    press();
 }

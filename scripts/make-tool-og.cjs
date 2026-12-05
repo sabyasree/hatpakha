@@ -19,6 +19,13 @@ const example = {
   'bangla-text-fixer': ['আিম েতামােক', 'আমি তোমাকে'],
   'bangla-handwriting-sheet': ['নাম বা শব্দ', 'দেখে লেখা · বোলানো · নিজে লেখা'],
   'bangla-biodata': ['ঘর ভরুন', 'জীবনবৃত্তান্ত · বায়োডাটা PDF'],
+  // D380
+  'unicode-to-bijoy': ['আমি বাংলায় গান গাই', 'Avwg evsjvq Mvb MvB'],
+  'bangla-calendar-pdf': ['বঙ্গাব্দ ১৪৩৩', '১২ মাস · ছাপার PDF'],
+  'photo-signature-resizer': ['ছবি ৩০০×৩০০, স্বাক্ষর ৩০০×৮০', 'চাকরির আবেদনের মাপে'],
+  'land-measurement-converter': ['৩৩ শতক', '১৯ কাঠা ১৫.৪৪ ছটাক'],
+  'gpa-calculator': ['৯ বিষয় + চতুর্থ বিষয়', 'জিপিএ ৪.৭২'],
+  'bangla-invitation-card': ['নাম · তারিখ · ঠিকানা', 'নিমন্ত্রণপত্রের ছবি'],
 };
 const card = (name, [a, b]) => `<link rel="stylesheet" href="${base}/fonts/fonts.css"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:'Anek Bangla',sans-serif;color:#13212C;background:#FFFBF4;position:relative;overflow:hidden}</style>
 <body>

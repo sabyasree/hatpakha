@@ -241,6 +241,63 @@ class ToolsController extends Controller
             'ইংরেজি অক্ষরে লিখুন, বাংলা হয়ে যাবে: ami → আমি। যুক্তাক্ষর, বানানের বিকল্প, বাংলা অঙ্ক। কিছু ইনস্টল করতে হয় না। Bangla typing online.', view: 'typing');
     }
 
+    /** D380 ইউনিকোড থেকে বিজয়: the same converter as /bijoy-converter/, opened the other way round (its own search). */
+    public function unicodeToBijoy()
+    {
+        return $this->tool('unicode-to-bijoy', 'ইউনিকোড থেকে বিজয় কনভার্টার · Unicode to Bijoy',
+            'ইউনিকোড বাংলা (অভ্র, ফোন, ফেসবুক) থেকে বিজয় SutonnyMJ: লেখা পেস্ট করুন বা পুরো Word ফাইল দিন, সাজসজ্জা ঠিক থাকে। ছাপাখানা আর ইলাস্ট্রেটরের জন্য।',
+            ['start' => 'unicode'], false, 'tools.bijoy-converter');
+    }
+
+    /**
+     * D380 বাংলা ক্যালেন্ডার PDF: a whole Bengali year, month by month, drawn here from the calendar's own data
+     * (BanglaCalendarController::grids: Bangladesh by rule, West Bengal only for months checked against a পঞ্জিকা, D303)
+     * and printed or saved as PDF in the browser. ?sal= and ?cal= pages are the same page with a choice made: noindex.
+     */
+    public function calendarPdf(Request $request)
+    {
+        $now = BanglaDate::bd(BanglaCalendarController::today())[0];
+        $years = array_values(array_filter(range(BanglaCalendarController::FIRST_YEAR, $now + 1), [BanglaCalendarController::class, 'offered']));
+        $asked = (int) strtr((string) $request->query('sal', ''), ['০' => 0, '১' => 1, '২' => 2, '৩' => 3, '৪' => 4, '৫' => 5, '৬' => 6, '৭' => 7, '৮' => 8, '৯' => 9]);
+        $year = in_array($asked, $years, true) ? $asked : $now;
+        $cal = $request->query('cal') === 'wb' ? 'wb' : 'bd';
+        $months = collect(range(1, 12))->map(fn ($m) => ['month' => $m, 'grid' => BanglaCalendarController::grids($year, $m)[$cal]])->all();
+        $gy = ($year + 593).'-'.substr((string) ($year + 594), 2);
+
+        return $this->tool('bangla-calendar-pdf', 'বাংলা ক্যালেন্ডার '.Bn::num((string) $now).' PDF ('.($now + 593).'-'.substr((string) ($now + 594), 2).') · Printable',
+            'বঙ্গাব্দ '.Bn::num((string) $now).'-এর পুরো বাংলা ক্যালেন্ডার ছেপে নিন বা PDF রাখুন: বৈশাখ থেকে চৈত্র, ইংরেজি তারিখের পাশে বাংলা তারিখ, পুজো-পার্বণ। বাংলাদেশ বা পশ্চিমবঙ্গ, A4 বা Letter।',
+            ['years' => $years, 'year' => $year, 'cal' => $cal, 'months' => $months, 'gy' => $gy], $request->hasAny(['sal', 'cal']));
+    }
+
+    /** D380 ছবি ও স্বাক্ষর রিসাইজ: cropped, resized and squeezed under a size limit in the browser (resources/js/tools/resizer-page.js). */
+    public function resizer()
+    {
+        return $this->tool('photo-signature-resizer', 'ছবি ও স্বাক্ষর রিসাইজ (৩০০×৩০০, ৩০০×৮০) · Photo Resizer',
+            'চাকরির অনলাইন আবেদনের ছবি ৩০০×৩০০ পিক্সেল আর স্বাক্ষর ৩০০×৮০ পিক্সেল, ১০০ KB বা ৬০ KB-র মধ্যে: কেটে, মাপ করে, নামিয়ে নিন। নিজের মাপও দেওয়া যায়।');
+    }
+
+    /** D380 জমির মাপ: worked out in the browser from App\Support\LandUnits (the units and their sources). */
+    public function land()
+    {
+        return $this->tool('land-measurement-converter', 'জমির মাপ: শতক, কাঠা, বিঘা, একর হিসাব · Land Converter',
+            'শতক থেকে কাঠা, বিঘা, একর, বর্গফুট, বর্গমিটার, হেক্টর: যেকোনো একটা মাপ দিন, বাকি সব সঙ্গে সঙ্গে। এলাকাভেদে বিঘা ও কানির মাপ নিজে বসান।',
+            ['units' => \App\Support\LandUnits::UNITS]);
+    }
+
+    /** D380 জিপিএ ক্যালকুলেটর: SSC/HSC (with the 4th subject) and the UGC university scale, in the browser (resources/js/tools/gpa.js). */
+    public function gpa()
+    {
+        return $this->tool('gpa-calculator', 'জিপিএ ক্যালকুলেটর: SSC, HSC ও CGPA · GPA Calculator',
+            'এসএসসি ও এইচএসসির জিপিএ হিসাব করুন, চতুর্থ বিষয়ের বাড়তি পয়েন্টসহ; বিশ্ববিদ্যালয়ের সিজিপিএ, ক্রেডিট ধরে (ইউজিসির গ্রেড)। নম্বর বা গ্রেড দিন।');
+    }
+
+    /** D380 নিমন্ত্রণপত্র: drawn on a canvas in the reader's browser (resources/js/tools/invitation-page.js); nothing is sent. */
+    public function invitation()
+    {
+        return $this->tool('bangla-invitation-card', 'নিমন্ত্রণপত্র বানান: বিয়ে, অন্নপ্রাশন · Invitation Card',
+            'বাংলায় বিয়ে, বৌভাত, অন্নপ্রাশন, জন্মদিন, পুজো বা গৃহপ্রবেশের নিমন্ত্রণপত্র: নাম, দিন, সময়, ঠিকানা লিখুন; ছবি হিসেবে WhatsApp-এ পাঠান বা ছাপুন।');
+    }
+
     private function tool(string $slug, string $title, string $description, array $data = [], bool $noindex = false, ?string $view = null)
     {
         $t = Tools::LIST[$slug];

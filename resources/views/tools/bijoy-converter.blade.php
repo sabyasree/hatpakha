@@ -5,9 +5,14 @@
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="bijoy">
+    {{-- D380: the same page serves /unicode-to-bijoy/, opened the other way round, with its own heading --}}
+    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="bijoy" @if (($start ?? null) === 'unicode') data-start-dir="unicode" @endif>
         <x-side-ad :wide="true" />
-        @include('tools.partials.head', ['h1' => 'বিজয় ⇄ ইউনিকোড কনভার্টার', 'lead' => 'বিজয়ে (SutonnyMJ) লেখা পেস্ট করুন, ইউনিকোড বাংলা পাবেন: ফেসবুক, ই-মেল আর ওয়েবসাইটে চলবে। উল্টোটাও হয়। পুরো Word ফাইলও দিতে পারেন।', 'leadEn' => 'Bijoy to Unicode and Unicode to Bijoy, text or Word files.'])
+        @if (($start ?? null) === 'unicode')
+            @include('tools.partials.head', ['h1' => 'ইউনিকোড থেকে বিজয় কনভার্টার', 'lead' => 'অভ্র, ফোন বা ফেসবুকের ইউনিকোড বাংলা পেস্ট করুন, বিজয় (SutonnyMJ) পাবেন: ছাপাখানা, ইলাস্ট্রেটর, ফটোশপ আর পুরোনো ফাইলের জন্য। পুরো Word ফাইলও দিতে পারেন।', 'leadEn' => 'Unicode to Bijoy (SutonnyMJ), text or Word files.'])
+        @else
+            @include('tools.partials.head', ['h1' => 'বিজয় ⇄ ইউনিকোড কনভার্টার', 'lead' => 'বিজয়ে (SutonnyMJ) লেখা পেস্ট করুন, ইউনিকোড বাংলা পাবেন: ফেসবুক, ই-মেল আর ওয়েবসাইটে চলবে। উল্টোটাও হয়। পুরো Word ফাইলও দিতে পারেন।', 'leadEn' => 'Bijoy to Unicode and Unicode to Bijoy, text or Word files.'])
+        @endif
 
         <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="কোন দিকে বদলাবেন">
             <button type="button" data-dir="bijoy" aria-pressed="true" class="min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white">বিজয় → ইউনিকোড</button>

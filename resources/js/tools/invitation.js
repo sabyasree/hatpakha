@@ -1,0 +1,114 @@
+// D380 নিমন্ত্রণপত্র: the occasions' plain wording and the text arithmetic of the card, with no browser in it
+// (tested by tests/js/invitation.check.mjs). Standard, everyday phrasing only: no poems, quotations or verses.
+
+export const OCCASIONS = {
+    biye: {
+        label: 'বিয়ে', heading: 'শুভ বিবাহ', names: 'পাত্র ও পাত্রীর নাম', namesHint: 'যেমন: অমিত ও শ্রেয়া',
+        text: 'এই শুভ বিবাহ উপলক্ষে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। আপনাদের উপস্থিতি ও আশীর্বাদ একান্ত কাম্য।',
+    },
+    bouvat: {
+        label: 'বৌভাত', heading: 'শুভ বৌভাত', names: 'নবদম্পতির নাম', namesHint: 'যেমন: অমিত ও শ্রেয়া',
+        text: 'এই বৌভাত উপলক্ষে প্রীতিভোজে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। নবদম্পতিকে আশীর্বাদ করতে আপনার উপস্থিতি একান্ত কাম্য।',
+    },
+    annaprashan: {
+        label: 'অন্নপ্রাশন', heading: 'শুভ অন্নপ্রাশন', names: 'শিশুর নাম', namesHint: 'যেমন: ঋদ্ধি',
+        text: 'আমাদের সন্তানের শুভ অন্নপ্রাশন উপলক্ষে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। শিশুকে আশীর্বাদ করতে আপনার উপস্থিতি একান্ত কাম্য।',
+    },
+    jonmodin: {
+        label: 'জন্মদিন', heading: 'শুভ জন্মদিন', names: 'যার জন্মদিন', namesHint: 'যেমন: তিতলি (৫ বছর)',
+        text: 'জন্মদিনের আনন্দে আমাদের সঙ্গে যোগ দিতে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই।',
+    },
+    pujo: {
+        label: 'পুজো', heading: 'পূজার নিমন্ত্রণ', names: 'কোন পূজা', namesHint: 'যেমন: শ্রীশ্রী লক্ষ্মীপূজা',
+        text: 'আমাদের বাড়ির এই পূজা উপলক্ষে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। আপনার উপস্থিতি একান্ত কাম্য।',
+    },
+    grihoprobesh: {
+        label: 'গৃহপ্রবেশ', heading: 'শুভ গৃহপ্রবেশ', names: 'পরিবারের নাম', namesHint: 'যেমন: দত্ত পরিবার',
+        text: 'আমাদের নতুন বাড়ির গৃহপ্রবেশ উপলক্ষে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। আপনার উপস্থিতি একান্ত কাম্য।',
+    },
+    akika: {
+        label: 'আকিকা', heading: 'আকিকার দাওয়াত', names: 'শিশুর নাম', namesHint: 'যেমন: আরিয়ান',
+        text: 'আমাদের সন্তানের আকিকা উপলক্ষে আপনাকে সপরিবারে দাওয়াত জানাই। শিশুর জন্য দোয়া করতে আপনার উপস্থিতি একান্ত কাম্য।',
+    },
+    onno: {
+        label: 'অন্য অনুষ্ঠান', heading: 'সাদর আমন্ত্রণ', names: 'অনুষ্ঠানের নাম', namesHint: 'যেমন: বার্ষিক মিলনোৎসব',
+        text: 'এই অনুষ্ঠানে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। আপনার উপস্থিতি একান্ত কাম্য।',
+    },
+};
+
+const DIGITS = '০১২৩৪৫৬৭৮৯';
+/** Latin digits → Bengali digits, nothing else changed (no thousands commas: years stay "২০২৭"). */
+export const bnDigits = (s) => String(s).replace(/\d/g, (d) => DIGITS[d]);
+
+const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+const DAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+
+/** "2027-02-14" → "রবিবার, ১৪ ফেব্রুয়ারি ২০২৭"; '' for anything that is not a real date. */
+export function bnDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return '';
+    const [y, mo, d] = [+m[1], +m[2], +m[3]];
+    const t = new Date(Date.UTC(y, mo - 1, d));
+    if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return '';
+    return `${DAYS[t.getUTCDay()]}, ${bnDigits(d)} ${MONTHS[mo - 1]} ${bnDigits(y)}`;
+}
+
+/**
+ * Lines that fit a width, breaking at spaces (Bengali has no hyphenation); the reader's own line breaks are kept.
+ * measure(text) → width. A single word wider than the line stays whole on its own line (fitFont then shrinks it).
+ */
+export function wrapLines(text, width, measure) {
+    const lines = [];
+    for (const para of String(text).split('\n')) {
+        let line = '';
+        for (const w of para.split(/[ \t]+/).filter(Boolean)) {
+            const next = line ? line + ' ' + w : w;
+            if (line && measure(next) > width) { lines.push(line); line = w; } else line = next;
+        }
+        lines.push(line);
+    }
+    while (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+    return lines;
+}
+
+/**
+ * The largest font size (from start down to min) at which the text fits the box: every line no wider than width,
+ * at most maxLines lines, and the lines (× lineHeight) no taller than height. measureAt(size) → measure(text).
+ * Returns { size, lines, fits }.
+ */
+export function fitFont(text, { width, height = Infinity, start, min = 12, lineHeight = 1.5, maxLines = Infinity, measureAt }) {
+    let last = null;
+    for (let size = start; size >= min; size -= Math.max(1, Math.round(size / 40))) {
+        const m = measureAt(size);
+        const lines = wrapLines(text, width, m);
+        last = { size, lines, fits: false };
+        if (lines.length <= maxLines && lines.length * size * lineHeight <= height && lines.every((l) => m(l) <= width)) return { ...last, fits: true };
+    }
+    return last ?? { size: min, lines: wrapLines(text, width, measureAt(min)), fits: false };
+}
+
+/** The card's parts in order, empty ones left off. */
+export function parts(f) {
+    const t = (v) => String(v ?? '').trim();
+    return [
+        ['heading', t(f.heading)],
+        ['names', t(f.names)],
+        ['text', t(f.text)],
+        ['date', bnDate(f.date)],
+        ['time', t(f.time)],
+        ['venue', t(f.venue)],
+        ['from', t(f.from)],
+        ['phone', t(f.phone) ? 'যোগাযোগ: ' + t(f.phone) : ''],
+    ].filter(([, v]) => v);
+}
+
+/** When the occasion changes, a field the reader never changed follows the new occasion; their own words stay. */
+export function switchOccasion(fields, from, to) {
+    const a = OCCASIONS[from]; const b = OCCASIONS[to];
+    if (!b) return fields;
+    const next = { ...fields };
+    for (const k of ['heading', 'text']) {
+        if (!String(fields[k] ?? '').trim() || (a && fields[k] === a[k])) next[k] = b[k];
+    }
+    return next;
+}

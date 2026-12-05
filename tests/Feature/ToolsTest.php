@@ -235,7 +235,7 @@ class ToolsTest extends TestCase
                 $bd[$n] = $w;
             }
         }
-        foreach ([['docx'], ['tools', json_encode([$wb, $bd], JSON_UNESCAPED_UNICODE)]] as $args) {
+        foreach ([['docx'], ['gpa'], ['resizer'], ['invitation'], ['land', json_encode(\App\Support\LandUnits::UNITS, JSON_UNESCAPED_UNICODE)], ['tools', json_encode([$wb, $bd], JSON_UNESCAPED_UNICODE)]] as $args) {
             $p = new Process([$node, base_path('tests/js/'.$args[0].'.check.mjs'), ...array_slice($args, 1)], base_path());
             $p->run();
             $this->assertSame('ok', trim($p->getOutput()), $args[0].': '.$p->getOutput().$p->getErrorOutput());
@@ -257,5 +257,30 @@ class ToolsTest extends TestCase
         $this->get('/bangla-age-calculator/?dob=1996-06-10&on=2026-12-05&limit=30')->assertSee('৩০ বছর পূর্ণ হয়েছে', false)->assertSee('১৭৮ দিন আগে', false);
         $this->get('/bangla-biodata/')->assertSee('data-bio-word', false);
         $this->get('/janun/learn-bengali/worksheets/')->assertSee(\App\Support\Tools::url('bangla-handwriting-sheet'), false);
+    }
+
+    public function test_round_five_tools_work(): void   // D380
+    {
+        // Unicode → Bijoy is its own page on the same converter, starting the other way round
+        $this->get('/unicode-to-bijoy/')->assertOk()->assertSee('data-start-dir="unicode"', false);
+        $this->get('/bijoy-converter/')->assertOk()->assertDontSee('data-start-dir="unicode"', false);
+
+        // the printable calendar: 12 real month tables; a chosen year or calendar is not a second page for Google
+        $html = $this->get('/bangla-calendar-pdf/')->assertOk()->assertSee('data-cal-sheet', false)->getContent();
+        $this->assertSame(12, substr_count($html, 'class="cal-month'));
+        $this->assertStringNotContainsString('noindex', $html);
+        $this->get('/bangla-calendar-pdf/?sal=১৪৩৩&cal=wb')->assertOk()->assertSee('noindex', false);
+
+        // land units: the fixed sizes are the sourced ones, the local ones are left for the reader
+        $this->assertSame(435.6, \App\Support\LandUnits::UNITS['shatak'][2]);
+        $this->assertSame(720, (int) \App\Support\LandUnits::UNITS['katha'][2]);
+        $this->assertSame(14400, (int) \App\Support\LandUnits::UNITS['bigha'][2]);
+        $this->assertNull(\App\Support\LandUnits::UNITS['kani'][2]);
+        $this->get('/land-measurement-converter/')->assertOk()->assertSee('data-land-units', false);
+
+        foreach (['photo-signature-resizer' => 'resizer', 'gpa-calculator' => 'gpa', 'bangla-invitation-card' => 'invitation', 'land-measurement-converter' => 'land'] as $slug => $tool) {
+            $this->get('/'.$slug.'/')->assertOk()->assertSee('data-tool="'.$tool.'"', false);
+            $this->assertNotEmpty(Tools::RELATED[$slug] ?? [], $slug);
+        }
     }
 }

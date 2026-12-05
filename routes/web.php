@@ -111,6 +111,12 @@ Route::controller(\App\Http\Controllers\ToolsController::class)->group(function 
     Route::get('/bangla-text-fixer', 'fixer')->name('tools.fixer');   // D378
     Route::get('/bangla-handwriting-sheet', 'sheet')->name('tools.sheet');
     Route::get('/bangla-biodata', 'biodata')->name('tools.biodata');
+    Route::get('/unicode-to-bijoy', 'unicodeToBijoy')->name('tools.unicode-bijoy');   // D380
+    Route::get('/bangla-calendar-pdf', 'calendarPdf')->name('tools.calendar-pdf');
+    Route::get('/photo-signature-resizer', 'resizer')->name('tools.resizer');
+    Route::get('/land-measurement-converter', 'land')->name('tools.land');
+    Route::get('/gpa-calculator', 'gpa')->name('tools.gpa');
+    Route::get('/bangla-invitation-card', 'invitation')->name('tools.invitation');
 });
 Route::get('/your-name-in-bengali', [\App\Http\Controllers\YourNameController::class, 'show'])->name('your-name');   // D359
 Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnController::class)->group(function () {
