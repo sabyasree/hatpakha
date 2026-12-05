@@ -144,4 +144,18 @@ class AdsTest extends TestCase
         $this->assertSame(1, substr_count($html, 'data-ad-slot="7"'), 'A 4,400-character story now has the in-text ad');
         $this->assertGreaterThan(strpos($html, 'অনুচ্ছেদ 6 '), strpos($html, 'data-ad-slot="7"'), 'and never in the first screens');
     }
+
+    public function test_the_new_pieces_page_has_an_ad_every_ten_and_one_at_the_end_at_most_three(): void   // D383
+    {
+        $this->slots();
+        $this->asLiveSite();
+        \Illuminate\Support\Carbon::setTestNow('2026-12-05 12:00:00');
+        foreach (range(1, 20) as $i) {
+            $this->makePost(['title' => 'নতুন '.$i, 'published_at' => \Illuminate\Support\Carbon::parse('2026-12-05 09:00:00')->subMinutes($i)]);
+        }
+        $page = $this->get('/notun-lekha/')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($page, 'data-ad-slot="6"'), 'after the 10th, and one at the end (not after the 20th as well)');
+        $this->assertStringNotContainsString('!my-6', $page);
+        \Illuminate\Support\Carbon::setTestNow();
+    }
 }
