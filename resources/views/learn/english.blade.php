@@ -20,10 +20,13 @@
         {{-- D359: the English reference pages and the name tool --}}
         <div class="mt-4 flex flex-wrap gap-2">
             <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Your name in Bengali</a>
+            <a href="{{ $C::url('alphabet-chart') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Alphabet chart (PDF)</a>
+            <a href="{{ $C::url('flashcards') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Alphabet flashcards (PDF)</a>
             <a href="{{ $C::url('numbers') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Numbers 1 to 100</a>
             <a href="{{ $C::url('phrases') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Everyday phrases</a>
             <a href="{{ \App\Support\BengaliWords::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali words by topic</a>
             <a href="{{ \App\Support\FestivalEnglish::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali festivals</a>
+            @if (\App\Support\NameEnglish::pages()->isNotEmpty())<a href="{{ \App\Support\NameEnglish::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali baby names</a>@endif
         </div>
 
         <h2 class="mt-10 font-display text-3xl font-extrabold">How Bengali writing works, in five ideas</h2>
@@ -37,7 +40,7 @@
         <x-ad-slot spot="english" :height="250" />
 
         <h2 id="sounds" class="mt-10 scroll-mt-20 font-display text-3xl font-extrabold">How each letter sounds</h2>
-        <p class="mt-2 font-serif text-lg">English comparisons are only approximate. Two things English doesn't have: <b>soft and hard t/d</b> (soft: tongue on the teeth, ত দ; hard: tongue curled back, ট ড), and <b>breathy pairs</b> (ক k and খ kh: the second has a puff of air). Recordings in a human voice are being added to the lessons.</p>
+        <p class="mt-2 font-serif text-lg"><a href="{{ $C::url('alphabet-chart') }}" class="font-bold underline">Print this as a chart (US Letter or A4)</a>. English comparisons are only approximate. Two things English doesn't have: <b>soft and hard t/d</b> (soft: tongue on the teeth, ত দ; hard: tongue curled back, ট ড), and <b>breathy pairs</b> (ক k and খ kh: the second has a puff of air). Recordings in a human voice are being added to the lessons.</p>
         @foreach (['vowels' => 'Vowels (shown as full letters; inside words they become signs)', 'consonants' => 'Consonants (each read with "o" unless a sign follows)', 'signs' => 'Small signs'] as $group => $title)
             <h3 class="mt-6 font-display text-2xl font-extrabold">{{ $title }}</h3>
             <div class="mt-3 overflow-x-auto">

@@ -14,6 +14,7 @@
             <a href="{{ $C::url('parents') }}" class="flex min-h-20 flex-col justify-center rounded-2xl border-2 border-navy bg-paper px-5 py-4"><span class="font-display text-2xl font-extrabold">বাবা-মায়ের জন্য</span><span class="text-base">কীভাবে সাহায্য করবেন, অগ্রগতি</span></a>
         </div>
         <a href="{{ $C::url('english') }}" lang="en" class="mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-sky-deep bg-sky-tint px-5 py-3"><span><span class="block font-display text-xl font-extrabold">Don't read Bengali yourself? Start here, in English</span><span class="block text-base">How the script works, how each letter sounds, and the course with English instructions</span></span><span aria-hidden="true">→</span></a>
+        <p lang="en" class="mt-2 text-base">Free printables in English: <a href="{{ $C::url('alphabet-chart') }}" class="inline-flex min-h-11 items-center font-bold underline">Bengali alphabet chart</a> · <a href="{{ $C::url('flashcards') }}" class="inline-flex min-h-11 items-center font-bold underline">flashcards</a></p>
         <ul class="mt-6 grid gap-2 text-lg sm:grid-cols-3">
             <li class="rounded-2xl bg-sky-tint p-3"><b>{{ $N($C::count()) }}টি পাঠ</b>, ৫–৮ মিনিটের</li>
             <li class="rounded-2xl bg-sky-tint p-3"><b>প্রতিটি পাঠের ওয়ার্কশিট</b>, A4 ও Letter</li>

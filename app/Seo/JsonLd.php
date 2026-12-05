@@ -202,10 +202,12 @@ final class JsonLd
     }
 
     /** D316: a letter's names as a list of defined terms. */
-    public static function nameList(string $name, string $url, array $names): array
+    public static function nameList(string $name, string $url, array $names, string $lang = 'bn'): array
     {
-        return ['@type' => 'DefinedTermSet', '@id' => $url.'#names', 'name' => $name, 'url' => $url, 'inLanguage' => 'bn',
-            'hasDefinedTerm' => array_map(fn ($n) => ['@type' => 'DefinedTerm', 'name' => $n['bn'], 'alternateName' => $n['roman'], 'description' => $n['meaning_bn'].' / '.$n['meaning_en']], $names)];
+        return ['@type' => 'DefinedTermSet', '@id' => $url.'#names', 'name' => $name, 'url' => $url, 'inLanguage' => $lang,
+            'hasDefinedTerm' => array_map(fn ($n) => $lang === 'en'   // the English baby-name pages (US readers plan, item 3)
+                ? ['@type' => 'DefinedTerm', 'name' => $n['roman'], 'alternateName' => $n['bn'], 'description' => $n['meaning_en']]
+                : ['@type' => 'DefinedTerm', 'name' => $n['bn'], 'alternateName' => $n['roman'], 'description' => $n['meaning_bn'].' / '.$n['meaning_en']], $names)];
     }
 
     /** D321: বাংলা শিখি as a free course (Google's Course markup: name, description, provider, free, units as parts). */

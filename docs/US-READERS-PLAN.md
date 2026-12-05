@@ -33,6 +33,8 @@ Size: S small, M medium, L large. Everything reuses data the site has already ch
 - Eid or Ramadan times in the US: mosques differ, so there is no single right date.
 - Recipes and translation tools.
 
+**Built (D385):** items 1, 2 and 3.
+
 ## Rules for all of it
 - An English page goes live only when the data behind it is full (25+ names, checked times). Thin templated pages are the main AdSense risk.
 - Each English page links to its Bengali page and back. The Bengali pages stay first.

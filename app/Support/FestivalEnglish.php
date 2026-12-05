@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
  * D359: Bengali festivals in English (/festivals/), for Bengalis abroad and anyone curious. The dates and times are the
@@ -40,6 +41,68 @@ final class FestivalEnglish
         'Asia/Kolkata' => 'Kolkata', 'Asia/Dhaka' => 'Dhaka', 'Europe/London' => 'London', 'America/New_York' => 'New York',
         'America/Toronto' => 'Toronto', 'America/Los_Angeles' => 'California', 'Australia/Sydney' => 'Sydney', 'Asia/Dubai' => 'Dubai',
     ];
+
+    /**
+     * US readers (docs/US-READERS-PLAN.md item 2): the four mainland US time zones, each with the cities named on the
+     * page. PHP's zone rules give each date its own daylight-saving offset (EDT in October, EST in February); never a
+     * fixed offset.
+     */
+    public const USA = [
+        'America/New_York' => ['Eastern', 'New York, New Jersey'], 'America/Chicago' => ['Central', 'Chicago, Houston'],
+        'America/Denver' => ['Mountain', 'Denver'], 'America/Los_Angeles' => ['Pacific', 'Los Angeles, Bay Area'],
+    ];
+
+    /** Durga Puja's Mahalaya is a week before the puja: a summary of the puja's dates starts after it. */
+    private const BEFORE = ['মহালয়া (অমাবস্যা)'];
+
+    /** The festival page's title (at most 60 characters before " | হাতপাখা"): "USA" in it when there are US times to show. */
+    public static function title(string $key, int $year, bool $timed): string
+    {
+        $name = FestivalPlan::PAGES[$key][1].' '.$year;
+        if (! $timed) {   // a day, not a tithi time (Poila Boishakh, Vishwakarma Puja): the title it had (D359), when it fits
+            $old = $name.' Date & Time: When Is '.FestivalPlan::PAGES[$key][1].' in '.$year.'?';
+
+            return mb_strlen($old) <= 60 ? $old : $name.' Date & Time';
+        }
+        $what = count(FestivalPlan::FESTIVALS[$key][2]) > 1 ? 'Dates & Times' : 'Date & Time';
+
+        return $name.' '.$what.' in USA and India';
+    }
+
+    /** "Wed 6 Oct 2027, 4:34 pm EDT": a moment in a US zone, with that date's own abbreviation (EDT/EST, CDT/CST…). */
+    public static function us(CarbonInterface $t, string $zone = 'America/New_York'): string
+    {
+        $t = CarbonImmutable::instance($t)->setTimezone($zone);
+
+        return $t->format('D j M Y, g:i a T');
+    }
+
+    /**
+     * The festival pages for the US hub: this year's and next year's, in date order (FestivalPlan::livePages()).
+     * Each has its Kolkata day and, for tithi festivals, the first start and last end of its main times (UTC moments).
+     *
+     * @return Collection<int, array{key: string, year: int, name: string, day: ?CarbonImmutable, from: ?CarbonInterface, to: ?CarbonInterface, url: string}>
+     */
+    public static function usaPages(): Collection
+    {
+        $live = FestivalPlan::livePages();
+        $years = [(int) now()->year, (int) now()->year + 1];
+        if (! $live->contains(fn ($p) => in_array($p[1], $years, true)) && $live->isNotEmpty()) {
+            $years = [(int) $live->max(1)];   // between years with nothing checked yet: the latest year shown, so the page never disappears
+        }
+
+        return $live->filter(fn ($p) => in_array($p[1], $years, true))->values()->map(function ($p) {
+            $rows = FestivalPlan::yearRows($p[0], $p[1]);
+            $timed = $rows->filter(fn ($t) => $t->starts_at && $t->ends_at);
+            $main = $timed->reject(fn ($t) => in_array($t->label, self::BEFORE, true));
+            $main = $main->isNotEmpty() ? $main : $timed;
+            // the puja's own first day, not Mahalaya's (a week before)
+            $day = ($main->isNotEmpty() ? $main : $rows)->pluck('day')->filter()->min();
+
+            return ['key' => $p[0], 'year' => $p[1], 'name' => FestivalPlan::PAGES[$p[0]][1], 'day' => $day ? CarbonImmutable::parse($day->toDateString()) : null,
+                'from' => $main->min('starts_at'), 'to' => $main->max('ends_at'), 'url' => self::url($p[0], $p[1])];
+        });
+    }
 
     public static function url(?string $key = null, ?int $year = null): string
     {

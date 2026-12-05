@@ -9,7 +9,7 @@
     <article class="relative mx-auto max-w-[760px] px-5 py-8" lang="en">
         <x-side-ad />
         <nav aria-label="Breadcrumb" class="text-sm text-ink2"><a href="{{ $U('/') }}" class="inline-flex min-h-11 items-center underline">Hatpakha</a> › <a href="{{ $E::url() }}" class="inline-flex min-h-11 items-center underline">Bengali festivals</a> › <span>{{ $title }}</span></nav>
-        <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{{ $title }}: date and time</h1>
+        <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{{ $title }}: {{ $first ? (count($F::FESTIVALS[$key][2]) > 1 ? 'dates and times' : 'date and time').' in the USA and India' : 'date and time' }}</h1>
         <p class="mt-1 text-sm text-ink2">Last checked {{ \Carbon\Carbon::parse($rows->max('updated_at'))->format('j M Y') }} · <a href="{{ $F::pageUrl($key, $year) }}" lang="bn" class="underline">বাংলায় পড়ুন</a></p>
 
         @if ($day)
@@ -20,6 +20,36 @@
         @endif
 
         <p class="mt-5 font-serif text-lg leading-relaxed">{{ $E::ABOUT[$key] }}</p>
+
+        @if ($us->isNotEmpty())
+            {{-- US readers plan, item 2: the checked times in the four mainland US zones, each date with its own DST abbreviation --}}
+            <section id="usa" class="mt-8 rounded-2xl border-2 border-navy p-4">
+                <h2 class="font-display text-2xl font-extrabold">{{ $title }} in the USA</h2>
+                <p class="mt-2 font-serif leading-relaxed">The same {{ count($us) > 1 ? 'tithis' : 'tithi' }} in US time: Eastern (New York, New Jersey), Central (Chicago, Houston), Mountain (Denver) and Pacific (Los Angeles, Bay Area). Each time shows that day's own clock, daylight saving or standard.</p>
+                <div class="mt-3 overflow-x-auto">
+                    <table class="w-full min-w-[640px] text-left text-sm">
+                        <thead><tr class="border-b-2 border-navy"><th class="py-2 pr-3">{{ count($us) > 1 ? 'Day' : 'Tithi' }}</th>@foreach ($E::USA as [$zoneName, $cities])<th class="py-2 pr-3">{{ $zoneName }}<span class="block font-normal text-ink2">{{ $cities }}</span></th>@endforeach</tr></thead>
+                        <tbody>
+                            @foreach ($us as [$label, $row])
+                                <tr class="border-b border-rule align-top">
+                                    <th scope="row" class="py-2 pr-3 font-bold">{{ $E::label($label) }}</th>
+                                    @if ($row?->starts_at && $row->ends_at)
+                                        @foreach ($E::USA as $zone => $_)<td class="py-2 pr-3">Begins {{ $E::us($row->starts_at, $zone) }}<br>Ends {{ $E::us($row->ends_at, $zone) }}</td>@endforeach
+                                    @elseif ($row?->day)
+                                        <td colspan="4" class="py-2 pr-3">Kept on {{ $E::show(\Carbon\CarbonImmutable::parse($row->day->toDateString()), false) }}, as in Kolkata (a day, not a tithi time).</td>
+                                    @else
+                                        <td colspan="4" class="py-2 pr-3 text-ink2">Not checked yet</td>
+                                    @endif
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-3 text-sm leading-relaxed text-ink2">A tithi begins at one moment all over the world, so in the US it often starts on the day before India's date. US puja committees often hold the puja on the nearest weekend, so check the day and time with your local committee or priest. Arizona does not change its clocks: use Pacific times in summer and Mountain times in winter.</p>
+                @if ($usaHub)<a href="{{ $U('/festivals/usa') }}" class="mt-2 inline-flex min-h-11 items-center font-bold text-sky-night underline">All Bengali festivals in the USA →</a>@endif
+            </section>
+            <x-ad-slot spot="english" :height="250" />
+        @endif
 
         @foreach ($timed as $t)
             <h2 class="mt-8 font-display text-2xl font-extrabold">{{ $E::label($t->label) }}: time in your city</h2>
@@ -33,7 +63,7 @@
                     </tbody>
                 </table>
             </div>
-            @if ($loop->first)<x-ad-slot spot="english" :height="250" />@endif
+            @if ($loop->first && $us->isEmpty())<x-ad-slot spot="english" :height="250" />@endif
         @endforeach
         @if ($timed->isEmpty() && $day)
             <p class="mt-6 text-ink2">This is kept as a day, not by tithi times.</p>
@@ -47,6 +77,10 @@
         @if ($first)
             <details class="mt-2 rounded-xl border-2 border-rule p-3"><summary class="flex min-h-11 cursor-pointer items-center font-bold">Why is the time different in the US, the UK or Australia?</summary>
                 <p class="mt-2 font-serif leading-relaxed">A tithi (lunar day) begins at the same moment all over the world, so the clock time depends on where you are. In New York it begins {{ $E::show($first->starts_at, true, 'America/New_York') }}; in London {{ $E::show($first->starts_at, true, 'Europe/London') }}.</p></details>
+        @endif
+        @if ($first)
+            <details class="mt-2 rounded-xl border-2 border-rule p-3"><summary class="flex min-h-11 cursor-pointer items-center font-bold">When is {{ $title }} in the USA?</summary>
+                <p class="mt-2 font-serif leading-relaxed">{{ $E::label($first->label) }} begins {{ $E::us($first->starts_at, 'America/New_York') }} in New York and {{ $E::us($first->starts_at, 'America/Los_Angeles') }} in Los Angeles. Many US puja committees hold the puja on the nearest weekend; ask your local committee for its day and time.</p></details>
         @endif
         <p class="mt-4 text-sm text-ink2">Times follow the Bishuddha Siddhanta almanac (Kolkata), checked against published sources.</p>
 
@@ -62,6 +96,7 @@
         <x-ad-slot spot="english" :height="250" />
         <div class="mt-4 flex flex-wrap gap-x-4">
             <a href="{{ $E::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">All Bengali festivals →</a>
+            @if ($usaHub)<a href="{{ $U('/festivals/usa') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Bengali festivals in the USA →</a>@endif
             <a href="{{ $U('/your-name-in-bengali') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Your name in Bengali →</a>
             <a href="{{ \App\Support\LearnCourse::url('english') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Learn to read Bengali, free →</a>
         </div>

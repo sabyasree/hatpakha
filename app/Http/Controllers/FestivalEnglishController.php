@@ -32,8 +32,10 @@ class FestivalEnglishController extends Controller
             image: asset('images/og/card-puja.jpg'), lang: 'en', alternates: ['bn' => Url::to('/janun/puja')],
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Bengali festivals', $url]])]);
         Ads::allow();
+        $usaHub = FestivalEnglish::usaPages()->isNotEmpty();
+        $timesPage = FestivalPlan::pageLive();
 
-        return view('festivals.index', compact('items', 'seo'));
+        return view('festivals.index', compact('items', 'usaHub', 'timesPage', 'seo'));
     }
 
     public function show(string $festival)
@@ -51,15 +53,48 @@ class FestivalEnglishController extends Controller
         $url = FestivalEnglish::url($key, $year);
         $title = $en.' '.$year;
         $when = $day ? FestivalEnglish::show($day, false) : '';
-        $seo = new Seo(title: $title.' Date & Time: When Is '.$en.' in '.$year.'?',
-            description: $title.($when ? ' falls on '.$when : '').'. '.($first ? FestivalEnglish::label($first->label).' times for India, Bangladesh, the UK, the US, Canada and Australia. ' : '').'What the festival is and how Bengalis celebrate it.',
+        $seo = new Seo(title: FestivalEnglish::title($key, $year, (bool) $first),
+            description: $title.($when ? ' falls on '.$when : '').'. '.($first ? FestivalEnglish::label($first->label).' times in New York, Chicago, Denver, Los Angeles, India, Bangladesh, the UK and more. ' : '').'What the festival is and how Bengalis celebrate it.',
             image: asset('images/og/card-puja.jpg'), lang: 'en', alternates: ['bn' => FestivalPlan::pageUrl($key, $year)],
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Bengali festivals', FestivalEnglish::url()], [$title, $url]]),
                 JsonLd::festivalPage($title.': date and time', $url, $rows->max('updated_at'), lang: 'en')]);
         Ads::allow();
         $years = FestivalPlan::livePages()->filter(fn ($p) => $p[0] === $key)->pluck(1)->values();
         $others = FestivalPlan::livePages()->filter(fn ($p) => $p[1] === $year && $p[0] !== $key)->values();
+        // US times: every event of the festival in order; one that is not checked (held, or not found yet) says so and shows no time
+        $us = $first ? collect(FestivalPlan::FESTIVALS[$key][2])->keys()->map(fn ($label) => [$label, $rows->firstWhere('label', $label)])->values() : collect();
+        $usaHub = FestivalEnglish::usaPages()->isNotEmpty();
 
-        return view('festivals.show', compact('key', 'year', 'rows', 'timed', 'first', 'en', 'title', 'day', 'years', 'others', 'seo'));
+        return view('festivals.show', compact('key', 'year', 'rows', 'timed', 'first', 'en', 'title', 'day', 'years', 'others', 'us', 'usaHub', 'seo'));
+    }
+
+    /** US readers (docs/US-READERS-PLAN.md item 2): this year's and next year's festivals, dates in US Eastern time. No page per city. */
+    public function usa()
+    {
+        $items = FestivalEnglish::usaPages();
+        abort_if($items->isEmpty(), 404);
+        $url = Url::to('/festivals/usa');
+        $span = $items->pluck('year')->unique()->sort()->implode('–');
+        $seo = new Seo(title: 'Bengali Festivals '.$span.' in USA: Dates & Puja Times',
+            description: 'Durga Puja, Lakshmi Puja, Kali Puja, Saraswati Puja and other Bengali festivals '.$span.' in the USA: dates and tithi times in Eastern, Central, Mountain and Pacific time.',
+            image: asset('images/og/card-puja.jpg'), lang: 'en',
+            jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Bengali festivals', FestivalEnglish::url()], ['In the USA', $url]])]);
+        Ads::allow();
+
+        return view('festivals.usa', ['items' => $items->groupBy('year'), 'span' => $span, 'seo' => $seo]);
+    }
+
+    /** The English twin of /janun/puja/pujor-somoy/ (D302): the coming festivals' checked times in the reader's own time zone. */
+    public function times()
+    {
+        abort_unless(FestivalPlan::pageLive(), 404);
+        $url = Url::to('/festivals/puja-time');
+        $seo = new Seo(title: 'Puja Time in Your Time Zone: Bengali Festival Tithi Times',
+            description: 'Tithi start and end times of Durga Puja, Lakshmi Puja, Kali Puja, Saraswati Puja and other Bengali festivals, shown in your own time zone: New York, Chicago, London, anywhere.',
+            image: asset('images/og/card-puja.jpg'), lang: 'en', alternates: ['bn' => Url::to('/janun/puja/pujor-somoy')],
+            jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Bengali festivals', FestivalEnglish::url()], ['Puja time in your time zone', $url]])]);
+        Ads::allow();
+
+        return view('festivals.times', ['festivals' => FestivalPlan::upcoming(), 'usaHub' => FestivalEnglish::usaPages()->isNotEmpty(), 'seo' => $seo]);
     }
 }

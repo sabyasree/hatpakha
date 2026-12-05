@@ -10,6 +10,7 @@
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['নাম ও অর্থ', $U('/janun/names')], [$p->title(), '']],
             'kicker' => 'জেনে রাখুন · নাম ও অর্থ', 'title' => $title, 'trust' => 'অর্থ দুটি অভিধানে মিলিয়ে দেখা · '.\App\Support\Bn::date($p->checked_at), 'trustBy' => $U('/janun')])
         <p lang="en" class="mt-1 text-sm text-ink2">Bengali baby {{ strtolower($gEn) }} names starting with {{ $en }} ({{ $NP::LETTERS[$p->letter] }}), with meanings</p>
+        @if ($enTwin ?? null)<p lang="en" class="mt-1 text-base"><a href="{{ $enTwin[0] }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">In English: {{ $enTwin[1] }} →</a></p>@endif
         @php($origins = collect($names)->countBy('origin')->sortDesc())
         <p class="mt-3 text-sm">এই পাতায় <b>{{ $N(count($names)) }}টি নাম</b>: {{ $origins->map(fn ($c, $o) => $N($c).'টি '.($o ?: 'অন্য').' থেকে')->implode(', ') }}।</p>
         @if ($p->intro)<p class="mt-4 font-serif text-lg leading-relaxed">{{ $p->intro }}</p>@endif

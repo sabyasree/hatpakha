@@ -5,6 +5,7 @@
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['পুজো-পার্বণ', $U('/janun/puja')], ['পুজোর তিথি ও সময়', '']],
             'kicker' => 'জেনে রাখুন · পুজো-পার্বণ', 'title' => 'পুজোর তিথি ও সময়, আপনার দেশের ঘড়িতে', 'trust' => 'শেষ যাচাই: '.\App\Support\Bn::date(\App\Models\FestivalTime::where('status', 'verified')->max('updated_at') ? \Carbon\Carbon::parse(\App\Models\FestivalTime::where('status', 'verified')->max('updated_at')) : now())])
         <p class="mt-5 font-serif text-lg leading-relaxed">কলকাতা, ঢাকা, লন্ডন, নিউ ইয়র্ক, টোকিও বা সিডনি: যেখানেই থাকুন, নিচে দেশ বেছে নিলে প্রতিটি তিথির শুরু আর শেষ আপনার নিজের ঘড়িতে দেখা যাবে। আপনার ফোন বা কম্পিউটার যে দেশের সময়ে চলে, সেটি নিজে থেকেই বেছে নেওয়া থাকে।</p>
+        <p lang="en" class="mt-1 text-sm text-ink2">Puja time in your time zone · <a href="{{ $U('/festivals/puja-time') }}" class="underline">Read in English</a></p>
         @include('janun.partials.times', ['festivals' => $festivals, 'heading' => 'সামনের পুজো-পার্বণ'])
         <x-ad-slot spot="reference" :height="250" />
         <h2 class="mt-8 font-display text-2xl font-extrabold">বিদেশে পুজোর দিন ঠিক করবেন কীভাবে?</h2>

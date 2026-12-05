@@ -184,6 +184,13 @@ class SitemapController extends Controller
         if ($fest->isNotEmpty()) {
             $other[] = ['loc' => \App\Support\FestivalEnglish::url(), 'lastmod' => \App\Models\FestivalTime::where('status', 'verified')->max('updated_at'), 'image' => null];
         }
+        // US readers plan, item 2: the festivals in US time zones, and the English twin of the times page
+        if (\App\Support\FestivalEnglish::usaPages()->isNotEmpty()) {
+            $other[] = ['loc' => Url::to('/festivals/usa'), 'lastmod' => \App\Models\FestivalTime::where('status', 'verified')->max('updated_at'), 'image' => null];
+        }
+        if (\App\Support\FestivalPlan::pageLive()) {
+            $other[] = ['loc' => Url::to('/festivals/puja-time'), 'lastmod' => \App\Models\FestivalTime::where('status', 'verified')->max('updated_at'), 'image' => null];
+        }
         $other[] = ['loc' => Url::to('/your-name-in-bengali'), 'lastmod' => null, 'image' => null];
         $other[] = ['loc' => Url::to('/bangla-typing'), 'lastmod' => null, 'image' => null];   // D360
         foreach (array_merge([null], array_diff(array_keys(\App\Support\Tools::LIST), ['bangla-typing'])) as $tool) {   // D376
@@ -195,6 +202,13 @@ class SitemapController extends Controller
         }
         if ($namePages->isNotEmpty()) {
             $other[] = ['loc' => Url::to('/janun/names'), 'lastmod' => $namePages->max('checked_at'), 'image' => null];
+        }
+        $enNames = \App\Support\NameEnglish::pages();   // US readers plan, item 3: only letters with 25+ names from full live pages
+        foreach ($enNames as $e) {
+            $other[] = ['loc' => \App\Support\NameEnglish::url($e['gender'], $e['letter']), 'lastmod' => collect($e['names'])->max(fn ($n) => $n['from']->checked_at), 'image' => null];
+        }
+        if ($enNames->isNotEmpty()) {
+            $other[] = ['loc' => \App\Support\NameEnglish::url(), 'lastmod' => $enNames->flatMap(fn ($e) => $e['names'])->max(fn ($n) => $n['from']->checked_at), 'image' => null];
         }
         $greet = \App\Http\Controllers\GreetingController::live();   // D315
         foreach ($greet as $gs) {
@@ -237,6 +251,9 @@ class SitemapController extends Controller
         }
         foreach (array_merge([null], array_keys(\App\Support\BengaliWords::TOPICS)) as $topic) {   // the English word lists by topic
             $cal->push(['loc' => \App\Support\BengaliWords::url($topic), 'lastmod' => $learnMod, 'image' => null]);
+        }
+        foreach (['alphabet-chart' => 'chart-alphabet-english', 'flashcards' => 'chart-flashcards'] as $lk => $pre) {   // US readers plan, item 1: the English printables
+            $cal->push(['loc' => \App\Support\LearnCourse::url($lk), 'lastmod' => $learnMod, 'image' => \App\Http\Controllers\LearnController::preview($pre)]);
         }
         $live = array_filter(JanunController::live(), fn ($pages, $s) => $pages->isNotEmpty() || ($s === 'puja' && $times !== []), ARRAY_FILTER_USE_BOTH);
         if ($live === []) {

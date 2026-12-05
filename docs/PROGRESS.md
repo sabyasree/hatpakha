@@ -553,7 +553,9 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Tools review round (D379): SEO titles and links, share bar, next steps, Word CV/biodata, age limit, typing target, own ad units, tool_use events, phone UX fixes.
 - [x] Six new tool pages (D380): Unicode → Bijoy, printable calendar PDF, photo/signature resizer, land measure converter, GPA calculator, invitation card. Tool marketing posts dropped by the owner.
 - [x] Biodata / CV maker removed by the owner (D381); `/bangla-biodata/` 301s to `/tools/`.
-- [ ] US readers plan (docs/US-READERS-PLAN.md): owner to choose which items to build and answer the four decisions there.
+- [x] US readers, items 1–3 (D385): printable alphabet chart and flashcards, US festival times (/festivals/usa/, /festivals/puja-time/), English baby names (/bengali-baby-names/).
+- [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
+- [ ] Copy editor: names hub spelling notes, US festival notes, flashcard words for ঞ (বিজ্ঞান) and ষ (কৃষক).
 - [x] English pages (D384): Bengali words by topic (16 lists, 422 words) and Tagore's Gitanjali study pages (12 poems).
 - [ ] Copy editor: check the West Bengal/Bangladesh word notes in `App\Support\BengaliWords` (Thursday, খিদা, ডালিম, রাঙা আলু, বটি, উঠান, ঝিঙা, কয়টা, বাসা/বাড়ি, খিরা).
 - [x] AdSense plan for $200/month (D383, docs/ADSENSE-PLAN.md): date-aware জেনে রাখুন queue, two seasonal essays, 2027 in titles, sitemap and footer links, ads on নতুন লেখা.

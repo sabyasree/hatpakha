@@ -80,6 +80,7 @@
             @endforeach
         </ul>
 
+        @if (\App\Support\NameEnglish::pages()->isNotEmpty())<p class="mt-4"><a href="{{ \App\Support\NameEnglish::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Choosing a name? Bengali baby names with meanings →</a></p>@endif
         {{-- D359: the second ad, between whole sections, after the reader has their name and the examples --}}
         <x-ad-slot spot="english" :height="250" />
 
