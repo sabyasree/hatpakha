@@ -29,6 +29,7 @@
         </section>
         @include('janun.calendar.grids', ['grids' => $grids, 'year' => $year, 'month' => $month])
         @include('janun.calendar.next', ['festival' => $nextFestival])
+        <p class="mt-3"><a href="{{ \App\Support\Tools::url('bangla-date-converter') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">যেকোনো তারিখ বদলাতে: ইংরেজি থেকে বাংলা তারিখ →</a></p>
         <x-ad-slot spot="reference" :height="250" />
         @php($lunarY = $d->year + ($d->month === 12 ? 1 : 0))
         @php($lunarLinks = collect(array_keys(\App\Support\LunarDays::TYPES))->filter(fn ($t) => count(\App\Support\LunarDays::year($t, $lunarY)) >= 6))

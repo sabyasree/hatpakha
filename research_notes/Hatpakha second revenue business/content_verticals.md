@@ -1,0 +1,109 @@
+# Bengali non-literary content verticals: demand, ad value, competition, Google risk
+
+Research date: 2026-12-03. Scope: Bengali-language web content in India (West Bengal) and Bangladesh, as a possible second business for Hatpakha. About 19 searches and fetches. **Overall caution:** I found almost no hard, Bengali-specific search-volume or RPM data in public sources. Most RPM/CPC figures are from vendor or blogger estimates (marked "unverified"). Traffic tools (Ahrefs, Semrush, Similarweb) give estimates, not measured figures.
+
+## Which topics do Bengali speakers search for most online?
+
+### Takeaway
+No public source ranks Bengali-language search topics by volume. The indirect evidence points to news, daily rashifal (horoscope), weather, recipes, exam results/jobs and education as heavy-demand areas. In Bangladesh, the organic-search "top sites" lists in jobs/education and reference are now crowded with gambling/betting domains, which is a sign of how weak the quality competition is in those spaces there.
+
+### Cited Findings
+- Audience size: the Google–KPMG study (April 2017) counted Indian-language internet users rising from 42 million (2011) to 234 million (2016). One summary puts Bengali at about 53 million in 2016 and projected Bengali at about 8% of India's internet user base by 2021 (a projection, not an outcome) — [KPMG/Google report PDF](https://assets.kpmg.com/content/dam/kpmg/in/pdf/2017/04/Indian-languages-Defining-Indias-Internet.pdf); [exchange4media summary](https://www.exchange4media.com/digital-news/net-surfers-in-vernacular-languages-grew-from-42-million-in-2011-to-234-million-in-2016report-68691.html); [Inc42 summary](https://inc42.com/buzz/internet-users-report-google). The data is now 9 years old; I found no newer Bengali-specific edition.
+- Google added a Bengali Knowledge Graph and spelling correction for Bengali queries in March 2017, for "over 200 million Bengali speakers" — [Google India blog](https://india.googleblog.com/2017/03/making-it-easier-to-search-in-bengali.html).
+- Recipes are a standing category in Google's India Year in Search (all-India, not Bengali-specific); 2025 recipe trends were led by traditional/cultural dishes — [Google India Year in Search 2025](https://blog.google/intl/en-in/products/explore-communicate/indias-year-in-search-2025-the-a-to-z-of-trending-searches/); [2024 edition](https://blog.google/intl/en-in/products/explore-communicate/year-in-search-2024-what-sparked-curiosity-across-india-on-google/).
+- Rashifal: Semrush lists "ajker rashifal" among anandabazar.com's organic keywords (volume unreadable in the extract); anandabazar.com had about 13.3 million visits in September 2025 (Semrush estimate), audience mainly India, then Bangladesh and the US — [Semrush anandabazar.com overview](https://ja.semrush.com/website/anandabazar.com/overview). Similarweb describes Anandabazar's app as carrying daily horoscope alongside recipes, fashion and travel — [Similarweb app page](https://www.similarweb.com/app/google/com.anandabazarpatrika).
+- Many standalone Bengali calendar / panjika / rashifal apps exist (e.g. "Bengali Calendar 2026" with daily, weekly and yearly horoscope; "Star Panchang Kundli Horoscope" with daily panjika and rashifal in Bengali) — [App Store: Bengali Calendar 2026](https://apps.apple.com/app/id1448462586); [AppGoblin: Star Panchang](https://appgoblin.info/apps/com.binodan.banglahoroscope); [App Store: Bengali calendar Panjika](https://apps.apple.com/app/id1465602591).
+- Bangladesh jobs & education (Ahrefs, November 2026, est. monthly organic visits): the top 6 include nu.ac.bd (National University, ~764K) and teachers.gov.bd (~762K) — government/education portals — but also several domains that look like betting/casino sites (ios678bd.com 834K, cv99app8.com 697K, 6tk10.com 692K) — [Ahrefs top sites BD jobs & education](https://ahrefstop.com/websites/bangladesh/jobs-and-education). The Bangladesh "reference" list is similar: wikipedia.org 12.7M, then ck444ap.ws 4.2M, babu88q.com 1.8M, ck44.nl 688K (gambling-type domains), dictionary.com 634K — [Ahrefs top sites BD reference](https://ahrefstop.com/websites/bangladesh/reference). (The content of those domains is my inference from names; the page does not describe them.)
+- Bangladesh organic leaders overall (Ahrefs, July 2025): YouTube, Wikipedia, Facebook, ESPNcricinfo, Cricbuzz at the top; prothomalo.com around 15th — [Ahrefs top websites Bangladesh](https://ahrefs.com/websites/bangladesh).
+- Indian government-job portals (all-India, not Bengali) are mid-sized: sarkari-info.com ~1.1M visits (April 2026) and mysarkarinaukri.com ~1.1M (October 2025); Similarweb names westbengaljobupdates.in as sarkari-info's top competitor — [Similarweb sarkari-info.com](https://www.similarweb.com/website/sarkari-info.com/competitors); [Similarweb mysarkarinaukri.com](https://www.similarweb.com/website/mysarkarinaukri.com/competitors).
+- Bangladesh education: 10 Minute School is called the country's largest edtech platform (SSC, HSC, admission tests); its own release claims 6.7M+ downloads and 3.2M monthly active learners (company figure; other sources say "over 3 million users") — [Wikipedia](https://en.wikipedia.org/wiki/10_Minute_School); [Surge/PeakXV](https://surge.peakxv.com/companies/10-minute-school); [TBS News](https://www.tbsnews.net/tech/bangladesh-set-edtech-revolution-360985).
+
+### Inferences
+- Likely demand ranking (my synthesis, not measured): (1) news/local news; (2) exam results, admit cards and government jobs (seasonal spikes: Madhyamik/HS results, WBSSC/WBCS/BCS notices, SSC/HSC results in BD); (3) daily rashifal/panjika/tithi; (4) education notes and রচনা/essays (student-season heavy); (5) recipes; (6) wishes/quotes/captions (festival spikes); (7) health/home remedies; (8) calendars and holiday lists; (9) baby names; (10) tech how-tos; then personal finance, agriculture, kids' content.
+- Bangladesh's quality gap in jobs/education/reference search is real: if betting domains reach the top of Ahrefs category lists, a trustworthy Bengali site can rank — but these SERPs are also spam-contested and Bangladeshi ad value is very low (see next section).
+- Hatpakha's existing reference pages (Bengali calendar, tithi, festival dates, holiday lists, greetings, baby names, বাংলা শিখি, typing tool) already sit in verticals 3, 6, 8, 9 and in "Bengali learning". These are evergreen + seasonal, culturally adjacent to a literary brand, low-YMYL — the most defensible fit.
+
+### Gaps
+- No Bengali-language Google Trends category ranking or keyword-volume dataset was found; the owner should pull Google Trends (geo: West Bengal / Bangladesh) and Search Console query data from Hatpakha's own reference pages, or a paid Ahrefs/Semrush export for Bengali keywords (e.g. আজকের রাশিফল, রচনা, শুভেচ্ছা বার্তা, মাধ্যমিক রেজাল্ট).
+- No traffic figures found for specific Bengali niche sites (rachana/essay sites, quote/caption sites, Bengali recipe blogs, bdjobs.com).
+
+## Which verticals have the highest AdSense/display RPM or CPC in India and Bangladesh?
+
+### Takeaway
+The usual order holds in India: finance/insurance > education/technology > health > shopping > travel/lifestyle > entertainment/news (literature sits at the bottom with entertainment). All numbers are unverified vendor/blog estimates and disagree by up to 10x. Bangladeshi visitors are worth a fraction of Indian ones (CPC often quoted at $0.01–0.05), so a Bengali vertical's value depends far more on the share of India (and diaspora) traffic than on the topic.
+
+### Cited Findings
+- India page RPM by niche (upGrowth estimates, labelled "September 2026", not Google data; UNVERIFIED/VENDOR): finance & insurance ₹250–830 RPM, CPC ₹16–83; technology & education ₹165–415, CPC ₹8–33; health & wellness ₹125–330, CPC ₹8–24; e-commerce/shopping ₹80–250, CPC ₹6–20; travel & lifestyle ₹60–165, CPC ₹4–16; entertainment & news ₹40–165, CPC ₹4–16. Seasonal swings (Diwali, New Year, exam periods) noted — [upGrowth](https://upgrowth.in/how-to-calculate-google-adsense-earnings-india/).
+- Much lower competing estimate for India (UNVERIFIED): CPC about $0.05–0.20 and RPM $1–3 on average; finance best, CPC up to ~$0.50 for personal loans/credit cards — [Ranktracker](https://www.ranktracker.com/blog/how-much-does-adsense-pay-for-1-000-views-in-india).
+- Language discount (UNVERIFIED): an upGrowth analysis claims English earns 3–5x the CPM of Hindi in the same niche and 5–8x that of regional languages; blogs recommend Hindi/Bengali personal finance (FD rates, savings schemes, LIC, PPF) as the best regional niche — [upGrowth](https://upgrowth.in/?p=48732); [BloggingJoy high-CPC niches India](https://bloggingjoy.com/high-cpc-adsense-niches-in-india).
+- Mint reports CPMs for regional content are usually lower and small creators have little bargaining power — [Mint via Magzter, "Regional content players struggle with low ad rates, poor algorithms"](https://www.magzter.com/en/stories/newspaper/Mint-Kolkata/REGIONAL-CONTENT-PLAYERS-STRUGGLE-WITH-LOW-AD-RATES-POOR-ALGORITHMS). Contrary view: a Quint panel said in India English is sometimes sold below local languages — [The Quint](https://www.thequint.com/campaigns/bol-india/bol-love-your-bhasha-money-regional-languages). exchange4media cites 2x higher engagement for vernacular campaigns — [exchange4media](https://www.exchange4media.com/advertising-news/from-challenge-to-opportunity-vernacular-advertising-sees-2x-growth-in-engagement-rates-141481.html).
+- Vendor rate card: SmartAds (vernacular network) lists video CPM ₹200–350 on regional inventory (seller claim) — [SmartAds](https://smartads.in/services/digital/adgebra-advertising).
+- Bangladesh CPC (UNVERIFIED blogs): roughly $0.01–0.03, occasionally 4–5 cents; listed among countries with $0.01–0.05 CPC; low CPC called the main challenge for Bangladeshi publishers — [Sworolipi (Bangla blog, 2023)](https://sworolipi.blogspot.com/2023/07/adsense-high-cpc-3-keywords-in.html); [BloggingJoy country list](https://bloggingjoy.com/adsense-high-cpc-countries); [BytesVibe](https://www.bytesvibe.com/how-to-make-money-with-google-adsense-in-bangladesh). AdSense has supported Bangla since 2017 — [Google blog](https://blog.google/products/adsense/adsense-now-understands-bengali-bangla/).
+- Bangladesh ad market: Statista projects ~US$669M total ad spend in 2025 — [Statista](https://www.statista.com/outlook/amo/advertising/bangladesh); Financial Express puts the market at ~Tk 4,000 crore/yr with Facebook, Google, YouTube, Netflix taking about one-third — [Financial Express BD](https://thefinancialexpress.com.bd/trade/local-ad-market-shifting-to-digital-media-traditional-media-getting-marginalised). A GlobeNewswire market report claims US$3.45B "digital ad spend" for 2025 — roughly 5x Statista's total, so its scope is doubtful — [GlobeNewswire](https://www.globenewswire.com/news-release/2026/02/10/3235203/28124/en/Bangladesh-Digital-Ad-Spend-Business-Report-2026.html).
+
+### Inferences
+- Rough ad-value ranking of Bengali verticals (India-weighted, my synthesis from the above): 1 personal finance (bank schemes, LIC, PPF, loans) and insurance; 2 education/exam/study material and jobs; 3 technology how-tos; 4 health/remedies; 5 agriculture (farm inputs, govt schemes — no data found); 6 recipes/lifestyle; 7 calendars, rashifal, wishes, baby names (high volume, low CPC; earn by pageviews per visit); 8 news/entertainment/literature.
+- Traffic-volume verticals (rashifal, calendar, wishes, names) can still out-earn high-CPC ones in total revenue for a small site because they draw repeat daily visits and many pages per session.
+- Bangladesh traffic is valuable for reach and audience, not for display ads: at $0.01–0.05 CPC, a BD-heavy vertical would earn perhaps one-fifth to one-tenth of an equivalent WB vertical (inference from the ranges above, not a measured ratio).
+- Hatpakha should measure its own RPM per section (reference pages vs literature) for 2–3 months before choosing — upGrowth's own advice, and the only figure that will be reliable.
+
+### Gaps
+- No Bengali-specific RPM/CPC benchmark found from any source, credible or not.
+- No data on agriculture, kids' content or rashifal CPC specifically.
+- Afaqs/Mint full-text articles on regional CPMs were not accessible (paywall/reprint only).
+
+## Who are the existing big players, and where are the gaps?
+
+### Takeaway
+Bengali news groups (ABP/Anandabazar, plus national groups' Bengali sites) cover rashifal, recipes, lifestyle and exam results in India; Prothom Alo and BD news sites plus portals like bdjobs and 10 Minute School dominate Bangladesh. Gaps for a small quality site are in evergreen, checked reference content (calendars with correct WB/BD differences, festival times, names with real meanings, grammar/রচনা for students, Bengali learning) where many current results are thin, ad-stuffed or spam.
+
+### Cited Findings
+- anandabazar.com: ~13.3M visits (Sept 2025, Semrush est.), plus ~17.2M on its e-paper subdomain; carries rashifal, recipes, lifestyle — [Semrush](https://ja.semrush.com/website/anandabazar.com/overview); [Similarweb app](https://www.similarweb.com/app/google/com.anandabazarpatrika).
+- Bangladesh: prothomalo.com among top ~15 organic sites (Ahrefs, July 2025) — [Ahrefs](https://ahrefs.com/websites/bangladesh). Education: 10 Minute School (SSC/HSC/admission) — [Wikipedia](https://en.wikipedia.org/wiki/10_Minute_School). Jobs: bdjobs.com is the reference job portal (Similarweb competitor page exists; figures not extracted) — [Similarweb bdjobs](https://www.similarweb.com/website/bdjobs.com/competitors). Government education portals (nu.ac.bd, teachers.gov.bd) take ~760K organic visits a month each — [Ahrefs](https://ahrefstop.com/websites/bangladesh/jobs-and-education).
+- West Bengal jobs: westbengaljobupdates.in competes with national sarkari portals — [Similarweb](https://www.similarweb.com/website/sarkari-info.com/competitors).
+- Astrology: national astrology apps (Clickastro claims 50,000 daily users, self-reported) and many Bengali panjika apps — [The Quint brand studio](https://www.thequint.com/brandstudio/top-best-astrology-apps-india-2026); [App Store examples](https://apps.apple.com/app/id1448462586).
+- Spam competition in BD SERPs (betting-type domains high in jobs/education and reference) — [Ahrefs BD jobs & education](https://ahrefstop.com/websites/bangladesh/jobs-and-education); [Ahrefs BD reference](https://ahrefstop.com/websites/bangladesh/reference).
+
+### Inferences (vertical-by-vertical, demand / ad value / competition / fit)
+| Vertical | Demand | Ad value | Competition | Fit for Hatpakha |
+|---|---|---|---|---|
+| Rashifal / panjika | Very high, daily | Low | Very high (ABP, all news sites, apps) | Poor for rashifal (credibility, brand); good for panjika/tithi facts it already calculates and checks |
+| Calendars, holidays, festival dates | High, seasonal | Low–mid | Medium; many thin pages | Strong — already built (D303/D310/D314) |
+| Wishes / quotes / captions | High at festivals | Low | High, mostly low quality | Good if literary-quality and sourced (already built: greetings) |
+| Baby names | Steady | Low–mid | Medium, many unchecked lists | Good — already built with checked meanings |
+| Bengali grammar, রচনা, essays, বাংলা শিখি | High in exam seasons | Mid (education) | Medium, mostly thin | Best new fit: closest to a literary magazine's authority |
+| Education notes (Madhyamik/HS, SSC/HSC) | Very high, seasonal | Mid–high | High (10MS, coaching sites, news) | Possible only for Bengali-language subjects; syllabus content is a big ongoing job |
+| Govt jobs / exam results | Very high, spiky | Mid–high | Very high, speed-driven news | Poor: needs instant news desk, error risk |
+| Recipes | High | Low–mid | High (ABP, YouTube) | Medium: could work as food writing/heritage recipes |
+| Health / home remedies | High | Mid–high | High | Poor: YMYL, needs medical reviewers |
+| Personal finance | Medium | Highest | Medium in Bengali | Risky: YMYL, needs qualified authors; off-brand |
+| Agriculture | Medium (rural) | Unknown | Low in quality | Off-brand, no data |
+| Tech how-tos | Medium | Mid | Medium | Off-brand except Bengali typing/fonts (already built) |
+| Kids' content | Medium | Low (and child-directed ad limits) | Low–medium | Good for rhymes/stories (already doing out-of-copyright children's poems, D302) |
+
+### Gaps
+- No measured traffic for Bengali essay, quotes, recipe or rashifal sites; competition levels above are qualitative.
+- Bengali sites of national groups (Hindustan Times Bangla, News18 Bangla, ABP Ananda, Ebela, Sangbad Pratidin) were not measured in this pass.
+
+## Google's rules: what risks for a literary site adding unrelated verticals in a subfolder?
+
+### Takeaway
+The main risks are scaled content abuse (many AI-made pages with little added value) and YMYL quality bars for health/finance. Site reputation abuse mostly concerns third-party content riding a host's rankings; Hatpakha's own first-party, desk-made reference pages are not that, but outsourced or partner-written vertical content in a subfolder could be, and moving flagged content into a subfolder is called circumvention.
+
+### Cited Findings
+- March 2024: Google launched three spam policies — expired domain abuse, scaled content abuse, site reputation abuse — and folded helpful-content signals into the core update; Google reported 45% less low-quality, unoriginal content after rollout (completed April 19, 2024) — [Google Search Central blog, March 2024](https://developers.google.com/search/blog/2024/03/core-update-spam-policies); [Google blog](https://blog.google/products/search/google-search-update-march-2024/).
+- Scaled content abuse definition: "many pages are generated for the primary purpose of manipulating search rankings and not helping users... no matter how it's created." Examples include "using generative AI tools or other similar tools to generate many pages without adding value for users", scraping, "automated transformations like synonymizing, translating", and "stitching or combining content from different web pages without adding value" — [Google spam policies](https://developers.google.com/search/docs/essentials/spam-policies).
+- Site reputation policy: applies "where third-party content is published on a host site mainly because of that host's already-established ranking signals." Examples of violations: an educational site hosting third-party payday-loan reviews; a medical site hosting a low-quality third-party advertising page. Not violations: wire services, syndication, UGC, "columns, opinion pieces, articles, and other work of an editorial nature"; freelancers count as third parties but "having third-party content alone isn't inconsistent" — [Google spam policies](https://developers.google.com/search/docs/essentials/spam-policies).
+- November 19, 2024 update: first-party oversight does not change the third-party nature of exploitative content; moving such content to "a subdirectory or subdomain within the same site's domain name" doesn't resolve it and "may be viewed as an attempt to circumvent" the policy, possibly leading to broader action against the site. FAQs added December 6, 2024; documentation updated January 21, 2025; enforced through manual actions — [Google Search Central blog](https://developers.google.com/search/blog/2024/11/site-reputation-abuse?hl=en); [Search Engine Land](https://searchengineland.com/google-site-reputation-abuse-policy-now-includes-first-party-involvement-or-oversight-of-content-448432); [SE Roundtable](https://www.seroundtable.com/google-clarifies-site-reputation-abuse-policy-manual-actions-38781.html).
+- YMYL: the Search Quality Rater Guidelines were updated January 2025 (incl. health) and September 11, 2025 (clarified YMYL definitions, added "YMYL Government, Civics & Society", AI Overview examples); YMYL is defined by potential to cause harm — [Search Engine Land](https://searchengineland.com/google-updates-search-quality-raters-guidelines-adding-ai-overview-examples-ymyl-definitions-461908); [Search Engine Journal](https://www.searchenginejournal.com/google-expands-ymyl-guidelines-to-cover-election-civic-content/555787).
+
+### Inferences
+- First-party reference pages written and checked by Hatpakha's own desk (D294, D301 rules: two-source checks, holding thin pages) are not site-reputation abuse, and the checking rules are good evidence against "scaled content abuse". The risk grows with volume: hundreds of near-identical AI pages (e.g. 12 rashi x 365 days, or one name per page with a one-line meaning) look like scaled content.
+- Health, finance, and arguably government jobs/exam results (civic/official information) are YMYL; a literary magazine has no medical or financial expertise signals, so it would struggle to rank and would risk trust signals for the whole domain. Avoid, or only with named qualified reviewers.
+- Do not let a partner/affiliate (e.g. a loan or insurance comparison firm, coaching institute) publish in a Hatpakha subfolder — this is the textbook site-reputation-abuse pattern.
+- Safer path: expand verticals that share the literary brand's expertise — Bengali language, grammar, রচনা written by real writers, literary calendar, festivals, names, children's literature, heritage recipes as food writing — and keep each page substantively different and checked.
+- Hatpakha's existing reference pages fit this path and should be the base for a second line; the high-CPC verticals (finance, health) are the poorest fit on both brand and Google-risk grounds.
+
+### Gaps
+- Exact YMYL wording for health/finance in the September 2025 rater guidelines was not retrieved (read section 2.3 of the PDF).
+- No public case studies found of literary or culture sites penalised for adding Bengali reference verticals.

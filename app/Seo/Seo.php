@@ -30,7 +30,19 @@ final class Seo
         public array $alternates = [],
     ) {
         $this->canonical ??= Url::to(request()->getPathInfo());
-        $this->description = mb_substr(trim(preg_replace('/\s+/u', ' ', $this->description)), 0, 155);
+        $this->description = self::cut(trim(preg_replace('/\s+/u', ' ', $this->description)), 155);
+    }
+
+    /** At most $max characters, never ending inside a word: cut back to the last space, দাঁড়ি or comma. */
+    public static function cut(string $text, int $max): string
+    {
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+        $head = mb_substr($text, 0, $max + 1);
+        $at = max(mb_strrpos($head, ' ') ?: 0, (mb_strrpos($head, '।') ?: -1) + 1, (mb_strrpos($head, ',') ?: -1) + 1);
+
+        return rtrim(mb_substr($text, 0, $at > $max / 2 ? $at : $max), " ,:;·");
     }
 
     public function fullTitle(): string

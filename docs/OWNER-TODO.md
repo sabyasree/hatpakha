@@ -49,6 +49,7 @@ The page and its footer link stay hidden until you do this.
 
 - [ ] Open the production ENV_FILE and see which of these lines are empty: `ADSENSE_SLOT_HOME`, `ADSENSE_SLOT_HOME_2`, `ADSENSE_SLOT_ARTICLE`, `ADSENSE_SLOT_ARTICLE_2`, `ADSENSE_SLOT_ARTICLE_MID`, `ADSENSE_SLOT_SIDEBAR`, `ADSENSE_SLOT_LIST`. An empty line means that ad spot shows nothing.
 - [ ] For each empty one, create a display ad unit in AdSense and put its id on that line, then re-run Deploy. (`ADSENSE_SLOT_LIST` is the one used under the games.)
+- [ ] (D379) Optional, to see which tool ads earn: create two more display units and add `ADSENSE_SLOT_TOOL=` (under each tool) and `ADSENSE_SLOT_TOOL_FAQ=` (lower on tool pages) to ENV_FILE. Left empty, those spots use the typing unit, then the list unit. In AdSense you can also add a URL channel for each tool page.
 - [ ] After a week, look at earnings from the game pages: one ad now sits under each game.
 
 ## 6. Amazon SES (from earlier)

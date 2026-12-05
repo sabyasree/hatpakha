@@ -114,7 +114,7 @@ class WriterHomeTest extends TestCase
             ->assertSee('ভাঙা জানলা দিয়েও')                                 // the line, as the cover
             ->assertSee('<h1 id="writer-name"', false)->assertSee('Manorama Chakraborty')
             ->assertSee('href="#jibonpoth"', false)->assertSee('id="boi"', false)->assertSee('id="porichoy"', false)
-            ->assertSee('যাত্রা শুরু')->assertSee('১৭ কার্তিক ১৪২১')               // first piece, with the Bangladesh calendar date
+            ->assertSee('যাত্রা শুরু')->assertSee('১৮ কার্তিক ১৪২১')               // first piece, with the Bangladesh date of the time (the 1987 rule, D377)
             ->assertSee('১০তম লেখা')->assertSee('হাতপাখায় ১০ বছর')->assertSee('মাসের লেখক · অক্টোবর ২০২৬')->assertSee('পাঠকের পছন্দ, জুন ২০২৫')
             ->assertSee('ISSN '.WriterHome::ISSN)->assertSee('যাচাই-পত্র '.$code)->assertSee('data-en="Manorama Chakraborty. “মায়ের উঠোন”', false)
             ->assertSee('হোয়াটসঅ্যাপে পাঠান')->assertSee('ফেসবুকে দিন')->assertSee('/@manorama/', false)

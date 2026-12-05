@@ -21,8 +21,7 @@ class BanglaTypingTest extends TestCase
         $this->assertStringContainsString('href="'.url('/').'/submit/"', $html, 'Writers are invited to send their piece');
         $this->assertGreaterThan(strpos($html, 'data-typing-out'), strpos($html, 'data-ad-slot="6"'), 'The first ad comes after the tool');
         $this->assertStringContainsString('আপনার লেখা আমাদের কাছে আসে না', $html);
-        $this->assertStringContainsString('data-typing-mode="bijoy"', $html, 'The Bijoy converter tabs');
-        $this->assertStringContainsString('unicode2ascii (MIT লাইসেন্স)', $html, 'The free software is credited');
+        $this->assertStringContainsString('href="'.url('/bijoy-converter').'/"', $html, 'D376: the Bijoy converter has its own page');
     }
 
     public function test_the_typing_rules(): void
