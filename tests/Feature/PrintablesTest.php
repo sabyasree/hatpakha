@@ -152,4 +152,12 @@ class PrintablesTest extends TestCase
         $this->assertStringContainsString('"name":"Is New Year\'s Day 2027 observed in 2026?"', $html);
         $this->assertStringNotContainsString('New Year&#039;s Day 2028 observed in 2027', $html);
     }
+
+    public function test_the_home_page_links_the_us_calendar_in_november_and_december_only(): void
+    {
+        $this->assertStringContainsString('data-home="us-calendar"', $this->get('/')->getContent());   // the test clock: 6 December 2026
+        $this->assertStringContainsString(url('/printable-calendar-2027').'/', $this->get('/')->getContent());
+        Carbon::setTestNow(Carbon::parse('2027-03-10 10:00:00', 'America/New_York'));
+        $this->assertStringNotContainsString('data-home="us-calendar"', $this->get('/')->getContent());
+    }
 }
