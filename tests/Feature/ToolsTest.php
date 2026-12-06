@@ -270,6 +270,23 @@ class ToolsTest extends TestCase
         $this->assertStringNotContainsString('noindex', $html);
         $this->get('/bangla-calendar-pdf/?sal=১৪৩৩&cal=wb')->assertOk()->assertSee('noindex', false);
 
+        // D388: the printed sheets: a cover and twelve month pages, or two sheets of six; Hatpakha on every sheet
+        [$one, $six] = [self::between($html, '<template data-cal-print="one">'), self::between($html, '<template data-cal-print="six">')];
+        $this->assertSame(13, substr_count($one, 'class="pc-page'));
+        $this->assertSame(2, substr_count($six, 'class="pc-page'));
+        foreach ([$one, $six] as $sheet) {
+            $this->assertSame(substr_count($sheet, 'class="pc-page'), substr_count($sheet, 'class="pc-foot"'), 'a footer on every sheet');
+            $this->assertGreaterThanOrEqual(substr_count($sheet, 'class="pc-page'), substr_count($sheet, 'images/logo-wordmark.png'), 'the logo on every sheet');
+            $this->assertSame(substr_count($sheet, 'class="pc-page'), substr_count($sheet, 'class="pc-qr-svg"'), 'the QR code on every sheet');
+            $this->assertStringContainsString('hatpakha.com', $sheet);
+        }
+        // D389: West Bengal by default; Bangladesh when asked for (tools.js asks for it for a reader in Bangladesh)
+        $this->assertStringContainsString('<option value="wb" selected', $html);
+        $this->assertStringNotContainsString('শুক্রবার (সাপ্তাহিক ছুটি)', $html);
+        $bd = $this->get('/bangla-calendar-pdf/?cal=bd')->assertOk()->assertSee('noindex', false)->getContent();
+        $this->assertStringContainsString('<option value="bd" selected', $bd);
+        $this->assertStringContainsString('<div class="pc-wd pc-hol">শুক্রবার</div>', self::between($bd, '<template data-cal-print="one">'));   // Bangladesh: Friday is the weekly holiday
+
         // land units: the fixed sizes are the sourced ones, the local ones are left for the reader
         $this->assertSame(435.6, \App\Support\LandUnits::UNITS['shatak'][2]);
         $this->assertSame(720, (int) \App\Support\LandUnits::UNITS['katha'][2]);
@@ -281,5 +298,39 @@ class ToolsTest extends TestCase
             $this->get('/'.$slug.'/')->assertOk()->assertSee('data-tool="'.$tool.'"', false);
             $this->assertNotEmpty(Tools::RELATED[$slug] ?? [], $slug);
         }
+    }
+
+    public function test_the_invitation_card_shows_its_designs_as_pictures(): void   // D387
+    {
+        $html = $this->get('/bangla-invitation-card/')->assertOk()->getContent();
+        preg_match_all('/data-inv-design="([a-z]+)"/', $html, $buttons);
+        preg_match_all('/data-inv-thumb="([a-z]+)"/', $html, $thumbs);
+        $this->assertGreaterThanOrEqual(6, count($buttons[1]));
+        $this->assertSame($buttons[1], $thumbs[1], 'each design button carries a small picture of the card');
+        // the same designs, and the same names, as the drawing code
+        $js = file_get_contents(resource_path('js/tools/invitation-designs.js'));
+        foreach ($buttons[1] as $key) {
+            $this->assertMatchesRegularExpression('/\n    '.$key.": \{\n        label: '([^']+)'/u", $js, $key);
+            preg_match('/\n    '.$key.": \{\n        label: '([^']+)'/u", $js, $label);
+            $this->assertStringContainsString('>'.$label[1].'</span>', $html, $key.' name');
+        }
+        $this->assertSame(count($buttons[1]), preg_match_all("/\n    [a-z]+: \{\n        label: '/", $js), 'every design has a button');
+        $this->assertStringContainsString("'hatpakha.com'", $js, 'the small credit on the card');
+        // D390: the West Bengal designs and occasions
+        foreach (['jora', 'shankha', 'benarasi', 'pot', 'terracotta', 'kantha', 'ghot', 'kolkata'] as $key) {
+            $this->assertContains($key, $buttons[1]);
+        }
+        $this->assertStringContainsString('data-inv-occasion="upanayan"', $html);
+        $this->assertStringContainsString('data-inv-occasion="sadh"', $html);
+        $this->assertStringContainsString('data-inv-suits', $html, 'the occasion\'s own designs are marked');
+    }
+
+    /** The markup of one <template> on the page. */
+    private static function between(string $html, string $open): string
+    {
+        $from = strpos($html, $open);
+        self::assertNotFalse($from, $open);
+
+        return substr($html, $from, strpos($html, '</template>', $from) - $from);
     }
 }

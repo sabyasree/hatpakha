@@ -14,6 +14,14 @@ export const OCCASIONS = {
         label: 'অন্নপ্রাশন', heading: 'শুভ অন্নপ্রাশন', names: 'শিশুর নাম', namesHint: 'যেমন: ঋদ্ধি',
         text: 'আমাদের সন্তানের শুভ অন্নপ্রাশন উপলক্ষে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। শিশুকে আশীর্বাদ করতে আপনার উপস্থিতি একান্ত কাম্য।',
     },
+    upanayan: {
+        label: 'উপনয়ন', heading: 'শুভ উপনয়ন', names: 'বটুর নাম', namesHint: 'যেমন: শ্রীমান অর্ক',
+        text: 'আমাদের পুত্রের শুভ উপনয়ন উপলক্ষে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। বটুকে আশীর্বাদ করতে আপনার উপস্থিতি একান্ত কাম্য।',
+    },
+    sadh: {
+        label: 'সাধভক্ষণ', heading: 'শুভ সাধভক্ষণ', names: 'হবু মায়ের নাম', namesHint: 'যেমন: শ্রেয়া',
+        text: 'আমাদের পরিবারের সাধভক্ষণ উপলক্ষে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই। আপনার উপস্থিতি ও আশীর্বাদ একান্ত কাম্য।',
+    },
     jonmodin: {
         label: 'জন্মদিন', heading: 'শুভ জন্মদিন', names: 'যার জন্মদিন', namesHint: 'যেমন: তিতলি (৫ বছর)',
         text: 'জন্মদিনের আনন্দে আমাদের সঙ্গে যোগ দিতে আপনাকে সপরিবারে সাদর আমন্ত্রণ জানাই।',
@@ -111,4 +119,41 @@ export function switchOccasion(fields, from, to) {
         if (!String(fields[k] ?? '').trim() || (a && fields[k] === a[k])) next[k] = b[k];
     }
     return next;
+}
+
+// D387/D390: the design each occasion starts with (the first of its list), and the designs that suit it, shown first
+// in the row of small pictures; the reader's own choice of design is kept once they pick one
+export const SUGGEST = {
+    biye: ['topor', 'jora', 'shankha', 'benarasi', 'pot', 'shubho', 'alpana', 'kolkata'],
+    bouvat: ['shubho', 'benarasi', 'shankha', 'jora', 'kolkata', 'topor'],
+    annaprashan: ['jolrong', 'kantha', 'pot', 'alpana', 'jora'],
+    upanayan: ['ghot', 'terracotta', 'alpana', 'toran', 'pot'],
+    sadh: ['kantha', 'jolrong', 'jora', 'alpana', 'ghot'],
+    jonmodin: ['utsav', 'jolrong', 'kolkata', 'saral'],
+    pujo: ['toran', 'terracotta', 'ghot', 'alpana', 'pot'],
+    grihoprobesh: ['alpana', 'ghot', 'terracotta', 'toran', 'kolkata'],
+    akika: ['mihrab', 'jolrong', 'saral'],
+    onno: ['saral', 'kolkata', 'kantha', 'terracotta', 'pot'],
+};
+export const DESIGN_FOR = Object.fromEntries(Object.entries(SUGGEST).map(([k, v]) => [k, v[0]]));
+/** every design key, in the order the row shows them for an occasion: its own first, then the rest by popularity */
+export const POPULAR = ['topor', 'shubho', 'jora', 'shankha', 'benarasi', 'alpana', 'pot', 'kantha', 'terracotta', 'toran', 'ghot', 'jolrong', 'utsav', 'mihrab', 'kolkata', 'saral'];
+export const designOrder = (occasion) => [...new Set([...(SUGGEST[occasion] ?? []), ...POPULAR])];
+// the first drafts (D380) had four plain designs; a saved draft with one of them gets the nearest new one
+export const OLD_DESIGNS = { kagoj: 'alpana', lal: 'shubho', raat: 'mihrab', akash: 'utsav' };
+
+/** The design to show after the occasion changes: the occasion's own, unless the reader chose one. */
+export function designAfter(st, to) {
+    return st.picked ? st.design : (DESIGN_FOR[to] ?? st.design);
+}
+
+/** The first letter as a reader sees it (a whole conjunct, with its vowel sign), for the modern design's big initial. */
+export function firstLetter(text) {
+    const s = String(text ?? '').trim();
+    if (!s) return '';
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        // browsers count a conjunct (শ্রে, ক্ষ) as one letter
+        for (const { segment } of new Intl.Segmenter('bn', { granularity: 'grapheme' }).segment(s)) return segment;
+    }
+    return /^[ঀ-৿][ঁ-ঃ়া-্ৗ‌‍]*/.exec(s)?.[0] ?? [...s][0];
 }

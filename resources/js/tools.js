@@ -751,7 +751,22 @@ if (ownRoot && ownTools[ownRoot.dataset.tool]) {
 
 // D380 বাংলা ক্যালেন্ডার PDF: the layout and paper choice, and printing only the year's sheet
 const calRoot = document.querySelector('[data-tool="calendar-pdf"]');
-if (calRoot) {
+// D389: the page opens on West Bengal; with no calendar in the address, a reader whose last choice was Bangladesh, or
+// whose device is on Bangladesh time, is moved to it once. A choice made in the form is remembered.
+const calWhere = (() => {
+    if (!calRoot) return false;
+    const q = new URLSearchParams(location.search);
+    calRoot.querySelector('form')?.addEventListener('submit', (e) => store.set('hp.calpdf.cal', e.target.cal.value));
+    if (q.has('cal')) return false;
+    let zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
+    const want = store.get('hp.calpdf.cal', '') || (['Asia/Dhaka', 'Asia/Dacca'].includes(zone) ? 'bd' : 'wb');
+    if (want !== 'bd') return false;
+    q.set('cal', 'bd');
+    location.replace(location.pathname + '?' + q.toString());
+    return true;
+})();
+if (calRoot && !calWhere) {
     const sheet = calRoot.querySelector('[data-cal-sheet]');
     const st = { layout: store.get('hp.calpdf.layout', 'one') === 'six' ? 'six' : 'one', paper: store.get('hp.calpdf.paper', 'a4') === 'letter' ? 'letter' : 'a4' };
     const press = () => {
@@ -763,26 +778,15 @@ if (calRoot) {
     calRoot.querySelectorAll('[data-cal-paper]').forEach((b) => b.addEventListener('click', () => { st.paper = b.dataset.calPaper; store.set('hp.calpdf.paper', st.paper); press(); }));
     calRoot.querySelector('[data-cal-go]').addEventListener('click', async () => { await document.fonts.ready; print(); });
     calRoot.querySelector('[data-cal-tools]').hidden = false;
-    // a page per month, or six months to a page, each page with the year's name on top
+    // D388: the designed sheets (a cover and a page per month, or six months to a page) come from the page's own
+    // <template>; the logo and the display font are fetched now, so the print never waits for them
     const printCopy = () => {
-        const out = document.createElement('div');
-        out.dataset.layout = st.layout;
-        out.lang = 'bn';
-        const months = [...sheet.querySelectorAll('.cal-month')];
-        const per = st.layout === 'six' ? 6 : 1;
-        for (let i = 0; i < months.length; i += per) {
-            const page = document.createElement('div');
-            page.className = 'cal-page';
-            const h = document.createElement('h1');
-            h.textContent = sheet.dataset.calTitle;
-            const body = document.createElement('div');
-            if (per > 1) body.className = 'cal-six';
-            months.slice(i, i + per).forEach((m) => body.append(m.cloneNode(true)));
-            page.append(h, body);
-            out.append(page);
-        }
+        const out = calRoot.querySelector(`[data-cal-print="${st.layout}"]`).content.firstElementChild.cloneNode(true);
+        out.dataset.paper = st.paper;
         return out;
     };
+    document.fonts?.load?.('400 1em Galada', 'বৈশাখ').catch(() => {});
+    calRoot.querySelectorAll('template[data-cal-print]').forEach((t) => t.content.querySelectorAll('img').forEach((i) => { const im = new Image(); im.src = i.src; }));
     printOnly(printCopy, () => st.paper);
     press();
 }
