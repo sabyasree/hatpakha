@@ -259,7 +259,7 @@ class ToolsController extends Controller
         $gy = ($year + 593).'-'.substr((string) ($year + 594), 2);
 
         return $this->tool('bangla-calendar-pdf', 'বাংলা ক্যালেন্ডার '.Bn::num((string) $now).' PDF ('.($now + 593).'-'.substr((string) ($now + 594), 2).') · Printable',
-            'বঙ্গাব্দ '.Bn::num((string) $now).'-এর পুরো বাংলা ক্যালেন্ডার ছেপে নিন বা PDF রাখুন: বৈশাখ থেকে চৈত্র, ইংরেজি তারিখের পাশে বাংলা তারিখ, পুজো-পার্বণ। বাংলাদেশ বা পশ্চিমবঙ্গ, A4 বা Letter।',
+            'বঙ্গাব্দ '.Bn::num((string) $now).'-এর পুরো বাংলা ক্যালেন্ডার ছেপে নিন বা PDF রাখুন: ইংরেজি তারিখের পাশে বাংলা তারিখ, পুজো-পার্বণ। বাংলাদেশ বা পশ্চিমবঙ্গ, A4 বা Letter।',
             ['years' => $years, 'year' => $year, 'cal' => $cal, 'months' => $months, 'gy' => $gy], $request->hasAny(['sal', 'cal']));
     }
 

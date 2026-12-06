@@ -84,8 +84,9 @@ export function init(root, h) {
     function card(cells, n, sw, sh) {
         const size = cells.length;
         const classic = st.mode === 'classic';
-        const w = sw - 8;
-        const hh = sh - 8;
+        // a clear margin inside each cut-out slot, so the card does not touch the cutting line
+        const w = sw - (st.per > 1 ? 16 : 8);
+        const hh = sh - (st.per > 1 ? 16 : 8);
         const u = Math.min(w, hh);
         const titleH = st.title ? Math.min(14, u * 0.1) : 0;
         const metaH = Math.max(3.5, u * 0.035);

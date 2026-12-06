@@ -1,6 +1,6 @@
 {{-- D393: under every English tool: the next step, a way to send it on, one ad, then how to use it --}}
 @if ($nextSlug = (\App\Support\Printables::RELATED[$slug] ?? [])[0] ?? null)
-    <p class="mt-4"><a href="{{ \App\Support\Printables::url($nextSlug) }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Next: {{ \App\Support\Printables::LIST[$nextSlug]['name'] }} →</a></p>
+    <p class="mt-4"><a href="{{ \App\Support\Printables::link($nextSlug) }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Next: {{ \App\Support\Printables::LIST[$nextSlug]['name'] }} →</a></p>
 @endif
 @php
     $u = $shareUrl ?? \App\Support\Printables::url($slug);

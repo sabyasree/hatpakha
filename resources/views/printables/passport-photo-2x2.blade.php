@@ -80,6 +80,18 @@
             </div>
 
             <div class="flex min-w-0 flex-col items-center gap-3 lg:sticky lg:top-24 lg:self-start">
+                {{-- before a photo is chosen: what the guide will look like (the same geometry as passport.js guide(), in a 200 x 200 box) --}}
+                <figure data-pp-empty class="flex flex-col items-center gap-2 text-center">
+                    <svg viewBox="0 0 200 200" width="200" height="200" class="h-auto w-40 sm:w-48" aria-hidden="true">
+                        <rect x="1" y="1" width="198" height="198" rx="6" fill="#FFFBF4" stroke="#13212C" stroke-width="2"/>
+                        <rect x="2" y="62" width="196" height="26" fill="#DDF1FA"/>
+                        <path d="M40 200 C44 160 66 150 100 150 C134 150 156 160 160 200 Z" fill="#E8DCCB"/>
+                        <ellipse cx="100" cy="84" rx="42" ry="57" fill="#E8DCCB"/>
+                        <ellipse cx="100" cy="80" rx="37" ry="50" fill="none" stroke="#1A86C2" stroke-width="2.5" stroke-dasharray="7 5"/>
+                        <ellipse cx="100" cy="81.9" rx="51" ry="69" fill="none" stroke="#CB1B32" stroke-width="2.5"/>
+                    </svg>
+                    <figcaption class="max-w-[30ch] text-sm text-ink2"><b class="text-navy">2 x 2 inches.</b> Your head, from chin to the top of your hair, fits between the two ovals: 1 to 1 3/8 inches.</figcaption>
+                </figure>
                 <div data-pp-result hidden class="flex w-full flex-col gap-4 rounded-2xl bg-paper p-4">
                     <section class="flex flex-col items-center gap-2" aria-labelledby="pp-one">
                         <h2 id="pp-one" class="font-display text-xl font-extrabold">Your 2 x 2 photo</h2>

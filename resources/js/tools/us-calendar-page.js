@@ -76,7 +76,7 @@ export function init(root, h) {
         const img = el('img', 'ucp-logo');
         img.src = data.logo || '/images/logo-wordmark.png';
         img.alt = 'Hatpakha';
-        f.append(img, el('span', '', 'Free printable calendars at ' + data.site + '/printable-calendar'));
+        f.append(img, el('span', '', 'Free printable calendars at ' + data.site + '/printable-calendar/'));
         return f;
     }
 
@@ -164,6 +164,7 @@ export function init(root, h) {
             .ucp-wd { font-size: 7pt; font-weight: 800; color: #4D5A63; border-bottom: .2mm solid #E8DCCB; }
             .ucp-fed { background: #CB1B32; color: #fff; border-radius: 9999px; font-weight: 800; }
             .ucp-obs { box-shadow: inset 0 0 0 .35mm #CB1B32; border-radius: 9999px; font-weight: 800; }
+            .ucp-mg .ucp-fed, .ucp-mg .ucp-obs { justify-self: center; box-sizing: border-box; min-width: 1.75em; padding: 0 .2em; }
             .ucp-oth { text-decoration: underline; text-decoration-color: #1A86C2; text-underline-offset: .6mm; }
             .ucp-hl { columns: 3; column-gap: 6mm; margin: 2mm 0 0; padding: 2mm 0 0; list-style: none; font-size: 7.6pt; line-height: 1.45; border-top: .2mm solid #E8DCCB; }
             .ucp-hl li { break-inside: avoid; } .ucp-hl b { display: inline-block; min-width: 11mm; }

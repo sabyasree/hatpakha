@@ -117,6 +117,11 @@ class ClassicsTest extends TestCase
             $this->assertStringContainsString('<link rel="canonical" href="'.$url.'">', $html, $slug);
             preg_match('/<title>(.*?)<\/title>/s', $html, $t);
             $this->assertStringContainsString($p['title'], html_entity_decode($t[1], ENT_QUOTES | ENT_HTML5), $slug);
+            // SEO review: the title before " | Hatpakha" fits 60 characters and says what is searched for
+            $core = str_replace(' | Hatpakha', '', html_entity_decode($t[1], ENT_QUOTES | ENT_HTML5));
+            $this->assertLessThanOrEqual(60, mb_strlen($core), $slug.': '.$core);
+            $this->assertStringContainsString('Summary', $core, $slug);
+            $this->assertStringContainsString('"about":{"@type":"CreativeWork","name":'.json_encode($p['title'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP), $html, $slug);
 
             // the text as shown: the source with only a plain-text "--" printed as a dash
             preg_match('/<div[^>]*data-text>(.*?)<\/div>/s', $html, $m);

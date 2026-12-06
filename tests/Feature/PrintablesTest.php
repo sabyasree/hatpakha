@@ -123,4 +123,33 @@ class PrintablesTest extends TestCase
             $this->assertStringContainsString(url($u), $xml, $u);
         }
     }
+
+    /** SEO review: a sitemap lists only canonical pages, and no link goes through the /federal-holidays/ redirect. */
+    public function test_the_sitemap_has_only_canonical_addresses_and_links_skip_the_redirect(): void
+    {
+        $xml = $this->get('/sitemap-pages.xml')->getContent();
+        $this->assertStringNotContainsString('<loc>'.url('/federal-holidays').'/</loc>', $xml);
+        $this->assertStringNotContainsString('<loc>'.url('/printable-calendar').'/</loc>', $xml);
+        $this->assertSame(1, substr_count($xml, '<loc>'.url('/printable-calendar-2027').'/</loc>'));
+        foreach (['/printable-calendar-2027/', '/classic-poems-and-stories/', '/word-search-maker/'] as $page) {
+            $this->assertStringNotContainsString('href="'.url('/federal-holidays').'/"', $this->get($page)->getContent(), $page);
+        }
+    }
+
+    /** SEO review: each year page answers questions only that year has, in the page and in its FAQPage data alike. */
+    public function test_year_pages_have_their_own_questions(): void
+    {
+        $html = $this->get('/printable-calendar-2028/')->assertOk()->getContent();
+        $this->assertStringContainsString('<h3 class="text-lg">Is 2028 a leap year?</h3>', $html);
+        $this->assertStringContainsString('February 29, 2028 is a Tuesday', $html);
+        $this->assertStringContainsString('"name":"What day of the week does 2028 start on?"', $html);
+        $this->assertStringContainsString('January 1, 2028 is a Saturday, and December 31, 2028 is a Sunday.', $html);
+
+        $html = $this->get('/federal-holidays-2027/')->getContent();
+        $this->assertStringContainsString('observed on Friday, December 31, 2027', $html);
+        $html = $this->get('/federal-holidays-2026/')->getContent();
+        $this->assertStringContainsString('<h3 class="text-lg">Is New Year&#039;s Day 2027 observed in 2026?</h3>', $html);
+        $this->assertStringContainsString('"name":"Is New Year\'s Day 2027 observed in 2026?"', $html);
+        $this->assertStringNotContainsString('New Year&#039;s Day 2028 observed in 2027', $html);
+    }
 }

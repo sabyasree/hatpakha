@@ -17,7 +17,7 @@
 <h2 class="mt-10 font-display text-2xl font-extrabold">More free printables</h2>
 <ul class="mt-3 grid gap-3 sm:grid-cols-2">
     @foreach (array_slice(\App\Support\Printables::others($slug), 0, 4, true) as $s => $t)
-        <li><a href="{{ \App\Support\Printables::url($s) }}" class="flex h-full min-h-11 flex-col rounded-2xl border-2 border-navy bg-white p-4 hover:bg-paper">
+        <li><a href="{{ \App\Support\Printables::link($s) }}" class="flex h-full min-h-11 flex-col rounded-2xl border-2 border-navy bg-white p-4 hover:bg-paper">
             <b class="font-display text-lg">{{ $t['name'] }} →</b><span class="text-sm text-ink2">{{ $t['what'] }}</span></a></li>
     @endforeach
 </ul>

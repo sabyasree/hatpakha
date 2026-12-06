@@ -23,7 +23,7 @@
                 <noscript><p class="font-bold text-red">This calculator works in your browser; please turn on JavaScript. You can also work it out by hand with the table below.</p></noscript>
                 <h2 class="font-display text-xl font-extrabold">This semester's courses</h2>
                 <p class="text-sm text-ink2">Credit hours are on your schedule or in the course catalog (most courses are 3). Pass/no pass and withdrawn courses don't count in your GPA.</p>
-                <div aria-hidden="true" class="mt-3 hidden grid-cols-[minmax(0,1fr)_6rem_9rem_3rem] gap-2 {{ $small }} sm:grid"><span>Course (optional)</span><span>Credits</span><span>Grade</span></div>
+                <div aria-hidden="true" class="mt-3 hidden grid-cols-[minmax(0,1fr)_6rem_9rem_3rem] gap-2 {{ $small }} sm:grid"><span>Course</span><span>Credits</span><span>Grade</span></div>
                 <ol class="mt-3 grid gap-2 sm:mt-1" data-gpa-rows></ol>
                 <button type="button" class="{{ $btn }} mt-3" data-gpa-add>+ Add a course</button>
 

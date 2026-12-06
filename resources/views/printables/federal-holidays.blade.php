@@ -12,16 +12,17 @@
         <x-side-ad :wide="true" />
         @include('printables.partials.head', ['h1' => 'US Federal Holidays '.$year, 'lead' => 'All eleven federal holidays in '.$year.', with the day off when a holiday falls on a weekend.'])
 
+        {{-- on a phone the "day off" column folds under the date, so nothing is cut off at the right --}}
         <div class="mt-5 overflow-x-auto">
-            <table class="w-full min-w-[34rem] border-collapse">
+            <table class="w-full border-collapse bg-white sm:min-w-[34rem]">
                 <caption class="sr-only">US federal holidays {{ $year }}</caption>
-                <thead><tr><th class="{{ $th }}">Holiday</th><th class="{{ $th }}">Date</th><th class="{{ $th }}">Day off (observed)</th></tr></thead>
+                <thead><tr><th class="{{ $th }}">Holiday</th><th class="{{ $th }}">Date</th><th class="{{ $th }} hidden sm:table-cell">Day off (observed)</th></tr></thead>
                 <tbody>
                     @foreach ($federal as $h)
                         <tr>
                             <td class="{{ $td }}"><b>{{ $h['name'] }}</b>@if ($h['legal'])<span class="block text-sm text-ink2">Official name: {{ $h['legal'] }}</span>@endif<span class="block text-sm text-ink2">{{ $h['rule'] }}</span></td>
-                            <td class="{{ $td }} whitespace-nowrap">{{ $h['date']->format('l, F j') }}</td>
-                            <td class="{{ $td }}">@if ($h['observed']->eq($h['date']))Same day @else<b class="text-red">{{ $h['observed']->format('l, F j, Y') }}</b>@endif</td>
+                            <td class="{{ $td }} sm:whitespace-nowrap"><span class="font-bold sm:font-normal">{{ $h['date']->format('l, F j') }}</span>@if (! $h['observed']->eq($h['date']))<span class="mt-1 block text-sm sm:hidden">Day off: <b class="text-red">{{ $h['observed']->format('l, F j, Y') }}</b></span>@endif</td>
+                            <td class="{{ $td }} hidden sm:table-cell">@if ($h['observed']->eq($h['date']))Same day @else<b class="text-red">{{ $h['observed']->format('l, F j, Y') }}</b>@endif</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -49,11 +50,11 @@
         <h2 class="mt-10 font-display text-2xl font-extrabold">Other popular days in {{ $year }}</h2>
         <p class="mt-1 text-ink2">Not federal holidays: offices stay open.</p>
         <div class="mt-3 overflow-x-auto">
-            <table class="w-full min-w-[30rem] border-collapse">
-                <thead><tr><th class="{{ $th }}">Day</th><th class="{{ $th }}">Date</th><th class="{{ $th }}">How the date is set</th></tr></thead>
+            <table class="w-full border-collapse bg-white sm:min-w-[30rem]">
+                <thead><tr><th class="{{ $th }}">Day</th><th class="{{ $th }}">Date</th><th class="{{ $th }} hidden sm:table-cell">How the date is set</th></tr></thead>
                 <tbody>
                     @foreach ($other as $h)
-                        <tr><td class="{{ $td }} font-bold">{{ $h['name'] }}</td><td class="{{ $td }} whitespace-nowrap">{{ $h['date']->format('l, F j') }}</td><td class="{{ $td }} text-ink2">{{ $h['rule'] }}</td></tr>
+                        <tr><td class="{{ $td }}"><b>{{ $h['name'] }}</b><span class="block text-sm text-ink2 sm:hidden">{{ $h['rule'] }}</span></td><td class="{{ $td }} sm:whitespace-nowrap">{{ $h['date']->format('l, F j') }}</td><td class="{{ $td }} hidden text-ink2 sm:table-cell">{{ $h['rule'] }}</td></tr>
                     @endforeach
                 </tbody>
             </table>

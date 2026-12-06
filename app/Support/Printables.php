@@ -107,6 +107,15 @@ final class Printables
         return Url::to('/'.($slug ?? self::HUB));
     }
 
+    /**
+     * The address a link to a tool should use: the page that is indexed. /federal-holidays/ only redirects to this year's
+     * page, so links go straight there (SEO review: no internal link through a redirect).
+     */
+    public static function link(string $slug): string
+    {
+        return self::url($slug === 'federal-holidays' ? 'federal-holidays-'.self::calendarYear() : $slug);
+    }
+
     /** The other tools, the related ones first. */
     public static function others(string $slug): array
     {
@@ -139,10 +148,13 @@ final class Printables
         return max(min($y, max(self::YEARS)), min(self::YEARS));
     }
 
-    /** For the sitemap: every address, the year pages included. */
+    /**
+     * For the sitemap: every indexed address, the year pages included. Not /federal-holidays/ (a redirect to this year's
+     * page) nor /printable-calendar/ (it names this year's page as its canonical): a sitemap lists only canonical pages.
+     */
     public static function sitemapUrls(): array
     {
-        return array_merge([self::url()], array_map(fn ($s) => self::url($s), array_keys(self::LIST)),
+        return array_merge([self::url()], array_map(fn ($s) => self::url($s), array_diff(array_keys(self::LIST), ['federal-holidays', 'printable-calendar'])),
             array_map(fn ($y) => self::url('printable-calendar-'.$y), self::YEARS),
             array_map(fn ($y) => self::url('federal-holidays-'.$y), self::YEARS),
             array_map(fn ($s) => self::url($s), Classics::slugs()));

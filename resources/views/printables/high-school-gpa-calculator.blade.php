@@ -24,7 +24,7 @@
                 <noscript><p class="font-bold text-red">This calculator works in your browser; please turn on JavaScript. You can also work it out by hand with the table below.</p></noscript>
                 <h2 class="font-display text-xl font-extrabold">Your classes</h2>
                 <p class="text-sm text-ink2">Grade: a letter (A, B+, C-) or a percent (92). Credits: 1 for a full-year class, 0.5 for a semester class.</p>
-                <div aria-hidden="true" class="mt-3 hidden grid-cols-[minmax(0,1fr)_6rem_9.5rem_5rem_3rem] gap-2 {{ $small }} sm:grid"><span>Class (optional)</span><span>Grade</span><span>Type</span><span>Credits</span></div>
+                <div aria-hidden="true" class="mt-3 hidden grid-cols-[minmax(0,1fr)_6rem_9.5rem_5rem_3rem] gap-2 {{ $small }} sm:grid"><span>Class</span><span>Grade</span><span>Type</span><span>Credits</span></div>
                 <ol class="mt-3 grid gap-2 sm:mt-1" data-gpa-rows></ol>
                 <button type="button" class="{{ $btn }} mt-3" data-gpa-add>+ Add a class</button>
 

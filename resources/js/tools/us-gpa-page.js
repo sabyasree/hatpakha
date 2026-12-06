@@ -77,7 +77,7 @@ export function init(root, h) {
                 el.id = `gpa-${id}-${f}`;
                 const l = li.querySelector(`[data-gpa-l="${f}"]`);
                 l.htmlFor = el.id;
-                if (f === 'name') { el.placeholder = (hs ? 'Class ' : 'Course ') + n; l.textContent = (hs ? 'Class ' : 'Course ') + n; }
+                if (f === 'name') { el.placeholder = 'Name (optional)'; l.textContent = (hs ? 'Class ' : 'Course ') + n; }
                 if (f === 'credits') el.placeholder = hs ? '1' : '3';
                 el.value = row[f] ?? '';
             });

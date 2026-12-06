@@ -113,6 +113,7 @@ export function init(root, h) {
         sheetOut.src = sheet.url;
         $('[data-pp-info]').textContent = `${st.px} x ${st.px} pixels, JPEG, ${kb(b1.size)}`;
         $('[data-pp-result]').hidden = false;
+        $('[data-pp-empty]').hidden = true;
     };
     const update = () => { paint(); slider.value = String(wToSlider(crop.w, img.width, img.height)); clearTimeout(timer); timer = setTimeout(render, 250); };
 
@@ -284,7 +285,7 @@ export function init(root, h) {
     $('[data-pp-again]').addEventListener('click', () => {
         img = null; crop = null; busy++;
         one = null; sheet = null;
-        $('[data-pp-crop]').hidden = true; $('[data-pp-result]').hidden = true;
+        $('[data-pp-crop]').hidden = true; $('[data-pp-result]').hidden = true; $('[data-pp-empty]').hidden = false;
         out.removeAttribute('src'); sheetOut.removeAttribute('src');
         say('The photo has been removed from this page. Choose another one.');
         root.querySelector('[data-pp-file]').focus();

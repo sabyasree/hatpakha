@@ -18,7 +18,7 @@
     @include('printables.partials.bar', ['slug' => 'classic-poems-and-stories'])
     <article class="relative mx-auto max-w-[780px] px-5 py-6" data-tool="classic-quiz" lang="en">
         <x-side-ad />
-        @include('printables.partials.head', ['crumbs' => $crumbs, 'h1' => $p['title'],
+        @include('printables.partials.head', ['crumbs' => $crumbs, 'h1' => $p['title'].': Summary and Analysis',
             'lead' => 'The full '.($poem ? 'poem' : 'short story').', with a summary, '.($poem ? 'line-by-line meaning' : 'key passages explained').', themes, literary devices, questions and answers, and a quiz with a printable answer key.'])
         <p class="mt-2 text-sm font-bold uppercase tracking-wide text-red-dark">{{ $poem ? 'Poem' : 'Short story' }} · {{ $p['author'] }} · {{ $p['year'] }}</p>
 
@@ -98,7 +98,7 @@
         </dl>
 
         <h2 id="questions" class="mt-10 font-display text-3xl font-extrabold">Questions and answers</h2>
-        <div class="mt-4 space-y-5">
+        <div class="mt-4 space-y-5 [&_h3]:font-bold">
             @foreach ($p['qa'] as [$q, $a])
                 <div><h3 class="text-lg">{{ $q }}</h3><p class="mt-1 font-serif text-lg leading-relaxed">{{ $a }}</p></div>
             @endforeach

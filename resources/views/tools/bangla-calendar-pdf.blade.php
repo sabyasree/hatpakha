@@ -240,8 +240,13 @@
                 <span class="w-full text-sm text-ink2">এক মাস করে ছাপলে আগে একটি মলাট-পাতা থাকে (মোট ১৩ পাতা); ছয় মাস করে ছাপলে ২ পাতা। রঙিন ছাপা সবচেয়ে সুন্দর, সাদা-কালোতেও পড়া যায়।</span>
             </div>
             <p class="mt-3 text-sm text-ink2" data-msg role="status">ছাপার জানলায় “Save as PDF” বেছে নিলে PDF হয়। {{ $cal === 'bd' ? 'বাংলাদেশের তারিখ সরকারি নিয়মে (২০১৯ থেকে চালু) হিসাব করা।' : 'পশ্চিমবঙ্গের তারিখ প্রকাশিত পঞ্জিকার সঙ্গে মিলিয়ে।' }}</p>
-            @if ($missing)
-                <p class="mt-2 rounded-xl bg-peach-light p-3">{{ $where }}ের {{ $N($missing) }}টি মাস এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই সেগুলো ফাঁকা রাখা হয়েছে। বাংলাদেশের ক্যালেন্ডার পুরোটা দেখা যায়।</p>
+            {{-- UX review: a calendar with no checked month would print 13 empty pages; say so, and offer the one that is ready --}}
+            @if ($missing === count($months))
+                <p class="mt-2 rounded-xl bg-peach-light p-3" data-cal-none>{{ $where }}ের {{ $N($year) }} সনের মাসগুলো এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই এই ক্যালেন্ডার এখন ছাপার মতো তৈরি নয়।
+                    <a href="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}?sal={{ $year }}&amp;cal=bd" class="font-bold text-sky-night underline">বাংলাদেশের ক্যালেন্ডার {{ $N($year) }} পুরোটা দেখুন →</a></p>
+            @elseif ($missing)
+                <p class="mt-2 rounded-xl bg-peach-light p-3">{{ $where }}ের {{ $N($missing) }}টি মাস এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই সেগুলো ফাঁকা রাখা হয়েছে।
+                    <a href="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}?sal={{ $year }}&amp;cal=bd" class="font-bold text-sky-night underline">বাংলাদেশের ক্যালেন্ডার পুরোটা দেখুন →</a></p>
             @endif
         </div>
 

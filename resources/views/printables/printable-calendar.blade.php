@@ -21,6 +21,7 @@
         .uc-g .uc-wd { font-size: .75rem; font-weight: 800; color: var(--color-ink2); }
         .uc-g .uc-fed { background: var(--color-red); color: #fff; border-radius: 9999px; font-weight: 800; }
         .uc-g .uc-obs { outline: 2px solid var(--color-red); outline-offset: -2px; border-radius: 9999px; font-weight: 800; }
+        .uc-g .uc-fed, .uc-g .uc-obs { justify-self: center; box-sizing: border-box; min-width: 1.9em; padding-inline: .15em; }
         .uc-g .uc-oth { text-decoration: underline; text-decoration-color: var(--color-sky-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
         @media screen { [data-print-copy].ucp { display: none !important; } }
     </style>
