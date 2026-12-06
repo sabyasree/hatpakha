@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{ $seo->imageAlt ?? ($seo->shareTitle ?? $seo->title) }}">
-<meta property="og:locale" content="{{ $seo->lang === 'en' ? 'en_IN' : 'bn_IN' }}">
+<meta property="og:locale" content="{{ $seo->usa ? 'en_US' : ($seo->lang === 'en' ? 'en_IN' : 'bn_IN') }}">
 @if ($seo->publishedAt)<meta property="article:published_time" content="{{ $seo->publishedAt }}">@endif
 <meta name="twitter:card" content="summary_large_image">
 @if (preg_match('#^https://(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/?$#', (string) config('services.social.x'), $xm))<meta name="twitter:site" content="{{ '@'.$xm[1] }}">@endif

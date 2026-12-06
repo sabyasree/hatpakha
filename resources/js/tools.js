@@ -208,7 +208,7 @@ if (numRoot) {
         render();
     };
     numRoot.querySelectorAll('[data-where]').forEach((b) => b.addEventListener('click', () => setWhere(b.dataset.where)));
-    numRoot.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.example; render(); input.focus(); }));
+    numRoot.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.example; render(); if (matchMedia('(pointer: fine)').matches) input.focus(); }));   // a phone keyboard would cover the answer (UX review)
     numRoot.querySelectorAll('[data-copy-r]').forEach((b) => b.addEventListener('click', () => {
         const el = $(`[data-r="${b.dataset.copyR}"]`);
         copy(el.textContent, el, msg, b);
@@ -293,7 +293,7 @@ function printOnly(getEl, getPaper) {
     addEventListener('beforeprint', () => {
         used('print');
         style.textContent = `@page { size: ${getPaper() === 'letter' ? 'letter' : 'A4'}; margin: 11mm; }
-            @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing body { background: #fff !important; }
+            @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing, html.hp-printing body { background: #fff !important; }
             [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`;
         copyNode?.remove();   // never two copies, whatever fires the event
         copyNode = getEl().cloneNode(true);
@@ -316,7 +316,7 @@ if (ttRoot) {
     const msg = $('[data-msg]');
     const result = $('[data-result]');
     let mode = store.get('hp.tt.mode', 'own') === 'phonetic' ? 'phonetic' : 'own';
-    let seconds = [60, 120, 300].includes(store.get('hp.tt.time', 60)) ? store.get('hp.tt.time', 60) : 60;
+    let seconds = [60, 120, 300, 600].includes(store.get('hp.tt.time', 60)) ? store.get('hp.tt.time', 60) : 60;
     let target = [];
     let spans = [];
     let started = 0;
@@ -394,11 +394,11 @@ if (ttRoot) {
     const finish = () => {
         if (over) return;
         over = true; clearInterval(timer); input.disabled = true;
-        const used = Math.min(seconds, (Date.now() - started) / 1000);
+        const took = Math.min(seconds, (Date.now() - started) / 1000);   // not "used": that name is the analytics call
         const r = last || { right: 0, done: 0, wrong: [] };
-        const s = lib.speed(r, used);
+        const s = lib.speed(r, took);
         $('[data-r-wpm]').textContent = bn(s.wpm);
-        $('[data-r-line]').textContent = `নির্ভুল ${bn(s.accuracy)}% · ${bn(r.done)}টি শব্দের ${bn(r.right)}টি ঠিক · সময় ${clock(used)} মিনিট`;
+        $('[data-r-line]').textContent = `নির্ভুল ${bn(s.accuracy)}% · ${bn(r.done)}টি শব্দের ${bn(r.right)}টি ঠিক · সময় ${clock(took)} মিনিট`;
         const list = $('[data-r-list]');
         list.replaceChildren(...r.wrong.slice(0, 12).map((w) => { const li = document.createElement('li'); li.className = 'rounded-xl border-2 border-rule px-3 py-1'; li.textContent = `${w.got} → ${w.want}`; return li; }));
         $('[data-r-wrong]').hidden = !r.wrong.length;
@@ -410,7 +410,7 @@ if (ttRoot) {
         const g = $('[data-r-goal]');
         g.hidden = !goal;
         if (goal) g.textContent = s.wpm >= goal ? `✓ লক্ষ্য ${bn(goal)} শব্দ পেরিয়েছেন।` : `লক্ষ্য ${bn(goal)} শব্দ: আর ${bn(goal - s.wpm)} শব্দ বাড়াতে হবে।`;
-        if (used >= 20) {
+        if (took >= 20) {
             const tries = [{ w: s.wpm, a: s.accuracy }, ...store.get('hp.tt.tries', [])].slice(0, 8);
             store.set('hp.tt.tries', tries);
             $('[data-r-best]').textContent = bn(Math.max(...tries.map((t) => t.w)));
@@ -743,6 +743,14 @@ const ownTools = {
     gpa: () => import('./tools/gpa-page.js'),
     invitation: () => import('./tools/invitation-page.js'),
     land: () => import('./tools/land-page.js'),
+    // D393: the English printables, for the USA
+    'us-calendar': () => import('./tools/us-calendar-page.js'),
+    'us-gpa': () => import('./tools/us-gpa-page.js'),
+    'name-tracing': () => import('./tools/name-tracing-page.js'),
+    passport: () => import('./tools/passport-page.js'),
+    bingo: () => import('./tools/bingo-page.js'),
+    'word-search': () => import('./tools/word-search-page.js'),
+    'classic-quiz': () => import('./tools/classic-quiz.js'),
 };
 const ownRoot = document.querySelector('[data-tool]');
 if (ownRoot && ownTools[ownRoot.dataset.tool]) {
@@ -777,7 +785,7 @@ if (calRoot && !calWhere) {
     calRoot.querySelectorAll('[data-cal-layout]').forEach((b) => b.addEventListener('click', () => { st.layout = b.dataset.calLayout; store.set('hp.calpdf.layout', st.layout); press(); }));
     calRoot.querySelectorAll('[data-cal-paper]').forEach((b) => b.addEventListener('click', () => { st.paper = b.dataset.calPaper; store.set('hp.calpdf.paper', st.paper); press(); }));
     calRoot.querySelector('[data-cal-go]').addEventListener('click', async () => { await document.fonts.ready; print(); });
-    calRoot.querySelector('[data-cal-tools]').hidden = false;
+    calRoot.querySelector('[data-cal-tools]').hidden = !!calRoot.querySelector('[data-cal-none]');   // nothing checked yet: nothing to print (UX review)
     // D388: the designed sheets (a cover and a page per month, or six months to a page) come from the page's own
     // <template>; the logo and the display font are fetched now, so the print never waits for them
     const printCopy = () => {

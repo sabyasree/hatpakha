@@ -234,6 +234,13 @@ final class JsonLd
             'description' => $description, 'author' => self::org(), 'publisher' => self::org()], fn ($v) => $v !== null);
     }
 
+    /** D393: the poem or short story a classics study page is about (public domain in the USA, published before 1931). */
+    public static function literaryWork(string $title, string $author, int $year, string $kind): array
+    {
+        return ['@type' => 'CreativeWork', 'name' => $title, 'genre' => $kind === 'poem' ? 'Poem' : 'Short story', 'inLanguage' => 'en',
+            'datePublished' => (string) $year, 'author' => ['@type' => 'Person', 'name' => $author]];
+    }
+
     /** Tagore's English Gitanjali (1912): the book, or one poem of it ($n), as the thing a study page is about. */
     public static function gitanjali(?int $n = null, ?string $firstLine = null): array
     {
@@ -246,11 +253,11 @@ final class JsonLd
     }
 
     /** D376: a free tool that runs in the browser. */
-    public static function webApp(string $name, string $url, string $description, string $alternate = ''): array
+    public static function webApp(string $name, string $url, string $description, string $alternate = '', string $lang = 'bn'): array
     {
         return array_filter(['@type' => 'WebApplication', '@id' => $url.'#app', 'name' => $name, 'alternateName' => $alternate ?: null, 'url' => $url,
             'description' => $description, 'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any', 'browserRequirements' => 'Requires JavaScript',
-            'inLanguage' => 'bn', 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'BDT'],   // D379: most tool users are in Bangladesh
+            'inLanguage' => $lang, 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => $lang === 'en' ? 'USD' : 'BDT'],   // D379: most tool users are in Bangladesh; D393: the English ones are for the USA
             'publisher' => self::org()], fn ($v) => $v !== null);
     }
 

@@ -165,6 +165,8 @@ export function init(root, h) {
         if (!applySize()) return;
         startCrop();
         say('ছবি বসানো হয়েছে। টেনে সরিয়ে বা কাছে এনে ঠিক অংশটা ফ্রেমে রাখুন।');
+        // UX review: on a phone the frame opens below the size boxes, out of sight; bring it into view
+        if (cropBox.getBoundingClientRect().top > innerHeight * 0.6) cropBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     root.querySelectorAll('[data-rs-file]').forEach((inp) => inp.addEventListener('change', async () => { await open(inp.files[0]); inp.value = ''; }));
 

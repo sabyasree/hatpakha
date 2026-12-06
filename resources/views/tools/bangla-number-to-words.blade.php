@@ -24,11 +24,6 @@
                     <button type="button" data-where="bd" aria-pressed="false" class="min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white">বাংলাদেশ</button>
                 </div>
             </div>
-            <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink2">যেমন:
-                @foreach (['৫০০', '১২৫০০', '১০০০০০', '২৫৭৫০.৫০', '১০০০০০০০'] as $e)
-                    <button type="button" data-example="{{ $e }}" class="min-h-11 rounded-full border-2 border-rule px-3 font-serif text-base hover:border-navy">{{ $e }}</button>
-                @endforeach
-            </p>
             <p data-bad hidden class="mt-3 font-bold text-red" role="alert">শুধু অঙ্ক দিন (কমা আর একটা দশমিক চলবে), ১৫ অঙ্ক পর্যন্ত।</p>
             <dl data-result hidden class="mt-4 divide-y-2 divide-rule" aria-live="polite">
                 @foreach ($rows as [$k, $label])
@@ -41,6 +36,12 @@
                 @endforeach
             </dl>
             <p data-cut hidden class="text-sm text-ink2">পয়সার হিসাবে দশমিকের পরের দুই ঘর নেওয়া হয়েছে, বাকিটা বাদ।</p>
+            {{-- UX review: the examples sit under the answer, so on a phone the answer comes straight under the box --}}
+            <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink2">যেমন:
+                @foreach (['৫০০', '১২৫০০', '১০০০০০', '২৫৭৫০.৫০', '১০০০০০০০'] as $e)
+                    <button type="button" data-example="{{ $e }}" class="min-h-11 rounded-full border-2 border-rule px-3 font-serif text-base hover:border-navy">{{ $e }}</button>
+                @endforeach
+            </p>
         </div>
         <p class="mt-2 text-sm text-ink2" data-msg role="status">সংখ্যাটা আমাদের কাছে আসে না: হিসাব আপনার ব্রাউজারেই হয়।</p>
 

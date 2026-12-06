@@ -196,6 +196,9 @@ class SitemapController extends Controller
         foreach (array_merge([null], array_diff(array_keys(\App\Support\Tools::LIST), ['bangla-typing'])) as $tool) {   // D376
             $other[] = ['loc' => \App\Support\Tools::url($tool), 'lastmod' => null, 'image' => null];
         }
+        foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+        }
         $namePages = \App\Models\NamePage::where('status', 'live')->get()->filter->isLive();   // D316
         foreach ($namePages as $np) {
             $other[] = ['loc' => $np->url(), 'lastmod' => $np->checked_at, 'image' => null];

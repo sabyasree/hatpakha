@@ -120,6 +120,26 @@ Route::controller(\App\Http\Controllers\ToolsController::class)->group(function 
     Route::get('/gpa-calculator', 'gpa')->name('tools.gpa');
     Route::get('/bangla-invitation-card', 'invitation')->name('tools.invitation');
 });
+// D393: free printables and calculators in English, for the USA: direct addresses, one hub (App\Support\Printables)
+Route::controller(\App\Http\Controllers\PrintablesController::class)->group(function () {
+    $years = implode('|', \App\Support\Printables::YEARS);
+    Route::get('/free-printables', 'hub')->name('printables');
+    Route::get('/printable-calendar', 'calendar')->name('printables.calendar');
+    Route::get('/printable-calendar-{year}', 'calendar')->where('year', $years);
+    Route::get('/federal-holidays', 'holidaysNow');
+    Route::get('/federal-holidays-{year}', 'holidays')->where('year', $years);
+    Route::get('/high-school-gpa-calculator', 'highSchoolGpa');
+    Route::get('/college-gpa-calculator', 'collegeGpa');
+    Route::get('/final-grade-calculator', 'finalGrade');
+    Route::get('/name-tracing-worksheet', 'nameTracing');
+    Route::get('/passport-photo-2x2', 'passportPhoto');
+    Route::get('/bingo-card-generator', 'bingo');
+    Route::get('/word-search-maker', 'wordSearch');
+    Route::get('/classic-poems-and-stories', 'classics');
+    foreach (array_keys(\App\Support\Classics::LIST) as $classic) {   // one fixed address each: a '/{slug}' here would replace the pieces' own route
+        Route::get('/'.$classic, 'classic')->defaults('slug', $classic);
+    }
+});
 // Gitanjali study pages, in English: Tagore's own 1912 text (App\Support\Gitanjali). '/tagore' is reserved from pieces.
 Route::get('/tagore/gitanjali', [\App\Http\Controllers\TagoreController::class, 'index'])->name('gitanjali');
 Route::get('/tagore/gitanjali/{slug}', [\App\Http\Controllers\TagoreController::class, 'show'])->whereIn('slug', \App\Support\Gitanjali::slugs())->name('gitanjali.poem');

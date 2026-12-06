@@ -161,6 +161,8 @@
     <footer class="mt-10 border-t-2 border-navy px-5 py-4 text-sm text-ink2">
         <div class="mx-auto flex max-w-[1000px] items-center justify-between gap-4"><span>{{ __('হাতপাখা') }} · ISSN 2321-3035</span><a href="{{ \App\Support\Url::to('/contact-us') }}" class="flex min-h-11 items-center font-bold text-sky-night underline">{{ __('সাহায্য') }}</a></div>
     </footer>
+    @elseif (request()->attributes->get('hp.usa-footer'))
+    @include('printables.partials.footer')   {{-- D393: the English printables --}}
     @else
     @include('partials.site-footer')
     @endif

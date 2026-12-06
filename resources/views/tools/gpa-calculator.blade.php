@@ -8,7 +8,8 @@
     $ugc = [['৮০ বা বেশি', 'A+', '4.00'], ['৭৫ থেকে ৮০-এর কম', 'A', '3.75'], ['৭০ থেকে ৭৫-এর কম', 'A-', '3.50'], ['৬৫ থেকে ৭০-এর কম', 'B+', '3.25'],
         ['৬০ থেকে ৬৫-এর কম', 'B', '3.00'], ['৫৫ থেকে ৬০-এর কম', 'B-', '2.75'], ['৫০ থেকে ৫৫-এর কম', 'C+', '2.50'], ['৪৫ থেকে ৫০-এর কম', 'C', '2.25'],
         ['৪০ থেকে ৪৫-এর কম', 'D', '2.00'], ['৪০-এর কম', 'F', '0.00']];
-    $field = 'mt-1 min-h-12 w-full rounded-xl border-2 border-rule bg-paper px-3 text-base focus:border-sky-deep focus:bg-white aria-[invalid=true]:border-red';
+    $field = 'mt-1 min-h-12 w-full scroll-mb-36 rounded-xl border-2 border-rule bg-paper px-3 text-base focus:border-sky-deep focus:bg-white aria-[invalid=true]:border-red';
+    // scroll-mb-36 (UX review): a field the phone scrolls to stays clear of the sticky GPA bar at the bottom
     $small = 'text-sm font-extrabold text-ink2';
     $chip = 'flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper aria-pressed:bg-navy aria-pressed:text-white';
     $btn = 'flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper';

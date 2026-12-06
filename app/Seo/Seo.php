@@ -28,7 +28,12 @@ final class Seo
         public ?string $imageAlt = null,
         /** D359: the same page in other languages, language code => address (hreflang). */
         public array $alternates = [],
+        /** D393: a page made for readers in the USA (English, the site's name in English, og:locale en_US). */
+        public bool $usa = false,
     ) {
+        if ($this->usa) {
+            $this->lang = 'en';
+        }
         $this->canonical ??= Url::to(request()->getPathInfo());
         $this->description = self::cut(trim(preg_replace('/\s+/u', ' ', $this->description)), 155);
     }
@@ -47,6 +52,10 @@ final class Seo
 
     public function fullTitle(): string
     {
+        if ($this->usa) {   // D393: the English printables, made for the USA, say the name in English
+            return str_contains($this->title, 'Hatpakha') ? $this->title : $this->title.' | Hatpakha';
+        }
+
         return str_contains($this->title, 'হাতপাখা') ? $this->title : $this->title.' | হাতপাখা';
     }
 

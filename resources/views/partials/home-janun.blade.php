@@ -11,6 +11,13 @@
     <a href="{{ \App\Support\BanglaDate::url() }}" class="flex min-h-12 items-center justify-between gap-3 border-t border-rule py-2 hover:text-red">
         <span class="font-bold">বাংলা ক্যালেন্ডার</span><span class="text-right text-ink2">{{ $janunToday[0] ?? 'আজ বাংলা কত তারিখ?' }}</span>
     </a>
+    @if (now('America/New_York')->month >= 11)
+        {{-- D393 (owner, 2026-12-06): in November and December, when next year's calendar is printed, the English printables --}}
+        @php($usYear = \App\Support\Printables::calendarYear())
+        <a href="{{ \App\Support\Printables::url('printable-calendar-'.$usYear) }}" lang="en" data-home="us-calendar" class="flex min-h-12 items-center justify-between gap-3 border-t border-rule py-2 hover:text-red">
+            <span class="font-bold">{{ $usYear }} printable calendar</span><span class="text-right text-ink2">US holidays · free printables</span>
+        </a>
+    @endif
     <a href="{{ $janunNext[2] ?? \App\Support\Url::to('/janun/puja/pujor-somoy') }}" class="flex min-h-12 items-center justify-between gap-3 border-t border-rule py-2 hover:text-red">
         <span class="font-bold">পুজোর তিথি ও সময়</span><span class="text-right text-ink2">@if ($janunNext){{ $janunNext[0] }}: {{ \App\Http\Controllers\BanglaCalendarController::short($janunNext[1]) }}@else আপনার দেশের ঘড়িতে @endif</span>
     </a>
