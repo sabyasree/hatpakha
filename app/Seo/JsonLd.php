@@ -246,11 +246,11 @@ final class JsonLd
     }
 
     /** D376: a free tool that runs in the browser. */
-    public static function webApp(string $name, string $url, string $description, string $alternate = ''): array
+    public static function webApp(string $name, string $url, string $description, string $alternate = '', string $lang = 'bn'): array
     {
         return array_filter(['@type' => 'WebApplication', '@id' => $url.'#app', 'name' => $name, 'alternateName' => $alternate ?: null, 'url' => $url,
             'description' => $description, 'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any', 'browserRequirements' => 'Requires JavaScript',
-            'inLanguage' => 'bn', 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'BDT'],   // D379: most tool users are in Bangladesh
+            'inLanguage' => $lang, 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => $lang === 'en' ? 'USD' : 'BDT'],   // D379: most tool users are in Bangladesh; D393: the English ones are for the USA
             'publisher' => self::org()], fn ($v) => $v !== null);
     }
 

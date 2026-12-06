@@ -293,7 +293,7 @@ function printOnly(getEl, getPaper) {
     addEventListener('beforeprint', () => {
         used('print');
         style.textContent = `@page { size: ${getPaper() === 'letter' ? 'letter' : 'A4'}; margin: 11mm; }
-            @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing body { background: #fff !important; }
+            @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing, html.hp-printing body { background: #fff !important; }
             [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`;
         copyNode?.remove();   // never two copies, whatever fires the event
         copyNode = getEl().cloneNode(true);
@@ -743,6 +743,14 @@ const ownTools = {
     gpa: () => import('./tools/gpa-page.js'),
     invitation: () => import('./tools/invitation-page.js'),
     land: () => import('./tools/land-page.js'),
+    // D393: the English printables, for the USA
+    'us-calendar': () => import('./tools/us-calendar-page.js'),
+    'us-gpa': () => import('./tools/us-gpa-page.js'),
+    'name-tracing': () => import('./tools/name-tracing-page.js'),
+    passport: () => import('./tools/passport-page.js'),
+    bingo: () => import('./tools/bingo-page.js'),
+    'word-search': () => import('./tools/word-search-page.js'),
+    'classic-quiz': () => import('./tools/classic-quiz.js'),
 };
 const ownRoot = document.querySelector('[data-tool]');
 if (ownRoot && ownTools[ownRoot.dataset.tool]) {

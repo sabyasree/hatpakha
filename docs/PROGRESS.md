@@ -562,6 +562,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Calendar PDF: West Bengal by default, Bangladesh for readers on Bangladesh time or who chose it (D389).
 - [x] Telegram (D391): footer link, share button on pieces, automatic posts to t.me/hatpakhaonline. **Owner:** make a bot with @BotFather, add it as an admin of the channel (Post messages), put `TELEGRAM_BOT_TOKEN=` and `TELEGRAM_CHANNEL=@hatpakhaonline` in ENV_FILE.
 - [x] Mantras checked against one well-known page instead of two (D392); held mantra pages are tried again, one a day.
+- [x] English printables for the USA (D393): /free-printables/ hub; 2027 printable calendar with US holidays (year page and monthly pages, Letter/A4, Sunday/Monday) and /federal-holidays-{year}/; high school, college and final grade calculators; name tracing worksheets; 2x2 passport photo with a 4x6 print; bingo cards; word search; ten classic poem and story study pages with quizzes and worksheets.
+- [ ] Owner (D393): read the ten classics pages on staging before they go live (AI-written notes); check Search Console for these pages 6–8 weeks after launch before building more (chore charts, reading logs, math worksheets by July).
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
 - [ ] Copy editor: names hub spelling notes, US festival notes, flashcard words for ঞ (বিজ্ঞান) and ষ (কৃষক).
 - [x] English pages (D384): Bengali words by topic (16 lists, 422 words) and Tagore's Gitanjali study pages (12 poems).
