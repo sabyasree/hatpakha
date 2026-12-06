@@ -339,6 +339,33 @@ class Marketing extends Page
         Notification::make()->title($ok ? __(':network-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)', ['network' => $label]) : __(':network-এ যায়নি', ['network' => $label]).': '.$why)->{$ok ? 'success' : 'danger'}()->send();
     }
 
+    /** D394: the daily pin of the English printables, the owner's switch, admins only. */
+    public function togglePinterestPrintables(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $on = \App\Support\PinterestPrintables::toggle();
+        AuditLog::record('marketing.pinterest_auto', null, ['on' => $on]);
+        Notification::make()->title($on ? __('Pinterest-এ ছাপার পাতার পিন চালু হয়েছে') : __('Pinterest-এ ছাপার পাতার পিন বন্ধ হয়েছে'))->success()->send();
+    }
+
+    /** D394: pin the next printable now (to try it). */
+    public function pinterestPrintablesNow(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $key = \App\Support\PinterestPrintables::next();
+        if (! $key) {
+            Notification::make()->title(__('এখন পিন করার মতো পাতা নেই'))->warning()->send();
+
+            return;
+        }
+        [$ok, $why] = \App\Support\PinterestPrintables::publish($key, auth()->id());
+        Notification::make()->title($ok ? __(':network-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)', ['network' => 'Pinterest']) : __(':network-এ যায়নি', ['network' => 'Pinterest']).': '.$why)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
     public function linkedInDisconnect(): void
     {
         if (! \App\Filament\Support\Deleting::isAdmin()) {

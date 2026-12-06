@@ -78,6 +78,8 @@ Schedule::call(fn () => \App\Support\TelegramChannel::autoPost())->name('telegra
 // itself once the direct LinkedIn connection above is ready.
 Schedule::call(fn () => \App\Support\BufferPosts::autoPost('x'))->name('x post (buffer)')->weekdays()->dailyAt('18:40')->timezone('Asia/Kolkata')->withoutOverlapping(10);
 Schedule::call(fn () => \App\Support\BufferPosts::autoPost('linkedin'))->name('linkedin post (buffer)')->weekdays()->dailyAt('10:42')->timezone('Asia/Kolkata')->withoutOverlapping(10);
+Schedule::call(fn () => \App\Support\BufferPosts::autoPost('pinterest'))->name('pinterest pin of a piece (buffer)')->weekdays()->dailyAt('20:40')->timezone('Asia/Kolkata')->withoutOverlapping(10);   // D394
+Schedule::call(fn () => \App\Support\PinterestPrintables::autoPost())->name('pinterest pin of a printable (buffer)')->dailyAt('11:40')->timezone('America/New_York')->withoutOverlapping(10);   // D394
 // D182 (owner, 2026-11-13: "I want fully automatic"): the marketing plan. Each evening tomorrow's riddle card and reel
 // are planned (again at dawn, harmlessly); every five minutes whatever is due goes out in its own format; the analyst
 // reads the numbers each morning and writes the week's lessons on Sunday night. docs/MARKETING.md
