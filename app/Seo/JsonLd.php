@@ -26,7 +26,7 @@ final class JsonLd
             'foundingDate' => '2012',
             'url' => Url::to('/'),
             'logo' => asset('images/logo.png'),
-            'sameAs' => array_values(array_filter([self::WIKIDATA, config('services.social.facebook'), config('services.social.instagram'), config('services.social.linkedin'), config('services.social.x'), config('services.social.telegram'), config('services.social.whatsapp')], fn ($u) => is_string($u) && str_starts_with($u, 'https://'))) ?: null,
+            'sameAs' => array_values(array_filter([self::WIKIDATA, config('services.social.facebook'), config('services.social.instagram'), config('services.social.linkedin'), config('services.social.x'), config('services.social.telegram'), config('services.social.pinterest'), config('services.social.whatsapp')], fn ($u) => is_string($u) && str_starts_with($u, 'https://'))) ?: null,
             // D126 (keeps D89): how to reach the desk is the contact form, never a public address or phone number.
             'contactPoint' => [
                 ['@type' => 'ContactPoint', 'contactType' => 'editorial', 'url' => Url::to('/contact-us'), 'availableLanguage' => ['bn', 'en']],

@@ -14,18 +14,25 @@ class SocialLinksTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('href="https://www.facebook.com/Hatpakhaonline"', $html);
-        $this->assertStringContainsString('"sameAs":["https://www.wikidata.org/wiki/Q142281102","https://www.facebook.com/Hatpakhaonline","https://www.instagram.com/hatpakha/","https://www.linkedin.com/company/hatpakha/","https://x.com/Hatpakha","https://t.me/hatpakhaonline","https://whatsapp.com/channel/0029VbA3b0DICVfp4sWcgb1F"]', $html);
+        $this->assertStringContainsString('"sameAs":["https://www.wikidata.org/wiki/Q142281102","https://www.facebook.com/Hatpakhaonline","https://www.instagram.com/hatpakha/","https://www.linkedin.com/company/hatpakha/","https://x.com/Hatpakha","https://t.me/hatpakhaonline","https://in.pinterest.com/hatpakha/","https://whatsapp.com/channel/0029VbA3b0DICVfp4sWcgb1F"]', $html);
         $this->assertStringContainsString('href="https://www.instagram.com/hatpakha/"', $html);
         $this->assertStringContainsString('href="https://www.linkedin.com/company/hatpakha/"', $html);
         // D357: the X profile, and @Hatpakha credited on cards shared on X
         $this->assertStringContainsString('href="https://x.com/Hatpakha"', $html);
         $this->assertStringContainsString('href="https://t.me/hatpakhaonline"', $html);   // D391
+        $this->assertStringContainsString('href="https://in.pinterest.com/hatpakha/"', $html);   // D394
+        $this->assertStringNotContainsString('p:domain_verify', $html);
         $this->assertStringContainsString('<meta name="twitter:site" content="@Hatpakha">', $html);
         $this->assertStringNotContainsString('facebook-domain-verification', $html);
     }
 
     public function test_domain_verification_tag_only_for_a_valid_code(): void
     {
+        config(['services.social.pinterest_domain_verify' => '0123456789abcdef0123456789abcdef']);   // D394: claiming the site on Pinterest
+        $this->get('/')->assertSee('<meta name="p:domain_verify" content="0123456789abcdef0123456789abcdef">', false);
+        config(['services.social.pinterest_domain_verify' => '"><script>x</script>']);
+        $this->get('/')->assertDontSee('p:domain_verify', false);
+
         config(['services.social.facebook_domain_verification' => 'abc123def456ghi789']);
         $this->get('/')->assertSee('<meta name="facebook-domain-verification" content="abc123def456ghi789">', false);
 

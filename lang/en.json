@@ -3444,5 +3444,19 @@
     "টেলিগ্রামে নিজে থেকে পোস্ট বন্ধ হয়েছে": "Automatic Telegram posts are off",
     "টেলিগ্রামে দেওয়ার মতো পোস্ট এখন নেই": "No post ready for Telegram now",
     "টেলিগ্রামে পোস্ট হয়েছে": "Posted on Telegram",
-    "টেলিগ্রামে যায়নি": "Not sent to Telegram"
+    "টেলিগ্রামে যায়নি": "Not sent to Telegram",
+    "পিনের জন্য ছবি নেই": "No picture for the pin",
+    "Pinterest-এ “:board” বোর্ড পাওয়া যায়নি": "The “:board” board was not found on Pinterest",
+    "লেখার পিনের জন্য Pinterest-এ আরেকটি বোর্ড বানান": "Make another Pinterest board for the pieces' pins",
+    "Pinterest-এ ছাপার পাতার পিন চালু হয়েছে": "Pinterest pins of the printables are on",
+    "Pinterest-এ ছাপার পাতার পিন বন্ধ হয়েছে": "Pinterest pins of the printables are off",
+    "এখন পিন করার মতো পাতা নেই": "No page to pin now",
+    "Buffer দিয়ে পোস্ট (X, LinkedIn, Pinterest)": "Posting through Buffer (X, LinkedIn, Pinterest)",
+    "সোম থেকে শুক্র রাত ৮টা ৪০-এ লেখার একটি পিন: ছবি, শিরোনাম, ফেসবুকের লেখা আর লেখার লিংক। ছাপার পাতার বোর্ড ছাড়া অন্য একটি বোর্ডে যায় (যেমন “বাংলা কবিতা ও গল্প”)।": "Monday to Friday at 8:40 pm, one pin of a piece: picture, title, the Facebook text and the piece's link. It goes to a board other than the printables' board (for example “Bengali Poems and Stories”).",
+    "Pinterest: ছাপার পাতা (ইংরেজি)": "Pinterest: printables (English)",
+    "রোজ একটি পিন (আমেরিকার সকাল ১১টা ৪০): ক্যালেন্ডার, জিপিএ, ওয়ার্কশিট, বিঙ্গো, ক্লাসিক। যে পাতার সময় এখন (যেমন নভেম্বর-ডিসেম্বরে ক্যালেন্ডার), সেটা আগে; একই পাতা ৪৫ দিনের আগে আবার নয়।": "One pin a day (11:40 am US Eastern): calendars, GPA, worksheets, bingo, classics. The page in season comes first (calendars in November and December); the same page not again within 45 days.",
+    "পরের পিন": "Next pin",
+    "শেষ পিন": "Last pin",
+    "পরের পাতাটি এখনই Pinterest-এ পিন করবেন?": "Pin the next page to Pinterest now?",
+    "পিন্টারেস্টে": "on Pinterest"
 }

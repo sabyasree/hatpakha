@@ -42,7 +42,10 @@ return [
         'x' => env('X_PROFILE_URL', 'https://x.com/Hatpakha'),
         // D391: the Telegram channel the owner opened (2026-12-06); footer link and Organization sameAs
         'telegram' => env('TELEGRAM_CHANNEL_URL', 'https://t.me/hatpakhaonline'),
+        // D394: the Pinterest profile the owner opened (2026-12-06); footer link and Organization sameAs
+        'pinterest' => env('PINTEREST_URL', 'https://in.pinterest.com/hatpakha/'),
         'facebook_domain_verification' => env('FACEBOOK_DOMAIN_VERIFICATION'),
+        'pinterest_domain_verify' => env('PINTEREST_DOMAIN_VERIFY'),   // D394: the code Pinterest gives when claiming hatpakha.com
         'facebook_app_id' => env('FACEBOOK_APP_ID'),   // optional: only silences the Sharing Debugger's fb:app_id note
     ],
 
@@ -56,6 +59,10 @@ return [
         'key' => env('BUFFER_API_KEY'),
         'x_channel' => env('BUFFER_X_CHANNEL_ID'),
         'linkedin_channel' => env('BUFFER_LINKEDIN_CHANNEL_ID'),
+        // D394: Pinterest through Buffer: the boards by the last part of their address (or their name)
+        'pinterest_channel' => env('BUFFER_PINTEREST_CHANNEL_ID'),
+        'pinterest_board' => env('PINTEREST_PRINTABLES_BOARD', 'free-printable'),
+        'pinterest_pieces_board' => env('PINTEREST_PIECES_BOARD'),
     ],
 
     'linkedin' => [

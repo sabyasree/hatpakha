@@ -146,9 +146,9 @@ class BufferPostsTest extends TestCase
     public function test_the_marketing_page_shows_both_rows_to_admins_with_their_switches(): void
     {
         $this->actingAs(User::factory()->create(['role' => Role::Admin]));
-        Livewire::test(Marketing::class)->assertDontSee('Buffer দিয়ে পোস্ট (X, LinkedIn)');
+        Livewire::test(Marketing::class)->assertDontSee('Buffer দিয়ে পোস্ট (X, LinkedIn, Pinterest)');
         $this->keys();
-        Livewire::test(Marketing::class)->assertSee('Buffer দিয়ে পোস্ট (X, LinkedIn)')->assertSee('X · নিজে থেকে পোস্ট: বন্ধ')->assertSee('LinkedIn · নিজে থেকে পোস্ট: বন্ধ')
+        Livewire::test(Marketing::class)->assertSee('Buffer দিয়ে পোস্ট (X, LinkedIn, Pinterest)')->assertSee('X · নিজে থেকে পোস্ট: বন্ধ')->assertSee('LinkedIn · নিজে থেকে পোস্ট: বন্ধ')
             ->call('toggleBufferAuto', 'linkedin')->call('toggleBufferAuto', 'nonsense');
         $this->assertTrue(BufferPosts::auto('linkedin'));
         $this->assertFalse(BufferPosts::auto('x'));

@@ -33,6 +33,8 @@ final class BufferPosts
     public const NETWORKS = [
         'x' => ['label' => 'X', 'services' => ['twitter', 'x'], 'id' => 'x_post_id', 'error' => 'x_error', 'auto' => 'x.auto', 'channel' => 'x.buffer_channel', 'at' => '18:40', 'max' => 280],
         'linkedin' => ['label' => 'LinkedIn', 'services' => ['linkedin'], 'id' => 'li_post_id', 'error' => 'li_error', 'auto' => 'linkedin.buffer_auto', 'channel' => 'linkedin.buffer_channel', 'at' => '10:40', 'max' => 2900],
+        // D394: a pin always carries the post's picture, goes to the pieces' board, and links to the piece
+        'pinterest' => ['label' => 'Pinterest', 'services' => ['pinterest'], 'id' => 'pin_post_id', 'error' => 'pin_error', 'auto' => 'pinterest.buffer_auto', 'channel' => 'pinterest.buffer_channel', 'at' => '20:40', 'max' => 500],
     ];
 
     private const API = 'https://api.buffer.com';
@@ -58,7 +60,9 @@ final class BufferPosts
 
     public static function auto(string $net): bool
     {
-        return Setting::get(self::net($net)['auto']) === '1';
+        $v = Setting::get(self::net($net)['auto']);
+
+        return $net === 'pinterest' ? $v !== '0' : $v === '1';   // D394: the owner asked for pins, so they start on
     }
 
     public static function toggle(string $net): bool
@@ -128,6 +132,42 @@ final class BufferPosts
         $why ??= __('Buffer-এ :network যুক্ত নেই', ['network' => $n['label']]);
 
         return null;
+    }
+
+    /**
+     * D394: a Pinterest board of the channel, found by the last part of its address (…/hatpakha/free-printable/) or its
+     * name. With $want blank, the first board that is not $not (the pieces go to a board other than the printables').
+     */
+    public static function board(string $channel, string $want, ?string &$why = null, string $not = ''): ?string
+    {
+        $id = preg_replace('/[^A-Za-z0-9_-]/', '', $channel);   // written into the query, so only safe letters
+        $data = self::call('query { channel(input: { id: "'.$id.'" }) { metadata { ... on PinterestMetadata { boards { serviceId name url } } } } }', [], $why);
+        $boards = (array) ($data['channel']['metadata']['boards'] ?? []);
+        $key = fn (array $b) => strtolower(basename(rtrim(parse_url((string) ($b['url'] ?? ''), PHP_URL_PATH) ?: '', '/')));
+        $is = fn (array $b, string $w) => $w !== '' && ($key($b) === strtolower($w) || strcasecmp((string) ($b['name'] ?? ''), $w) === 0);
+        foreach ($boards as $b) {
+            if (filled($b['serviceId'] ?? null) && ($want !== '' ? $is($b, $want) : ! $is($b, $not))) {
+                return (string) $b['serviceId'];
+            }
+        }
+        if ($data !== null) {   // Buffer answered: the board is not there (otherwise $why already says why)
+            $why = $want !== '' ? __('Pinterest-এ “:board” বোর্ড পাওয়া যায়নি', ['board' => $want]) : __('লেখার পিনের জন্য Pinterest-এ আরেকটি বোর্ড বানান');
+        }
+
+        return null;
+    }
+
+    /** D394: a pin (picture, title, description, link) on a board, two minutes from now. @return array{0: bool, 1: string} */
+    public static function createPin(string $channel, string $board, string $title, string $text, string $link, string $picture): array
+    {
+        $why = null;
+        $input = ['text' => $text, 'channelId' => $channel, 'schedulingType' => 'automatic', 'mode' => 'customScheduled',
+            'dueAt' => now()->addMinutes(2)->utc()->format('Y-m-d\TH:i:s.v\Z'), 'assets' => [['image' => ['url' => $picture]]],
+            'metadata' => ['pinterest' => ['title' => $title, 'url' => $link, 'boardServiceId' => $board]]];
+        $data = self::call('mutation Post($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', ['input' => $input], $why);
+        $id = $data['createPost']['post']['id'] ?? null;
+
+        return $id ? [true, (string) $id] : [false, (string) ($data['createPost']['message'] ?? $why ?? 'Buffer: no answer')];
     }
 
     /** May this one go to the network? null = yes, else why not. */
@@ -221,7 +261,22 @@ final class BufferPosts
         }
 
         [$text, $withPicture] = self::text($s, $net);
-        $picture = $withPicture ? InstagramPage::picture($s) : null;
+        $picture = $withPicture || $net === 'pinterest' ? InstagramPage::picture($s) : null;
+        $meta = null;
+        if ($net === 'pinterest') {
+            if (! $picture) {
+                $why = __('পিনের জন্য ছবি নেই');
+                $s->forceFill([$n['error'] => $why])->save();
+
+                return [false, $why];
+            }
+            if (! ($board = self::board($channel['id'], (string) config('services.buffer.pinterest_pieces_board'), $why, (string) config('services.buffer.pinterest_board')))) {
+                return [false, (string) $why];   // not marked as failed: it can go once the board is made
+            }
+            $subject = $s->subject;
+            $link = ($subject instanceof Post || $subject instanceof Issue || filled($s->texts['link'] ?? null)) ? MarketingAnalyst::tag(Marketing::link($s), $s, $net) : null;
+            $meta = ['pinterest' => array_filter(['title' => mb_substr((string) $s->title, 0, 100), 'url' => $link, 'boardServiceId' => $board])];
+        }
         $input = array_filter([
             'text' => $text,
             'channelId' => $channel['id'],
@@ -229,6 +284,7 @@ final class BufferPosts
             'mode' => 'customScheduled',
             'dueAt' => now()->addMinutes(2)->utc()->format('Y-m-d\TH:i:s.v\Z'),
             'assets' => $picture ? [['image' => ['url' => $picture]]] : null,
+            'metadata' => $meta,
         ], fn ($v) => $v !== null);
         $data = self::call('mutation Post($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', ['input' => $input], $why);
         $id = $data['createPost']['post']['id'] ?? null;

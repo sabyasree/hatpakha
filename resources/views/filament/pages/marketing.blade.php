@@ -117,7 +117,7 @@
          once the direct LinkedIn connection above is ready. --}}
     @if (\App\Support\BufferPosts::configured())
         <x-filament::section icon="heroicon-o-chat-bubble-bottom-center-text">
-            <x-slot name="heading">{{ __('Buffer দিয়ে পোস্ট (X, LinkedIn)') }}</x-slot>
+            <x-slot name="heading">{{ __('Buffer দিয়ে পোস্ট (X, LinkedIn, Pinterest)') }}</x-slot>
             @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-bottom:.5rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে Buffer-এ কিছু যায় না।') }}</p>@endunless
             <div style="display:grid;gap:1rem">
                 @foreach (\App\Support\BufferPosts::NETWORKS as $net => $n)
@@ -132,7 +132,7 @@
                     <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
                         <div style="max-width:46rem">
                             <b>{{ $n['label'] }} · {{ $bOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                            <p class="hp-muted" style="margin-top:.2rem">{{ $net === 'x' ? __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।') : __('সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হলে এটা নিজে থেকে বন্ধ হবে; তখন Buffer থেকে LinkedIn সরিয়ে দিন।') }}</p>
+                            <p class="hp-muted" style="margin-top:.2rem">{{ match ($net) { 'x' => __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।'), 'pinterest' => __('সোম থেকে শুক্র রাত ৮টা ৪০-এ লেখার একটি পিন: ছবি, শিরোনাম, ফেসবুকের লেখা আর লেখার লিংক। ছাপার পাতার বোর্ড ছাড়া অন্য একটি বোর্ডে যায় (যেমন “বাংলা কবিতা ও গল্প”)।'), default => __('সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হলে এটা নিজে থেকে বন্ধ হবে; তখন Buffer থেকে LinkedIn সরিয়ে দিন।') } }}</p>
                             @if (filled($bChan['name'] ?? null))<p class="hp-muted" style="margin-top:.2rem">{{ __('Buffer-এর অ্যাকাউন্ট') }}: {{ $bChan['name'] }}</p>@endif
                             <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $bNext?->title ?? __('এখন কিছু নেই') }}</p>
                             @if ($bLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: {{ $bLast->title }}</p>@endif
@@ -147,6 +147,26 @@
                         @endif
                     </div>
                 @endforeach
+                {{-- D394: the English printables, one pin a day to the free-printable board --}}
+                @php
+                    $pOn = \App\Support\PinterestPrintables::auto();
+                    $pNext = \App\Support\PinterestPrintables::next();
+                    $pLog = \App\Support\PinterestPrintables::log();
+                @endphp
+                <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
+                    <div style="max-width:46rem">
+                        <b>{{ __('Pinterest: ছাপার পাতা (ইংরেজি)') }} · {{ $pOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('রোজ একটি পিন (আমেরিকার সকাল ১১টা ৪০): ক্যালেন্ডার, জিপিএ, ওয়ার্কশিট, বিঙ্গো, ক্লাসিক। যে পাতার সময় এখন (যেমন নভেম্বর-ডিসেম্বরে ক্যালেন্ডার), সেটা আগে; একই পাতা ৪৫ দিনের আগে আবার নয়।') }}</p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পিন') }}: <span lang="en">{{ $pNext ? \App\Support\PinterestPrintables::pages()[$pNext][0] : '–' }}</span></p>
+                        @if ($pLog)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পিন') }}: <span lang="en">{{ array_key_first($pLog) }}</span> ({{ reset($pLog) }})</p>@endif
+                    </div>
+                    @if ($isAdmin)
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <x-filament::button :color="$pOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="togglePinterestPrintables">{{ $pOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                            @if ($pNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="pinterestPrintablesNow" wire:confirm="{{ __('পরের পাতাটি এখনই Pinterest-এ পিন করবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                        </div>
+                    @endif
+                </div>
             </div>
         </x-filament::section>
     @endif
