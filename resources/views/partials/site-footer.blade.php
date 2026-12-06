@@ -39,7 +39,7 @@
     ];
     // D375b: the English page in the bottom line, unless পড়ুন already has the English section
     if (! collect($groups['পড়ুন'])->contains(fn ($l) => ($l[2] ?? 'bn') === 'en')) {
-        $legal[] = ['English', $U('/english'), 'en'];
+        $legal[] = ['English', $U('/category/english'), 'en'];
     }
     $legal[] = ['Free printables', \App\Support\Printables::url(), 'en'];   // D393: the English printables, for the USA
     $icons = [
