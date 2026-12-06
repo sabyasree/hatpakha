@@ -35,6 +35,9 @@ class JanunPagesTest extends TestCase
             'https://www.b.in/*' => Http::response('<div>ওঁ সরস্বতী মহাভাগে ॥</div>'),
             'https://c.net/*' => Http::response('<p>অন্য কোনো মন্ত্র</p>'),
             'https://inside.test/*' => Http::response('<p>ওঁ সরস্বতী মহাভাগে</p>'),
+            // D392: a page that has moved (http → https, a missing slash) is followed
+            'https://d.org/old' => Http::response('', 301, ['Location' => '/new/']),
+            'https://d.org/new/' => Http::response('<p>ওঁ সরস্বতী মহাভাগে</p>'),
             '*' => Http::response('', 404),
         ]);
         Claude::$fake = function ($purpose, $user) {
@@ -154,13 +157,13 @@ class JanunPagesTest extends TestCase
         $this->assertSame(['Fri 27 10:00', 'Mon 30 10:00', 'Wed 02 10:00', 'Fri 04 10:00'], $days);
     }
 
-    public function test_a_mantra_needs_two_independent_sources(): void
+    public function test_a_mantra_needs_one_well_known_page_that_really_carries_it(): void   // D392 (was two pages)
     {
         JanunDesk::seed();
         $p = JanunPage::where('key', 'saraswati-mantra')->first();
         JanunDesk::draft($p);
-        // the first mantra: the model names four pages, two really have it; the second: one real page, one without it, one private address
-        $this->mantraSites = [['a.org', 'www.b.in', 'hatpakha.com', 'c.net'], ['a.org', 'c.net', 'inside.test']];
+        // the first mantra: the model names four pages, two really have it; the second: a page without it and a private address
+        $this->mantraSites = [['a.org', 'www.b.in', 'hatpakha.com', 'c.net'], ['c.net', 'inside.test']];
         JanunDesk::check($p->fresh(), CarbonImmutable::now('Asia/Kolkata'));
         $p->refresh();
         $this->assertSame('scheduled', $p->status);
@@ -171,6 +174,16 @@ class JanunPagesTest extends TestCase
         $this->assertSame([], $p->check['mantras'][1]['sites'], 'the model\'s claim is not enough; a private address is never opened');
         Http::assertNotSent(fn ($r) => str_contains($r->url(), 'inside.test') || str_contains($r->url(), 'hatpakha'));
         $this->assertFalse($p->check['mantras'][1]['kept']);
+    }
+
+    public function test_one_widely_read_page_is_enough_and_a_moved_page_is_followed(): void   // D392
+    {
+        $p = $this->mantraPage([['name' => 'প্রণাম মন্ত্র', 'text' => 'ওঁ সরস্বতী মহাভাগে', 'roman' => 'Om', 'meaning' => 'হে দেবী', 'english' => 'O goddess.']]);
+        Claude::$fake = fn ($purpose, $user) => str_contains($user, '<mantra') ? ['exact_matches' => [['url' => 'https://d.org/old']]] : ['problems' => []];
+        JanunDesk::check($p, CarbonImmutable::now('Asia/Kolkata'));
+        $p->refresh();
+        $this->assertSame('scheduled', $p->status);
+        $this->assertSame(['d.org'], $p->body['sections'][0]['mantras'][0]['checked_on']);
     }
 
     /** 2026-12-01: the Saraswati page went out with every mantra taken out and "নিচে দেওয়া হলো" left on it. */
@@ -251,7 +264,7 @@ class JanunPagesTest extends TestCase
                 return ['sections' => [['heading' => 'পুষ্পাঞ্জলি মন্ত্র', 'mantras' => [['name' => 'পুষ্পাঞ্জলি', 'text' => 'ওঁ সরস্বতী মহাভাগে', 'roman' => 'Om', 'meaning' => 'হে দেবী', 'english' => 'O goddess.']]]]];
             }
 
-            return ['exact_matches' => [['url' => 'https://a.org/x'], ['url' => 'https://c.net/z']], 'different' => 'একটি সাইটে অন্য পাঠ'];
+            return ['exact_matches' => [['url' => 'https://c.net/z']], 'different' => 'একটি সাইটে অন্য পাঠ'];
         };
         $admin = \App\Models\User::factory()->create(['role' => \App\Enums\Role::Admin]);
         $this->assertFalse(\App\Filament\Pages\JanunBoard::canApprove($p->fresh()), 'nothing to read yet');
@@ -269,7 +282,7 @@ class JanunPagesTest extends TestCase
         $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Enums\Role::Editor]))->get(route('janun.preview', $p).'/')->assertForbidden();
         $this->actingAs($admin)->get(route('janun.preview', $p).'/')->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('noindex', false)
-            ->assertSee('যাচাইয়ে টেকেনি')->assertSee('ওঁ সরস্বতী মহাভাগে')->assertSee('একটি সূত্রে হুবহু (a.org)', false)->assertSee('একটি সাইটে অন্য পাঠ');
+            ->assertSee('যাচাইয়ে টেকেনি')->assertSee('ওঁ সরস্বতী মহাভাগে')->assertSee('খোলা গেছে c.net, কিন্তু অক্ষরে অক্ষরে মেলেনি', false)->assertSee('একটি সাইটে অন্য পাঠ');
         \Livewire\Livewire::test(\App\Filament\Pages\JanunBoard::class)->assertSee('খসড়া দেখুন')->assertSee('প্রকাশ করুন')
             // … and clicks
             ->call('approve', $p->id);

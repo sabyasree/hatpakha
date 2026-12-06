@@ -96,7 +96,7 @@ class JanunBoard extends Page
         }
         $dropped = collect((array) ($c['mantras'] ?? []))->where('kept', false)->pluck('name');
         if ($dropped->isNotEmpty()) {
-            $parts[] = 'মন্ত্র বাদ (দুটি সূত্রে হুবহু মেলেনি): '.$dropped->implode(', ');
+            $parts[] = 'মন্ত্র বাদ (কোনো পরিচিত সূত্রে হুবহু মেলেনি): '.$dropped->implode(', ');
         }
         if (($c['poem']['poem'] ?? null) === 'not matched') {
             $parts[] = 'কবিতার লেখা দুটি সূত্রে হুবহু মেলেনি';
