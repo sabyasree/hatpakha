@@ -215,6 +215,7 @@ Route::any('/wp-json/{rest?}', [LegacyController::class, 'wpJson'])->where('rest
 Route::get('/{slug}/amp', [LegacyController::class, 'amp'])->where('slug', '[^/]+');
 
 // Other old WordPress URL shapes (Phase 2 URL audit, docs/SEO.md §1) → 301 to the closest page
+Route::get('/english', fn () => redirect(\App\Support\Url::to('/category/english'), 301));   // the footer linked /english/ (D375b) while the section lives at /category/english/
 Route::get('/bangla-biodata', fn () => redirect(\App\Support\Url::to('/tools'), 301));   // D381: the biodata maker was removed by the owner
 Route::get('/comments/feed', fn () => redirect(\App\Support\Url::to('/feed'), 301));
 Route::get('/page/{n}', fn () => redirect(url('/').'/', 301))->where('n', '\d+');

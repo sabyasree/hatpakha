@@ -160,4 +160,11 @@ class PrintablesTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2027-03-10 10:00:00', 'America/New_York'));
         $this->assertStringNotContainsString('data-home="us-calendar"', $this->get('/')->getContent());
     }
+
+    public function test_the_footer_english_link_reaches_the_english_section(): void
+    {
+        $this->get('/english/')->assertStatus(301)->assertRedirect(url('/category/english').'/');
+        $this->assertStringContainsString('href="'.url('/category/english').'/"', $this->get('/free-printables/')->getContent());
+        $this->assertStringNotContainsString('href="'.url('/english').'/"', $this->get('/tools/')->getContent());
+    }
 }
