@@ -1,6 +1,6 @@
 // D380 নিমন্ত্রণপত্র: the page. The card is drawn on a canvas with the site's own Bengali fonts, in the logo palette,
 // every design drawn as paths (D387, invitation-designs.js; no images). Nothing is sent; the draft stays in this browser (h.store).
-import { OCCASIONS, fitFont, parts, switchOccasion, designAfter, OLD_DESIGNS, firstLetter } from './invitation.js';
+import { OCCASIONS, fitFont, parts, switchOccasion, designAfter, OLD_DESIGNS, firstLetter, designOrder, SUGGEST } from './invitation.js';
 import DESIGNS, { drawCard } from './invitation-designs.js';
 
 const SIZES = { card: [1080, 1528], square: [1080, 1080] };
@@ -73,6 +73,15 @@ export function init(root, h) {
     };
     const redraw = () => { clearTimeout(timer); timer = setTimeout(async () => { const fits = await draw(); save(); drawThumbs(); if (!fits) msg.textContent = 'লেখা অনেক বেশি: কার্ডে ধরছে না বা অক্ষর খুব ছোট হয়ে যাচ্ছে। কথা একটু ছোট করুন।'; }, 120); };
 
+    // the occasion's own designs first in the row (D390), marked so a reader sees which suit it
+    const arrange = () => {
+        const order = designOrder(st.occasion); const own = SUGGEST[st.occasion] ?? [];
+        root.querySelectorAll('[data-inv-design]').forEach((b) => {
+            const k = b.dataset.invDesign;
+            b.style.order = String(order.indexOf(k));
+            b.querySelector('[data-inv-suits]')?.toggleAttribute('hidden', !own.includes(k));
+        });
+    };
     // the chosen design in view inside its row (never scrolls the page itself)
     const showChosen = () => {
         const row = $('[data-inv-designs]'); const b = row?.querySelector(`[data-inv-design="${st.design}"]`);
@@ -88,7 +97,7 @@ export function init(root, h) {
         fields = switchOccasion(fields, st.occasion, to);
         st.occasion = to;
         const was = st.design; st.design = designAfter(st, to);
-        press('occasion', to); press('design', st.design); showChosen(); labels(); fill(); redraw();
+        press('occasion', to); press('design', st.design); arrange(); showChosen(); labels(); fill(); redraw();
         msg.textContent = `${OCCASIONS[to].label}: শিরোনাম আর আমন্ত্রণের কথা বসানো হয়েছে (আপনার নিজের লেখা থাকলে সেটাই আছে)` + (was !== st.design ? `, নকশা “${DESIGNS[st.design].label}”` : '') + '। দরকারমতো বদলে নিন।';
     }));
     for (const [attr, key] of [['design', 'design'], ['size', 'size'], ['paper', 'paper']]) {
@@ -133,6 +142,6 @@ export function init(root, h) {
     });
 
     document.fonts.ready.then(() => { draw(); drawThumbs(); });
-    showChosen();
+    arrange(); showChosen();
     draw(); drawThumbs();
 }

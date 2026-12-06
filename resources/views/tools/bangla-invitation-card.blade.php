@@ -6,15 +6,16 @@
     $chip = 'min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white';
     $btn = 'flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper';
     $field = 'mt-1 w-full rounded-xl border-2 border-rule bg-paper p-3 text-lg focus:border-sky-deep focus:bg-white';
-    $occasions = ['biye' => 'বিয়ে', 'bouvat' => 'বৌভাত', 'annaprashan' => 'অন্নপ্রাশন', 'jonmodin' => 'জন্মদিন', 'pujo' => 'পুজো', 'grihoprobesh' => 'গৃহপ্রবেশ', 'akika' => 'আকিকা', 'onno' => 'অন্য অনুষ্ঠান'];
+    $occasions = ['biye' => 'বিয়ে', 'bouvat' => 'বৌভাত', 'annaprashan' => 'অন্নপ্রাশন', 'upanayan' => 'উপনয়ন', 'sadh' => 'সাধভক্ষণ', 'jonmodin' => 'জন্মদিন', 'pujo' => 'পুজো', 'grihoprobesh' => 'গৃহপ্রবেশ', 'akika' => 'আকিকা', 'onno' => 'অন্য অনুষ্ঠান'];
     // the same keys and names as invitation-designs.js (ToolsTest checks)
-    $designs = ['topor' => 'টোপর', 'shubho' => 'লাল-সোনা', 'alpana' => 'আলপনা', 'toran' => 'তোরণ', 'mihrab' => 'মেহরাব', 'jolrong' => 'জলরঙা ফুল', 'utsav' => 'বেলুন', 'saral' => 'সরল আধুনিক'];
+    // in the order of POPULAR in invitation.js; the page puts the occasion's own designs first (D390)
+    $designs = ['topor' => 'টোপর', 'shubho' => 'লাল-সোনা', 'jora' => 'জোড়া মাছ', 'shankha' => 'শাঁখা-পলা', 'benarasi' => 'বেনারসি', 'alpana' => 'আলপনা', 'pot' => 'পটচিত্র', 'kantha' => 'কাঁথা', 'terracotta' => 'টেরাকোটা', 'toran' => 'তোরণ', 'ghot' => 'মঙ্গলঘট', 'jolrong' => 'জলরঙা ফুল', 'utsav' => 'বেলুন', 'mihrab' => 'মেহরাব', 'kolkata' => 'কলকাতা', 'saral' => 'সরল আধুনিক'];
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
     <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="invitation">
         <x-side-ad :wide="true" />
-        @include('tools.partials.head', ['lead' => 'বিয়ে, বৌভাত, অন্নপ্রাশন, জন্মদিন, পুজো, গৃহপ্রবেশ বা আকিকার নিমন্ত্রণপত্র বাংলায়: অনুষ্ঠান বেছে নাম, দিন আর ঠিকানা লিখুন, তারপর WhatsApp-এ পাঠান বা ছাপুন।', 'leadEn' => 'Bengali invitation card maker.'])
+        @include('tools.partials.head', ['lead' => 'বিয়ে, বৌভাত, অন্নপ্রাশন, উপনয়ন, সাধভক্ষণ, জন্মদিন, পুজো, গৃহপ্রবেশ বা আকিকার নিমন্ত্রণপত্র বাংলায়: অনুষ্ঠান বেছে নাম, দিন আর ঠিকানা লিখুন, তারপর WhatsApp-এ পাঠান বা ছাপুন।', 'leadEn' => 'Bengali invitation card maker.'])
 
         <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             {{-- on a phone the card comes right after the first fields, so typing visibly works; on a computer it stays in view --}}
@@ -51,6 +52,7 @@
                                 class="w-[88px] shrink-0 snap-start rounded-xl border-2 border-rule bg-white p-1 text-center text-sm leading-tight font-bold hover:border-navy aria-pressed:border-navy aria-pressed:ring-4 aria-pressed:ring-sky-deep sm:w-[100px]">
                                 <canvas data-inv-thumb="{{ $k }}" width="240" height="340" aria-hidden="true" class="block h-auto w-full rounded-lg bg-peach-light"></canvas>
                                 <span class="mt-1 block py-0.5">{{ $label }}</span>
+                                <span data-inv-suits hidden class="block text-xs font-bold text-red">মানানসই</span>
                             </button>
                         @endforeach
                     </div>

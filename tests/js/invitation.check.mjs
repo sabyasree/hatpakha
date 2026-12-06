@@ -1,13 +1,14 @@
 // D380: the invitation card's wording and text arithmetic (resources/js/tools/invitation.js), with plain node. Prints "ok".
 import { readFileSync } from 'node:fs';
-import { OCCASIONS, bnDigits, bnDate, wrapLines, fitFont, parts, switchOccasion, DESIGN_FOR, OLD_DESIGNS, designAfter, firstLetter } from '../../resources/js/tools/invitation.js';
+import { OCCASIONS, bnDigits, bnDate, wrapLines, fitFont, parts, switchOccasion, DESIGN_FOR, OLD_DESIGNS, designAfter, firstLetter, SUGGEST, POPULAR, designOrder } from '../../resources/js/tools/invitation.js';
 import DESIGNS, { C, DESIGN_KEYS, drawCard } from '../../resources/js/tools/invitation-designs.js';
 
 const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
 const eq = (a, b, what = '') => ok(JSON.stringify(a) === JSON.stringify(b), `${what} ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`);
 
-eq(Object.values(OCCASIONS).map((o) => o.label).join(','), 'বিয়ে,বৌভাত,অন্নপ্রাশন,জন্মদিন,পুজো,গৃহপ্রবেশ,আকিকা,অন্য অনুষ্ঠান');
+eq(Object.values(OCCASIONS).map((o) => o.label).join(','), 'বিয়ে,বৌভাত,অন্নপ্রাশন,উপনয়ন,সাধভক্ষণ,জন্মদিন,পুজো,গৃহপ্রবেশ,আকিকা,অন্য অনুষ্ঠান');
+eq(OCCASIONS.upanayan.heading, 'শুভ উপনয়ন'); eq(OCCASIONS.sadh.heading, 'শুভ সাধভক্ষণ');
 eq(OCCASIONS.biye.heading, 'শুভ বিবাহ'); eq(OCCASIONS.annaprashan.heading, 'শুভ অন্নপ্রাশন');
 eq(OCCASIONS.jonmodin.heading, 'শুভ জন্মদিন'); eq(OCCASIONS.grihoprobesh.heading, 'শুভ গৃহপ্রবেশ');
 for (const [k, o] of Object.entries(OCCASIONS)) {
@@ -51,7 +52,10 @@ eq(switchOccasion({ heading: '', text: '' }, 'biye', 'akika').heading, 'আক�
 // D387: every occasion starts with one of the designs; a design the reader picked stays
 eq(Object.keys(DESIGN_FOR).sort(), Object.keys(OCCASIONS).sort(), 'a design for each occasion');
 ok(Object.values(DESIGN_FOR).every((k) => DESIGNS[k]) && Object.values(OLD_DESIGNS).every((k) => DESIGNS[k]), 'designs exist');
-eq(new Set(Object.values(DESIGN_FOR)).size, DESIGN_KEYS.length, 'every design is some occasion\'s first choice');
+eq([...POPULAR].sort(), [...DESIGN_KEYS].sort(), 'the row holds every design once');
+for (const [k, list] of Object.entries(SUGGEST)) ok(list.every((d) => DESIGNS[d]) && new Set(list).size === list.length, k + ': suggestions are real designs');
+ok(DESIGN_KEYS.every((d) => Object.values(SUGGEST).some((l) => l.includes(d))), 'every design suits some occasion');
+eq(designOrder('akika').slice(0, 3), ['mihrab', 'jolrong', 'saral']); eq(designOrder('akika').length, DESIGN_KEYS.length);
 eq(designAfter({ design: 'topor', picked: false }, 'akika'), 'mihrab');
 eq(designAfter({ design: 'utsav', picked: true }, 'akika'), 'utsav');
 eq(firstLetter('  অমিত ও শ্রেয়া'), 'অ'); eq(firstLetter('শ্রেয়া'), 'শ্রে'); eq(firstLetter(''), '');

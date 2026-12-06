@@ -316,6 +316,13 @@ class ToolsTest extends TestCase
         }
         $this->assertSame(count($buttons[1]), preg_match_all("/\n    [a-z]+: \{\n        label: '/", $js), 'every design has a button');
         $this->assertStringContainsString("'hatpakha.com'", $js, 'the small credit on the card');
+        // D390: the West Bengal designs and occasions
+        foreach (['jora', 'shankha', 'benarasi', 'pot', 'terracotta', 'kantha', 'ghot', 'kolkata'] as $key) {
+            $this->assertContains($key, $buttons[1]);
+        }
+        $this->assertStringContainsString('data-inv-occasion="upanayan"', $html);
+        $this->assertStringContainsString('data-inv-occasion="sadh"', $html);
+        $this->assertStringContainsString('data-inv-suits', $html, 'the occasion\'s own designs are marked');
     }
 
     /** The markup of one <template> on the page. */
