@@ -112,3 +112,24 @@ export function switchOccasion(fields, from, to) {
     }
     return next;
 }
+
+// D387: the design each occasion starts with; the reader's own choice of design is kept once they pick one
+export const DESIGN_FOR = { biye: 'topor', bouvat: 'shubho', annaprashan: 'jolrong', jonmodin: 'utsav', pujo: 'toran', grihoprobesh: 'alpana', akika: 'mihrab', onno: 'saral' };
+// the first drafts (D380) had four plain designs; a saved draft with one of them gets the nearest new one
+export const OLD_DESIGNS = { kagoj: 'alpana', lal: 'shubho', raat: 'mihrab', akash: 'utsav' };
+
+/** The design to show after the occasion changes: the occasion's own, unless the reader chose one. */
+export function designAfter(st, to) {
+    return st.picked ? st.design : (DESIGN_FOR[to] ?? st.design);
+}
+
+/** The first letter as a reader sees it (a whole conjunct, with its vowel sign), for the modern design's big initial. */
+export function firstLetter(text) {
+    const s = String(text ?? '').trim();
+    if (!s) return '';
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        // browsers count a conjunct (শ্রে, ক্ষ) as one letter
+        for (const { segment } of new Intl.Segmenter('bn', { granularity: 'grapheme' }).segment(s)) return segment;
+    }
+    return /^[ঀ-৿][ঁ-ঃ়া-্ৗ‌‍]*/.exec(s)?.[0] ?? [...s][0];
+}

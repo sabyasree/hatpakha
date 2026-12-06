@@ -253,7 +253,8 @@ class ToolsController extends Controller
         $years = array_values(array_filter(range(BanglaCalendarController::FIRST_YEAR, $now + 1), [BanglaCalendarController::class, 'offered']));
         $asked = (int) strtr((string) $request->query('sal', ''), ['০' => 0, '১' => 1, '২' => 2, '৩' => 3, '৪' => 4, '৫' => 5, '৬' => 6, '৭' => 7, '৮' => 8, '৯' => 9]);
         $year = in_array($asked, $years, true) ? $asked : $now;
-        $cal = $request->query('cal') === 'wb' ? 'wb' : 'bd';
+        // D389: West Bengal unless Bangladesh is asked for (a reader in Bangladesh is sent to ?cal=bd by tools.js)
+        $cal = $request->query('cal') === 'bd' ? 'bd' : 'wb';
         $months = collect(range(1, 12))->map(fn ($m) => ['month' => $m, 'grid' => BanglaCalendarController::grids($year, $m)[$cal]])->all();
         $gy = ($year + 593).'-'.substr((string) ($year + 594), 2);
 

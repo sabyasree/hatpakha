@@ -1,12 +1,14 @@
 {{-- D380 নিমন্ত্রণপত্র: the card is drawn on a canvas in the reader's browser (resources/js/tools/invitation-page.js; wording
      and text arithmetic in invitation.js, tested by tests/js/invitation.check.mjs). Nothing is sent; the draft stays in
-     this browser. Designs use the logo palette only; no "made with" mark (owner's decision). --}}
+     this browser. D387: eight designs drawn as paths (invitation-designs.js), logo palette only, each shown as a real
+     small picture of the reader's own card; a small "hatpakha.com" line inside the design (owner, D387). --}}
 @php
     $chip = 'min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white';
     $btn = 'flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper';
     $field = 'mt-1 w-full rounded-xl border-2 border-rule bg-paper p-3 text-lg focus:border-sky-deep focus:bg-white';
     $occasions = ['biye' => 'বিয়ে', 'bouvat' => 'বৌভাত', 'annaprashan' => 'অন্নপ্রাশন', 'jonmodin' => 'জন্মদিন', 'pujo' => 'পুজো', 'grihoprobesh' => 'গৃহপ্রবেশ', 'akika' => 'আকিকা', 'onno' => 'অন্য অনুষ্ঠান'];
-    $designs = ['kagoj' => ['কাগজে লাল', '#FFFBF4', '#CB1B32'], 'lal' => ['লাল', '#CB1B32', '#FBEBD8'], 'raat' => ['রাতের নীল', '#13212C', '#EFC08D'], 'akash' => ['আকাশি', '#DDF1FA', '#1A86C2']];
+    // the same keys and names as invitation-designs.js (ToolsTest checks)
+    $designs = ['topor' => 'টোপর', 'shubho' => 'লাল-সোনা', 'alpana' => 'আলপনা', 'toran' => 'তোরণ', 'mihrab' => 'মেহরাব', 'jolrong' => 'জলরঙা ফুল', 'utsav' => 'বেলুন', 'saral' => 'সরল আধুনিক'];
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
@@ -40,7 +42,19 @@
             </div>
 
             <div class="row-start-2 flex min-w-0 flex-col items-center gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24 lg:self-start">
-                <canvas data-inv-canvas width="1080" height="1528" role="img" aria-label="আপনার নিমন্ত্রণপত্র" class="h-auto max-h-[75vh] w-auto max-w-full rounded-xl border-2 border-rule shadow-[3px_3px_0_#E8DCCB]"></canvas>
+                <canvas data-inv-canvas width="1080" height="1528" role="img" aria-label="আপনার নিমন্ত্রণপত্র" class="h-auto max-h-[75vh] lg:max-h-[56vh] w-auto max-w-full rounded-xl border-2 border-rule shadow-[3px_3px_0_#E8DCCB]"></canvas>
+                <div role="group" aria-labelledby="inv-design" class="w-full">
+                    <span id="inv-design" class="text-sm font-extrabold text-ink2">নকশা বাছুন <span class="font-normal">(পাশে সরিয়ে আরও দেখুন)</span></span>
+                    <div data-inv-designs class="relative mt-1 flex snap-x scroll-px-2 gap-2 overflow-x-auto px-2 pt-2 pb-3">
+                        @foreach ($designs as $k => $label)
+                            <button type="button" data-inv-design="{{ $k }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                                class="w-[88px] shrink-0 snap-start rounded-xl border-2 border-rule bg-white p-1 text-center text-sm leading-tight font-bold hover:border-navy aria-pressed:border-navy aria-pressed:ring-4 aria-pressed:ring-sky-deep sm:w-[100px]">
+                                <canvas data-inv-thumb="{{ $k }}" width="240" height="340" aria-hidden="true" class="block h-auto w-full rounded-lg bg-peach-light"></canvas>
+                                <span class="mt-1 block py-0.5">{{ $label }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
                 <div class="flex flex-wrap justify-center gap-2">
                     <button type="button" data-inv-share class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">শেয়ার করুন</button>
                     <button type="button" data-inv-save class="{{ $btn }}">ছবি নামান</button>
@@ -69,14 +83,6 @@
                 <div>
                     <label for="inv-phone" class="text-sm font-extrabold text-ink2">যোগাযোগের ফোন <span class="font-normal">(ঐচ্ছিক)</span></label>
                     <input id="inv-phone" data-inv-field="phone" type="tel" maxlength="40" autocomplete="off" class="{{ $field }}">
-                </div>
-                <div role="group" aria-labelledby="inv-design" class="flex flex-wrap gap-2">
-                    <span id="inv-design" class="w-full text-sm font-extrabold text-ink2">নকশা</span>
-                    @foreach ($designs as $k => [$label, $bg, $fg])
-                        <button type="button" data-inv-design="{{ $k }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
-                            class="flex min-h-11 items-center gap-2 rounded-full border-2 border-navy px-3 font-bold aria-pressed:ring-4 aria-pressed:ring-sky-deep">
-                            <span aria-hidden="true" class="h-6 w-6 rounded-full border-4" style="background: {{ $bg }}; border-color: {{ $fg }}"></span>{{ $label }}</button>
-                    @endforeach
                 </div>
                 <div role="group" aria-labelledby="inv-size" class="flex flex-wrap gap-2">
                     <span id="inv-size" class="w-full text-sm font-extrabold text-ink2">মাপ</span>
