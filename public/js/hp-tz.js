@@ -16,7 +16,15 @@
     const valid = (z) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return true; } catch (e) { return false; } };
     if (!valid(zone)) zone = 'Asia/Kolkata';
 
-    const show = (iso, z) => {
+    // the English twin (/festivals/puja-time/, data-tz-lang="en"): "Wed 10 Feb 2027, 4:34 pm EST"
+    const showEn = (iso, z) => {
+        const p = new Intl.DateTimeFormat('en-US', { timeZone: z, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short' }).formatToParts(new Date(iso));
+        const get = (t) => (p.find((x) => x.type === t) || {}).value || '';
+        return `${get('weekday')} ${get('day')} ${get('month')} ${get('year')}, ${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()} ${get('timeZoneName')}`.trim();
+    };
+
+    const show = (iso, z, en) => {
+        if (en) return showEn(iso, z);
         const d = new Date(iso);
         const date = new Intl.DateTimeFormat('bn-IN', { timeZone: z, day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }).formatToParts(d);
         const get = (t) => (date.find((p) => p.type === t) || {}).value || '';
@@ -31,7 +39,7 @@
     const nice = (z) => `${z.split('/').pop().replace(/_/g, ' ')} · ${z.split('/')[0].replace(/_/g, ' ')} (${offset(z).replace('GMT', 'UTC') || 'UTC'})`;
 
     const fill = () => boxes.forEach((box) => {
-        box.querySelectorAll('time[data-utc]').forEach((t) => { t.textContent = show(t.dataset.utc, zone); });
+        box.querySelectorAll('time[data-utc]').forEach((t) => { t.textContent = show(t.dataset.utc, zone, box.dataset.tzLang === 'en'); });
         // a date abroad that is not Kolkata's date: say so under that festival (UX review)
         box.querySelectorAll('[data-festival]').forEach((f) => {
             const differs = zone !== 'Asia/Kolkata' && [...f.querySelectorAll('time[data-utc]')].some((t) => ymd(t.dataset.utc, zone) !== ymd(t.dataset.utc, 'Asia/Kolkata'));
@@ -50,7 +58,7 @@
         const sel = box.querySelector('[data-tz]');
         if (!sel) return;
         const more = document.createElement('optgroup');
-        more.label = 'সব দেশ ও শহর';
+        more.label = box.dataset.tzAll || 'সব দেশ ও শহর';
         all.filter((z) => ![...sel.options].some((o) => o.value === z)).forEach((z) => more.appendChild(new Option(nice(z), z)));
         if (more.children.length) sel.appendChild(more);
         box.querySelectorAll('[data-tz-js]').forEach((el) => { el.hidden = false; });

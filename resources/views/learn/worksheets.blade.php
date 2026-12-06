@@ -9,6 +9,16 @@
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['বাংলা শিখি', $C::url()], ['ওয়ার্কশিট', '']], 'kicker' => 'বাংলা শিখি · বিনা পয়সায়', 'title' => 'বাংলা ওয়ার্কশিট (PDF)'])
         <p lang="en" class="mt-1 text-base text-ink2">Free Bengali worksheets: alphabet, vowel signs (kar), phola and conjunct letters. A4 and US Letter.</p>
         <p class="mt-4 font-serif text-xl leading-relaxed">প্রতিটি পাঠের একটি ওয়ার্কশিট: আগে দেখে, তারপর ধূসর অক্ষরের ওপর, শেষে নিজে লেখা; ছবির সঙ্গে শব্দ মেলানো। বাংলা স্কুল আর পুজো কমিটির জন্য প্রতিটি ধাপের পুরো সেট, উত্তরসহ। বিনা পয়সায় ছাপুন, বিলি করুন।</p>
+        {{-- US readers plan, item 1: the same page in English, and the two English printables --}}
+        <section lang="en" class="mt-4">
+            <h2 class="font-display text-2xl font-extrabold">Bengali alphabet worksheet PDFs and practice sheets</h2>
+            <p class="mt-1 font-serif text-lg leading-relaxed">Free Bengali alphabet worksheets to print on US Letter or A4: one practice sheet for every lesson of our children's course (look, trace the grey letters, then write alone, and match words with pictures), an alphabet tracing sheet, wall charts, and a full set with answers for each step, for Bengali schools and Saturday classes.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <a href="{{ $C::url('alphabet-chart') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Alphabet chart with English pronunciation</a>
+                <a href="{{ $C::url('flashcards') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Alphabet flashcards</a>
+                <a href="{{ $C::url('english') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">The course in English</a>
+            </div>
+        </section>
         {{-- D379: own words, names or letters: the sheet maker --}}
         <p class="mt-3 text-lg"><a href="{{ \App\Support\Tools::url('bangla-handwriting-sheet') }}" class="inline-flex min-h-11 items-center font-bold underline">নিজের পছন্দের অক্ষর, শব্দ বা নাম দিয়ে শিট বানান →</a></p>
         <section id="schools" lang="en" class="mt-6 scroll-mt-20 rounded-2xl border-2 border-sky-deep bg-sky-tint p-4">

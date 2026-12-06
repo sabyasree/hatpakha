@@ -223,8 +223,8 @@ class LearnController extends Controller
 
     public function worksheets()
     {
-        $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'বাংলা ওয়ার্কশিট PDF · Bengali Alphabet Worksheets (Free)',
-            description: JanunPlan::clip('বাংলা বর্ণমালা, কার, ফলা আর যুক্তাক্ষরের ওয়ার্কশিট, প্রতিটি পাঠের জন্য একটি, A4 আর US Letter মাপে। বাংলা স্কুলের জন্য পুরো সেট। Free Bengali worksheets PDF.', 155),
+        $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'বাংলা ওয়ার্কশিট · Bengali Alphabet Worksheet PDF (Free)',
+            description: JanunPlan::clip('বাংলা বর্ণমালা, কার, ফলা আর যুক্তাক্ষরের ওয়ার্কশিট, A4 আর US Letter মাপে। Free Bengali alphabet worksheet PDFs and practice sheets for kids and Bengali schools.', 155),
             jsonLd: [JsonLd::breadcrumbs(self::crumbs([['ওয়ার্কশিট', LearnCourse::url('worksheets')]])),
                 ['@type' => 'ItemList', 'name' => 'বাংলা ওয়ার্কশিট / Bengali worksheets (PDF)', 'itemListElement' => collect(['alphabet' => 'বর্ণমালার চার্ট', 'alphabet-tracing' => 'বর্ণমালা লেখা অনুশীলন', 'kar' => 'কারের চার্ট', 'juktakkhor' => 'যুক্তাক্ষরের তালিকা'])
                     ->values()->map(fn ($name, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'item' => ['@type' => 'LearningResource', 'name' => $name, 'learningResourceType' => 'Worksheet', 'encodingFormat' => 'application/pdf', 'isAccessibleForFree' => true,
@@ -232,6 +232,40 @@ class LearnController extends Controller
         Ads::allow();
 
         return view('learn.worksheets', ['units' => LearnCourse::units(), 'seo' => $seo]);
+    }
+
+    /** US readers plan, item 1: the alphabet chart in English (each letter, its Roman reading and how it sounds), to print. */
+    public function alphabetChart()
+    {
+        $url = LearnCourse::url('alphabet-chart');
+        $seo = new Seo(image: self::preview('chart-alphabet-english') ?? asset('images/og/card-learn.jpg'), title: 'Bengali Alphabet Chart with English Pronunciation (Free PDF)',
+            description: 'Every Bengali letter with its English reading and how it sounds: vowels, consonants and vowel signs (kar). Free printable PDF, US Letter and A4, colour or black and white.',
+            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Alphabet chart', $url]])),
+                JsonLd::learningResource('Bengali alphabet chart with English pronunciation', $url, 'The Bengali alphabet and its pronunciation', 'Every Bengali letter with its English reading and how it sounds, as a printable chart.', 'en')]);
+        Ads::allow();
+
+        return view('learn.alphabet-chart', ['sounds' => LearnCourse::data()['sounds_en'], 'kar' => self::karRows(), 'seo' => $seo]);
+    }
+
+    /** US readers plan, item 1: flashcards from the course's own letters, words and pictures, to print and cut. */
+    public function flashcards()
+    {
+        $url = LearnCourse::url('flashcards');
+        $seo = new Seo(image: self::preview('chart-flashcards') ?? asset('images/og/card-learn.jpg'), title: 'Bengali Alphabet Flashcards: Printable PDF',
+            description: 'Free Bengali alphabet flashcards to print and cut: each letter big, with a word, its picture, its English meaning and how to say it. US Letter and A4.',
+            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Flashcards', $url]])),
+                JsonLd::learningResource('Bengali alphabet flashcards', $url, 'The Bengali alphabet', 'Printable Bengali alphabet flashcards with a word, picture, meaning and pronunciation for each letter.', 'en')]);
+        Ads::allow();
+
+        return view('learn.flashcards', ['cards' => LearnCourse::flashcards(), 'seo' => $seo]);
+    }
+
+    /** The vowel signs with ক, for English speakers: [vowel, sign, name, roman name, "ক"+sign, its reading, an example word]. */
+    public static function karRows(): array
+    {
+        $vowels = LearnCourse::data()['sounds_en']['vowels'];
+
+        return array_map(fn ($r) => [$r[0], $r[1], $r[2], $r[3], 'ক'.$r[1], 'k'.$vowels[$r[0]][0], $r[5][0]], self::lessons()['kar']['rows']);
     }
 
     public function certificate()
@@ -266,6 +300,13 @@ class LearnController extends Controller
 
     public function chart(string $chart)
     {
+        if (in_array($chart, ['alphabet-english', 'flashcards'], true)) {   // US readers plan, item 1: the English printables
+            $bw = $chart === 'alphabet-english' && request()->query('ink') === 'bw';
+
+            return view('learn.chart-en', ['chart' => $chart, 'size' => self::size(), 'bw' => $bw, 'sounds' => LearnCourse::data()['sounds_en'], 'kar' => self::karRows(), 'cards' => LearnCourse::flashcards(),
+                'seo' => new Seo(title: $chart === 'flashcards' ? 'Bengali Alphabet Flashcards' : 'Bengali Alphabet Chart', noindex: true, lang: 'en', canonical: LearnCourse::url($chart === 'flashcards' ? 'flashcards' : 'alphabet-chart'))]);
+        }
+
         return view('learn.chart', ['chart' => $chart, 'size' => self::size(), 'letters' => \App\Ai\KidsAlphabet::letters(), 'kar' => self::lessons()['kar'], 'jukta' => self::lessons()['juktakkhor'],
             'seo' => new Seo(title: (['kar' => 'কারের চার্ট', 'juktakkhor' => 'যুক্তাক্ষরের তালিকা', 'alphabet-tracing' => 'বর্ণমালা লেখা অনুশীলন'][$chart] ?? 'বর্ণমালার চার্ট').' · বাংলা শিখি', noindex: true, canonical: LearnCourse::url('worksheets'))]);
     }
@@ -289,6 +330,9 @@ class LearnController extends Controller
             foreach (['alphabet', 'alphabet-tracing', 'kar', 'juktakkhor'] as $c) {
                 $out["chart-$c-$size"] = "/janun/learn-bengali/charts/$c/print/?size=$size";
             }
+            $out["chart-alphabet-english-$size"] = "/janun/learn-bengali/charts/alphabet-english/print/?size=$size";   // US readers plan, item 1
+            $out["chart-alphabet-english-bw-$size"] = "/janun/learn-bengali/charts/alphabet-english/print/?size=$size&ink=bw";
+            $out["chart-flashcards-$size"] = "/janun/learn-bengali/charts/flashcards/print/?size=$size";
         }
 
         return $out;

@@ -9,6 +9,12 @@
         <nav aria-label="Breadcrumb" class="text-sm text-ink2"><a href="{{ $U('/') }}" class="inline-flex min-h-11 items-center underline">Hatpakha</a> › <span>Bengali festivals</span></nav>
         <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Bengali festivals: dates and times</h1>
         <p class="mt-3 max-w-[62ch] font-serif text-lg leading-relaxed text-ink2">Durga Puja, Kali Puja, Saraswati Puja, Poila Boishakh and more: the day each falls on, and the tithi times in India, Bangladesh, the UK, the US, Canada and Australia. Every time is checked against published almanacs. <a href="{{ $U('/janun/puja') }}" lang="bn" class="underline">বাংলায় পড়ুন</a></p>
+        @if ($usaHub || $timesPage)
+            <div class="mt-4 flex flex-wrap gap-2">
+                @if ($usaHub)<a href="{{ $U('/festivals/usa') }}" class="flex min-h-12 items-center rounded-2xl border-2 border-navy bg-sky-tint px-4 font-bold">In the USA: dates and puja times →</a>@endif
+                @if ($timesPage)<a href="{{ $U('/festivals/puja-time') }}" class="flex min-h-12 items-center rounded-2xl border-2 border-navy px-4 font-bold">Puja time in your time zone →</a>@endif
+            </div>
+        @endif
         @foreach ($items as $year => $list)
             <h2 class="mt-8 font-display text-3xl font-extrabold">{{ $year }}</h2>
             <ul class="mt-3 grid gap-2 sm:grid-cols-2">

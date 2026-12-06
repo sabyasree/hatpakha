@@ -97,6 +97,8 @@ Route::get('/janun/bangla-calendar/{year}', [\App\Http\Controllers\BanglaCalenda
 Route::get('/janun/bangla-calendar/{year}/{slug}', [\App\Http\Controllers\BanglaCalendarController::class, 'month'])->where('year', '1[45]\d\d')->where('slug', '[a-z]+');
 // D317/D321: বাংলা শিখি. Fixed words first, then the reference pages, then units and lessons.
 Route::get('/festivals', [\App\Http\Controllers\FestivalEnglishController::class, 'index']);   // D359: Bengali festivals in English
+Route::get('/festivals/usa', [\App\Http\Controllers\FestivalEnglishController::class, 'usa']);   // US readers plan, item 2: festivals in US time zones
+Route::get('/festivals/puja-time', [\App\Http\Controllers\FestivalEnglishController::class, 'times']);   // US readers plan, item 2: English twin of /janun/puja/pujor-somoy/
 Route::get('/festivals/{festival}', [\App\Http\Controllers\FestivalEnglishController::class, 'show'])->where('festival', '('.implode('|', array_column(\App\Support\FestivalPlan::PAGES, 0)).')-20\d\d');
 Route::get('/print/{slug}', [\App\Http\Controllers\PiecePrintController::class, 'show'])->where('slug', '[^/]+')->name('piece.print');   // D362: a piece as an A4 sheet to save as PDF
 Route::get('/bangla-typing', [\App\Http\Controllers\ToolsController::class, 'typing'])->name('typing');   // D360 (D376: shares the tool pages' steps and questions)
@@ -132,9 +134,11 @@ Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnCon
     Route::get('/phrases', 'phrases');   // D359: everyday phrases, in English
     Route::get('/words', 'words');   // Bengali words by topic, in English
     Route::get('/words/{topic}', 'wordTopic')->whereIn('topic', array_keys(\App\Support\BengaliWords::TOPICS));
+    Route::get('/alphabet-chart', 'alphabetChart');   // US readers plan, item 1: English printables
+    Route::get('/flashcards', 'flashcards');
     Route::get('/certificate', 'certificate');
     Route::get('/pdf/{file}', 'pdf')->where('file', '[a-z0-9-]{3,60}');
-    Route::get('/charts/{chart}/print', 'chart')->whereIn('chart', ['alphabet', 'alphabet-tracing', 'kar', 'juktakkhor']);
+    Route::get('/charts/{chart}/print', 'chart')->whereIn('chart', ['alphabet', 'alphabet-tracing', 'kar', 'juktakkhor', 'alphabet-english', 'flashcards']);
     Route::get('/{lesson}', 'show')->whereIn('lesson', \App\Http\Controllers\LearnController::LESSONS);
     Route::get('/{unit}', 'unit')->whereIn('unit', array_keys(\App\Support\LearnCourse::data()['units']));
     Route::get('/{unit}/print', 'teacher')->whereIn('unit', array_keys(\App\Support\LearnCourse::data()['units']));
@@ -143,6 +147,9 @@ Route::prefix('/janun/learn-bengali')->controller(\App\Http\Controllers\LearnCon
 });
 Route::get('/janun/names', [\App\Http\Controllers\NameController::class, 'index']);   // D316
 Route::get('/janun/names/{page}', [\App\Http\Controllers\NameController::class, 'show'])->where('page', '(boy|girl)-names-[a-z]{1,3}');
+// US readers plan, item 3: the checked names in English, by the English first letter (App\Support\NameEnglish)
+Route::get('/bengali-baby-names', [\App\Http\Controllers\NameEnglishController::class, 'index']);
+Route::get('/bengali-baby-names/{page}', [\App\Http\Controllers\NameEnglishController::class, 'show'])->where('page', '(boy|girl)-names-[a-z]');
 Route::get('/janun/greetings', [\App\Http\Controllers\GreetingController::class, 'index']);   // D315
 Route::get('/janun/greetings/{slug}', [\App\Http\Controllers\GreetingController::class, 'show'])->whereIn('slug', array_keys(\App\Support\GreetingPlan::OCCASIONS));
 Route::get('/janun/holidays/{year}', [\App\Http\Controllers\HolidayController::class, 'year'])->where('year', '20\d\d');   // D314

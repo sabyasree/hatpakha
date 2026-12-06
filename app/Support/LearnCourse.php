@@ -85,6 +85,45 @@ final class LearnCourse
         return array_keys($set);
     }
 
+    /** Every word of the lessons once, in course order: [word, roman, english, picture]. */
+    public static function words(): array
+    {
+        $out = [];
+        foreach (self::all() as [$s, $i]) {
+            foreach ((array) (self::lesson($s, $i)['words'] ?? []) as $w) {
+                $out[self::nfc($w[0])] ??= $w;
+            }
+        }
+
+        return array_values($out);
+    }
+
+    /**
+     * US readers plan, item 1: the flashcards. One card per letter of sounds_en (vowels, consonants, small signs), with
+     * a word from the lessons that has it: starting with it and with a picture if there is one, else starting with it,
+     * else anywhere in the word. ড is not found in ড়, nor য in য় (the dot is a separate code point after NFC).
+     *
+     * @return list<array{letter: string, group: string, roman: string, hint: string, word: ?array}>
+     */
+    public static function flashcards(): array
+    {
+        $words = self::words();
+        $cards = [];
+        foreach (self::data()['sounds_en'] as $group => $letters) {
+            foreach ($letters as $letter => [$roman, $hint]) {
+                $q = preg_quote(self::nfc($letter), '/').'(?!\x{09BC})';
+                $at = fn (string $re) => array_values(array_filter($words, fn ($w) => preg_match('/'.$re.'/u', self::nfc($w[0]))));
+                $pic = fn (array $ws) => array_values(array_filter($ws, fn ($w) => ($w[3] ?? '') !== ''));
+                $start = $at('^'.$q);
+                $any = $at($q);
+                $word = $pic($start)[0] ?? $start[0] ?? $pic($any)[0] ?? $any[0] ?? null;
+                $cards[] = ['letter' => $letter, 'group' => $group, 'roman' => $roman, 'hint' => $hint, 'word' => $word];
+            }
+        }
+
+        return $cards;
+    }
+
     public static function nfc(string $t): string
     {
         return \Normalizer::normalize($t, \Normalizer::FORM_C) ?: $t;
