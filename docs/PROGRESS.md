@@ -566,7 +566,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Tools review (D393): UX designers used every Bengali and English tool on a phone and a computer (typing test crash when time ran out fixed; number-to-words answer kept in sight; resizer crop frame scrolls into view; land boxes aligned; GPA sticky bar no longer covers fields; tools hub shortcut row; holiday tables on phones; passport empty state; bingo print spacing); SEO review (sitemap lists canonical pages only, classics titles and H1s, whole descriptions, own questions per year page). Home page links the US calendar in November and December.
 - [ ] Owner (D393): read the ten classics pages on staging before they go live (AI-written notes); check Search Console for these pages 6–8 weeks after launch before building more (chore charts, reading logs, math worksheets by July).
 - [x] Pinterest (D394): one printable pin a day to free-printable, pieces pinned on weekdays to a second board, footer link and sameAs, site-claim tag.
-- [ ] Owner (D394): make a second Pinterest board for the pieces (e.g. "Bengali Poems & Stories"); claim hatpakha.com on Pinterest (HTML tag → put the code in ENV_FILE as PINTEREST_DOMAIN_VERIFY=...).
+- [x] Owner (D394): boards made: bengali-poems-stories (pieces), free-printable (printables), hatpakha (general, not used by the auto pins).
+- [ ] Owner (D394): claim hatpakha.com on Pinterest (HTML tag → put the code in ENV_FILE as PINTEREST_DOMAIN_VERIFY=...).
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
 - [ ] Copy editor: names hub spelling notes, US festival notes, flashcard words for ঞ (বিজ্ঞান) and ষ (কৃষক).
 - [x] English pages (D384): Bengali words by topic (16 lists, 422 words) and Tagore's Gitanjali study pages (12 poems).
