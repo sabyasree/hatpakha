@@ -3430,5 +3430,19 @@
     "হোয়াটসঅ্যাপ চ্যানেল": "WhatsApp channel",
     "বাংলা টুলস": "Bengali tools",
     "বিজয় ⇄ ইউনিকোড, সংখ্যা কথায়, শব্দ গণনা": "Bijoy ⇄ Unicode, numbers in words, word count",
-    "গত পাঁচ দিনের, দিন ধরে": "The last five days, day by day"
+    "গত পাঁচ দিনের, দিন ধরে": "The last five days, day by day",
+    "আগেই টেলিগ্রামে পোস্ট হয়েছে": "Already posted on Telegram",
+    "টেলিগ্রামের চাবি দেওয়া নেই": "No Telegram key set",
+    "শুধু আসল সাইট থেকে টেলিগ্রামে পোস্ট হয়": "Only the live site posts to Telegram",
+    "টেলিগ্রাম চ্যানেলে পোস্ট": "Posts on the Telegram channel",
+    "ফেসবুকে যে পোস্ট গেছে, সেটাই ছবি আর লিংকসহ টেলিগ্রাম চ্যানেলে যায়: দিনে সবচেয়ে বেশি ৪টি, অন্তত ২ ঘণ্টা পরপর, সকাল ৮টা থেকে রাত ১০টা।": "What went out on Facebook also goes to the Telegram channel, with its picture and link: at most 4 a day, at least 2 hours apart, 8 am to 10 pm.",
+    "এটি আসল সাইট নয়: এখান থেকে টেলিগ্রামে কিছু যায় না।": "This is not the live site: nothing goes to Telegram from here.",
+    "টেলিগ্রামে নিজে থেকে পোস্ট বন্ধ করবেন?": "Stop posting to Telegram automatically?",
+    "চালু করলে ফেসবুকের পোস্ট আপনার না দেখে টেলিগ্রাম চ্যানেলেও যাবে। চালু করবেন?": "When on, Facebook posts also go to the Telegram channel without you seeing them. Turn on?",
+    "পরের পোস্টটি এখনই টেলিগ্রামে দেবেন?": "Post the next one to Telegram now?",
+    "টেলিগ্রামে নিজে থেকে পোস্ট চালু হয়েছে": "Automatic Telegram posts are on",
+    "টেলিগ্রামে নিজে থেকে পোস্ট বন্ধ হয়েছে": "Automatic Telegram posts are off",
+    "টেলিগ্রামে দেওয়ার মতো পোস্ট এখন নেই": "No post ready for Telegram now",
+    "টেলিগ্রামে পোস্ট হয়েছে": "Posted on Telegram",
+    "টেলিগ্রামে যায়নি": "Not sent to Telegram"
 }

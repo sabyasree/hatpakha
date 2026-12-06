@@ -282,6 +282,34 @@ class Marketing extends Page
         Notification::make()->title($ok ? __('LinkedIn-এ পোস্ট হয়েছে') : __('LinkedIn-এ যায়নি').': '.$why)->{$ok ? 'success' : 'danger'}()->send();
     }
 
+    /** D391: the Telegram channel's automatic mode, the owner's switch (D42), admins only. */
+    public function toggleTelegramAuto(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $on = ! \App\Support\TelegramChannel::auto();
+        \App\Models\Setting::put(\App\Support\TelegramChannel::AUTO, $on ? '1' : '0');
+        AuditLog::record('marketing.telegram_auto', null, ['on' => $on]);
+        Notification::make()->title($on ? __('টেলিগ্রামে নিজে থেকে পোস্ট চালু হয়েছে') : __('টেলিগ্রামে নিজে থেকে পোস্ট বন্ধ হয়েছে'))->success()->send();
+    }
+
+    /** D391: send the next Telegram post now (to try it). */
+    public function telegramNow(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $s = \App\Support\TelegramChannel::next();
+        if (! $s) {
+            Notification::make()->title(__('টেলিগ্রামে দেওয়ার মতো পোস্ট এখন নেই'))->warning()->send();
+
+            return;
+        }
+        [$ok, $why] = \App\Support\TelegramChannel::publish($s, auth()->id());
+        Notification::make()->title($ok ? __('টেলিগ্রামে পোস্ট হয়েছে') : __('টেলিগ্রামে যায়নি').': '.$why)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
     /** D358: a network's automatic mode through Buffer (x or linkedin), the owner's switch (D42), admins only. */
     public function toggleBufferAuto(string $net): void
     {
