@@ -1,22 +1,26 @@
 // D380: the photo and signature resizer's arithmetic (resources/js/tools/resize.js), with plain node. Prints "ok".
-import { PRESETS, parseNum, customSize, maxBytes, minBytes, kb, fitCrop, containCrop, clampCrop, zoomCrop, moveCrop, drawRect, levels, whiten, histogram, findQuality, fileName } from '../../resources/js/tools/resize.js';
+import { PRESETS, matchPreset, parseNum, customSize, maxBytes, minBytes, kb, fitCrop, containCrop, clampCrop, zoomCrop, moveCrop, drawRect, levels, whiten, histogram, findQuality, fileName } from '../../resources/js/tools/resize.js';
 
 const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
 const eq = (a, b, what = '') => ok(JSON.stringify(a) === JSON.stringify(b), `${what} ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`);
 const near = (a, b, what) => ok(Math.abs(a - b) < 1e-6, `${what}: ${a} ≠ ${b}`);
 
-// the portal sizes
-eq([PRESETS.photo.w, PRESETS.photo.h, PRESETS.photo.maxKB], [300, 300, 100], 'photo preset');
-eq([PRESETS.sign.w, PRESETS.sign.h, PRESETS.sign.maxKB], [300, 80, 60], 'signature preset');
+// the ready sizes (D386): 3.5×4.5 cm and 2×2 in at 300 dpi
+eq([PRESETS.pass.w, PRESETS.pass.h], [Math.round(3.5 / 2.54 * 300), Math.round(4.5 / 2.54 * 300)], '3.5×4.5 cm');
+eq([PRESETS.sq600.w, PRESETS.sq600.h], [600, 600], '2×2 in');
+eq(PRESETS.sign.kind, 'sign'); eq(PRESETS.sq300.kind, 'photo');
+eq(matchPreset({ w: 300, h: 80, maxKB: 60, minKB: 0 }), 'sign', 'a preset is recognised');
+eq(matchPreset({ w: 300, h: 81, maxKB: 60, minKB: 0 }), null, 'a changed number is the reader\'s own');
 
 // numbers as people type them
 eq(parseNum('১০০'), 100); eq(parseNum('100KB'), 100); eq(parseNum(' 60 kb '), 60); eq(parseNum('৩০০px'), 300); eq(parseNum('1,200'), 1200);
 eq(parseNum('abc'), null); eq(parseNum(''), null); eq(parseNum('-5'), null);
-eq(customSize({ w: '৩০০', h: '৪০০', maxKB: '৫০', minKB: '' }), { w: 300, h: 400, maxKB: 50, minKB: 0, name: 'image' }, 'custom size');
+eq(customSize({ w: '৩০০', h: '৪০০', maxKB: '৫০', minKB: '' }), { w: 300, h: 400, maxKB: 50, minKB: 0 }, 'custom size');
 eq(customSize({ w: '300', h: '400', maxKB: '50', minKB: '20' }).minKB, 20, 'min KB');
 ok(customSize({ w: '5', h: '400', maxKB: '50' }).error, 'too narrow is refused');
-ok(customSize({ w: '300', h: '400', maxKB: '' }).error, 'a max KB is needed');
+eq(customSize({ w: '300', h: '400', maxKB: '', minKB: '20' }).maxKB, 0, 'no upper limit');
+ok(customSize({ w: '300', h: '400', maxKB: 'abc' }).error, 'a wrong max KB is refused');
 ok(customSize({ w: '300', h: '400', maxKB: '50', minKB: '60' }).error, 'min above max is refused');
 
 // sizes: under the limit whichever KB the portal means

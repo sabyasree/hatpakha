@@ -27,6 +27,9 @@ class LiteraryCalendarTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // the runs below say "now" is 1 Dec 2026, 08:00 in India; the real clock must agree, or a piece scheduled for
+        // 6 Dec reads as already out once that day has passed (it broke on 6 Dec 2026)
+        \Illuminate\Support\Carbon::setTestNow(CarbonImmutable::parse('2026-12-01 08:00', 'Asia/Kolkata'));
         config(['ai.enabled' => true, 'ai.anthropic.key' => 'k', 'ai.openai.key' => null]);
         User::factory()->create(['role' => Role::Admin]);
         Author::firstOrCreate(['slug' => 'hatpakha-desk'], ['display_name' => 'হাতপাখা ডেস্ক', 'is_desk' => true]);
@@ -51,6 +54,7 @@ class LiteraryCalendarTest extends TestCase
     protected function tearDown(): void
     {
         Claude::$fake = null;
+        \Illuminate\Support\Carbon::setTestNow();
         parent::tearDown();
     }
 

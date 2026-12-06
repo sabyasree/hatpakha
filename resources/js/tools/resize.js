@@ -1,11 +1,24 @@
 // D380 ছবি ও স্বাক্ষর রিসাইজ: the arithmetic of the tool, with no browser in it (tested by tests/js/resizer.check.mjs).
 // A crop is a rectangle {x, y, w, h} in the photo's own pixels, always with the output's shape (w / h = aspect).
 
-/** The sizes Bangladesh job portals (Teletalk) ask for; other limits go in "নিজের মাপ". */
+/**
+ * D386: a few common sizes to start from, plain pixels and KB (no claim about who asks for them). Picking one only fills
+ * the size boxes; the reader can change any number. kind 'sign' turns on the paper whitening; 'photo' the face guides.
+ * 413×531 is 3.5×4.5 cm and 600×600 is 2×2 inches, both at 300 dots an inch.
+ */
 export const PRESETS = {
-    photo: { w: 300, h: 300, maxKB: 100, minKB: 0, name: 'photo' },
-    sign: { w: 300, h: 80, maxKB: 60, minKB: 0, name: 'signature' },
+    sq300: { w: 300, h: 300, maxKB: 100, minKB: 0, kind: 'photo' },
+    pass: { w: 413, h: 531, maxKB: 200, minKB: 0, kind: 'photo' },
+    sq600: { w: 600, h: 600, maxKB: 200, minKB: 0, kind: 'photo' },
+    sign: { w: 300, h: 80, maxKB: 60, minKB: 0, kind: 'sign' },
+    sign2: { w: 140, h: 60, maxKB: 20, minKB: 0, kind: 'sign' },
 };
+
+/** The preset that has exactly these numbers, or null (the size is the reader's own). */
+export function matchPreset({ w, h, maxKB, minKB }) {
+    for (const [k, p] of Object.entries(PRESETS)) if (p.w === w && p.h === h && p.maxKB === maxKB && (p.minKB || 0) === (minKB || 0)) return k;
+    return null;
+}
 
 /** Bengali or Latin digits, with or without "KB" / "px" → a number, or null. */
 export function parseNum(s) {
@@ -15,13 +28,14 @@ export function parseNum(s) {
     return Number(t);
 }
 
-/** The reader's own size, checked; null with a Bengali reason when something is off. */
+/** The size in the boxes, checked (maxKB 0 = no limit); null with a Bengali reason when something is off. */
 export function customSize({ w, h, maxKB, minKB }) {
     const W = parseNum(w); const H = parseNum(h); const max = parseNum(maxKB); const min = minKB === '' || minKB === undefined ? 0 : parseNum(minKB);
     if (!W || !H || W < 10 || H < 10 || W > 4000 || H > 4000 || W % 1 || H % 1) return { error: 'চওড়া আর উচ্চতা ১০ থেকে ৪০০০ পিক্সেলের মধ্যে পুরো সংখ্যায় লিখুন।' };
-    if (!max || max < 1 || max > 10000) return { error: 'সবচেয়ে বেশি কত KB, সেটা ১ থেকে ১০০০০-এর মধ্যে লিখুন।' };
-    if (min === null || min < 0 || min >= max) return { error: 'সবচেয়ে কম KB খালি রাখুন, বা সবচেয়ে বেশির চেয়ে কম লিখুন।' };
-    return { w: W, h: H, maxKB: max, minKB: min, name: 'image' };
+    const noMax = maxKB === '' || maxKB === undefined || maxKB === null;   // no upper limit: the best quality
+    if (!noMax && (!max || max < 1 || max > 10000)) return { error: 'সবচেয়ে বেশি কত KB, সেটা ১ থেকে ১০০০০-এর মধ্যে লিখুন, বা খালি রাখুন।' };
+    if (min === null || min < 0 || (!noMax && min >= max)) return { error: 'সবচেয়ে কম KB খালি রাখুন, বা সবচেয়ে বেশির চেয়ে কম লিখুন।' };
+    return { w: W, h: H, maxKB: noMax ? 0 : max, minKB: min };
 }
 
 /**

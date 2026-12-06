@@ -21,7 +21,7 @@ const example = {
   // D380
   'unicode-to-bijoy': ['আমি বাংলায় গান গাই', 'Avwg evsjvq Mvb MvB'],
   'bangla-calendar-pdf': ['বঙ্গাব্দ ১৪৩৩', '১২ মাস · ছাপার PDF'],
-  'photo-signature-resizer': ['ছবি ৩০০×৩০০, স্বাক্ষর ৩০০×৮০', 'চাকরির আবেদনের মাপে'],
+  'photo-signature-resizer': ['যে মাপে চান, যত KB-তে', 'ছবি আর স্বাক্ষর'],
   'land-measurement-converter': ['৩৩ শতক', '১৯ কাঠা ১৫.৪৪ ছটাক'],
   'gpa-calculator': ['৯ বিষয় + চতুর্থ বিষয়', 'জিপিএ ৪.৭২'],
   'bangla-invitation-card': ['নাম · তারিখ · ঠিকানা', 'নিমন্ত্রণপত্রের ছবি'],

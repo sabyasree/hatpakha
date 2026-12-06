@@ -265,8 +265,8 @@ class ToolsController extends Controller
     /** D380 ছবি ও স্বাক্ষর রিসাইজ: cropped, resized and squeezed under a size limit in the browser (resources/js/tools/resizer-page.js). */
     public function resizer()
     {
-        return $this->tool('photo-signature-resizer', 'ছবি ও স্বাক্ষর রিসাইজ (৩০০×৩০০, ৩০০×৮০) · Photo Resizer',
-            'চাকরির অনলাইন আবেদনের ছবি ৩০০×৩০০ পিক্সেল আর স্বাক্ষর ৩০০×৮০ পিক্সেল, ১০০ KB বা ৬০ KB-র মধ্যে: কেটে, মাপ করে, নামিয়ে নিন। নিজের মাপও দেওয়া যায়।');
+        return $this->tool('photo-signature-resizer', 'ছবি ও স্বাক্ষর রিসাইজ: যেকোনো মাপ, KB কমান · Photo Resizer',
+            'ছবি বা স্বাক্ষর যে পিক্সেল মাপে আর যত KB-র মধ্যে চান: মাপ লিখুন বা চেনা মাপ বেছে নিন, কেটে নামিয়ে নিন। ছবি আপনার ফোনেই থাকে।');
     }
 
     /** D380 জমির মাপ: worked out in the browser from App\Support\LandUnits (the units and their sources). */
