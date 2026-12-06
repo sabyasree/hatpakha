@@ -152,14 +152,14 @@
                             @if (filled($m['english'] ?? ''))<p lang="en" class="mt-1 text-base leading-relaxed text-ink2">{{ $m['english'] }}</p>@endif
                             @php($why = collect((array) (((array) $p->check)['mantras'] ?? []))->where('name', $m['name'])->last())
                             @if ($why)
-                                <p class="mt-2 text-sm text-ink2">যা পাওয়া গেছে: @if (! empty($why['sites'])) একটি সূত্রে হুবহু ({{ implode(', ', (array) $why['sites']) }}) @elseif (! empty($why['seen_on'])) খোলা গেছে {{ implode(', ', (array) $why['seen_on']) }}, কিন্তু অক্ষরে অক্ষরে মেলেনি @else কোনো খোলা যায় এমন সূত্রে মেলেনি @endif @if (filled($why['note'] ?? ''))· {{ $why['note'] }}@endif</p>
+                                <p class="mt-2 text-sm text-ink2">যা পাওয়া গেছে: @if (! empty($why['sites'])) সূত্রে হুবহু ({{ implode(', ', (array) $why['sites']) }}) @elseif (! empty($why['seen_on'])) খোলা গেছে {{ implode(', ', (array) $why['seen_on']) }}, কিন্তু অক্ষরে অক্ষরে মেলেনি @else কোনো খোলা যায় এমন সূত্রে মেলেনি @endif @if (filled($why['note'] ?? ''))· {{ $why['note'] }}@endif</p>
                             @endif
                         </div>
                     @endforeach
                 @endif
                 @if (empty($s['mantras']) && str_contains((string) $s['heading'], 'মন্ত্র'))
-                    {{-- 2026-12-01: a mantra is shown only once two independent pages give it letter for letter; until then the page says so plainly, never an empty promise --}}
-                    <p class="mt-4 rounded-2xl border-2 border-dashed border-rule p-4 font-serif text-base leading-relaxed text-ink2">মন্ত্রটি আমরা দুটি আলাদা নির্ভরযোগ্য সূত্রে অক্ষরে অক্ষরে মিলিয়ে তবেই এখানে দিই। এই মন্ত্রের যাচাই এখনও শেষ হয়নি। ততদিন পরিবারের পুরোহিত যেভাবে পড়ান, সেভাবেই বলুন।</p>
+                    {{-- 2026-12-01, D392: a mantra is shown only once a well-known page gives it letter for letter; until then the page says so plainly, never an empty promise --}}
+                    <p class="mt-4 rounded-2xl border-2 border-dashed border-rule p-4 font-serif text-base leading-relaxed text-ink2">মন্ত্রটি আমরা পরিচিত নির্ভরযোগ্য সূত্রের সঙ্গে অক্ষরে অক্ষরে মিলিয়ে তবেই এখানে দিই। এই মন্ত্রের যাচাই এখনও শেষ হয়নি। ততদিন পরিবারের পুরোহিত যেভাবে পড়ান, সেভাবেই বলুন।</p>
                 @endif
                 @if (($loop->iteration === 1 || ($loop->iteration === 3 && $loop->remaining > 0)) && empty($s['steps']) && empty($s['mantras']))<x-ad-slot spot="article_mid" :height="250" />@endif
             @endforeach

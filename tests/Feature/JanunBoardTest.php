@@ -29,7 +29,7 @@ class JanunBoardTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => Role::Admin]));
         \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('desk'));
         Livewire::test(JanunBoard::class)->assertSee('জেনে রাখুন')->assertSee('বাংলা প্রবাদ-প্রবচন ও তার অর্থ')->assertSee('তারিখ ঠিক')
-            ->assertSee('27 Nov, 10:00am')->assertSee('মন্ত্র বাদ (দুটি সূত্রে হুবহু মেলেনি): প্রণাম মন্ত্র')->assertSee('২টি অংশ যাচাইয়ে ভুল')
+            ->assertSee('27 Nov, 10:00am')->assertSee('মন্ত্র বাদ (কোনো পরিচিত সূত্রে হুবহু মেলেনি): প্রণাম মন্ত্র')->assertSee('২টি অংশ যাচাইয়ে ভুল')
             ->assertSee('আর চেষ্টা হবে না')->assertSee('কালীপুজো')->assertSee('found on 0 page(s)');
         $this->assertSame('১', JanunBoard::getNavigationBadge());
         Carbon::setTestNow();

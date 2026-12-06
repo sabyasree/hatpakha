@@ -561,6 +561,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Printable Bengali calendar redesigned (D388): a cover and a designed page per month (alpana header, both dates, weekly holiday in red, festivals at the foot, neighbouring months in the empty cells) or two year-at-a-glance sheets; Hatpakha's logo, hatpakha.com and a QR code to the daily calendar on every sheet; A4 and US Letter checked in Chrome's PDF.
 - [x] Calendar PDF: West Bengal by default, Bangladesh for readers on Bangladesh time or who chose it (D389).
 - [x] Telegram (D391): footer link, share button on pieces, automatic posts to t.me/hatpakhaonline. **Owner:** make a bot with @BotFather, add it as an admin of the channel (Post messages), put `TELEGRAM_BOT_TOKEN=` and `TELEGRAM_CHANNEL=@hatpakhaonline` in ENV_FILE.
+- [x] Mantras checked against one well-known page instead of two (D392); held mantra pages are tried again, one a day.
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
 - [ ] Copy editor: names hub spelling notes, US festival notes, flashcard words for ঞ (বিজ্ঞান) and ষ (কৃষক).
 - [x] English pages (D384): Bengali words by topic (16 lists, 422 words) and Tagore's Gitanjali study pages (12 poems).

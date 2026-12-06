@@ -260,6 +260,9 @@ final class JanunDesk
         $p = JanunPage::where('status', 'held')->where('kind', 'guide')->orderBy('id')->get()->sortByDesc(fn ($p) => ! empty(((array) $p->check)['taken_down']))
             ->first(function ($p) use ($now) {
                 $r = (array) (((array) $p->check)['mantra_retry'] ?? []);
+                if (($r['rule'] ?? '') !== 'one') {
+                    $r = [];   // D392: held under the two-page rule: tried again now, with fresh tries
+                }
 
                 return self::promisesMantra($p) && self::mantraCount((array) $p->body) === 0 && ($r['n'] ?? 0) < 4
                     && (empty($r['at']) || CarbonImmutable::parse($r['at'])->lessThanOrEqualTo($now->subDays(7)));
@@ -303,7 +306,9 @@ final class JanunDesk
     private static function noteRetry(JanunPage $p, CarbonImmutable $now, int $kept): bool
     {
         $check = (array) $p->check;
-        $check['mantra_retry'] = ['at' => $now->toIso8601String(), 'n' => (int) (($check['mantra_retry']['n'] ?? 0)) + 1, 'kept' => $kept];
+        $old = (array) ($check['mantra_retry'] ?? []);
+        $n = ($old['rule'] ?? '') === 'one' ? (int) ($old['n'] ?? 0) : 0;
+        $check['mantra_retry'] = ['at' => $now->toIso8601String(), 'n' => $n + 1, 'kept' => $kept, 'rule' => 'one'];
         $p->forceFill(['check' => $check])->save();
         AuditLog::record('janun.mantra_retry', null, ['key' => $p->key, 'kept' => $kept]);
 
@@ -443,8 +448,9 @@ final class JanunDesk
     }
 
     /**
-     * Owner (D301): mantras fully automatic. Each one stays only if at least two independent pages (not ours) give it
-     * word for word. @return array|null what happened to each, or null if the search did not work (tried next run)
+     * Owner (D301): mantras fully automatic. D392 (owner: "Don't match with multiple sites, use the one which has a lot
+     * of views and correct content"): one well-known, widely read page (not ours) that gives it letter for letter is
+     * enough; the server still opens that page and finds it there. @return array|null what happened to each, or null if the search did not work (tried next run)
      */
     private static function checkMantras(array &$body): ?array
     {
@@ -454,8 +460,8 @@ final class JanunDesk
             $failed = [];
             foreach ((array) ($s['mantras'] ?? []) as $m) {
                 [$d] = Claude::search('factcheck',
-                    'Find this Sanskrit/Bengali mantra on independent, reliable web pages (temple, publisher, scholarly or well-known religious sites; not hatpakha.com; not forums). '
-                    .'Compare it word for word in Bengali script, ignoring only punctuation, spacing and line breaks. List pages that give this mantra, and for each copy the mantra exactly as that page writes it (its own spelling, in Bengali script). Answer ONLY with JSON: '
+                    'Find this Sanskrit/Bengali mantra on reliable web pages that many people read: large Bengali newspapers\' puja pages, well-known publishers of পূজাপদ্ধতি, temple and math sites, well-known religious sites (not hatpakha.com; not forums, video or social media pages). '
+                    .'Compare it word for word in Bengali script, ignoring only punctuation, spacing and line breaks. List the pages that give this mantra, the most widely read and trusted first, and for each copy the mantra exactly as that page writes it (its own spelling, in Bengali script). Answer ONLY with JSON: '
                     .'{"exact_matches":[{"url":"...","site":"domain","text":"the mantra as written on that page"}],"different":"short note if sources differ"}',
                     '<mantra name="'.e((string) $m['name']).'">'.e((string) $m['text']).'</mantra>', 4);
                 if (! Claude::$fake && (Claude::$lastSearch['ok'] ?? 0) === 0) {
@@ -463,7 +469,8 @@ final class JanunDesk
                 }
                 // SEO review: the model's word is not enough; the server opens each page and finds the mantra in it.
                 // Our draft's wording is tried first, then the wording the sources themselves print (a draft one vowel
-                // sign off failed everywhere, 2026-12-01): whichever is on two independent pages, letter for letter, is shown.
+                // sign off failed everywhere, 2026-12-01): the first, in the order the pages were ranked, that a page
+                // really carries letter for letter is shown, with that page named (D392: one page is enough).
                 $matches = collect((array) ($d['exact_matches'] ?? []))->filter(fn ($x) => filled($x['url'] ?? null))->unique('url')->take(6);
                 $pages = [];   // host => [url, its letters]
                 foreach ($matches as $x) {
@@ -480,18 +487,16 @@ final class JanunDesk
                     ->unique(fn ($t) => self::letters($t))->filter(fn ($t) => mb_strlen(self::letters($t)) >= 8)->take(4);
                 $found = [];
                 $text = (string) $m['text'];
-                foreach ($candidates as $c) {
-                    $want = self::letters($c);
-                    $on = collect($pages)->filter(fn ($pg) => str_contains($pg[1], $want))->map(fn ($pg) => $pg[0])->take(2)->all();
-                    if (count($on) >= 2) {
-                        [$found, $text] = [$on, $c];
+                foreach ($pages as $host => $pg) {   // the best-ranked page first
+                    $c = $candidates->first(fn ($c) => str_contains($pg[1], self::letters($c)));
+                    if ($c !== null) {
+                        // every opened page that carries the same wording is named, the first one leading
+                        $found = collect($pages)->filter(fn ($q) => str_contains($q[1], self::letters($c)))->map(fn ($q) => $q[0])->take(3)->all();
+                        $text = $c;
                         break;
                     }
                 }
-                $ok = count($found) >= 2;
-                if (! $ok) {   // for the owner: the pages that did carry it, letter for letter (fewer than two)
-                    $found = collect($pages)->filter(fn ($pg) => $candidates->contains(fn ($c) => str_contains($pg[1], self::letters($c))))->map(fn ($pg) => $pg[0])->all();
-                }
+                $ok = count($found) >= 1;
                 $out[] = ['name' => $m['name'], 'kept' => $ok, 'sites' => array_keys($found), 'as_sources' => $ok && $text !== (string) $m['text'],
                     'seen_on' => array_keys($pages), 'note' => mb_substr(trim((string) ($d['different'] ?? '')), 0, 300)];
                 if ($ok) {
@@ -531,7 +536,7 @@ final class JanunDesk
     }
 
     /** The visible text of a public https page (no private addresses, no redirects, 2 MB at most), or null. */
-    public static function fetchText(string $url): ?string
+    public static function fetchText(string $url, int $hops = 3): ?string
     {
         $u = parse_url($url);
         if (($u['scheme'] ?? '') !== 'https' || empty($u['host']) || isset($u['user']) || isset($u['port'])) {
@@ -542,6 +547,12 @@ final class JanunDesk
             return null;
         }
         $res = rescue(fn () => Http::timeout(12)->withOptions(['allow_redirects' => false])->withUserAgent('Mozilla/5.0 (compatible; HatpakhaCheck/1.0)')->get($url), null, false);
+        // D392: many pages move (http → https, a missing slash): follow at most three moves, each new address checked as above
+        if ($res && $res->redirect() && $hops > 0 && filled($to = $res->header('Location'))) {
+            $next = str_starts_with($to, '/') ? 'https://'.$u['host'].$to : $to;
+
+            return self::fetchText($next, $hops - 1);
+        }
         if (! $res || ! $res->successful() || strlen($res->body()) > 2_000_000) {
             return null;
         }
