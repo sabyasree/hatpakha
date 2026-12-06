@@ -1,6 +1,6 @@
-// D380 ছবি ও স্বাক্ষর রিসাইজ: the page. The photo is read into this tab only (an ImageBitmap), cropped under a fixed
+// D380 ছবি ও স্বাক্ষর রিসাইজ: the page (D386: any size; the ready sizes only fill the boxes). The photo is read into this tab only (an ImageBitmap), cropped under a fixed
 // frame, drawn at exactly the asked size on white and saved as JPEG at the best quality under the limit. Nothing is sent.
-import { PRESETS, customSize, maxBytes, minBytes, kb, fitCrop, containCrop, zoomCrop, moveCrop, drawRect, levels, whiten, histogram, findQuality, fileName } from './resize.js';
+import { PRESETS, matchPreset, customSize, maxBytes, minBytes, kb, fitCrop, containCrop, zoomCrop, moveCrop, drawRect, levels, whiten, histogram, findQuality, fileName } from './resize.js';
 
 export function init(root, h) {
     const $ = (s) => root.querySelector(s);
@@ -10,14 +10,14 @@ export function init(root, h) {
     const info = $('[data-rs-info]');
     const cropBox = $('[data-rs-crop]');
     const result = $('[data-rs-result]');
-    const custom = $('[data-rs-custom]');
     const whitenBox = $('[data-rs-whiten]');
-    const st = { preset: 'photo', whiten: true, ...h.store.get('hp.resizer', {}) };
+    const saved = h.store.get('hp.resizer', {});
+    const st = { kind: saved.kind === 'sign' ? 'sign' : 'photo', whiten: saved.whiten !== false };
     const own = { w: '300', h: '300', maxKB: '100', minKB: '', ...h.store.get('hp.resizer.own', {}) };
     let img = null;      // the reader's photo (never stored)
     let crop = null;
     let blob = null;
-    let size = PRESETS.photo;
+    let size = PRESETS.sq300;
     let busy = 0;
     let timer;
     const bnKB = (bytes) => h.bn(kb(bytes)) + ' KB';
@@ -25,8 +25,8 @@ export function init(root, h) {
     const px = (w, hh) => `${String(w).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])}×${String(hh).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])}`;   // no thousands comma in sizes
 
     const sizeNow = () => {
-        if (st.preset !== 'custom') return PRESETS[st.preset];
-        return customSize({ w: $('[data-rs-w]').value, h: $('[data-rs-h]').value, maxKB: $('[data-rs-max]').value, minKB: $('[data-rs-min]').value.trim() });
+        const b = boxes();
+        return customSize({ w: b.w, h: b.h, maxKB: b.maxKB.trim(), minKB: b.minKB.trim() });
     };
 
     // ---- the crop view: the photo under a frame of the output's shape ----
@@ -44,7 +44,7 @@ export function init(root, h) {
         g.imageSmoothingQuality = 'high';
         if (r.sw > 0 && r.sh > 0) g.drawImage(img, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
         // thirds, faintly, to help place a face
-        if (st.preset === 'photo') {
+        if (st.kind === 'photo') {
             g.strokeStyle = 'rgba(19,33,44,0.25)'; g.lineWidth = 1;
             for (const f of [1 / 3, 2 / 3]) {
                 g.beginPath(); g.moveTo(view.width * f, 0); g.lineTo(view.width * f, view.height); g.stroke();
@@ -65,14 +65,14 @@ export function init(root, h) {
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
         const r = drawRect(crop, img.width, img.height, s.w, s.h);
         if (r.sw > 0 && r.sh > 0) g.drawImage(img, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
-        if (st.preset === 'sign' && st.whiten) {
+        if (st.kind === 'sign' && st.whiten) {
             const d = g.getImageData(0, 0, s.w, s.h);
             whiten(d.data, levels(histogram(d.data)));
             g.putImageData(d, 0, 0);
         }
         const blobs = new Map();
         const encode = (q) => new Promise((ok) => c.toBlob((b) => { blobs.set(q, b); ok(b ? b.size : Infinity); }, 'image/jpeg', q));
-        const best = await findQuality(encode, maxBytes(s.maxKB));
+        const best = await findQuality(encode, s.maxKB ? maxBytes(s.maxKB) : Infinity);
         if (job !== busy) return;   // the reader moved on while this was saving
         blob = blobs.get(best.q);
         const url = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
@@ -87,9 +87,9 @@ export function init(root, h) {
         if (!best.ok) {
             say(`সবচেয়ে কম মানেও ছবিটা ${bnKB(blob.size)} হচ্ছে, ${h.bn(s.maxKB)} KB-র মধ্যে আনা গেল না। আরও কাছে টেনে (জুম করে) বা সাদামাটা পেছনের ছবি দিয়ে দেখুন।`);
         } else if (s.minKB && blob.size < minBytes(s.minKB)) {
-            say(`ছবিটা ${bnKB(blob.size)}: সবচেয়ে ভালো মানেও আপনার দেওয়া সবচেয়ে কম ${h.bn(s.minKB)} KB-র চেয়ে ছোট। এই মাপের সাদামাটা ছবিতে এমন হতে পারে; বিজ্ঞপ্তিতে এমন শর্ত সত্যিই আছে কি না দেখে নিন।`);
+            say(`ছবিটা ${bnKB(blob.size)}: সবচেয়ে ভালো মানেও আপনার দেওয়া সবচেয়ে কম ${h.bn(s.minKB)} KB-র চেয়ে ছোট। এই মাপের সাদামাটা ছবিতে এমন হতে পারে; সবচেয়ে কম KB-র শর্তটা সত্যিই দরকার কি না দেখে নিন।`);
         } else {
-            say(`তৈরি: ${px(s.w, s.h)} পিক্সেল, ${bnKB(blob.size)} (সীমা ${h.bn(s.maxKB)} KB)। ছবি আপনার যন্ত্রেই আছে, কোথাও পাঠানো হয়নি।`);
+            say(`তৈরি: ${px(s.w, s.h)} পিক্সেল, ${bnKB(blob.size)}${s.maxKB ? ` (সীমা ${h.bn(s.maxKB)} KB)` : ''}। ছবি আপনার যন্ত্রেই আছে, কোথাও পাঠানো হয়নি।`);
         }
     };
     const update = () => { paintView(); clearTimeout(timer); timer = setTimeout(render, 200); };
@@ -107,33 +107,47 @@ export function init(root, h) {
         return true;
     };
 
-    const press = () => root.querySelectorAll('[data-rs-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rsPreset === st.preset)));
-    const showPreset = () => {
+    const boxes = () => ({ w: $('[data-rs-w]').value, h: $('[data-rs-h]').value, maxKB: $('[data-rs-max]').value, minKB: $('[data-rs-min]').value });
+    // the ready-size chip that matches the boxes is shown pressed; none when the numbers are the reader's own
+    const press = () => {
+        const s = customSize(boxes());
+        const k = s.error ? null : matchPreset(s);
+        root.querySelectorAll('[data-rs-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rsPreset === k)));
+        root.querySelectorAll('[data-rs-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rsKind === st.kind)));
+    };
+    const showKind = () => {
         press();
-        custom.hidden = st.preset !== 'custom';
-        $('[data-rs-whiten-row]').hidden = st.preset !== 'sign';
-        $('[data-rs-pick]').textContent = st.preset === 'sign' ? 'স্বাক্ষরের ছবি বেছে নিন' : 'ছবি বেছে নিন';
-        $('[data-rs-tip]').textContent = st.preset === 'sign'
+        $('[data-rs-whiten-row]').hidden = st.kind !== 'sign';
+        $('[data-rs-pick]').textContent = st.kind === 'sign' ? 'স্বাক্ষরের ছবি বেছে নিন' : 'ছবি বেছে নিন';
+        $('[data-rs-tip]').textContent = st.kind === 'sign'
             ? 'সাদা কাগজে কালো বা নীল কালিতে সই করুন, ভালো আলোয় সোজা ওপর থেকে ছবি তুলুন। তারপর ফ্রেমে শুধু সইটুকু রাখুন।'
             : 'পরিষ্কার আলোয়, সাদা বা হালকা রঙের দেওয়ালের সামনে তোলা ছবি সবচেয়ে ভালো হয়।';
     };
+    const keep = () => { Object.assign(own, boxes()); h.store.set('hp.resizer.own', own); h.store.set('hp.resizer', st); };
 
     // ---- inputs ----
     $('[data-rs-w]').value = own.w; $('[data-rs-h]').value = own.h; $('[data-rs-max]').value = own.maxKB; $('[data-rs-min]').value = own.minKB;
     whitenBox.checked = st.whiten;
-    if (!['photo', 'sign', 'custom'].includes(st.preset)) st.preset = 'photo';
-    showPreset();
+    showKind();
     applySize();
+    root.querySelectorAll('[data-rs-kind]').forEach((b) => b.addEventListener('click', () => {
+        st.kind = b.dataset.rsKind;
+        keep();
+        showKind();
+        update();
+    }));
     root.querySelectorAll('[data-rs-preset]').forEach((b) => b.addEventListener('click', () => {
-        st.preset = b.dataset.rsPreset;
-        h.store.set('hp.resizer', st);
-        showPreset();
-        if (applySize() && img) say(st.preset === 'custom' ? 'নিজের মাপ লিখুন; ছবি সঙ্গে সঙ্গে সেই মাপে হবে।' : 'মাপ বদলানো হয়েছে। ফ্রেমে ঠিক অংশটা আছে কি না দেখে নিন।');
+        const p = PRESETS[b.dataset.rsPreset];
+        $('[data-rs-w]').value = p.w; $('[data-rs-h]').value = p.h; $('[data-rs-max]').value = p.maxKB || ''; $('[data-rs-min]').value = p.minKB || '';
+        st.kind = p.kind;
+        keep();
+        showKind();
+        if (applySize() && img) say('মাপ বদলানো হয়েছে। ফ্রেমে ঠিক অংশটা আছে কি না দেখে নিন।');
     }));
     for (const k of ['w', 'h', 'max', 'min']) {
         $(`[data-rs-${k}]`).addEventListener('input', () => {
-            Object.assign(own, { w: $('[data-rs-w]').value, h: $('[data-rs-h]').value, maxKB: $('[data-rs-max]').value, minKB: $('[data-rs-min]').value });
-            h.store.set('hp.resizer.own', own);
+            keep();
+            press();
             clearTimeout(timer);
             timer = setTimeout(() => { if (applySize() && !img) say('মাপ ঠিক আছে। এবার ছবি দিন।'); }, 400);
         });
@@ -213,8 +227,8 @@ export function init(root, h) {
     // ---- save, start again ----
     $('[data-rs-save]').addEventListener('click', () => {
         if (!blob) return;
-        h.download(blob, fileName(size.name, size.w, size.h));   // download() reports 'download' itself
-        say(`ছবিটি নামানো হয়েছে: ${fileName(size.name, size.w, size.h)} (${bnKB(blob.size)})। এবার আবেদনের ফরমে দিন।`);
+        h.download(blob, fileName(st.kind === 'sign' ? 'signature' : 'photo', size.w, size.h));   // download() reports 'download' itself
+        say(`ছবিটি নামানো হয়েছে: ${fileName(st.kind === 'sign' ? 'signature' : 'photo', size.w, size.h)} (${bnKB(blob.size)})।`);
     });
     $('[data-rs-again]').addEventListener('click', () => {
         img = null; crop = null; blob = null; busy++;
