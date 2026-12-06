@@ -62,7 +62,7 @@ return [
         // D394: Pinterest through Buffer: the boards by the last part of their address (or their name)
         'pinterest_channel' => env('BUFFER_PINTEREST_CHANNEL_ID'),
         'pinterest_board' => env('PINTEREST_PRINTABLES_BOARD', 'free-printable'),
-        'pinterest_pieces_board' => env('PINTEREST_PIECES_BOARD'),
+        'pinterest_pieces_board' => env('PINTEREST_PIECES_BOARD', 'bengali-poems-stories'),   // D394: the owner's board for pieces
     ],
 
     'linkedin' => [

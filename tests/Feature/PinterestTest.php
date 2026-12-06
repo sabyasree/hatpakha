@@ -138,6 +138,24 @@ class PinterestTest extends TestCase
         $this->assertSame([false, 'আগেই Pinterest-এ পোস্ট হয়েছে'], BufferPosts::publish($s->fresh(), 'pinterest'));
     }
 
+    public function test_a_piece_goes_to_the_bengali_poems_board_not_the_general_one(): void
+    {
+        $this->assertSame('bengali-poems-stories', config('services.buffer.pinterest_pieces_board'), 'The owner\'s board for pieces, by default');
+        $this->keys();
+        config(['services.buffer.pinterest_pieces_board' => 'bengali-poems-stories']);
+        $this->buffer([
+            ['serviceId' => 'b-hp', 'name' => 'Hatpakha', 'url' => 'https://in.pinterest.com/hatpakha/hatpakha/'],
+            ['serviceId' => 'b-free', 'name' => 'Free Printable', 'url' => 'https://in.pinterest.com/hatpakha/free-printable/'],
+            ['serviceId' => 'b-poems', 'name' => 'Bengali Poems & Stories', 'url' => 'https://in.pinterest.com/hatpakha/bengali-poems-stories/'],
+        ]);
+        $post = $this->makePost(['slug' => 'nodi-'.uniqid(), 'title' => 'নদীর গান']);
+        $s = SocialPost::create(['kind' => 'piece', 'subject_type' => $post->getMorphClass(), 'subject_id' => $post->id, 'title' => 'নদীর গান',
+            'texts' => ['facebook' => 'x', 'card_image' => '/images/pins/word-search-maker.jpg']]);
+        $this->assertTrue(BufferPosts::publish($s, 'pinterest')[0]);
+        Http::assertSent(fn ($r) => str_contains((string) $r['query'], 'createPost') && $r['variables']['input']['metadata']['pinterest']['boardServiceId'] === 'b-poems');
+        Http::assertNotSent(fn ($r) => ($r['variables']['input']['metadata']['pinterest']['boardServiceId'] ?? null) === 'b-hp');
+    }
+
     public function test_a_piece_waits_when_only_the_printables_board_exists_and_fails_without_a_picture(): void
     {
         $this->keys();
