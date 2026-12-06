@@ -6,6 +6,14 @@
         </nav>
         <h1 class="mt-1 font-display text-4xl font-extrabold leading-tight sm:text-5xl">বাংলা টুলস</h1>
         <p class="mt-2 max-w-[70ch] text-ink2">বাংলায় লেখার রোজকার কাজের জন্য: বিনামূল্যে, কিছু ইনস্টল করতে হয় না, আর আপনার লেখা আমাদের কাছে আসে না। <span lang="en">Free Bengali writing tools.</span></p>
+        {{-- UX review: sixteen cards are a long scroll on a phone; the short names first, so a reader who knows what they want taps once --}}
+        <nav aria-label="সব টুল এক নজরে" class="mt-4">
+            <ul class="flex flex-wrap gap-2">
+                @foreach (\App\Support\Tools::LIST as $s => $t)
+                    <li><a href="{{ \App\Support\Tools::url($s) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-3 text-sm font-bold hover:bg-paper">{{ $t['short'] }}</a></li>
+                @endforeach
+            </ul>
+        </nav>
         <ul class="mt-6 grid gap-4 sm:grid-cols-2">
             @foreach (\App\Support\Tools::LIST as $s => $t)
                 <li><a href="{{ \App\Support\Tools::url($s) }}" class="flex h-full min-h-11 flex-col gap-1 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] hover:bg-paper">

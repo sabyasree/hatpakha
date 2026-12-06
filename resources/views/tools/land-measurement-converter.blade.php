@@ -17,7 +17,7 @@
             <p class="font-extrabold text-ink2">যেকোনো একটা ঘরে লিখুন</p>
             <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach (LandUnits::UNITS as $k => [$bnName, $en, $sqft, $group])
-                    <div data-land-row="{{ $k }}" @if ($group === 'kani') hidden @endif>
+                    <div data-land-row="{{ $k }}" class="flex flex-col justify-end" @if ($group === 'kani') hidden @endif>   {{-- UX review: a two-line name must not push its box below its neighbour's --}}
                         <label for="land-{{ $k }}" class="text-sm font-extrabold">{{ $bnName }} <span lang="en" class="font-normal text-ink2">{{ $en }}</span></label>
                         <input id="land-{{ $k }}" data-land="{{ $k }}" type="text" inputmode="decimal" autocomplete="off" class="{{ $field }}">
                     </div>

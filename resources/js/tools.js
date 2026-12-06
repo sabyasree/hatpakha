@@ -208,7 +208,7 @@ if (numRoot) {
         render();
     };
     numRoot.querySelectorAll('[data-where]').forEach((b) => b.addEventListener('click', () => setWhere(b.dataset.where)));
-    numRoot.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.example; render(); input.focus(); }));
+    numRoot.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.example; render(); if (matchMedia('(pointer: fine)').matches) input.focus(); }));   // a phone keyboard would cover the answer (UX review)
     numRoot.querySelectorAll('[data-copy-r]').forEach((b) => b.addEventListener('click', () => {
         const el = $(`[data-r="${b.dataset.copyR}"]`);
         copy(el.textContent, el, msg, b);
