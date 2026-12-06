@@ -567,7 +567,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner (D393): read the ten classics pages on staging before they go live (AI-written notes); check Search Console for these pages 6–8 weeks after launch before building more (chore charts, reading logs, math worksheets by July).
 - [x] Pinterest (D394): one printable pin a day to free-printable, pieces pinned on weekdays to a second board, footer link and sameAs, site-claim tag.
 - [x] Owner (D394): boards made: bengali-poems-stories (pieces), free-printable (printables), hatpakha (general, not used by the auto pins).
-- [ ] Owner (D394): claim hatpakha.com on Pinterest (HTML tag → put the code in ENV_FILE as PINTEREST_DOMAIN_VERIFY=...).
+- [x] Owner (D394): hatpakha.com claimed on Pinterest with a DNS TXT record (2026-12-06), so the PINTEREST_DOMAIN_VERIFY tag is not needed.
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
 - [ ] Copy editor: names hub spelling notes, US festival notes, flashcard words for ঞ (বিজ্ঞান) and ষ (কৃষক).
 - [x] English pages (D384): Bengali words by topic (16 lists, 422 words) and Tagore's Gitanjali study pages (12 poems).
