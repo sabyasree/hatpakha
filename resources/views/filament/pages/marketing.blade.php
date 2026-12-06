@@ -83,6 +83,36 @@
         </x-filament::section>
     @endif
 
+    {{-- D391: the Telegram channel: what has gone out on Facebook follows here by itself (owner's word), with a switch --}}
+    @if (\App\Support\TelegramChannel::configured())
+        @php
+            $tgOn = \App\Support\TelegramChannel::auto();
+            $tgNext = \App\Support\TelegramChannel::next();
+            $tgLast = \App\Models\SocialPost::whereNotNull('tg_message_id')->latest('tg_posted_at')->first();
+            $tgFailed = \App\Models\SocialPost::whereNotNull('tg_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+        @endphp
+        <x-filament::section icon="heroicon-o-paper-airplane">
+            <x-slot name="heading">{{ __('টেলিগ্রাম চ্যানেলে পোস্ট') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
+                <div style="max-width:46rem">
+                    <b>{{ $tgOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                    <p class="hp-muted" style="margin-top:.2rem">{{ __('ফেসবুকে যে পোস্ট গেছে, সেটাই ছবি আর লিংকসহ টেলিগ্রাম চ্যানেলে যায়: দিনে সবচেয়ে বেশি ৪টি, অন্তত ২ ঘণ্টা পরপর, সকাল ৮টা থেকে রাত ১০টা।') }}</p>
+                    <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $tgNext?->title ?? __('এখন কিছু নেই') }}</p>
+                    @if ($tgLast && ($tgUrl = \App\Support\TelegramChannel::linkTo($tgLast)))<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: <a href="{{ $tgUrl }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $tgLast->title }}</a></p>@endif
+                    @if ($tgFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $tgFailed->title }} ({{ $tgFailed->tg_error }})</p>@endif
+                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে টেলিগ্রামে কিছু যায় না।') }}</p>@endunless
+                </div>
+                @if ($isAdmin)
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <x-filament::button :color="$tgOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleTelegramAuto"
+                            wire:confirm="{{ $tgOn ? __('টেলিগ্রামে নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে ফেসবুকের পোস্ট আপনার না দেখে টেলিগ্রাম চ্যানেলেও যাবে। চালু করবেন?') }}">{{ $tgOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                        @if ($tgNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="telegramNow" wire:confirm="{{ __('পরের পোস্টটি এখনই টেলিগ্রামে দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                    </div>
+                @endif
+            </div>
+        </x-filament::section>
+    @endif
+
     {{-- D358: X and LinkedIn through Buffer's free plan: one row each, with its own switch. LinkedIn's row goes away by itself
          once the direct LinkedIn connection above is ready. --}}
     @if (\App\Support\BufferPosts::configured())

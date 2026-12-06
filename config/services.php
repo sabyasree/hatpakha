@@ -25,6 +25,12 @@ return [
     ],
 
     // D116: the magazine's own social pages (footer link + Organization sameAs) and Meta's domain verification code.
+    // D391: posting to the Telegram channel (App\Support\TelegramChannel): the bot BotFather gave, made an admin of the channel
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'channel' => env('TELEGRAM_CHANNEL', '@hatpakhaonline'),
+    ],
+
     'social' => [
         'facebook' => env('FACEBOOK_PAGE_URL', 'https://www.facebook.com/Hatpakhaonline'),
         'instagram' => env('INSTAGRAM_URL', 'https://www.instagram.com/hatpakha/'),
@@ -34,6 +40,8 @@ return [
         'linkedin' => env('LINKEDIN_PAGE_URL', 'https://www.linkedin.com/company/hatpakha/'),
         // D357: the X (Twitter) profile the owner opened (2026-12-01); footer link, Organization sameAs and twitter:site
         'x' => env('X_PROFILE_URL', 'https://x.com/Hatpakha'),
+        // D391: the Telegram channel the owner opened (2026-12-06); footer link and Organization sameAs
+        'telegram' => env('TELEGRAM_CHANNEL_URL', 'https://t.me/hatpakhaonline'),
         'facebook_domain_verification' => env('FACEBOOK_DOMAIN_VERIFICATION'),
         'facebook_app_id' => env('FACEBOOK_APP_ID'),   // optional: only silences the Sharing Debugger's fb:app_id note
     ],

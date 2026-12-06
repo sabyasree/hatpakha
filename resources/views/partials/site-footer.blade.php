@@ -45,6 +45,7 @@
         'facebook' => ['ফেসবুকে', '<path fill="currentColor" stroke="none" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/>'],
         'instagram' => ['ইনস্টাগ্রামে', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>'],
         'linkedin' => ['লিংকডইনে', '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.5v.01M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0V16"/>'],
+        'telegram' => ['টেলিগ্রামে', '<path d="M21 4 3 11.2l6.5 2.3L18 8l-6.2 6.6.3 5.4 3.2-3.6 4 3L21 4z"/>'],
         'x' => ['এক্স (টুইটার)-এ', '<path fill="currentColor" stroke="none" d="M4 4h4.2l3.9 5.3L16.7 4h2.6l-6 6.9L20 20h-4.2l-4.2-5.7L6.6 20H4l6.4-7.3z"/>'],
     ];
     $social = array_filter(array_map(fn ($k) => config('services.social.'.$k), array_combine(array_keys($icons), array_keys($icons))), 'filled');

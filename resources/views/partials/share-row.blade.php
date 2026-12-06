@@ -14,6 +14,8 @@
     <div class="mt-2 flex flex-wrap items-center justify-center gap-2" data-share-row>
         <a href="https://wa.me/?text={{ rawurlencode(($post->share_text ?: $post->title).' — '.$post->url()) }}" rel="noopener" target="_blank" class="{{ $btn }} border-red bg-white text-red" aria-label="হোয়াটসঅ্যাপে পাঠান">হোয়াটসঅ্যাপ</a>
         <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($post->url()) }}" rel="noopener" target="_blank" class="{{ $btn }} border-navy bg-white" aria-label="ফেসবুকে শেয়ার">ফেসবুক</a>
+        {{-- D391: Telegram, read a lot in Bangladesh --}}
+        <a href="https://t.me/share/url?url={{ rawurlencode($post->url()) }}&amp;text={{ rawurlencode($post->share_text ?: $post->title) }}" rel="noopener" target="_blank" class="{{ $btn }} border-navy bg-white" aria-label="টেলিগ্রামে পাঠান">টেলিগ্রাম</a>
         @auth
             <form method="POST" action="{{ route('save', $post) }}" data-toggle="save">@csrf
                 <button class="{{ $btn }} border-navy {{ $saved ? 'bg-navy text-white' : 'bg-white' }}" aria-pressed="{{ $saved ? 'true' : 'false' }}"
