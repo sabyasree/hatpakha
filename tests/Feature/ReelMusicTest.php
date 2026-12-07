@@ -34,7 +34,8 @@ class ReelMusicTest extends TestCase
     public function test_an_admin_uploads_a_track_and_it_is_kept_private(): void
     {
         $this->actingAs(User::factory()->create(['role' => Role::Admin]));
-        Livewire::test(Marketing::class)->assertSee('রিলের গান')->set('reelMusic', $this->mp3());
+        // phone pickers hide downloaded mp3 files behind accept="audio/*" (owner, 2026-12-07: "mp3 file showing hidden")
+        Livewire::test(Marketing::class)->assertSee('রিলের গান')->assertSeeHtml('wire:model="reelMusic"')->assertDontSeeHtml('accept="audio/*"')->set('reelMusic', $this->mp3());
         $tracks = ReelMusic::tracks();
         $this->assertCount(1, $tracks);
         $this->assertSame('Indian Temple', $tracks[0]['name']);

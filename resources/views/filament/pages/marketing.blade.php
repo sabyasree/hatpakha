@@ -187,8 +187,9 @@
                 </div>
             @endforeach
             <label style="display:block;margin-top:.75rem">
+                {{-- no accept="audio/*": phone pickers hide downloaded mp3 files under it; the server checks the bytes --}}
                 <span class="hp-muted">{{ __('নতুন গান (mp3, m4a, ogg বা wav; :mb MB পর্যন্ত)', ['mb' => \App\Support\Bn::num((string) \App\Support\ReelMusic::MAX_MB)]) }}</span>
-                <input type="file" accept="audio/*" wire:model="reelMusic" style="display:block;margin-top:.3rem">
+                <input type="file" wire:model="reelMusic" style="display:block;margin-top:.3rem">
             </label>
             <div wire:loading wire:target="reelMusic" class="hp-muted">{{ __('তোলা হচ্ছে…') }}</div>
         </x-filament::section>
