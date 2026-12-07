@@ -34,7 +34,7 @@
                     <div>@if ($a)<audio controls preload="none" src="{{ asset($a->path) }}" style="max-width:100%"></audio><div class="hp-r-done">✓ {{ __('রেকর্ডিং আছে') }}</div>@endif</div>
                     <div class="hp-r-tools">
                         <label class="hp-r-btn {{ $a ? '' : 'hp-r-red' }}">{{ $a ? __('বদলান') : __('তুলুন') }}
-                            <input type="file" accept="audio/*" wire:model="files.{{ $k }}" class="sr-only"></label>
+                            <input type="file" wire:model="files.{{ $k }}" class="sr-only"></label>
                         <span wire:loading wire:target="files.{{ $k }}" class="hp-r-hint">{{ __('তোলা হচ্ছে…') }}</span>
                         @if ($a)<button type="button" wire:click="remove('{{ $k }}')" wire:confirm="{{ __('এই রেকর্ডিং মুছবেন?') }}" class="hp-r-btn">{{ __('মুছুন') }}</button>@endif
                     </div>
