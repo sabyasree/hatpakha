@@ -1,7 +1,7 @@
 # The marketing studio (D182): draws the cards and reels the marketing plan asked for, by itself.
 # The web server cannot draw them (no browser, no ffmpeg), so this job does, every three hours:
 #   1. asks the site what is waiting            (php artisan hatpakha:studio list, over the deploy SSH connection)
-#   2. draws each one in a headless browser     (studio/render.mjs, our own fonts; reels with ffmpeg)
+#   2. draws each one in a headless browser     (studio/render.mjs, our own fonts; reels with ffmpeg and the owner's music, D395)
 #   3. uploads the files to a private inbox and lets the site take them in (hatpakha:studio take checks every file)
 # Uses only the secrets the deploy already has. With nothing waiting it stops after step 1 (about 20 seconds).
 name: Marketing studio
@@ -65,6 +65,15 @@ jobs:
         if: steps.jobs.outputs.count != '0'
         with:
           node-version: '22'
+
+      - name: Fetch the reel music
+        if: steps.jobs.outputs.count != '0'
+        run: |
+          # D395: the owner's tracks are private (their licence allows them inside a video, not as files), so they are
+          # copied here for drawing only and never uploaded anywhere. No tracks yet: the reels get the studio's own tune.
+          mkdir -p studio/music
+          rsync -az -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/storage/app/private/reel-music/" studio/music/ 2>/dev/null || echo "No reel music on the site yet"
+          ls studio/music | wc -l
 
       - name: Draw
         if: steps.jobs.outputs.count != '0'

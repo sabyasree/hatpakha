@@ -44,7 +44,7 @@ final class Studio
         return $slides;
     }
 
-    /** What is waiting to be drawn, for the job that draws. @return list<array{id: int, format: string, slides: array, reel: ?array}> */
+    /** What is waiting to be drawn, for the job that draws. @return list<array{id: int, format: string, slides: array, reel: ?array, music?: ?string}> */
     public static function pending(int $max = 12): array
     {
         return array_merge(self::posts($max), self::writers());
@@ -74,7 +74,8 @@ final class Studio
     {
         return SocialPost::where('status', 'ready')->whereNotNull('design')->whereNull('media')->whereIn('format', ['card', 'carousel', 'reel'])
             ->where('created_at', '>=', now()->subDays(4))->orderByRaw('slot_at is null, slot_at')->limit($max)->get()
-            ->map(fn (SocialPost $s) => ['id' => $s->id, 'format' => $s->format, 'slides' => array_values((array) ($s->design['slides'] ?? [])), 'reel' => $s->design['reel'] ?? null])->all();
+            ->map(fn (SocialPost $s) => ['id' => $s->id, 'format' => $s->format, 'slides' => array_values((array) ($s->design['slides'] ?? [])), 'reel' => $s->design['reel'] ?? null,
+                'music' => $s->format === 'reel' ? ReelMusic::pick($s->id) : null])->all();   // D395
     }
 
     /** Move what the job uploaded from the private inbox into public/media/cards. Returns how many posts got their media. */

@@ -171,6 +171,29 @@
         </x-filament::section>
     @endif
 
+    {{-- D395: the music under the reels, uploaded by the owner, kept private --}}
+    @if ($isAdmin)
+        @php $tracks = \App\Support\ReelMusic::tracks(); @endphp
+        <x-filament::section icon="heroicon-o-musical-note" collapsible :collapsed="$tracks !== []">
+            <x-slot name="heading">{{ __('রিলের গান') }} ({{ \App\Support\Bn::num((string) count(array_filter($tracks, fn ($t) => $t['on'] ?? true))) }})</x-slot>
+            <p class="hp-muted">{{ __('যে গান ভিডিওতে ব্যবহারের অনুমতি আছে, শুধু সেটাই দিন (যেমন Pixabay Music বা YouTube Audio Library থেকে)। প্রতিটি রিলে চালু থাকা একটি গান বাজে, শুরুতে ও শেষে আস্তে। ফাইলগুলো গোপন থাকে, সাইটে দেখা যায় না। গান না থাকলে রিলে আমাদের নিজের বানানো সুর বাজে।') }}</p>
+            @foreach ($tracks as $t)
+                <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding:.5rem 0" wire:key="music-{{ $t['file'] }}">
+                    <span><b>{{ $t['name'] }}</b> <span class="hp-muted">· {{ ($t['on'] ?? true) ? __('চালু') : __('বন্ধ') }} · {{ \Illuminate\Support\Str::before($t['at'], ' ') }}</span></span>
+                    <span style="display:flex;gap:.5rem">
+                        <x-filament::button size="sm" color="gray" wire:click="toggleReelMusic('{{ $t['file'] }}')">{{ ($t['on'] ?? true) ? __('বন্ধ করুন') : __('চালু করুন') }}</x-filament::button>
+                        <x-filament::button size="sm" color="danger" wire:click="removeReelMusic('{{ $t['file'] }}')" wire:confirm="{{ __('গানটি মুছে ফেলবেন?') }}">{{ __('মুছুন') }}</x-filament::button>
+                    </span>
+                </div>
+            @endforeach
+            <label style="display:block;margin-top:.75rem">
+                <span class="hp-muted">{{ __('নতুন গান (mp3, m4a, ogg বা wav; :mb MB পর্যন্ত)', ['mb' => \App\Support\Bn::num((string) \App\Support\ReelMusic::MAX_MB)]) }}</span>
+                <input type="file" accept="audio/*" wire:model="reelMusic" style="display:block;margin-top:.3rem">
+            </label>
+            <div wire:loading wire:target="reelMusic" class="hp-muted">{{ __('তোলা হচ্ছে…') }}</div>
+        </x-filament::section>
+    @endif
+
     {{-- D182: the plan for today and tomorrow, today's WhatsApp message, and what the numbers taught --}}
     <x-filament::section icon="heroicon-o-calendar-days" collapsible>
         <x-slot name="heading">{{ __('আজ ও কালের পোস্ট') }}</x-slot>
