@@ -26,6 +26,9 @@ class Marketing extends Page
     /** The card the browser drew, as a JPEG, on its way to Instagram (owner, 2026-11-12). */
     public $cardJpeg = null;
 
+    /** D395: a track for the reels, on its way to the private music folder. */
+    public $reelMusic = null;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
 
     protected static ?string $navigationLabel = 'মার্কেটিং';
@@ -337,6 +340,34 @@ class Marketing extends Page
         }
         [$ok, $why] = \App\Support\BufferPosts::publish($s, $net, auth()->id());
         Notification::make()->title($ok ? __(':network-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)', ['network' => $label]) : __(':network-এ যায়নি', ['network' => $label]).': '.$why)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
+    /** D395: a track was chosen: check it and keep it (admins only). */
+    public function updatedReelMusic(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin() || ! $this->reelMusic) {
+            $this->reelMusic = null;
+
+            return;
+        }
+        $this->validate(['reelMusic' => 'file|max:'.(\App\Support\ReelMusic::MAX_MB * 1024)], [], ['reelMusic' => __('গান')]);
+        [$ok, $msg] = \App\Support\ReelMusic::add($this->reelMusic, auth()->id());
+        $this->reelMusic = null;
+        Notification::make()->title($msg)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
+    public function toggleReelMusic(string $file): void
+    {
+        if (\App\Filament\Support\Deleting::isAdmin() && ($on = \App\Support\ReelMusic::toggle($file)) !== null) {
+            Notification::make()->title($on ? __('গানটি রিলে বাজবে') : __('গানটি আর রিলে বাজবে না'))->success()->send();
+        }
+    }
+
+    public function removeReelMusic(string $file): void
+    {
+        if (\App\Filament\Support\Deleting::isAdmin() && \App\Support\ReelMusic::remove($file)) {
+            Notification::make()->title(__('গানটি মুছে ফেলা হয়েছে'))->success()->send();
+        }
     }
 
     /** D394: the daily pin of the English printables, the owner's switch, admins only. */

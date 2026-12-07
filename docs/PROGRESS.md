@@ -568,7 +568,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Pinterest (D394): one printable pin a day to free-printable, pieces pinned on weekdays to a second board, footer link and sameAs, site-claim tag.
 - [x] Owner (D394): boards made: bengali-poems-stories (pieces), free-printable (printables), hatpakha (general, not used by the auto pins).
 - [x] Owner (D394): hatpakha.com claimed on Pinterest with a DNS TXT record (2026-12-06), so the PINTEREST_DOMAIN_VERIFY tag is not needed.
-- [x] Reels have music (D395): beat, bass, drone and a Bhupali tune made by the studio itself; riddle ticks kept.
+- [x] Reels have music (D395): owner's tracks uploaded in /desk → মার্কেটিং → রিলের গান, kept private; the studio's own tune when there is none; riddle ticks kept.
+- [ ] Owner (D395): upload the reel tracks in /desk (Indian Temple first; 5–10 tracks gives variety).
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
 - [ ] Copy editor: names hub spelling notes, US festival notes, flashcard words for ঞ (বিজ্ঞান) and ষ (কৃষক).
 - [x] English pages (D384): Bengali words by topic (16 lists, 422 words) and Tagore's Gitanjali study pages (12 poems).

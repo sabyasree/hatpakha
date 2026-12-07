@@ -3458,5 +3458,17 @@
     "পরের পিন": "Next pin",
     "শেষ পিন": "Last pin",
     "পরের পাতাটি এখনই Pinterest-এ পিন করবেন?": "Pin the next page to Pinterest now?",
-    "পিন্টারেস্টে": "on Pinterest"
+    "পিন্টারেস্টে": "on Pinterest",
+    "গান": "Track",
+    "গানটি রিলে বাজবে": "This track will play in reels",
+    "গানটি আর রিলে বাজবে না": "This track will no longer play in reels",
+    "গানটি মুছে ফেলা হয়েছে": "Track deleted",
+    "রিলের গান": "Reel music",
+    "যে গান ভিডিওতে ব্যবহারের অনুমতি আছে, শুধু সেটাই দিন (যেমন Pixabay Music বা YouTube Audio Library থেকে)। প্রতিটি রিলে চালু থাকা একটি গান বাজে, শুরুতে ও শেষে আস্তে। ফাইলগুলো গোপন থাকে, সাইটে দেখা যায় না। গান না থাকলে রিলে আমাদের নিজের বানানো সুর বাজে।": "Only upload music you are allowed to use in videos (for example from Pixabay Music or the YouTube Audio Library). Each reel plays one track that is switched on, fading in and out. The files stay private and are not shown on the site. With no tracks, reels play our own made-up tune.",
+    "গানটি মুছে ফেলবেন?": "Delete this track?",
+    "নতুন গান (mp3, m4a, ogg বা wav; :mb MB পর্যন্ত)": "New track (mp3, m4a, ogg or wav; up to :mb MB)",
+    "এটা গানের ফাইল নয়। mp3, m4a, ogg বা wav দিন।": "This is not a music file. Upload mp3, m4a, ogg or wav.",
+    "ফাইলটি :mb MB-এর বেশি বড়": "The file is larger than :mb MB",
+    "ফাইলটি রাখা গেল না": "The file could not be saved",
+    "গানটি রাখা হয়েছে": "Track saved"
 }

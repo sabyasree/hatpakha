@@ -5,8 +5,8 @@
 // Each job gets out/<id>/1.jpg, 2.jpg… (cards, 1080×1350) and, for a reel, out/<id>/reel.mp4 (1080×1920) + cover.jpg.
 // A writer's link preview (D337, id "a<author id>", format og) gets out/a<id>/1.jpg at 1200×630.
 import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -33,7 +33,7 @@ const TUNES = [   // sixteen eighths each (two bars); '-' holds the note before
 ];
 const pick = (text) => [...String(text || '')].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 9973, 7) % TUNES.length;
 
-function music(spec, seconds) {
+function music(spec, seconds, onlyEffects = false) {
     const n = Math.ceil(seconds * RATE), L = new Float32Array(n), R = new Float32Array(n);
     const add = (at, len, gain, pan, fn) => {
         const a = Math.floor(at * RATE), b = Math.min(n, a + Math.floor(len * RATE));
@@ -57,12 +57,12 @@ function music(spec, seconds) {
     const start = 0.6, end = seconds - 1.2;
 
     // drone through the whole reel
-    add(0, seconds, 1, 0, (t) => (0.75 + 0.25 * Math.sin(2 * Math.PI * 0.21 * t)) *
+    if (!onlyEffects) add(0, seconds, 1, 0, (t) => (0.75 + 0.25 * Math.sin(2 * Math.PI * 0.21 * t)) *
         (0.045 * Math.sin(2 * Math.PI * 130.81 * t) + 0.03 * Math.sin(2 * Math.PI * 196 * t) + 0.025 * Math.sin(2 * Math.PI * 261.63 * t)));
 
     // the beat (keherwa: dha ge na ti na ka dhi na) and the bass, one bar = eight eighths
     const roots = [130.81, 110, 98, 130.81];
-    for (let k = 0, t = start; t < end; k++, t = start + k * EIGHTH) {
+    for (let k = 0, t = start; t < end && !onlyEffects; k++, t = start + k * EIGHTH) {
         if (!playing(t)) continue;
         const e = k % 8, bar = Math.floor(k / 8);
         if (e === 0 || e === 6) dha(t, 0.5);
@@ -75,7 +75,7 @@ function music(spec, seconds) {
     // the tune, from the second bar
     const tune = TUNES[pick(riddle ? spec.clue : spec.quote)].join(' ').split(' ');
     const from = start + 8 * EIGHTH;
-    for (let k = 0, t = from; t < end - 0.3; k++, t = from + k * EIGHTH) {
+    for (let k = 0, t = from; t < end - 0.3 && !onlyEffects; k++, t = from + k * EIGHTH) {
         const tok = tune[k % tune.length], high = Math.floor(k / tune.length) % 2 === 1;
         if (!playing(t) || !NOTE[tok]) continue;
         let hold = 1;
@@ -87,18 +87,18 @@ function music(spec, seconds) {
     if (riddle) {
         [6.2, 7.2, 8.2, 9.2, 10.2].forEach(tick);
         ['S', 'G', 'P', 's', 'g'].forEach((x, i) => pluck(11.2 + i * 0.12, NOTE[x], 2.5, 0.22, i % 2 ? 0.3 : -0.3));
-    } else {
+    } else if (!onlyEffects) {
         pluck(0.15, NOTE.s, 2, 0.12);
     }
-    pluck(end, NOTE.S, 1.2, 0.18); bass(end, 130.81, 0.18); dha(end, 0.4);   // a closing Sa
+    if (!onlyEffects) { pluck(end, NOTE.S, 1.2, 0.18); bass(end, 130.81, 0.18); dha(end, 0.4); }   // a closing Sa
 
     // a little room (two echoes, crossed), fades at both ends, and a gentle limit
     const d1 = Math.floor(0.11 * RATE), d2 = Math.floor(0.23 * RATE);
     for (let i = n - 1; i >= d2; i--) { L[i] += 0.22 * R[i - d1] + 0.12 * L[i - d2]; R[i] += 0.22 * L[i - d1] + 0.12 * R[i - d2]; }
-    const pcm = Buffer.alloc(44 + n * 4);
+    const pcm = Buffer.alloc(44 + n * 4), lift = onlyEffects ? 1.6 : 1.35;
     for (let i = 0; i < n; i++) {
         const t = i / RATE, fade = Math.min(1, t / 0.4, (seconds - t) / 1.2);
-        for (const [c, v] of [[0, L[i]], [1, R[i]]]) pcm.writeInt16LE(Math.round(32767 * Math.tanh(v * fade * 1.35) * 0.92), 44 + i * 4 + c * 2);
+        for (const [c, v] of [[0, L[i]], [1, R[i]]]) pcm.writeInt16LE(Math.round(32767 * Math.tanh(v * fade * lift) * 0.92), 44 + i * 4 + c * 2);
     }
     pcm.write('RIFF', 0); pcm.writeUInt32LE(36 + n * 4, 4); pcm.write('WAVEfmt ', 8); pcm.writeUInt32LE(16, 16); pcm.writeUInt16LE(1, 20);
     pcm.writeUInt16LE(2, 22); pcm.writeUInt32LE(RATE, 24); pcm.writeUInt32LE(RATE * 4, 28); pcm.writeUInt16LE(4, 32); pcm.writeUInt16LE(16, 34);
@@ -106,12 +106,47 @@ function music(spec, seconds) {
     return pcm;
 }
 
-async function reel(page, spec, file) {
+/** D395: the owner's track for this reel (studio/music, fetched by the job), or null for the studio's own tune. */
+function track(job) {
+    const name = String(job.music || '');
+    const file = join(here, 'music', name);
+    return /^[a-z0-9]{24}\.(mp3|m4a|aac|ogg|wav)$/.test(name) && existsSync(file) ? file : null;
+}
+
+/** How long a sound file runs, in seconds (0 when ffprobe cannot tell). */
+function length(file) {
+    const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+    return parseFloat(r.stdout) || 0;
+}
+
+/**
+ * The sound: with a track, a part of it (the same part for the same reel), evened to about -14 LUFS, faded in and out,
+ * and in a riddle turned down while the clock counts, with the ticks and the answer chime on top. Without, our own tune.
+ */
+function sound(job, spec, seconds, wav) {
+    const song = track(job);
+    if (!song) {
+        writeFileSync(wav, music(spec, seconds));
+        return { inputs: ['-i', wav], filter: null };
+    }
+    const room = Math.max(0, length(song) - seconds - 1);
+    const from = room > 0 ? (([...String(job.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 3) % 4) * room / 4).toFixed(2) : '0';
+    const out = Math.max(0, seconds - 1.5);
+    let chain = `[1:a]aresample=44100,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,afade=t=in:st=0:d=0.6,afade=t=out:st=${out}:d=1.5`;
+    if (spec.t !== 'riddle') return { inputs: ['-ss', from, '-t', String(seconds), '-i', song], filter: chain + '[a]' };
+    writeFileSync(wav, music(spec, seconds, true));
+    chain += ",volume='if(between(t,6.1,11.2),0.3,1)':eval=frame[m];[m][2:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]";
+    return { inputs: ['-ss', from, '-t', String(seconds), '-i', song, '-i', wav], filter: chain };
+}
+
+async function reel(page, job, file) {
+    const spec = job.reel;
     const seconds = await page.evaluate((k) => window.LENGTH[k] ?? 13, spec.t);
     const wav = file.replace(/\.mp4$/, '.wav');
-    writeFileSync(wav, music(spec, seconds));
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', wav,
-        '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
+    const audio = sound(job, spec, seconds, wav);
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...audio.inputs,
+        ...(audio.filter ? ['-filter_complex', audio.filter, '-map', '0:v', '-map', '[a]'] : ['-map', '0:v', '-map', '1:a']),
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
         '-r', String(FPS), '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', '-movflags', '+faststart', '-t', String(seconds), file], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise((ok, fail) => ff.on('close', (code) => (code === 0 ? ok() : fail(new Error('ffmpeg exit ' + code)))));
     for (let f = 0; f < seconds * FPS; f++) {
@@ -146,7 +181,7 @@ for (const job of jobs) {
             await page.setViewportSize({ width: 1080, height: 1920 });
             await page.evaluate((s) => window.draw(s, 3), job.reel);
             await page.locator('#stage').screenshot({ path: join(dir, 'cover.jpg'), type: 'jpeg', quality: 90 });
-            await reel(page, job.reel, join(dir, 'reel.mp4'));
+            await reel(page, job, join(dir, 'reel.mp4'));
         }
         await page.close();
         made++;

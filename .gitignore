@@ -39,3 +39,6 @@ Thumbs.db
 
 # screenshots made for the owner during work (not part of the site)
 /shots/
+
+# D395: the owner's reel music is private (licensed for use inside videos only), never in git
+/studio/music/
