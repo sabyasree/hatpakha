@@ -569,6 +569,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Owner (D394): boards made: bengali-poems-stories (pieces), free-printable (printables), hatpakha (general, not used by the auto pins).
 - [x] Owner (D394): hatpakha.com claimed on Pinterest with a DNS TXT record (2026-12-06), so the PINTEREST_DOMAIN_VERIFY tag is not needed.
 - [x] Reels have music (D395): owner's tracks uploaded in /desk → মার্কেটিং → রিলের গান, kept private; the studio's own tune when there is none; riddle ticks kept.
+- [x] Language switch nofollow + noindex (D396).
+- [ ] Owner (D396): Search Console → Removals → New request → "Remove all URLs with this prefix": https://hatpakha.com/language/
 - [ ] Owner (D395): upload the reel tracks in /desk (Indian Temple first; 5–10 tracks gives variety).
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
 - [ ] Copy editor: names hub spelling notes, US festival notes, flashcard words for ঞ (বিজ্ঞান) and ষ (কৃষক).

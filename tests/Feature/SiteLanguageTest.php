@@ -52,5 +52,8 @@ class SiteLanguageTest extends TestCase
         $this->get('/language/en/?back='.rawurlencode('//evil.example/x'))->assertRedirect('/');
         $this->get('/language/en/?back='.rawurlencode('https://evil.example/'))->assertRedirect('/');
         $this->get('/language/fr/')->assertNotFound();
+        // Search Console, 2026-12-08: "Indexed, though blocked by robots.txt" for /language/en/?back=/: never a page
+        $this->get('/language/en/?back=/')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/login/')->assertSee('rel="nofollow"', false)->assertSee('/language/en/?back=', false);
     }
 }
