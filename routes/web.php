@@ -70,7 +70,7 @@ Route::get('/language/{lang}', function (\Illuminate\Http\Request $request, stri
     }
     $request->user()?->forceFill(['site_locale' => $lang === 'en' ? 'en' : null])->save();
 
-    return redirect($back)->withCookie(cookie()->forever(\App\Http\Middleware\SiteLocale::COOKIE, $lang));
+    return redirect($back)->withCookie(cookie()->forever(\App\Http\Middleware\SiteLocale::COOKIE, $lang))->header('X-Robots-Tag', 'noindex, nofollow');
 })->whereIn('lang', ['bn', 'en'])->middleware('throttle:30,1')->name('language');
 
 Route::post('/push', [\App\Http\Controllers\AppController::class, 'subscribe'])->middleware('throttle:20,1');
