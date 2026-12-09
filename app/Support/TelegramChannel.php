@@ -94,7 +94,7 @@ final class TelegramChannel
     /** The text as it goes up: the post's own words, the link tagged for Analytics, the link added when missing. */
     public static function text(SocialPost $s): string
     {
-        $text = trim((string) ($s->texts['telegram'] ?? $s->texts['facebook'] ?? ''));
+        $text = SocialTags::add(trim((string) ($s->texts['telegram'] ?? $s->texts['facebook'] ?? '')), $s, 'telegram');   // D401
         $link = Marketing::link($s);
         if (! str_contains($text, $link)) {
             $text .= "\n\n".$link;

@@ -217,6 +217,9 @@ class AccountController extends Controller
             'website' => ['nullable', 'url:https', 'max:200'],
             'facebook' => ['nullable', 'url:https', 'max:200', 'regex:~^https://(www\.|m\.)?facebook\.com/~i'],
             'instagram' => ['nullable', 'url:https', 'max:200', 'regex:~^https://(www\.)?instagram\.com/~i'],
+            'x' => ['nullable', 'url:https', 'max:200', 'regex:~^https://(www\.|mobile\.)?(x|twitter)\.com/~i'],   // D401
+            'telegram' => ['nullable', 'url:https', 'max:200', 'regex:~^https://(www\.)?(t|telegram)\.me/~i'],   // D401
+            'social_tag_opt_out' => ['nullable', 'boolean'],
             'avatar' => ['nullable', 'file', 'max:8192', 'mimetypes:image/jpeg,image/png,image/webp'],
             'cover' => ['nullable', 'file', 'max:8192', 'mimetypes:image/jpeg,image/png,image/webp'],
             'remove_avatar' => ['nullable', 'boolean'],
@@ -225,6 +228,8 @@ class AccountController extends Controller
             'website.url' => __('ওয়েবসাইটের লিংক https:// দিয়ে শুরু হবে।'),
             'facebook.regex' => __('ফেসবুকের পুরো লিংক দিন (https://facebook.com/…)।'),
             'instagram.regex' => __('ইনস্টাগ্রামের পুরো লিংক দিন (https://instagram.com/…)।'),
+            'x.regex' => __('X-এর পুরো লিংক দিন (https://x.com/…)।'),
+            'telegram.regex' => __('টেলিগ্রামের পুরো লিংক দিন (https://t.me/…)।'),
             // D166: plain words for older users (no MB, no file types)
             'avatar.max' => __('ছবিটি খুব বড়। ফোনের অন্য একটা ছবি দিন।'), 'cover.max' => __('ছবিটি খুব বড়। ফোনের অন্য একটা ছবি দিন।'),
             'avatar.mimetypes' => __('এই ফাইলটি ছবি নয়। ফোনের গ্যালারি থেকে একটা ছবি বেছে নিন।'), 'cover.mimetypes' => __('এই ফাইলটি ছবি নয়। ফোনের গ্যালারি থেকে একটা ছবি বেছে নিন।'),
@@ -235,13 +240,15 @@ class AccountController extends Controller
         $author = \App\Models\Author::where('user_id', $user->id)->first() ?? \App\Models\Author::create([
             'user_id' => $user->id, 'display_name' => $user->name, 'slug' => 'writer-'.$user->id,
         ]);
-        $links = array_filter(['website' => $data['website'] ?? null, 'facebook' => $data['facebook'] ?? null, 'instagram' => $data['instagram'] ?? null]);
+        $links = array_filter(['website' => $data['website'] ?? null, 'facebook' => $data['facebook'] ?? null, 'instagram' => $data['instagram'] ?? null,
+            'x' => $data['x'] ?? null, 'telegram' => $data['telegram'] ?? null]);
         $changes = [
             'display_name' => strip_tags($data['name']),
             'display_name_bn' => strip_tags((string) ($data['name_bn'] ?? '')) ?: null,
             'bio' => trim(strip_tags((string) ($data['bio'] ?? ''))) ?: null,
             'city' => strip_tags((string) ($data['city'] ?? '')) ?: null,
             'links' => $links ?: null,
+            'social_tag_opt_out' => $request->boolean('social_tag_opt_out'),   // D401
         ];
         foreach (['avatar' => 'avatar_path', 'cover' => 'cover_path'] as $field => $column) {
             if ($request->hasFile($field)) {

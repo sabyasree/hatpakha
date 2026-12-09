@@ -230,10 +230,17 @@ final class BufferPosts
         }
         $tagged = $link ? MarketingAnalyst::tag($link, $s, $net) : null;
         $room = $n['max'] - ($tagged ? ($net === 'x' ? self::LINK : mb_strlen($tagged)) + 2 : 0);
+        if ($net === 'x' && ($tags = SocialTags::line($s, 'x')) !== '') {   // D401: the writers' @names, kept whole
+            $room -= mb_strlen($tags) + 2;
+        }
         if (mb_strlen($text) > $room) {
             $cut = mb_substr($text, 0, $room - 1);
             $at = max((int) mb_strrpos($cut, '।'), (int) mb_strrpos($cut, '?'), (int) mb_strrpos($cut, '!'), (int) mb_strrpos($cut, "\n"));
             $text = $at > $room / 2 ? rtrim(mb_substr($cut, 0, $at + 1)) : rtrim((string) preg_replace('/\s+\S*$/u', '', $cut)).'…';
+        }
+
+        if ($net === 'x') {
+            $text = SocialTags::add($text, $s, 'x');
         }
 
         return [$tagged ? $text."\n\n".$tagged : $text, $tagged === null];

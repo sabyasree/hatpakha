@@ -3477,5 +3477,14 @@
     "Google থেকে আপনার নাম আর ই-মেল এসেছে। অ্যাকাউন্ট খোলার আগে নিচের ঘরে টিক দিন।": "Google has sent your name and e-mail. Tick the box below before your account is opened.",
     "অ্যাকাউন্ট খুলুন": "Open the account",
     "এখন নয়, ফিরে যান": "Not now, go back",
-    "নতুন হলে পরের ধাপে মেনে নিতে হবে:": "If you are new, the next step asks you to accept the"
+    "নতুন হলে পরের ধাপে মেনে নিতে হবে:": "If you are new, the next step asks you to accept the",
+    "লেখককে নিজে ট্যাগ করুন: :name": "Tag the writer yourself: :name",
+    "দিলে, হাতপাখা আপনার লেখা ইনস্টাগ্রামে শেয়ার করার সময় আপনাকে ট্যাগ করবে।": "If you add it, Hatpakha will tag you when it shares your writing on Instagram.",
+    "X (টুইটার) লিংক": "X (Twitter) link",
+    "টেলিগ্রাম লিংক": "Telegram link",
+    "হাতপাখার ফেসবুক, ইনস্টাগ্রাম, X বা টেলিগ্রাম পোস্টে আমাকে ট্যাগ করবেন না": "Don't tag me in Hatpakha's Facebook, Instagram, X or Telegram posts",
+    "X-এর পুরো লিংক দিন (https://x.com/…)।": "Give the full X link (https://x.com/…).",
+    "টেলিগ্রামের পুরো লিংক দিন (https://t.me/…)।": "Give the full Telegram link (https://t.me/…).",
+    "সামাজিক মাধ্যমের পোস্টে ট্যাগ করা হবে না": "Not tagged in social media posts",
+    "ইচ্ছে হলে: শহর, ফেসবুক, ইনস্টাগ্রাম, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি": "If you like: city, Facebook, Instagram, website, a wide picture at the top of your writer page"
 }

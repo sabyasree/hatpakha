@@ -10,7 +10,7 @@
     use App\Support\WriterHome;
     $avatar = $author->avatar_path;
     $links = array_filter((array) $author->links);
-    $linkNames = ['website' => 'ওয়েবসাইট', 'facebook' => 'ফেসবুক', 'instagram' => 'ইনস্টাগ্রাম'];
+    $linkNames = ['website' => 'ওয়েবসাইট', 'facebook' => 'ফেসবুক', 'instagram' => 'ইনস্টাগ্রাম', 'x' => 'X', 'telegram' => 'টেলিগ্রাম'];
     $firstPage = $posts->currentPage() === 1;
     $home = ! $author->is_desk && $firstPage;
     $name = $author->publicName();

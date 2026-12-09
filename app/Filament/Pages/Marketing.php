@@ -575,6 +575,12 @@ class Marketing extends Page
             (bool) $s->fb_post_id => ['text' => __('পোস্ট হয়েছে').$when('marketing.facebook'), 'link' => \App\Support\FacebookPage::linkTo($s), 'bad' => false],
             default => ['text' => $waiting, 'link' => null, 'bad' => false],
         };
+        // D401: Facebook lets no app tag a person; the writer's own Facebook, to tag by hand once the post is up
+        if (filled($s->texts['facebook'] ?? null)) {
+            foreach (\App\Support\SocialTags::byHand($s) as [$name, $fb]) {
+                $out[] = ['net' => 'Facebook', 'text' => __('লেখককে নিজে ট্যাগ করুন: :name', ['name' => $name]), 'link' => $fb, 'bad' => false];
+            }
+        }
         $out[] = ['net' => 'Instagram'] + match (true) {
             blank($s->texts['instagram'] ?? null) => ['text' => __('এখানে যাবে না'), 'link' => null, 'bad' => false],
             filled($s->ig_error) => ['text' => __('যায়নি').': '.mb_substr((string) $s->ig_error, 0, 160), 'link' => null, 'bad' => true],

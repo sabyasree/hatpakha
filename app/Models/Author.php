@@ -14,7 +14,7 @@ class Author extends Model
 
     protected function casts(): array
     {
-        return ['links' => 'array', 'is_guest' => 'boolean', 'is_desk' => 'boolean', 'claimed_at' => 'datetime', 'honoured_at' => 'datetime', 'quality_at' => 'datetime', 'quality_score' => 'float', 'relaunch_letter_at' => 'datetime', 'pinned_post_ids' => 'array'];
+        return ['links' => 'array', 'is_guest' => 'boolean', 'is_desk' => 'boolean', 'social_tag_opt_out' => 'boolean', 'claimed_at' => 'datetime', 'honoured_at' => 'datetime', 'quality_at' => 'datetime', 'quality_score' => 'float', 'relaunch_letter_at' => 'datetime', 'pinned_post_ids' => 'array'];
     }
 
     protected static function booted(): void
