@@ -571,6 +571,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Reels have music (D395): owner's tracks uploaded in /desk → মার্কেটিং → রিলের গান, kept private; the studio's own tune when there is none; riddle ticks kept.
 - [x] Language switch nofollow + noindex (D396).
 - [x] Writers' serials show their episode's picture; no stray dot when a serial has no type (D397).
+- [x] Privacy policy and terms: "ছবি ও কপিরাইট" (D398).
 - [ ] Owner (D396): Search Console → Removals → New request → "Remove all URLs with this prefix": https://hatpakha.com/language/
 - [ ] Owner (D395): upload the reel tracks in /desk (Indian Temple first; 5–10 tracks gives variety).
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).
