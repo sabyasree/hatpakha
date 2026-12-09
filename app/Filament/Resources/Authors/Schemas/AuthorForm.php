@@ -26,6 +26,7 @@ class AuthorForm
             Section::make(__('ধরন (শুধু অ্যাডমিন)'))->collapsible()->columns(2)->visible($admin)->schema([
                 Toggle::make('is_guest')->label(__('অতিথি লেখক (অ্যাকাউন্ট নেই)')),
                 Toggle::make('is_desk')->label(__('হাতপাখা ডেস্কের বাইলাইন')),
+                Toggle::make('social_tag_opt_out')->label(__('সামাজিক মাধ্যমের পোস্টে ট্যাগ করা হবে না')),   // D401
             ]),
         ]);
     }

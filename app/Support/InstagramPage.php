@@ -80,7 +80,7 @@ final class InstagramPage
         if ($why = self::postable($s)) {
             return [false, $why];
         }
-        [$published, $made] = self::upload((string) self::picture($s), (string) $s->texts['instagram']);
+        [$published, $made] = self::upload((string) self::picture($s), SocialTags::add((string) $s->texts['instagram'], $s, 'instagram', 2200));
         if (! $published) {
             $why = mb_substr((string) ($made?->json('error.message') ?? ($made ? 'HTTP '.$made->status() : 'no connection')), 0, 280);
             $s->forceFill(['ig_error' => $why])->save();
@@ -152,7 +152,7 @@ final class InstagramPage
         if (($subject instanceof Post && ! $subject->isLive()) || ($subject instanceof Issue && $subject->status !== 'published')) {
             return [false, __('লেখা বা সংখ্যাটি এখনও প্রকাশিত নয়')];
         }
-        [$published, $made] = self::upload(asset(ltrim($cardPath, '/')), (string) $s->texts['instagram']);
+        [$published, $made] = self::upload(asset(ltrim($cardPath, '/')), SocialTags::add((string) $s->texts['instagram'], $s, 'instagram', 2200));
         if (! $published) {
             $why = mb_substr((string) ($made?->json('error.message') ?? ($made ? 'HTTP '.$made->status() : 'no connection')), 0, 280);
             AuditLog::record('marketing.instagram_failed', null, ['social_post' => $s->id, 'card' => $key, 'error' => $why]);
@@ -232,7 +232,7 @@ final class InstagramPage
         }
         [, $auth, $base] = self::auth();
         $ig = (string) config('services.facebook_page.instagram_id');
-        $caption = mb_substr((string) $s->texts['instagram'], 0, 2200);
+        $caption = SocialTags::add((string) $s->texts['instagram'], $s, 'instagram', 2200);   // D401: the writers' @names
         $post = fn (string $path, array $p) => rescue(fn () => Http::asForm()->timeout(30)->post($base.$path, $p + $auth), null, false);
         if ($s->format === 'reel') {
             $made = $post($ig.'/media', ['media_type' => 'REELS', 'video_url' => asset(ltrim($video, '/')), 'caption' => $caption, 'share_to_feed' => 'true']

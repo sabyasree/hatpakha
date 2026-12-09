@@ -21,14 +21,19 @@
                     <textarea name="bio" rows="4" maxlength="{{ \App\Http\Controllers\AccountController::BIO_MAX }}" class="mt-1 block w-full rounded-xl border-2 border-navy bg-white p-3 text-lg" placeholder="{{ __('যেমন: হাওড়ায় থাকি, কবিতা লিখি কলেজের দিন থেকে।') }}">{{ old('bio', $author?->bio) }}</textarea>
                     <span class="mt-1 block text-sm text-ink2">{{ __('দু-চার লাইন (৫০০ অক্ষরের মধ্যে)। পাঠকেরা আপনাকে চিনবেন।') }}</span></label>
                 @error('bio')<p class="mt-1 font-bold text-red" role="alert">{{ $message }}</p>@enderror
-                <details class="group mt-5 rounded-xl border-2 border-navy bg-white" @if ($errors->hasAny(['city', 'website', 'facebook', 'instagram', 'cover'])) open @endif>
+                <details class="group mt-5 rounded-xl border-2 border-navy bg-white" @if ($errors->hasAny(['city', 'website', 'facebook', 'instagram', 'x', 'telegram', 'cover'])) open @endif>
                     <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-bold [&::-webkit-details-marker]:hidden">
-                        <span>{{ __('আরও কিছু যোগ করুন') }}<span class="block text-sm font-medium text-ink2">{{ __('ইচ্ছে হলে: শহর, ফেসবুক, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি') }}</span></span>
+                        <span>{{ __('আরও কিছু যোগ করুন') }}<span class="block text-sm font-medium text-ink2">{{ __('ইচ্ছে হলে: শহর, ফেসবুক, ইনস্টাগ্রাম, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি') }}</span></span>
                         <span class="transition group-open:rotate-180" aria-hidden="true">▾</span></summary>
                     <div class="border-t-2 border-rule p-4">
                         <x-field name="city" :label="__('কোথায় থাকেন (যেকোনো দেশ)')" :value="$author?->city" maxlength="60" />
                         <x-field name="facebook" type="url" :label="__('ফেসবুক লিংক')" :value="$author?->links['facebook'] ?? null" placeholder="https://facebook.com/…" />
-                        <x-field name="instagram" type="url" :label="__('ইনস্টাগ্রাম লিংক')" :value="$author?->links['instagram'] ?? null" placeholder="https://instagram.com/…" />
+                        <x-field name="instagram" type="url" :label="__('ইনস্টাগ্রাম লিংক')" :value="$author?->links['instagram'] ?? null" placeholder="https://instagram.com/…" :hint="__('দিলে, হাতপাখা আপনার লেখা ইনস্টাগ্রামে শেয়ার করার সময় আপনাকে ট্যাগ করবে।')" />
+                        <x-field name="x" type="url" :label="__('X (টুইটার) লিংক')" :value="$author?->links['x'] ?? null" placeholder="https://x.com/…" />
+                        <x-field name="telegram" type="url" :label="__('টেলিগ্রাম লিংক')" :value="$author?->links['telegram'] ?? null" placeholder="https://t.me/…" />
+                        {{-- D401: tagging is on by default for the links above; this switches it off --}}
+                        <label class="mb-4 flex items-start gap-3"><input type="checkbox" name="social_tag_opt_out" value="1" class="mt-1 h-6 w-6" @checked(old('social_tag_opt_out', $author?->social_tag_opt_out))>
+                            <span>{{ __('হাতপাখার ফেসবুক, ইনস্টাগ্রাম, X বা টেলিগ্রাম পোস্টে আমাকে ট্যাগ করবেন না') }}</span></label>
                         <x-field name="website" type="url" :label="__('ওয়েবসাইট লিংক')" :value="$author?->links['website'] ?? null" placeholder="https://" />
                         <p class="font-bold">{{ __('লেখক-পাতার ওপরের চওড়া ছবি') }}</p>
                         <img data-preview="cover" @if ($author?->cover_path) src="{{ $author->cover_path }}" @endif alt="" class="{{ $author?->cover_path ? '' : 'hidden' }} mt-2 h-24 w-full rounded-xl border-2 border-navy object-cover">
