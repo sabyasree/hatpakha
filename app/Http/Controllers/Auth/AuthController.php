@@ -146,12 +146,10 @@ class AuthController extends Controller
             return $fail('এই অ্যাকাউন্টে ই-মেল আর পাসওয়ার্ড দিয়ে সাইন ইন করুন।');
         }
         if (! $user) {
-            $user = new User();
-            $user->forceFill(['name' => $who['name'], 'email' => $who['email'], 'password' => Str::random(48), 'role' => Role::Reader, 'google_id' => $who['sub'], 'email_verified_at' => now()])->save();
-            AuditLog::record('user.registered', $user, ['via' => 'google']);
-            \App\Support\Invites::claim($user, $request);
-            \App\Support\BotCheck::check($user);
-            event(new \Illuminate\Auth\Events\Verified($user));
+            // D399: a new person ticks the same box as the sign-up form before the account is made.
+            $request->session()->put('google_new', ['name' => $who['name'], 'email' => $who['email'], 'sub' => $who['sub'], 'at' => now()->timestamp]);
+
+            return redirect(Url::to('/login/google/agree'));
         } elseif ($user->google_id !== $who['sub']) {
             // An account nobody had proved the address of may have been opened by a stranger who knows its password:
             // that password stops working the moment the real owner of the address arrives.
@@ -169,6 +167,45 @@ class AuthController extends Controller
         }
 
         return $this->finishLogin($request, $user, true, 'google');
+    }
+
+    /** D399: "one last step" for a new Google account: the tick box, then the account. */
+    public function showGoogleAgree(Request $request)
+    {
+        $new = $request->session()->get('google_new');
+        if (! self::freshGoogle($new)) {
+            return redirect(Url::to('/login'))->withErrors(['email' => __('সময় পেরিয়ে গেছে। আবার Google দিয়ে চেষ্টা করুন।')]);
+        }
+
+        return view('auth.google-agree', ['seo' => self::seo(__('একটি শেষ ধাপ')), 'who' => $new]);
+    }
+
+    public function googleAgree(Request $request)
+    {
+        $new = $request->session()->get('google_new');
+        if (! self::freshGoogle($new)) {
+            return redirect(Url::to('/login'))->withErrors(['email' => __('সময় পেরিয়ে গেছে। আবার Google দিয়ে চেষ্টা করুন।')]);
+        }
+        $request->validate(['terms' => ['accepted']], ['terms.accepted' => __('শর্তাবলি মেনে নিতে হবে।')]);
+        $request->session()->forget('google_new');
+        if (User::where('google_id', $new['sub'])->orWhere('email', $new['email'])->exists()) {
+            return redirect(Url::to('/login/google'));   // opened in another tab meanwhile: the usual way in, with its safety checks
+        }
+        $user = new User();
+        $user->forceFill(['name' => $new['name'], 'email' => $new['email'], 'password' => Str::random(48), 'role' => Role::Reader, 'google_id' => $new['sub'],
+            'email_verified_at' => now(), 'terms_accepted_at' => now()])->save();
+        AuditLog::record('user.registered', $user, ['via' => 'google']);
+        \App\Support\Invites::claim($user, $request);
+        \App\Support\BotCheck::check($user);
+        event(new \Illuminate\Auth\Events\Verified($user));
+
+        return $this->finishLogin($request, $user, true, 'google');
+    }
+
+    /** Google's answer is kept 30 minutes for the tick box, no longer. */
+    private static function freshGoogle(mixed $new): bool
+    {
+        return is_array($new) && filled($new['sub'] ?? null) && filled($new['email'] ?? null) && now()->timestamp - (int) ($new['at'] ?? 0) <= 1800;
     }
 
     private function finishLogin(Request $request, User $user, bool $remember, string $via = 'password')
@@ -247,6 +284,7 @@ class AuthController extends Controller
             'password' => $data['password'],
             'role' => Role::Reader,
             'mail_opt_out' => ! $request->boolean('newsletter', true),
+            'terms_accepted_at' => now(),   // D399
         ])->save();
         AuditLog::record('user.registered', $user);
         \App\Support\Invites::claim($user, $request);   // D184: who invited them, if they came by a friend's link

@@ -3470,5 +3470,12 @@
     "এটা গানের ফাইল নয়। mp3, m4a, ogg বা wav দিন।": "This is not a music file. Upload mp3, m4a, ogg or wav.",
     "ফাইলটি :mb MB-এর বেশি বড়": "The file is larger than :mb MB",
     "ফাইলটি রাখা গেল না": "The file could not be saved",
-    "গানটি রাখা হয়েছে": "Track saved"
+    "গানটি রাখা হয়েছে": "Track saved",
+    "আমার বয়স ১৮ বা তার বেশি, নয়তো বাবা-মা বা অভিভাবকের সম্মতি আছে।": "I am 18 or older, or I have my parent's or guardian's consent.",
+    "সময় পেরিয়ে গেছে। আবার Google দিয়ে চেষ্টা করুন।": "That took too long. Please try again with Google.",
+    "একটি শেষ ধাপ": "One last step",
+    "Google থেকে আপনার নাম আর ই-মেল এসেছে। অ্যাকাউন্ট খোলার আগে নিচের ঘরে টিক দিন।": "Google has sent your name and e-mail. Tick the box below before your account is opened.",
+    "অ্যাকাউন্ট খুলুন": "Open the account",
+    "এখন নয়, ফিরে যান": "Not now, go back",
+    "নতুন হলে পরের ধাপে মেনে নিতে হবে:": "If you are new, the next step asks you to accept the"
 }

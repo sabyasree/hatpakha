@@ -40,8 +40,10 @@ class GoogleSignInTest extends TestCase
     {
         $this->get('/login/')->assertSee('Google দিয়ে ঢুকুন');
         $this->get('/register/')->assertSee('Google দিয়ে অ্যাকাউন্ট খুলুন');
-        $this->back()->assertRedirect(url('/account').'/');
+        $this->back()->assertRedirect(url('/login/google/agree').'/');   // D399: the tick box first
+        $this->post('/login/google/agree/', ['terms' => '1'])->assertRedirect(url('/account').'/');
         $user = User::where('email', 'rina@gmail.com')->firstOrFail();
+        $this->assertNotNull($user->terms_accepted_at);
         $this->assertSame(['রিনা বসু', 'g-100', Role::Reader], [$user->name, $user->google_id, $user->role]);
         $this->assertNotNull($user->email_verified_at, 'Google vouches for the address: no verification e-mail');
         $this->assertAuthenticatedAs($user);
@@ -109,7 +111,8 @@ class GoogleSignInTest extends TestCase
     /** D244 (owner: "how many people logged in with Google and how many the normal way; I need the count in desk"). */
     public function test_the_desk_counts_who_signs_in_with_google_and_who_with_a_password(): void
     {
-        $this->back()->assertRedirect(url('/account').'/');
+        $this->back()->assertRedirect(url('/login/google/agree').'/');
+        $this->post('/login/google/agree/', ['terms' => '1'])->assertRedirect(url('/account').'/');
         $rina = User::where('email', 'rina@gmail.com')->firstOrFail();
         $this->assertSame('google', $rina->last_login_via);
         auth()->logout();
