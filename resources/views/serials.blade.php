@@ -11,11 +11,11 @@
             <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($serials as $s)
                     <li><a href="{{ $s->url() }}" class="lift block overflow-hidden rounded-2xl border-2 border-navy bg-white hover:bg-peach-light">
-                        @if ($s->cover_path)
-                            <picture class="contents">{!! \App\Support\Images::source($s->cover_path, '(max-width: 640px) 100vw, 420px') !!}<img src="{{ asset($s->cover_path) }}" alt="{{ $s->title }}" width="{{ $s->cover_width }}" height="{{ $s->cover_height }}" loading="lazy" class="aspect-[3/2] w-full object-cover"></picture>
+                        @if ($pic = $s->picture())
+                            <picture class="contents">{!! \App\Support\Images::source($pic['path'], '(max-width: 640px) 100vw, 420px') !!}<img src="{{ asset($pic['path']) }}" alt="{{ $s->title }}" width="{{ $pic['width'] }}" height="{{ $pic['height'] }}" loading="lazy" class="aspect-[3/2] w-full object-cover"></picture>
                         @endif
                         <span class="block p-4">
-                            <span class="text-sm font-bold text-red">{{ $s->genre }} · {{ $s->status === 'finished' ? 'সমাপ্ত' : 'প্রতি '.$s->dayName() }}</span>
+                            <span class="text-sm font-bold text-red">{{ filled($s->genre) ? $s->genre.' · ' : '' }}{{ $s->status === 'finished' ? 'সমাপ্ত' : 'প্রতি '.$s->dayName() }}</span>
                             <span class="mt-1 block font-display text-2xl font-extrabold leading-tight">{{ $s->title }}</span>
                             @if ($s->logline)<span class="mt-2 line-clamp-3 block font-serif text-ink2">{{ $s->logline }}</span>@endif
                             <span class="mt-2 block text-sm font-bold">{{ \App\Support\Bn::num((string) $s->liveEpisodes()->count()) }}টি পর্ব</span>

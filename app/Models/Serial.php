@@ -39,6 +39,22 @@ class Serial extends Model
         return $this->episodes()->published()->reorder()->latest('published_at')->first();
     }
 
+    /**
+     * The serial's picture: its own cover (the desk paints one for its serials), else the newest live episode's picture,
+     * else the first one with a picture. A writer's serial has no cover of its own (owner, 2026-12-09: "why there is no
+     * pic for the series published by people"). @return array{path: string, width: ?int, height: ?int}|null
+     */
+    public function picture(): ?array
+    {
+        if ($this->cover_path) {
+            return ['path' => $this->cover_path, 'width' => $this->cover_width, 'height' => $this->cover_height];
+        }
+        $ep = $this->episodes()->published()->reorder()->whereNotNull('featured_image_path')->where('featured_image_width', '>=', 600)
+            ->latest('published_at')->first();
+
+        return $ep ? ['path' => $ep->featured_image_path, 'width' => $ep->featured_image_width, 'height' => $ep->featured_image_height] : null;
+    }
+
     public function url(): string
     {
         return Url::to('/dharabahik/'.$this->slug);

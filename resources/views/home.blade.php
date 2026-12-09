@@ -274,16 +274,16 @@
             <p class="pr-4 text-sm text-ink2 lg:mb-3">সপ্তাহে একটি করে নতুন পর্ব<span class="sm:hidden"> · পাশে সরিয়ে দেখুন</span></p>
             <ul class="mt-3 flex snap-x gap-3 overflow-x-auto pb-3 pr-4 pt-0.5 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pr-0 lg:grid-cols-3 xl:mt-0 xl:flex xl:flex-col xl:gap-0 xl:divide-y xl:divide-rule xl:p-0">
                 @foreach ($serials as $s)
-                    @php $ep = $s->latestEpisode(); @endphp
+                    @php $ep = $s->latestEpisode(); $pic = $s->picture(); @endphp
                     <li class="w-[250px] flex-none snap-start sm:w-auto">
                         <a href="{{ $ep?->url() ?? $s->url() }}" class="group flex h-full flex-col overflow-hidden rounded-[18px] border-2 border-navy bg-white shadow-[4px_4px_0_#13212C] xl:flex-row xl:items-center xl:gap-3.5 xl:overflow-visible xl:rounded-none xl:border-0 xl:bg-transparent xl:py-3 xl:shadow-none">
-                            @if ($s->cover_path)
-                                @include('partials.home-cover', ['path' => $s->cover_path, 'w' => $s->cover_width, 'h' => $s->cover_height, 'alt' => '', 'sizes' => '(max-width: 640px) 250px, 420px',
+                            @if ($pic)
+                                @include('partials.home-cover', ['path' => $pic['path'], 'w' => $pic['width'], 'h' => $pic['height'], 'alt' => '', 'sizes' => '(max-width: 640px) 250px, 420px',
                                     'class' => 'block h-[150px] w-full border-b-2 border-navy object-cover sm:h-[200px] xl:h-[90px] xl:w-[120px] xl:flex-none xl:rounded-xl xl:border-2'])
                             @endif
                             <span class="flex flex-1 flex-col gap-1 px-3.5 py-3 xl:min-w-0 xl:gap-0.5 xl:p-0">
                                 @if ($ep && $ep->published_at->gt(now()->subDays(7)))<span class="self-start rounded-full bg-red px-2 py-0.5 text-xs font-bold text-white">নতুন পর্ব</span>@endif
-                                <span class="text-sm font-bold text-red xl:text-ink2">{{ $s->genre }} · প্রতি {{ $s->dayName() }}</span>
+                                <span class="text-sm font-bold text-red xl:text-ink2">{{ filled($s->genre) ? $s->genre.' · ' : '' }}প্রতি {{ $s->dayName() }}</span>
                                 <span class="font-serif text-xl font-bold leading-snug group-hover:text-red xl:text-[19px]">{{ $s->title }}</span>
                                 @if ($ep)<span class="line-clamp-1 text-sm text-ink2">{{ $ep->episodeLabel() }}</span>@endif
                             </span>
