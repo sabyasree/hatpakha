@@ -36,7 +36,7 @@ class SerialController extends Controller
             description: $serial->logline ?: "হাতপাখার ধারাবাহিক: {$serial->title}।",
             canonical: $serial->url(),
             noindex: $episodes->isEmpty(),
-            image: $serial->cover_path ? asset($serial->cover_path) : null,
+            image: ($pic = $serial->picture()) ? asset($pic['path']) : null,   // a writer's serial: its episode's picture
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ধারাবাহিক', Url::to('/dharabahik')], [$serial->title, $serial->url()]])],
             shareTitle: $serial->title.' | হাতপাখার ধারাবাহিক',
         );
