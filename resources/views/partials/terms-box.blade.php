@@ -1,0 +1,4 @@
+{{-- D399: the one tick box every new account says yes to, by e-mail sign-up or by Google alike. --}}
+<label class="mb-5 flex items-start gap-3"><input type="checkbox" name="terms" value="1" class="mt-1 h-6 w-6" required @checked(old('terms'))>
+    <span>{{ __('আমি পড়েছি ও মেনে নিচ্ছি:') }} <a href="{{ \App\Support\Url::to('/terms-conditions') }}" class="inline-flex min-h-11 items-center underline" target="_blank">{{ __('শর্তাবলি') }}</a> {{ __('আর') }} <a href="{{ \App\Support\Url::to('/privacy-policy') }}" class="inline-flex min-h-11 items-center underline" target="_blank">{{ __('প্রাইভেসি পলিসি') }}</a>। {{ __('আমার বয়স ১৮ বা তার বেশি, নয়তো বাবা-মা বা অভিভাবকের সম্মতি আছে।') }}</span></label>
+@error('terms')<p class="-mt-3 mb-5 font-bold text-red" role="alert">{{ $message }}</p>@enderror

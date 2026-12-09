@@ -268,6 +268,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [\App\Http\Controllers\Auth\AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/login/google', [\App\Http\Controllers\Auth\AuthController::class, 'google'])->middleware('throttle:20,1')->name('login.google');   // D235
     Route::get('/login/google/callback', [\App\Http\Controllers\Auth\AuthController::class, 'googleCallback'])->middleware('throttle:20,1');
+    Route::get('/login/google/agree', [\App\Http\Controllers\Auth\AuthController::class, 'showGoogleAgree']);   // D399: a new Google account ticks the box first
+    Route::post('/login/google/agree', [\App\Http\Controllers\Auth\AuthController::class, 'googleAgree'])->middleware('throttle:20,1');
     Route::get('/register', [\App\Http\Controllers\Auth\AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [\App\Http\Controllers\Auth\AuthController::class, 'register'])->middleware('throttle:register');
     Route::get('/forgot-password', [\App\Http\Controllers\Auth\AuthController::class, 'showForgot'])->name('password.request');

@@ -572,6 +572,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Language switch nofollow + noindex (D396).
 - [x] Writers' serials show their episode's picture; no stray dot when a serial has no type (D397).
 - [x] Privacy policy and terms: "ছবি ও কপিরাইট" (D398).
+- [x] Sign-up tick box kept with its time; a new Google account ticks it on a "one last step" page; existing accounts marked yes (D399).
+- [x] Privacy policy in 16 sections, live with the terms update and the clean-ups it promises (D400).
 - [ ] Owner (D396): Search Console → Removals → New request → "Remove all URLs with this prefix": https://hatpakha.com/language/
 - [ ] Owner (D395): upload the reel tracks in /desk (Indian Temple first; 5–10 tracks gives variety).
 - [ ] US readers plan items 4–9 (docs/US-READERS-PLAN.md): owner to choose; open decisions there (automatic English pages, own translations, calligraphy font).

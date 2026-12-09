@@ -33,6 +33,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',   // D399
             'password' => 'hashed',
             'role' => Role::class,
             'app_authentication_secret' => 'encrypted',

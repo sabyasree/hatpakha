@@ -38,6 +38,7 @@ Schedule::call(fn () => \App\Models\Post::where('status', 'published')->where('u
 Schedule::call(function () {
     \App\Support\ReadingHistory::prune();
     \App\Support\SiteErrors::prune();   // D191: errors older than thirty days
+    \App\Support\Retention::prune();    // D399: newsletter clicks and answered chat questions, a year
 })->name('old reading history')->dailyAt('03:45')->timezone('Asia/Kolkata');   // D166: a year old is deleted
 Schedule::call(fn () => \App\Models\SentLetter::where('sent_at', '<', now()->subYears(2))->delete())->name('old letters')->dailyAt('03:40')->timezone('Asia/Kolkata');   // D161: copies of letters to writers are kept two years
 Schedule::call(fn () => \App\Support\IssueEbook::buildDue())->name('ebooks')->dailyAt('04:20')->timezone('Asia/Kolkata')->withoutOverlapping(60);   // each issue's e-book, rebuilt when its pieces change; waits for the owner's approval

@@ -92,8 +92,24 @@ class BackupDatabase extends Command
         foreach (array_slice($all, $keep) as $old) {
             @unlink($old);
         }
+        self::dropOld($dir);
         $this->info(sprintf('Backed up %d rows to %s (%.1f MB)', $rows, $file, filesize($file) / 1048576));
 
         return self::SUCCESS;
+    }
+
+    /**
+     * D399: the privacy policy promises that deleted data leaves the backups within 30 days. Any backup older than
+     * that goes, whatever its kind, except the newest one of all (a site is never left with no backup).
+     */
+    public static function dropOld(string $dir): void
+    {
+        $all = glob($dir.'/db-*.sql.gz') ?: [];
+        usort($all, fn ($a, $b) => strcmp(basename($b), basename($a)));   // newest first: names start with the date
+        foreach (array_slice($all, 1) as $file) {
+            if (preg_match('/^db-(\d{8}-\d{6})-/', basename($file), $m) && \Illuminate\Support\Carbon::createFromFormat('Ymd-His', $m[1])->lt(now()->subDays(30))) {
+                @unlink($file);
+            }
+        }
     }
 }
