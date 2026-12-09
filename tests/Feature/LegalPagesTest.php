@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Page;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -11,6 +13,8 @@ use Tests\TestCase;
  */
 class LegalPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_the_linked_pages_ship_with_the_code(): void
     {
         foreach (['privacy-policy', 'terms-conditions', 'contact-us', 'about-hatpakha'] as $slug) {
@@ -18,5 +22,31 @@ class LegalPagesTest extends TestCase
             $this->assertFileExists($file, $slug);
             $this->assertGreaterThan(200, strlen((string) file_get_contents($file)), $slug.' has real text');
         }
+    }
+
+    /** D398 (owner, 2026-12-09): images people upload are their responsibility; a copyright problem means removal at once. */
+    public function test_both_pages_say_who_answers_for_images(): void
+    {
+        foreach (['privacy-policy', 'terms-conditions'] as $slug) {
+            $html = (string) file_get_contents(base_path('database/content/pages/'.$slug.'.html'));
+            $this->assertStringContainsString('ছবি ও কপিরাইট', $html, $slug);
+            $this->assertStringContainsString('হাতপাখা সেই দায় নেয় না', $html, $slug);
+            $this->assertStringContainsString('আগে না জানিয়েই', $html, $slug);
+            $this->assertStringContainsString('শুধু সেগুলোর দায় হাতপাখার', $html, $slug);
+        }
+    }
+
+    public function test_a_page_edited_in_the_desk_gets_the_section_and_keeps_its_words(): void
+    {
+        Page::where('slug', 'privacy-policy')->delete();
+        $page = Page::create(['slug' => 'privacy-policy', 'title' => 'গোপনীয়তা নীতি', 'status' => 'published',
+            'body_html' => '<p>নিজের লেখা কথা।</p><h2>কার সঙ্গে তথ্য ভাগ হয়</h2><p>কারও সঙ্গে নয়।</p>']);
+        $page->forceFill(['edited_in_desk_at' => now()])->save();
+        (require base_path('database/migrations/2026_12_09_000100_pages_images_copyright.php'))->up();
+        $html = (string) $page->fresh()->body_html;
+        $this->assertStringContainsString('নিজের লেখা কথা।', $html, 'The desk edit is kept');
+        $this->assertLessThan(strpos($html, 'কার সঙ্গে তথ্য ভাগ হয়'), strpos($html, 'ছবি ও কপিরাইট'), 'Added before the sharing section');
+        (require base_path('database/migrations/2026_12_09_000100_pages_images_copyright.php'))->up();
+        $this->assertSame(1, substr_count((string) $page->fresh()->body_html, 'ছবি ও কপিরাইট'), 'Never twice');
     }
 }
