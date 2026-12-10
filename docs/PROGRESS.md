@@ -596,7 +596,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] From December: issues hold real writers' pieces and the desk's editorial only; planner offers real writers only, with quality scores
 - [x] "লেখা বদলান" in /desk: change single pieces of an issue
 - [x] Print review by magazine designer, editor, publisher and graphic designer; fixes made; cover as one spread with 3 mm bleed
-- [ ] Owner: set PRINT_EDITOR, PRINT_PUBLISHER, PRINT_PRINTER, PRINT_PRICE, PRINT_CONTACT in ENV_FILE (values with spaces in double quotes)
+- [x] Print details (price, editor, publisher, printer, contact) in /desk → issue → বই → ছাপার তথ্য; contact editor@hatpakha.com
+- [ ] Owner: fill the price, editor, publisher (name, address) and printer (after ordering) in ছাপার তথ্য
 - [ ] Owner: PRGI registration for the paper edition; ask ISSN India whether 2321-3035 covers print; confirm the printer's cover format (spread 302 × 216 mm) and colour (RGB or CMYK)
 - [ ] Fix the November/December editorial placeholders "[পর্ব-তালিকার লিংক]" (the print page lists them)
 - [ ] Later: baseline grid, "next issue" line on the back cover

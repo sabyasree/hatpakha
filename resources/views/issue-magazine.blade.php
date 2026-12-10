@@ -14,8 +14,8 @@
     $date = $issue->published_at ? Bn::date($issue->published_at->copy()->setTimezone('Asia/Kolkata')) : null;
     $qr = fn (string $path) => \App\Support\IssueBook::qr(\App\Support\Url::to($path));
     // The imprint (D402, PRP Act 2023): real values from settings only; the page warns while one is missing
-    $pr = (array) config('app.print');
-    $missing = collect(['editor' => 'সম্পাদকের নাম (PRINT_EDITOR)', 'publisher' => 'প্রকাশক ও স্বত্বাধিকারী (PRINT_PUBLISHER)', 'printer' => 'মুদ্রক ও মুদ্রণের স্থান (PRINT_PRINTER)', 'price' => 'দাম (PRINT_PRICE)', 'contact' => 'যোগাযোগের ঠিকানা (PRINT_CONTACT)'])
+    $pr = \App\Support\PrintInfo::all();   // set in /desk (ছাপার তথ্য)
+    $missing = collect(['editor' => 'সম্পাদকের নাম', 'publisher' => 'প্রকাশক ও স্বত্বাধিকারী', 'printer' => 'মুদ্রক ও মুদ্রণের স্থান', 'price' => 'দাম'])
         ->filter(fn ($label, $k) => blank($pr[$k] ?? null))->values()->all();
     $signer = $editorial?->authors?->firstWhere('is_desk', false)?->publicName() ?: ($pr['editor'] ?? null) ?: 'হাতপাখা সম্পাদকমণ্ডলী';
     $tagline = 'বাংলা সাহিত্যের মাসিক পত্রিকা';
@@ -145,7 +145,7 @@
     <p data-status>পাতা সাজানো হচ্ছে…</p>
     <noscript><p>পাতা সাজাতে জাভাস্ক্রিপ্ট চালু রাখুন।</p></noscript>
 </div>
-<div data-out data-max="{{ \App\Support\IssueBook::PRINT_PAGES }}" data-issue="{{ $issue->title }}" data-missing='@json($missing)'></div>
+<div data-out data-max="{{ \App\Support\IssueBook::PRINT_PAGES }}" data-issue="{{ $issue->title }}" data-missing="{{ json_encode($missing, JSON_UNESCAPED_UNICODE) }}"></div>
 <template data-orn>{!! $orn !!}</template>
 
 <div class="pr-src" data-src>
@@ -277,6 +277,6 @@
         <div data-unit="note"><div class="nt">@if ($q = $qr($n[2]))<img src="{{ $q }}" alt="">@endif<div><h3>{{ $n[0] }}</h3><p>{{ $n[1] }}</p><p class="ad">{{ $n[3] }}</p></div></div></div>
     @endforeach
 </div>
-<script src="{{ asset('js/hp-print.js') }}?v=2" defer></script>
+<script src="{{ asset('js/hp-print.js') }}?v=3" defer></script>
 </body>
 </html>

@@ -34,6 +34,24 @@ class EditIssue extends EditRecord
                     }),
                 Action::make('print')->label(__('ছাপার PDF (A5, ভেতরে সাদা-কালো)'))->icon('heroicon-o-printer')
                     ->url(fn (Issue $record) => route('issue.print', $record))->openUrlInNewTab(),
+                // D402: the printed issue's imprint and price, kept for every issue (owner: "add the price in the desk")
+                Action::make('printInfo')->label(__('ছাপার তথ্য (দাম, সম্পাদক, প্রকাশক, মুদ্রক)'))->icon('heroicon-o-identification')
+                    ->visible(fn () => auth()->user()?->hasRole(Role::Admin) ?? false)
+                    ->fillForm(fn () => \App\Support\PrintInfo::all())
+                    ->schema([
+                        \Filament\Forms\Components\TextInput::make('price')->label(__('দাম (টাকা)'))->numeric()->minValue(1)->maxValue(9999)->prefix('₹')
+                            ->helperText(__('প্রচ্ছদে আর প্রথম পাতার পেছনে ছাপা হয়। খালি রাখলে দাম ছাপা হয় না।')),
+                        \Filament\Forms\Components\TextInput::make('editor')->label(__('সম্পাদক'))->maxLength(120),
+                        \Filament\Forms\Components\TextInput::make('publisher')->label(__('প্রকাশক ও স্বত্বাধিকারী (নাম, ঠিকানা)'))->maxLength(250),
+                        \Filament\Forms\Components\TextInput::make('printer')->label(__('মুদ্রক (ছাপাখানার নাম, শহর)'))->maxLength(250)
+                            ->helperText(__('যে ছাপাখানা ছাপবে, অর্ডার দেওয়ার পর লিখুন।')),
+                        \Filament\Forms\Components\TextInput::make('contact')->label(__('যোগাযোগ'))->maxLength(200),
+                    ])
+                    ->action(function (array $data) {
+                        \App\Support\PrintInfo::save($data);
+                        \App\Models\AuditLog::record('print.info_saved', null, ['by' => auth()->id()]);
+                        Notification::make()->title(__('ছাপার তথ্য রাখা হলো'))->success()->send();
+                    }),
                 Action::make('listing')->label(__('Google Play Books-এর তথ্য'))->icon('heroicon-o-book-open')->slideOver()
                     ->fillForm(fn (Issue $record) => ['book_description' => $record->book_description, 'book_keywords' => $record->book_keywords])
                     ->schema(fn (Issue $record) => [
