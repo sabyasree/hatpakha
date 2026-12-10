@@ -32,7 +32,7 @@ class EditIssue extends EditRecord
 
                         return response()->download($path, 'hatpakha-'.$record->slug.'.epub', ['Content-Type' => 'application/epub+zip'])->deleteFileAfterSend();
                     }),
-                Action::make('print')->label(__('ছাপার PDF বানান (ব্রাউজারে)'))->icon('heroicon-o-printer')
+                Action::make('print')->label(__('ছাপার PDF (A5, ভেতরে সাদা-কালো)'))->icon('heroicon-o-printer')
                     ->url(fn (Issue $record) => route('issue.print', $record))->openUrlInNewTab(),
                 Action::make('listing')->label(__('Google Play Books-এর তথ্য'))->icon('heroicon-o-book-open')->slideOver()
                     ->fillForm(fn (Issue $record) => ['book_description' => $record->book_description, 'book_keywords' => $record->book_keywords])

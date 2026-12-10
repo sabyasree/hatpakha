@@ -54,7 +54,18 @@ class IssueBookTest extends TestCase
         $issue = $this->issue();
         $this->get('/issue-print/'.$issue->id.'/')->assertRedirect();
         $this->actingAs(User::factory()->create(['role' => Role::Writer]))->get('/issue-print/'.$issue->id.'/')->assertForbidden();
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]))->get('/issue-print/'.$issue->id.'/')->assertOk()->assertSee('Save as PDF')->assertSee('নবান্ন');
+        $this->actingAs(User::factory()->create(['role' => Role::Editor]))->get('/issue-print/'.$issue->id.'/')->assertOk()
+            ->assertSee('data-mag-print="'.IssueBook::PRINT_PAGES.'"', false)->assertSee('ছাপার জন্য')->assertSee('নবান্ন')->assertSee('hatpakha.com/submit');
+    }
+
+    /** D402: the printed issue's page estimate, used by the issue planner to stay within 48 pages. */
+    public function test_print_page_estimate_grows_with_the_text(): void
+    {
+        $short = $this->makePost(['status' => 'published', 'slug' => 'chhoto', 'body_html' => '<p>'.str_repeat('শব্দ ', 200).'</p>']);
+        $long = $this->makePost(['status' => 'published', 'slug' => 'boro', 'body_html' => '<p>'.str_repeat('শব্দ ', 4000).'</p>']);
+        $this->assertEqualsWithDelta(1.45, IssueBook::piecePages($short), 0.01);
+        $this->assertGreaterThan(IssueBook::PRINT_PAGES / 2, IssueBook::printPages(collect([$long->load('authors')])));
+        $this->assertLessThan(IssueBook::printPages(collect([$long->load('authors')])), IssueBook::printPages(collect([$short->load('authors')])));
     }
     /** D275: a serial in an issue carries its episodes of the month, and the last one says where the rest is. */
     public function test_a_serial_in_an_issue_carries_its_month_of_episodes_and_where_the_rest_is(): void
@@ -88,7 +99,7 @@ class IssueBookTest extends TestCase
         $this->get('/sonkha/2026-12/boi/')->assertSee('পর্ব ৪ থেকে বাকি গল্প পড়ুন হাতপাখার সাইটে।')->assertSee('সব পর্ব পড়ুন →')->assertSee('class="mag-qr"', false);
         // D276: on paper the place is written out in words, with a QR code; January's issue says where the start is
         $this->actingAs(User::factory()->create(['role' => Role::Editor]))->get('/issue-print/'.$issue->id.'/')->assertOk()
-            ->assertSee('ধারাবাহিক: লাল কাচ (পর্ব ১–৩)')->assertSee('/dharabahik/lal-kach</a>', false)->assertSee('data:image/svg+xml;base64,', false);
+            ->assertSee('ধারাবাহিক · লাল কাচ')->assertSee('পর্ব ৪ থেকে বাকি গল্প পড়ুন হাতপাখার সাইটে।')->assertSee('class="mag-qr"', false);
         $jan = Issue::where('slug', '2027-01')->first();
         $this->makePost(['status' => 'published', 'slug' => 'lal-kach-6', 'title' => 'লাল কাচ (পর্ব 6): দৃশ্য 6', 'serial_id' => $serial->id, 'episode_no' => 6, 'published_at' => '2027-01-03 03:30:00', 'issue_id' => $jan->id]);
         // D278: January does not carry the serial again (December did); readers go on on the site

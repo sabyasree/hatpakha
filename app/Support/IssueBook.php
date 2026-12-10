@@ -18,6 +18,31 @@ final class IssueBook
     /** D278: a serial brings at most this many episodes into one issue; the box after them says where the rest is. */
     public const MAX_EPISODES = 3;
 
+    /** D402: the printed monthly issue (A5, saddle-stitched, black-and-white inside) has at most this many inside pages. */
+    public const PRINT_PAGES = 48;
+
+    /**
+     * D402: about how many inside pages the printed A5 issue needs (the print page lays it out exactly). Measured on
+     * the Hemanta 1433 issue (9 pieces, 3,700 words, a picture each: 32 pages): a piece takes about 0.45 page for its
+     * picture and title plus a page for every 200 words; each section has an opener page; the inside cover, the
+     * contents and the writers' page come on top. $extra adds pages not yet written (the planner's editorial).
+     */
+    public static function printPages(Collection $pieces, int $extra = 0): int
+    {
+        $body = $pieces->sum(fn (Post $p) => self::piecePages($p));
+        $sections = $pieces->map(fn (Post $p) => $p->section_id)->unique()->count();
+        $contents = (int) ceil(($pieces->count() + $sections) / 10);
+        $writers = $pieces->flatMap(fn (Post $p) => $p->authors->where('is_desk', false))->unique('id')->count();
+
+        return (int) ceil(1 + $contents + $sections + $body + ($writers ? ceil($writers / 6) : 0) + $extra);
+    }
+
+    /** D402: the printed pages of one piece (picture and title, then about 200 words a page). */
+    public static function piecePages(Post $p): float
+    {
+        return 0.45 + count(preg_split('/\s+/u', trim(strip_tags(str_replace('<', ' <', (string) $p->body_html))), -1, PREG_SPLIT_NO_EMPTY)) / 200;
+    }
+
     /** Editorial first (if published), then the issue's published pieces in publishing order. */
     public static function pieces(Issue $issue): Collection
     {

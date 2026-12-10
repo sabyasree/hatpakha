@@ -389,7 +389,7 @@ class ArchiveController extends Controller
      * or in the AI editor's proposal, whatever their state), the editorial even as a draft, the designer's proposed cover.
      * Editors only, never cached, never indexed.
      */
-    public function issuePreview(Request $request, Issue $issue)
+    public function issuePreview(Request $request, Issue $issue, bool $print = false)
     {
         abort_unless($request->user()?->hasRole(\App\Enums\Role::Editor), 403);
         $ids = (array) ($issue->ai_plan['post_ids'] ?? []);
@@ -402,8 +402,19 @@ class ArchiveController extends Controller
         $pieces = ($editorial ? collect([$editorial]) : collect())->concat($rest)->values();
         $writers = $rest->flatMap(fn ($p) => $p->authors->where('is_desk', false))->unique('id')->values();
 
-        return response()->view('magazine', compact('issue', 'pieces', 'editorial', 'rest', 'writers') + ['preview' => true])
+        return response()->view('magazine', compact('issue', 'pieces', 'editorial', 'rest', 'writers') + ['preview' => true, 'print' => $print])
             ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    /**
+     * D402 (owner: "make the dec sonkha like this… under 48 pages… inside black and white"): the issue as a printer's
+     * A5 book, laid out by the same page engine as the book view. Inside pages in black and white, padded to a multiple
+     * of four (saddle stitching) and checked against IssueBook::PRINT_PAGES; the colour cover is its own file.
+     * Same pieces as the desk preview, so an issue can go to the printer before its day.
+     */
+    public function issuePrint(Request $request, Issue $issue)
+    {
+        return $this->issuePreview($request, $issue, true);
     }
 
     /** The issue as a book (D68). Same text as the pieces' own pages, so noindex with the issue as canonical. */

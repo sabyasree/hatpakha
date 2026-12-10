@@ -587,3 +587,10 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: decide the font weight (CLS) item from D379; create AdSense units ADSENSE_SLOT_TOOL and ADSENSE_SLOT_TOOL_FAQ.
 - [ ] Tools next: check Search Console for tool queries a month after launch (pre-2019 dates, share pictures and the typing test: done, D377)
 - [x] Footer refinements (D375b): খুঁজে পড়ুন its own column; প্রতিদিন and হাতপাখা সম্পর্কে headings; one install button per device; English in the bottom line.
+
+## Printed monthly issue (D402), 2026-12-10
+- [x] /desk "ছাপার PDF": A5, black-and-white inside, colour cover as its own file, padded to a multiple of 4, 48-page warning
+- [x] Issue planner keeps an issue within 48 printed pages
+- [x] Static print fonts in public/fonts/print/
+- [ ] Owner to approve the magazine design mockup; then build it (title page, imprint, one-page contents, section rules, flowing pieces, justified text, drop caps, end marks, outer folios, mirrored margins, cover bleed) and use the static fonts
+- [ ] November editorial has "[পর্ব-তালিকার লিংক]" placeholders on the live site: owner to fix in /desk (or ask Claude)

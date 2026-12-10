@@ -152,11 +152,78 @@
         .mag-source { background: #FFFBF4; max-width: 720px; margin: 0 auto; padding: 1.5rem; height: calc(100% - 52px); overflow: auto; }
         .mag-ready .mag-source { display: none; }
     </style>
+    @if ($print ?? false)
+        {{-- D402: the printer's book. A5 pages one under another; the inside in black and white, the cover in colour. --}}
+        <style>
+            @page { size: 148mm 210mm; margin: 0; }
+            html, body { height: auto; }
+            body.mag-printing { overflow: auto; background: #E8DCCB; }
+            .mag-printing .mag { position: static; height: auto; display: block; }
+            .mag-printing .mag-bar, .mag-printing .mag-nav, .mag-printing .mag-hint { display: none !important; }
+            .mag-printing .mag-stage { position: absolute; left: -99999px; height: 0; }
+            .pr-panel { max-width: 760px; margin: 16px auto; padding: 16px 20px; background: #FFFBF4; border: 2px solid #13212C; border-radius: 12px; font-family: 'Anek Bangla', sans-serif; color: #13212C; }
+            .pr-panel h1 { font-size: 1.3rem; margin: 0 0 .4rem; }
+            .pr-panel p { margin: .35rem 0; }
+            .pr-panel .pr-big { font-size: 1.15rem; font-weight: 800; }
+            .pr-panel .pr-over { background: #CB1B32; color: #fff; padding: .6rem .8rem; border-radius: 8px; font-weight: 700; }
+            .pr-panel .pr-ok { background: #DDF1FA; border-left: 4px solid #2DAAE2; padding: .5rem .8rem; border-radius: 6px; }
+            .pr-panel button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; margin: .3rem .4rem .3rem 0; }
+            .pr-panel .pr-in { background: #13212C; color: #fff; border: 0; }
+            .pr-panel .pr-cv { background: #CB1B32; color: #fff; border: 0; }
+            .pr-panel table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: .4rem; }
+            .pr-panel td { border-top: 1px solid #E8DCCB; padding: .25rem .3rem; } .pr-panel td:last-child { text-align: right; white-space: nowrap; }
+            .pr-panel details { margin-top: .6rem; }
+            .pr-label { max-width: 148mm; margin: 22px auto 6px; font: 700 .85rem 'Anek Bangla', sans-serif; color: #13212C; }
+            .pr-pages .mag-page { margin: 0 auto 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); background: #FFFBF4; position: relative; overflow: hidden; }
+            /* Inside pages: black and white only (the printer's "B&W interior") */
+            .pr-bw .mag-page { background: #fff; color: #000000; }
+            .pr-bw .mag-head, .pr-bw .mag-foot, .pr-bw .mag-by, .pr-bw .mag-mark, .pr-bw figcaption, .pr-bw .mag-credit, .pr-bw .mag-serial-start,
+            .pr-bw .mag-contents li a .t small, .pr-bw .mag-writers p { color: #000000 !important; }
+            .pr-bw .mag-head, .pr-bw .mag-foot { border-color: #000000; }
+            .pr-bw .mag-head span:last-child, .pr-bw .mag-kicker, .pr-bw .mag-brand, .pr-bw .mag-serial-end b, .pr-bw .mag-contents h3,
+            .pr-bw .mag-foot .mag-pn, .pr-bw .mag-addr, .pr-bw a, .pr-bw .mag-inside p, .pr-bw .mag-h { color: #000000 !important; }
+            .pr-bw a { text-decoration: none; }
+            .pr-bw .mag-by::after { border-color: #000000; }
+            .pr-bw img { filter: grayscale(1); }
+            .pr-bw .mag-vignette img { box-shadow: none; }
+            .pr-bw .mag-writer-photo { border-color: #000000; }
+            .pr-bw .mag-contents li a { min-height: 0; }
+            .pr-bw .mag-contents li a .dots { border-color: #000000; }
+            .pr-bw .mag-opener-in, .pr-bw .mag-opener-ed { background: #fff; border-top: 2.5mm solid #000000; }
+            .pr-bw .mag-opener-in p, .pr-bw .mag-opener-in h2, .pr-bw .mag-opener-ed .mag-mark, .pr-bw .mag-opener-ed .mag-mark .mag-brand { color: #000000 !important; }
+            .pr-bw .mag-feat-in { background: #fff; }
+            .pr-bw .mag-feature-panel { background: #fff; color: #000000; border-top: 1.5mm solid #000000; }
+            .pr-bw .mag-feature-panel .mag-h, .pr-bw .mag-feature-panel .mag-kicker, .pr-bw .mag-feature-by, .pr-bw .mag-feature-panel .mag-credit { color: #000000 !important; }
+            .pr-bw .mag-serial-end { background: #fff; border-color: #000000; }
+            .pr-bw .mag-read-on { background: #000000; color: #fff !important; }
+            .pr-filler .mag-body { display: flex; flex-direction: column; justify-content: center; text-align: center; font-family: 'Anek Bangla', sans-serif; gap: 1.4em; }
+            .pr-filler h2 { font: 800 1.5em/1.2 'Anek Bangla', sans-serif; margin: 0; }
+            .pr-filler p { margin: 0; }
+            .pr-filler img { width: 26mm; height: 26mm; display: block; margin: .5em auto 0; }
+            .pr-filler .pr-addr { font-weight: 700; font-size: 1.1em; }
+            @media print {
+                body.mag-printing { background: #fff; }
+                .pr-panel, .pr-label { display: none !important; }
+                .pr-pages .mag-page { margin: 0; box-shadow: none; break-after: page; }
+                .pr-pages .mag-page:last-child { break-after: auto; }
+                .pr-only-cover .pr-inside, .pr-only-inside .pr-cover { display: none !important; }
+            }
+        </style>
+    @endif
 </head>
 <body>
 @php($preview = $preview ?? false)
-<div class="mag" data-mag="{{ $preview ? 'preview-' : '' }}{{ $issue->slug }}" data-title="{{ $issue->title }}">
-    @if ($preview)
+@php($print = $print ?? false)
+<div class="mag" data-mag="{{ $preview ? 'preview-' : '' }}{{ $issue->slug }}" data-title="{{ $issue->title }}" @if ($print) data-mag-print="{{ \App\Support\IssueBook::PRINT_PAGES }}" @endif>
+    @if ($print)
+        <div class="pr-panel" data-print-panel>
+            <h1>ছাপার জন্য: {{ $issue->title }}</h1>
+            <p data-print-status>পাতা সাজানো হচ্ছে…</p>
+            <noscript><p>পাতা সাজাতে জাভাস্ক্রিপ্ট চালু রাখুন।</p></noscript>
+        </div>
+        <div class="pr-pages" data-print-out></div>
+    @endif
+    @if ($preview && ! $print)
         {{-- Desk preview (owner, 2026-11-12): how the issue will look, before readers can see it --}}
         <div class="mag-preview" role="status">খসড়া দেখছেন: পাঠকেরা এখনও এটি দেখতে পান না। খসড়া লেখা আর প্রস্তাবিত প্রচ্ছদও এখানে দেখানো হচ্ছে।</div>
     @endif
@@ -215,7 +282,7 @@
                         <li><a href="#" data-goto="piece-{{ $p->id }}"><span class="t">{{ $p->serial_id && $p->serial ? $p->serial->title.' · '.$p->episodeLabel() : $p->title }}<small>{{ $p->authors->map->publicName()->implode(', ') }}</small></span><span class="dots"></span><span data-pn="piece-{{ $p->id }}"></span></a></li>
                     @endforeach
                 @endforeach
-                @if ($writers)<li><a href="#" data-goto="writers"><span class="t">{{ $w['of'] }} লেখকেরা</span><span class="dots"></span><span data-pn="writers"></span></a></li>@endif
+                @if (count($writers))<li><a href="#" data-goto="writers"><span class="t">{{ $w['of'] }} লেখকেরা</span><span class="dots"></span><span data-pn="writers"></span></a></li>@endif
             </ol>
         </section>
         @if ($editorial || $issue->editor_note)
@@ -236,7 +303,7 @@
                 @include('partials.magazine-piece', ['p' => $p, 'sec' => $sec, 'end' => in_array($p->id, $runEnds, true) ? \App\Support\IssueBook::serialEnd($p, $issue) : null, 'start' => in_array($p->id, $runStarts, true) ? \App\Support\IssueBook::serialStart($p) : null])
             @endforeach
         @endforeach
-        @if ($writers)
+        @if (count($writers))
             <section data-kind="writers" data-section="লেখকেরা" data-anchor="writers">
                 <p class="mag-kicker">{{ $w['of'] }}</p>
                 <h2 class="mag-h">লেখকেরা</h2>
@@ -252,6 +319,20 @@
                 @endforeach
             </section>
         @endif
+        @if ($print)
+            {{-- D402: a page that fills the printed book up to a multiple of four (used only when a page is free) --}}
+            <section data-kind="filler" data-head="none">
+                <div class="pr-filler-in" style="display:contents">
+                    <p style="font-family:'Galada',cursive;font-size:2.4em;margin:0">হাতপাখা</p>
+                    <div><h2>আপনার লেখাও পাঠান</h2><p>কবিতা, গল্প, প্রবন্ধ, ভ্রমণকথা। প্রকাশ সবসময় বিনামূল্যে।</p>
+                        @if ($qr = \App\Support\IssueBook::qr(\App\Support\Url::to('/submit')))<img src="{{ $qr }}" alt="">@endif
+                        <p class="pr-addr">hatpakha.com/submit</p></div>
+                    <div><h2>রোজের খেলা আর পত্রিকা-কুইজ</h2><p>শব্দের খেলা, ধাঁধা, আর প্রতি সপ্তাহে এই পত্রিকার লেখা নিয়ে কুইজ।</p>
+                        <p class="pr-addr">hatpakha.com/khela</p></div>
+                    <p style="font-size:.8em">ISSN 2321-3035 · ২০১২ থেকে</p>
+                </div>
+            </section>
+        @endif
         <section data-kind="back" data-head="none">
             <div class="mag-back-in">
                 <p style="font-family:'Galada',cursive;font-size:3em;margin:0;color:#FFFBF4">হাতপাখা</p>
@@ -263,6 +344,6 @@
         </section>
     </div>
 </div>
-<script src="{{ asset('js/hp-magazine.js') }}?v=5" defer></script>
+<script src="{{ asset('js/hp-magazine.js') }}?v=6" defer></script>
 </body>
 </html>

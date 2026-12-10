@@ -93,7 +93,7 @@
         document.body.appendChild(stage);
         const out = [];
         source.querySelectorAll(':scope > [data-kind]').forEach((sec) => {
-            const fixed = ['cover', 'inside', 'opener', 'feature', 'back', 'blank'].includes(sec.dataset.kind);
+            const fixed = ['cover', 'inside', 'opener', 'feature', 'back', 'blank', 'filler'].includes(sec.dataset.kind);
             if (fixed) {
                 const p = newPage(sec, 'mag-' + sec.dataset.kind);
                 p.querySelector('.mag-body').innerHTML = sec.innerHTML;
@@ -228,6 +228,77 @@
         cur = Math.min(at, spread ? leaves.length : leaves.length - 1);
         place();
     };
+
+    // ---- 3b. The printer's book (D402) ------------------------------------------------------------------------
+    // A5 pages one under another: the inside in black and white, padded to a multiple of four for saddle stitching
+    // and checked against the page limit; the front and back cover in colour, as a separate file for the printer.
+    if (root.hasAttribute('data-mag-print')) {
+        const max = Number(root.dataset.magPrint) || 48;
+        const out = root.querySelector('[data-print-out]');
+        const status = root.querySelector('[data-print-status]');
+        document.body.classList.add('mag-printing');
+        source.hidden = true;
+        const A5 = { w: 148 / 25.4 * 96, h: 210 / 25.4 * 96 };   // 148 × 210 mm in CSS pixels
+        const blank = (cls) => { const b = document.createElement('div'); b.className = 'mag-page mag-blank ' + (cls || ''); b.innerHTML = '<div class="mag-body"></div>'; return b; };
+        const make = () => {
+            size = 14.5;   // about 11 pt: the usual size for a printed A5 book
+            const all = paginate(A5).filter((p) => !(p.classList.contains('mag-blank') && !p.dataset.anchor));
+            const cover = all.filter((p) => p.classList.contains('mag-cover'));
+            const backs = all.filter((p) => p.classList.contains('mag-back'));
+            const fillers = all.filter((p) => p.classList.contains('mag-filler'));
+            const inside = all.filter((p) => !cover.includes(p) && !backs.includes(p) && !fillers.includes(p));
+            const used = inside.length;
+            // Pieces and their pages, for the editor who has to make room
+            const rows = [];
+            inside.forEach((p, i) => {
+                if (p.dataset.anchor) rows.push({ name: (p.querySelector('.mag-h') || p.querySelector('h2') || {}).textContent || p.dataset.anchor, from: i + 1, n: 0 });
+                if (rows.length) rows[rows.length - 1].n++;
+            });
+            const total = Math.ceil(used / 4) * 4;
+            for (let i = used; i < total; i++) {
+                const f = i === total - 1 && fillers[0] ? fillers[0] : blank();
+                f.classList.add('pr-filler');
+                inside.push(f);
+            }
+            inside.forEach((p, i) => { const n = p.querySelector('.mag-pn'); if (n) n.textContent = bn.format(i + 1); });
+            out.innerHTML = '';
+            out.style.setProperty('--pw', A5.w + 'px');
+            out.style.setProperty('--ph', A5.h + 'px');
+            out.style.fontSize = size + 'px';
+            const group = (cls, label, list) => {
+                const l = document.createElement('p'); l.className = 'pr-label ' + cls; l.textContent = label; out.appendChild(l);
+                const g = document.createElement('div'); g.className = cls; list.forEach((p) => g.appendChild(p)); out.appendChild(g);
+            };
+            group('pr-cover', 'প্রচ্ছদ (রঙিন): সামনে আর পেছনে', cover.concat(backs));
+            group('pr-inside pr-bw', 'ভেতরের পাতা (সাদা-কালো): ' + bn.format(total) + ' পাতা', inside);
+            const over = total > max;
+            status.innerHTML = '';
+            const say = (html, cls) => { const p = document.createElement('p'); if (cls) p.className = cls; p.innerHTML = html; status.appendChild(p); };
+            say('ভেতরের পাতা: <b>' + bn.format(total) + '</b> (লেখা ও সূচি ' + bn.format(used) + ', খালি বা ঘোষণা ' + bn.format(total - used) + ')', 'pr-big');
+            if (over) say('সীমা ' + bn.format(max) + ' পাতা। আরও ' + bn.format(total - max) + ' পাতা কমাতে হবে: নিচের তালিকা দেখে একটি বা দুটি লেখা ডেস্কে সংখ্যা থেকে সরান, তারপর এই পাতা আবার খুলুন।', 'pr-over');
+            else say('ছাপার ফর্মে লিখুন: Number of pages <b>' + total + '</b> · Page size <b>A5</b> · Saddle Stitched · Plain Natural Shade · B&amp;W interior (colored cover).', 'pr-ok');
+            say('দুটি PDF লাগবে। বোতাম চাপুন → গন্তব্য "Save as PDF" → Margins "None" → "Background graphics" চালু → Save।');
+            const btns = document.createElement('p');
+            const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'pr-in'; b1.textContent = '১. ভেতরের পাতা (সাদা-কালো) PDF';
+            const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pr-cv'; b2.textContent = '২. প্রচ্ছদ (রঙিন) PDF';
+            const go = (only) => { document.body.classList.add(only); window.print(); document.body.classList.remove(only); };
+            b1.addEventListener('click', () => go('pr-only-inside'));
+            b2.addEventListener('click', () => go('pr-only-cover'));
+            btns.append(b1, b2);
+            status.appendChild(btns);
+            const d = document.createElement('details');
+            if (over) d.open = true;
+            d.innerHTML = '<summary>কোন লেখা কত পাতা</summary><table><tbody></tbody></table>';
+            rows.forEach((r) => { const tr = document.createElement('tr'); tr.innerHTML = '<td></td><td></td>'; tr.children[0].textContent = r.name.trim(); tr.children[1].textContent = 'পাতা ' + bn.format(r.from) + ' · ' + bn.format(r.n) + ' পাতা'; d.querySelector('tbody').appendChild(tr); });
+            status.appendChild(d);
+            root.dataset.printPages = String(total);   // read by the page check in tests and by the PDF job
+            root.dataset.printOver = over ? '1' : '0';
+        };
+        const faces = ['400 15px "Noto Serif Bengali"', '700 15px "Noto Serif Bengali"', '600 15px "Anek Bangla"', '700 15px "Anek Bangla"', '800 15px "Anek Bangla"', '400 15px "Galada"'];
+        const ready = document.fonts ? Promise.all(faces.map((f) => document.fonts.load(f, 'অক').catch(() => null))).then(() => document.fonts.ready) : Promise.resolve();
+        ready.then(make);
+        return;
+    }
 
     // ---- 4. Controls ----------------------------------------------------------------------------------------------
     nextBtn.addEventListener('click', next);
