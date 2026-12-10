@@ -215,7 +215,7 @@
                         <li><a href="#" data-goto="piece-{{ $p->id }}"><span class="t">{{ $p->serial_id && $p->serial ? $p->serial->title.' · '.$p->episodeLabel() : $p->title }}<small>{{ $p->authors->map->publicName()->implode(', ') }}</small></span><span class="dots"></span><span data-pn="piece-{{ $p->id }}"></span></a></li>
                     @endforeach
                 @endforeach
-                @if ($writers)<li><a href="#" data-goto="writers"><span class="t">{{ $w['of'] }} লেখকেরা</span><span class="dots"></span><span data-pn="writers"></span></a></li>@endif
+                @if (count($writers))<li><a href="#" data-goto="writers"><span class="t">{{ $w['of'] }} লেখকেরা</span><span class="dots"></span><span data-pn="writers"></span></a></li>@endif
             </ol>
         </section>
         @if ($editorial || $issue->editor_note)
@@ -236,7 +236,7 @@
                 @include('partials.magazine-piece', ['p' => $p, 'sec' => $sec, 'end' => in_array($p->id, $runEnds, true) ? \App\Support\IssueBook::serialEnd($p, $issue) : null, 'start' => in_array($p->id, $runStarts, true) ? \App\Support\IssueBook::serialStart($p) : null])
             @endforeach
         @endforeach
-        @if ($writers)
+        @if (count($writers))
             <section data-kind="writers" data-section="লেখকেরা" data-anchor="writers">
                 <p class="mag-kicker">{{ $w['of'] }}</p>
                 <h2 class="mag-h">লেখকেরা</h2>

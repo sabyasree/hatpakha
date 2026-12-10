@@ -193,11 +193,7 @@ Route::get('/sonkha/{slug}/boi', [ArchiveController::class, 'issueBook'])->where
 // Owner (2026-11-12, later): readers read the issue on the site only; no e-book download for now (the EPUB stays in /desk).
 Route::get('/post-preview/{post}', [\App\Http\Controllers\PostController::class, 'preview'])->middleware('auth')->name('post.preview');   // D251: desk preview before publishing
 Route::get('/issue-preview/{issue}', [ArchiveController::class, 'issuePreview'])->middleware('auth')->name('issue.preview');   // desk preview before publishing (2026-11-12)
-Route::get('/issue-print/{issue}', function (\App\Models\Issue $issue) {   // D68: print-ready book for "Save as PDF" (editors only)
-    abort_unless(auth()->user()?->hasRole(\App\Enums\Role::Editor), 403);
-
-    return view('issue-print', ['issue' => $issue, 'pieces' => \App\Support\IssueBook::pieces($issue)]);
-})->middleware('auth')->name('issue.print');
+Route::get('/issue-print/{issue}', [ArchiveController::class, 'issuePrint'])->middleware('auth')->name('issue.print');   // D68, D402: the printer's A5 book (editors only)
 
 // Certificate verification (public, read-only)
 Route::get('/certificate/{code}', CertificateController::class)->where('code', '[A-Z0-9]{6,16}')->name('certificate');

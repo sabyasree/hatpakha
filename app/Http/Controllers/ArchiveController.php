@@ -354,7 +354,7 @@ class ArchiveController extends Controller
     public function issue(Request $request, string $slug)
     {
         $issue = Issue::where('slug', $slug)->live()->firstOrFail();   // D272: from its day only
-        $posts = \App\Support\IssueBook::withSerials($issue, $issue->posts()->published()->with(['authors', 'section', 'serial'])->orderBy('section_id')->orderBy('published_at')->get());   // D275
+        $posts = \App\Support\IssueBook::withSerials($issue, \App\Support\IssueBook::realWriters($issue, $issue->posts()->published()->with(['authors', 'section', 'serial'])->orderBy('section_id')->orderBy('published_at')->get()));   // D275, D402
         // D347 (SEO audit): an issue without the editor's note says what is in it, instead of repeating its name
         $kinds = $posts->map(fn ($p) => $p->kindLabel() !== 'লেখা' ? $p->kindLabel() : $p->section?->name_bn)->filter()->unique()->take(4)->implode(', ');
         $about = trim(strip_tags((string) $issue->editor_note)) ?: 'হাতপাখার '.$issue->title.': '.\App\Support\Bn::num((string) $posts->count()).'টি লেখা'.($kinds !== '' ? ' ('.$kinds.')' : '').', '.$posts->flatMap->authors->unique('id')->take(4)->map->publicName()->implode(', ').($posts->flatMap->authors->unique('id')->count() > 4 ? ' প্রমুখের' : '').' লেখা। ISSN 2321-3035।';
@@ -392,17 +392,48 @@ class ArchiveController extends Controller
     public function issuePreview(Request $request, Issue $issue)
     {
         abort_unless($request->user()?->hasRole(\App\Enums\Role::Editor), 403);
+        [$pieces, $editorial, $rest, $writers] = $this->previewPieces($issue);
+
+        return response()->view('magazine', compact('issue', 'pieces', 'editorial', 'rest', 'writers') + ['preview' => true])
+            ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    /** The pieces an issue will hold, before its day too (desk preview and print). */
+    private function previewPieces(Issue $issue): array
+    {
         $ids = (array) ($issue->ai_plan['post_ids'] ?? []);
         $editorial = $issue->editorialPost()?->loadMissing('authors', 'section');
         $rest = Post::with(['authors', 'section'])->where(fn ($q) => $q->where('issue_id', $issue->id)->orWhereIn('id', $ids))
             ->whereNotIn('status', ['rejected', 'archived'])
             ->when($editorial, fn ($q) => $q->whereKeyNot($editorial->id))
             ->orderByRaw('published_at is null')->orderBy('published_at')->get();
-        $rest = \App\Support\IssueBook::withSerials($issue, $rest, true);   // D275
+        if ($issue->writersOnly() && $ids) {   // D402: the issue editor's reading order (strongest first), not publishing order
+            $order = array_flip(array_map('intval', $ids));
+            $rest = $rest->sortBy(fn ($p) => [$order[$p->id] ?? PHP_INT_MAX, (string) $p->published_at])->values();
+        }
+        $rest = \App\Support\IssueBook::withSerials($issue, \App\Support\IssueBook::realWriters($issue, $rest), true);   // D275, D402
         $pieces = ($editorial ? collect([$editorial]) : collect())->concat($rest)->values();
         $writers = $rest->flatMap(fn ($p) => $p->authors->where('is_desk', false))->unique('id')->values();
 
-        return response()->view('magazine', compact('issue', 'pieces', 'editorial', 'rest', 'writers') + ['preview' => true])
+        return [$pieces, $editorial, $rest, $writers];
+    }
+
+    /**
+     * D402 (owner: "make the dec sonkha like this… under 48 pages… inside black and white"): the issue as a printer's
+     * A5 book, laid out by the same page engine as the book view. Inside pages in black and white, padded to a multiple
+     * of four (saddle stitching) and checked against IssueBook::PRINT_PAGES; the colour cover is its own file.
+     * Same pieces as the desk preview, so an issue can go to the printer before its day.
+     */
+    public function issuePrint(Request $request, Issue $issue)
+    {
+        abort_unless($request->user()?->hasRole(\App\Enums\Role::Editor), 403);
+        if (! $issue->writersOnly()) {   // owner: "don't change the existing ones": older issues keep their print page (D68)
+            return response()->view('issue-print', ['issue' => $issue, 'pieces' => \App\Support\IssueBook::pieces($issue)])->header('Cache-Control', 'private, no-store');
+        }
+        [, $editorial, $rest, $writers] = $this->previewPieces($issue);
+        $rest->each->loadMissing('serial');
+
+        return response()->view('issue-magazine', compact('issue', 'editorial', 'rest', 'writers'))
             ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 

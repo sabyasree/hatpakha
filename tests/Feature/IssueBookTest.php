@@ -54,7 +54,77 @@ class IssueBookTest extends TestCase
         $issue = $this->issue();
         $this->get('/issue-print/'.$issue->id.'/')->assertRedirect();
         $this->actingAs(User::factory()->create(['role' => Role::Writer]))->get('/issue-print/'.$issue->id.'/')->assertForbidden();
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]))->get('/issue-print/'.$issue->id.'/')->assertOk()->assertSee('Save as PDF')->assertSee('নবান্ন');
+        $this->actingAs(User::factory()->create(['role' => Role::Editor]))->get('/issue-print/'.$issue->id.'/')->assertOk()
+            ->assertSee('Save as PDF')->assertSee('নবান্ন');   // D402: an issue before December keeps its print page
+    }
+
+    /** D402: from December 2026 an issue holds real writers' pieces and the desk's editorial only; older issues are left as they are. */
+    public function test_from_december_an_issue_holds_real_writers_and_prints_as_a_magazine(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-10 10:00:00');
+        $desk = \App\Models\Author::create(['slug' => 'desk', 'display_name' => 'হাতপাখা ডেস্ক', 'is_desk' => true]);
+        $editorialSec = \App\Models\Section::firstOrCreate(['slug' => 'editorial'], ['name_bn' => 'সম্পাদকীয়']);
+        foreach (['2026-11' => 'হেমন্ত', '2026-12' => 'শীত'] as $slug => $name) {
+            $issue = Issue::create(['slug' => $slug, 'title' => $name.' সংখ্যা', 'status' => 'published', 'published_at' => '2026-12-01 03:30:00']);
+            $this->makePost(['slug' => 'real-'.$slug, 'title' => $name.'ের কবিতা', 'issue_id' => $issue->id, 'published_at' => '2026-11-20 03:30:00']);
+            $this->makePost(['slug' => 'desk-'.$slug, 'title' => $name.'ের ডেস্ক-গল্প', 'issue_id' => $issue->id, 'published_at' => '2026-11-21 03:30:00'], $desk);
+            $ed = $this->makePost(['slug' => 'ed-'.$slug, 'title' => $name.'ের সম্পাদকীয়', 'issue_id' => $issue->id, 'section_id' => $editorialSec->id, 'published_at' => '2026-11-22 03:30:00'], $desk);
+            $issue->forceFill(['editorial_post_id' => $ed->id])->save();
+        }
+        $nov = Issue::where('slug', '2026-11')->first();
+        $dec = Issue::where('slug', '2026-12')->first();
+        $this->assertFalse($nov->writersOnly());
+        $this->assertTrue($dec->writersOnly());
+        $this->assertSame(['হেমন্তের সম্পাদকীয়', 'হেমন্তের কবিতা', 'হেমন্তের ডেস্ক-গল্প'], IssueBook::pieces($nov)->pluck('title')->all(), 'older issues keep their pieces');
+        $this->assertSame(['শীতের সম্পাদকীয়', 'শীতের কবিতা'], IssueBook::pieces($dec)->pluck('title')->all());
+        $this->get('/sonkha/2026-12/')->assertOk()->assertSee('শীতের কবিতা')->assertDontSee('শীতের ডেস্ক-গল্প');
+        $this->get('/sonkha/2026-11/')->assertOk()->assertSee('হেমন্তের ডেস্ক-গল্প');
+
+        // The printer's magazine: A5 pages laid out by hp-print.js, static fonts, title page, imprint, contents, notices
+        $editor = User::factory()->create(['role' => Role::Editor]);
+        $this->actingAs($editor)->get('/issue-print/'.$dec->id.'/')->assertOk()
+            ->assertSee('js/hp-print.js', false)->assertSee('fonts/print/fonts.css', false)->assertSee('data-max="'.IssueBook::PRINT_PAGES.'"', false)
+            ->assertSee('শীতের কবিতা')->assertSee('শীতের সম্পাদকীয়')->assertDontSee('শীতের ডেস্ক-গল্প')
+            ->assertSee('সূচি')->assertSee('ISSN 2321-3035')->assertSee('রোজের খেলা আর পত্রিকা-কুইজ')->assertSee('hatpakha.com/submit')
+            ->assertSee('page: cover', false)->assertSee('মুদ্রক ও মুদ্রণের স্থান')   // the cover spread with bleed; the imprint asks for its missing facts
+            ->assertSee('মাসিক পত্রিকা')->assertSee('editor@hatpakha.com')->assertDontSee('মূল্য ₹');
+        // set in the desk, the imprint and the price are printed and the warning goes
+        \App\Support\PrintInfo::save(['editor' => 'সম্পাদক নাম', 'publisher' => 'প্রকাশক নাম', 'printer' => 'মুদ্রক নাম', 'price' => '60', 'contact' => '']);
+        $this->actingAs($editor)->get('/issue-print/'.$dec->id.'/')->assertOk()->assertSee('সম্পাদক: সম্পাদক নাম')->assertSee('মুদ্রক: মুদ্রক নাম')
+            ->assertSee('মূল্য ₹৬০')->assertSee('editor@hatpakha.com')->assertDontSee('মুদ্রক ও মুদ্রণের স্থান');
+        $this->actingAs($editor)->get('/issue-print/'.$nov->id.'/')->assertOk()->assertSee('Save as PDF')->assertSee('হেমন্তের ডেস্ক-গল্প');
+    }
+
+    /** D402: the issue planner never offers desk pieces, and the owner can change single pieces of an issue. */
+    public function test_pieces_of_an_issue_can_be_changed_one_by_one(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-10 10:00:00');
+        $owner = User::factory()->create(['role' => Role::Admin]);
+        $desk = \App\Models\Author::create(['slug' => 'desk', 'display_name' => 'হাতপাখা ডেস্ক', 'is_desk' => true]);
+        $a = $this->makePost(['slug' => 'a1', 'title' => 'প্রথম']);
+        $b = $this->makePost(['slug' => 'b1', 'title' => 'দ্বিতীয়']);
+        $c = $this->makePost(['slug' => 'c1', 'title' => 'তৃতীয়']);
+        $d = $this->makePost(['slug' => 'd1', 'title' => 'ডেস্কের'], $desk);
+        $issue = Issue::create(['slug' => '2027-01', 'title' => 'জানুয়ারি সংখ্যা', 'status' => 'proposed', 'ai_plan' => ['post_ids' => [$a->id, $b->id]]]);
+
+        $this->assertEqualsCanonicalizing([$c->id], \App\Ai\IssuePlanner::candidates($issue)->pluck('id')->all(), 'only real writers, not already chosen');
+        \App\Ai\IssuePlanner::swap($issue, [$a->id], [$c->id, $d->id], $owner);
+        $this->assertSame([$b->id, $c->id], $issue->fresh()->ai_plan['post_ids'], 'a desk piece cannot be added');
+
+        \App\Ai\IssuePlanner::approve($issue->fresh(), $owner, now());
+        \App\Ai\IssuePlanner::swap($issue->fresh(), [$b->id], [$a->id], $owner);
+        $this->assertSame([$a->id, $c->id], \App\Models\Post::where('issue_id', $issue->id)->orderBy('id')->pluck('id')->all());
+        $this->assertNull($b->fresh()->issue_id);
+    }
+
+    /** D402: the printed issue's page estimate, used by the issue planner to stay within 48 pages. */
+    public function test_print_page_estimate_grows_with_the_text(): void
+    {
+        $short = $this->makePost(['status' => 'published', 'slug' => 'chhoto', 'body_html' => '<p>'.str_repeat('শব্দ ', 200).'</p>']);
+        $long = $this->makePost(['status' => 'published', 'slug' => 'boro', 'body_html' => '<p>'.str_repeat('শব্দ ', 4000).'</p>']);
+        $this->assertEqualsWithDelta(1.45, IssueBook::piecePages($short), 0.01);
+        $this->assertGreaterThan(IssueBook::PRINT_PAGES / 2, IssueBook::printPages(collect([$long->load('authors')])));
+        $this->assertLessThan(IssueBook::printPages(collect([$long->load('authors')])), IssueBook::printPages(collect([$short->load('authors')])));
     }
     /** D275: a serial in an issue carries its episodes of the month, and the last one says where the rest is. */
     public function test_a_serial_in_an_issue_carries_its_month_of_episodes_and_where_the_rest_is(): void
@@ -88,7 +158,7 @@ class IssueBookTest extends TestCase
         $this->get('/sonkha/2026-12/boi/')->assertSee('পর্ব ৪ থেকে বাকি গল্প পড়ুন হাতপাখার সাইটে।')->assertSee('সব পর্ব পড়ুন →')->assertSee('class="mag-qr"', false);
         // D276: on paper the place is written out in words, with a QR code; January's issue says where the start is
         $this->actingAs(User::factory()->create(['role' => Role::Editor]))->get('/issue-print/'.$issue->id.'/')->assertOk()
-            ->assertSee('ধারাবাহিক: লাল কাচ (পর্ব ১–৩)')->assertSee('/dharabahik/lal-kach</a>', false)->assertSee('data:image/svg+xml;base64,', false);
+            ->assertSee('ধারাবাহিক · লাল কাচ')->assertSee('পর্ব ৪ থেকে বাকি গল্প পড়ুন হাতপাখার সাইটে।')->assertSee('class="serial-end"', false)->assertSee('data:image/svg+xml;base64,', false);
         $jan = Issue::where('slug', '2027-01')->first();
         $this->makePost(['status' => 'published', 'slug' => 'lal-kach-6', 'title' => 'লাল কাচ (পর্ব 6): দৃশ্য 6', 'serial_id' => $serial->id, 'episode_no' => 6, 'published_at' => '2027-01-03 03:30:00', 'issue_id' => $jan->id]);
         // D278: January does not carry the serial again (December did); readers go on on the site

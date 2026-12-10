@@ -32,8 +32,26 @@ class EditIssue extends EditRecord
 
                         return response()->download($path, 'hatpakha-'.$record->slug.'.epub', ['Content-Type' => 'application/epub+zip'])->deleteFileAfterSend();
                     }),
-                Action::make('print')->label(__('ছাপার PDF বানান (ব্রাউজারে)'))->icon('heroicon-o-printer')
+                Action::make('print')->label(__('ছাপার PDF (A5, ভেতরে সাদা-কালো)'))->icon('heroicon-o-printer')
                     ->url(fn (Issue $record) => route('issue.print', $record))->openUrlInNewTab(),
+                // D402: the printed issue's imprint and price, kept for every issue (owner: "add the price in the desk")
+                Action::make('printInfo')->label(__('ছাপার তথ্য (দাম, সম্পাদক, প্রকাশক, মুদ্রক)'))->icon('heroicon-o-identification')
+                    ->visible(fn () => auth()->user()?->hasRole(Role::Admin) ?? false)
+                    ->fillForm(fn () => \App\Support\PrintInfo::all())
+                    ->schema([
+                        \Filament\Forms\Components\TextInput::make('price')->label(__('দাম (টাকা)'))->numeric()->minValue(1)->maxValue(9999)->prefix('₹')
+                            ->helperText(__('প্রচ্ছদে আর প্রথম পাতার পেছনে ছাপা হয়। খালি রাখলে দাম ছাপা হয় না।')),
+                        \Filament\Forms\Components\TextInput::make('editor')->label(__('সম্পাদক'))->maxLength(120),
+                        \Filament\Forms\Components\TextInput::make('publisher')->label(__('প্রকাশক ও স্বত্বাধিকারী (নাম, ঠিকানা)'))->maxLength(250),
+                        \Filament\Forms\Components\TextInput::make('printer')->label(__('মুদ্রক (ছাপাখানার নাম, শহর)'))->maxLength(250)
+                            ->helperText(__('যে ছাপাখানা ছাপবে, অর্ডার দেওয়ার পর লিখুন।')),
+                        \Filament\Forms\Components\TextInput::make('contact')->label(__('যোগাযোগ'))->maxLength(200),
+                    ])
+                    ->action(function (array $data) {
+                        \App\Support\PrintInfo::save($data);
+                        \App\Models\AuditLog::record('print.info_saved', null, ['by' => auth()->id()]);
+                        Notification::make()->title(__('ছাপার তথ্য রাখা হলো'))->success()->send();
+                    }),
                 Action::make('listing')->label(__('Google Play Books-এর তথ্য'))->icon('heroicon-o-book-open')->slideOver()
                     ->fillForm(fn (Issue $record) => ['book_description' => $record->book_description, 'book_keywords' => $record->book_keywords])
                     ->schema(fn (Issue $record) => [
@@ -85,6 +103,28 @@ class EditIssue extends EditRecord
             Action::make('editorial')->label(__('সম্পাদকীয় খসড়া'))->icon('heroicon-o-pencil')->color('gray')
                 ->visible(fn (Issue $record) => $record->editorial_post_id !== null)
                 ->url(fn (Issue $record) => PostResource::getUrl('edit', ['record' => $record->editorial_post_id])),
+            // D402 (owner: "there should be an option to rechoose any piece inside the shonkha, instead of changing the whole
+            // theme"): take pieces out and put others in, one by one; the theme, title, editorial and cover stay.
+            Action::make('swapPieces')->label(__('লেখা বদলান'))->icon('heroicon-o-arrows-right-left')->color('gray')
+                ->visible(fn (Issue $record) => $isAdmin() && in_array($record->status, ['proposed', 'published'], true))
+                ->modalHeading(fn (Issue $record) => __('লেখা বদলান: ').$record->title)
+                ->schema([
+                    \Filament\Forms\Components\Placeholder::make('pages')->hiddenLabel()
+                        ->content(fn (Issue $record) => __('এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (সীমা :max)। আসল হিসাব "ছাপার PDF"-এ।', [
+                            'n' => \App\Support\Bn::num((string) \App\Support\IssueBook::printPages(IssuePlanner::chosen($record), 3)),
+                            'max' => \App\Support\Bn::num((string) \App\Support\IssueBook::PRINT_PAGES)])),
+                    CheckboxList::make('remove')->label(__('বাদ দিন (টিক দিন)'))
+                        ->options(fn (Issue $record) => IssuePlanner::chosen($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')])->all())
+                        ->columns(1),
+                    \Filament\Forms\Components\Select::make('add')->label(__('যোগ করুন'))->multiple()->searchable()
+                        ->helperText(__('শুধু আসল লেখকদের লেখা (ডেস্কের নয়), যা অন্য কোনো সংখ্যায় নেই। পাশে এআই সম্পাদকের মান (১০-এর মধ্যে)।'))
+                        ->options(fn (Issue $record) => IssuePlanner::candidates($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')
+                            .(isset($p->latestAiReview?->report['quality_score']) ? ' · '.\App\Support\Bn::num((string) $p->latestAiReview->report['quality_score']).'/১০' : '')])->all()),
+                ])
+                ->action(function (Issue $record, array $data) {
+                    $n = IssuePlanner::swap($record, array_map('intval', (array) ($data['remove'] ?? [])), array_map('intval', (array) ($data['add'] ?? [])), auth()->user());
+                    Notification::make()->title(__('লেখা বদলানো হলো'))->body(__(':out টি বাদ, :in টি যোগ', ['out' => \App\Support\Bn::num((string) $n[0]), 'in' => \App\Support\Bn::num((string) $n[1])]))->success()->send();
+                }),
             Action::make('rePropose')->label(__('নতুন প্রস্তাব'))->icon('heroicon-o-arrow-path')->color('gray')
                 ->visible(fn (Issue $record) => $isAdmin() && $record->status === 'proposed' && preg_match('/^\d{4}-\d{2}$/', (string) $record->slug))   // monthly issues only (D272)
                 ->requiresConfirmation()->modalDescription(__('এআই সম্পাদক আবার বেছে নেবে (সম্পাদকীয় খসড়াও নতুন হবে)।'))

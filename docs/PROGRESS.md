@@ -587,3 +587,18 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: decide the font weight (CLS) item from D379; create AdSense units ADSENSE_SLOT_TOOL and ADSENSE_SLOT_TOOL_FAQ.
 - [ ] Tools next: check Search Console for tool queries a month after launch (pre-2019 dates, share pictures and the typing test: done, D377)
 - [x] Footer refinements (D375b): খুঁজে পড়ুন its own column; প্রতিদিন and হাতপাখা সম্পর্কে headings; one install button per device; English in the bottom line.
+
+## Printed monthly issue (D402), 2026-12-10
+- [x] /desk "ছাপার PDF": A5, black-and-white inside, colour cover as its own file, padded to a multiple of 4, 48-page warning
+- [x] Issue planner keeps an issue within 48 printed pages
+- [x] Static print fonts in public/fonts/print/
+- [x] Magazine print design built for issues from December 2026 (title page, imprint, one-page contents, section rules, flowing pieces, justified text, drop caps, end marks, outer folios, mirrored margins, static fonts)
+- [x] From December: issues hold real writers' pieces and the desk's editorial only; planner offers real writers only, with quality scores
+- [x] "লেখা বদলান" in /desk: change single pieces of an issue
+- [x] Print review by magazine designer, editor, publisher and graphic designer; fixes made; cover as one spread with 3 mm bleed
+- [x] Print details (price, editor, publisher, printer, contact) in /desk → issue → বই → ছাপার তথ্য; contact editor@hatpakha.com
+- [ ] Owner: fill the price, editor, publisher (name, address) and printer (after ordering) in ছাপার তথ্য
+- [ ] Owner: PRGI registration for the paper edition; ask ISSN India whether 2321-3035 covers print; confirm the printer's cover format (spread 302 × 216 mm) and colour (RGB or CMYK)
+- [ ] Fix the November/December editorial placeholders "[পর্ব-তালিকার লিংক]" (the print page lists them)
+- [ ] Later: baseline grid, "next issue" line on the back cover
+- [ ] November editorial has "[পর্ব-তালিকার লিংক]" placeholders on the live site: owner to fix in /desk (or ask Claude)
