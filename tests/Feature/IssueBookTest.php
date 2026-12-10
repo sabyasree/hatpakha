@@ -120,9 +120,9 @@ class IssueBookTest extends TestCase
     /** D402: the printed issue's page estimate, used by the issue planner to stay within 48 pages. */
     public function test_print_page_estimate_grows_with_the_text(): void
     {
-        $short = $this->makePost(['status' => 'published', 'slug' => 'chhoto', 'body_html' => '<p>'.str_repeat('শব্দ ', 200).'</p>']);
+        $short = $this->makePost(['status' => 'published', 'slug' => 'chhoto', 'body_html' => '<p>'.str_repeat('শব্দ ', 370).'</p>']);
         $long = $this->makePost(['status' => 'published', 'slug' => 'boro', 'body_html' => '<p>'.str_repeat('শব্দ ', 4000).'</p>']);
-        $this->assertEqualsWithDelta(1.45, IssueBook::piecePages($short), 0.01);
+        $this->assertEqualsWithDelta(2.45, IssueBook::piecePages($short), 0.01);
         $this->assertGreaterThan(IssueBook::PRINT_PAGES / 2, IssueBook::printPages(collect([$long->load('authors')])));
         $this->assertLessThan(IssueBook::printPages(collect([$long->load('authors')])), IssueBook::printPages(collect([$short->load('authors')])));
     }

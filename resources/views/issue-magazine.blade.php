@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="{{ asset('fonts/print/fonts.css') }}?v=1">
     <style>
         @page { size: 148mm 210mm; margin: 0; }
-        @page cover { size: 302mm 216mm; margin: 0; }
+        @page cover { size: 12.06in 8.67in; margin: 0; }
         * { box-sizing: border-box; }
         html, body { margin: 0; }
         body { background: #E8DCCB; color: #13212C; font-family: 'Noto Serif Bengali', serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -50,13 +50,15 @@
         .pr-spreads { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 20px; }
         .pr-src { position: absolute; left: -99999px; top: 0; }
 
-        /* A page: 148 × 210 mm; text area 118 × 178 mm; inner margin 17 mm (staples), outer 13 mm */
-        .pg { width: 148mm; height: 210mm; background: #FFFFFF; color: #000000; position: relative; overflow: hidden; padding: 14mm 13mm 18mm 17mm; box-shadow: 0 4px 14px rgba(19,33,44,.25); }
-        .pg.L { padding: 14mm 17mm 18mm 13mm; }
-        .pg .box { height: 178mm; overflow: hidden; }
-        .rh { position: absolute; top: 7mm; left: 17mm; right: 13mm; text-align: right; font: 600 8pt 'Anek Bangla', sans-serif; border-bottom: .25pt solid #000000; padding-bottom: 1.2mm; white-space: nowrap; overflow: hidden; }
-        .L .rh { left: 13mm; right: 17mm; text-align: left; }
-        .fo { position: absolute; bottom: 9mm; right: 13mm; font: 700 9pt 'Anek Bangla', sans-serif; }
+        /* A page: 148 × 210 mm. Pothi (the printer) wants nothing within 0.5 in (12.7 mm) of the edge and 0.25 in more on
+           the stapled side: inner margin 19.5 mm, outer 13 mm; running head and folio 13 mm from the edge; text area
+           115.5 × 169 mm. */
+        .pg { width: 148mm; height: 210mm; background: #FFFFFF; color: #000000; position: relative; overflow: hidden; padding: 20mm 13mm 21mm 19.5mm; box-shadow: 0 4px 14px rgba(19,33,44,.25); }
+        .pg.L { padding: 20mm 19.5mm 21mm 13mm; }
+        .pg .box { height: 169mm; overflow: hidden; }
+        .rh { position: absolute; top: 13mm; left: 19.5mm; right: 13mm; text-align: right; font: 600 8pt 'Anek Bangla', sans-serif; border-bottom: .25pt solid #000000; padding-bottom: 1.2mm; white-space: nowrap; overflow: hidden; }
+        .L .rh { left: 13mm; right: 19.5mm; text-align: left; }
+        .fo { position: absolute; bottom: 13mm; right: 13mm; font: 700 9pt 'Anek Bangla', sans-serif; }
         .L .fo { right: auto; left: 13mm; }
 
         /* Text */
@@ -95,10 +97,10 @@
         .serial-end p { text-indent: 0 !important; text-align: left !important; font-size: 9.5pt !important; line-height: 1.45 !important; }
 
         /* Front matter */
-        .title { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 178mm; font-family: 'Anek Bangla', sans-serif; }
+        .title { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 169mm; font-family: 'Anek Bangla', sans-serif; }
         .mast, .box .mast { font: 400 54pt/1 'Galada', cursive; margin: 0; text-indent: 0; text-align: center; }
         .box .title p { text-indent: 0; text-align: center; font-family: 'Anek Bangla', sans-serif; line-height: 1.35; }
-        .imp { position: absolute; left: 13mm; right: 17mm; bottom: 20mm; font: 400 8.5pt/1.55 'Anek Bangla', sans-serif; }
+        .imp { position: absolute; left: 13mm; right: 19.5mm; bottom: 21mm; font: 400 8.5pt/1.55 'Anek Bangla', sans-serif; }
         .box .imp p { margin: 0 0 2.2mm; font: 400 8.5pt/1.55 'Anek Bangla', sans-serif; text-indent: 0; text-align: left; } .imp b { font-weight: 700; }
         .toc-h { font: 700 9pt 'Anek Bangla', sans-serif; margin: 0 0 1mm; }
         .toc-top { border-bottom: 1.5pt solid #000000; padding-bottom: 2mm; margin-bottom: 1mm; }
@@ -116,13 +118,13 @@
         .nt img { width: 26mm; height: 26mm; flex: none; }
         .nt h3 { font: 800 13pt 'Anek Bangla', sans-serif; margin: 0 0 1mm; } .nt p { margin: 0; font-size: 9.5pt; line-height: 1.45; text-indent: 0; text-align: left; } .nt .ad { font-weight: 700; margin-top: 1mm; }
 
-        /* The colour cover: one spread, back on the left and front on the right, 3 mm bleed all round
-           (302 × 216 mm; trim 296 × 210; the fold at 151 mm). Text stays at least 5 mm inside the trim. */
-        .spread { page: cover; position: relative; width: 302mm; height: 216mm; overflow: hidden; background: #13212C; box-shadow: 0 4px 14px rgba(19,33,44,.25); }
-        .spread .bk { position: absolute; left: 0; top: 0; width: 151mm; height: 216mm; background: #13212C; }
-        .spread .fr { position: absolute; left: 151mm; top: 0; width: 151mm; height: 216mm; }
-        .spread .fr > .hp-cv.fill { position: absolute; left: 0; top: 3mm; width: 148mm; height: 210mm; display: block; }
-        .back { position: absolute; left: 3mm; top: 3mm; width: 148mm; height: 210mm; color: #FFFFFF; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16mm 14mm; font-family: 'Anek Bangla', sans-serif; }
+        /* The colour cover, as Pothi wants it for saddle stitching: one file, back on the left and front on the right, no
+           spine, 0.2 in bleed on every side: 12.06 × 8.67 in (A5 panels 5.83 × 8.27 in; the fold at 6.03 in). */
+        .spread { page: cover; position: relative; width: 12.06in; height: 8.67in; overflow: hidden; background: #13212C; box-shadow: 0 4px 14px rgba(19,33,44,.25); }
+        .spread .bk { position: absolute; left: 0; top: 0; width: 6.03in; height: 8.67in; background: #13212C; }
+        .spread .fr { position: absolute; left: 6.03in; top: 0; width: 6.03in; height: 8.67in; }
+        .spread .fr > .hp-cv.fill { position: absolute; left: 0; top: .2in; width: 5.83in; height: 8.27in; display: block; }
+        .back { position: absolute; left: .2in; top: .2in; width: 5.83in; height: 8.27in; color: #FFFFFF; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16mm 14mm; font-family: 'Anek Bangla', sans-serif; }
         .back .mast { color: #FFFFFF; font-size: 40pt; }
         .back .qr { width: 28mm; height: 28mm; background: #FFFFFF; padding: 2mm; }
         .back p { margin: 0 0 4mm; }
@@ -277,6 +279,6 @@
         <div data-unit="note"><div class="nt">@if ($q = $qr($n[2]))<img src="{{ $q }}" alt="">@endif<div><h3>{{ $n[0] }}</h3><p>{{ $n[1] }}</p><p class="ad">{{ $n[3] }}</p></div></div></div>
     @endforeach
 </div>
-<script src="{{ asset('js/hp-print.js') }}?v=3" defer></script>
+<script src="{{ asset('js/hp-print.js') }}?v=4" defer></script>
 </body>
 </html>
