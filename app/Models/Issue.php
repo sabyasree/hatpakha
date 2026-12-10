@@ -73,5 +73,18 @@ class Issue extends Model
         return $post?->isLive() ? $post->loadMissing('authors', 'section') : null;
     }
 
+    /** D402: from this monthly issue on, an issue holds real writers' pieces (the desk writes only the editorial) and prints as a magazine. */
+    public const WRITERS_FROM = '2026-12';
+
+    /** D402 (owner: "don't change the existing ones; change from the dec issue"). Older issues keep what they hold. */
+    public function writersOnly(): bool
+    {
+        if (preg_match('/^\d{4}-\d{2}$/', (string) $this->slug)) {
+            return $this->slug >= self::WRITERS_FROM;
+        }
+
+        return ($this->published_at ?? $this->created_at ?? now())->gte(\Illuminate\Support\Carbon::parse(self::WRITERS_FROM.'-01', 'Asia/Kolkata'));
+    }
+
     public function url(): string { return \App\Support\Url::to('/sonkha/'.$this->slug); }
 }

@@ -1,0 +1,253 @@
+{{-- D402: the printed monthly issue (from December 2026): A5, saddle-stitched, black-and-white inside, colour cover.
+     Designed with the magazine designer and editor (mockup approved by the owner): title page, imprint, contents on one
+     page, the editorial, real writers' pieces flowing on one after another (a section is a rule, not an empty page),
+     justified text with a large first letter and an end mark, folios in the outer corners, a wider inner margin for the
+     staples, Hatpakha's notices on the last page. public/js/hp-print.js lays it out into pages; the browser's "Save as
+     PDF" makes the two files the printer needs. Only real data: the issue, its pieces, its writers and fixed notices. --}}
+@php
+    use App\Support\Bn;
+    $c = \App\Support\IssueCover::data($issue, $rest, true);
+    $bySection = $rest->groupBy(fn ($p) => $p->section?->name_bn ?? 'অন্যান্য');
+    $runEnds = $rest->whereNotNull('serial_id')->groupBy('serial_id')->map(fn ($g) => $g->last()->id)->values()->all();
+    $runStarts = $rest->whereNotNull('serial_id')->groupBy('serial_id')->map(fn ($g) => $g->first()->id)->values()->all();
+    $byline = fn ($p) => $p->authors->map->publicName()->implode(', ');
+    $date = $issue->published_at ? Bn::date($issue->published_at->copy()->setTimezone('Asia/Kolkata')) : null;
+    $qr = fn (string $path) => \App\Support\IssueBook::qr(\App\Support\Url::to($path));
+@endphp
+<!doctype html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <title>ছাপা · {{ $issue->title }} · হাতপাখা</title>
+    {{-- Static (non-variable) fonts, so the PDF embeds standard fonts a printer accepts --}}
+    <link rel="stylesheet" href="{{ asset('fonts/print/fonts.css') }}?v=1">
+    <style>
+        @page { size: 148mm 210mm; margin: 0; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; }
+        body { background: #E8DCCB; color: #13212C; font-family: 'Noto Serif Bengali', serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .pr-panel { max-width: 760px; margin: 16px auto; padding: 16px 20px; background: #FFFBF4; border: 2px solid #13212C; border-radius: 12px; font-family: 'Anek Bangla', sans-serif; }
+        .pr-panel h1 { font-size: 1.3rem; margin: 0 0 .4rem; }
+        .pr-panel p { margin: .35rem 0; }
+        .pr-big { font-size: 1.15rem; font-weight: 800; }
+        .pr-over { background: #CB1B32; color: #fff; padding: .6rem .8rem; border-radius: 8px; font-weight: 700; }
+        .pr-ok { background: #DDF1FA; border-left: 4px solid #2DAAE2; padding: .5rem .8rem; border-radius: 6px; }
+        .pr-panel button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; margin: .3rem .4rem .3rem 0; border: 0; color: #fff; }
+        .pr-in { background: #13212C; } .pr-cv { background: #CB1B32; }
+        .pr-panel table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: .4rem; }
+        .pr-panel td { border-top: 1px solid #E8DCCB; padding: .25rem .3rem; } .pr-panel td:last-child { text-align: right; white-space: nowrap; }
+        .pr-label { max-width: 300mm; margin: 22px auto 6px; font: 700 .85rem 'Anek Bangla', sans-serif; text-align: center; }
+        .pr-spreads { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 20px; }
+        .pr-src { position: absolute; left: -99999px; top: 0; }
+
+        /* A page: 148 × 210 mm; text area 118 × 178 mm; inner margin 17 mm (staples), outer 13 mm */
+        .pg { width: 148mm; height: 210mm; background: #FFFFFF; color: #000000; position: relative; overflow: hidden; padding: 14mm 13mm 18mm 17mm; box-shadow: 0 4px 14px rgba(19,33,44,.25); }
+        .pg.L { padding: 14mm 17mm 18mm 13mm; }
+        .pg .box { height: 178mm; overflow: hidden; }
+        .rh { position: absolute; top: 7mm; left: 17mm; right: 13mm; text-align: right; font: 600 8pt 'Anek Bangla', sans-serif; border-bottom: .25pt solid #000000; padding-bottom: 1.2mm; white-space: nowrap; overflow: hidden; }
+        .L .rh { left: 13mm; right: 17mm; text-align: left; }
+        .fo { position: absolute; bottom: 9mm; right: 13mm; font: 700 9pt 'Anek Bangla', sans-serif; }
+        .L .fo { right: auto; left: 13mm; }
+
+        /* Text */
+        .box p, .flow p { margin: 0; font-size: 10.5pt; line-height: 16.5pt; text-align: justify; text-indent: 1em; orphans: 2; widows: 2; }
+        .box p.first, .box p.cont, .box .op + p, .box p.noind { text-indent: 0; }
+        .poem p { text-align: left; text-indent: 0; margin-bottom: 16.5pt; }
+        .poem .poem-in { width: fit-content; max-width: 100%; margin: 0 auto; }
+        .box blockquote { margin: 2mm 6mm; font-style: italic; }
+        .box h3, .box h4 { font: 700 11pt/1.4 'Anek Bangla', sans-serif; margin: 3mm 0 1mm; }
+        .box ul, .box ol { margin: 0 0 0 6mm; padding: 0; font-size: 10.5pt; line-height: 16.5pt; }
+        .box a { color: #000000; text-decoration: none; }
+        .dc { float: left; font: 800 37pt/1 'Anek Bangla', sans-serif; margin: 1.2mm 2mm 0 0; height: 15mm; }
+        .end { font-size: 7pt; vertical-align: 1px; margin-left: .4em; }
+        .sign { text-align: right !important; font: 600 10.5pt 'Anek Bangla', sans-serif !important; margin-top: 3mm !important; text-indent: 0 !important; }
+
+        /* How a piece opens */
+        .op { break-inside: avoid; }
+        .secrule { border-top: .5pt solid #000000; padding-top: 1.5mm; margin-bottom: 4mm; font: 700 9pt 'Anek Bangla', sans-serif; }
+        .op figure { margin: 0 0 4mm; }
+        .op figure img, .box figure img { display: block; width: 100%; height: auto; max-height: 72mm; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(1.06); }
+        .op figure.up img { width: 62%; max-height: 80mm; margin: 0 auto; }
+        .box figure { margin: 3mm 0; } .box figure img { max-height: 80mm; width: auto; max-width: 100%; margin: 0 auto; }
+        figcaption, .credit { font: 400 7.5pt 'Anek Bangla', sans-serif; text-align: right; margin-top: 1mm; text-indent: 0 !important; }
+        .kick { font: 700 9pt 'Anek Bangla', sans-serif !important; text-indent: 0 !important; margin: 0 0 1mm !important; text-align: left !important; }
+        .ttl { font: 800 20pt/1.2 'Anek Bangla', sans-serif; margin: 0 0 1.5mm; }
+        .ttl.big { font-size: 24pt; }
+        .by { font: 600 10pt 'Anek Bangla', sans-serif !important; text-align: left !important; text-indent: 0 !important; margin: 0 !important; }
+        .op::after { content: ''; display: block; width: 12mm; border-bottom: 1.2pt solid #000000; margin: 2mm 0 5mm; }
+        .poem .op { text-align: center; } .poem .op .by, .poem .op .kick { text-align: center !important; } .poem .op::after { margin-left: auto; margin-right: auto; }
+        .next { text-align: center; margin: 7mm 0 5mm; } .orn { width: 11mm; }
+        .serial-start { font: italic 9pt 'Anek Bangla', sans-serif !important; text-indent: 0 !important; margin-bottom: 3mm !important; }
+        .serial-end { display: flex; gap: 4mm; align-items: center; margin-top: 4mm; padding: 3mm; border: .8pt solid #000000; break-inside: avoid; font-family: 'Anek Bangla', sans-serif; }
+        .serial-end img { width: 20mm; height: 20mm; flex: none; filter: none !important; max-height: none !important; }
+        .serial-end p { text-indent: 0 !important; text-align: left !important; font-size: 9.5pt !important; line-height: 1.45 !important; }
+
+        /* Front matter */
+        .title { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 178mm; font-family: 'Anek Bangla', sans-serif; }
+        .mast { font: 400 54pt/1 'Galada', cursive; margin: 0; }
+        .imp { position: absolute; left: 13mm; right: 17mm; bottom: 20mm; font: 400 8.5pt/1.55 'Anek Bangla', sans-serif; }
+        .imp p { margin: 0 0 2.2mm; } .imp b { font-weight: 700; }
+        .toc-h { font: 700 9pt 'Anek Bangla', sans-serif; margin: 0 0 1mm; }
+        .toc-l { display: flex; align-items: baseline; gap: 2mm; font: 400 10pt/1.35 'Anek Bangla', sans-serif; padding: 1.1mm 0; }
+        .toc-l .tt { max-width: 88mm; } .toc-l i { font-style: normal; font-size: 8.5pt; margin-left: 1.5mm; }
+        .toc-l .dots { flex: 1; border-bottom: .6pt dotted #000000; transform: translateY(-1mm); min-width: 4mm; } .toc-l b { font-weight: 700; }
+        .toc-s { font: 700 8.5pt 'Anek Bangla', sans-serif; border-top: .5pt solid #000000; margin-top: 2.5mm; padding-top: 1.5mm; }
+
+        /* Writers and notices */
+        .wr { break-inside: avoid; margin-bottom: 3.5mm; font-family: 'Anek Bangla', sans-serif; display: flex; gap: 3mm; }
+        .wr img { width: 12mm; height: 12mm; border-radius: 50%; object-fit: cover; filter: grayscale(1); flex: none; }
+        .wr b { display: block; font-size: 10pt; } .wr span { font-size: 9pt; line-height: 1.45; display: block; }
+        .nt { border: .8pt solid #000000; padding: 4mm; margin-bottom: 5mm; display: flex; gap: 4mm; align-items: center; font-family: 'Anek Bangla', sans-serif; }
+        .nt img { width: 24mm; height: 24mm; flex: none; }
+        .nt h3 { font: 800 13pt 'Anek Bangla', sans-serif; margin: 0 0 1mm; } .nt p { margin: 0; font-size: 9.5pt; line-height: 1.45; text-indent: 0; text-align: left; } .nt .ad { font-weight: 700; margin-top: 1mm; }
+
+        /* The colour cover (its own file) */
+        .cv { padding: 0; height: 210mm; } .cv .hp-cv.fill { width: 148mm; height: 210mm; display: block; }
+        .back { height: 210mm; background: #13212C; color: #FFFFFF; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 18mm; font-family: 'Anek Bangla', sans-serif; }
+        .back .mast { color: #FFFFFF; }
+        .back img { width: 22mm; height: 22mm; background: #FFFFFF; padding: 1.5mm; }
+        .back p { margin: 0 0 4mm; }
+
+        @media print {
+            body { background: #FFFFFF; }
+            .pr-panel, .pr-label, .pr-src { display: none !important; }
+            .pr-spreads { display: block; margin: 0; }
+            .pg { box-shadow: none; break-after: page; }
+            .pr-spreads:last-child .pg:last-child { break-after: auto; }
+            .pr-only-cover .pr-inside, .pr-only-inside .pr-cover { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="pr-panel">
+    <h1>ছাপার জন্য: {{ $issue->title }}</h1>
+    <p data-status>পাতা সাজানো হচ্ছে…</p>
+    <noscript><p>পাতা সাজাতে জাভাস্ক্রিপ্ট চালু রাখুন।</p></noscript>
+</div>
+<div data-out data-max="{{ \App\Support\IssueBook::PRINT_PAGES }}" data-issue="{{ $issue->title }}"></div>
+
+<div class="pr-src" data-src>
+    {{-- Colour cover: front and back --}}
+    <div data-unit="cover"><div class="cv">@include('partials.issue-cover', ['c' => $c, 'fill' => true])</div></div>
+    <div data-unit="cover">
+        <div class="back">
+            <p class="mast">হাতপাখা</p>
+            <p>কবিতা, গল্প, প্রবন্ধ আর ভ্রমণকথার পত্রিকা · ২০১২ থেকে</p>
+            <p><b>আপনার লেখাও পাঠান</b><br>প্রকাশ সবসময় বিনামূল্যে<br>hatpakha.com/submit</p>
+            @if ($q = $qr('/submit'))<p><img src="{{ $q }}" alt=""></p>@endif
+            <p style="font-size:.8em">{{ $issue->title }} · ISSN ২৩২১-৩০৩৫ · hatpakha.com</p>
+        </div>
+    </div>
+
+    {{-- p1: title page --}}
+    <div data-unit="page" data-head="none">
+        <div class="title">
+            <p class="mast">হাতপাখা</p>
+            <p style="font-size:11pt;margin:2mm 0 14mm">বাংলা সাহিত্যের পত্রিকা · ২০১২ থেকে</p>
+            <svg class="orn" style="width:22mm" viewBox="0 0 40 22" aria-hidden="true"><path d="M20 21 L2 9 A20 20 0 0 1 38 9 Z" fill="none" stroke="#000000" stroke-width="1.6"/><path d="M20 21 L10 3 M20 21 L20 1 M20 21 L30 3" stroke="#000000" stroke-width="1.4"/></svg>
+            <p style="font:800 22pt 'Anek Bangla',sans-serif;margin:10mm 0 2mm">{{ $issue->title }}</p>
+            <p style="font-size:11pt;margin:0">{{ $c['ear'] }} · {{ $c['monthYear'] }}</p>
+            <p style="font-size:10pt;margin:12mm 0 0">এই সংখ্যায় {{ Bn::num((string) $rest->count()) }}টি লেখা</p>
+        </div>
+    </div>
+    {{-- p2: imprint --}}
+    <div data-unit="page" data-head="none">
+        <div class="imp">
+            <p><b>হাতপাখা</b> · বাংলা সাহিত্যের মাসিক পত্রিকা<br>{{ $issue->title }} · {{ $c['ear'] }}</p>
+            <p>@if ($date)প্রকাশ: {{ $date }}<br>@endif ISSN 2321-3035</p>
+            <p>সম্পাদনা: হাতপাখা সম্পাদকমণ্ডলী<br>প্রকাশক: হাতপাখা · hatpakha.com</p>
+            <p>প্রতিটি লেখার স্বত্ব তার লেখকের। লেখকের অনুমতি ছাড়া কোনো অংশ পুনর্মুদ্রণ করা যাবে না।<br>অলংকরণ: এআই-এর সাহায্যে তৈরি।</p>
+            <p>লেখা পাঠান: hatpakha.com/submit · প্রকাশ সবসময় বিনামূল্যে।</p>
+        </div>
+    </div>
+    {{-- p3: contents (page numbers filled in after layout) --}}
+    <div data-unit="flow" data-new="page" data-head="none">
+        <p class="kick">এই সংখ্যায়</p>
+        <h2 class="ttl" style="margin-bottom:3mm">সূচি</h2>
+        @if ($editorial)
+            <div class="toc-s">সম্পাদকীয়</div>
+            <div class="toc-l"><span class="tt">{{ $editorial->title }}</span><span class="dots"></span><b data-pn="piece-{{ $editorial->id }}"></b></div>
+        @endif
+        @foreach ($bySection as $sec => $list)
+            <div class="toc-s">{{ $sec }}</div>
+            @foreach ($list as $p)
+                <div class="toc-l"><span class="tt">{{ $p->serial_id && $p->serial ? $p->serial->title.' · '.$p->episodeLabel() : $p->title }} <i>{{ $byline($p) }}</i></span><span class="dots"></span><b data-pn="piece-{{ $p->id }}"></b></div>
+            @endforeach
+        @endforeach
+        @if ($writers->isNotEmpty())
+            <div class="toc-s"></div>
+            <div class="toc-l"><span class="tt">এই সংখ্যার লেখকেরা</span><span class="dots"></span><b data-pn="writers"></b></div>
+        @endif
+    </div>
+
+    {{-- The editorial (the only piece by the desk) --}}
+    @if ($editorial)
+        @php
+            $d = \App\Support\PageDesigner::design($editorial);
+        @endphp
+        <div data-unit="flow" data-new="page" data-section="সম্পাদকীয়" data-anchor="piece-{{ $editorial->id }}" data-prose="1">
+            <div class="op">
+                @if ($d['hero'])<figure class="{{ $d['layout'] === 'hero' ? '' : 'up' }}"><img src="{{ $d['hero']['src'] }}" alt="">@if ($d['credit'])<figcaption>{{ $d['credit'] }}</figcaption>@endif</figure>@endif
+                <p class="kick">সম্পাদকীয়</p>
+                <h2 class="ttl big">{{ $editorial->title }}</h2>
+            </div>
+            {!! $d['body'] !!}
+            <p class="sign" data-end>— হাতপাখা সম্পাদকমণ্ডলী</p>
+        </div>
+    @endif
+
+    {{-- Real writers' pieces, section by section, flowing on --}}
+    @foreach ($bySection as $sec => $list)
+        @foreach ($list as $i => $p)
+            @php
+                $d = \App\Support\PageDesigner::design($p);
+                $title = $p->serial_id && $p->serial ? $p->episodeLabel() : $p->title;
+                $kicker = $p->serial_id && $p->serial ? 'ধারাবাহিক · '.$p->serial->title : null;
+                $end = in_array($p->id, $runEnds, true) ? \App\Support\IssueBook::serialEnd($p, $issue) : null;
+                $start = in_array($p->id, $runStarts, true) ? \App\Support\IssueBook::serialStart($p) : null;
+            @endphp
+            <div data-unit="flow" data-new="{{ $loop->parent->first && $loop->first ? 'page' : 'auto' }}" data-section="{{ $sec }}" data-anchor="piece-{{ $p->id }}" data-prose="{{ $p->isPoem() ? '' : '1' }}" class="{{ $p->isPoem() ? 'poem' : '' }}">
+                <div class="op">
+                    @if ($loop->first)<div class="secrule">{{ $sec }}</div>@endif
+                    @if ($d['hero'])<figure class="{{ $d['layout'] === 'hero' ? '' : 'up' }}"><img src="{{ $d['hero']['src'] }}" alt="">@if ($d['credit'])<figcaption>{{ $d['credit'] }}</figcaption>@endif</figure>@endif
+                    @if ($kicker)<p class="kick">{{ $kicker }}</p>@endif
+                    <h2 class="ttl">{{ $title }}</h2>
+                    <p class="by">{{ $byline($p) }}</p>
+                </div>
+                @if ($start)<p class="serial-start">{{ $start['text'] }} {{ $start['addr'] }}</p>@endif
+                @if ($p->isPoem())<div class="poem-in">{!! $d['body'] !!}</div>@else{!! $d['body'] !!}@endif
+                @if ($end)
+                    <div class="serial-end">
+                        @if ($q = \App\Support\IssueBook::qr($end['url']))<img src="{{ $q }}" alt="">@endif
+                        <p><b>{{ $end['head'] }}</b> {{ $end['text'] }}<br><b>{{ $end['addr'] }}</b></p>
+                    </div>
+                @endif
+            </div>
+        @endforeach
+    @endforeach
+
+    {{-- The issue's writers --}}
+    @if ($writers->isNotEmpty())
+        <div data-unit="flow" data-new="page" data-section="লেখকেরা" data-anchor="writers">
+            <div class="op"><p class="kick">এই সংখ্যার</p><h2 class="ttl">লেখকেরা</h2></div>
+            @foreach ($writers as $w)
+                <div class="wr">@if ($w->avatar_path)<img src="{{ $w->avatar_path }}" alt="">@endif<div><b>{{ $w->publicName() }}</b>@if (filled($w->bio))<span>{{ \Illuminate\Support\Str::limit(strip_tags($w->bio), 220) }}</span>@endif</div></div>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- Hatpakha's notices: the last inside page(s); used to make the page count a multiple of four --}}
+    @php
+        $notes = [
+            ['আপনার লেখাও পাঠান', 'কবিতা, গল্প, প্রবন্ধ, ভ্রমণকথা। প্রকাশ সবসময় বিনামূল্যে, সম্পাদকের চোখ পেরিয়ে।', '/submit', 'hatpakha.com/submit'],
+            ['রোজের খেলা আর পত্রিকা-কুইজ', 'শব্দের খেলা, ধাঁধা, আর প্রতি সপ্তাহে এই পত্রিকার লেখা নিয়ে কুইজ।', '/khela', 'hatpakha.com/khela'],
+            ['প্রতি সপ্তাহে নতুন লেখার খবর', 'ফোনে হাতপাখা রাখুন, সপ্তাহের চিঠি পান।', '/app', 'hatpakha.com/app'],
+        ];
+    @endphp
+    @foreach ($notes as $n)
+        <div data-unit="note"><div class="nt">@if ($q = $qr($n[2]))<img src="{{ $q }}" alt="">@endif<div><h3>{{ $n[0] }}</h3><p>{{ $n[1] }}</p><p class="ad">{{ $n[3] }}</p></div></div></div>
+    @endforeach
+</div>
+<script src="{{ asset('js/hp-print.js') }}?v=1" defer></script>
+</body>
+</html>

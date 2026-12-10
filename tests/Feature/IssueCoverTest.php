@@ -54,8 +54,8 @@ class IssueCoverTest extends TestCase
         $this->makePost(['slug' => 'kobita', 'title' => 'বৃষ্টির দুপুরে ফিরে আসা একটা খুব লম্বা নামের গল্প', 'issue_id' => $issue->id, 'published_at' => '2026-12-03 03:30:00'], $mita);
 
         $lines = IssueCover::data($issue, IssueBook::pieces($issue))['lines'];
-        $this->assertSame(['বৃষ্টির দুপুরে ফিরে আসা একটা খুব লম্বা নামের গল্প', 'লাল কাচ', 'ডেস্কের লেখা'], array_column($lines, 't'), 'The lead, the serial by its name once, then the desk piece last');
-        $this->assertSame(['মিতা সেন', 'মিতা সেন', ''], array_column($lines, 'w'), 'The desk is never named on the cover');
+        $this->assertSame(['বৃষ্টির দুপুরে ফিরে আসা একটা খুব লম্বা নামের গল্প', 'লাল কাচ'], array_column($lines, 't'), 'The lead, the serial by its name once; from December the desk piece is not in the issue (D402)');
+        $this->assertSame(['মিতা সেন', 'মিতা সেন'], array_column($lines, 'w'), 'The desk is never named on the cover');
 
         // the magazine and the issue page draw it; the desk never appears as a writer on it
         $book = $this->get('/sonkha/2026-12/boi/')->assertOk()->assertSee('hp-cv fan k-monthly', false)->assertSee('ধারাবাহিক');

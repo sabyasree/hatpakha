@@ -3486,5 +3486,12 @@
     "X-এর পুরো লিংক দিন (https://x.com/…)।": "Give the full X link (https://x.com/…).",
     "টেলিগ্রামের পুরো লিংক দিন (https://t.me/…)।": "Give the full Telegram link (https://t.me/…).",
     "সামাজিক মাধ্যমের পোস্টে ট্যাগ করা হবে না": "Not tagged in social media posts",
-    "ইচ্ছে হলে: শহর, ফেসবুক, ইনস্টাগ্রাম, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি": "If you like: city, Facebook, Instagram, website, a wide picture at the top of your writer page"
+    "ইচ্ছে হলে: শহর, ফেসবুক, ইনস্টাগ্রাম, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি": "If you like: city, Facebook, Instagram, website, a wide picture at the top of your writer page",
+    "লেখা বদলান: ": "Change pieces: ",
+    "এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (সীমা :max)। আসল হিসাব \"ছাপার PDF\"-এ।": "The printed issue now has about :n pages (limit :max). The exact count is in \"Print PDF\".",
+    "বাদ দিন (টিক দিন)": "Take out (tick)",
+    "যোগ করুন": "Add",
+    "শুধু আসল লেখকদের লেখা (ডেস্কের নয়), যা অন্য কোনো সংখ্যায় নেই। পাশে এআই সম্পাদকের মান (১০-এর মধ্যে)।": "Only real writers' pieces (not the desk's) that are in no other issue. Beside each: the AI editor's score (out of 10).",
+    "লেখা বদলানো হলো": "Pieces changed",
+    ":out টি বাদ, :in টি যোগ": ":out taken out, :in added"
 }

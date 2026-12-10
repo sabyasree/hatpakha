@@ -85,6 +85,28 @@ class EditIssue extends EditRecord
             Action::make('editorial')->label(__('সম্পাদকীয় খসড়া'))->icon('heroicon-o-pencil')->color('gray')
                 ->visible(fn (Issue $record) => $record->editorial_post_id !== null)
                 ->url(fn (Issue $record) => PostResource::getUrl('edit', ['record' => $record->editorial_post_id])),
+            // D402 (owner: "there should be an option to rechoose any piece inside the shonkha, instead of changing the whole
+            // theme"): take pieces out and put others in, one by one; the theme, title, editorial and cover stay.
+            Action::make('swapPieces')->label(__('লেখা বদলান'))->icon('heroicon-o-arrows-right-left')->color('gray')
+                ->visible(fn (Issue $record) => $isAdmin() && in_array($record->status, ['proposed', 'published'], true))
+                ->modalHeading(fn (Issue $record) => __('লেখা বদলান: ').$record->title)
+                ->schema([
+                    \Filament\Forms\Components\Placeholder::make('pages')->hiddenLabel()
+                        ->content(fn (Issue $record) => __('এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (সীমা :max)। আসল হিসাব "ছাপার PDF"-এ।', [
+                            'n' => \App\Support\Bn::num((string) \App\Support\IssueBook::printPages(IssuePlanner::chosen($record), 3)),
+                            'max' => \App\Support\Bn::num((string) \App\Support\IssueBook::PRINT_PAGES)])),
+                    CheckboxList::make('remove')->label(__('বাদ দিন (টিক দিন)'))
+                        ->options(fn (Issue $record) => IssuePlanner::chosen($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')])->all())
+                        ->columns(1),
+                    \Filament\Forms\Components\Select::make('add')->label(__('যোগ করুন'))->multiple()->searchable()
+                        ->helperText(__('শুধু আসল লেখকদের লেখা (ডেস্কের নয়), যা অন্য কোনো সংখ্যায় নেই। পাশে এআই সম্পাদকের মান (১০-এর মধ্যে)।'))
+                        ->options(fn (Issue $record) => IssuePlanner::candidates($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')
+                            .(isset($p->latestAiReview?->report['quality_score']) ? ' · '.\App\Support\Bn::num((string) $p->latestAiReview->report['quality_score']).'/১০' : '')])->all()),
+                ])
+                ->action(function (Issue $record, array $data) {
+                    $n = IssuePlanner::swap($record, array_map('intval', (array) ($data['remove'] ?? [])), array_map('intval', (array) ($data['add'] ?? [])), auth()->user());
+                    Notification::make()->title(__('লেখা বদলানো হলো'))->body(__(':out টি বাদ, :in টি যোগ', ['out' => \App\Support\Bn::num((string) $n[0]), 'in' => \App\Support\Bn::num((string) $n[1])]))->success()->send();
+                }),
             Action::make('rePropose')->label(__('নতুন প্রস্তাব'))->icon('heroicon-o-arrow-path')->color('gray')
                 ->visible(fn (Issue $record) => $isAdmin() && $record->status === 'proposed' && preg_match('/^\d{4}-\d{2}$/', (string) $record->slug))   // monthly issues only (D272)
                 ->requiresConfirmation()->modalDescription(__('এআই সম্পাদক আবার বেছে নেবে (সম্পাদকীয় খসড়াও নতুন হবে)।'))

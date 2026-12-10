@@ -71,6 +71,8 @@ final class IssuePlanner
         $editorial = Section::where('slug', 'editorial')->value('id');
         $candidates = Post::with(['authors', 'section', 'latestAiReview'])
             ->whereNull('issue_id')->where('section_id', '!=', $editorial)
+            // D402: real writers only; the desk writes the editorial and nothing else in an issue
+            ->whereDoesntHave('authors', fn ($q) => $q->where('is_desk', true))
             ->where(fn ($q) => $q->where(fn ($q) => $q->where('status', 'published')->where('published_at', '>=', $month->copy()->subDays(75)->utc()))
                 ->orWhere(fn ($q) => $q->where('status', 'scheduled')->where('published_at', '<=', $month->copy()->endOfMonth()->utc())))   // stored in UTC (D272)
             ->orderByDesc('published_at')->limit(60)->get();
@@ -80,11 +82,14 @@ final class IssuePlanner
         $themes = self::CALENDAR[$month->month];
         $list = $candidates->map(fn (Post $p) => '- id '.$p->id.' | '.$p->section?->name_bn.' | '.$p->title.' | '.($p->authors->first()?->publicName() ?? '')
             .' | about '.round(IssueBook::piecePages($p), 1).' printed pages'
+            .(isset($p->latestAiReview?->report['quality_score']) ? ' | editor\'s quality score '.$p->latestAiReview->report['quality_score'] : '')
             .' | '.mb_substr((string) ($p->latestAiReview?->report['summary'] ?? $p->excerpt ?? ''), 0, 160))->implode("\n");
         $names = array_intersect_key(\App\Filament\Resources\Issues\Schemas\IssueForm::THEMES, array_flip($themes));
 
         [$plan, $err] = Claude::json('issue_plan',
             "You are the desk editor of Hatpakha (হাতপাখা), a Bengali literary web magazine, planning the monthly issue for the owner's approval. "
+            .'The issue is also sold in print, so readers must want to buy it: choose only pieces of real literary quality (use the quality score; '
+            .'leave out weak or ordinary pieces even if that makes the issue shorter). '
             .'Choose 6 to 15 pieces from the candidates that make a balanced, readable issue for the theme (mix of poems, stories, essays; strongest first; '
             .'prefer pieces that fit the season or festival). The issue is also printed as an A5 booklet of at most '.IssueBook::PRINT_PAGES.' inside pages '
             .'(D402): with a page for each section and three for the editorial, the chosen pieces\' printed pages must add up to about '.(IssueBook::PRINT_PAGES - 14).' or fewer. '
@@ -136,6 +141,51 @@ final class IssuePlanner
         Illustrator::forIssue($issue);   // D51: the designer proposes the cover artwork
 
         return [$issue, null];
+    }
+
+    /** D402: the pieces an issue holds now (the proposal's list before approval, the issue's own pieces after), editorial left out. */
+    public static function chosen(Issue $issue): \Illuminate\Support\Collection
+    {
+        $q = Post::with(['authors', 'section', 'latestAiReview'])->whereKeyNot((int) $issue->editorial_post_id)
+            ->whereDoesntHave('section', fn ($q) => $q->where('slug', 'editorial'));
+        if ($issue->status === 'proposed') {
+            $ids = array_map('intval', (array) ($issue->ai_plan['post_ids'] ?? []));
+
+            return $q->whereIn('id', $ids)->get()->sortBy(fn ($p) => array_search($p->id, $ids, true))->values();
+        }
+
+        return $q->where('issue_id', $issue->id)->orderBy('published_at')->get();
+    }
+
+    /** D402: pieces that could go into an issue: real writers' published or scheduled pieces in no issue yet. */
+    public static function candidates(Issue $issue): \Illuminate\Support\Collection
+    {
+        $editorial = Section::where('slug', 'editorial')->value('id');
+        $taken = array_map('intval', (array) ($issue->ai_plan['post_ids'] ?? []));
+
+        return Post::with(['authors', 'latestAiReview'])->whereNull('issue_id')->whereNotIn('id', $taken)
+            ->where('section_id', '!=', $editorial)->whereIn('status', ['published', 'scheduled'])
+            ->whereDoesntHave('authors', fn ($q) => $q->where('is_desk', true))
+            ->whereNull('serial_id')->latest('published_at')->limit(150)->get();
+    }
+
+    /** D402: take pieces out of an issue and put others in, without a new proposal. @return array{0: int, 1: int} */
+    public static function swap(Issue $issue, array $remove, array $add, User $owner): array
+    {
+        $remove = array_values(array_diff($remove, [(int) $issue->editorial_post_id]));
+        $add = Post::whereIn('id', $add)->whereNull('issue_id')->whereDoesntHave('authors', fn ($q) => $q->where('is_desk', true))->pluck('id')->map(fn ($id) => (int) $id)->all();
+        if ($issue->status === 'proposed') {
+            $plan = (array) $issue->ai_plan;
+            $ids = array_values(array_diff(array_map('intval', (array) ($plan['post_ids'] ?? [])), $remove));
+            $plan['post_ids'] = array_values(array_unique(array_merge($ids, $add)));
+            $issue->forceFill(['ai_plan' => $plan])->save();
+        } else {
+            Post::whereIn('id', $remove)->where('issue_id', $issue->id)->update(['issue_id' => null]);
+            Post::whereIn('id', $add)->update(['issue_id' => $issue->id]);
+        }
+        \App\Models\AuditLog::record('issue.pieces_swapped', $issue, ['by' => $owner->id, 'out' => $remove, 'in' => $add]);
+
+        return [count($remove), count($add)];
     }
 
     /** Owner approves: the pieces join the issue and it goes live on the chosen date. */

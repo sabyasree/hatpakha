@@ -50,7 +50,23 @@ final class IssueBook
         $posts = Post::published()->with('authors', 'section')->where('issue_id', $issue->id)
             ->when($editorial, fn ($q) => $q->whereKeyNot($editorial->id))->orderBy('published_at')->get();
 
-        return ($editorial ? collect([$editorial]) : collect())->concat(self::withSerials($issue, $posts))->values();
+        return ($editorial ? collect([$editorial]) : collect())->concat(self::withSerials($issue, self::realWriters($issue, $posts)))->values();
+    }
+
+    /**
+     * D402 (owner: "don't add pieces which the desk has written; only the editorial; the other pieces are actual
+     * writers' writing"): from the December 2026 issue on, a piece with a desk byline stays on the site but is not part
+     * of the issue, except the issue's editorial. Older issues are left as they are.
+     */
+    public static function realWriters(Issue $issue, Collection $posts): Collection
+    {
+        if (! $issue->writersOnly()) {
+            return $posts->values();
+        }
+        $editorial = $issue->editorial_post_id;
+
+        return $posts->reject(fn (Post $p) => $p->id !== $editorial && $p->section?->slug !== 'editorial'
+            && $p->authors->contains(fn ($a) => $a->is_desk))->values();
     }
 
     /**
