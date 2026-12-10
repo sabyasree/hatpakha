@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | D402: the printed issue's imprint (Press and Registration of Periodicals Act, 2023: owner, publisher, printer,
+    | editor, place of printing). Real values only; the print page warns in red while one is missing. Values with a
+    | space need double quotes in ENV_FILE.
+    */
+    'print' => [
+        'editor' => env('PRINT_EDITOR'),          // the editor's name, as printed
+        'publisher' => env('PRINT_PUBLISHER'),    // publisher and owner: name and address
+        'printer' => env('PRINT_PRINTER'),        // the press and its town
+        'price' => env('PRINT_PRICE'),            // e.g. 60 (rupees)
+        'contact' => env('PRINT_CONTACT'),        // e-mail or postal address for letters
+    ],
+
 ];

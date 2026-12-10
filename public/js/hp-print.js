@@ -13,6 +13,10 @@
     const issue = out.dataset.issue || '';
     const bn = new Intl.NumberFormat('bn-BD');
     const units = [...src.querySelectorAll(':scope > [data-unit]')];
+    const ORN = (document.querySelector('template[data-orn]') || {}).innerHTML || '';
+    const LINE = 22;   // one text line: 16.5pt at 96 px an inch
+    let missing = [];
+    try { missing = JSON.parse(out.dataset.missing || '[]'); } catch (e) { missing = []; }
 
     // ---- 1. Before layout: sharper pictures, a large first letter, an end mark --------------------------------------
     src.querySelectorAll('img').forEach((i) => {
@@ -20,6 +24,19 @@
         if (/\.w(480|960)\.webp$/.test(a)) { i.onerror = () => { i.onerror = null; i.src = a; }; i.src = a.replace(/\.w(480|960)\.webp$/, '.w1440.webp'); }
         i.removeAttribute('loading');
     });
+    // Typographer's quotes, and anything in square brackets is a placeholder the printer must never see.
+    const holes = [];
+    units.forEach((u) => {
+        if (u.dataset.unit !== 'flow') return;
+        const w = document.createTreeWalker(u, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) {
+            const t = n.textContent;
+            if (t.indexOf('"') >= 0) n.textContent = t.replace(/"([^"\n]*)"/g, '\u201C$1\u201D').replace(/(^|[\s(\u2014])"/g, '$1\u201C').replace(/"/g, '\u201D');
+            (n.textContent.match(/\[[^\]\n]{1,80}\]/g) || []).forEach((m) => holes.push([m, (u.querySelector('.ttl') || {}).textContent || '']));
+        }
+    });
+
     // The first letter with its vowel signs and joined letters (দী, ক্ষ, স্ত্র), never a broken cluster.
     const firstCluster = (t) => {
         let k = 1;
@@ -34,8 +51,10 @@
     units.forEach((u) => {
         if (u.dataset.unit !== 'flow' || !u.dataset.anchor) return;
         const paras = [...u.querySelectorAll(':scope > p, :scope > .poem-in > p, :scope > blockquote, :scope > ul > li, :scope > ol > li')]
-            .filter((p) => !p.closest('.op') && !p.classList.contains('serial-start') && p.textContent.trim());
-        if (u.dataset.prose && paras[0] && paras[0].textContent.trim().length > 120) {
+            .filter((p) => !p.closest('.op') && !p.classList.contains('serial-start') && !p.classList.contains('sign') && p.textContent.trim());
+        // A first letter only for a real opening paragraph, and never a cluster of three joined letters (স্ট্র্যা):
+        // the magazine designer's rule; such a piece opens with a plain first line.
+        if (u.dataset.prose && paras[0] && paras[0].textContent.trim().length > 250) {
             const p = paras[0];
             p.classList.add('first');
             const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
@@ -44,7 +63,8 @@
             if (n) {
                 const t = n.textContent.replace(/^\s+/, '');
                 const k = firstCluster(t);
-                if (/[ঀ-৿A-Za-z]/.test(t[0])) {
+                const joins = (t.slice(0, k).match(/\u09CD/g) || []).length;
+                if (/[ঀ-৿A-Za-z]/.test(t[0]) && joins < 2) {
                     const dc = document.createElement('span');
                     dc.className = 'dc';
                     dc.textContent = t.slice(0, k);
@@ -53,7 +73,7 @@
                 }
             }
         }
-        const last = u.querySelector('[data-end]') || paras[paras.length - 1];
+        const last = paras[paras.length - 1];
         if (last && u.dataset.anchor.startsWith('piece-')) {
             const e = document.createElement('span');
             e.className = 'end';
@@ -106,13 +126,36 @@
             cur.box.removeChild(c);
             if (ok) lo = mid; else hi = mid - 1;
         }
+        // Never one line alone: at least two lines stay on this page and at least two go on (else the whole paragraph moves)
+        const tall = (k, from) => {
+            const c = el.cloneNode(false);
+            tokens.slice(from || 0, k).forEach((t) => c.appendChild(typeof t === 'string' ? document.createTextNode(t) : t.cloneNode(true)));
+            cur.box.appendChild(c);
+            const h = c.getBoundingClientRect().height;
+            cur.box.removeChild(c);
+            return h;
+        };
+        if (lo > 0 && lo < tokens.length) {
+            if (tall(tokens.length, lo) < LINE * 1.8) {   // one line would go on alone: a whole line goes with it
+                const lines = Math.round(tall(lo) / LINE);
+                if (lines - 1 < 2) lo = 0;
+                else {
+                    let a = 0, b = lo;
+                    while (a < b) { const m = Math.ceil((a + b) / 2); if (tall(m) <= (lines - 1) * LINE + LINE * 0.5) a = m; else b = m - 1; }
+                    lo = a;
+                }
+            }
+            if (lo > 0 && tall(lo) < LINE * 1.8) lo = 0;
+        }
         if (lo === 0) return [null, el];
         const rest = el.cloneNode(false);
         rest.classList.add('cont');
         rest.classList.remove('first');
         tokens.slice(lo).forEach((t) => rest.appendChild(typeof t === 'string' ? document.createTextNode(t) : t.cloneNode(true)));
         while (rest.firstChild && ((rest.firstChild.nodeType === 3 && !rest.firstChild.textContent.trim()) || rest.firstChild.nodeName === 'BR')) rest.removeChild(rest.firstChild);
-        return [build(lo), rest];
+        const kept = build(lo);
+        kept.classList.add('brk');
+        return [kept, rest];
     };
     // A box of several blocks (a poem, a list) goes in block by block, each in a copy of its box.
     const expand = (el) => [...el.children].map((ch) => { const w = el.cloneNode(false); w.appendChild(ch.cloneNode(true)); return w; });
@@ -122,11 +165,12 @@
         const head = u.dataset.head;
         const room = cur ? cur.box.clientHeight - used() : 0;
         let orn = null;
-        if (!cur || (cur.box.children.length && (u.dataset.new === 'page' || room < cur.box.clientHeight * 0.4))) newPage(head, section);
+        const need = u.dataset.new === 'section' ? 0.6 : 0.4;   // a new section wants most of a page, a piece 40%
+        if (!cur || (cur.box.children.length && (u.dataset.new === 'page' || room < cur.box.clientHeight * need))) newPage(head, section);
         else if (cur.box.children.length) {
             orn = document.createElement('div');
             orn.className = 'next';
-            orn.innerHTML = '<svg class="orn" viewBox="0 0 40 22" aria-hidden="true"><path d="M20 21 L2 9 A20 20 0 0 1 38 9 Z" fill="none" stroke="#000000" stroke-width="1.6"/><path d="M20 21 L10 3 M20 21 L20 1 M20 21 L30 3" stroke="#000000" stroke-width="1.4"/></svg>';
+            orn.innerHTML = ORN;
             cur.box.appendChild(orn);
         }
         const wrap = (el) => { if (!u.classList.contains('poem')) return el; const w = document.createElement('div'); w.className = 'poem'; w.appendChild(el); return w; };
@@ -188,6 +232,13 @@
         if (pad === 1) notes(noteUnits);
         if (pad === 2) { notes(noteUnits.slice(0, 1)); notes(noteUnits.slice(1)); }
         if (pad === 3) noteUnits.forEach((n) => notes([n]));
+        if (pad === 0 && cur && cur.box.clientHeight - used() > cur.box.clientHeight * 0.35) {   // a mostly empty last page: Hatpakha's notices fill it
+            for (const n of noteUnits) {
+                const el = n.firstElementChild.cloneNode(true);
+                cur.box.appendChild(el);
+                if (!fits()) { cur.box.removeChild(el); break; }
+            }
+        }
 
         // Running heads, folios, contents numbers
         const at = {};
@@ -216,8 +267,10 @@
         out.innerHTML = '';
         const label = (cls, text) => { const l = document.createElement('p'); l.className = 'pr-label ' + cls; l.textContent = text; out.appendChild(l); };
         const row = (cls, list) => { const r = document.createElement('div'); r.className = 'pr-spreads ' + cls; list.forEach((x) => r.appendChild(x)); out.appendChild(r); };
-        label('pr-cover', 'প্রচ্ছদ (রঙিন, আলাদা PDF): সামনে আর পেছনে');
-        row('pr-cover', covers.map((c) => { const pg = document.createElement('div'); pg.className = 'pg cv'; pg.innerHTML = c.innerHTML; return pg; }));
+        label('pr-cover', 'প্রচ্ছদ (রঙিন, আলাদা PDF): পেছন | সামনে, একটি পাতায়, চারদিকে ৩ মিমি বাড়তি (bleed) · ৩০২ × ২১৬ মিমি');
+        row('pr-cover', covers.map((c) => c.firstElementChild.cloneNode(true)));
+        // the front's own colour runs on into the bleed
+        out.querySelectorAll('[data-bleed]').forEach((f) => { const cv = f.querySelector('.hp-cv'); if (cv) f.style.background = getComputedStyle(cv).backgroundColor; });
         label('pr-inside', 'ভেতরের পাতা (সাদা-কালো): ' + bn.format(pages.length) + ' পাতা');
         row('pr-inside', [pages[0].pg]);
         for (let i = 1; i < pages.length; i += 2) row('pr-inside', pages.slice(i, i + 2).map((p) => p.pg));
@@ -225,10 +278,13 @@
         // The panel
         const over = pages.length > max;
         status.innerHTML = '';
+        const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
         const say = (html, cls) => { const p = document.createElement('p'); if (cls) p.className = cls; p.innerHTML = html; status.appendChild(p); };
         say('ভেতরের পাতা: <b>' + bn.format(pages.length) + '</b> (লেখা ও সূচি ' + bn.format(content) + ', হাতপাখার খবর ' + bn.format(pad) + ')', 'pr-big');
         if (over) say('সীমা ' + bn.format(max) + ' পাতা। আরও ' + bn.format(pages.length - max) + ' পাতা কমাতে হবে: নিচের তালিকা দেখে একটি লেখা ডেস্কে সংখ্যা থেকে সরান, তারপর এই পাতা আবার খুলুন।', 'pr-over');
         else say('ছাপার ফর্মে: Number of pages <b>' + pages.length + '</b> · A5 · Saddle Stitched · Plain Natural Shade · B&amp;W interior (colored cover).', 'pr-ok');
+        if (holes.length) say('<b>ছাপার আগে ঠিক করুন:</b> লেখায় বন্ধনীর ভেতরে জায়গা-রাখা কথা আছে, ছাপায় এমন যাবে না।<ul>' + holes.map(([m, t]) => '<li>' + esc(t.trim()) + ': ' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
+        if (missing.length) say('<b>ছাপার আগে দরকার (পত্রিকার আইনি তথ্য, প্রথম পাতার পেছনে):</b><ul>' + missing.map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
         say('দুটি PDF লাগবে। বোতাম চাপুন → গন্তব্য "Save as PDF" → Margins "None" → "Background graphics" চালু → Save।');
         const btns = document.createElement('p');
         [['pr-in', '১. ভেতরের পাতা (সাদা-কালো) PDF', 'pr-only-inside'], ['pr-cv', '২. প্রচ্ছদ (রঙিন) PDF', 'pr-only-cover']].forEach(([cls, text, only]) => {
@@ -255,6 +311,7 @@
         status.appendChild(d);
         out.dataset.pages = String(pages.length);
         out.dataset.over = over ? '1' : '0';
+        out.dataset.holes = String(holes.length);
     };
 
     // Measure only with the real fonts and the pictures' real sizes.

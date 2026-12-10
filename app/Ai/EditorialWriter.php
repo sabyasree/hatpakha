@@ -43,6 +43,7 @@ final class EditorialWriter
             .'An editorial in the tradition of Bengali little magazines: begin from one small, exact image of this month (the light, a sound in the lane, the first cold) and let it lead, '
             .'without a jump, to what this issue is about. Do not list the contents: choose two or three pieces and say in a line each what stays with you, quoting nothing you were not given '
             .'(title and writer only, no invented lines from the pieces). Thank readers and writers in one sentence, plainly, and invite new writing once, briefly, without slogans. '
+            .'It is also printed in the paper magazine (D402): no links, no web addresses, no square brackets or placeholders of any kind, and write from inside this issue\'s own month. '
             .'300-450 words. Do not invent facts, events, quotes or numbers. If past editorials are given, keep their voice but do not repeat their openings.',
             "Issue: {$issue->title}\nEditor's brief: ".($issue->ai_plan['editorial_brief'] ?? '').($brief ? "\nThe owner-editor's own instructions (follow them): ".$brief : '')."\nPieces:\n{$pieces}\n\nPast editorials:\n".($past ?: '(none)'),
             ['type' => 'object', 'additionalProperties' => false, 'required' => ['title', 'paragraphs'], 'properties' => [

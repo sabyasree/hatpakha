@@ -85,7 +85,13 @@ class IssueBookTest extends TestCase
         $this->actingAs($editor)->get('/issue-print/'.$dec->id.'/')->assertOk()
             ->assertSee('js/hp-print.js', false)->assertSee('fonts/print/fonts.css', false)->assertSee('data-max="'.IssueBook::PRINT_PAGES.'"', false)
             ->assertSee('শীতের কবিতা')->assertSee('শীতের সম্পাদকীয়')->assertDontSee('শীতের ডেস্ক-গল্প')
-            ->assertSee('সূচি')->assertSee('ISSN 2321-3035')->assertSee('রোজের খেলা আর পত্রিকা-কুইজ')->assertSee('hatpakha.com/submit');
+            ->assertSee('সূচি')->assertSee('ISSN 2321-3035')->assertSee('রোজের খেলা আর পত্রিকা-কুইজ')->assertSee('hatpakha.com/submit')
+            ->assertSee('page: cover', false)->assertSee('PRINT_EDITOR')   // the cover spread with bleed; the imprint asks for its missing facts
+            ->assertSee('মাসিক পত্রিকা');
+        // with the imprint set, it is printed and the warning goes
+        config(['app.print' => ['editor' => 'সম্পাদক নাম', 'publisher' => 'প্রকাশক নাম', 'printer' => 'মুদ্রক নাম', 'price' => '60', 'contact' => 'chithi@hatpakha.com']]);
+        $this->actingAs($editor)->get('/issue-print/'.$dec->id.'/')->assertOk()->assertSee('সম্পাদক: সম্পাদক নাম')->assertSee('মুদ্রক: মুদ্রক নাম')
+            ->assertSee('মূল্য ₹৬০')->assertDontSee('PRINT_EDITOR');
         $this->actingAs($editor)->get('/issue-print/'.$nov->id.'/')->assertOk()->assertSee('Save as PDF')->assertSee('হেমন্তের ডেস্ক-গল্প');
     }
 

@@ -595,6 +595,9 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Magazine print design built for issues from December 2026 (title page, imprint, one-page contents, section rules, flowing pieces, justified text, drop caps, end marks, outer folios, mirrored margins, static fonts)
 - [x] From December: issues hold real writers' pieces and the desk's editorial only; planner offers real writers only, with quality scores
 - [x] "লেখা বদলান" in /desk: change single pieces of an issue
-- [ ] Cover bleed (3 mm) once the printer's cover template is known
-- [ ] Owner: the editor's name for the imprint, keep or drop the AI-illustration note
+- [x] Print review by magazine designer, editor, publisher and graphic designer; fixes made; cover as one spread with 3 mm bleed
+- [ ] Owner: set PRINT_EDITOR, PRINT_PUBLISHER, PRINT_PRINTER, PRINT_PRICE, PRINT_CONTACT in ENV_FILE (values with spaces in double quotes)
+- [ ] Owner: PRGI registration for the paper edition; ask ISSN India whether 2321-3035 covers print; confirm the printer's cover format (spread 302 × 216 mm) and colour (RGB or CMYK)
+- [ ] Fix the November/December editorial placeholders "[পর্ব-তালিকার লিংক]" (the print page lists them)
+- [ ] Later: baseline grid, "next issue" line on the back cover
 - [ ] November editorial has "[পর্ব-তালিকার লিংক]" placeholders on the live site: owner to fix in /desk (or ask Claude)
