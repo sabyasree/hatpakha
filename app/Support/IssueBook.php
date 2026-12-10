@@ -37,10 +37,10 @@ final class IssueBook
         return (int) ceil(1 + $contents + $sections + $body + ($writers ? ceil($writers / 6) : 0) + $extra);
     }
 
-    /** D402: the printed pages of one piece (picture and title, then about 200 words a page). */
+    /** D402: the printed pages of one piece (picture and title, then about 185 words a page in Pothi's margins). */
     public static function piecePages(Post $p): float
     {
-        return 0.45 + count(preg_split('/\s+/u', trim(strip_tags(str_replace('<', ' <', (string) $p->body_html))), -1, PREG_SPLIT_NO_EMPTY)) / 200;
+        return 0.45 + count(preg_split('/\s+/u', trim(strip_tags(str_replace('<', ' <', (string) $p->body_html))), -1, PREG_SPLIT_NO_EMPTY)) / 185;
     }
 
     /** Editorial first (if published), then the issue's published pieces in publishing order. */

@@ -267,7 +267,7 @@
         out.innerHTML = '';
         const label = (cls, text) => { const l = document.createElement('p'); l.className = 'pr-label ' + cls; l.textContent = text; out.appendChild(l); };
         const row = (cls, list) => { const r = document.createElement('div'); r.className = 'pr-spreads ' + cls; list.forEach((x) => r.appendChild(x)); out.appendChild(r); };
-        label('pr-cover', 'প্রচ্ছদ (রঙিন, আলাদা PDF): পেছন | সামনে, একটি পাতায়, চারদিকে ৩ মিমি বাড়তি (bleed) · ৩০২ × ২১৬ মিমি');
+        label('pr-cover', 'প্রচ্ছদ (রঙিন, আলাদা PDF): পেছন | সামনে, একটি পাতায়, চারদিকে ০.২ ইঞ্চি বাড়তি (bleed) · ১২.০৬ × ৮.৬৭ ইঞ্চি (Pothi-র মাপ)');
         row('pr-cover', covers.map((c) => c.firstElementChild.cloneNode(true)));
         // the front's own colour runs on into the bleed
         out.querySelectorAll('[data-bleed]').forEach((f) => { const cv = f.querySelector('.hp-cv'); if (cv) f.style.background = getComputedStyle(cv).backgroundColor; });

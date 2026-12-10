@@ -598,6 +598,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Print review by magazine designer, editor, publisher and graphic designer; fixes made; cover as one spread with 3 mm bleed
 - [x] Print details (price, editor, publisher, printer, contact) in /desk → issue → বই → ছাপার তথ্য; contact editor@hatpakha.com
 - [ ] Owner: fill the price, editor, publisher (name, address) and printer (after ordering) in ছাপার তথ্য
+- [x] Files to Pothi's specification (cover 12.06 × 8.67 in with 0.2 in bleed; inside margins ≥ 0.5 in, +0.25 in stapled side)
+- [ ] Pothi wants grayscale/CMYK PDFs; the browser makes RGB: ask Pothi, or build a converting job
 - [ ] Owner: PRGI registration for the paper edition; ask ISSN India whether 2321-3035 covers print; confirm the printer's cover format (spread 302 × 216 mm) and colour (RGB or CMYK)
 - [ ] Fix the November/December editorial placeholders "[পর্ব-তালিকার লিংক]" (the print page lists them)
 - [ ] Later: baseline grid, "next issue" line on the back cover
