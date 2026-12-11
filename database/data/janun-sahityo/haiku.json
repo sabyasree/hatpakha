@@ -1,13 +1,28 @@
 {
   "key": "haiku",
-  "description": "হাইকু কবিতা কী: জাপানি ৫-৭-৫ ধ্বনির তিন ভাগ, ঋতুর শব্দ, ছেদ আর প্রকৃতির এক মুহূর্ত। বাশো, রবীন্দ্রনাথের জাপান-যাত্রা, বাংলায় লেখার নিয়ম ও তিনটি নতুন হাইকু।",
+  "description": "হাইকু কবিতা কী: জাপানি ৫-৭-৫ ধ্বনির তিন ভাগ, ঋতুর শব্দ, ছেদ আর প্রকৃতির এক মুহূর্ত। বাশো, রবীন্দ্রনাথ, বাংলায় লেখার নিয়ম ও তিনটি নতুন হাইকু।",
   "intro": "হাইকু জাপানের খুব ছোট কবিতা: মোট সতেরোটি ধ্বনি-একক, পাঁচ-সাত-পাঁচ ভাগে সাজানো, সাধারণত একটি ঋতুর ইঙ্গিত আর প্রকৃতির একটি মুহূর্ত নিয়ে। বাংলায় হাইকু সাধারণত তিন লাইনে লেখা হয়, আর পাঁচ-সাত-পাঁচ মাপটি অনেকে দল গুনে রাখেন। এই পাতায় হাইকুর নিয়ম, তার ইতিহাস, বাংলার সঙ্গে যোগ আর আমাদের লেখা তিনটি হাইকু গুনে দেখানো হল।",
   "facts": [
-    {"label": "উৎস", "value": "জাপান"},
-    {"label": "মাপ", "value": "১৭টি ধ্বনি-একক (অন্‌), ৫-৭-৫ ভাগে"},
-    {"label": "দুটি প্রথাগত উপাদান", "value": "কিগো (ঋতুর শব্দ), কিরেজি (ছেদ-শব্দ)"},
-    {"label": "বিখ্যাত কবি", "value": "মাৎসুও বাশো (১৬৪৪–১৬৯৪)"},
-    {"label": "নামকরণ", "value": "উনিশ শতকের শেষে মাসাওকা শিকি ‘হাইকু’ নাম দেন"}
+    {
+      "label": "উৎস",
+      "value": "জাপান"
+    },
+    {
+      "label": "মাপ",
+      "value": "১৭টি ধ্বনি-একক (অন্‌), ৫-৭-৫ ভাগে"
+    },
+    {
+      "label": "দুটি প্রথাগত উপাদান",
+      "value": "কিগো (ঋতুর শব্দ), কিরেজি (ছেদ-শব্দ)"
+    },
+    {
+      "label": "বিখ্যাত কবি",
+      "value": "মাৎসুও বাশো (১৬৪৪–১৬৯৪)"
+    },
+    {
+      "label": "নামকরণ",
+      "value": "উনিশ শতকের শেষে মাসাওকা শিকি ‘হাইকু’ নাম দেন"
+    }
   ],
   "sections": [
     {
@@ -76,6 +91,20 @@
       "mantras": []
     },
     {
+      "heading": "নতুনদের সাধারণ ভুল",
+      "paragraphs": [
+        "হাইকু ছোট বলে সহজ মনে হয়, কিন্তু অল্প শব্দেই ভুল চোখে পড়ে বেশি। জাপানে যে ছোট কবিতাগুলো এই প্রথা মানে না, বিশেষ করে ঋতুর বদলে মানুষের স্বভাব নিয়ে মজা করে, সেগুলোকে সাধারণত আলাদা নাম দেওয়া হয়: সেনরিউ। তাই তিন লাইনের যে কোনো ছোট কবিতাই হাইকু নয়।"
+      ],
+      "steps": [
+        "তিন লাইনে একটা পুরো বাক্য ভেঙে লেখা, যেখানে কোনো ছবি নেই, শুধু মন্তব্য।",
+        "‘সুন্দর’, ‘মনোরম’, ‘বিষণ্ণ’ জাতীয় বিশেষণ দিয়ে অনুভূতি বলে দেওয়া।",
+        "এক হাইকুতে অনেকগুলো দৃশ্য ঢুকিয়ে ফেলা।",
+        "মাপ মেলাতে অর্থহীন শব্দ বসানো, বা উলটো দিকে, দরকারি শব্দ ছেঁটে ফেলা।",
+        "ঋতুর কোনো ইঙ্গিত না রাখা।"
+      ],
+      "mantras": []
+    },
+    {
       "heading": "নিজে হাইকু লিখবেন কীভাবে",
       "paragraphs": [],
       "steps": [
@@ -90,12 +119,30 @@
     }
   ],
   "faq": [
-    {"q": "হাইকু কী?", "a": "হাইকু জাপানের ছোট কবিতা: পাঁচ-সাত-পাঁচ ভাগে মোট সতেরোটি ধ্বনি-একক, সাধারণত ঋতুর ইঙ্গিত আর প্রকৃতির একটি মুহূর্ত নিয়ে।"},
-    {"q": "হাইকু কোন দেশের কবিতা?", "a": "জাপানের।"},
-    {"q": "হাইকুর সবচেয়ে বিখ্যাত কবি কে?", "a": "মাৎসুও বাশো (১৬৪৪–১৬৯৪)।"},
-    {"q": "কিগো কী?", "a": "হাইকুতে ঋতুর ইঙ্গিত দেওয়া শব্দ, যেমন জাপানি হাইকুতে ব্যাঙ বসন্তের।"},
-    {"q": "বাংলায় হাইকুতে মাত্রা না দল গুনব?", "a": "কোনো একক নিয়ম নেই। নতুনদের জন্য সহজ পথ: প্রতিটি দল এক ধরে পাঁচ-সাত-পাঁচ রাখা।"},
-    {"q": "হাইকুতে কি মিল লাগে?", "a": "না, হাইকুতে অন্ত্যমিল লাগে না।"}
+    {
+      "q": "হাইকু কী?",
+      "a": "হাইকু জাপানের ছোট কবিতা: পাঁচ-সাত-পাঁচ ভাগে মোট সতেরোটি ধ্বনি-একক, সাধারণত ঋতুর ইঙ্গিত আর প্রকৃতির একটি মুহূর্ত নিয়ে।"
+    },
+    {
+      "q": "হাইকু কোন দেশের কবিতা?",
+      "a": "জাপানের।"
+    },
+    {
+      "q": "হাইকুর সবচেয়ে বিখ্যাত কবি কে?",
+      "a": "মাৎসুও বাশো (১৬৪৪–১৬৯৪)।"
+    },
+    {
+      "q": "কিগো কী?",
+      "a": "হাইকুতে ঋতুর ইঙ্গিত দেওয়া শব্দ, যেমন জাপানি হাইকুতে ব্যাঙ বসন্তের।"
+    },
+    {
+      "q": "বাংলায় হাইকুতে মাত্রা না দল গুনব?",
+      "a": "কোনো একক নিয়ম নেই। নতুনদের জন্য সহজ পথ: প্রতিটি দল এক ধরে পাঁচ-সাত-পাঁচ রাখা।"
+    },
+    {
+      "q": "হাইকুতে কি মিল লাগে?",
+      "a": "না, হাইকুতে অন্ত্যমিল লাগে না।"
+    }
   ],
   "sources": [
     "Wikipedia (en): Haiku",
@@ -105,13 +152,67 @@
     "The Global Jigsaw (Pallavi Aiyar): Tagore, Japan and the Stray Birds"
   ],
   "checked": [
-    {"claim": "হাইকু: তিন অংশ, ১৭ অন্‌, ৫-৭-৫; কিগো ও কিরেজি; অন্‌ মোটামুটি দলের মতো", "found_on": ["https://en.wikipedia.org/wiki/Haiku", "https://www.poetryfoundation.org/learn/glossary-terms/haiku-or-hokku"]},
-    {"claim": "জাপানে হাইকু প্রথাগতভাবে এক লাইনে ছাপা হয়, ইংরেজিতে তিন লাইনে", "found_on": ["https://en.wikipedia.org/wiki/Haiku"]},
-    {"claim": "কিগো ঋতুর শব্দ, সাইজিকি থেকে; বাশোর ব্যাঙ বসন্তের কিগো", "found_on": ["https://EN.wikipedia.com/wiki/Kigo", "https://www.sg.emb-japan.go.jp/JCC/E-Magazine-Apr-2021-Kigo.html", "https://Www.Wikipedia.org/wiki/Haiku"]},
-    {"claim": "বাশো ১৬৪৪–১৬৯৪; প্রাচীন কবিরাও ১৭ ধ্বনির মাপ ছেড়েছেন", "found_on": ["https://en.wikipedia.org/wiki/Haiku", "https://www.gov-online.go.jp/pdf/hlj/20220501/hlj202205_30-31_Matsuo_Basho.pdf"]},
-    {"claim": "রেংগার প্রথম স্তবক হোক্কু; বাশোর সময়ে স্বাধীন কবিতা; শিকি (১৮৬৭–১৯০২) উনিশ শতকের শেষে নাম দেন হাইকু", "found_on": ["https://en.wikipedia.org/wiki/Haiku", "https://www.poetryfoundation.org/learn/glossary-terms/haiku-or-hokku"]},
-    {"claim": "বুসোন, ইসা বিখ্যাত হাইকু কবি", "found_on": ["https://differenttruths.com/a-glimpse-into-haiku-poetry-and-its-influence-on-gurudev-tagore", "https://en.wikipedia.org/wiki/Haiku"]},
-    {"claim": "রবীন্দ্রনাথ ১৯১৬ সালে প্রথম জাপানে যান; চিঠি সবুজ পত্রে ধারাবাহিক, পরে জাপান-যাত্রী; তাতে হাইকু নিয়ে লেখা", "found_on": ["https://differenttruths.com/a-glimpse-into-haiku-poetry-and-its-influence-on-gurudev-tagore", "https://pallaviaiyar.substack.com/p/tagore-japan-and-the-stray-birds", "https://archive.org/details/dli.bengal.10689.1475/page/n3/mode/2up"]},
-    {"claim": "বাংলায় হাইকুর মাপ নিয়ে সর্বজনমান্য নিয়ম নেই; অনেকে মাত্রা গোনেন", "found_on": ["https://m.somewhereinblog.net/mobile/blog/sadhabib/30250948"]}
+    {
+      "claim": "হাইকু: তিন অংশ, ১৭ অন্‌, ৫-৭-৫; কিগো ও কিরেজি; অন্‌ মোটামুটি দলের মতো",
+      "found_on": [
+        "https://en.wikipedia.org/wiki/Haiku",
+        "https://www.poetryfoundation.org/learn/glossary-terms/haiku-or-hokku"
+      ]
+    },
+    {
+      "claim": "জাপানে হাইকু প্রথাগতভাবে এক লাইনে ছাপা হয়, ইংরেজিতে তিন লাইনে",
+      "found_on": [
+        "https://en.wikipedia.org/wiki/Haiku"
+      ]
+    },
+    {
+      "claim": "কিগো ঋতুর শব্দ, সাইজিকি থেকে; বাশোর ব্যাঙ বসন্তের কিগো",
+      "found_on": [
+        "https://EN.wikipedia.com/wiki/Kigo",
+        "https://www.sg.emb-japan.go.jp/JCC/E-Magazine-Apr-2021-Kigo.html",
+        "https://Www.Wikipedia.org/wiki/Haiku"
+      ]
+    },
+    {
+      "claim": "বাশো ১৬৪৪–১৬৯৪; প্রাচীন কবিরাও ১৭ ধ্বনির মাপ ছেড়েছেন",
+      "found_on": [
+        "https://en.wikipedia.org/wiki/Haiku",
+        "https://www.gov-online.go.jp/pdf/hlj/20220501/hlj202205_30-31_Matsuo_Basho.pdf"
+      ]
+    },
+    {
+      "claim": "রেংগার প্রথম স্তবক হোক্কু; বাশোর সময়ে স্বাধীন কবিতা; শিকি (১৮৬৭–১৯০২) উনিশ শতকের শেষে নাম দেন হাইকু",
+      "found_on": [
+        "https://en.wikipedia.org/wiki/Haiku",
+        "https://www.poetryfoundation.org/learn/glossary-terms/haiku-or-hokku"
+      ]
+    },
+    {
+      "claim": "বুসোন, ইসা বিখ্যাত হাইকু কবি",
+      "found_on": [
+        "https://differenttruths.com/a-glimpse-into-haiku-poetry-and-its-influence-on-gurudev-tagore",
+        "https://en.wikipedia.org/wiki/Haiku"
+      ]
+    },
+    {
+      "claim": "রবীন্দ্রনাথ ১৯১৬ সালে প্রথম জাপানে যান; চিঠি সবুজ পত্রে ধারাবাহিক, পরে জাপান-যাত্রী; তাতে হাইকু নিয়ে লেখা",
+      "found_on": [
+        "https://differenttruths.com/a-glimpse-into-haiku-poetry-and-its-influence-on-gurudev-tagore",
+        "https://pallaviaiyar.substack.com/p/tagore-japan-and-the-stray-birds",
+        "https://archive.org/details/dli.bengal.10689.1475/page/n3/mode/2up"
+      ]
+    },
+    {
+      "claim": "বাংলায় হাইকুর মাপ নিয়ে সর্বজনমান্য নিয়ম নেই; অনেকে মাত্রা গোনেন",
+      "found_on": [
+        "https://m.somewhereinblog.net/mobile/blog/sadhabib/30250948"
+      ]
+    },
+    {
+      "claim": "যে কবিতা হাইকুর প্রথা মানে না, সাধারণত সেনরিউ বলা হয়",
+      "found_on": [
+        "https://en.wikipedia.org/wiki/Haiku"
+      ]
+    }
   ]
 }
