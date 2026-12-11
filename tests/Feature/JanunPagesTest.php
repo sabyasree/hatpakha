@@ -121,7 +121,7 @@ class JanunPagesTest extends TestCase
     public function test_drafting_checking_and_scheduling(): void
     {
         JanunDesk::seed();   // D383: seasonal pages go first in November; set them aside so this test follows probad
-        JanunPage::whereIn('key', array_keys(JanunPlan::DUE))->update(['tries' => 3]);
+        JanunPage::whereIn('key', array_keys(JanunPlan::DUE))->orWhere('section', 'sahityo')->update(['tries' => 3]);   // D407: the writing guides lead the plan
         JanunDesk::run(CarbonImmutable::now('Asia/Kolkata'));
         $p = JanunPage::where('key', 'probad')->first();
         $this->assertSame('drafted', $p->status);
@@ -428,5 +428,23 @@ class JanunPagesTest extends TestCase
         foreach (array_keys(JanunPlan::DUE) as $key) {
             $this->assertArrayHasKey($key, JanunPlan::PAGES, $key);
         }
+    }
+
+    public function test_writing_guides_and_literary_terms_are_planned(): void   // D407
+    {
+        $this->assertSame('lekha-pathano', JanunPlan::order(Carbon::parse('2026-06-01'))[0], 'out of season: the guide for new writers first');
+        $dec = JanunPlan::order(Carbon::parse('2026-12-11'));
+        $this->assertLessThan(array_search('lekha-pathano', $dec, true), array_search('chhondo', $dec, true), 'metre comes before the exams');
+        foreach (['chhondo', 'olonkar', 'chhotogolpo-ki', 'kobita-lekha', 'golpo-lekha', 'charyapad', 'little-mag'] as $key) {
+            $this->assertSame('sahityo', JanunPlan::PAGES[$key][0]);
+            $this->assertLessThanOrEqual(60, mb_strlen(JanunPlan::PAGES[$key][4]), $key);
+        }
+        $this->assertStringContainsString('never quote a line', JanunPlan::PAGES['chhondo'][5], 'examples are our own');
+        $this->assertContains('sorobritto', JanunPlan::related('chhondo'));
+        JanunDesk::seed();
+        $this->get('/janun/sahityo/')->assertNotFound();   // nothing live yet
+        JanunPage::where('key', 'chhondo')->update(['status' => 'published', 'publish_at' => now()->subHour(), 'body' => json_encode(['intro' => 'ছন্দ', 'facts' => [], 'sections' => [['heading' => 'ক', 'paragraphs' => ['খ']]], 'description' => 'd', 'sources' => [], 'faq' => []])]);
+        cache()->flush();
+        $this->get('/janun/sahityo/')->assertOk()->assertSee('সাহিত্যের পাঠ')->assertSee('ছন্দ কাকে বলে: প্রকার ও উদাহরণ');
     }
 }

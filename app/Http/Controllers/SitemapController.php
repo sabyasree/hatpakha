@@ -85,7 +85,7 @@ class SitemapController extends Controller
             ...collect(Page::footerLinks())->map(fn ($l) => $md($l[0], $l[1]))->all(),
             $md('আর্কাইভ (archive, by year)', Url::to('/archive')),
             $md('সব সংখ্যা (all issues)', Url::to('/sonkha')),
-            ...(JanunController::anyLive() ? [$md('জেনে রাখুন (reference: Bengali proverbs, spelling, puja rules and mantras with meaning, school essays)', Url::to('/janun'))] : []),   // D301
+            ...(JanunController::anyLive() ? [$md('জেনে রাখুন (reference: Bengali proverbs, spelling, puja rules and mantras with meaning, school essays, writing guides and literary terms)', Url::to('/janun'))] : []),   // D301
             $md('বাংলা ক্যালেন্ডার (today\'s Bengali date in West Bengal and Bangladesh, months and festivals)', \App\Support\BanglaDate::url()),   // D303
             '',
             '## Recent pieces',
