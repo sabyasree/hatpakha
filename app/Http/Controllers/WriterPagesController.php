@@ -31,17 +31,26 @@ class WriterPagesController extends Controller
             Author::where('published_count', '>', 0)->count(),
             \App\Models\Serial::live()->count(),
         ]);
+        // Pages that exist only once their checked content is live (they answer 404 before): linked only then (D336)
+        $live = \Illuminate\Support\Facades\Cache::remember('hp.features.live', 3600, fn () => [
+            'greetings' => rescue(fn () => \App\Http\Controllers\GreetingController::live()->isNotEmpty(), false, false),
+            'names' => rescue(fn () => \App\Models\NamePage::where('status', 'live')->get()->contains->isLive(), false, false),
+            'babyNames' => rescue(fn () => \App\Support\NameEnglish::pages()->isNotEmpty(), false, false),
+            'festivals' => rescue(fn () => \App\Support\FestivalPlan::livePages()->isNotEmpty(), false, false),
+            'pujaTimes' => rescue(fn () => \App\Support\FestivalPlan::pageLive(), false, false),
+            'english' => rescue(fn () => Post::published()->whereHas('section', fn ($query) => $query->where('slug', 'english'))->exists(), false, false),
+        ]);
         $seo = new Seo(
             // SEO review: the brand query and the four uses; "বাংলা সাহিত্য পত্রিকা" stays with home/about, writing with /golpo-kobita-likhun/
-            title: 'হাতপাখায় কী কী আছে: লেখা প্রকাশ, গল্প-কবিতা, বাংলা খেলা',
-            description: 'হাতপাখা (Hatpakha) অনলাইন বাংলা পত্রিকা: বিনামূল্যে লেখা প্রকাশ, ২০১২ থেকে গল্প-কবিতা, রোজের বাংলা শব্দ-খেলা, ছোটদের বাংলা শেখা। সব এক পাতায়।',
+            title: 'হাতপাখায় কী কী আছে: লেখা প্রকাশ, গল্প-কবিতা, খেলা, টুলস',
+            description: 'হাতপাখা (Hatpakha): বিনামূল্যে লেখা প্রকাশ, ২০১২ থেকে গল্প-কবিতা, বাংলা খেলা, বাংলা টুলস, বাংলা ক্যালেন্ডার ও তিথি, ছোটদের বাংলা শেখা, English পাতা।',
             canonical: Url::to('/hatpakhay-ki-ache'),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['হাতপাখায় কী কী আছে', Url::to('/hatpakhay-ki-ache')]])],
         );
 
         $issue = \App\Models\Issue::latestLive();
 
-        return view('hatpakhay-ki-ache', compact('seo', 'pieces', 'writers', 'serials', 'issue'));
+        return view('hatpakhay-ki-ache', compact('seo', 'pieces', 'writers', 'serials', 'issue', 'live'));
     }
 
     public function write()

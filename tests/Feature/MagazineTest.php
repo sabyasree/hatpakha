@@ -272,6 +272,22 @@ class MagazineTest extends TestCase
             });
     }
 
+    /** D402 (owner: "i cant see ছাপার তথ্য"): the print PDF and the price are there before approval too; the price is the issue's own. */
+    public function test_a_proposed_issue_has_its_print_page_and_its_own_price_in_the_desk(): void
+    {
+        $nov = Issue::create(['slug' => '2026-11', 'title' => 'হেমন্ত সংখ্যা', 'status' => 'published', 'published_at' => '2026-11-01 03:30:00', 'print_price' => 50]);
+        $dec = Issue::create(['slug' => '2026-12', 'title' => 'পৌষ সংখ্যা', 'status' => 'proposed', 'ai_plan' => ['post_ids' => []]]);
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('desk'));
+        \Livewire\Livewire::test(\App\Filament\Resources\Issues\Pages\EditIssue::class, ['record' => $dec->id])
+            ->assertActionVisible('print')->assertActionVisible('printInfo')
+            ->mountAction('printInfo')->assertSchemaStateSet(['price' => 50, 'contact' => 'editor@hatpakha.com'], 'mountedActionSchema0')
+            ->setActionData(['price' => 70, 'editor' => 'সম্পাদক নাম'])->callMountedAction()->assertHasNoActionErrors();
+        $this->assertSame(70, (int) $dec->fresh()->print_price);
+        $this->assertSame(50, (int) $nov->fresh()->print_price, 'another issue keeps its own price');
+        $this->assertSame('সম্পাদক নাম', \App\Support\PrintInfo::all()['editor']);
+    }
+
     /** D267: December's বর্ষসেরা comes out on the 27th, other monthly issues on the 1st (9am India time). */
     public function test_the_december_issue_is_suggested_for_the_27th(): void
     {

@@ -132,7 +132,6 @@ return [
         'editor' => env('PRINT_EDITOR'),          // the editor's name, as printed
         'publisher' => env('PRINT_PUBLISHER'),    // publisher and owner: name and address
         'printer' => env('PRINT_PRINTER'),        // the press and its town
-        'price' => env('PRINT_PRICE'),            // e.g. 60 (rupees)
         'contact' => env('PRINT_CONTACT'),        // e-mail or postal address for letters
     ],
 
