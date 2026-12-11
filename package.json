@@ -23,6 +23,7 @@
         "@tiptap/extension-text-align": "3.32.0",
         "@tiptap/pm": "3.32.0",
         "@tiptap/starter-kit": "3.32.0",
+        "three": "0.187.0",
         "unicode2ascii": "1.1.0"
     }
 }

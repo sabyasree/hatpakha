@@ -27,6 +27,12 @@ class JanunController extends Controller
         return (bool) cache()->remember('janun:any', 600, fn () => JanunPage::live()->exists());
     }
 
+    /** D413: whether a part has a live page, so a link may go straight to it (cached ten minutes, a scalar). */
+    public static function sectionLive(string $section): bool
+    {
+        return (bool) rescue(fn () => cache()->remember('janun:live:'.$section, 600, fn () => JanunPage::live()->where('section', $section)->exists()), false, false);
+    }
+
     /** The live page for a plan key, or null (for links from other pages). */
     public static function liveUrl(string $key): ?string
     {

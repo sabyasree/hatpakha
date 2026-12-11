@@ -62,4 +62,18 @@ class JanunHubTest extends TestCase
         $this->get('/janun/?q='.urlencode('যুক্তাক্ষর'))->assertSee('বাংলা শিখি · বিনা পয়সায়: কার, ফলা, যুক্তাক্ষর');   // tools too
         $this->get('/janun/?q='.urlencode('<b>নেই'))->assertSee('কিছু পাওয়া যায়নি')->assertDontSee('<b>নেই', false);   // escaped
     }
+
+    /** D413: the site search finds reference pages; the home row goes straight to ভাষার ভাণ্ডার once it has a page. */
+    public function test_site_search_and_the_home_row_reach_the_reference_pages(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('/janun/bhasha/', false);
+        $this->page('chhondo', 'sahityo', 'ছন্দ কাকে বলে: প্রকার ও উদাহরণ', '2026-11-01 10:00');
+        $p = $this->page('bagdhara', 'bhasha', 'বাগধারা ও তার অর্থ', '2026-11-01 10:00');
+        $this->page('later', 'bhasha', 'বাগধারা পরে আসবে', '2026-12-25 10:00');
+        cache()->flush();
+
+        $this->get('/search/?q='.urlencode('বাগধারা'))->assertOk()->assertSee($p->url(), false)->assertDontSee('বাগধারা পরে আসবে')->assertDontSee('ছন্দ কাকে বলে');
+        $this->get('/search/?q='.urlencode('নেইনেই'))->assertOk()->assertDontSee('/janun/bhasha/bagdhara', false);
+        $this->get('/')->assertOk()->assertSee(\App\Support\Url::to('/janun/bhasha'), false);
+    }
 }

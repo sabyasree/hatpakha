@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/submit.js', 'resources/js/learn.js', 'resources/js/typing.js', 'resources/js/tools.js'],   // learn.js: বাংলা শিখি (D321); typing.js: বাংলা টাইপিং (D360)
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/submit.js', 'resources/js/learn.js', 'resources/js/typing.js', 'resources/js/tools.js', 'resources/js/office.js'],   // learn.js: বাংলা শিখি (D321); typing.js: বাংলা টাইপিং (D360)
             refresh: true,
         }),
         tailwindcss(),
