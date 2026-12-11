@@ -34,3 +34,17 @@ writing to Hatpakha.
 ## Needs the owner (data only Google gives the site's owner)
 Search Console export, see the steps in the reply of 2026-12-11. With it: the searches where Hatpakha is already on
 page 2 (positions 11–20), to fix first.
+
+## Search Console, 3 months to 2026-12-11 (owner's export)
+- 6,325 clicks, 452,560 showings. **3,896 clicks (62%) went to a pirated "Feluda Samagra" PDF** in the old WordPress
+  uploads, and more to two old Feluda pages. The new site already answers 410 (gone) for all of them: right, since the
+  books are in copyright. Clicks will fall by that much; the rest is the real base (about 2,400 in 3 months).
+- Showings are rising (about 1,700 a day in September, 6,000 a day in early December) while clicks fall: the PDF left.
+- **Page 2 / bottom of page 1 (position 8–11), worth lifting:** "durga 108 names" and its many forms (about 25,000
+  showings, position 8.5–10; also "in bengali", "in english", "pdf", Hindi "sati ke 108 naam"); "কবিতা কাকে বলে" (1,077,
+  position 7.5, the piece /কবিতা-কী/: so no separate guide); সমার্থক শব্দ questions (জেনে রাখুন page planned);
+  "ফাল্গুন / শ্রাবণ মাস কত দিনে" (Bengali calendar); "পোস্টমাস্টার গল্প" (9–11).
+- **Position 1 but almost no clicks:** "ishwar chandra vidyasagar" (85,000 showings, 0.14%): Wikipedia and Google's own
+  panel take the clicks; little to gain.
+- Coverage: 4,492 pages indexed, 13,317 not; 466 "Not found (404)" with failed validation (old addresses: list needed),
+  1,964 redirects, 3,997 "alternate page with proper canonical" (AMP copies: expected), 2,383 noindex (expected).

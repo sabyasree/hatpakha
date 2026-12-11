@@ -441,8 +441,13 @@ class JanunPagesTest extends TestCase
         }
         $this->assertStringContainsString('never quote a line', JanunPlan::PAGES['chhondo'][5], 'examples are our own');
         $this->assertContains('sorobritto', JanunPlan::related('chhondo'));
+        $this->assertArrayNotHasKey('kobita-ki', JanunPlan::PAGES, 'the piece /কবিতা-কী/ already ranks for it');
+        JanunPage::create(['key' => 'gone-from-plan', 'section' => 'sahityo', 'kind' => 'guide', 'slug' => 'gone', 'title' => 't', 'seo_title' => 't']);
         JanunDesk::seed();
         $this->get('/janun/sahityo/')->assertNotFound();   // nothing live yet
+        JanunPage::where('key', '!=', 'gone-from-plan')->update(['tries' => 3]);
+        JanunDesk::run(CarbonImmutable::now('Asia/Kolkata'));
+        $this->assertSame('planned', JanunPage::where('key', 'gone-from-plan')->value('status'), 'a page taken out of the plan is never written');
         JanunPage::where('key', 'chhondo')->update(['status' => 'published', 'publish_at' => now()->subHour(), 'body' => json_encode(['intro' => 'ছন্দ', 'facts' => [], 'sections' => [['heading' => 'ক', 'paragraphs' => ['খ']]], 'description' => 'd', 'sources' => [], 'faq' => []])]);
         cache()->flush();
         $this->get('/janun/sahityo/')->assertOk()->assertSee('সাহিত্যের পাঠ')->assertSee('ছন্দ কাকে বলে: প্রকার ও উদাহরণ');
