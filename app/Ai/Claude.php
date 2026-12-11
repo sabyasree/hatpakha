@@ -157,30 +157,33 @@ final class Claude
     /** What the last search() call's searches did: how many came back with results, and the error codes of those that did not. */
     public static array $lastSearch = ['ok' => 0, 'errors' => []];
 
-    public static function search(string $purpose, string $system, string $user, int $maxUses = 4, ?int $postId = null): array
+    /** Tests only: stands in for the API call of search() (gets the request, returns a message). */
+    public static ?\Closure $sender = null;
+
+    public static function search(string $purpose, string $system, string $user, int $maxUses = 4, ?int $postId = null, bool $lookup = false): array
     {
-        self::$lastSearch = ['ok' => 0, 'errors' => []];
+        self::$lastSearch = ['ok' => 0, 'errors' => [], 'model' => null];
         if ($why = self::blocked() ?? Team::blockedFor($purpose)) {
             return [null, $why];
         }
+        // D416: a "lookup" only finds pages; the caller opens each page and compares the text itself, so the small model
+        // is enough. Anything that judges (is this fact wrong, is this copied) stays on the review model.
+        $model = (string) ($lookup ? config('ai.anthropic.lookup_model') : config('ai.anthropic.review_model'));
+        self::$lastSearch['model'] = $model;
         if (self::$fake) {
             return [(self::$fake)($purpose, $user, []), null];
         }
-        $model = (string) config('ai.anthropic.review_model');
-        $messages = [['role' => 'user', 'content' => $user]];
-        try {
-            $client = new Client(apiKey: (string) config('ai.anthropic.key'));
+        $ask = function (string $model) use ($purpose, $system, $user, $maxUses, $postId) {
+            $messages = [['role' => 'user', 'content' => $user]];
+            $args = ['model' => $model, 'maxTokens' => 8000, 'system' => [['type' => 'text', 'text' => $system]],
+                'tools' => [['type' => 'web_search_20260209', 'name' => 'web_search', 'maxUses' => $maxUses]]];
+            if (! str_contains($model, 'haiku')) {   // the small model has no server-side fallback: the parameter is left out for it
+                $args += ['fallbacks' => 'default', 'betas' => ['server-side-fallback-2026-07-01']];
+            }
             for ($round = 0; $round < 2; $round++) {
                 \App\Support\DbRelease::now();   // D264: no database connection held while Claude answers
-                $message = $client->beta->messages->create(
-                    model: $model,
-                    maxTokens: 8000,
-                    system: [['type' => 'text', 'text' => $system]],
-                    messages: $messages,
-                    tools: [['type' => 'web_search_20260209', 'name' => 'web_search', 'maxUses' => $maxUses]],
-                    fallbacks: 'default',
-                    betas: ['server-side-fallback-2026-07-01'],
-                );
+                $message = self::$sender ? (self::$sender)($args + ['messages' => $messages])
+                    : (new Client(apiKey: (string) config('ai.anthropic.key')))->beta->messages->create(...($args + ['messages' => $messages]));
                 $u = $message->usage;
                 $searches = (int) ($u->serverToolUse?->webSearchRequests ?? 0);
                 $usage = ['in' => $u->inputTokens, 'out' => $u->outputTokens, 'cache_read' => (int) $u->cacheReadInputTokens, 'cache_write' => (int) $u->cacheCreationInputTokens];
@@ -198,8 +201,25 @@ final class Claude
                 }
                 $messages[] = ['role' => 'assistant', 'content' => $message->content];   // resume where it paused
             }
+
+            return $message;
+        };
+        try {
+            $message = $ask($model);
         } catch (\Throwable $e) {
-            return [null, mb_substr($e->getMessage(), 0, 200)];
+            $review = (string) config('ai.anthropic.review_model');
+            if (! $lookup || $model === $review) {
+                return [null, mb_substr($e->getMessage(), 0, 200)];
+            }
+            // The small model could not do the lookup (refused request shape, not available): once on the review model,
+            // as before D416, and a line in the activity log so that it is seen.
+            rescue(fn () => \App\Models\AuditLog::record('ai.lookup_fallback', null, ['purpose' => $purpose, 'model' => $model, 'why' => mb_substr($e->getMessage(), 0, 200)]), null, false);
+            self::$lastSearch = ['ok' => 0, 'errors' => [], 'model' => $review];
+            try {
+                $message = $ask($review);
+            } catch (\Throwable $e2) {
+                return [null, mb_substr($e2->getMessage(), 0, 200)];
+            }
         }
         if ($message->stopReason === 'refusal') {
             return [null, 'refusal'];

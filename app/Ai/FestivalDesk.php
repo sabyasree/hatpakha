@@ -63,7 +63,7 @@ final class FestivalDesk
             .'For each event give: day = the Gregorian date (YYYY-MM-DD) on which it is kept in Kolkata; start and end = when the tithi (or the event) begins and ends, "YYYY-MM-DD HH:MM" in IST, 24-hour; for a day-only event leave start and end empty. '
             .'Give the URLs of web pages (not hatpakha.com) that state these dates and times as plain text in the page (news articles, almanac pages); not pages that draw a calendar with scripts. A page must really show them. If you are not sure of an event, leave it out. Answer ONLY with JSON: '
             .'{"events":[{"label":"exactly as asked","day":"YYYY-MM-DD","start":"","end":""}],"sources":[{"url":"https://..."}]}',
-            "<festival year=\"{$year}\">".e($name)."</festival>\n<events>\n".e($want)."\n</events>", 5);
+            "<festival year=\"{$year}\">".e($name)."</festival>\n<events>\n".e($want)."\n</events>", 5, lookup: true);
         if (! is_array($d)) {
             return 0;
         }

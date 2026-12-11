@@ -463,7 +463,7 @@ final class JanunDesk
                     'Find this Sanskrit/Bengali mantra on reliable web pages that many people read: large Bengali newspapers\' puja pages, well-known publishers of পূজাপদ্ধতি, temple and math sites, well-known religious sites (not hatpakha.com; not forums, video or social media pages). '
                     .'Compare it word for word in Bengali script, ignoring only punctuation, spacing and line breaks. List the pages that give this mantra, the most widely read and trusted first, and for each copy the mantra exactly as that page writes it (its own spelling, in Bengali script). Answer ONLY with JSON: '
                     .'{"exact_matches":[{"url":"...","site":"domain","text":"the mantra as written on that page"}],"different":"short note if sources differ"}',
-                    '<mantra name="'.e((string) $m['name']).'">'.e((string) $m['text']).'</mantra>', 4);
+                    '<mantra name="'.e((string) $m['name']).'">'.e((string) $m['text']).'</mantra>', 4, lookup: true);
                 if (! Claude::$fake && (Claude::$lastSearch['ok'] ?? 0) === 0) {
                     return null;
                 }
@@ -570,7 +570,7 @@ final class JanunDesk
         [$d] = Claude::search('factcheck',
             'Find this Bengali poem in full on independent, reliable web pages (e.g. Wikisource, publishers, well-known literature sites; not hatpakha.com; not forums or video pages). '
             .'Answer ONLY with JSON: {"pages":[{"url":"https://..."}]}',
-            '<poem poet="'.e((string) ($body['poet'] ?? '')).'">'.e(mb_substr($text, 0, 3000)).'</poem>', 4);
+            '<poem poet="'.e((string) ($body['poet'] ?? '')).'">'.e(mb_substr($text, 0, 3000)).'</poem>', 4, lookup: true);
         if (! Claude::$fake && (Claude::$lastSearch['ok'] ?? 0) === 0) {
             return null;
         }
