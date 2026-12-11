@@ -75,5 +75,29 @@ class SearchWordsTest extends TestCase
         foreach (['/khela/dhadha/', '/khela/shobdojobdo/', '/khela/akshorjal/', '/khela/quiz/', '/janun/learn-bengali/', '/dharabahik/'] as $p) {
             $page->assertSee(Url::to($p), false);
         }
+
+        // the newer parts (owner, 2026-12-11): tools, the calendar, জেনে রাখুন and English, each with its hub and a few named pages
+        $page->assertSee('id="tools"', false)->assertSee('id="calendar"', false)->assertSee('id="janun"', false)->assertSee('id="english"', false)
+            ->assertSee('<section id="english" lang="en"', false);
+        foreach (['/tools/', '/bangla-typing/', '/bijoy-converter/', '/unicode-to-bijoy/', '/bangla-text-on-photo/', '/bangla-invitation-card/',
+            '/bangla-age-calculator/', '/bangla-calendar-pdf/', '/janun/bangla-calendar/', '/bangla-date-converter/', '/janun/',
+            '/janun/learn-bengali/english/', '/your-name-in-bengali/', '/classic-poems-and-stories/', '/free-printables/',
+            '/notun-lekha/', '/sonkolon/', '/khela/lorai/', '/khela/dol/'] as $p) {
+            $page->assertSee(Url::to($p), false);
+        }
+        // pages that answer 404 until their checked content is live are not linked before then (nothing promised that is not there)
+        $main = (string) str($html)->between('<main', '</main>');   // the page's own body (the menus have their own rules)
+        foreach (['/janun/greetings/', '/janun/names/', '/janun/puja/pujor-somoy/', '/festivals/', '/bengali-baby-names/', '/category/english/'] as $p) {
+            $this->assertStringNotContainsString('"'.Url::to($p).'"', $main, $p);
+        }
+        $this->assertStringNotContainsString(Url::to('/bangla-biodata'), $main);   // removed (D381)
+    }
+
+    public function test_the_features_page_links_the_english_section_once_it_has_a_piece(): void
+    {
+        $english = \App\Models\Section::firstOrCreate(['slug' => 'english'], ['name_bn' => 'English', 'name_en' => 'English', 'format' => 'prose', 'is_active' => true]);
+        $this->makePost(['slug' => 'river-song', 'title' => 'River Song', 'section_id' => $english->id]);
+        $this->get('/category/english/')->assertOk();
+        $this->get('/hatpakhay-ki-ache/')->assertOk()->assertSee('<a href="'.Url::to('/category/english').'"', false);
     }
 }

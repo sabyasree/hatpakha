@@ -597,7 +597,9 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] "লেখা বদলান" in /desk: change single pieces of an issue
 - [x] Print review by magazine designer, editor, publisher and graphic designer; fixes made; cover as one spread with 3 mm bleed
 - [x] Print details (price, editor, publisher, printer, contact) in /desk → issue → বই → ছাপার তথ্য; contact editor@hatpakha.com
-- [ ] Owner: fill the price, editor, publisher (name, address) and printer (after ordering) in ছাপার তথ্য
+- [x] Desk: "ছাপা" menu on proposed and published issues; price per issue
+- [x] /hatpakhay-ki-ache/ updated (2026-12-11): tools, calendar and tithi, জেনে রাখুন, English, games together, writer's own page, piece PDF
+- [ ] Owner: fill each issue's price, and the editor, publisher (name, address) and printer (after ordering) in ছাপা → দাম ও ছাপার তথ্য
 - [x] Files to Pothi's specification (cover 12.06 × 8.67 in with 0.2 in bleed; inside margins ≥ 0.5 in, +0.25 in stapled side)
 - [ ] Pothi wants grayscale/CMYK PDFs; the browser makes RGB: ask Pothi, or build a converting job
 - [ ] Owner: PRGI registration for the paper edition; ask ISSN India whether 2321-3035 covers print; confirm the printer's cover format (spread 302 × 216 mm) and colour (RGB or CMYK)

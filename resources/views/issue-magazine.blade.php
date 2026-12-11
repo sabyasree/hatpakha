@@ -14,8 +14,8 @@
     $date = $issue->published_at ? Bn::date($issue->published_at->copy()->setTimezone('Asia/Kolkata')) : null;
     $qr = fn (string $path) => \App\Support\IssueBook::qr(\App\Support\Url::to($path));
     // The imprint (D402, PRP Act 2023): real values from settings only; the page warns while one is missing
-    $pr = \App\Support\PrintInfo::all();   // set in /desk (ছাপার তথ্য)
-    $missing = collect(['editor' => 'সম্পাদকের নাম', 'publisher' => 'প্রকাশক ও স্বত্বাধিকারী', 'printer' => 'মুদ্রক ও মুদ্রণের স্থান', 'price' => 'দাম'])
+    $pr = \App\Support\PrintInfo::all() + ['price' => $issue->print_price];   // set in /desk (ছাপা → দাম ও ছাপার তথ্য); the price is this issue's
+    $missing = collect(['editor' => 'সম্পাদকের নাম', 'publisher' => 'প্রকাশক ও স্বত্বাধিকারী', 'printer' => 'মুদ্রক ও মুদ্রণের স্থান', 'price' => 'এই সংখ্যার দাম'])
         ->filter(fn ($label, $k) => blank($pr[$k] ?? null))->values()->all();
     $signer = $editorial?->authors?->firstWhere('is_desk', false)?->publicName() ?: ($pr['editor'] ?? null) ?: 'হাতপাখা সম্পাদকমণ্ডলী';
     $tagline = 'বাংলা সাহিত্যের মাসিক পত্রিকা';

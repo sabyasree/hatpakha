@@ -3494,11 +3494,13 @@
     "শুধু আসল লেখকদের লেখা (ডেস্কের নয়), যা অন্য কোনো সংখ্যায় নেই। পাশে এআই সম্পাদকের মান (১০-এর মধ্যে)।": "Only real writers' pieces (not the desk's) that are in no other issue. Beside each: the AI editor's score (out of 10).",
     "লেখা বদলানো হলো": "Pieces changed",
     ":out টি বাদ, :in টি যোগ": ":out taken out, :in added",
-    "ছাপার তথ্য (দাম, সম্পাদক, প্রকাশক, মুদ্রক)": "Print details (price, editor, publisher, printer)",
-    "দাম (টাকা)": "Price (rupees)",
-    "প্রচ্ছদে আর প্রথম পাতার পেছনে ছাপা হয়। খালি রাখলে দাম ছাপা হয় না।": "Printed on the cover and the imprint page. Leave empty to print no price.",
     "প্রকাশক ও স্বত্বাধিকারী (নাম, ঠিকানা)": "Publisher and owner (name, address)",
     "মুদ্রক (ছাপাখানার নাম, শহর)": "Printer (press name, town)",
     "যে ছাপাখানা ছাপবে, অর্ডার দেওয়ার পর লিখুন।": "The press that prints it; fill in after ordering.",
-    "ছাপার তথ্য রাখা হলো": "Print details saved"
+    "ছাপার তথ্য রাখা হলো": "Print details saved",
+    "ছাপা": "Print",
+    "দাম ও ছাপার তথ্য": "Price and print details",
+    "এই সংখ্যার দাম (টাকা)": "This issue's price (rupees)",
+    "শুধু এই সংখ্যার; প্রচ্ছদে আর প্রথম পাতার পেছনে ছাপা হয়। খালি রাখলে দাম ছাপা হয় না।": "This issue only; printed on the cover and the imprint page. Leave empty to print no price.",
+    "সম্পাদক থেকে যোগাযোগ পর্যন্ত সব সংখ্যায় একই থাকে; যখন খুশি বদলানো যায়।": "Editor to contact are the same for every issue; change them any time."
 }

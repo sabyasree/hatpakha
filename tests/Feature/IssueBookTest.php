@@ -89,7 +89,8 @@ class IssueBookTest extends TestCase
             ->assertSee('page: cover', false)->assertSee('মুদ্রক ও মুদ্রণের স্থান')   // the cover spread with bleed; the imprint asks for its missing facts
             ->assertSee('মাসিক পত্রিকা')->assertSee('editor@hatpakha.com')->assertDontSee('মূল্য ₹');
         // set in the desk, the imprint and the price are printed and the warning goes
-        \App\Support\PrintInfo::save(['editor' => 'সম্পাদক নাম', 'publisher' => 'প্রকাশক নাম', 'printer' => 'মুদ্রক নাম', 'price' => '60', 'contact' => '']);
+        \App\Support\PrintInfo::save(['editor' => 'সম্পাদক নাম', 'publisher' => 'প্রকাশক নাম', 'printer' => 'মুদ্রক নাম', 'contact' => '']);
+        $dec->forceFill(['print_price' => 60])->save();   // each issue its own price
         $this->actingAs($editor)->get('/issue-print/'.$dec->id.'/')->assertOk()->assertSee('সম্পাদক: সম্পাদক নাম')->assertSee('মুদ্রক: মুদ্রক নাম')
             ->assertSee('মূল্য ₹৬০')->assertSee('editor@hatpakha.com')->assertDontSee('মুদ্রক ও মুদ্রণের স্থান');
         $this->actingAs($editor)->get('/issue-print/'.$nov->id.'/')->assertOk()->assertSee('Save as PDF')->assertSee('হেমন্তের ডেস্ক-গল্প');
