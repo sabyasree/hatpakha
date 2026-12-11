@@ -54,7 +54,7 @@ class JanunSahityoTest extends TestCase
         }
     }
 
-    public function test_the_migration_loads_them_and_the_next_run_publishes_them(): void
+    public function test_the_migration_publishes_them_and_leaves_a_live_page_alone(): void
     {
         Http::fake();
         Carbon::setTestNow('2026-12-11 12:00:00');
@@ -62,20 +62,22 @@ class JanunSahityoTest extends TestCase
         $live = JanunPage::where('key', 'charyapad')->first();
         $live->forceFill(['status' => 'published', 'publish_at' => now()->subDay(), 'body' => ['intro' => 'আগের লেখা', 'sections' => []]])->save();
 
-        $m = require database_path('migrations/2026_12_11_000300_janun_sahityo_pages.php');
+        $m = require database_path('migrations/2026_12_11_000400_janun_sahityo_pages.php');
         $m->up();
-        $m->up();   // twice is harmless
+        $this->assertSame(0, JanunPage::where('section', 'sahityo')->where('status', 'published')->where('key', '!=', 'charyapad')->count(), 'a test database is left alone');
+        $this->assertSame(25, $m->load());
+        $this->assertSame(0, $m->load(), 'twice is harmless');
 
         $this->assertSame('আগের লেখা', $live->fresh()->body['intro'], 'a live page is left alone');
         $p = JanunPage::where('key', 'chhondo')->first();
-        $this->assertSame('scheduled', $p->status);
+        $this->assertSame('published', $p->status);
         $this->assertArrayNotHasKey('checked', $p->body);
         $this->assertNotEmpty($p->check['claims']);
         $this->assertSame(0, JanunPage::where('section', 'sahityo')->where('status', 'planned')->count(), 'nothing is left for the AI desk to write');
+        $this->assertSame('', \App\Filament\Pages\JanunBoard::reason($p), 'the desk board can explain these pages (nothing removed, nothing held)');
 
-        $this->assertGreaterThan(20, JanunDesk::publishDue());
-        $this->assertSame('', \App\Filament\Pages\JanunBoard::reason($p->fresh()), 'the desk board can explain these pages (nothing removed, nothing held)');
         $this->get('/janun/sahityo/')->assertOk()->assertSee($p->title);
         $this->get($p->url())->assertOk()->assertSee($p->body['intro'])->assertSee($p->body['sections'][0]['heading']);
+        $this->get('/janun/')->assertOk()->assertSee('সাহিত্যের পাঠ: সব ২৬টি পাতা');
     }
 }
