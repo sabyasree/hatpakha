@@ -3555,5 +3555,12 @@
     "প্রকাশের পরিকল্পনা": "Publishing planner",
     "ধারাবাহিকের পর্ব শুধু শনিবার প্রকাশ হয়। একটি শনিবার বেছে নিন।": "Serial episodes are published only on Saturdays. Choose a Saturday.",
     "এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (লক্ষ্য :max)। আসল হিসাব \"ছাপার PDF\"-এ।": "The printed issue is now about :n pages (target :max). The exact count is in the print PDF.",
-    "পাতা পূর্ণ করতে এআই সম্পাদকের বাছাই করা ভালো লেখা \"যোগ করুন\"-এ বসানো আছে; না চাইলে সরিয়ে দিন।": "To fill the pages, strong pieces picked by the AI editor are filled in under \"Add\"; remove any you do not want."
+    "পাতা পূর্ণ করতে এআই সম্পাদকের বাছাই করা ভালো লেখা \"যোগ করুন\"-এ বসানো আছে; না চাইলে সরিয়ে দিন।": "To fill the pages, strong pieces picked by the AI editor are filled in under \"Add\"; remove any you do not want.",
+    "আজকের ফেসবুক পোস্ট হয়ে গেছে, এটি যাবে না": "Today's Facebook post of this kind has gone; this one won't",
+    "এখনও কোনো সংখ্যা আসেনি।": "No numbers yet.",
+    "কোন পোস্ট কেমন চলছে (২৮ দিন)": "How posts are doing (28 days)",
+    "প্রতিটি পোস্ট গড়ে কতজন দেখেছেন, আর কত লাইক, কমেন্ট ও শেয়ার পেয়েছে। সংখ্যা রোজ সকালে ফেসবুক আর ইনস্টাগ্রাম থেকে আসে; শুধু সাইট থেকে যাওয়া পোস্টের, হাতে দেওয়া বা বুস্ট করা পোস্টের নয়।": "How many people saw each post on average, and its likes, comments and shares. The numbers come from Facebook and Instagram each morning, only for posts the site sent, not ones posted by hand or boosted.",
+    "ফেসবুকে এখন নিজে থেকে দিনে একটি লেখার পোস্ট আর একটি অন্য পোস্ট (ধাঁধা, শব্দ, পাঠকের কলম) যায়, রিল যায় না; নতুন খবর (সংখ্যা, পোস্টার, প্রতিযোগিতা) সবসময় যায়। লিংক থাকে প্রথম কমেন্টে।": "Facebook now gets one piece post and one other post (riddle, word, readers' column) a day by itself, and no reels; news (an issue, a poster, a contest) always goes. The link is in the first comment.",
+    "ফেসবুকের শেষ পোস্টগুলো": "Latest Facebook posts",
+    "রিল ফেসবুকে নিজে থেকে যায় না": "Reels don't go to Facebook by themselves"
 }

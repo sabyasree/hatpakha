@@ -28,7 +28,7 @@ class SocialPost extends Model
      */
     public function settle(?int $by = null): void
     {
-        $fbDone = $this->fb_post_id || ! \App\Support\FacebookPage::configured() || blank($this->texts['facebook'] ?? null);
+        $fbDone = $this->fb_post_id || ! \App\Support\FacebookPage::configured() || blank($this->texts['facebook'] ?? null) || filled($this->texts['fb_skip'] ?? null);   // D405
         $igDone = $this->ig_media_id || $this->ig_container || ! \App\Support\InstagramPage::configured() || blank($this->texts['instagram'] ?? null)
             || (! \App\Support\InstagramPage::picture($this) && ! \App\Filament\Pages\Marketing::card($this));
         if ($fbDone && $igDone && ($this->status ?? 'ready') === 'ready') {   // a new row's status is the database default
