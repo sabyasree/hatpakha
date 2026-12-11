@@ -118,6 +118,29 @@ class IssueBookTest extends TestCase
         $this->assertNull($b->fresh()->issue_id);
     }
 
+    /** D402 (owner: "we need 48 pages"): strong real writers' pieces are suggested to fill the printed issue, weak ones never. */
+    public function test_a_short_issue_is_offered_strong_pieces_to_fill_48_pages(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-11 10:00:00');
+        $words = fn (int $n) => '<p>'.str_repeat('শব্দ ', $n).'</p>';
+        $chosen = $this->makePost(['slug' => 'ache', 'body_html' => $words(1850)]);   // about 10 pages
+        $issue = Issue::create(['slug' => '2027-02', 'title' => 'ফেব্রুয়ারি সংখ্যা', 'status' => 'proposed', 'ai_plan' => ['post_ids' => [$chosen->id]]]);
+        $scored = [];
+        foreach (range(1, 12) as $i) {
+            $p = $this->makePost(['slug' => 'bhalo-'.$i, 'body_html' => $words(740)]);   // about 4.5 pages each
+            \App\Models\AiReview::create(['post_id' => $p->id, 'provider' => 'test', 'model' => 'test', 'status' => 'done',
+                'report' => ['quality_score' => $i <= 10 ? 8 : 5]]);
+            $scored[$i] = $p->id;
+        }
+        $more = \App\Ai\IssuePlanner::fillSuggestions(\App\Ai\IssuePlanner::chosen($issue), \App\Ai\IssuePlanner::candidates($issue));
+        $this->assertNotEmpty($more);
+        $this->assertNotContains($scored[11], $more, 'a weak piece is never suggested');
+        $pages = IssueBook::printPages(\App\Models\Post::with('authors', 'section')->whereIn('id', array_merge([$chosen->id], $more))->get(), 3);
+        $this->assertGreaterThanOrEqual(IssueBook::PRINT_PAGES - 6, $pages);
+        $this->assertLessThanOrEqual(IssueBook::PRINT_PAGES, $pages);
+        \Illuminate\Support\Carbon::setTestNow();
+    }
+
     /** D402: the printed issue's page estimate, used by the issue planner to stay within 48 pages. */
     public function test_print_page_estimate_grows_with_the_text(): void
     {

@@ -207,7 +207,7 @@
 
             <x-filament::section icon="heroicon-o-calendar-days" collapsible persist-collapsed collapse-id="hp-today-6">
                 <x-slot name="heading">{{ __('প্রকাশের সূচি (দুই সপ্তাহ)') }}</x-slot>
-                <x-slot name="description">{{ __('সোম/বুধ/শুক্র সকাল ৯টা নিয়মিত দিন। খালি দিনে নতুন লেখা বসবে।') }}</x-slot>
+                <x-slot name="description">{{ __('রোজ চারটি সময়: সকাল ৯টা, দুপুর সাড়ে ১২টা, বিকেল ৪টে, সন্ধে সাড়ে ৭টা। খালি সময়ে নতুন লেখা বসবে।') }}</x-slot>
                 @foreach ($t['week']->filter(fn ($d) => $d['slot'] || $d['posts']->isNotEmpty()) as $d)
                     <div class="hp-day">
                         <span style="font-weight:700;white-space:nowrap">{{ Bn::num($d['day']->locale(app()->getLocale())->isoFormat('ddd, D MMM')) }}</span>
@@ -218,6 +218,7 @@
                         @endif
                     </div>
                 @endforeach
+                <div style="margin-top:.6rem;text-align:right"><a href="{{ \App\Filament\Pages\Planner::getUrl() }}" style="font-weight:700;text-decoration:underline">{{ __('পুরো পরিকল্পনা দেখুন →') }}</a></div>
             </x-filament::section>
 
 

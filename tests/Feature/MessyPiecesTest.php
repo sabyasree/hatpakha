@@ -131,6 +131,13 @@ class MessyPiecesTest extends TestCase
                 }
             }
         }
+        // D404: the planner's week and month, its piece card and "বসান" open for every awkward piece
+        $planner = \Livewire\Livewire::withQueryParams(['from' => now('Asia/Kolkata')->subDay()->format('Y-m-d')])->test(\App\Filament\Pages\Planner::class)->assertOk();
+        foreach (Post::all() as $p) {
+            $p->status === 'published' ? $planner->mountAction('detail', ['key' => 'post-'.$p->id])->assertOk()->unmountAction()
+                : ($p->status === 'pending' ? $planner->mountAction('place', ['id' => $p->id])->assertOk()->unmountAction() : null);
+        }
+        \Livewire\Livewire::withQueryParams(['view' => 'month'])->test(\App\Filament\Pages\Planner::class)->assertOk();
         \Livewire\Livewire::test(ListPosts::class)->assertOk()->set('activeTab', 'all')->assertOk()->set('activeTab', 'confirm')->assertOk();   // D280: with the writer (agree or change)
 
         // D230 (owner: a piece that was out still sat under "সময় ঠিক করা"): opening the list puts it right, with no wait for the ten-minute job.

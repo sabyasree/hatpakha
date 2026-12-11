@@ -606,3 +606,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Fix the November/December editorial placeholders "[পর্ব-তালিকার লিংক]" (the print page lists them)
 - [ ] Later: baseline grid, "next issue" line on the back cover
 - [ ] November editorial has "[পর্ব-তালিকার লিংক]" placeholders on the live site: owner to fix in /desk (or ask Claude)
+
+## Publishing planner (D403)
+- [x] Four publishing slots a day, every day (09:00, 12:30, 16:00, 19:30)
+- [x] Desk page প্রকাশের পরিকল্পনা (/desk/planner, D404): week and month calendar, phone agenda, drag or "সময় বদলান" to move, waiting list with "বসান" into the approve dialog
+- [ ] Later (owner to decide): tell the writer by e-mail when their piece's time is moved
