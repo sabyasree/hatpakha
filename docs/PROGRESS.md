@@ -622,3 +622,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 ## SEO audit follow-up (D406), 2026-12-11
 - [x] Home <h1> = বাংলা অনলাইন সাহিত্য পত্রিকা; archive title; writers' page "লেখা পাঠানোর ঠিকানা" question
 - [ ] Owner: decide on "লিটল ম্যাগাজিন" wording; pick 2–3 guide articles from the audit to commission; check the Monday search report in আজকের কাজ
+
+## Guide pages from searches (D407), 2026-12-11
+- [x] Research from Google suggestions (docs/SEO-GUIDES.md); 27 pages planned in জেনে রাখুন → সাহিত্যের পাঠ
+- [ ] Owner: Search Console export (Queries, Pages; 3 months) for the page-2 searches
+- [ ] Owner: decide the জেনে রাখুন pace (now 3 a week)
