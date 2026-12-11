@@ -61,6 +61,44 @@ final class MarketingStats
         return $out;
     }
 
+    /** D405: the names the owner knows for each kind and format of post. */
+    public const NAMES = ['piece' => 'লেখা', 'archive' => 'পুরনো লেখা', 'riddle' => 'ধাঁধা', 'word' => 'আজকের শব্দ', 'board' => 'খেলার সেরা তিন',
+        'serial' => 'ধারাবাহিক', 'kolom' => 'পাঠকের কলম', 'issue' => 'সংখ্যা', 'poster' => 'পোস্টার', 'spotlight' => 'লেখক পরিচিতি',
+        'collection' => 'সংকলন', 'custom' => 'নিজের পোস্ট', 'contest' => 'প্রতিযোগিতা'];
+
+    public const FORMATS = ['card' => 'ছবি', 'carousel' => 'স্লাইড', 'reel' => 'রিল', 'link' => 'লিংক'];
+
+    /**
+     * D405 (owner: "likes and comments are so low"): the desk's own numbers, so the Meta export is not needed. The last
+     * $days days by kind of post, for each network: posts, and on average how many saw one, reacted, commented, shared.
+     *
+     * @return array{rows: list<array>, recent: list<array>, posts: int}
+     */
+    public static function panel(int $days = 28): array
+    {
+        $posts = SocialPost::whereNotNull('metrics')->where(fn ($q) => $q->whereNotNull('fb_post_id')->orWhereNotNull('ig_media_id'))
+            ->where('created_at', '>=', now()->subDays($days))->latest('id')->get();
+        $name = fn (SocialPost $s) => (self::NAMES[$s->kind] ?? $s->kind).' · '.(self::FORMATS[$s->format ?: 'link'] ?? $s->format);
+        $rows = [];
+        foreach ($posts->groupBy($name) as $what => $group) {
+            foreach (['fb', 'ig'] as $net) {
+                $has = $group->filter(fn (SocialPost $s) => ! empty($s->metrics[$net]));
+                if ($has->isEmpty()) {
+                    continue;
+                }
+                $avg = fn (string $k) => round($has->avg(fn (SocialPost $s) => (int) ($s->metrics[$net][$k] ?? 0)), 1);
+                $rows[] = ['what' => $what, 'net' => $net === 'fb' ? 'Facebook' : 'Instagram', 'posts' => $has->count(), 'reach' => $avg('reach'),
+                    'reactions' => $avg('reactions'), 'comments' => $avg('comments'), 'shares' => $avg('shares')];
+            }
+        }
+        usort($rows, fn ($a, $b) => [$a['net'], -$a['reach']] <=> [$b['net'], -$b['reach']]);
+        $recent = $posts->filter(fn (SocialPost $s) => ! empty($s->metrics['fb']))->take(12)->map(fn (SocialPost $s) => [
+            'title' => (string) $s->title, 'what' => $name($s), 'at' => ($s->posted_at ?? $s->slot_at ?? $s->created_at)?->timezone('Asia/Kolkata'),
+            'link' => FacebookPage::linkTo($s)] + array_map('intval', array_intersect_key((array) $s->metrics['fb'], array_flip(['reach', 'reactions', 'comments', 'shares']))))->values()->all();
+
+        return ['rows' => $rows, 'recent' => $recent, 'posts' => $posts->count()];
+    }
+
     /** @return array{at?: string, table?: array, lessons?: list<string>} */
     public static function saved(): array
     {

@@ -1,6 +1,8 @@
 # Marketing plan: from "announce the piece" to a reason to come every day
 
 Status: **approved by the owner on 2026-11-13 ("fully automatic", with reels). First part built: D182 in docs/DECISIONS.md** (plays 1, 2, 3, 5, 8 and the reels; the daily calendar; the analyst). Still to build: plays 4, 6, 7, the leaderboard post, drafted replies, the weekly e-mail.
+
+**Update 2026-12-11 (D405):** the Page's own numbers showed automatic posts reaching about two people each. Facebook now gets one piece post and one other post a day by itself (news always), no reels (Instagram keeps them), and every link goes in our first comment. The desk's মার্কেটিং page shows the numbers by kind of post.
 Replaces the old marketing agent's only job (one announcement with a link per new piece).
 
 ## 1. What the evidence says

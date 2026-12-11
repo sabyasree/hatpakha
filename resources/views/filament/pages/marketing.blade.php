@@ -253,6 +253,38 @@
         </div>
     </x-filament::section>
 
+    {{-- D405: what each kind of post did, from the networks' own numbers (refreshed each morning) --}}
+    @php $panel = \App\Support\MarketingStats::panel(); $bnum = fn ($n) => \App\Support\Bn::num((string) $n); $cell = 'padding:.35rem .5rem'; @endphp
+    <x-filament::section icon="heroicon-o-presentation-chart-line" collapsible>
+        <x-slot name="heading">{{ __('কোন পোস্ট কেমন চলছে (২৮ দিন)') }}</x-slot>
+        <p class="hp-muted">{{ __('প্রতিটি পোস্ট গড়ে কতজন দেখেছেন, আর কত লাইক, কমেন্ট ও শেয়ার পেয়েছে। সংখ্যা রোজ সকালে ফেসবুক আর ইনস্টাগ্রাম থেকে আসে; শুধু সাইট থেকে যাওয়া পোস্টের, হাতে দেওয়া বা বুস্ট করা পোস্টের নয়।') }}</p>
+        <p class="hp-muted">{{ __('ফেসবুকে এখন নিজে থেকে দিনে একটি লেখার পোস্ট আর একটি অন্য পোস্ট (ধাঁধা, শব্দ, পাঠকের কলম) যায়, রিল যায় না; নতুন খবর (সংখ্যা, পোস্টার, প্রতিযোগিতা) সবসময় যায়। লিংক থাকে প্রথম কমেন্টে।') }}</p>
+        @if (! $panel['rows'])
+            <p class="hp-muted">{{ __('এখনও কোনো সংখ্যা আসেনি।') }}</p>
+        @else
+            <div style="overflow-x:auto"><table style="width:100%;font-size:.9rem;border-collapse:collapse;margin-top:.4rem">
+                <thead><tr style="text-align:left"><th style="{{ $cell }}">{{ __('কোথায়') }}</th><th style="{{ $cell }}">{{ __('ধরন') }}</th><th style="{{ $cell }}">{{ __('পোস্ট') }}</th><th style="{{ $cell }}">{{ __('গড়ে দেখেছেন') }}</th><th style="{{ $cell }}">{{ __('লাইক') }}</th><th style="{{ $cell }}">{{ __('কমেন্ট') }}</th><th style="{{ $cell }}">{{ __('শেয়ার') }}</th></tr></thead>
+                <tbody>
+                @foreach ($panel['rows'] as $r)
+                    <tr style="border-top:1px solid rgba(127,127,127,.2)"><td style="{{ $cell }}">{{ $r['net'] }}</td><td style="{{ $cell }}">{{ $r['what'] }}</td><td style="{{ $cell }}">{{ $bnum($r['posts']) }}</td><td style="{{ $cell }}"><b>{{ $bnum($r['reach']) }}</b></td><td style="{{ $cell }}">{{ $bnum($r['reactions']) }}</td><td style="{{ $cell }}">{{ $bnum($r['comments']) }}</td><td style="{{ $cell }}">{{ $bnum($r['shares']) }}</td></tr>
+                @endforeach
+                </tbody>
+            </table></div>
+            @if ($panel['recent'])
+                <p style="margin-top:.8rem"><b>{{ __('ফেসবুকের শেষ পোস্টগুলো') }}</b></p>
+                <div style="overflow-x:auto"><table style="width:100%;font-size:.9rem;border-collapse:collapse">
+                    <tbody>
+                    @foreach ($panel['recent'] as $r)
+                        <tr style="border-top:1px solid rgba(127,127,127,.2)"><td style="{{ $cell }};white-space:nowrap">{{ $r['at'] ? $bnum($r['at']->format('d/m H:i')) : '' }}</td>
+                            <td style="{{ $cell }}">@if ($r['link'])<a href="{{ $r['link'] }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ \Illuminate\Support\Str::limit($r['title'], 60) }}</a>@else{{ \Illuminate\Support\Str::limit($r['title'], 60) }}@endif <span class="hp-muted">· {{ $r['what'] }}</span></td>
+                            <td style="{{ $cell }};white-space:nowrap">{{ __('দেখেছেন') }} {{ $bnum($r['reach'] ?? 0) }} · {{ __('লাইক') }} {{ $bnum($r['reactions'] ?? 0) }} · {{ __('কমেন্ট') }} {{ $bnum($r['comments'] ?? 0) }} · {{ __('শেয়ার') }} {{ $bnum($r['shares'] ?? 0) }}</td></tr>
+                    @endforeach
+                    </tbody>
+                </table></div>
+            @endif
+        @endif
+    </x-filament::section>
+
     <x-filament::section icon="heroicon-o-chart-bar" collapsible>
         <x-slot name="heading">{{ __('সপ্তাহের হিসাব') }}</x-slot>
         @if ($isAdmin)

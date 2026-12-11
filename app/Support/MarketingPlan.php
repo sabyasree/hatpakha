@@ -25,7 +25,15 @@ use Illuminate\Support\Carbon;
  */
 final class MarketingPlan
 {
-    public const FB_CAP = 5;      // a day, whatever is planned
+    public const FB_CAP = 4;      // a day, whatever is planned (announcements included)
+
+    /**
+     * D405 (owner, 2026-12-11, after the Page's numbers: automatic posts were seen by about two people each, six a day):
+     * by itself the Page gets one piece post and one other post (riddle, word, পাঠকের কলম, leaderboard, case cards) a day,
+     * and no reels (Facebook showed them to almost nobody; Instagram keeps them). News (an issue, a poster, a contest,
+     * a spotlight, a collection, the owner's own post) always goes. The owner can still post anything by hand.
+     */
+    public const FB_DAILY = ['pieces' => ['piece', 'archive'], 'other' => ['riddle', 'word', 'board', 'serial', 'kolom']];
 
     public const IG_CAP = 4;
 
@@ -316,8 +324,13 @@ final class MarketingPlan
                 continue;   // its picture is still being drawn, or enough for this run
             }
             $did = false;
-            if (FacebookPage::ready() && ! $s->fb_post_id && ! $s->fb_error && filled($s->texts['facebook'] ?? null) && self::today('fb_post_id') < self::FB_CAP) {
-                $did = (bool) rescue(fn () => FacebookPage::send($s)[0], false, false);
+            if (FacebookPage::ready() && ! $s->fb_post_id && ! $s->fb_error && empty($s->texts['fb_skip']) && filled($s->texts['facebook'] ?? null) && self::today('fb_post_id') < self::FB_CAP) {
+                if ($skip = self::facebookSkip($s)) {
+                    $s->forceFill(['texts' => ['fb_skip' => $skip] + (array) $s->texts])->save();
+                    $s->settle();
+                } else {
+                    $did = (bool) rescue(fn () => FacebookPage::send($s)[0], false, false);
+                }
             }
             $s = $s->fresh();
             if ($s && InstagramPage::ready() && ! $s->ig_media_id && ! $s->ig_container && ! $s->ig_error && filled($s->texts['instagram'] ?? null) && $drawn && self::today('ig_media_id') < self::IG_CAP) {
@@ -329,12 +342,27 @@ final class MarketingPlan
         return $sent;
     }
 
-    /** How many planned posts have gone to a network today (Kolkata time). */
-    private static function today(string $column): int
+    /** D405: why a planned post does not go to Facebook by itself: 'reel', or 'day' (today's share of its kind is used). */
+    public static function facebookSkip(SocialPost $s): ?string
+    {
+        if ($s->format === 'reel') {
+            return 'reel';
+        }
+        foreach (self::FB_DAILY as $kinds) {
+            if (in_array($s->kind, $kinds, true)) {
+                return self::today('fb_post_id', $kinds) >= 1 ? 'day' : null;
+            }
+        }
+
+        return null;
+    }
+
+    /** How many planned posts have gone to a network today (Kolkata time), optionally of some kinds only. */
+    private static function today(string $column, ?array $kinds = null): int
     {
         $from = now(self::TZ)->startOfDay()->utc();
 
-        return SocialPost::whereBetween('slot_at', [$from, $from->copy()->addDay()])->where(fn ($q) => $column === 'ig_media_id' ? $q->whereNotNull('ig_media_id')->orWhereNotNull('ig_container') : $q->whereNotNull($column))->count();
+        return SocialPost::whereBetween('slot_at', [$from, $from->copy()->addDay()])->when($kinds, fn ($q) => $q->whereIn('kind', $kinds))->where(fn ($q) => $column === 'ig_media_id' ? $q->whereNotNull('ig_media_id')->orWhereNotNull('ig_container') : $q->whereNotNull($column))->count();
     }
 
     /** The answers we promised "tomorrow morning", as our comment under yesterday's card. */

@@ -570,6 +570,7 @@ class Marketing extends Page
         $fbState = $s->texts['fb_state'] ?? null;
         $out[] = ['net' => 'Facebook'] + match (true) {
             blank($s->texts['facebook'] ?? null) => ['text' => __('এখানে যাবে না'), 'link' => null, 'bad' => false],
+            filled($s->texts['fb_skip'] ?? null) && ! $s->fb_post_id => ['text' => $s->texts['fb_skip'] === 'reel' ? __('রিল ফেসবুকে নিজে থেকে যায় না') : __('আজকের ফেসবুক পোস্ট হয়ে গেছে, এটি যাবে না'), 'link' => null, 'bad' => false],   // D405
             filled($s->fb_error) => ['text' => __('যায়নি').': '.mb_substr((string) $s->fb_error, 0, 160), 'link' => null, 'bad' => true],
             (bool) $s->fb_post_id && $s->format === 'reel' && $s->media && $fbState !== 'ready' => ['text' => __('ফেসবুক নিয়েছে, ভিডিও তৈরি করছে').$when('marketing.facebook'), 'link' => \App\Support\FacebookPage::linkTo($s), 'bad' => false],
             (bool) $s->fb_post_id => ['text' => __('পোস্ট হয়েছে').$when('marketing.facebook'), 'link' => \App\Support\FacebookPage::linkTo($s), 'bad' => false],

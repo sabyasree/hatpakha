@@ -39,17 +39,59 @@ final class FacebookPage
         return Setting::get(self::AUTO) === '1';
     }
 
-    /** What would go up: the text, and the link (or the poster's picture). */
+    /**
+     * What would go up. D405: a post with a picture goes up as that picture, and its link waits for our first comment
+     * (Facebook shows posts carrying a link to few people); only a post with no picture at all is a link post.
+     */
     public static function payload(SocialPost $s): array
     {
         $text = trim((string) ($s->texts['facebook'] ?? ''));
-        if ($s->kind === 'poster' && filled($s->texts['image'] ?? null)) {
-            return ['edge' => 'photos', 'caption' => $text, 'url' => asset(ltrim((string) $s->texts['image'], '/'))];
+        $picture = $s->kind === 'poster' && filled($s->texts['image'] ?? null) ? asset(ltrim((string) $s->texts['image'], '/')) : InstagramPage::picture($s);
+        if ($picture) {
+            [$caption, $comment] = self::moveLink(MarketingAnalyst::tag($text, $s, 'facebook'));
+
+            return ['edge' => 'photos', 'caption' => $caption, 'url' => $picture, '_comment' => $comment];
         }
         $link = Marketing::link($s);
         $message = trim(preg_replace('/\s*'.preg_quote($link, '/').'\s*$/u', '', $text));   // the preview shows the link
 
         return ['edge' => 'feed', 'message' => $message, 'link' => MarketingAnalyst::tag($link, $s, 'facebook')];   // D183: Analytics can tell which post brought a reader
+    }
+
+    /**
+     * D405: the link at the end of a post's text leaves it for our first comment. The line before it ("পুরো লেখা:")
+     * now says where the link is, and the comment carries that line with the link.
+     *
+     * @return array{0: string, 1: ?string} [the text, the comment]
+     */
+    public static function moveLink(string $text): array
+    {
+        if (! preg_match('~\s*(https?://\S+)\s*$~u', $text, $m)) {
+            return [$text, null];
+        }
+        $lines = explode("\n", rtrim(substr($text, 0, strlen($text) - strlen($m[0]))));
+        $label = 'লিংক';
+        if (preg_match('/^(.+?)\s*:$/u', trim((string) end($lines)), $l)) {
+            $label = $l[1];
+            array_pop($lines);
+        }
+        $body = rtrim(implode("\n", $lines));
+
+        return [($body !== '' ? $body."\n\n" : '').$label.': প্রথম কমেন্টে 👇', $label.': '.$m[1]];
+    }
+
+    /** D405: our own first comment with the link, right after the post. Quiet when Facebook refuses it. */
+    private static function linkComment(SocialPost $s, string $postId, ?string $comment): void
+    {
+        if (blank($comment)) {
+            return;
+        }
+        [$res] = self::graph($postId.'/comments', ['message' => $comment]);
+        if ($id = $res?->json('id')) {
+            $s->forceFill(['texts' => ['fb_link_comment' => (string) $id] + (array) $s->texts])->save();
+        } else {
+            AuditLog::record('marketing.comment_failed', null, ['social_post' => $s->id, 'error' => self::why($res)]);
+        }
     }
 
     /** May this one go up? Text present, not already up, and its piece or issue is live. */
@@ -80,7 +122,8 @@ final class FacebookPage
         }
         $p = self::payload($s);
         $edge = $p['edge'];
-        unset($p['edge']);
+        $comment = $p['_comment'] ?? null;
+        unset($p['edge'], $p['_comment']);
         $token = (string) config('services.facebook_page.token');
         $params = $p + ['access_token' => $token];
         if (filled($secret = config('services.facebook_page.app_secret'))) {
@@ -97,6 +140,7 @@ final class FacebookPage
             return [false, $why];
         }
         $s->forceFill(['fb_post_id' => (string) $id, 'fb_error' => null, 'fb_scheduled_at' => null])->save();
+        self::linkComment($s, (string) $id, $comment);
         $s->settle($by);   // D170: stays in the list while Instagram is still to do
         AuditLog::record('marketing.facebook', null, ['social_post' => $s->id, 'fb' => (string) $id, 'by' => $by]);
 
@@ -122,7 +166,8 @@ final class FacebookPage
             return [false, __('লেখা বা সংখ্যাটি এখনও প্রকাশিত নয়')];
         }
         $token = (string) config('services.facebook_page.token');
-        $params = ['caption' => trim((string) $s->texts['facebook']), 'url' => asset(ltrim($cardPath, '/')), 'access_token' => $token];
+        [$caption, $comment] = self::moveLink(MarketingAnalyst::tag(trim((string) $s->texts['facebook']), $s, 'facebook'));   // D405
+        $params = ['caption' => $caption, 'url' => asset(ltrim($cardPath, '/')), 'access_token' => $token];
         if (filled($secret = config('services.facebook_page.app_secret'))) {
             $params['appsecret_proof'] = hash_hmac('sha256', $token, (string) $secret);
         }
@@ -136,6 +181,7 @@ final class FacebookPage
             return [false, $why];
         }
         $s->forceFill(['fb_post_id' => $s->fb_post_id ?: (string) $id, 'fb_error' => null] + InstagramPage::cardPosted($s, $key, 'facebook', (string) $id))->save();
+        self::linkComment($s, (string) $id, $comment);
         AuditLog::record('marketing.facebook', null, ['social_post' => $s->id, 'fb' => (string) $id, 'card' => $key, 'by' => $by]);
         $s->settle($by);
 
@@ -236,6 +282,10 @@ final class FacebookPage
         }
         $page = (string) config('services.facebook_page.id');
         $text = MarketingAnalyst::tag(trim((string) $s->texts['facebook']), $s, 'facebook');
+        $comment = null;
+        if ($s->format !== 'reel') {
+            [$text, $comment] = self::moveLink($text);   // D405: the link goes in our first comment
+        }
         $id = null;
         $res = null;
         if ($s->format === 'reel') {
@@ -286,6 +336,7 @@ final class FacebookPage
             return [false, $why];
         }
         $s->forceFill(['fb_post_id' => (string) $id, 'fb_error' => null, 'fb_scheduled_at' => null])->save();
+        self::linkComment($s, (string) $id, $comment);
         $s->settle($by);
         AuditLog::record('marketing.facebook', null, ['social_post' => $s->id, 'fb' => (string) $id, 'format' => $s->format, 'by' => $by]);
 
@@ -400,9 +451,12 @@ final class FacebookPage
         if ($res?->successful()) {
             $out = ['reactions' => (int) $res->json('reactions.summary.total_count'), 'comments' => (int) $res->json('comments.summary.total_count'), 'shares' => (int) $res->json('shares.count')];
         }
-        [$ins] = self::graph($s->fb_post_id.'/insights', ['metric' => 'post_impressions_unique'], true);
-        if ($ins?->successful() && ($reach = $ins->json('data.0.values.0.value')) !== null) {
-            $out['reach'] = (int) $reach;
+        foreach (['post_total_media_view_unique', 'post_impressions_unique'] as $metric) {   // D405: Meta renamed reach to "viewers" in 2025; the old name is the fallback
+            [$ins] = self::graph($s->fb_post_id.'/insights', ['metric' => $metric], true);
+            if ($ins?->successful() && ($reach = $ins->json('data.0.values.0.value')) !== null) {
+                $out['reach'] = (int) $reach;
+                break;
+            }
         }
 
         return $out;

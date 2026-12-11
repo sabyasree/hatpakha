@@ -57,6 +57,8 @@ class InstagramPageTest extends TestCase
             '*/17841400000000000/media_publish' => Http::response(['id' => 'ig-media-1']),
             '*/ig-media-1*' => Http::response(['permalink' => 'https://www.instagram.com/p/abc/']),
             '*/307497312677802/feed' => Http::response(['id' => 'fb-1']),
+            '*/307497312677802/photos' => Http::response(['id' => 'photo-1', 'post_id' => 'fb-1']),   // D405: a post with a picture goes up as the picture
+            '*/fb-1/comments' => Http::response(['id' => 'link-comment-1']),
         ]);
     }
 
@@ -128,6 +130,7 @@ class InstagramPageTest extends TestCase
         // Owner (D170): "the quote card has no option to share on Instagram and Facebook".
         Http::fake([
             '*/307497312677802/photos' => Http::response(['id' => 'photo-1', 'post_id' => '307497312677802_9']),
+            '*/307497312677802_9/comments' => Http::response(['id' => 'link-comment-9']),
             '*/17841400000000000/media' => Http::response(['id' => 'container-2']),
             '*/17841400000000000/media_publish' => Http::response(['id' => 'ig-media-2']),
             '*/ig-media-2*' => Http::response(['permalink' => 'https://www.instagram.com/p/q2/']),
@@ -144,13 +147,15 @@ class InstagramPageTest extends TestCase
         $this->files[] = public_path($s->texts['card_images']['q0']);
         $this->assertStringStartsWith('media/cards/', $s->texts['card_images']['q0']);
         $this->assertArrayNotHasKey('card_image', $s->texts, 'The share card (used by automatic posts) is not replaced');
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/photos') && str_contains($r['url'], '/media/cards/') && str_contains($r['caption'], $s->subject->url()));
+        // D405: the link is not in the caption but in our first comment
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/photos') && str_contains($r['url'], '/media/cards/') && ! str_contains($r['caption'], 'http') && str_contains($r['caption'], 'প্রথম কমেন্টে'));
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/307497312677802_9/comments') && str_contains($r['message'], $s->subject->url()));
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/media') && str_contains((string) $r['image_url'], '/media/cards/'));
         $this->assertSame(['facebook', 'instagram'], array_keys($s->texts['card_posts']['q0']));
         $this->assertSame('ig-old', $s->ig_media_id, 'The first Instagram post stays the post\'s link');
 
         $page->call('cardPost', $s->id, '../../x', 'facebook');   // only real card names
-        Http::assertSentCount(4);
+        Http::assertSentCount(5);   // D405: the link comment is one more
     }
 
     public function test_more_quote_cards_use_only_lines_copied_exactly_from_the_piece(): void

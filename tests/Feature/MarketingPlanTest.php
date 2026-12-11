@@ -153,16 +153,21 @@ class MarketingPlanTest extends TestCase
         $this->assertSame(1, MarketingPlan::run());
         $this->assertSame('111_9', $card->fresh()->fb_post_id);
         $this->assertSame('posted', $card->fresh()->status);
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/111/photos') && str_contains($r['url'], 'media/cards/x.jpg') && str_contains($r['caption'], 'আজকের ধাঁধা'));
+        // D405: the picture without the link; the link in our first comment at once
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/111/photos') && str_contains($r['url'], 'media/cards/x.jpg') && str_contains($r['caption'], 'আজকের ধাঁধা')
+            && ! str_contains($r['caption'], 'http') && str_contains($r['caption'], 'অক্ষর সাজিয়ে খেলুন: প্রথম কমেন্টে'));
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/111_9/comments') && str_starts_with($r['message'], 'অক্ষর সাজিয়ে খেলুন: http') && str_contains($r['message'], 'utm_source=facebook'));
+        $this->assertSame('c1', $card->fresh()->texts['fb_link_comment']);
         $this->assertSame(0, MarketingPlan::run(), 'Never twice');
 
-        // The reel: Facebook at once, Instagram after it has processed the video.
+        // The reel: Instagram only (D405: Facebook showed our reels to almost nobody), after it has processed the video.
         Carbon::setTestNow(Carbon::parse('2026-11-20 13:35', 'Asia/Kolkata'));
         $reel->forceFill(['media' => ['video' => 'media/cards/r.mp4', 'cover' => 'media/cards/c.jpg']])->save();
         $this->assertSame(1, MarketingPlan::run());
-        $this->assertSame('v1', $reel->fresh()->fb_post_id);
+        $this->assertNull($reel->fresh()->fb_post_id);
+        $this->assertSame('reel', $reel->fresh()->texts['fb_skip']);
         $this->assertSame('cont1', $reel->fresh()->ig_container);
-        Http::assertSent(fn ($r) => str_contains($r->url(), 'rupload.facebook.com') && str_contains($r->header('file_url')[0], 'media/cards/r.mp4'));
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'rupload.facebook.com'));
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/222/media') && $r['media_type'] === 'REELS');
         MarketingPlan::run();
         $this->assertSame('ig1', $reel->fresh()->ig_media_id);
@@ -184,6 +189,53 @@ class MarketingPlanTest extends TestCase
         Setting::put(FacebookPage::AUTO, '0');
         SocialPost::where('title', 'like', 'p%')->update(['fb_post_id' => null, 'status' => 'ready']);
         $this->assertSame(0, MarketingPlan::run(), 'Switched off: nothing goes by itself');
+    }
+
+    public function test_facebook_gets_one_piece_and_one_other_post_a_day_and_news_always(): void
+    {
+        // D405 (owner, after the Page's numbers: six automatic posts a day, each seen by about two people)
+        Http::fake(['graph.facebook.com/*/111/feed' => Http::sequence()->push(['id' => '111_1'])->push(['id' => '111_2'])->push(['id' => '111_3'])->push(['id' => '111_4']),
+            'graph.facebook.com/*' => Http::response([])]);
+        Carbon::setTestNow(Carbon::parse('2026-11-22 20:00', 'Asia/Kolkata'));
+        $make = fn (string $kind, string $title, int $ago) => self::social(['kind' => $kind, 'format' => 'link', 'title' => $title, 'slot_at' => now()->subMinutes($ago),
+            'texts' => ['facebook' => $title.' https://hatpakha.com/', 'instagram' => '']]);
+        $riddle = $make('riddle', 'ধাঁধা', 50);
+        $piece1 = $make('piece', 'লেখা এক', 40);
+        $kolom = $make('kolom', 'পাঠকের কলম', 30);
+        $piece2 = $make('piece', 'লেখা দুই', 20);
+        $issue = $make('issue', 'নতুন সংখ্যা', 10);
+        foreach (range(1, 4) as $i) {
+            MarketingPlan::run();
+        }
+        $this->assertNotNull($riddle->fresh()->fb_post_id);
+        $this->assertNotNull($piece1->fresh()->fb_post_id);
+        $this->assertNotNull($issue->fresh()->fb_post_id, 'News always goes');
+        foreach ([$kolom, $piece2] as $skipped) {
+            $this->assertNull($skipped->fresh()->fb_post_id);
+            $this->assertSame('day', $skipped->fresh()->texts['fb_skip']);
+            $this->assertSame('posted', $skipped->fresh()->status, 'Nothing left waiting: it is done for Facebook');
+        }
+        $this->assertSame(3, SocialPost::whereNotNull('fb_post_id')->count());
+
+        // Tomorrow the day starts again.
+        Carbon::setTestNow(Carbon::parse('2026-11-23 20:00', 'Asia/Kolkata'));
+        $this->assertNull(MarketingPlan::facebookSkip($make('piece', 'লেখা তিন', 5)));
+    }
+
+    public function test_the_desk_shows_how_each_kind_of_post_did(): void
+    {
+        self::social(['kind' => 'riddle', 'format' => 'card', 'title' => 'ধাঁধা ১', 'fb_post_id' => '111_1', 'posted_at' => now(),
+            'texts' => ['facebook' => 'x'], 'metrics' => ['fb' => ['reach' => 4, 'reactions' => 1, 'comments' => 2, 'shares' => 0]]]);
+        self::social(['kind' => 'riddle', 'format' => 'card', 'title' => 'ধাঁধা ২', 'fb_post_id' => '111_2', 'posted_at' => now(),
+            'texts' => ['facebook' => 'x'], 'metrics' => ['fb' => ['reach' => 2, 'reactions' => 0, 'comments' => 0, 'shares' => 0], 'ig' => ['reach' => 30, 'reactions' => 3]]]);
+        $panel = MarketingStats::panel();
+        $this->assertSame(['what' => 'ধাঁধা · ছবি', 'net' => 'Facebook', 'posts' => 2, 'reach' => 3.0, 'reactions' => 0.5, 'comments' => 1.0, 'shares' => 0.0], $panel['rows'][0]);
+        $this->assertSame('Instagram', $panel['rows'][1]['net']);
+        $this->assertCount(2, $panel['recent']);
+
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('desk'));
+        \Livewire\Livewire::test(\App\Filament\Pages\Marketing::class)->assertSee('কোন পোস্ট কেমন চলছে (২৮ দিন)')->assertSee('ধাঁধা · ছবি')->assertSee('ফেসবুকের শেষ পোস্টগুলো');
     }
 
     public function test_a_card_never_drawn_goes_as_text_and_an_old_post_is_put_away(): void

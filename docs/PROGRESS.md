@@ -611,3 +611,10 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Four publishing slots a day, every day (09:00, 12:30, 16:00, 19:30)
 - [x] Desk page প্রকাশের পরিকল্পনা (/desk/planner, D404): week and month calendar, phone agenda, drag or "সময় বদলান" to move, waiting list with "বসান" into the approve dialog
 - [ ] Later (owner to decide): tell the writer by e-mail when their piece's time is moved
+
+## Facebook reach (D405), 2026-12-11
+- [x] One piece post and one other post a day on Facebook by itself; news always; no Facebook reels (Instagram keeps them)
+- [x] Link in our first comment, not in the post; piece posts with a picture go up as the picture
+- [x] Desk → মার্কেটিং: "কোন পোস্ট কেমন চলছে (২৮ দিন)" numbers table
+- [ ] Owner: share one post a day into 2–3 Bengali literature groups; ask writers to share their own piece; decide on a small weekly boost
+- [ ] Check in two weeks: compare the desk table with the 2026-11-11 → 12-10 export (typical post seen by 2)
