@@ -50,3 +50,10 @@ page 2 (positions 11–20), to fix first.
   placeholders, most of the rest are WordPress picture-attachment pages, ?amp/?noamp copies, /page/N and tag feeds; about 34
   look like old post addresses not in our records; nothing urgent),
   1,964 redirects, 3,997 "alternate page with proper canonical" (AMP copies: expected), 2,383 noindex (expected).
+
+## Written in the session (D411, 2026-12-11)
+The owner asked for the guides to be written here, not by the AI desk. The pages are JSON files in
+`database/data/janun-sahityo/` (one per plan key); `JanunSahityoTest` checks each against the house rules (plain text,
+no links, the hatpakha.com/submit ending where the brief asks, every planned page present). To change a page later, edit it
+in the desk, or edit the file and write a new migration (the loading migration never overwrites a live page).
+
