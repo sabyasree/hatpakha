@@ -211,7 +211,8 @@ class PostsTable
                         ->visible(fn (Post $record) => $record->proposed_image_path && ! $record->featured_image_path),
                     Toggle::make('metadata')->label(__('এআই-এর ট্যাগ, এক লাইনের পরিচিতি আর গুগলের তথ্য বসান'))->default(true)
                         ->visible(fn (Post $record) => EditorPackage::report($record) !== null),
-                    DateTimePicker::make('at')->label(__('প্রকাশের সময়'))->default(fn (Post $record) => $record->serial ? $record->serial->nextEpisodeAt($record->id) : (\App\Support\WriterInvites::forIssue($record) ? \App\Support\WriterInvites::issueAt() : Schedule::nextSlot()))->required()->seconds(false)->native(false)->displayFormat('d/m/Y, h:i A')
+                    // D404: a time chosen on the planner (প্রকাশের পরিকল্পনা) comes first, once
+                    DateTimePicker::make('at')->label(__('প্রকাশের সময়'))->default(fn (Post $record) => \App\Filament\Pages\Planner::takeChosenTime($record) ?? ($record->serial ? $record->serial->nextEpisodeAt($record->id) : (\App\Support\WriterInvites::forIssue($record) ? \App\Support\WriterInvites::issueAt() : Schedule::nextSlot())))->required()->seconds(false)->native(false)->displayFormat('d/m/Y, h:i A')
                         ->rule(fn (Post $record) => \App\Support\SerialDay::rule($record))
                         ->helperText(fn (Post $record) => $record->serial
                             ? __('ধারাবাহিকের পর্ব: শুধু শনিবার প্রকাশ হয়। পরের খালি শনিবার সকাল ৯টা দেওয়া আছে।')

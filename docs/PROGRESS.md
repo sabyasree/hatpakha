@@ -609,4 +609,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 
 ## Publishing planner (D403)
 - [x] Four publishing slots a day, every day (09:00, 12:30, 16:00, 19:30)
-- [ ] Desk page প্রকাশের পরিকল্পনা: week and month calendar, move and add pieces (UX spec done)
+- [x] Desk page প্রকাশের পরিকল্পনা (/desk/planner, D404): week and month calendar, phone agenda, drag or "সময় বদলান" to move, waiting list with "বসান" into the approve dialog
+- [ ] Later (owner to decide): tell the writer by e-mail when their piece's time is moved

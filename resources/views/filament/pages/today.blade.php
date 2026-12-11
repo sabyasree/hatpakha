@@ -218,6 +218,7 @@
                         @endif
                     </div>
                 @endforeach
+                <div style="margin-top:.6rem;text-align:right"><a href="{{ \App\Filament\Pages\Planner::getUrl() }}" style="font-weight:700;text-decoration:underline">{{ __('পুরো পরিকল্পনা দেখুন →') }}</a></div>
             </x-filament::section>
 
 
