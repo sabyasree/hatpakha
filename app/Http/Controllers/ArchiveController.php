@@ -122,7 +122,7 @@ class ArchiveController extends Controller
         $olderIssues = $issues->slice(1, 5)->values();
         $sections = \App\Models\Section::where('is_active', true)->orderBy('sort')->get();
         $seo = new Seo(
-            title: 'আর্কাইভ',
+            title: 'বাংলা সাহিত্য পত্রিকার আর্কাইভ: ২০১২ থেকে সব লেখা',   // D406
             description: 'হাতপাখার '.\App\Support\Bn::num($total).'টি লেখা, ২০১২ থেকে আজ পর্যন্ত — সংখ্যা, সংকলন, বছর আর বিভাগ ধরে খুঁজুন।',
             canonical: \App\Support\Url::to('/archive'),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আর্কাইভ', \App\Support\Url::to('/archive')]])],

@@ -17,7 +17,8 @@ class HomeHeroTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, '<h1'), 'the page keeps a single h1');
-        $this->assertMatchesRegularExpression('/<h1><b[^>]*>বাংলা সাহিত্যের<\/b> <b[^>]*>নতুন হাওয়া<\/b><\/h1>/u', $html);
+        $this->assertMatchesRegularExpression('/<h1 [^>]*>বাংলা অনলাইন সাহিত্য পত্রিকা<\/h1>/u', $html);   // D406: the searched words are the heading
+        $this->assertMatchesRegularExpression('/<p class="hp-h0"><b[^>]*>বাংলা সাহিত্যের<\/b> <b[^>]*>নতুন হাওয়া<\/b><\/p>/u', $html);
         foreach (['লিখুন প্রাণ খুলে', 'মন জুড়োক', 'মন ভালো করা', 'অবসরের সঙ্গী'] as $line) {
             $this->assertStringContainsString($line, $html);
         }

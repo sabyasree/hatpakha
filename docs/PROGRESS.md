@@ -618,3 +618,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Desk → মার্কেটিং: "কোন পোস্ট কেমন চলছে (২৮ দিন)" numbers table
 - [ ] Owner: share one post a day into 2–3 Bengali literature groups; ask writers to share their own piece; decide on a small weekly boost
 - [ ] Check in two weeks: compare the desk table with the 2026-11-11 → 12-10 export (typical post seen by 2)
+
+## SEO audit follow-up (D406), 2026-12-11
+- [x] Home <h1> = বাংলা অনলাইন সাহিত্য পত্রিকা; archive title; writers' page "লেখা পাঠানোর ঠিকানা" question
+- [ ] Owner: decide on "লিটল ম্যাগাজিন" wording; pick 2–3 guide articles from the audit to commission; check the Monday search report in আজকের কাজ
