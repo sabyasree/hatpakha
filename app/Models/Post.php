@@ -391,8 +391,22 @@ class Post extends Model
 
     public function metaDescription(): string
     {
+        $d = $this->describe();
+        if (mb_strlen($d) >= 70 || filled($this->seo_description) || str_ends_with($d, ', হাতপাখা')) {   // an editor's own description, and the picture-only one, are kept as written
+            return $d;
+        }
+        // D409 (Bing: "meta descriptions on many of your pages are too short"): a short one also names the piece,
+        // its writer and its section, within Google's width.
+        $by = $this->authors->reject(fn ($a) => $a->is_desk)->map(fn ($a) => $a->publicName())->filter()->implode(', ');
+        $more = trim(implode(' · ', array_filter([str_contains($d, $this->title) ? '' : '“'.$this->title.'”'.($by ? ', '.$by : ''), $this->section?->name_bn, 'হাতপাখা'])));
+
+        return rtrim(mb_substr(rtrim($d, ' ।.').($d !== '' ? '। ' : '').$more, 0, 155));
+    }
+
+    private function describe(): string
+    {
         if ($this->seo_description ?: $this->excerpt) {
-            return $this->seo_description ?: $this->excerpt;
+            return trim((string) ($this->seo_description ?: $this->excerpt));
         }
         // Lines of a poem stay apart ("… কাজে / সারাটা দিন …"), never glued together (D88).
         $html = preg_replace(['~<br\s*/?>~i', '~</(p|div|li|h[1-6]|blockquote)>~i'], [' / ', ' '], (string) $this->body_html);

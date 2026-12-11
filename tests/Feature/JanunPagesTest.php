@@ -441,7 +441,7 @@ class JanunPagesTest extends TestCase
         }
         $this->assertStringContainsString('never quote a line', JanunPlan::PAGES['chhondo'][5], 'examples are our own');
         $this->assertContains('sorobritto', JanunPlan::related('chhondo'));
-        $this->assertArrayNotHasKey('kobita-ki', JanunPlan::PAGES, 'the piece /কবিতা-কী/ already ranks for it');
+        $this->assertArrayHasKey('kobita-ki', JanunPlan::PAGES, 'owner: keep it');
         JanunPage::create(['key' => 'gone-from-plan', 'section' => 'sahityo', 'kind' => 'guide', 'slug' => 'gone', 'title' => 't', 'seo_title' => 't']);
         JanunDesk::seed();
         $this->get('/janun/sahityo/')->assertNotFound();   // nothing live yet

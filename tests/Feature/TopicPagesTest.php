@@ -125,4 +125,22 @@ class TopicPagesTest extends TestCase
         $this->assertLessThan(strpos($body, 'Durga 108 Names'), strpos($body, $m::HEADING));
         $this->assertStringContainsString('কবিতা কী, কবিতা কাকে বলে', (string) file_get_contents(database_path('migrations/2026_11_25_000400_kobita_ki_title.php')));
     }
+
+    /** D410: Google's title and description say the Bengali names are there; a title the desk changed is left alone. */
+    public function test_durga_names_page_tells_google_the_names_are_in_bengali(): void
+    {
+        $post = $this->makePost(['slug' => 'maa-durga-108-names', 'status' => 'published', 'body_html' => '<p>1) Sati</p>',
+            'seo_title' => 'Maa Durga 108 Names: Meaning of Each Name', 'seo_description' => 'The 108 names of Maa Durga, each with its English meaning, from Sati.']);
+        $m = require database_path('migrations/2026_12_11_000200_durga_names_search_title.php');
+        $m->up();
+        $post->refresh();
+        $this->assertSame($m::TITLE, $post->seo_title);
+        $this->assertStringContainsString('মা দুর্গার ১০৮ নাম বাংলায়', $post->metaDescription());
+        $this->assertLessThanOrEqual(155, mb_strlen($m::DESCRIPTION));
+        $this->assertLessThanOrEqual(60, mb_strlen($m::TITLE));
+
+        $post->update(['seo_title' => 'An editor\'s own title']);
+        $m->up();
+        $this->assertSame('An editor\'s own title', $post->fresh()->seo_title);
+    }
 }

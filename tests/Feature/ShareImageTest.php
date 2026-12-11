@@ -74,6 +74,22 @@ class ShareImageTest extends TestCase
         $this->assertSame('“গোলাপ”, পিয়ালী কর্মকার · কবিতা, হাতপাখা', $post->fresh()->metaDescription());
     }
 
+    /** D409 (Bing: too-short meta descriptions): a short excerpt also names the piece, writer and section; a long one is untouched. */
+    public function test_a_short_excerpt_is_lengthened_with_the_piece_and_writer(): void
+    {
+        $writer = Author::create(['slug' => 'piyali2', 'display_name' => 'পিয়ালী কর্মকার']);
+        $post = $this->makePost(['status' => 'published', 'slug' => 'brishti', 'title' => 'বৃষ্টি', 'published_at' => now(),
+            'excerpt' => 'ভেজা দুপুরের কথা।', 'body_html' => '<p>ভেজা দুপুর</p>'], $writer);
+        $d = $post->fresh()->metaDescription();
+        $this->assertStringStartsWith('ভেজা দুপুরের কথা। “বৃষ্টি”, পিয়ালী কর্মকার', $d);
+        $this->assertStringEndsWith('হাতপাখা', $d);
+        $this->assertLessThanOrEqual(155, mb_strlen($d));
+
+        $long = str_repeat('দীর্ঘ বর্ণনা ', 8);
+        $post->update(['excerpt' => $long]);
+        $this->assertSame(trim($long), $post->fresh()->metaDescription());
+    }
+
     /** D93: pictures pasted as base64 in old WordPress pieces come back as safe WebP files, in order. */
     public function test_pasted_pictures_are_recovered_from_the_old_database(): void
     {

@@ -42,9 +42,11 @@ page 2 (positions 11–20), to fix first.
 - Showings are rising (about 1,700 a day in September, 6,000 a day in early December) while clicks fall: the PDF left.
 - **Page 2 / bottom of page 1 (position 8–11), worth lifting:** "durga 108 names" and its many forms (about 25,000
   showings, position 8.5–10; also "in bengali", "in english", "pdf", Hindi "sati ke 108 naam"); "কবিতা কাকে বলে" (1,077,
-  position 7.5, the piece /কবিতা-কী/: so no separate guide); সমার্থক শব্দ questions (জেনে রাখুন page planned);
+  position 7.5, the piece /কবিতা-কী/; the guide was dropped for this, then kept by the owner); সমার্থক শব্দ questions (জেনে রাখুন page planned);
   "ফাল্গুন / শ্রাবণ মাস কত দিনে" (Bengali calendar); "পোস্টমাস্টার গল্প" (9–11).
 - **Position 1 but almost no clicks:** "ishwar chandra vidyasagar" (85,000 showings, 0.14%): Wikipedia and Google's own
   panel take the clicks; little to gain.
-- Coverage: 4,492 pages indexed, 13,317 not; 466 "Not found (404)" with failed validation (old addresses: list needed),
+- Coverage: 4,492 pages indexed, 13,317 not; 466 "Not found (404)" with failed validation (list read 2026-12-11: 121 are broken old-theme links with `{{post_url}}`-style
+  placeholders, most of the rest are WordPress picture-attachment pages, ?amp/?noamp copies, /page/N and tag feeds; about 34
+  look like old post addresses not in our records; nothing urgent),
   1,964 redirects, 3,997 "alternate page with proper canonical" (AMP copies: expected), 2,383 noindex (expected).
