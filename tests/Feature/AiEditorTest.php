@@ -147,13 +147,19 @@ class AiEditorTest extends TestCase
         $this->assertStringContainsString('মেঘলা শব্দটাই আমি চাই', $post->review_note);
     }
 
-    public function test_next_publishing_slot_is_a_free_mon_wed_fri_morning(): void
+    public function test_next_publishing_slot_is_one_of_four_a_day(): void
     {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-11 01:00:00');   // 06:30 in India
         $slot = \App\Support\Schedule::nextSlot()->setTimezone('Asia/Kolkata');
-        $this->assertContains($slot->dayOfWeek, \App\Support\Schedule::DAYS);
-        $this->assertSame('09:00', $slot->format('H:i'));
-        $this->makePost(['slug' => 'taken', 'status' => 'scheduled', 'published_at' => $slot->copy()->utc()]);
-        $this->assertNotSame($slot->toDateString(), \App\Support\Schedule::nextSlot()->setTimezone('Asia/Kolkata')->toDateString());
+        $this->assertSame('2026-12-11 09:00', $slot->format('Y-m-d H:i'));
+        // owner, 2026-12-11: 3-4 pieces a day: the next free slot is later the same day, four a day
+        foreach (['09:00', '12:30', '16:00'] as $n => $t) {
+            $this->makePost(['slug' => 'taken-'.$n, 'status' => 'scheduled', 'published_at' => \Illuminate\Support\Carbon::parse('2026-12-11 '.$t, 'Asia/Kolkata')->utc()]);
+        }
+        $this->assertSame('2026-12-11 19:30', \App\Support\Schedule::nextSlot()->setTimezone('Asia/Kolkata')->format('Y-m-d H:i'));
+        $this->makePost(['slug' => 'taken-4', 'status' => 'scheduled', 'published_at' => \Illuminate\Support\Carbon::parse('2026-12-11 19:45', 'Asia/Kolkata')->utc()]);
+        $this->assertSame('2026-12-12 09:00', \App\Support\Schedule::nextSlot()->setTimezone('Asia/Kolkata')->format('Y-m-d H:i'));
+        \Illuminate\Support\Carbon::setTestNow();
     }
 
     public function test_illustrator_proposes_and_owner_approval_puts_it_on_the_page(): void

@@ -461,7 +461,6 @@
     "পত্রিকার উপযোগী নয়": "Doesn't suit the magazine",
     "পরিকল্পনা": "Planning",
     "পরিচয়": "Bio",
-    "পরের খালি দিন (সোম/বুধ/শুক্র সকাল ৯টা) দেওয়া আছে। এখনই চাইলে আজকের সময় দিন।": "The next free day (Mon/Wed/Fri 9 AM) is filled in. Use today's time to publish now.",
     "পরের সংখ্যা": "Next issue",
     "পাঠক": "Reader",
     "পাঠক \"পাঠকের চিঠি\"-তে দেখাতে চান না": "Reader doesn't want it in \"Readers' letters\"",
@@ -705,7 +704,6 @@
     "সিস্টেম / কমান্ড": "System / command",
     "সুপারিশ কার্যকর হয়েছে": "Recommendation applied",
     "সুপারিশ মানুন": "Apply suggestion",
-    "সোম/বুধ/শুক্র সকাল ৯টা নিয়মিত দিন। খালি দিনে নতুন লেখা বসবে।": "Mon/Wed/Fri 9 AM are the regular days. New pieces go into the free days.",
     "স্তর": "Tier",
     "স্প্যাম": "Spam",
     "স্প্যাম চিহ্ন (কারণ)": "Spam flag (reason)",
@@ -3502,5 +3500,7 @@
     "দাম ও ছাপার তথ্য": "Price and print details",
     "এই সংখ্যার দাম (টাকা)": "This issue's price (rupees)",
     "শুধু এই সংখ্যার; প্রচ্ছদে আর প্রথম পাতার পেছনে ছাপা হয়। খালি রাখলে দাম ছাপা হয় না।": "This issue only; printed on the cover and the imprint page. Leave empty to print no price.",
-    "সম্পাদক থেকে যোগাযোগ পর্যন্ত সব সংখ্যায় একই থাকে; যখন খুশি বদলানো যায়।": "Editor to contact are the same for every issue; change them any time."
+    "সম্পাদক থেকে যোগাযোগ পর্যন্ত সব সংখ্যায় একই থাকে; যখন খুশি বদলানো যায়।": "Editor to contact are the same for every issue; change them any time.",
+    "পরের খালি সময় দেওয়া আছে (রোজ চারবার: সকাল ৯টা, দুপুর সাড়ে ১২টা, বিকেল ৪টে, সন্ধে সাড়ে ৭টা)। যে কোনো সময় দিতে পারেন।": "The next free slot is filled in (four a day: 9:00, 12:30, 16:00, 19:30). Any time is fine.",
+    "রোজ চারটি সময়: সকাল ৯টা, দুপুর সাড়ে ১২টা, বিকেল ৪টে, সন্ধে সাড়ে ৭টা। খালি সময়ে নতুন লেখা বসবে।": "Four slots a day: 9:00, 12:30, 16:00, 19:30. New pieces go into free slots."
 }
