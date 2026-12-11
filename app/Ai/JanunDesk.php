@@ -47,7 +47,7 @@ final class JanunDesk
         } elseif (self::retryMantras($now)) {
             // a mantra page found its mantras: that is this hour's work
         } elseif (Setting::get('janun.drafted_hour') !== $now->format('Y-m-d H')) {
-            $next = JanunPage::where('status', 'planned')->where('tries', '<', 3)->get()
+            $next = JanunPage::where('status', 'planned')->where('tries', '<', 3)->whereIn('key', array_keys(JanunPlan::PAGES))->get()   // a key taken out of the plan is never written
                 ->sortBy(fn ($p) => array_search($p->key, JanunPlan::order($now), true))->first();   // D383: seasonal pages first
             if ($next) {
                 Setting::put('janun.drafted_hour', $now->format('Y-m-d H'));

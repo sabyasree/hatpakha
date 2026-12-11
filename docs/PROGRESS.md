@@ -627,3 +627,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Research from Google suggestions (docs/SEO-GUIDES.md); 27 pages planned in জেনে রাখুন → সাহিত্যের পাঠ
 - [ ] Owner: Search Console export (Queries, Pages; 3 months) for the page-2 searches
 - [ ] Owner: decide the জেনে রাখুন pace (now 3 a week)
+- [x] Short meta descriptions lengthened (D409, Bing report); Durga 108 names search title and description in Bengali too (D410)
+- [x] Search Console read (D408): Feluda PDF was 62% of clicks (gone, 410); "কবিতা কাকে বলে" guide kept (owner)
+- [ ] Owner: export the 466 "Not found (404)" addresses from Search Console → Pages
+- [ ] Durga 108 names page: lift from position 8–10 (owner to decide on adding Bengali names)
