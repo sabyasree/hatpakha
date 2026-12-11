@@ -406,8 +406,5 @@
         </aside>
         @endif
     </div>
-    @if ($firstPage && ! $author->is_desk)
-        <p class="pb-10 pt-6 text-center text-base text-ink2"><span class="block font-hand text-2xl text-red">এই ঘর হাতপাখার</span>প্রতিটি লেখা সম্পাদক পড়েন · ISSN {{ WriterHome::ISSN }}</p>
-    @endif
     <script src="{{ asset('js/hp-ghor.js') }}?v=3" defer></script>
 </x-layouts.app>
