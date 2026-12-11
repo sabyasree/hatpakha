@@ -38,16 +38,62 @@ class JanunController extends Controller
         return $p?->url();
     }
 
-    public function index()
+    /**
+     * The hub (redesigned 2026-12-11 with a UX panel: findability, phone and accessibility, brand). Every query is made
+     * here, none in the template; the hub never loads page bodies. A search (?q=) is answered on the server, so it
+     * works without JavaScript; its result page is noindex and points to /janun/.
+     */
+    public function index(\Illuminate\Http\Request $request)
     {
-        $live = self::live();
-        // D303: the hub exists from the start, because the calendar is always there
+        $order = array_flip(JanunPlan::order(\Carbon\CarbonImmutable::now('Asia/Kolkata')));   // pages that went live together: the season's first (D383)
+        $pages = JanunPage::live()->get(['id', 'key', 'section', 'slug', 'title', 'seo_description', 'publish_at'])
+            ->sortBy(fn ($p) => [-$p->publish_at->getTimestamp(), $order[$p->key] ?? PHP_INT_MAX])->values();
+        $tools = self::tools();
+        $q = trim(mb_substr(preg_replace('/\s+/u', ' ', (string) $request->query('q', '')), 0, 60));
+        $results = null;
+        if ($q !== '') {
+            $needle = mb_strtolower($q);
+            $hit = fn (string $text) => str_contains(mb_strtolower($text), $needle);
+            $results = collect($tools)->filter(fn ($t) => $hit($t['kicker'].' '.$t['label']))->map(fn ($t) => ['title' => $t['kicker'].': '.$t['label'], 'url' => $t['url'], 'where' => 'কাজের জিনিস'])
+                ->concat($pages->filter(fn ($p) => $hit($p->title.' '.$p->seo_description))->sortByDesc(fn ($p) => $hit($p->title))
+                    ->map(fn ($p) => ['title' => $p->title, 'url' => $p->url(), 'where' => $p->sectionName()]))
+                ->take(40)->values();
+        }
         $seo = new Seo(image: asset('images/og/card-janun.jpg'), title: 'জেনে রাখুন: প্রবাদ, বাগধারা, পুজোর মন্ত্র, ভাবসম্প্রসারণ',
             description: 'হাতপাখার জেনে রাখুন: বাংলা প্রবাদ-প্রবচন ও বাগধারার অর্থ, শুদ্ধ বানান, পুজোর নিয়ম ও মন্ত্র অর্থসহ, আর ছাত্রছাত্রীদের জন্য ভাবসম্প্রসারণ ও রচনা।',
+            canonical: Url::to('/janun'), noindex: $q !== '',
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')]])]);
         Ads::allow();
 
-        return view('janun.index', ['live' => $live, 'seo' => $seo]);
+        return view('janun.index', [
+            'seo' => $seo, 'q' => $q, 'results' => $results, 'tools' => $tools, 'total' => $pages->count(),
+            'sections' => collect(JanunPlan::SECTIONS)->map(fn ($s, $key) => ['name' => $s[0], 'kicker' => $s[1], 'pages' => $pages->where('section', $key)->values()])
+                ->filter(fn ($s) => $s['pages']->isNotEmpty())->all(),
+            'fresh' => ($fresh = $pages->filter(fn ($p) => $p->publish_at->greaterThanOrEqualTo(now()->subDays(7)))->take(5)->values())
+                ->pluck('section')->unique()->count() > 1 ? $fresh : collect(),   // from one part only, it would repeat that part's first rows
+            'today' => BanglaCalendarController::todayLine(), 'next' => BanglaCalendarController::nextFestival(),
+        ]);
+    }
+
+    /** The always-useful tools of the hub, only those that are live: kicker, label, address. */
+    private static function tools(): array
+    {
+        $t = [];
+        foreach (\App\Models\HolidayList::where('year', '>=', now()->year)->get()->filter->isLive()->sortBy('year')->take(2) as $hl) {   // D314
+            $t[] = ['kicker' => 'সরকারি ছুটি '.\App\Support\Bn::num((string) $hl->year), 'label' => $hl->name(), 'url' => $hl->url()];
+        }
+        if ($gs = GreetingController::live()->first()) {   // D315
+            $t[] = ['kicker' => 'শুভেচ্ছা বার্তা, ছবিসহ', 'label' => $gs->name(), 'url' => Url::to('/janun/greetings')];
+        }
+        if (\App\Models\NamePage::where('status', 'live')->get()->contains->isLive()) {   // D316
+            $t[] = ['kicker' => 'নাম ও অর্থ', 'label' => 'ছেলে ও মেয়েদের বাংলা নাম', 'url' => Url::to('/janun/names')];
+        }
+        $t[] = ['kicker' => 'বাংলা শিখি · বিনা পয়সায়', 'label' => 'কার, ফলা, যুক্তাক্ষর', 'url' => Url::to('/janun/learn-bengali')];   // D317
+        if (FestivalPlan::pageLive()) {   // D302
+            $t[] = ['kicker' => 'পুজোর তিথি ও সময়', 'label' => 'আপনার দেশের ঘড়িতে', 'url' => Url::to('/janun/puja/pujor-somoy')];
+        }
+
+        return $t;
     }
 
     public function section(string $section)
