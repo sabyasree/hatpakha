@@ -3486,7 +3486,6 @@
     "সামাজিক মাধ্যমের পোস্টে ট্যাগ করা হবে না": "Not tagged in social media posts",
     "ইচ্ছে হলে: শহর, ফেসবুক, ইনস্টাগ্রাম, ওয়েবসাইট, লেখক-পাতার ওপরে একটা চওড়া ছবি": "If you like: city, Facebook, Instagram, website, a wide picture at the top of your writer page",
     "লেখা বদলান: ": "Change pieces: ",
-    "এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (সীমা :max)। আসল হিসাব \"ছাপার PDF\"-এ।": "The printed issue now has about :n pages (limit :max). The exact count is in \"Print PDF\".",
     "বাদ দিন (টিক দিন)": "Take out (tick)",
     "যোগ করুন": "Add",
     "শুধু আসল লেখকদের লেখা (ডেস্কের নয়), যা অন্য কোনো সংখ্যায় নেই। পাশে এআই সম্পাদকের মান (১০-এর মধ্যে)।": "Only real writers' pieces (not the desk's) that are in no other issue. Beside each: the AI editor's score (out of 10).",
@@ -3554,5 +3553,7 @@
     "বিকেল ৪টে": "4 pm",
     "সন্ধে সাড়ে ৭টা": "7:30 pm",
     "প্রকাশের পরিকল্পনা": "Publishing planner",
-    "ধারাবাহিকের পর্ব শুধু শনিবার প্রকাশ হয়। একটি শনিবার বেছে নিন।": "Serial episodes are published only on Saturdays. Choose a Saturday."
+    "ধারাবাহিকের পর্ব শুধু শনিবার প্রকাশ হয়। একটি শনিবার বেছে নিন।": "Serial episodes are published only on Saturdays. Choose a Saturday.",
+    "এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (লক্ষ্য :max)। আসল হিসাব \"ছাপার PDF\"-এ।": "The printed issue is now about :n pages (target :max). The exact count is in the print PDF.",
+    "পাতা পূর্ণ করতে এআই সম্পাদকের বাছাই করা ভালো লেখা \"যোগ করুন\"-এ বসানো আছে; না চাইলে সরিয়ে দিন।": "To fill the pages, strong pieces picked by the AI editor are filled in under \"Add\"; remove any you do not want."
 }

@@ -115,14 +115,16 @@ class EditIssue extends EditRecord
                 ->modalHeading(fn (Issue $record) => __('লেখা বদলান: ').$record->title)
                 ->schema([
                     \Filament\Forms\Components\Placeholder::make('pages')->hiddenLabel()
-                        ->content(fn (Issue $record) => __('এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (সীমা :max)। আসল হিসাব "ছাপার PDF"-এ।', [
+                        ->content(fn (Issue $record) => __('এখন ছাপা পত্রিকায় আনুমানিক :n পাতা (লক্ষ্য :max)। আসল হিসাব "ছাপার PDF"-এ।', [
                             'n' => \App\Support\Bn::num((string) \App\Support\IssueBook::printPages(IssuePlanner::chosen($record), 3)),
-                            'max' => \App\Support\Bn::num((string) \App\Support\IssueBook::PRINT_PAGES)])),
+                            'max' => \App\Support\Bn::num((string) \App\Support\IssueBook::PRINT_PAGES)])
+                            .(IssuePlanner::fillSuggestions(IssuePlanner::chosen($record), IssuePlanner::candidates($record)) ? ' '.__('পাতা পূর্ণ করতে এআই সম্পাদকের বাছাই করা ভালো লেখা "যোগ করুন"-এ বসানো আছে; না চাইলে সরিয়ে দিন।') : '')),
                     CheckboxList::make('remove')->label(__('বাদ দিন (টিক দিন)'))
                         ->options(fn (Issue $record) => IssuePlanner::chosen($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')])->all())
                         ->columns(1),
                     \Filament\Forms\Components\Select::make('add')->label(__('যোগ করুন'))->multiple()->searchable()
                         ->helperText(__('শুধু আসল লেখকদের লেখা (ডেস্কের নয়), যা অন্য কোনো সংখ্যায় নেই। পাশে এআই সম্পাদকের মান (১০-এর মধ্যে)।'))
+                        ->default(fn (Issue $record) => IssuePlanner::fillSuggestions(IssuePlanner::chosen($record), IssuePlanner::candidates($record)))
                         ->options(fn (Issue $record) => IssuePlanner::candidates($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')
                             .(isset($p->latestAiReview?->report['quality_score']) ? ' · '.\App\Support\Bn::num((string) $p->latestAiReview->report['quality_score']).'/১০' : '')])->all()),
                 ])

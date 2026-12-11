@@ -34,7 +34,8 @@ final class IssueBook
         $contents = (int) ceil(($pieces->count() + $sections) / 10);
         $writers = $pieces->flatMap(fn (Post $p) => $p->authors->where('is_desk', false))->unique('id')->count();
 
-        return (int) ceil(1 + $contents + $sections + $body + ($writers ? ceil($writers / 6) : 0) + $extra);
+        // title page and imprint, contents, the pieces (a section is a rule, not a page: D402), the writers' page
+        return (int) ceil(2 + $contents + $sections * 0.3 + $body + ($writers ? ceil($writers / 8) : 0) + $extra);
     }
 
     /** D402: the printed pages of one piece (picture and title, then about 185 words a page in Pothi's margins). */

@@ -279,6 +279,6 @@
         <div data-unit="note"><div class="nt">@if ($q = $qr($n[2]))<img src="{{ $q }}" alt="">@endif<div><h3>{{ $n[0] }}</h3><p>{{ $n[1] }}</p><p class="ad">{{ $n[3] }}</p></div></div></div>
     @endforeach
 </div>
-<script src="{{ asset('js/hp-print.js') }}?v=4" defer></script>
+<script src="{{ asset('js/hp-print.js') }}?v=5" defer></script>
 </body>
 </html>

@@ -282,7 +282,8 @@
         const say = (html, cls) => { const p = document.createElement('p'); if (cls) p.className = cls; p.innerHTML = html; status.appendChild(p); };
         say('ভেতরের পাতা: <b>' + bn.format(pages.length) + '</b> (লেখা ও সূচি ' + bn.format(content) + ', হাতপাখার খবর ' + bn.format(pad) + ')', 'pr-big');
         if (over) say('সীমা ' + bn.format(max) + ' পাতা। আরও ' + bn.format(pages.length - max) + ' পাতা কমাতে হবে: নিচের তালিকা দেখে একটি লেখা ডেস্কে সংখ্যা থেকে সরান, তারপর এই পাতা আবার খুলুন।', 'pr-over');
-        else say('ছাপার ফর্মে: Number of pages <b>' + pages.length + '</b> · A5 · Saddle Stitched · Plain Natural Shade · B&amp;W interior (colored cover).', 'pr-ok');
+        else if (content < max - 3) say('এখন ' + bn.format(pages.length) + ' পাতা; লক্ষ্য ' + bn.format(max) + '। আরও প্রায় ' + bn.format(max - pages.length) + ' পাতার লেখা ধরবে: ডেস্কে এই সংখ্যার "লেখা বদলান" খুলুন, সেখানে এআই সম্পাদকের বাছাই করা ভালো লেখা বসানো থাকবে।', 'pr-warn');
+        if (!over) say('ছাপার ফর্মে: Number of pages <b>' + pages.length + '</b> · A5 · Saddle Stitched · Plain Natural Shade · B&amp;W interior (colored cover).', 'pr-ok');
         if (holes.length) say('<b>ছাপার আগে ঠিক করুন:</b> লেখায় বন্ধনীর ভেতরে জায়গা-রাখা কথা আছে, ছাপায় এমন যাবে না।<ul>' + holes.map(([m, t]) => '<li>' + esc(t.trim()) + ': ' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
         if (missing.length) say('<b>ছাপার আগে দরকার</b> (ডেস্কে সংখ্যা → ছাপা → দাম ও ছাপার তথ্য):<ul>' + missing.map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
         say('দুটি PDF লাগবে। বোতাম চাপুন → গন্তব্য "Save as PDF" → Margins "None" → "Background graphics" চালু → Save।');
