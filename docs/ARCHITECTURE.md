@@ -55,3 +55,6 @@ Laravel 13 will not unserialize Eloquent models from the cache, so cache **IDs a
 
 ## Planned modules (not built yet)
 Submissions (`/submit/`, Phase 3) · AI review layer, provider-neutral (Phase 3) · Issue planner, e-book (PDF/EPUB) + flipbook built in GitHub Actions (Phase 5) · Contests, certificate PDFs, newsletter (Phase 5).
+
+## The AI team's office (D414)
+`App\Support\TeamOffice::snapshot()` (all numbers, from the records) → `App\Filament\Pages\AiOffice` (admin only, cached 20 s, `wire:poll.30s`, JSON in a data attribute plus the plain list) → `resources/js/office.js` (three.js scene, HTML labels, side panel; its own Vite entry with `resources/css/office.css`). The stage is `wire:ignore`; the script re-reads the JSON when Livewire changes it.

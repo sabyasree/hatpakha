@@ -24,6 +24,7 @@ class SearchController extends Controller
         $filters = self::filters($request);
         $posts = null;
         $authors = collect();
+        $janun = collect();
         $suggest = null;
         $words = array_values(array_filter(explode(' ', BnSearch::key($q)), fn ($w) => mb_strlen($w) >= 1));
         if (mb_strlen($q) >= 2 && $words) {
@@ -42,6 +43,13 @@ class SearchController extends Controller
                 ->whereHas('posts', fn ($p) => $p->published())
                 ->orderByDesc('published_count')->limit(8)->get(['id', 'slug', 'display_name', 'display_name_bn', 'avatar_path', 'published_count', 'is_desk']);
             $authors = $writers->take(6);
+            // D413: the জেনে রাখুন reference pages too (every word in the title or the description), on the first page of results
+            if ((int) $request->query('page', 1) === 1 && ! array_filter($filters)) {
+                $janun = \App\Models\JanunPage::live()->get(['id', 'section', 'slug', 'title', 'seo_description'])
+                    ->map(fn ($p) => [$p, BnSearch::key($p->title), BnSearch::key($p->title.' '.$p->seo_description)])
+                    ->filter(fn ($r) => collect($words)->every(fn ($w) => str_contains($r[2], $w)))
+                    ->sortByDesc(fn ($r) => collect($words)->every(fn ($w) => str_contains($r[1], $w)))->take(6)->map(fn ($r) => $r[0])->values();
+            }
             $writerIds = $writers->pluck('id')->all();
             // Every word must be somewhere (title, writer, tag, excerpt or text); title and writer matches come first,
             // then a phrase in the text, then the newest.
@@ -66,7 +74,7 @@ class SearchController extends Controller
                 ->paginate(20)->withQueryString();
             // A line of the piece where the words appear (finds a poem by a line you remember).
             $posts->getCollection()->each(fn (Post $p) => $p->setAttribute('search_snippet', BnSearch::snippet($p, $q)));
-            if ($posts->total() === 0 && $authors->isEmpty() && ! array_filter($filters)) {
+            if ($posts->total() === 0 && $authors->isEmpty() && $janun->isEmpty() && ! array_filter($filters)) {
                 $suggest = self::suggest(implode(' ', $words));
             }
         }
@@ -77,7 +85,7 @@ class SearchController extends Controller
             \App\Support\Ads::allow();   // D111: only a real results page
         }
 
-        return view('search', compact('q', 'posts', 'authors', 'seo', 'suggest', 'filters', 'sections'));
+        return view('search', compact('q', 'posts', 'authors', 'janun', 'seo', 'suggest', 'filters', 'sections'));
     }
 
     /** C5: the search filters from the query string; anything unknown is ignored. */

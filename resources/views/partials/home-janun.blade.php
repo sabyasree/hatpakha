@@ -21,7 +21,8 @@
     <a href="{{ $janunNext[2] ?? \App\Support\Url::to('/janun/puja/pujor-somoy') }}" class="flex min-h-12 items-center justify-between gap-3 border-t border-rule py-2 hover:text-red">
         <span class="font-bold">পুজোর তিথি ও সময়</span><span class="text-right text-ink2">@if ($janunNext){{ $janunNext[0] }}: {{ \App\Http\Controllers\BanglaCalendarController::short($janunNext[1]) }}@else আপনার দেশের ঘড়িতে @endif</span>
     </a>
-    <a href="{{ \App\Support\Url::to('/janun') }}" class="flex min-h-12 items-center justify-between gap-3 border-y border-rule py-2 hover:text-red">
+    {{-- D413: straight to the part once it has a live page (its address is 404 before that) --}}
+    <a href="{{ \App\Support\Url::to(\App\Http\Controllers\JanunController::sectionLive('bhasha') ? '/janun/bhasha' : '/janun') }}" class="flex min-h-12 items-center justify-between gap-3 border-y border-rule py-2 hover:text-red">
         <span class="font-bold">ভাষার ভাণ্ডার</span><span class="text-right text-ink2">প্রবাদ, বানান, মন্ত্রের মানে</span>
     </a>
 </section>
