@@ -23,16 +23,18 @@ const ROOMS = {
 };
 const HAIR = [P.navy, P.skyNight, P.redDark, P.ink2];
 const ELDERS = ['chief', 'archivist', 'teacher'];
-const bn = (v) => String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+let WD = {}, latin = false;   // the page's words (lang/en.json decides the language, D45) and whether digits stay Latin
+const bn = (v) => (latin ? String(v) : String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]));
+const F = (word, n) => String(word).replace(':n', bn(n));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = (v) => (v > 0 && v < 0.01 ? '<$' + bn('0.01') : '$' + bn(Number(v || 0).toFixed(2)));
 const ago = (iso, now) => {
     if (!iso) return '';
     const m = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
-    if (m < 1) return 'এইমাত্র';
-    if (m < 60) return bn(m) + ' মিনিট আগে';
-    if (m < 1440) return bn(Math.round(m / 60)) + ' ঘণ্টা আগে';
-    return bn(Math.round(m / 1440)) + ' দিন আগে';
+    if (m < 1) return WD.justNow;
+    if (m < 60) return F(WD.minAgo, m);
+    if (m < 1440) return F(WD.hourAgo, Math.round(m / 60));
+    return F(WD.dayAgo, Math.round(m / 1440));
 };
 const clock = (iso) => bn(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date(iso)));
 const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
@@ -46,6 +48,7 @@ function mount(root) {
     const ac = new AbortController();
     const on = (el, ev, fn, opt = {}) => el.addEventListener(ev, fn, { ...opt, signal: ac.signal });
     let data = JSON.parse(source.getAttribute('data-office-json') || '{}');
+    WD = JSON.parse(root.dataset.words || '{}'); latin = root.dataset.latin === '1';
     let still = localStorage.getItem('hp-office-still') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const touch = () => { dirty = true; loop(); };   // every change asks for a frame (still mode draws only on demand)
     let selected = null, period = 'month', chiefBy = 'member', dirty = true, raf = 0, hidden = false, misses = 0;
@@ -53,12 +56,12 @@ function mount(root) {
     stage.innerHTML = `
         <div class="hp-o-strip" data-o-strip></div>
         <div class="hp-o-view" data-o-view>
-            <canvas class="hp-o-canvas" tabindex="0" role="img" aria-label="অফিসের ত্রিমাত্রিক ছবি। তীর চিহ্নে ঘোরান, + আর − চেপে বড়-ছোট করুন, 0 চাপলে পুরো ঘর। সব তথ্য নিচের তালিকায় আছে।"></canvas>
+            <canvas class="hp-o-canvas" tabindex="0" role="img" aria-label="${WD.canvasLabel}"></canvas>
             <div class="hp-o-labels" data-o-labels></div>
             <p class="hp-o-banner" data-o-banner hidden></p>
-            <p class="hp-o-hint">টেনে ঘুরে দেখুন (Shift চেপে টানলে ঘর সরে), চাকা ঘুরিয়ে বড়-ছোট করুন। কোনো টেবিলে টিপলে তার রিপোর্ট, প্রধান সম্পাদকে টিপলে পুরো দল।</p>
+            <p class="hp-o-hint">${WD.hint}</p>
             <div class="hp-o-tools">
-                <button type="button" class="hp-o-btn" data-o-reset>পুরো ঘর</button>
+                <button type="button" class="hp-o-btn" data-o-reset>${WD.wholeRoom}</button>
                 <button type="button" class="hp-o-btn" data-o-still aria-pressed="false"></button>
             </div>
             <div class="hp-o-panel" data-o-panel role="dialog" aria-modal="false" hidden></div>
@@ -351,10 +354,10 @@ function mount(root) {
             b.className = 'hp-o-pill is-' + m.state + (selected === m.key ? ' is-open' : '');
             b.querySelector('.hp-o-mark').textContent = m.mark;
             b.querySelector('.hp-o-name').textContent = m.short;
-            b.querySelector('.hp-o-count').textContent = m.state === 'ready' ? 'নতুন' : (m.waiting ? bn(m.waiting) : '');
+            b.querySelector('.hp-o-count').textContent = m.state === 'ready' ? WD.isNew : (m.waiting ? bn(m.waiting) : '');
             const j = m.jobs?.[0];
-            b.querySelector('.hp-o-last').textContent = j ? `${j.what} · ${ago(j.at, now)}` : 'এখনও কোনো কাজ হয়নি';
-            b.setAttribute('aria-label', `${m.name}: ${m.word}${m.waiting ? ', ' + bn(m.waiting) + 'টি কাজ বাকি' : ''}`);
+            b.querySelector('.hp-o-last').textContent = j ? `${j.what} · ${ago(j.at, now)}` : WD.noWork;
+            b.setAttribute('aria-label', `${m.name}: ${m.word}${m.waiting ? ', ' + F(WD.waitingN, m.waiting) : ''}`);
         }
         slips.forEach((s, i) => { s.visible = i < Math.min(12, waiting); });
         const off = !t.enabled || t.paused;
@@ -365,7 +368,7 @@ function mount(root) {
         shades.forEach((s) => { s.material.emissiveIntensity = off ? 0 : evening ? 0.9 : 0.25; });
         panes.forEach((p) => { p.material.emissiveIntensity = evening ? 0.05 : 0.35; });
         const banner = $('[data-o-banner]');
-        const msg = !t.enabled ? 'এআই বন্ধ আছে। দল এখন কোনো কাজ করছে না।' : t.paused ? 'পুরো দল থামানো আছে।' : t.clockStopped ? `ঘড়ি থেমে আছে · শেষ কাজ ${ago(t.heartbeat, now)}` : '';
+        const msg = !t.enabled ? WD.aiOff : t.paused ? WD.teamPaused : t.clockStopped ? WD.clockStopped.replace(':ago', ago(t.heartbeat, now)) : '';
         banner.hidden = !msg; banner.textContent = msg;
         renderStrip();
         if (selected) renderPanel();
@@ -381,27 +384,27 @@ function mount(root) {
     };
     function renderStrip() {
         const t = data.team || {}, el = stage.querySelector('[data-o-strip]'); if (!el) return;
-        const state = !t.enabled ? '‖ এআই বন্ধ' : t.paused ? '‖ দল থামানো' : `◉ দল কাজ করছে · এখন ${bn(t.working || 0)} জন ব্যস্ত`;
+        const state = !t.enabled ? '‖ ' + WD.stOff : t.paused ? '‖ ' + WD.stPaused : '◉ ' + F(WD.stWorking, t.working || 0);
         keepFocus(el, () => { el.innerHTML = `
             <button type="button" class="hp-o-chip" data-o-open="chief">${esc(state)}</button>
-            <button type="button" class="hp-o-chip ${t.needs ? 'is-need' : ''}" data-o-open="chief">${t.needs ? '? আপনাকে দরকার: ' + bn(t.needs) : '✓ আপনাকে এখন দরকার নেই'}</button>
-            <button type="button" class="hp-o-chip" data-o-open="chief">আজ ${usd(t.today)} · এই মাসে ${usd(t.month)}</button>
-            <span class="hp-o-more">এই মাসে কাজ ${bn((t.monthJobs || 0).toLocaleString('en-IN'))} · মাস শেষে আনুমানিক ${usd(t.forecast)}${t.next?.[0] ? ` · পরের কাজ: ${esc(t.next[0].title)} · ${clock(t.next[0].at)}` : ''}</span>`; });
+            <button type="button" class="hp-o-chip ${t.needs ? 'is-need' : ''}" data-o-open="chief">${t.needs ? '? ' + WD.needs + ': ' + bn(t.needs) : '✓ ' + WD.noNeed}</button>
+            <button type="button" class="hp-o-chip" data-o-open="chief">${WD.today} ${usd(t.today)} · ${WD.thisMonth} ${usd(t.month)}</button>
+            <span class="hp-o-more">${F(WD.monthJobs, (t.monthJobs || 0).toLocaleString('en-IN'))} · ${WD.forecast} ${usd(t.forecast)}${t.next?.[0] ? ` · ${WD.nextJob}: ${esc(t.next[0].title)} · ${clock(t.next[0].at)}` : ''}</span>`; });
     }
 
     // ---------- the side panel ----------
     const costBlock = (c, share) => `
-        <div class="hp-o-tabs" role="group" aria-label="সময়">${[['today', 'আজ'], ['week', '৭ দিন'], ['month', 'এই মাস']].map(([k, l]) => `<button type="button" class="hp-o-tab" data-o-period="${k}" aria-pressed="${period === k}">${l}</button>`).join('')}</div>
-        <p class="hp-o-big">${usd(c.usd)} <span>${bn(c.jobs)}টি কাজ</span></p>
-        ${share != null && period === 'month' ? `<p class="hp-o-share">দলের মোট খরচের ${bn(share)}%<i style="--w:${Math.min(100, share)}%"></i></p>` : ''}`;
-    const table = (head, rows) => rows.length ? `<table class="hp-o-table"><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>` : '<p class="hp-o-none">এই সময়ে কোনো খরচ নেই।</p>';
-    const reqWord = { asking: 'আপনার উত্তর চাই', failed: 'কাজ হয়নি', done: 'আপনার দেখার জন্য তৈরি', running: 'চলছে', queued: 'অপেক্ষায়' };
+        <div class="hp-o-tabs" role="group" aria-label="${WD.time}">${[['today', WD.today], ['week', WD.week], ['month', WD.month]].map(([k, l]) => `<button type="button" class="hp-o-tab" data-o-period="${k}" aria-pressed="${period === k}">${l}</button>`).join('')}</div>
+        <p class="hp-o-big">${usd(c.usd)} <span>${F(WD.nJobs, c.jobs)}</span></p>
+        ${share != null && period === 'month' ? `<p class="hp-o-share">${F(WD.share, share)}<i style="--w:${Math.min(100, share)}%"></i></p>` : ''}`;
+    const table = (head, rows) => rows.length ? `<table class="hp-o-table"><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>` : `<p class="hp-o-none">${WD.noCost}</p>`;
+    const reqWord = { asking: WD.rAsking, failed: WD.rFailed, done: WD.rDone, running: WD.rRunning, queued: WD.rQueued };
     function renderPanel() {
         const m = member(selected); if (!m) return;
         const now = new Date(data.at || Date.now()).getTime(), t = data.team || {}, isChief = m.key === 'chief', teamUrl = root.dataset.teamUrl || '#';
-        const head = `<header><div><h2 id="hp-o-title">${esc(isChief ? 'পুরো দল' : m.name)}</h2><p class="hp-o-state is-${m.state}"><span aria-hidden="true">${m.mark}</span> ${esc(m.word)}</p></div><button type="button" class="hp-o-x" data-o-close aria-label="বন্ধ">×</button></header><p class="hp-o-role">${esc(m.role)}</p>`;
+        const head = `<header><div><h2 id="hp-o-title">${esc(isChief ? WD.wholeTeam : m.name)}</h2><p class="hp-o-state is-${m.state}"><span aria-hidden="true">${m.mark}</span> ${esc(m.word)}</p></div><button type="button" class="hp-o-x" data-o-close aria-label="${WD.close}">×</button></header><p class="hp-o-role">${esc(m.role)}</p>`;
         const j = m.jobs?.[0];
-        const nowBlock = `<section><h3>${m.state === 'working' ? 'এখন' : 'শেষ কাজ'}</h3>${j ? `<p><b>${esc(j.what)}</b>${j.title ? ` · “${esc(j.title)}”` : ''} · ${ago(j.at, now)}</p>` : '<p class="hp-o-none">এখনও কোনো কাজ হয়নি।</p>'}</section>`;
+        const nowBlock = `<section><h3>${m.state === 'working' ? WD.now : WD.lastJob}</h3>${j ? `<p><b>${esc(j.what)}</b>${j.title ? ` · “${esc(j.title)}”` : ''} · ${ago(j.at, now)}</p>` : `<p class="hp-o-none">${WD.noWorkDot}</p>`}</section>`;
         const reqs = (list) => list.map((r) => `<li><b>${esc(reqWord[r.status] || r.status)}</b>${r.text ? ': ' + esc(r.text) : ''} <span>${ago(r.at, now)}</span></li>`).join('');
         let body = '';
         if (isChief) {
@@ -415,22 +418,22 @@ function mount(root) {
             const total = { usd: (data.members || []).reduce((a, x) => a + x.cost[period].usd, 0), jobs: (data.members || []).reduce((a, x) => a + x.cost[period].jobs, 0) };
             const queues = others.flatMap((x) => (x.queues || []).map((q) => `<li>${esc(q.label)} <b>${bn(q.n)}</b> <span>${esc(x.short)}</span></li>`));
             body = `
-                <section><h3>আপনাকে দরকার</h3>${(t.alerts || []).length || all.length ? `<ul class="hp-o-list">${(t.alerts || []).map((a) => `<li><b>সতর্কতা</b>: ${esc(a.title)} <span>${ago(a.at, now)}</span></li>`).join('')}${reqs(all)}</ul><a class="hp-o-go" href="${esc(teamUrl)}">উত্তর দিন / দেখুন →</a>` : '<p class="hp-o-none">✓ আপনাকে এখন দরকার নেই।</p>'}</section>
-                <section><h3>খরচ</h3>${costBlock(total, null)}<p class="hp-o-fore">মাস শেষে আনুমানিক ${usd(t.forecast)} <span>(গত ৭ দিনের গড় ধরে হিসাব)</span></p>
-                    <div class="hp-o-tabs" role="group" aria-label="কীভাবে দেখবেন"><button type="button" class="hp-o-tab" data-o-by="member" aria-pressed="${chiefBy === 'member'}">সদস্য অনুযায়ী</button><button type="button" class="hp-o-tab" data-o-by="kind" aria-pressed="${chiefBy === 'kind'}">কাজ অনুযায়ী</button></div>
-                    ${chiefBy === 'member' ? table(['সদস্য', 'কতবার', 'খরচ'], byMember) : table(['কাজ', 'কতবার', 'খরচ'], byKind)}</section>
-                <section><h3>যে কাজ বাকি</h3>${queues.length ? `<ul class="hp-o-list">${queues.join('')}</ul><p class="hp-o-note">দল এগুলো ধীরে ধীরে শেষ করছে; আপনাকে কিছু করতে হবে না।</p>` : '<p class="hp-o-none">কোনো কাজ জমে নেই।</p>'}${t.batch ? `<p class="hp-o-note">অর্ধেক দামের রাতের কাজে অপেক্ষায়: ${bn(t.batch)}</p>` : ''}</section>
-                <section><h3>পরের কাজ</h3>${(t.next || []).length ? `<ul class="hp-o-list">${t.next.map((e) => `<li><b>${esc(e.title)}</b> · ${clock(e.at)} <span>${esc((e.who || []).join(', '))}</span></li>`).join('')}</ul>` : '<p class="hp-o-none">সূচি পাওয়া যায়নি।</p>'}</section>`;
+                <section><h3>${WD.needs}</h3>${(t.alerts || []).length || all.length ? `<ul class="hp-o-list">${(t.alerts || []).map((a) => `<li><b>${WD.alert}</b>: ${esc(a.title)} <span>${ago(a.at, now)}</span></li>`).join('')}${reqs(all)}</ul><a class="hp-o-go" href="${esc(teamUrl)}">${WD.answer} →</a>` : `<p class="hp-o-none">✓ ${WD.noNeed}</p>`}</section>
+                <section><h3>${WD.cost}</h3>${costBlock(total, null)}<p class="hp-o-fore">${WD.forecast} ${usd(t.forecast)} <span>${WD.avgNote}</span></p>
+                    <div class="hp-o-tabs" role="group" aria-label="${WD.howView}"><button type="button" class="hp-o-tab" data-o-by="member" aria-pressed="${chiefBy === 'member'}">${WD.byMember}</button><button type="button" class="hp-o-tab" data-o-by="kind" aria-pressed="${chiefBy === 'kind'}">${WD.byKind}</button></div>
+                    ${chiefBy === 'member' ? table([WD.member, WD.times, WD.cost], byMember) : table([WD.job, WD.times, WD.cost], byKind)}</section>
+                <section><h3>${WD.pending}</h3>${queues.length ? `<ul class="hp-o-list">${queues.join('')}</ul><p class="hp-o-note">${WD.slowly}</p>` : `<p class="hp-o-none">${WD.noQueue}</p>`}${t.batch ? `<p class="hp-o-note">${F(WD.batch, t.batch)}</p>` : ''}</section>
+                <section><h3>${WD.nextJob}</h3>${(t.next || []).length ? `<ul class="hp-o-list">${t.next.map((e) => `<li><b>${esc(e.title)}</b> · ${clock(e.at)} <span>${esc((e.who || []).join(', '))}</span></li>`).join('')}</ul>` : `<p class="hp-o-none">${WD.noSchedule}</p>`}</section>`;
         } else {
             const c = m.cost[period];
             body = `${nowBlock}
-                ${(m.requests || []).length ? `<section><h3>আপনার দেওয়া কাজ</h3><ul class="hp-o-list">${reqs(m.requests)}</ul><a class="hp-o-go" href="${esc(teamUrl)}">উত্তর দিন / দেখুন →</a></section>` : ''}
-                <section><h3>যে কাজ বাকি</h3>${(m.queues || []).length ? `<ul class="hp-o-list">${m.queues.map((q) => `<li>${esc(q.label)} <b>${bn(q.n)}</b></li>`).join('')}</ul><p class="hp-o-note">দল এগুলো ধীরে ধীরে শেষ করছে; আপনাকে কিছু করতে হবে না।</p>` : '<p class="hp-o-none">কোনো কাজ জমে নেই।</p>'}</section>
-                <section><h3>খরচ</h3>${costBlock(c, m.share)}<h4>কোন কাজে</h4>${table(['কাজ', 'কতবার', 'খরচ'], c.by.map((r) => `<tr><td>${esc(r.what)}</td><td class="n">${bn(r.n)}</td><td class="n">${usd(r.usd)}</td></tr>`))}</section>
-                <section><h3>সাম্প্রতিক কাজ</h3>${(m.jobs || []).length ? `<ul class="hp-o-list">${m.jobs.map((x) => `<li><b>${esc(x.what)}</b>${x.title ? ` · “${esc(x.title)}”` : ''} <span>${ago(x.at, now)}${x.usd != null ? ' · ' + usd(x.usd) : ''}</span></li>`).join('')}</ul>` : '<p class="hp-o-none">এখনও কোনো কাজ হয়নি।</p>'}</section>`;
+                ${(m.requests || []).length ? `<section><h3>${WD.yourJobs}</h3><ul class="hp-o-list">${reqs(m.requests)}</ul><a class="hp-o-go" href="${esc(teamUrl)}">${WD.answer} →</a></section>` : ''}
+                <section><h3>${WD.pending}</h3>${(m.queues || []).length ? `<ul class="hp-o-list">${m.queues.map((q) => `<li>${esc(q.label)} <b>${bn(q.n)}</b></li>`).join('')}</ul><p class="hp-o-note">${WD.slowly}</p>` : `<p class="hp-o-none">${WD.noQueue}</p>`}</section>
+                <section><h3>${WD.cost}</h3>${costBlock(c, m.share)}<h4>${WD.onWhat}</h4>${table([WD.job, WD.times, WD.cost], c.by.map((r) => `<tr><td>${esc(r.what)}</td><td class="n">${bn(r.n)}</td><td class="n">${usd(r.usd)}</td></tr>`))}</section>
+                <section><h3>${WD.recent}</h3>${(m.jobs || []).length ? `<ul class="hp-o-list">${m.jobs.map((x) => `<li><b>${esc(x.what)}</b>${x.title ? ` · “${esc(x.title)}”` : ''} <span>${ago(x.at, now)}${x.usd != null ? ' · ' + usd(x.usd) : ''}</span></li>`).join('')}</ul>` : `<p class="hp-o-none">${WD.noWorkDot}</p>`}</section>`;
         }
         const keep = panel.scrollTop;
-        keepFocus(panel, () => { panel.innerHTML = head + body + `<footer><a class="hp-o-btn is-red" href="${esc(teamUrl)}">কাজ দিন, থামান বা চালু করুন: এআই দলের পাতা →</a></footer>`; });
+        keepFocus(panel, () => { panel.innerHTML = head + body + `<footer><a class="hp-o-btn is-red" href="${esc(teamUrl)}">${WD.goTeam} →</a></footer>`; });
         panel.setAttribute('aria-labelledby', 'hp-o-title'); panel.scrollTop = keep;
     }
     function select(key, focus = false) {
@@ -454,7 +457,7 @@ function mount(root) {
         else if (b.hasAttribute('data-o-still')) { still = !still; localStorage.setItem('hp-office-still', still ? '1' : '0'); stillButton(); seats.forEach((s) => pose(s, 0, 1)); touch(); }
     });
     on(stage, 'keydown', (e) => { if (e.key === 'Escape' && selected) { const k = selected; select(null); pills.get(k)?.focus(); } });
-    const stillButton = () => { const b = $('[data-o-still]'); b.textContent = still ? 'নড়াচড়া চালু' : 'নড়াচড়া বন্ধ'; b.setAttribute('aria-pressed', String(still)); };
+    const stillButton = () => { const b = $('[data-o-still]'); b.textContent = still ? WD.motionOn : WD.motionOff; b.setAttribute('aria-pressed', String(still)); };
     stillButton();
 
     // ---------- camera: drag to look, wheel or pinch to zoom ----------
@@ -574,7 +577,7 @@ function mount(root) {
         try {
             const next = JSON.parse(source.getAttribute('data-office-json') || '{}');
             const before = data.team?.needs || 0; data = next; misses = 0; apply();
-            if ((next.team?.needs || 0) > before) $('[data-o-live]').textContent = `আপনাকে দরকার: ${bn(next.team.needs)}`;
+            if ((next.team?.needs || 0) > before) $('[data-o-live]').textContent = WD.needs + ': ' + bn(next.team.needs);
         } catch (e) { misses++; }
     });
     mo.observe(source, { attributes: true, attributeFilter: ['data-office-json'] });

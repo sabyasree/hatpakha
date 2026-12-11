@@ -69,7 +69,7 @@ final class TeamOffice
         $jobs = [];
         foreach ($recent as $r) {
             if (($k = Team::agentFor($r->purpose)) && count($jobs[$k] ?? []) < 5) {
-                $jobs[$k][] = ['what' => Team::PURPOSES[$r->purpose] ?? $r->purpose, 'title' => $titles[$r->post_id] ?? null, 'at' => $r->created_at->toIso8601String(), 'usd' => round((float) $r->cost_usd, 4)];
+                $jobs[$k][] = ['what' => __(Team::PURPOSES[$r->purpose] ?? $r->purpose), 'title' => $titles[$r->post_id] ?? null, 'at' => $r->created_at->toIso8601String(), 'usd' => round((float) $r->cost_usd, 4)];
             }
         }
         $older = [];
@@ -78,7 +78,7 @@ final class TeamOffice
             if (($k = Team::agentFor($r->purpose)) && empty($jobs[$k])) {
                 $at = Carbon::parse($r->last)->toIso8601String();
                 if (empty($older[$k]) || $older[$k]['at'] < $at) {
-                    $older[$k] = ['what' => Team::PURPOSES[$r->purpose] ?? $r->purpose, 'title' => null, 'at' => $at, 'usd' => null];
+                    $older[$k] = ['what' => __(Team::PURPOSES[$r->purpose] ?? $r->purpose), 'title' => null, 'at' => $at, 'usd' => null];
                 }
             }
         }
@@ -91,14 +91,14 @@ final class TeamOffice
         $queues = [];
         foreach ($plan['queues'] as [$label, $n, $who]) {
             if ($n > 0) {
-                $queues[$who][] = ['label' => $label, 'n' => (int) $n];
+                $queues[$who][] = ['label' => __($label), 'n' => (int) $n];
             }
         }
         $requests = [];
         foreach (TeamRequest::where(fn ($q) => $q->whereIn('status', ['queued', 'running', 'asking'])->orWhere(fn ($d) => $d->whereIn('status', ['done', 'failed'])->whereNull('seen_at')))->latest('id')->limit(40)->get() as $r) {
             $who = isset(Team::AGENTS[$r->agent]) && $r->status !== 'asking' ? $r->agent : 'chief';   // a question comes from the chief; an unrouted request waits with the chief
             $requests[$who][] = ['id' => $r->id, 'status' => $r->status,
-                'text' => mb_substr(trim((string) ($r->instruction ?: ($r->job ? (Team::PURPOSES[$r->job] ?? $r->job) : ''))), 0, 120),
+                'text' => mb_substr(trim((string) ($r->instruction ?: ($r->job ? __(Team::PURPOSES[$r->job] ?? $r->job) : ''))), 0, 120),
                 'at' => $r->created_at->toIso8601String()];
         }
         $alerts = EditorTask::where('type', 'alert')->where('status', 'open')->latest()->limit(10)->get(['id', 'title', 'created_at'])
@@ -130,11 +130,11 @@ final class TeamOffice
                     $rows = $money[$key][$p]['jobs'] ?? [];
                     uasort($rows, fn ($a, $b) => $b['usd'] <=> $a['usd']);
                     $cost[$p] = ['usd' => round(array_sum(array_column($rows, 'usd')), 4), 'jobs' => array_sum(array_column($rows, 'n')),
-                        'by' => collect($rows)->map(fn ($r, $purpose) => ['what' => Team::PURPOSES[$purpose] ?? $purpose, 'n' => $r['n'], 'usd' => round($r['usd'], 4)])->values()->all()];
+                        'by' => collect($rows)->map(fn ($r, $purpose) => ['what' => __(Team::PURPOSES[$purpose] ?? $purpose), 'n' => $r['n'], 'usd' => round($r['usd'], 4)])->values()->all()];
                 }
                 $members[] = [
-                    'key' => $key, 'room' => $room, 'name' => $name, 'short' => self::SHORT[$key] ?? $name, 'role' => $role,
-                    'state' => $state, 'mark' => self::STATES[$state][0], 'word' => self::STATES[$state][1], 'needs' => in_array($state, ['asking', 'failed', 'ready'], true),
+                    'key' => $key, 'room' => $room, 'name' => __($name), 'short' => __(self::SHORT[$key] ?? $name), 'role' => __($role),
+                    'state' => $state, 'mark' => self::STATES[$state][0], 'word' => __(self::STATES[$state][1]), 'needs' => in_array($state, ['asking', 'failed', 'ready'], true),
                     'waiting' => $waiting, 'queues' => $queues[$key] ?? [], 'requests' => $mine, 'jobs' => $jobs[$key] ?? [], 'cost' => $cost,
                     'share' => $teamMonth > 0 ? round($cost['month']['usd'] / $teamMonth * 100) : 0,
                 ];
@@ -142,8 +142,8 @@ final class TeamOffice
         }
         $sum = fn (string $p, string $f) => round(array_sum(array_map(fn ($m) => $m['cost'][$p][$f], $members)), 4);
         $heartbeat = ($h = Setting::get('ai.heartbeat')) ? Carbon::parse($h) : null;
-        $next = collect($plan['events'])->take(3)->map(fn ($e) => ['title' => $e['title'], 'what' => $e['what'], 'at' => $e['next']->toIso8601String(),
-            'who' => collect($e['who'])->map(fn ($k) => self::SHORT[$k] ?? $k)->all()])->values()->all();
+        $next = collect($plan['events'])->take(3)->map(fn ($e) => ['title' => __($e['title']), 'what' => __($e['what']), 'at' => $e['next']->toIso8601String(),
+            'who' => collect($e['who'])->map(fn ($k) => __(self::SHORT[$k] ?? $k))->all()])->values()->all();
 
         return [
             'at' => $now->toIso8601String(),
@@ -159,9 +159,9 @@ final class TeamOffice
                 'forecast' => round($sum('month', 'usd') + $sum('week', 'usd') / 7 * ($local->daysInMonth - $local->day), 2),
                 'batch' => (int) array_sum(rescue(fn () => \App\Ai\Batch::counts(), [], false)),
                 'next' => $next, 'alerts' => $alerts,
-                'milestones' => collect($plan['milestones'])->map(fn ($m) => ['at' => $m[0]->toIso8601String(), 'what' => $m[1]])->all(),
+                'milestones' => collect($plan['milestones'])->map(fn ($m) => ['at' => $m[0]->toIso8601String(), 'what' => __($m[1])])->all(),
             ],
-            'rooms' => collect(self::ROOMS)->map(fn ($r, $k) => ['key' => $k, 'name' => $r[0]])->values()->all(),
+            'rooms' => collect(self::ROOMS)->map(fn ($r, $k) => ['key' => $k, 'name' => __($r[0])])->values()->all(),
             'members' => $members,
         ];
     }
