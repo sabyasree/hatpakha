@@ -630,7 +630,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] জেনে রাখুন hub redesigned with a UX panel: search, counts, five rows a part, today card (D412, JanunHubTest)
 - [x] Site search (/search/) includes জেনে রাখুন pages; home ভাষার ভাণ্ডার row links /janun/bhasha/ (D413)
 - [x] এআই দলের অফিস: live 3D office of the AI team in /desk → সেটিং ও এআই (D414, AiOfficeTest, three.js)
-- [ ] Office: English for the labels inside the 3D room; one-finger page scrolling over the room on phones; owner's view on a real phone
+- [x] Office: English for the labels inside the 3D room (D415)
+- [ ] Office: one-finger page scrolling over the room on phones; owner's view on a real phone
 - [x] 26 সাহিত্যের পাঠ guides written and fact-checked in the session, loaded by migration, live on the next run (D411, JanunSahityoTest)
 - [ ] Owner: confirm whether a Bangladesh ISBN is free (lekha-prokash page says to check the official site)
 - [x] Short meta descriptions lengthened (D409, Bing report); Durga 108 names search title and description in Bengali too (D410)

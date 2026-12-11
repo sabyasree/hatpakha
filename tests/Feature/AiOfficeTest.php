@@ -147,4 +147,50 @@ class AiOfficeTest extends TestCase
             ->assertSee('গ্রাফিক ডিজাইনার')->assertSee('সম্পাদকীয়')->assertSee('তালিকা হিসেবে');
         $this->assertContains('resources/js/office.js', array_keys(json_decode(file_get_contents(public_path('build/manifest.json')), true)));
     }
+
+    public function test_in_english_the_room_gets_english_words_names_and_latin_digits(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('desk'));
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        $read = function (): array {
+            $html = Livewire::test(AiOffice::class)->html();
+            preg_match('/data-words="([^"]*)"/', $html, $w);
+            preg_match('/data-office-json="([^"]*)"/', $html, $j);
+            preg_match('/data-latin="(\d)"/', $html, $l);
+
+            return [json_decode(html_entity_decode($w[1], ENT_QUOTES), true), json_decode(html_entity_decode($j[1], ENT_QUOTES), true), $l[1]];
+        };
+        [$words, $office, $latin] = $read();
+        $this->assertSame('পুরো ঘর', $words['wholeRoom']);
+        $this->assertSame('গ্রাফিক ডিজাইনার', collect($office['members'])->firstWhere('key', 'designer')['name']);
+        $this->assertSame('0', $latin);
+        // every word the script uses is given by the page
+        preg_match_all('/\bWD\.([a-zA-Z]+)/', file_get_contents(resource_path('js/office.js')), $used);
+        $this->assertGreaterThan(40, count(array_unique($used[1])));
+        $this->assertSame([], array_values(array_diff(array_unique($used[1]), array_keys($words))));
+
+        app()->setLocale('en');
+        \App\Support\Bn::$latin = true;
+        try {
+            [$words, $office, $latin] = $read();
+        } finally {
+            app()->setLocale('bn');
+            \App\Support\Bn::$latin = false;
+        }
+        $this->assertSame('Whole room', $words['wholeRoom']);
+        $this->assertSame('1', $latin);
+        foreach ($words as $k => $v) {
+            $this->assertDoesNotMatchRegularExpression('/[\x{0980}-\x{09FF}]/u', $v, $k);
+        }
+        foreach ($office['members'] as $m) {
+            $this->assertDoesNotMatchRegularExpression('/[\x{0980}-\x{09FF}]/u', $m['name'].$m['short'].$m['word'], $m['key']);
+            $this->assertNotSame(\App\Ai\Team::AGENTS[$m['key']][1], $m['role'], $m['key']);   // a role may keep a Bengali title in it
+        }
+        foreach ($office['rooms'] as $r) {
+            $this->assertDoesNotMatchRegularExpression('/[\x{0980}-\x{09FF}]/u', $r['name']);
+        }
+        foreach (\App\Ai\Team::PURPOSES as $bn) {
+            $this->assertNotSame($bn, __($bn, [], 'en'), $bn);   // the kinds of job in the cost tables
+        }
+    }
 }

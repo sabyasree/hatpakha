@@ -35,10 +35,10 @@ class AiOffice extends Page
         return auth()->user()?->hasRole(Role::Admin) ?? false;
     }
 
-    /** Scalars only (D18); a few seconds old at most, so twenty-second refreshes from several tabs cost one reading. */
+    /** Scalars only (D18), one copy for each desk language; a few seconds old at most, so twenty-second refreshes from several tabs cost one reading. */
     public static function snapshot(): array
     {
-        return Cache::remember('office:snapshot', 20, fn () => TeamOffice::snapshot());
+        return Cache::remember('office:snapshot:'.app()->getLocale(), 20, fn () => TeamOffice::snapshot());
     }
 
     protected function getViewData(): array
