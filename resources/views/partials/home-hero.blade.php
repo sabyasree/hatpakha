@@ -1,9 +1,9 @@
 {{-- HERO: the pop-up magazine (D242). Five headlines, each with a paper scene that stands up out of an open magazine.
-     Drawn by the page itself: no image files, no library. Headline 1 is the real <h1>; the other four are decoration.
+     Drawn by the page itself: no image files, no library. The sticker "বাংলা অনলাইন সাহিত্য পত্রিকা" is the <h1> (D406: what people search for); headline 1 is read, the other four are decoration.
      With "reduce motion" switched on it is a still picture of the fan. Scenes: fan, book and pen, moonlit river, sun and kites, easy chair. --}}
 @php($heads = [['বাংলা সাহিত্যের', 'নতুন হাওয়া'], ['পড়ুন মন খুলে,', 'লিখুন প্রাণ খুলে'], ['গল্প পড়ুন,', 'মন জুড়োক'], ['মন ভালো করা', 'বাংলা লেখা'], ['অবসরের সঙ্গী', 'বাংলা লেখা']])
 <style>
-.hp-heads { display: grid; } .hp-heads > * { grid-area: 1 / 1; white-space: nowrap; } .hp-heads > p { display: none; }
+.hp-heads { display: grid; } .hp-heads > * { grid-area: 1 / 1; white-space: nowrap; } .hp-heads > p:not(.hp-h0) { display: none; }
 .hp-heads b { display: block; font-weight: 800; transform-origin: 0 100%; }
 .hp-heads .l2 { color: #FFFBF4; -webkit-text-stroke: 4px #13212C; paint-order: stroke fill; }
 @media (min-width: 1280px) { .hp-heads .l2 { -webkit-text-stroke-width: 5px; } }
@@ -52,10 +52,10 @@
     <x-fan class="absolute -bottom-4 -right-10 w-44 opacity-70 md:hidden" :hub="null" />
     <div class="relative mx-auto max-w-[1320px] px-5 pb-5 pt-4 md:flex md:h-full md:items-center md:px-8 md:py-0 xl:px-10">
         <div class="relative z-10 max-w-[680px] xl:max-w-[calc(100%-360px)]">
-            <span class="mb-3 inline-block -rotate-3 rounded-full border-2 border-navy bg-paper px-4 pt-1 font-hand text-xl shadow-[3px_3px_0_#13212C] md:mb-0 md:text-2xl">বাংলা অনলাইন সাহিত্য পত্রিকা</span>
+            <h1 class="mb-3 inline-block -rotate-3 rounded-full border-2 border-navy bg-paper px-4 pt-1 font-hand text-xl shadow-[3px_3px_0_#13212C] md:mb-0 md:text-2xl">বাংলা অনলাইন সাহিত্য পত্রিকা</h1>
             <div class="hp-heads font-display text-[clamp(2.1rem,10vw,2.6rem)] font-extrabold md:mt-2.5 leading-[.9] [word-spacing:.1em] sm:text-7xl md:text-[56px] md:leading-[.98] md:[word-spacing:normal] lg:text-[64px] xl:text-[88px]" style="font-stretch: 75%">
                 @foreach ($heads as $i => [$a, $b])
-                    @if ($i === 0)<h1><b class="l1" style="--s:0">{{ $a }}</b> <b class="l2" style="--s:0">{{ $b }}</b></h1>
+                    @if ($i === 0)<p class="hp-h0"><b class="l1" style="--s:0">{{ $a }}</b> <b class="l2" style="--s:0">{{ $b }}</b></p>
                     @else<p aria-hidden="true"><b class="l1" style="--s:{{ $i }}">{{ $a }}</b> <b class="l2" style="--s:{{ $i }}">{{ $b }}</b></p>
                     @endif
                 @endforeach
