@@ -88,6 +88,13 @@ class ShareImageTest extends TestCase
         $long = str_repeat('দীর্ঘ বর্ণনা ', 8);
         $post->update(['excerpt' => $long]);
         $this->assertSame(trim($long), $post->fresh()->metaDescription());
+
+        // D419: the old site's field often held only the title: such a one is filled out too, with the writer
+        $post->forceFill(['seo_description' => $post->title])->saveQuietly();
+        $d = $post->fresh()->metaDescription();
+        $this->assertStringStartsWith($post->title.'। ', $d);
+        $this->assertStringEndsWith('হাতপাখা', $d);
+        $this->assertGreaterThan(mb_strlen($post->title) + 8, mb_strlen($d));
     }
 
     /** D93: pictures pasted as base64 in old WordPress pieces come back as safe WebP files, in order. */

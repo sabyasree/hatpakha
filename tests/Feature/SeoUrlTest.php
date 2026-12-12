@@ -59,11 +59,11 @@ class SeoUrlTest extends TestCase
 
     public function test_post_has_title_description_canonical_and_jsonld(): void
     {
-        $post = $this->makePost(['slug' => 'meta-check', 'seo_description' => 'একটি বর্ণনা']);
+        $post = $this->makePost(['slug' => 'meta-check', 'seo_description' => 'একটি বর্ণনা, যা সম্পাদক নিজে লিখেছেন এবং যা যেমন আছে তেমনই থাকে।']);
 
         $html = $this->get('/meta-check/')->assertOk()->getContent();
         $this->assertStringContainsString('<link rel="canonical" href="'.$post->url().'">', $html);
-        $this->assertStringContainsString('<meta name="description" content="একটি বর্ণনা">', $html);
+        $this->assertStringContainsString('<meta name="description" content="একটি বর্ণনা, যা সম্পাদক নিজে লিখেছেন এবং যা যেমন আছে তেমনই থাকে।">', $html);
         $this->assertStringContainsString('max-image-preview:large', $html);
 
         preg_match('#<script type="application/ld\+json"[^>]*>(.*?)</script>#s', $html, $m);

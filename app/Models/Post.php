@@ -392,13 +392,15 @@ class Post extends Model
     public function metaDescription(): string
     {
         $d = $this->describe();
-        if (mb_strlen($d) >= 70 || filled($this->seo_description) || str_ends_with($d, ', হাতপাখা')) {   // an editor's own description, and the picture-only one, are kept as written
+        // an editor's own description, and the picture-only one, are kept as written; D419: but not an old one of a word
+        // or two ("গুজি", "Probashi Bangali": the old site's field often held just the title)
+        if (mb_strlen($d) >= 70 || (filled($this->seo_description) && mb_strlen($d) >= 50) || str_ends_with($d, ', হাতপাখা')) {
             return $d;
         }
         // D409 (Bing: "meta descriptions on many of your pages are too short"): a short one also names the piece,
         // its writer and its section, within Google's width.
         $by = $this->authors->reject(fn ($a) => $a->is_desk)->map(fn ($a) => $a->publicName())->filter()->implode(', ');
-        $more = trim(implode(' · ', array_filter([str_contains($d, $this->title) ? '' : '“'.$this->title.'”'.($by ? ', '.$by : ''), $this->section?->name_bn, 'হাতপাখা'])));
+        $more = trim(implode(' · ', array_filter([str_contains($d, $this->title) ? $by : '“'.$this->title.'”'.($by ? ', '.$by : ''), $this->section?->name_bn, 'হাতপাখা'])));
 
         return rtrim(mb_substr(rtrim($d, ' ।.').($d !== '' ? '। ' : '').$more, 0, 155));
     }

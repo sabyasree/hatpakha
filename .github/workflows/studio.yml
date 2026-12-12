@@ -41,18 +41,32 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           # 2026-12-01: a quiet minute (the database backup) made the server hang up the connection: keep it alive
-          printf 'Host *\n  ServerAliveInterval 15\n  ServerAliveCountMax 8\n' > ~/.ssh/config
+          # 2026-12-10 and 12-12: the server did not pick up at all ("Connection timed out" after two minutes): give up on
+          # a silent try after 15 seconds and try again, four times a connection
+          printf 'Host *\n  ServerAliveInterval 15\n  ServerAliveCountMax 8\n  ConnectTimeout 15\n  ConnectionAttempts 4\n' > ~/.ssh/config
+          # the later steps run a command up to five times, waiting longer each time
+          cat > ~/again.sh <<'SH'
+          again() { local i; for i in 1 2 3 4 5; do "$@" && return 0; echo "Try $i did not work; waiting $((i*30))s"; sleep $((i*30)); done; return 1; }
+          SH
 
       - name: Ask the site what is waiting
         id: jobs
         run: |
           # A release may be half uploaded at this moment (the site is then on its "back soon" page): that is not an
           # error, the next run draws what is waiting. Anything else that is not a list is shown and fails the job.
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "cd '${DEPLOY_PATH}' && php artisan hatpakha:studio list" > jobs.json 2> err.txt || true
-          n=$(python3 -c "import json; j=json.load(open('jobs.json')); assert isinstance(j, list); print(len(j))" 2>/dev/null || echo bad)
+          # The server sometimes does not pick up for a few minutes (shared hosting): ask up to four times, a minute apart.
+          for i in 1 2 3 4; do
+            ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "cd '${DEPLOY_PATH}' && php artisan hatpakha:studio list" > jobs.json 2> err.txt || true
+            n=$(python3 -c "import json; j=json.load(open('jobs.json')); assert isinstance(j, list); print(len(j))" 2>/dev/null || echo bad)
+            if [ "$n" != "bad" ] || ! grep -qiE "timed out|connection refused|connection reset|no route to host|closed by remote host|kex_exchange|temporary failure" err.txt; then break; fi
+            echo "The server did not pick up (try $i); waiting a minute"; sleep 60
+          done
           if [ "$n" = "bad" ]; then
             echo "The site did not answer with a list:"; head -c 600 jobs.json; head -c 600 err.txt
-            if ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "test -f '${DEPLOY_PATH}/storage/framework/down'"; then
+            if grep -qiE "timed out|connection refused|connection reset|no route to host|closed by remote host|kex_exchange|temporary failure" err.txt; then
+              # Not our fault and nothing is lost: what is waiting stays waiting, and the next run (three hours on) draws it.
+              echo "::warning::The server could not be reached for about five minutes. Nothing drawn this time; the next run draws what is waiting."; n=0
+            elif ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "test -f '${DEPLOY_PATH}/storage/framework/down'"; then
               echo "::warning::A release is being installed right now. Nothing drawn this time; run again in a few minutes."; n=0
             else
               exit 1
@@ -89,6 +103,8 @@ jobs:
       - name: Hand the files to the site
         if: steps.jobs.outputs.count != '0'
         run: |
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "mkdir -p '${DEPLOY_PATH}/storage/app/private/studio-in'"
-          rsync -az -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22}" out/ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/storage/app/private/studio-in/"
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "cd '${DEPLOY_PATH}' && php artisan hatpakha:studio take"
+          # the drawing is done: do not lose it to a server that does not pick up once
+          source ~/again.sh
+          again ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "mkdir -p '${DEPLOY_PATH}/storage/app/private/studio-in'"
+          again rsync -az -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22}" out/ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/storage/app/private/studio-in/"
+          again ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" "cd '${DEPLOY_PATH}' && php artisan hatpakha:studio take"

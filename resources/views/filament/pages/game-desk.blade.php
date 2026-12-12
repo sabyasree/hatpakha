@@ -87,4 +87,28 @@
             </table>
         @endif
     </div>
+
+    {{-- D419: সাপ্তাহিক লড়াই (/khela/lorai/): only reading; names are the players' own and are printed escaped --}}
+    <div class="hp-g-box">
+        <h2 style="font-size:1.2rem;font-weight:700">{{ __('সাপ্তাহিক লড়াই') }}</h2>
+        <p style="margin-top:.3rem">{{ __('পাঠক দশটা প্রশ্ন খেলে একটা লিঙ্ক পান, বন্ধুরা সেই লিঙ্কে খেলেন। এখানে শুধু দেখার জন্য: কে লিঙ্ক বানালেন, কারা খেললেন, কে কত পেলেন।') }}</p>
+        <p style="margin-top:.3rem"><b>{{ __('এ সপ্তাহে') }}:</b> {{ $n($duelCount['links']) }} {{ __('টি লিঙ্ক') }} · {{ $n($duelCount['plays']) }} {{ __('বার খেলা') }} · <a href="{{ \App\Support\Url::to('/khela/lorai') }}" target="_blank" style="text-decoration:underline">{{ __('পাতাটা দেখুন') }}</a></p>
+        @if ($duels->isEmpty())
+            <p style="margin-top:.6rem">{{ __('এখনও কেউ লড়াই খেলেননি।') }}</p>
+        @else
+            <table class="hp-g-table" style="width:100%;margin-top:.6rem">
+                <thead><tr><th>{{ __('সপ্তাহ') }}</th><th>{{ __('লিঙ্ক বানিয়েছেন') }}</th><th>{{ __('খেলোয়াড়') }}</th><th>{{ __('কে কত পেলেন') }}</th></tr></thead>
+                <tbody>
+                    @foreach ($duels as $d)
+                        <tr wire:key="duel-{{ $d->id }}">
+                            <td style="white-space:nowrap">{{ $n(\Illuminate\Support\Carbon::parse($d->week)->format('d/m/Y')) }}</td>
+                            <td><a href="{{ \App\Support\Url::to('/khela/lorai/'.$d->code) }}" target="_blank" style="text-decoration:underline">{{ ($plays[$d->id] ?? collect())->first(fn ($p) => (bool) $p->started)->name ?? '—' }}</a></td>
+                            <td>{{ $n(($plays[$d->id] ?? collect())->count()) }}</td>
+                            <td>{{ ($plays[$d->id] ?? collect())->take(8)->map(fn ($p) => $p->name.' '.$n($p->score))->implode(' · ') }}@if (($plays[$d->id] ?? collect())->count() > 8) …@endif</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </div>
 </x-filament-panels::page>

@@ -54,7 +54,7 @@ class FestivalEnglishController extends Controller
         $title = $en.' '.$year;
         $when = $day ? FestivalEnglish::show($day, false) : '';
         $seo = new Seo(title: FestivalEnglish::title($key, $year, (bool) $first),
-            description: $title.($when ? ' falls on '.$when : '').'. '.($first ? FestivalEnglish::label($first->label).' times in New York, Chicago, Denver, Los Angeles, India, Bangladesh, the UK and more. ' : '').'What the festival is and how Bengalis celebrate it.',
+            description: $title.($when ? ' falls on '.$when : '').'. '.($first ? FestivalEnglish::label($first->label).' times in New York, Chicago, Denver, Los Angeles, India, Bangladesh, the UK and more. ' : 'A short guide in English for Bengali families abroad: ').'What the festival is and how Bengalis celebrate it.',
             image: asset('images/og/card-puja.jpg'), lang: 'en', alternates: ['bn' => FestivalPlan::pageUrl($key, $year)],
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Bengali festivals', FestivalEnglish::url()], [$title, $url]]),
                 JsonLd::festivalPage($title.': date and time', $url, $rows->max('updated_at'), lang: 'en')]);

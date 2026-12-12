@@ -215,6 +215,11 @@ class MoreGamesTest extends TestCase
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->postJson('/khela/lorai/'.$code, ['name' => 'রাজু', 'score' => 90, 'seconds' => 70])
             ->assertOk()->assertJsonPath('plays.0.name', 'রাজু')->assertJsonPath('plays.1.name', 'মিতা');
         $this->postJson('/khela/lorai/'.$code, ['name' => 'রাজু', 'score' => 75, 'seconds' => 70])->assertStatus(422);
+        // D419: the desk sees the link, who made it and what each got
+        $editor = User::factory()->create(['role' => Role::Editor->value]);
+        \Livewire\Livewire::actingAs($editor)->test(\App\Filament\Pages\GameDesk::class)->assertOk()
+            ->assertSee('সাপ্তাহিক লড়াই')->assertSee('/khela/lorai/'.$code.'/', false)->assertSee('রাজু ৯০ · মিতা ৭০');
+        auth()->logout();
         // next week the link only shows the results
         Carbon::setTestNow(Carbon::parse('2026-12-09 12:00', 'Asia/Kolkata'));
         $this->get('/khela/lorai/'.$code.'/')->assertOk()->assertSee('এই লড়াইয়ের সপ্তাহ শেষ হয়ে গেছে');

@@ -33,7 +33,9 @@ class SerialController extends Controller
         $episodes = $serial->liveEpisodes()->get();
         $seo = new Seo(
             title: $serial->title.' — ধারাবাহিক',
-            description: $serial->logline ?: "হাতপাখার ধারাবাহিক: {$serial->title}।",
+            // D419 (Bing: "meta descriptions too short"): a short logline also says what the page is and how much is there
+            description: mb_strlen((string) $serial->logline) >= 90 ? $serial->logline
+                : trim(($serial->logline ? rtrim((string) $serial->logline, " ।.").'। ' : '')."হাতপাখার ধারাবাহিক «{$serial->title}»: ".\App\Support\Bn::num((string) $episodes->count()).'টি পর্ব, প্রথম পর্ব থেকে পরপর পড়ুন।'),
             canonical: $serial->url(),
             noindex: $episodes->isEmpty(),
             image: ($pic = $serial->picture()) ? asset($pic['path']) : null,   // a writer's serial: its episode's picture
