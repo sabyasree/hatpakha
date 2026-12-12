@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Enums\Role;
+use App\Models\AddaPost;
+use App\Models\Setting;
+use App\Models\User;
+use App\Support\WritersRoom;
+use BackedEnum;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+
+/**
+ * D420: the desk side of লেখকের আড্ডা (the writers-only room). What waits for the owner comes first: posts the AI was
+ * unsure about, posts with a link or phone number, posts members reported. Then the newest talk, each with "remove",
+ * and the writers shut out of the room. One switch: clearly fine posts show by themselves, or every post waits.
+ */
+class WritersRoomDesk extends Page
+{
+    use \App\Filament\Concerns\TranslatedPageLabels;
+
+    protected string $view = 'filament.pages.writers-room';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';
+
+    protected static ?string $navigationLabel = 'লেখকের আড্ডা';
+
+    protected static ?string $title = 'লেখকের আড্ডা';
+
+    protected static ?string $slug = 'adda';
+
+    protected static ?int $navigationSort = 42;
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasRole(Role::Editor) ?? false;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $n = AddaPost::where('status', 'held')->orWhere(fn ($q) => $q->where('status', 'shown')->where('reports', '>', 0))->count();
+
+        return $n ? (string) $n : null;
+    }
+
+    protected function getViewData(): array
+    {
+        $waiting = AddaPost::with('parent')->where('status', 'held')->orWhere(fn ($q) => $q->where('status', 'shown')->where('reports', '>', 0))->oldest('id')->limit(100)->get();
+        $recent = AddaPost::with('parent')->where('status', 'shown')->where('reports', 0)->latest('id')->limit(60)->get();
+        $blocked = User::whereNotNull('adda_blocked_at')->orderByDesc('adda_blocked_at')->limit(100)->get();
+
+        return ['waiting' => $waiting, 'recent' => $recent, 'blocked' => $blocked, 'auto' => WritersRoom::auto(),
+            'people' => WritersRoom::people($waiting->pluck('user_id')->merge($recent->pluck('user_id'))->merge($blocked->pluck('id'))),
+            'counts' => ['posts' => AddaPost::where('status', 'shown')->whereNull('parent_id')->count(), 'replies' => AddaPost::where('status', 'shown')->whereNotNull('parent_id')->count(),
+                'writers' => AddaPost::where('status', 'shown')->distinct()->count('user_id')]];
+    }
+
+    public function toggleAuto(): void
+    {
+        $on = ! WritersRoom::auto();
+        Setting::put(WritersRoom::AUTO, $on ? '1' : '0');
+        \App\Models\AuditLog::record('adda.auto', null, ['on' => $on]);
+        Notification::make()->success()->title($on ? __('পরিষ্কার ভালো লেখা এখন নিজে থেকে উঠবে।') : __('এখন থেকে প্রতিটি লেখা আপনি দেখে ছাড়বেন।'))->send();
+    }
+
+    public function showPost(int $id): void
+    {
+        if ($p = AddaPost::find($id)) {
+            WritersRoom::show($p);
+            WritersRoom::watch();
+            Notification::make()->success()->title(__('লেখাটা আড্ডায় দেখানো হল।'))->send();
+        }
+    }
+
+    public function removePost(int $id): void
+    {
+        if ($p = AddaPost::find($id)) {
+            WritersRoom::remove($p, auth()->user());
+            WritersRoom::watch();
+            Notification::make()->success()->title(__('লেখাটা সরানো হল।'))->send();
+        }
+    }
+
+    public function block(int $userId, bool $block = true): void
+    {
+        $u = User::find($userId);
+        if ($u && ! WritersRoom::staff($u)) {
+            WritersRoom::block($u, $block);
+            Notification::make()->success()->title($block ? __('এই লেখকের জন্য আড্ডা বন্ধ করা হল।') : __('এই লেখকের জন্য আড্ডা আবার খোলা হল।'))->send();
+        }
+    }
+}

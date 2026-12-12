@@ -26,7 +26,7 @@ final class WriterLetters
         // D350 (owner: "after a piece is published, is the writer getting e-mails? I don't see those in sent letters; many
         // are missing"): every letter to a person is kept, not only the editor's decisions. Sign-in and password e-mails
         // are left out on purpose (their links open the account); the newsletter keeps its own list.
-        'piece_live' => 'লেখা প্রকাশিত', 'submission_received' => 'লেখা পাওয়া গেছে', 'new_comments' => 'লেখায় মন্তব্য', 'comment_reply' => 'মন্তব্যের উত্তর',
+        'piece_live' => 'লেখা প্রকাশিত', 'submission_received' => 'লেখা পাওয়া গেছে', 'new_comments' => 'লেখায় মন্তব্য', 'comment_reply' => 'মন্তব্যের উত্তর', 'adda_reply' => 'আড্ডায় উত্তর',
         'kolom_picked' => 'পাঠকের কলমে বাছাই', 'game_title' => 'খেলার খেতাব', 'new_from_writer' => 'অনুসরণকারীকে: নতুন লেখা', 'new_episode' => 'অনুসরণকারীকে: নতুন পর্ব',
         'relaunch' => 'ফিরে আসার চিঠি',
     ];

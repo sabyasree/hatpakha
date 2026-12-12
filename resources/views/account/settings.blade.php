@@ -29,6 +29,16 @@
                     {!! $switch(! $user->mail_opt_out) !!}
                 </button>
             </form>
+            @if (\App\Support\WritersRoom::member($user))
+                {{-- D420: লেখকের আড্ডা --}}
+                <form method="POST" action="{{ Url::to('/account/adda-mail') }}">@csrf
+                    <input type="hidden" name="on" value="{{ $user->adda_mail_off ? 1 : 0 }}">
+                    <button class="{{ $setRow }} w-full text-left" role="switch" aria-checked="{{ $user->adda_mail_off ? 'false' : 'true' }}">
+                        <span><span class="block text-lg font-bold">{{ __('আড্ডায় উত্তর এলে ই-মেল') }}</span><span class="block text-ink2">{{ __('লেখকের আড্ডায় আপনার কথার নিচে কেউ উত্তর দিলে জানাই, ঘণ্টায় একবারের বেশি নয়।') }}</span></span>
+                        {!! $switch(! $user->adda_mail_off) !!}
+                    </button>
+                </form>
+            @endif
             @if (\App\Support\WebPush::publicKey())
                 <div id="phone" class="{{ $setRow }} scroll-mt-24 flex-wrap">
                     <span class="min-w-0 flex-1"><span class="block text-lg font-bold">{{ __('নতুন সংখ্যা বেরোলে ফোনে নোটিফিকেশন') }}</span><span class="block text-ink2">{{ __('মাসে একবার, এই ফোনের স্ক্রিনে একটা ছোট নোটিফিকেশন আসবে। WhatsApp বা SMS নয়, ফোন নম্বর লাগবে না।') }}</span></span>

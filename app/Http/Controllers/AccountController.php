@@ -363,6 +363,15 @@ class AccountController extends Controller
         return redirect(Url::to('/account/settings').'#games')->with('status', $on ? __('লিডারবোর্ডে আপনার নাম দেখা যাবে।') : __('লিডারবোর্ডে আপনার নাম আর দেখা যাবে না।'));
     }
 
+    /** D420: the e-mail when a reply comes under the writer's words in লেখকের আড্ডা. */
+    public function addaMail(Request $request)
+    {
+        $on = $request->boolean('on');
+        $request->user()->forceFill(['adda_mail_off' => ! $on])->save();
+
+        return redirect(Url::to('/account/settings').'#letters')->with('status', $on ? __('আড্ডায় উত্তর এলে ই-মেল পাবেন।') : __('আড্ডার উত্তরের ই-মেল আর আসবে না।'));
+    }
+
     public function readingHistoryClear(Request $request)
     {
         \App\Support\ReadingHistory::clear($request->user());
