@@ -83,7 +83,14 @@ class GameDesk extends Page
         $teams = DB::table('game_teams')->orderByDesc('created_at')->limit(200)->get();
         $counts = DB::table('users')->whereNotNull('game_team_id')->groupBy('game_team_id')->selectRaw('game_team_id, count(*) as n')->pluck('n', 'game_team_id');
 
-        return ['quizzes' => $this->quizzes(), 'pieces' => $pieces, 'teams' => $teams, 'counts' => $counts, 'ranks' => collect(\App\Support\GameSocial::teams())->keyBy('id')];
+        // D419 (owner: "where to see this details in desk"): the weekly লড়াই, the newest links first, each with who played
+        $duels = DB::table('game_challenges')->orderByDesc('id')->limit(60)->get();
+        $plays = DB::table('game_challenge_plays')->whereIn('game_challenge_id', $duels->pluck('id'))->orderByDesc('score')->orderBy('seconds')->get()->groupBy('game_challenge_id');
+        $thisWeek = WeeklyQuiz::week();
+        $duelCount = ['links' => DB::table('game_challenges')->where('week', $thisWeek)->count(),
+            'plays' => DB::table('game_challenge_plays')->whereIn('game_challenge_id', DB::table('game_challenges')->where('week', $thisWeek)->select('id'))->count()];
+
+        return ['duels' => $duels, 'plays' => $plays, 'duelCount' => $duelCount, 'quizzes' => $this->quizzes(), 'pieces' => $pieces, 'teams' => $teams, 'counts' => $counts, 'ranks' => collect(\App\Support\GameSocial::teams())->keyBy('id')];
     }
 
     public function draft(string $week): void

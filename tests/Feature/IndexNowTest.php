@@ -40,4 +40,29 @@ class IndexNowTest extends TestCase
         \Illuminate\Support\Facades\URL::forceRootUrl(null);
         \Illuminate\Support\Facades\URL::forceScheme(null);
     }
+
+    /** D419: pages that are not pieces (tools, the course, calendars) are sent once, and again only when their date changes. */
+    public function test_the_other_pages_are_sent_once_and_new_ones_later(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-12 04:10:00', 'Asia/Kolkata'));
+        Http::fake(['api.indexnow.org/*' => Http::response('', 200)]);
+
+        config(['services.indexnow.test' => false]);
+        $this->assertSame(0, IndexNow::pages(), 'nothing is sent from a test or staging');
+        Http::assertNothingSent();
+
+        config(['app.url' => 'https://hatpakha.com', 'services.indexnow.test' => true]);
+        \Illuminate\Support\Facades\URL::forceRootUrl('https://hatpakha.com');
+        \Illuminate\Support\Facades\URL::forceScheme('https');
+        $first = IndexNow::pages();
+        $this->assertGreaterThan(10, $first);
+        Http::assertSent(fn ($r) => in_array('https://hatpakha.com/bangla-typing/', $r['urlList'], true) && count($r['urlList']) <= 100);
+        $calls = count(Http::recorded());
+        $this->assertSame((int) ceil($first / 100), $calls);
+
+        $this->assertSame(0, IndexNow::pages(), 'not sent twice');
+        $this->assertCount($calls, Http::recorded());
+        \Illuminate\Support\Facades\URL::forceRootUrl(null);
+        \Illuminate\Support\Facades\URL::forceScheme(null);
+    }
 }

@@ -35,6 +35,42 @@ final class IndexNow
         return count($urls);
     }
 
+    /**
+     * D419 (Bing Webmaster, 2026-12-12: "/bangla-typing/ was not submitted via IndexNow"): the pages that are not
+     * pieces (tools, the learning course, calendars, guides, greetings…) were only sent when a desk job published one;
+     * a page that came with a release was never sent. Once a day every address of sitemap-pages.xml that has not been
+     * sent yet, or whose date has changed since, goes out; what was sent is remembered by a short fingerprint.
+     */
+    public static function pages(): int
+    {
+        if (! Ads::liveSite() || app()->runningUnitTests() && ! config('services.indexnow.test')) {
+            return 0;
+        }
+        $xml = rescue(fn () => (string) app(\App\Http\Controllers\SitemapController::class)->show('pages')->getContent(), '', false);
+        preg_match_all('~<url><loc>([^<]+)</loc>(?:<lastmod>([^<]*)</lastmod>)?~', $xml, $m, PREG_SET_ORDER);
+        $sent = array_flip((array) json_decode((string) \App\Models\Setting::get('indexnow.pages'), true));
+        $new = [];
+        foreach ($m as $row) {
+            $mark = substr(sha1($row[1].'|'.($row[2] ?? '')), 0, 12);
+            if (! isset($sent[$mark])) {
+                $new[$mark] = html_entity_decode($row[1], ENT_QUOTES | ENT_XML1);
+            }
+        }
+        $done = 0;
+        foreach (array_chunk($new, 100, true) as $chunk) {
+            if (! self::ping(array_values($chunk))) {
+                break;   // tried again tomorrow
+            }
+            $sent += array_flip(array_keys($chunk));
+            $done += count($chunk);
+        }
+        if ($done) {
+            \App\Models\Setting::put('indexnow.pages', (string) json_encode(array_slice(array_keys($sent), -3000)));
+        }
+
+        return $done;
+    }
+
     /** @param list<string> $urls */
     public static function ping(array $urls): bool
     {
