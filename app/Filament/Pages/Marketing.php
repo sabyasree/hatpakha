@@ -397,6 +397,44 @@ class Marketing extends Page
         Notification::make()->title($ok ? __(':network-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)', ['network' => 'Pinterest']) : __(':network-এ যায়নি', ['network' => 'Pinterest']).': '.$why)->{$ok ? 'success' : 'danger'}()->send();
     }
 
+    /** D417: the YouTube channel's automatic mode, the owner's switch, admins only. */
+    public function toggleYouTubeAuto(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $on = ! \App\Support\YouTubeChannel::auto();
+        \App\Models\Setting::put(\App\Support\YouTubeChannel::AUTO, $on ? '1' : '0');
+        AuditLog::record('marketing.youtube_auto', null, ['on' => $on]);
+        Notification::make()->title($on ? __('YouTube-এ নিজে থেকে রিল দেওয়া চালু হয়েছে') : __('YouTube-এ নিজে থেকে রিল দেওয়া বন্ধ হয়েছে'))->success()->send();
+    }
+
+    /** D417: send the next reel to YouTube now (to try it). */
+    public function youTubeNow(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $s = \App\Support\YouTubeChannel::next();
+        if (! $s) {
+            Notification::make()->title(__('YouTube-এ দেওয়ার মতো রিল এখন নেই'))->warning()->send();
+
+            return;
+        }
+        [$ok, $why] = \App\Support\YouTubeChannel::publish($s, auth()->id());
+        Notification::make()->title($ok ? __('YouTube-এ রিল গেছে') : __('YouTube-এ যায়নি').': '.$why)->{$ok ? 'success' : 'danger'}()->send();
+    }
+
+    public function youTubeDisconnect(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        \App\Support\YouTubeChannel::disconnect();
+        AuditLog::record('marketing.youtube_disconnected', null, []);
+        Notification::make()->title(__('YouTube সংযোগ সরানো হয়েছে'))->success()->send();
+    }
+
     public function linkedInDisconnect(): void
     {
         if (! \App\Filament\Support\Deleting::isAdmin()) {

@@ -73,6 +73,8 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Artisan::call('hatpakha:back
 Schedule::call(fn () => \App\Support\FacebookPage::due())->name('facebook timed posts')->everyFiveMinutes()->withoutOverlapping(10);
 // D342: LinkedIn, one post a weekday morning when the owner's switch is on (live site only)
 Schedule::call(fn () => \App\Support\LinkedInPage::autoPost())->name('linkedin post')->weekdays()->dailyAt('10:40')->timezone('Asia/Kolkata')->withoutOverlapping(10);
+// D417: the reels on the YouTube channel, six a day at most, three hours apart (live site only; switch in /desk)
+Schedule::call(fn () => \App\Support\YouTubeChannel::autoPost())->name('youtube reel')->cron('25 8,11,14,17,20,23 * * *')->timezone('Asia/Kolkata')->withoutOverlapping(15);
 // D391: the Telegram channel: what has gone out on Facebook, up to 4 a day, 2 hours apart (live site only; switch in /desk)
 Schedule::call(fn () => \App\Support\TelegramChannel::autoPost())->name('telegram post')->everyThirtyMinutes()->withoutOverlapping(10);
 // D358: X and LinkedIn through Buffer, one a weekday each; off until the owner's switches. LinkedIn through Buffer stops by
