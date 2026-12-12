@@ -647,4 +647,4 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] **Owner:** Google Cloud → the project of "Google দিয়ে ঢুকুন": enable "YouTube Data API v3"; add the return address https://hatpakha.com/desk/youtube-connect to the OAuth client; set the consent screen to "In production" (in "Testing" the sign-in lapses after 7 days); then /desk → মার্কেটিং → "Google-এ সাইন ইন করুন" with the channel's account and press "পরেরটা এখনই দিন" once
 - [ ] After the first upload: check it shows under Shorts and is public; watch for music claims on reels with a track
 - [ ] Later: writers' audio readings as videos when they are ready; YouTube numbers in the marketing table
-
+- [x] Marketing studio job: retries when the server does not pick up; an unreachable server is a warning, not a failure (D418)
