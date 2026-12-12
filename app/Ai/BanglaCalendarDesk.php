@@ -142,7 +142,7 @@ final class BanglaCalendarDesk
             'You check the West Bengal Bengali calendar (as in the Bisuddha Siddhanta panjika and the West Bengal Bengali calendars published online). '
             .'For each month of the given Bengali year, give the Gregorian date (YYYY-MM-DD) of its FIRST day (১ তারিখ) in West Bengal. Give the URLs of web pages (not hatpakha.com) that show these dates as plain text (for example a news article or a list of the year\'s months); not pages that draw a calendar with scripts or pictures. '
             .'If you are not sure of a month, leave it out. Answer ONLY with JSON: {"months":[{"month":"বৈশাখ","first_day":"YYYY-MM-DD"}],"sources":[{"url":"https://..."}]}',
-            "<year>বঙ্গাব্দ {$year}</year>\n<months>\n".e($ask)."\n</months>", 5);
+            "<year>বঙ্গাব্দ {$year}</year>\n<months>\n".e($ask)."\n</months>", 5, lookup: true);
         if (! is_array($d)) {
             return 0;
         }

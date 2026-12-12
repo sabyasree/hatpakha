@@ -631,6 +631,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Site search (/search/) includes জেনে রাখুন pages; home ভাষার ভাণ্ডার row links /janun/bhasha/ (D413)
 - [x] এআই দলের অফিস: live 3D office of the AI team in /desk → সেটিং ও এআই (D414, AiOfficeTest, three.js)
 - [x] Office: English for the labels inside the 3D room (D415)
+- [x] Web lookups (mantras, poems, poet lines, festival times, calendar, holidays) on the small model; judgments stay on Sonnet (D416, LookupModelTest)
+- [ ] After a week: read মৌলিকতা যাচাইকারী's cost in the office again; if the copy check is still the large part, decide with the owner (fewer searches, or the small model there too)
 - [ ] Office: one-finger page scrolling over the room on phones; owner's view on a real phone
 - [x] 26 সাহিত্যের পাঠ guides written and fact-checked in the session, loaded by migration, live on the next run (D411, JanunSahityoTest)
 - [ ] Owner: confirm whether a Bangladesh ISBN is free (lekha-prokash page says to check the official site)

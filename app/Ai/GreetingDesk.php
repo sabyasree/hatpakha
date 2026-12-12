@@ -185,7 +185,7 @@ final class GreetingDesk
         [$d] = Claude::search('factcheck',
             'Find these lines by this Bengali poet on independent, reliable web pages (e.g. Wikisource, Rabindra Rachanabali, publishers, well-known literature sites; not hatpakha.com; not forums, quote-card or video pages). '
             .'Answer ONLY with JSON: {"pages":[{"url":"https://..."}]}',
-            '<lines poet="'.e($poet).'" work="'.e((string) ($p['work'] ?? '')).'">'.e($text).'</lines>', 4);
+            '<lines poet="'.e($poet).'" work="'.e((string) ($p['work'] ?? '')).'">'.e($text).'</lines>', 4, lookup: true);
         if (! Claude::$fake && (Claude::$lastSearch['ok'] ?? 0) === 0) {
             return false;
         }

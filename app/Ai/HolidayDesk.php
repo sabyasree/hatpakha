@@ -53,7 +53,7 @@ final class HolidayDesk
             .'Never return an expected, draft or previous year\'s list. Give the notice\'s number and date as printed, its official URL if one exists, every holiday exactly as listed (date YYYY-MM-DD, the name in Bengali, the name in English, the notice\'s category, and moon=true for days that depend on the moon being sighted), '
             .'and the URLs of at least two independent web pages (official page, a government mirror, or national newspapers) that print the list as text. Answer ONLY with JSON: '
             .'{"published":true,"notice":"...","notice_url":"...","holidays":[{"date":"YYYY-MM-DD","name_bn":"...","name_en":"...","kind":"...","moon":false}],"sources":[{"url":"https://..."}]}',
-            '<list>'.e(str_replace('{year}', (string) $list->year, self::ASK[$list->country])).'</list>', 6);
+            '<list>'.e(str_replace('{year}', (string) $list->year, self::ASK[$list->country])).'</list>', 6, lookup: true);
         if (! is_array($d) || ! ($d['published'] ?? false)) {
             $list->forceFill(['note' => 'notice not found yet', 'checked_at' => now()])->save();
 
