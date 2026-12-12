@@ -45,6 +45,7 @@
     $icons = [
         'facebook' => ['ফেসবুকে', '<path fill="currentColor" stroke="none" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/>'],
         'instagram' => ['ইনস্টাগ্রামে', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>'],
+        'youtube' => ['ইউটিউবে', '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path fill="currentColor" stroke="none" d="M10 9v6l5.2-3z"/>'],
         'linkedin' => ['লিংকডইনে', '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.5v.01M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0V16"/>'],
         'telegram' => ['টেলিগ্রামে', '<path d="M21 4 3 11.2l6.5 2.3L18 8l-6.2 6.6.3 5.4 3.2-3.6 4 3L21 4z"/>'],
         'pinterest' => ['পিন্টারেস্টে', '<circle cx="12" cy="12" r="9"/><path d="M11 8.5c2.6-.8 5 .6 4.6 3.2-.3 2-1.8 3.2-3.3 2.8-.9-.2-1.3-.9-1.3-.9L9.8 20M10.4 15.3c-1.2-.5-1.8-1.7-1.6-3"/>'],

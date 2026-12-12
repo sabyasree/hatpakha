@@ -640,3 +640,11 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Search Console read (D408): Feluda PDF was 62% of clicks (gone, 410); "কবিতা কাকে বলে" guide kept (owner)
 - [ ] Owner: export the 466 "Not found (404)" addresses from Search Console → Pages
 - [ ] Durga 108 names page: lift from position 8–10 (owner to decide on adding Bengali names)
+
+## YouTube channel (D417), 2026-12-12
+- [x] Reels go to youtube.com/@Hatpakha by themselves as Shorts: six a day at most, newest first, then the older ones (YouTubeChannelTest)
+- [x] Desk → মার্কেটিং → "YouTube চ্যানেলে রিল": sign-in, switch, "send the next now", reels left; channel link in the footer
+- [ ] **Owner:** Google Cloud → the project of "Google দিয়ে ঢুকুন": enable "YouTube Data API v3"; add the return address https://hatpakha.com/desk/youtube-connect to the OAuth client; set the consent screen to "In production" (in "Testing" the sign-in lapses after 7 days); then /desk → মার্কেটিং → "Google-এ সাইন ইন করুন" with the channel's account and press "পরেরটা এখনই দিন" once
+- [ ] After the first upload: check it shows under Shorts and is public; watch for music claims on reels with a track
+- [ ] Later: writers' audio readings as videos when they are ready; YouTube numbers in the marketing table
+

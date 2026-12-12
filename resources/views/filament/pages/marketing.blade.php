@@ -83,6 +83,47 @@
         </x-filament::section>
     @endif
 
+    {{-- D417: the YouTube channel: the admin's one-time Google sign-in, the switch, the next reel --}}
+    @if (\App\Support\YouTubeChannel::configured())
+        @php
+            $ytOn = \App\Support\YouTubeChannel::auto();
+            $ytLinked = \App\Support\YouTubeChannel::connected();
+            $ytNext = $ytLinked ? \App\Support\YouTubeChannel::next() : null;
+            $ytLeft = \App\Support\YouTubeChannel::left();
+            $ytLast = \App\Models\SocialPost::whereNotNull('yt_video_id')->latest('updated_at')->first();
+            $ytFailed = \App\Models\SocialPost::whereNotNull('yt_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+        @endphp
+        <x-filament::section icon="heroicon-o-play">
+            <x-slot name="heading">{{ __('YouTube চ্যানেলে রিল') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
+                <div style="max-width:46rem">
+                    @if (! $ytLinked)
+                        <b>{{ __('YouTube এখনও যুক্ত নয়') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('একবার Google-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা চ্যানেলের মালিক)। তারপর রিলগুলো নিজে থেকে চ্যানেলে উঠবে।') }}</p>
+                    @else
+                        <b>{{ $ytOn ? __('নিজে থেকে রিল: চালু') : __('নিজে থেকে রিল: বন্ধ') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('দিনে সবচেয়ে বেশি ছয়টি রিল, তিন ঘণ্টা পরপর: নতুনটা আগে, তারপর পুরনোগুলো। ইনস্টাগ্রামের রিলটাই Shorts হিসেবে ওঠে।') }}</p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('বাকি রিল') }}: {{ \App\Support\Bn::num((string) $ytLeft) }} · {{ __('পরেরটা') }}: {{ $ytNext ? \App\Support\YouTubeChannel::title($ytNext) : __('এখন কিছু নেই') }}</p>
+                        @if ($ytLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ রিল') }}: <a href="{{ \App\Support\YouTubeChannel::linkTo($ytLast) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ \App\Support\YouTubeChannel::title($ytLast) }}</a></p>@endif
+                        @if ($ytFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $ytFailed->title }} ({{ $ytFailed->yt_error }})</p>@endif
+                    @endif
+                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে YouTube-এ কিছু যায় না।') }}</p>@endunless
+                </div>
+                @if ($isAdmin)
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <x-filament::button tag="a" :href="\App\Filament\Pages\YouTubeConnect::getUrl()" :color="$ytLinked ? 'gray' : 'primary'" icon="heroicon-o-key">{{ $ytLinked ? __('আবার সাইন ইন') : __('Google-এ সাইন ইন করুন') }}</x-filament::button>
+                        @if ($ytLinked)
+                            <x-filament::button :color="$ytOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleYouTubeAuto"
+                                wire:confirm="{{ $ytOn ? __('YouTube-এ নিজে থেকে রিল দেওয়া বন্ধ করবেন?') : __('চালু করলে রিলগুলো আপনার না দেখে YouTube-এ উঠবে। চালু করবেন?') }}">{{ $ytOn ? __('বন্ধ করুন') : __('নিজে থেকে রিল চালু করুন') }}</x-filament::button>
+                            @if ($ytNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="youTubeNow" wire:confirm="{{ __('পরের রিলটি এখনই YouTube-এ দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                            <x-filament::button color="gray" size="sm" wire:click="youTubeDisconnect" wire:confirm="{{ __('YouTube সংযোগ সরাবেন?') }}">{{ __('সংযোগ সরান') }}</x-filament::button>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </x-filament::section>
+    @endif
+
     {{-- D391: the Telegram channel: what has gone out on Facebook follows here by itself (owner's word), with a switch --}}
     @if (\App\Support\TelegramChannel::configured())
         @php
