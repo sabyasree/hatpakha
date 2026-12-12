@@ -47,6 +47,10 @@
                     <a href="{{ Url::to('/account/writings') }}{{ $lAcct['act'] > 0 ? '?status=action' : '' }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 12l16-8-6 16-2-6z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('আমার জমা দেওয়া লেখা') }}<span class="block text-sm font-medium text-ink2">{{ __('সম্পাদকের নোট ও লেখার অবস্থা') }}</span></span>
                         @if ($lAcct['act'] > 0)<span class="flex-none rounded-full bg-red px-2 text-sm font-extrabold text-white">{{ \App\Support\Bn::num((string) $lAcct['act']) }}<span class="sr-only"> {{ __('টি লেখায় সম্পাদকের নতুন কথা') }}</span></span>@else<span class="text-ink2" aria-hidden="true">›</span>@endif</a>
                 @endif
+                @if ($lAcct && $lAcct['author'] && $lAcct['author']->published_count > 0)
+                    {{-- D420: the writers-only room --}}
+                    <a href="{{ Url::to('/adda') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 5h16v11H9l-5 4z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('লেখকের আড্ডা') }}<span class="block text-sm font-medium text-ink2">{{ __('অন্য লেখকদের সঙ্গে কথা বলুন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+                @endif
                 <a href="{{ Url::to('/submissions') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('লেখা পাঠানোর নিয়ম') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
                 <a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lRow }} border-b-0">{!! $lIcon('<circle cx="12" cy="9" r="5"/><path d="M9 13l-1 8 4-2 4 2-1-8"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('লেখকদের জন্য হাতপাখা') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
             </div>

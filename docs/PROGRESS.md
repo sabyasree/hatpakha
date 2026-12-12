@@ -650,6 +650,9 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Marketing studio job: retries when the server does not pick up; an unreachable server is a warning, not a failure (D418)
 - [x] Bing notes (D419): static pages go through IndexNow daily; one-word old descriptions filled out; serial and festival descriptions longer
 - [x] Desk → খেলা: কুইজ ও দল: the weekly duels listed (D419)
+- [x] লেখকের আড্ডা, the writers-only room at /adda/ (D420): posts and replies, AI screening with the owner's switch, reports, the desk page, the reply e-mail with its off switch
+- [ ] পাঠচক্র, small reading circles (Part 2 of the owner's plan): waiting list by form, circles of five or six, one draft a month, notes on two others' drafts
+- [ ] Owner: read লেখকের আড্ডা on a real phone; tell the regular writers the room is open (an invitation is a bulk e-mail: ask first)
 - [ ] Owner: YouTube channel profile: upload the picture, banner and watermark, paste the description and links (files and text given 2026-12-12)
 - [ ] Owner: the short descriptions left are your own pages in /desk → পাতা (terms-conditions, advertise): add a sentence to each if you wish
 

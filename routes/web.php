@@ -226,6 +226,16 @@ Route::get('/sitemap.html', fn () => redirect(url('/').'/', 301));
 Route::get('/pashe-thakun', [\App\Http\Controllers\FeelingsController::class, 'support']);   // D237
 // Writer features (2026-11-24): the calls page and a writer's printable portfolio (noindex)
 Route::get('/lekhar-dak', [\App\Http\Controllers\WriterPagesController::class, 'calls'])->name('calls');
+// D420: লেখকের আড্ডা, the writers-only room (members only; everyone else sees the door). Never indexed.
+Route::get('/adda', [\App\Http\Controllers\AddaController::class, 'index'])->name('adda');
+Route::get('/adda/{post}', [\App\Http\Controllers\AddaController::class, 'show'])->whereNumber('post')->name('adda.show');
+Route::middleware(['auth', \App\Http\Middleware\EnsureEmailVerified::class])->group(function () {
+    Route::post('/adda', [\App\Http\Controllers\AddaController::class, 'store'])->middleware('throttle:10,10')->name('adda.store');
+    Route::post('/adda/{post}/uttor', [\App\Http\Controllers\AddaController::class, 'reply'])->whereNumber('post')->middleware('throttle:30,10')->name('adda.reply');
+    Route::post('/adda/{post}/muchhun', [\App\Http\Controllers\AddaController::class, 'destroy'])->whereNumber('post')->middleware('throttle:20,10')->name('adda.destroy');
+    Route::post('/adda/{post}/janan', [\App\Http\Controllers\AddaController::class, 'report'])->whereNumber('post')->middleware('throttle:10,10')->name('adda.report');
+    Route::post('/account/adda-mail', [\App\Http\Controllers\AccountController::class, 'addaMail']);
+});
 Route::get('/hatpakhay-ki-ache', [\App\Http\Controllers\WriterPagesController::class, 'features'])->name('features');   // what Hatpakha offers (2026-11-29)
 Route::get('/golpo-kobita-likhun', [\App\Http\Controllers\WriterPagesController::class, 'write'])->name('write');   // search: "golpo lekhar website" (2026-11-28)
 Route::get('/lekhok-porichiti/{slug}', [\App\Http\Controllers\WriterPagesController::class, 'profile'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.porichiti');

@@ -43,6 +43,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'reading_history' => 'boolean',
             'is_reviewer' => 'boolean',
             'board_hidden' => 'boolean',
+            'adda_blocked_at' => 'datetime',   // D420: লেখকের আড্ডা
+            'adda_mail_off' => 'boolean',
+            'adda_seen_at' => 'datetime',
             'bot_reasons' => 'array',
             'bot_checked_at' => 'datetime',
         ];

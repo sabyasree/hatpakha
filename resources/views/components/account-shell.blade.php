@@ -48,6 +48,14 @@
     @elseif ($tab !== 'comments')
         <a href="{{ Url::to('/account/comments') }}" class="mb-4 inline-flex min-h-11 items-center gap-1 font-bold text-sky-night underline">{{ __('মতামত ও উত্তর দেখুন') }} ›</a>
     @endif
+    @if ($acct['author'] && $acct['author']->published_count > 0 && in_array($tab, ['home', 'writings'], true))
+        {{-- D420: লেখকের আড্ডা, the writers-only room --}}
+        <a href="{{ Url::to('/adda') }}" class="mb-5 flex items-center gap-3 rounded-2xl border-2 border-navy bg-peach-light p-4 font-bold hover:bg-white" data-adda-link>
+            <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-red text-white" aria-hidden="true"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+            <span class="flex-1">{{ __('লেখকের আড্ডা') }}<span class="block text-sm font-medium text-ink2">{{ __('অন্য লেখকদের সঙ্গে কথা বলুন: শুধু হাতপাখার লেখকদের ঘর') }}</span></span>
+            <span aria-hidden="true">›</span>
+        </a>
+    @endif
     @if ($acct['toReview'] > 0 && $tab !== 'review')
         {{-- D168: pieces the desk asked this reviewer to read --}}
         <a href="{{ Url::to('/account/review') }}" class="mb-5 flex items-center gap-3 rounded-2xl border-2 border-red bg-peach-light p-4 font-bold hover:bg-white">
