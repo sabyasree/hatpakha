@@ -34,7 +34,7 @@ final class Analytics
         'tool' => '#^/(bangla-typing|tools|bijoy-converter|bangla-number-to-words|bangla-word-counter|bangla-date-converter|bangla-age-calculator|bangla-typing-test|bangla-text-on-photo|bangla-text-fixer|bangla-handwriting-sheet|unicode-to-bijoy|bangla-calendar-pdf|photo-signature-resizer|land-measurement-converter|gpa-calculator|bangla-invitation-card|print|pdf)(/|$)#',
         'reference' => '#^/janun(/|$)#',
         'reader_column' => '#^/kolom(/|$)#',
-        'writer' => '#^/(submit|account|login|register|golpo-kobita-likhun|lekhar-dak|hatpakhay-ki-ache|lekhok-porichiti|@)#',
+        'writer' => '#^/(submit|account|login|register|golpo-kobita-likhun|lekhar-dak|hatpakhay-ki-ache|lekhoker-pata|author-profile|lekhok-porichiti|@)#',
         'list' => '#^/(category|tag|author|archive|bishoy|lekhok|dharabahik|sonkha|sonkolon|pathoker-pochhondo|search)(/|$)#',
     ];
 

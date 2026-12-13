@@ -134,6 +134,33 @@ class Serial extends Model
         AuditLog::record('serial.started', null, ['serial' => $this->id]);
     }
 
+    /** A writer's own serial that waits for the editor's yes or no (D193). */
+    public function isWriterProposal(): bool
+    {
+        return $this->status === 'proposed' && (bool) $this->user_id;
+    }
+
+    /**
+     * D425 (owner: "there is no way to convert proposal to normal piece"): the proposal is closed and its pieces
+     * become ordinary pieces, each keeping its state (a waiting one stays in the editor's queue, decided as any piece).
+     * Nothing is sent to the writer now; they hear when the piece itself is decided. @return the first piece, if any
+     */
+    public function makeSingle(): ?Post
+    {
+        if (! $this->isWriterProposal()) {
+            return null;
+        }
+        $pieces = $this->episodes()->whereNotIn('status', ['published', 'scheduled'])->orderBy('episode_no')->get();
+        foreach ($pieces as $p) {
+            $p->forceFill(['serial_id' => null, 'episode_no' => null])->save();
+        }
+        $this->forceFill(['status' => 'dropped'])->save();
+        EditorTask::open('serial')->where('subject_type', $this->getMorphClass())->where('subject_id', $this->id)->get()->each->close();
+        AuditLog::record('serial.made_single', null, ['serial' => $this->id, 'posts' => $pieces->pluck('id')->all()]);
+
+        return $pieces->first();
+    }
+
     public function isFollowedBy(?User $user): bool
     {
         return $user && \Illuminate\Support\Facades\DB::table('serial_follows')->where(['serial_id' => $this->id, 'user_id' => $user->id])->exists();

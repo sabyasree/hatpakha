@@ -94,7 +94,7 @@ class JanunBoard extends Page
         if (($c['removed'] ?? 0) > 0) {
             $parts[] = \App\Support\Bn::num((string) $c['removed']).'টি অংশ যাচাইয়ে ভুল বা অনিশ্চিত, তাই বাদ';
         }
-        $dropped = collect((array) ($c['mantras'] ?? []))->where('kept', false)->pluck('name');
+        $dropped = collect((array) ($c['mantras'] ?? []))->where('kept', false)->reject(fn ($r) => ! empty($r['chosen']))->pluck('name');   // D424: one the owner chose is not left out
         if ($dropped->isNotEmpty()) {
             $parts[] = 'মন্ত্র বাদ (কোনো পরিচিত সূত্রে হুবহু মেলেনি): '.$dropped->implode(', ');
         }
@@ -106,7 +106,8 @@ class JanunBoard extends Page
             'held' => (! empty($c['taken_down']) ? 'সাইট থেকে সরানো হয়েছে (মন্ত্র ছাড়া প্রকাশ হবে না); ' : '')
                 .(\App\Ai\JanunDesk::uncheckedCount((array) $p->body) > 0 ? 'আপনার সিদ্ধান্তের অপেক্ষায়: খসড়া দেখে প্রকাশ করতে পারেন; ' : '')
                 .'আটকে আছে: '.($parts ? implode('; ', $parts).'; ' : '').(\App\Ai\JanunDesk::promisesMantra($p) && \App\Ai\JanunDesk::mantraCount((array) $p->body) === 0
-                ? 'শিরোনামে মন্ত্রের কথা আছে কিন্তু কোনো মন্ত্র যাচাইয়ে টেকেনি, তাই প্রকাশ হবে না; সপ্তাহে একবার আবার খোঁজা হবে'
+                ? (empty($c['edited']) ? 'শিরোনামে মন্ত্রের কথা আছে কিন্তু কোনো মন্ত্র যাচাইয়ে টেকেনি, তাই প্রকাশ হবে না; সপ্তাহে একবার আবার খোঁজা হবে; চাইলে "সম্পাদনা করুন" টিপে নিজে মন্ত্র লিখে প্রকাশ করতে পারেন'
+                    : 'শিরোনামে মন্ত্রের কথা আছে কিন্তু কোনো মন্ত্র নেই; আপনি পাতাটি বদলেছেন, তাই ডেস্ক আর মন্ত্র খুঁজবে না: "সম্পাদনা করুন" টিপে মন্ত্র লিখে প্রকাশ করুন')
                 : 'যাচাইয়ের পরে পাতা খুব ছোট হয়ে গেছে, তাই প্রকাশ হবে না'),
             'planned' => $p->tries > 0 ? 'লেখা তৈরি হয়নি ('.\App\Support\Bn::num((string) $p->tries).' বার চেষ্টা'.($p->tries >= 3 ? '; আর চেষ্টা হবে না' : '').')' : 'অপেক্ষায় (ঘণ্টায় একটি করে লেখা হয়)',
             'drafted' => 'লেখা তৈরি; যাচাই চলছে',

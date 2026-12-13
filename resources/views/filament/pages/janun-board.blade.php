@@ -41,9 +41,11 @@
                         <td>
                             @if ($p->status === 'published')<a class="hp-j-link" href="{{ $p->url() }}" target="_blank" rel="noopener">{{ $p->title }}</a>@else<b>{{ $p->title }}</b>@endif
                             <div class="hp-j-why">{{ $sec[$p->section] ?? $p->section }}@if ($why = \App\Filament\Pages\JanunBoard::reason($p)) · {{ $why }}@endif</div>
-                            @if ($p->status === 'held')
+                            @if (in_array($p->status, \App\Filament\Pages\JanunEdit::EDITABLE, true))
                                 <div style="margin-top:.4rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
-                                    <a class="hp-j-link" href="{{ route('janun.preview', $p) }}/" target="_blank" rel="noopener">{{ __('খসড়া দেখুন') }}</a>
+                                    {{-- D421: every written page can be changed by the owner --}}
+                                    <a class="hp-j-chip hp-j-navy" href="{{ \App\Filament\Pages\JanunEdit::getUrl(['id' => $p->id]) }}">{{ __('সম্পাদনা করুন') }}</a>
+                                    @if ($p->status !== 'published')<a class="hp-j-link" href="{{ route('janun.preview', $p) }}/" target="_blank" rel="noopener">{{ __('খসড়া দেখুন') }}</a>@endif
                                     @if (\App\Filament\Pages\JanunBoard::canApprove($p))
                                         <button type="button" class="hp-j-chip hp-j-red" wire:click="approve({{ $p->id }})" wire:confirm="{{ __('খসড়াটি পড়েছেন? যাচাইয়ে না টেকা মন্ত্রও যেমন আছে তেমনই প্রকাশ হবে।') }}">{{ __('প্রকাশ করুন') }}</button>
                                     @endif

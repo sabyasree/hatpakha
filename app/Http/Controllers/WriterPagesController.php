@@ -69,6 +69,42 @@ class WriterPagesController extends Controller
         return view('golpo-kobita-likhun', compact('seo', 'pieces', 'writers'));
     }
 
+    /**
+     * D422 (owner: "need page in english and bengali - author profile page and lekhoker pata, which explains how to do
+     * it, it is free, how it looks; this will be marketing page for author profile, also for SEO"): /lekhoker-pata/ and
+     * /author-profile/, one page in two languages (hreflang pair). Every line is a fact about লেখকের ঘর (D337) as it
+     * works today; "how it looks" is a labelled drawing plus links to real writers' pages, never an invented writer.
+     */
+    public function ghorGuide(string $lang)
+    {
+        $en = $lang === 'en';
+        // three real writers whose page is filled in (photo, their own line, 3+ pieces); ids only in the cache (D18)
+        $ids = \Illuminate\Support\Facades\Cache::remember('hp.ghor-guide.examples', 86400, fn () => Author::where('is_desk', false)
+            ->where('published_count', '>=', 3)->whereNotNull('avatar_path')->whereNotNull('home_line')->where('home_line', '!=', '')
+            ->orderByDesc('published_count')->limit(12)->pluck('id')->all());
+        $examples = Author::whereIn('id', $ids)->get()
+            ->filter(fn ($a) => $a->homeLinePost?->isLive() && $a->posts()->published()->exists())
+            ->sortByDesc('published_count')->take(3)->values();
+        $writers = \Illuminate\Support\Facades\Cache::remember('hp.write.writers', 86400, fn () => Author::where('published_count', '>', 0)->count());
+        $bn = Url::to('/lekhoker-pata');
+        $enUrl = Url::to('/author-profile');
+        $seo = $en
+            ? new Seo(
+                title: 'Free Author Profile Page for Bengali Writers | Hatpakha',
+                description: 'Publish a story or poem in Hatpakha and get your own free author page: your photo, a line from your work, all your pieces, a publication list with ISSN, certificates and a visiting card.',
+                canonical: $enUrl, lang: 'en', alternates: ['bn' => $bn],
+                jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Author profile page', $enUrl]])],
+            )
+            : new Seo(
+                title: 'লেখকের পাতা: বিনামূল্যে নিজের লেখক প্রোফাইল (লেখকের ঘর)',
+                description: 'হাতপাখায় একটি লেখা প্রকাশ হলেই বিনামূল্যে নিজের লেখকের পাতা: ছবি, নিজের লেখার একটি লাইন, সব লেখা, ISSN-সহ প্রকাশিত লেখার তালিকা, শংসাপত্র, ভিজিটিং কার্ড।',
+                canonical: $bn, alternates: ['en' => $enUrl],
+                jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['লেখকের পাতা', $bn]])],
+            );
+
+        return view($en ? 'author-profile' : 'lekhoker-pata', compact('seo', 'examples', 'writers'));
+    }
+
     /** /lekhar-dak/: coming issues, this week's পাঠকের কলম, open contests and the editor's wish list. Real data only. */
     public function calls()
     {

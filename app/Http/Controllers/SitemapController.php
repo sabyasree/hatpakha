@@ -158,6 +158,8 @@ class SitemapController extends Controller
                 ->push(['loc' => Url::to('/lekhar-dak'), 'lastmod' => now()->startOfDay(), 'image' => null])   // লেখার ডাক (2026-11-24)
                 ->push(['loc' => Url::to('/golpo-kobita-likhun'), 'lastmod' => null, 'image' => null])   // for writers who search (2026-11-28)
                 ->push(['loc' => Url::to('/hatpakhay-ki-ache'), 'lastmod' => null, 'image' => null])   // what Hatpakha offers (2026-11-29)
+                ->push(['loc' => Url::to('/lekhoker-pata'), 'lastmod' => null, 'image' => null])   // D422
+                ->push(['loc' => Url::to('/author-profile'), 'lastmod' => null, 'image' => null])   // D422, English
                 ->concat(\App\Support\Gitanjali::sitemap())   // the Gitanjali study pages, in English
                 ->concat(self::janun()),   // D301: জেনে রাখুন, only what is live
             $type === 'issues' => Issue::live()->get()->map(fn ($i) => ['loc' => $i->url(), 'lastmod' => $i->updated_at, 'image' => null]),

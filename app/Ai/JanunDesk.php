@@ -42,7 +42,9 @@ final class JanunDesk
         HolidayDesk::run($now);   // D314: government holiday lists, once their notice is out
         GreetingDesk::run($now);   // D315: festival greetings, one set a day, shown once checked
         NameDesk::run($now);   // D316: baby names: a page being checked, or one new page a day
-        if ($p = JanunPage::where('status', 'drafted')->orderBy('id')->first()) {
+        if (self::compareAsked($now)) {
+            // D424: the owner asked to see the sources' wording of a held mantra: that is this run's work
+        } elseif ($p = JanunPage::where('status', 'drafted')->orderBy('id')->first()) {
             self::check($p, $now);
         } elseif (self::retryMantras($now)) {
             // a mantra page found its mantras: that is this hour's work
@@ -264,7 +266,8 @@ final class JanunDesk
                     $r = [];   // D392: held under the two-page rule: tried again now, with fresh tries
                 }
 
-                return self::promisesMantra($p) && self::mantraCount((array) $p->body) === 0 && ($r['n'] ?? 0) < 4
+                // D421: a page the owner has edited is theirs: its mantras are never written again by the desk
+                return empty(((array) $p->check)['edited']) && self::promisesMantra($p) && self::mantraCount((array) $p->body) === 0 && ($r['n'] ?? 0) < 4
                     && (empty($r['at']) || CarbonImmutable::parse($r['at'])->lessThanOrEqualTo($now->subDays(7)));
             });
         if (! $p) {
@@ -301,6 +304,43 @@ final class JanunDesk
         $p->save();
 
         return self::noteRetry($p, $now, $kept);
+    }
+
+    /**
+     * D424: the owner, in the page editor, asks what the well-known pages print for the mantras that did not pass. The
+     * same search and the same opening of each page as the check, but nothing on the page changes: the wordings are kept
+     * in check.mantras for the owner to compare and choose from. Asked in the editor, done on the next run.
+     */
+    public static function askCompare(JanunPage $p, string $by): void
+    {
+        $check = (array) $p->check;
+        $check['compare'] = ['asked' => now()->toIso8601String(), 'by' => $by];
+        $p->forceFill(['check' => $check])->save();
+    }
+
+    private static function compareAsked(CarbonImmutable $now): bool
+    {
+        $p = JanunPage::whereIn('status', ['held', 'scheduled', 'published'])->where('kind', 'guide')->orderBy('id')->get()
+            ->first(fn ($p) => ! empty(((array) $p->check)['compare']['asked']) && empty(((array) $p->check)['compare']['done']));
+        if (! $p) {
+            return false;
+        }
+        $tmp = (array) $p->body;
+        foreach ((array) ($tmp['sections'] ?? []) as $i => $s) {
+            $tmp['sections'][$i]['mantras'] = array_values((array) ($s['unchecked'] ?? []));
+            unset($tmp['sections'][$i]['unchecked']);
+        }
+        $check = (array) $p->check;
+        $result = self::mantraCount($tmp) > 0 ? self::checkMantras($tmp) : [];
+        if ($result === null) {
+            return true;   // the search did not work: tried again on the next run
+        }
+        $check['mantras'] = $result ?: (array) ($check['mantras'] ?? []);
+        $check['compare']['done'] = $now->toIso8601String();
+        $p->forceFill(['check' => $check])->save();
+        AuditLog::record('janun.mantra_compare', null, ['key' => $p->key]);
+
+        return true;
     }
 
     private static function noteRetry(JanunPage $p, CarbonImmutable $now, int $kept): bool
@@ -497,8 +537,19 @@ final class JanunDesk
                     }
                 }
                 $ok = count($found) >= 1;
+                // D424 (owner: "I need to see the difference… if I feel one is correct, I can choose"): every page's own
+                // wording is kept for the editor, with whether our server could open that page and found it there
+                $versions = $matches->map(function ($x) use ($pages) {
+                    $host = preg_replace('/^www\./', '', strtolower((string) parse_url((string) $x['url'], PHP_URL_HOST)));
+                    $t = mb_substr(trim(strip_tags((string) ($x['text'] ?? ''))), 0, 2000);
+                    $opened = isset($pages[$host]);
+
+                    return ['site' => $host, 'url' => (string) $x['url'], 'text' => $t, 'opened' => $opened,
+                        'carries' => $opened && mb_strlen(self::letters($t)) >= 8 && str_contains($pages[$host][1], self::letters($t))];
+                })->filter(fn ($v) => $v['site'] !== '' && ! str_contains($v['site'], 'hatpakha') && $v['text'] !== '')->take(4)->values()->all();
                 $out[] = ['name' => $m['name'], 'kept' => $ok, 'sites' => array_keys($found), 'as_sources' => $ok && $text !== (string) $m['text'],
-                    'seen_on' => array_keys($pages), 'note' => mb_substr(trim((string) ($d['different'] ?? '')), 0, 300)];
+                    'seen_on' => array_keys($pages), 'note' => mb_substr(trim((string) ($d['different'] ?? '')), 0, 300),
+                    'draft' => (string) $m['text'], 'versions' => $versions];
                 if ($ok) {
                     $keep[] = ['text' => $text] + $m + ['checked_on' => array_keys($found), 'checked_urls' => array_values($found)];
                 } else {

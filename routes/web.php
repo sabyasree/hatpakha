@@ -238,6 +238,8 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmailVerified::class])->gr
 });
 Route::get('/hatpakhay-ki-ache', [\App\Http\Controllers\WriterPagesController::class, 'features'])->name('features');   // what Hatpakha offers (2026-11-29)
 Route::get('/golpo-kobita-likhun', [\App\Http\Controllers\WriterPagesController::class, 'write'])->name('write');   // search: "golpo lekhar website" (2026-11-28)
+Route::get('/lekhoker-pata', [\App\Http\Controllers\WriterPagesController::class, 'ghorGuide'])->defaults('lang', 'bn')->name('ghor.guide');   // D422: what a writer's own page is, in Bengali
+Route::get('/author-profile', [\App\Http\Controllers\WriterPagesController::class, 'ghorGuide'])->defaults('lang', 'en')->name('ghor.guide.en');   // D422: the same in English
 Route::get('/lekhok-porichiti/{slug}', [\App\Http\Controllers\WriterPagesController::class, 'profile'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.porichiti');
 Route::get('/lekhok-porichiti/{slug}/card', [\App\Http\Controllers\WriterPagesController::class, 'card'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.card');   // ভিজিটিং কার্ড (D337)
 // লেখকের ঘর (D337): the short address writers print and say aloud; always a 301 to the writer page (the canonical one)

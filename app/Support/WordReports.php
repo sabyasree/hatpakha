@@ -76,7 +76,8 @@ final class WordReports
             [$game, $word] = explode('|', $key, 2);
             $choice = isset(WordChoice::GAMES[$game]);
             $k = $choice ? WordChoice::answerKey($game) : ($game === 'riddle' ? 1 : 0);
-            $list = $game === 'probad' ? Proverbs::all(now('Asia/Kolkata')->addDay()) : ($choice ? WordChoice::all($game, now('Asia/Kolkata')->addDay()) : WordGame::listFor($game, now('Asia/Kolkata')->addDay()));
+            $tomorrow = now('Asia/Kolkata')->addDay();
+            $list = $game === 'probad' ? Proverbs::all($tomorrow) : ($choice ? WordChoice::all($game, $tomorrow) : self::gameLists($game, $tomorrow));
             $row = collect($list)->first(fn ($x) => $x && $x[$k] === $word);
             if (! $row) {   // already changed or taken out
                 DB::table('word_reports')->whereIn('id', $reports->pluck('id'))->update(['status' => 'kept', 'outcome' => 'আগেই বদলানো হয়েছে', 'updated_at' => now()]);
@@ -120,6 +121,26 @@ final class WordReports
         }
 
         return $done;
+    }
+
+    /**
+     * Every list a reported শব্দ-খেলা word or ধাঁধা can come from, with the corrections already made: the everyday
+     * list, the harder one, and the festival words (D331). Owner, 2026-12-13 ("yes, fix it"): a report on a harder or
+     * a festival word used to be closed as "already changed" because only the everyday list was searched.
+     */
+    private static function gameLists(string $game, \Illuminate\Support\Carbon $day): array
+    {
+        $riddle = $game === 'riddle';
+        $festival = [];
+        foreach (GameFestival::content() as $f) {
+            $festival = array_merge($festival, (array) ($f[$riddle ? 'riddles' : 'words'] ?? []));
+        }
+
+        return array_merge(
+            WordGame::listFor($riddle ? 'riddle' : 'word', $day),
+            WordGame::listFor($riddle ? 'riddle2' : 'hard', $day),
+            GameFestival::fixed($festival, $riddle ? 'riddle' : 'word', $day),
+        );
     }
 
     private static function apply(string $game, string $word, string $clue, array $v, array $reportIds): void

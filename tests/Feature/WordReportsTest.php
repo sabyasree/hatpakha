@@ -15,8 +15,16 @@ class WordReportsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // an ordinary day: around a festival the day's game swaps in festival words (2026-12-13 failed)
+        \Illuminate\Support\Carbon::setTestNow('2026-12-05 10:00:00');
+    }
+
     protected function tearDown(): void
     {
+        \Illuminate\Support\Carbon::setTestNow();
         Claude::$fake = null;
         Cache::forget('hp.wordfixes');
         parent::tearDown();
@@ -83,5 +91,31 @@ class WordReportsTest extends TestCase
         $this->assertSame(1, WordReports::review());
         $this->assertNotSame($r['answer'], WordGame::riddle(now('Asia/Kolkata')->addDay()->startOfDay())['words'][0]['answer'] === $r['answer'] ? 'same' : $r['answer'].'-gone');
         $this->assertFalse(collect(WordGame::riddles(now('Asia/Kolkata')->addDay()))->pluck(1)->contains($r['answer']));
+    }
+
+    public function test_a_festival_word_and_a_harder_word_are_looked_at_too_and_corrected_from_the_next_day(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-14 10:00:00');   // বিজয় দিবস week (16 December)
+        config(['ai.enabled' => true, 'ai.anthropic.key' => 'k']);
+        $fw = \App\Support\GameFestival::word(now('Asia/Kolkata'));
+        $this->assertNotNull($fw, 'A festival week');
+        $today = WordGame::day();
+        $this->assertContains($fw[0], array_column($today['words'], 'answer'));
+        $hard = $today['words'][4];
+        $this->assertNotSame($fw[0], $hard['answer']);
+        foreach ([$fw[0], $hard['answer']] as $i => $w) {
+            $this->postJson('/khela/report', ['game' => 'word', 'word' => $w, 'reason' => 'clue'])->assertOk();
+        }
+        Claude::$fake = fn () => ['entries' => [
+            ['key' => 'word|'.$fw[0], 'verdict' => 'fix', 'word' => '', 'clue' => 'নতুন পরিষ্কার সূত্র', 'why' => 'সূত্রটি অস্পষ্ট'],
+            ['key' => 'word|'.$hard['answer'], 'verdict' => 'keep', 'word' => '', 'clue' => '', 'why' => 'ঠিকই আছে'],
+        ]];
+        $this->assertSame(2, WordReports::review(), 'Neither is closed as "already changed"');
+        $this->assertSame(['fixed', 'kept'], DB::table('word_reports')->orderBy('id')->pluck('status')->all());
+
+        Cache::forget('hp.wordfixes');
+        $this->assertSame($today, WordGame::day(), 'Today\'s game never changes');
+        $words = \App\Support\GameFestival::current(now('Asia/Kolkata')->addDay())['words'];
+        $this->assertSame('নতুন পরিষ্কার সূত্র', collect($words)->firstWhere(0, $fw[0])[1], 'From tomorrow, and next year');
     }
 }
