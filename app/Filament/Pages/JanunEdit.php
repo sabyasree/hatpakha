@@ -228,10 +228,130 @@ class JanunEdit extends Page
         Notification::make()->{$ok ? 'success' : 'warning'}()->title($ok ? __('প্রকাশ হয়েছে') : __('প্রকাশ করা গেল না'))->send();
     }
 
+    /**
+     * D424 (owner: "If it is held, then I need to see the difference. The 2 mantras I need to review; if I feel one is
+     * correct, I can choose"). The mantra that did not pass, the AI's wording and each well-known page's own wording,
+     * side by side with the differences marked; the owner picks one and it becomes the page's mantra (saved at once).
+     * @return list<array{i: int, j: int, m: array, versions: list<array>, note: string}>
+     */
+    public function waiting(): array
+    {
+        $p = $this->page();
+        $found = collect((array) (((array) $p->check)['mantras'] ?? []))->keyBy('name');
+        $out = [];
+        foreach ((array) ($this->data['body']['sections'] ?? []) as $i => $s) {
+            foreach ((array) ($s['unchecked'] ?? []) as $j => $m) {
+                $r = (array) ($found[$m['name'] ?? ''] ?? []);
+                $versions = collect((array) ($r['versions'] ?? []))
+                    ->reject(fn ($v) => JanunDesk::letters((string) $v['text']) === JanunDesk::letters((string) ($m['text'] ?? '')))
+                    ->unique(fn ($v) => JanunDesk::letters((string) $v['text']))->values()->all();
+                $out[] = ['i' => $i, 'j' => $j, 'm' => $m, 'versions' => $versions, 'note' => (string) ($r['note'] ?? ''),
+                    'same' => collect((array) ($r['versions'] ?? []))->filter(fn ($v) => JanunDesk::letters((string) $v['text']) === JanunDesk::letters((string) ($m['text'] ?? '')))->pluck('site')->unique()->values()->all()];
+            }
+        }
+
+        return $out;
+    }
+
+    /** Ask for the sources' wording (done on the next run of the desk, a few minutes). */
+    public function askCompare(): void
+    {
+        abort_unless(self::canAccess(), 403);
+        JanunDesk::askCompare($this->page(), (string) auth()->user()->name);
+        Notification::make()->success()->title(__('খোঁজা শুরু হবে। ১০–২০ মিনিট পরে এই পাতাটি আবার খুলুন।'))->send();
+    }
+
+    /** The owner chooses a wording ($v: a page's version, or -1 for the AI's): it becomes a mantra of the page, saved now. */
+    public function chooseMantra(int $i, int $j, int $v): void
+    {
+        abort_unless(self::canAccess(), 403);
+        $m = $this->data['body']['sections'][$i]['unchecked'][$j] ?? null;
+        if (! is_array($m)) {
+            return;
+        }
+        $pick = collect($this->waiting())->first(fn ($w) => $w['i'] === $i && $w['j'] === $j);
+        $version = $v >= 0 ? ($pick['versions'][$v] ?? null) : null;
+        if ($v >= 0 && ! $version) {
+            return;
+        }
+        if ($version) {
+            $m['text'] = (string) $version['text'];
+            $m['checked_on'] = [$version['site']];
+            $m['checked_urls'] = [$version['url']];
+        }
+        $m['chosen'] = ['by' => (string) auth()->user()->name, 'at' => now()->toIso8601String(), 'from' => $version['url'] ?? 'draft'];
+        $this->data['body']['sections'][$i]['mantras'][] = $m;
+        array_splice($this->data['body']['sections'][$i]['unchecked'], $j, 1);
+        $this->rev++;
+        AuditLog::record('janun.mantra_chosen', null, ['key' => $this->page()->key, 'name' => $m['name'] ?? '', 'from' => $m['chosen']['from']]);
+        $this->save();
+        $p = $this->page();   // the board stops listing it as left out
+        $check = (array) $p->check;
+        $check['mantras'] = collect((array) ($check['mantras'] ?? []))->map(fn ($r) => ($r['name'] ?? null) === ($m['name'] ?? '') ? ['chosen' => true] + $r : $r)->all();
+        $p->forceFill(['check' => $check])->save();
+    }
+
+    /** The owner leaves a waiting mantra out: it is taken off the page (saved now), so publishing never shows it. */
+    public function dropMantra(int $i, int $j): void
+    {
+        abort_unless(self::canAccess(), 403);
+        $m = $this->data['body']['sections'][$i]['unchecked'][$j] ?? null;
+        if (! is_array($m)) {
+            return;
+        }
+        array_splice($this->data['body']['sections'][$i]['unchecked'], $j, 1);
+        $this->rev++;
+        AuditLog::record('janun.mantra_dropped', null, ['key' => $this->page()->key, 'name' => $m['name'] ?? '']);
+        $this->save();
+    }
+
+    /**
+     * Words of $other, each marked when it is not in $base (by letters only: punctuation and spaces do not count). The
+     * longest common run of words is kept; everything else is a difference. Line breaks are kept as "\n" items.
+     * @return list<array{0: string, 1: bool}>
+     */
+    public static function diff(string $base, string $other): array
+    {
+        $tok = fn (string $t) => array_values(array_filter(preg_split('/[ \t]+|(\n)/u', str_replace("\r", '', $t), -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY), fn ($w) => $w !== ''));
+        $a = array_map(fn ($w) => JanunDesk::letters($w), array_filter($tok($base), fn ($w) => $w !== "\n"));
+        $a = array_values(array_filter($a, fn ($w) => $w !== ''));
+        $b = $tok($other);
+        $bk = array_map(fn ($w) => $w === "\n" ? null : JanunDesk::letters($w), $b);
+        $n = count($a);
+        $m = count($b);
+        $L = array_fill(0, $n + 1, array_fill(0, $m + 1, 0));
+        for ($x = $n - 1; $x >= 0; $x--) {
+            for ($y = $m - 1; $y >= 0; $y--) {
+                $L[$x][$y] = $bk[$y] !== null && $bk[$y] !== '' && $a[$x] === $bk[$y] ? $L[$x + 1][$y + 1] + 1 : max($L[$x + 1][$y], $L[$x][$y + 1]);
+            }
+        }
+        $out = [];
+        $x = 0;
+        $y = 0;
+        while ($y < $m) {
+            if ($bk[$y] === null || $bk[$y] === '') {
+                $out[] = [$b[$y], false];   // a line break or punctuation alone
+                $y++;
+            } elseif ($x < $n && $a[$x] === $bk[$y]) {
+                $out[] = [$b[$y], false];
+                $x++;
+                $y++;
+            } elseif ($x < $n && $L[$x + 1][$y] >= $L[$x][$y + 1]) {
+                $x++;   // a word of $base that $other does not have
+            } else {
+                $out[] = [$b[$y], true];
+                $y++;
+            }
+        }
+
+        return $out;
+    }
+
     protected function getViewData(): array
     {
         $p = $this->page();
 
-        return ['p' => $p, 'schema' => self::schema($p->kind), 'editable' => in_array($p->status, self::EDITABLE, true), 'reason' => JanunBoard::reason($p)];
+        return ['p' => $p, 'schema' => self::schema($p->kind), 'editable' => in_array($p->status, self::EDITABLE, true), 'reason' => JanunBoard::reason($p),
+            'waiting' => in_array($p->status, self::EDITABLE, true) ? $this->waiting() : [], 'compare' => (array) (((array) $p->check)['compare'] ?? [])];
     }
 }

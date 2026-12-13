@@ -19,6 +19,23 @@
         .hp-e-group > .hp-e-label { font-size: 1.05rem; }
         .hp-e-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; padding: .7rem 0; background: inherit; }
         .hp-e-note { font-size: .88rem; opacity: .85; }
+        .hp-c-wrap { border: 2px dashed #CB1B32; }
+        .hp-c-h { font-size: 1.2rem; font-weight: 800; }
+        .hp-c-p { margin-top: .4rem; font-size: 1rem; line-height: 1.6; }
+        .hp-c-wait { margin-top: .6rem; font-weight: 700; color: #CB1B32; }
+        .hp-c-one { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); }
+        .hp-c-name { font-size: 1.1rem; font-weight: 800; }
+        .hp-c-grid { display: grid; gap: .8rem; margin-top: .6rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+        .hp-c-card { display: flex; flex-direction: column; gap: .45rem; border: 1px solid rgba(127,127,127,.35); border-radius: .9rem; padding: .9rem; }
+        .hp-c-card .hp-e-btn { align-self: flex-start; margin-top: auto; }
+        .hp-c-ai { border: 2px solid #13212C; }
+        .hp-c-src { font-weight: 800; }
+        .hp-c-link { text-decoration: underline; font-weight: 700; }
+        .hp-c-text { white-space: pre-line; font-size: 1.15rem; line-height: 1.9; font-weight: 600; }
+        .hp-c-mark { background: #FBEBD8; color: #CB1B32; text-decoration: underline; text-underline-offset: 3px; border-radius: .2rem; padding: 0 .1rem; }
+        .hp-c-ok { font-size: .92rem; font-weight: 700; color: #1A86C2; }
+        .hp-c-warn { font-size: .92rem; font-weight: 700; color: #CB1B32; }
+        .hp-c-note { font-size: .9rem; opacity: .85; }
     </style>
 
     <div class="hp-e-box">
@@ -34,6 +51,9 @@
     @if (! $editable)
         <div class="hp-e-box"><p>{{ $p->status === 'planned' ? __('এই পাতাটি এখনও লেখা হয়নি। লেখা হয়ে যাচাইয়ের পরে এখানে বদলানো যাবে।') : __('এই পাতাটির যাচাই চলছে। যাচাই শেষ হলে এখানে বদলানো যাবে।') }}</p></div>
     @else
+        @if ($waiting)
+            @include('filament.pages.janun-edit.compare', ['waiting' => $waiting, 'compare' => $compare, 'rev' => $rev])
+        @endif
         <form wire:submit="save" class="hp-e-box" wire:key="form-{{ $rev }}">
             <label class="hp-e-label" for="hp-e-title">{{ __('পাতার নাম (পাতার উপরে বড় করে)') }}</label>
             <input id="hp-e-title" class="hp-e-in" type="text" maxlength="200" wire:model="data.title">

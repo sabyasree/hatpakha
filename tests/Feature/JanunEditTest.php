@@ -96,4 +96,55 @@ class JanunEditTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => Role::Editor]));
         Livewire::test(JanunEdit::class, ['id' => $p->id])->assertForbidden();
     }
+
+    /** D424 (owner: "I need to see the difference… if I feel one is correct, I can choose"). */
+    public function test_the_owner_compares_the_sources_wording_and_chooses_one(): void
+    {
+        $p = $this->mantraPage();
+        $body = $p->body;
+        $body['sections'][0]['unchecked'] = [
+            ['name' => 'পুষ্পাঞ্জলি মন্ত্র', 'text' => "ওঁ ভদ্রকাল্যৈ নমো নিত্যং\nসরস্বত্যৈ নমো নমঃ।", 'roman' => '', 'meaning' => 'প্রণাম', 'english' => ''],
+            ['name' => 'প্রণাম মন্ত্র', 'text' => 'ওঁ সরস্বতি মহাভাগে', 'roman' => '', 'meaning' => 'হে দেবী', 'english' => ''],
+        ];
+        $p->forceFill(['body' => $body])->save();
+
+        // nothing fetched yet: the owner asks, the desk's next run fetches; the page's own text never changes
+        config(['ai.enabled' => true, 'ai.anthropic.key' => 'k']);
+        \App\Ai\JanunDesk::$resolve = fn ($host) => ['93.184.216.34'];
+        \Illuminate\Support\Facades\Http::fake([
+            'https://a.org/*' => \Illuminate\Support\Facades\Http::response('<p>ওঁ ভদ্রকাল্যৈ নমো নিত্যং, সরস্বত্যৈ নমো নমঃ। বেদ-বেদাঙ্গ</p>'),
+            'https://b.in/*' => \Illuminate\Support\Facades\Http::response('<p>অন্য লেখা</p>'),
+            '*' => \Illuminate\Support\Facades\Http::response('', 404),
+        ]);
+        \App\Ai\Claude::$fake = fn ($purpose, $user) => str_contains($user, 'পুষ্পাঞ্জলি')
+            ? ['exact_matches' => [['url' => 'https://a.org/x', 'text' => "ওঁ ভদ্রকাল্যৈ নমো নিত্যং\nসরস্বত্যৈ নমো নমঃ। বেদ-বেদাঙ্গ"], ['url' => 'https://b.in/y', 'text' => "ওঁ ভদ্রকাল্যৈ নমো নিত্যং\nসরস্বত্যৈ নমো নমো নমঃ।"]], 'different' => 'একটি সাইটে নমো একবার বেশি']
+            : (str_contains($user, '<mantra') ? ['exact_matches' => []] : null);
+        $page = Livewire::test(JanunEdit::class, ['id' => $p->id])->assertSee('মিলিয়ে দেখে বেছে নিন')->assertSee('ওয়েবসাইটের লেখা খুঁজে আনুন')->call('askCompare');
+        $page->assertSee('ওয়েবসাইটে খোঁজা চলছে');
+        \App\Ai\JanunDesk::run(CarbonImmutable::parse('2026-12-14 12:00', 'Asia/Kolkata'));
+        $p->refresh();
+        $this->assertSame('held', $p->status);
+        $this->assertCount(2, $p->body['sections'][0]['unchecked'], 'The page itself is not changed by the search');
+        $v = collect($p->check['mantras'])->firstWhere('name', 'পুষ্পাঞ্জলি মন্ত্র')['versions'];
+        $this->assertSame([['a.org', true, true], ['b.in', true, false]], array_map(fn ($x) => [$x['site'], $x['opened'], $x['carries']], $v));
+        \App\Ai\Claude::$fake = null;
+
+        // the differences are marked: b.in has one নমো more, a.org two more words
+        $marks = JanunEdit::diff("ওঁ ভদ্রকাল্যৈ নমো নিত্যং\nসরস্বত্যৈ নমো নমঃ।", $v[1]['text']);
+        $this->assertSame(['নমো'], array_column(array_filter($marks, fn ($m) => $m[1]), 0));
+        Livewire::test(JanunEdit::class, ['id' => $p->id])
+            ->assertSee('a.org')->assertSee('অক্ষরে অক্ষরে পেয়েছে')->assertSee('হুবহু পাওয়া যায়নি')->assertSee('<mark class="hp-c-mark">বেদ-বেদাঙ্গ</mark>', false)
+            ->call('chooseMantra', 0, 0, 0)    // a.org's wording for the first
+            ->call('dropMantra', 0, 0)         // the second is left out
+            ->call('publish');
+        $p->refresh();
+        $this->assertSame('published', $p->status, 'One chosen mantra is enough to publish');
+        $m = $p->body['sections'][0]['mantras'][0];
+        $this->assertSame("ওঁ ভদ্রকাল্যৈ নমো নিত্যং\nসরস্বত্যৈ নমো নমঃ। বেদ-বেদাঙ্গ", $m['text']);
+        $this->assertSame(['a.org'], $m['checked_on']);
+        $this->assertSame('https://a.org/x', $m['chosen']['from']);
+        $this->assertCount(1, $p->body['sections'][0]['mantras'], 'The mantra left out is not published');
+        $this->assertStringNotContainsString('পুষ্পাঞ্জলি মন্ত্র', JanunBoard::reason($p));
+        \App\Ai\JanunDesk::$resolve = null;
+    }
 }

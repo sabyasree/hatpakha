@@ -94,7 +94,7 @@ class JanunBoard extends Page
         if (($c['removed'] ?? 0) > 0) {
             $parts[] = \App\Support\Bn::num((string) $c['removed']).'টি অংশ যাচাইয়ে ভুল বা অনিশ্চিত, তাই বাদ';
         }
-        $dropped = collect((array) ($c['mantras'] ?? []))->where('kept', false)->pluck('name');
+        $dropped = collect((array) ($c['mantras'] ?? []))->where('kept', false)->reject(fn ($r) => ! empty($r['chosen']))->pluck('name');   // D424: one the owner chose is not left out
         if ($dropped->isNotEmpty()) {
             $parts[] = 'মন্ত্র বাদ (কোনো পরিচিত সূত্রে হুবহু মেলেনি): '.$dropped->implode(', ');
         }
