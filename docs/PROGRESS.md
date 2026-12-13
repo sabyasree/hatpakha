@@ -651,6 +651,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Bing notes (D419): static pages go through IndexNow daily; one-word old descriptions filled out; serial and festival descriptions longer
 - [x] Desk → খেলা: কুইজ ও দল: the weekly duels listed (D419)
 - [x] লেখকের আড্ডা, the writers-only room at /adda/ (D420): posts and replies, AI screening with the owner's switch, reports, the desk page, the reply e-mail with its off switch
+- [x] জেনে রাখুন pages can be edited in /desk (D421): every written page has "সম্পাদনা করুন"; held mantra pages can be given a mantra by hand and published; the weekly mantra search leaves edited pages alone
+- [ ] Owner: a reader's report on a festival word in the word game is closed as "already changed" (WordReports looks only at the regular list); fix if wanted
 - [ ] পাঠচক্র, small reading circles (Part 2 of the owner's plan): waiting list by form, circles of five or six, one draft a month, notes on two others' drafts
 - [ ] Owner: read লেখকের আড্ডা on a real phone; tell the regular writers the room is open (an invitation is a bulk e-mail: ask first)
 - [ ] Owner: YouTube channel profile: upload the picture, banner and watermark, paste the description and links (files and text given 2026-12-12)

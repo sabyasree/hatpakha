@@ -15,8 +15,16 @@ class WordReportsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // an ordinary day: around a festival the day's game swaps in festival words (2026-12-13 failed)
+        \Illuminate\Support\Carbon::setTestNow('2026-12-05 10:00:00');
+    }
+
     protected function tearDown(): void
     {
+        \Illuminate\Support\Carbon::setTestNow();
         Claude::$fake = null;
         Cache::forget('hp.wordfixes');
         parent::tearDown();

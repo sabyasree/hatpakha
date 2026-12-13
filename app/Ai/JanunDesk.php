@@ -264,7 +264,8 @@ final class JanunDesk
                     $r = [];   // D392: held under the two-page rule: tried again now, with fresh tries
                 }
 
-                return self::promisesMantra($p) && self::mantraCount((array) $p->body) === 0 && ($r['n'] ?? 0) < 4
+                // D421: a page the owner has edited is theirs: its mantras are never written again by the desk
+                return empty(((array) $p->check)['edited']) && self::promisesMantra($p) && self::mantraCount((array) $p->body) === 0 && ($r['n'] ?? 0) < 4
                     && (empty($r['at']) || CarbonImmutable::parse($r['at'])->lessThanOrEqualTo($now->subDays(7)));
             });
         if (! $p) {
