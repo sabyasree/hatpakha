@@ -81,12 +81,43 @@ final class GameFestival
                 $f = Carbon::parse($date, 'Asia/Kolkata');
                 $offset = (int) $f->diffInDays($day, false);
                 if ($offset >= -self::BEFORE && $offset <= self::AFTER) {
-                    return ['slug' => $slug, 'day' => $date, 'offset' => $offset + self::BEFORE] + $content[$slug] + ['line' => '', 'words' => [], 'riddles' => []];
+                    $f = ['slug' => $slug, 'day' => $date, 'offset' => $offset + self::BEFORE] + $content[$slug] + ['line' => '', 'words' => [], 'riddles' => []];
+                    // a reported festival word or riddle, corrected or taken out, from the day after the decision
+                    $f['words'] = self::fixed((array) $f['words'], 'word', $day);
+                    $f['riddles'] = self::fixed((array) $f['riddles'], 'riddle', $day);
+
+                    return $f;
                 }
             }
         }
 
         return null;
+    }
+
+    /**
+     * Festival entries with the players' reports applied (WordReports): a replaced word or clue is swapped in, a removed
+     * one left out. $game: 'word' ([word, clue]) or 'riddle' ([riddle, answer]).
+     * @param list<array> $entries
+     * @return list<array>
+     */
+    public static function fixed(array $entries, string $game, Carbon $day): array
+    {
+        $fixes = WordGame::fixes($game, $day);
+        if (! $fixes) {
+            return array_values($entries);
+        }
+        $k = $game === 'riddle' ? 1 : 0;
+        $out = [];
+        foreach ($entries as $e) {
+            $f = $fixes[$e[$k] ?? ''] ?? null;
+            if (! $f) {
+                $out[] = $e;
+            } elseif ($f['action'] !== 'remove') {
+                $out[] = $game === 'riddle' ? [$f['new_clue'] ?: $e[0], $f['new_word'] ?: $e[1]] : [$f['new_word'] ?: $e[0], $f['new_clue'] ?: $e[1]];
+            }
+        }
+
+        return $out;
     }
 
     /** The festival word of a day ([word, clue]) or null. */
