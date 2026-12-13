@@ -3753,5 +3753,22 @@
     "পাতাটি আমাদের সার্ভার খুলতে পারেনি। লিংক খুলে নিজে মিলিয়ে নিন।": "Our server could not open the page. Open the link and compare it yourself.",
     ":n জায়গায় আলাদা (দাগানো)": "Different in :n places (marked)",
     "শব্দে কোনো তফাত নেই, শুধু যতিচিহ্ন বা ফাঁকে": "No difference in the words, only in punctuation or spacing",
-    ":site-এর লেখাটি পাতার মন্ত্র হবে। ঠিক?": "The wording from :site will be the page's mantra. All right?"
+    ":site-এর লেখাটি পাতার মন্ত্র হবে। ঠিক?": "The wording from :site will be the page's mantra. All right?",
+    "একক লেখা করুন": "Make it a single piece",
+    "একক লেখা হিসেবে নিন": "Take as a single piece",
+    "একক লেখা হিসেবে নেবেন?": "Take it as a single piece?",
+    "ধারাবাহিক নয়, একক লেখা হিসেবে নিন": "Not a serial: take it as a single piece",
+    "ধারাবাহিক নয়, একক লেখা: ": "Not a serial, a single piece: ",
+    "ধারাবাহিকের প্রস্তাব বাতিল": "Decline the serial proposal",
+    "প্রথম পর্বটি “লেখা” পাতায় অপেক্ষায় আছে। সেটি মনোনীত করলে ধারাবাহিক শুরু হবে। ধারাবাহিক হিসেবে না নিতে চাইলে উপরে “প্রস্তাব বাতিল করুন”, আর গল্পটি একক লেখা হিসেবে নিতে চাইলে “ধারাবাহিক নয়, একক লেখা হিসেবে নিন”। এই ধারাবাহিকের পর্ব লেখক নিজেই লেখেন, এআই লেখে না।": "The first episode waits on the Pieces page. Approving it starts the serial. To say no to the serial, use \"Decline the proposal\" above; to take the story as a single piece, use \"Not a serial: take it as a single piece\". The writer writes this serial's episodes; the AI does not.",
+    "প্রস্তাব বন্ধ হবে আর পর্ব ১ এবার নেওয়া হবে না। লেখক নিচের বার্তাসহ একটি ই-মেল পাবেন। \"লেখককে পাঠান\" না টিপলে কিছু যায় না।": "The proposal closes and episode 1 is not taken this time. The writer gets one e-mail with the message below. Nothing is sent until you press \"Send to the writer\".",
+    "প্রস্তাব বন্ধ হবে। এর কোনো পর্ব সিদ্ধান্তের অপেক্ষায় নেই, তাই লেখকের কাছে ই-মেল যাবে না।": "The proposal closes. None of its episodes is waiting for a decision, so no e-mail goes to the writer.",
+    "প্রস্তাব বন্ধ হল; লেখাটি এখন সাধারণ লেখা": "Proposal closed; the piece is now an ordinary piece",
+    "প্রস্তাব বাতিল করুন": "Decline the proposal",
+    "প্রস্তাব বাতিল হল": "Proposal declined",
+    "প্রস্তাব বাতিল হল, লেখককে ই-মেল পাঠানো হয়েছে": "Proposal declined; the writer has been e-mailed",
+    "প্রস্তাবটি বন্ধ হবে। পর্ব ১ একটি সাধারণ লেখা হয়ে \"লেখা\" তালিকায় যেমন ছিল তেমন থাকবে: সেখানে অন্য লেখার মতোই মনোনীত, বদল চাই বা বাতিল করবেন। লেখক এখন কোনো ই-মেল পাবেন না; লেখাটি নিয়ে সিদ্ধান্তের ই-মেলেই জানবেন। চাইলে সেই ই-মেলের বার্তায় লিখে দিন যে এটি একক লেখা হিসেবে নেওয়া হল।": "The proposal closes. Episode 1 becomes an ordinary piece and stays on the Pieces list as it was: approve it, ask for changes or decline it like any piece. The writer gets no e-mail now; they hear in the e-mail about the decision on the piece. You may say in that message that it was taken as a single piece.",
+    "বন্ধ হবে, আর এই লেখাটি সাধারণ লেখা হয়ে যেমন ছিল তেমন থাকবে। তারপর অন্য লেখার মতোই মনোনীত, বদল চাই বা বাতিল করবেন। লেখক এখন কোনো ই-মেল পাবেন না।": "will close, and this piece becomes an ordinary piece, staying as it was. Then approve it, ask for changes or decline it like any piece. The writer gets no e-mail now.",
+    "লেখকের ধারাবাহিকের প্রস্তাব": "The writer's serial proposal",
+    "লেখাটি গল্প হিসেবে ভালো হলে \"ধারাবাহিক নয়, একক লেখা হিসেবে নিন\" বেছে নিন।": "If it is good as a story on its own, choose \"Not a serial: take it as a single piece\"."
 }

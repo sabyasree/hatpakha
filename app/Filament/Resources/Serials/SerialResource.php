@@ -82,7 +82,7 @@ class SerialResource extends Resource
                 \Filament\Forms\Components\Placeholder::make('writer_plan')->hiddenLabel()->content(fn (?Serial $record) => new HtmlString(
                     '<p><b>'.e(__('লেখক')).':</b> '.e((string) \App\Models\User::find($record?->user_id)?->name).' · <b>'.e(__('আনুমানিক পর্ব')).':</b> '.e(\App\Support\Bn::num((string) (int) $record?->planned_count)).'</p>'
                     .'<p style="white-space:pre-line;margin-top:.5rem">'.e((string) $record?->plan).'</p>'
-                    .($record?->status === 'proposed' ? '<p style="opacity:.75;margin-top:.5rem">'.e(__('প্রথম পর্বটি “লেখা” পাতায় অপেক্ষায় আছে। সেটি মনোনীত করলে ধারাবাহিক শুরু হবে; না নিলে ধারাবাহিকও শুরু হবে না। এই ধারাবাহিকের পর্ব লেখক নিজেই লেখেন, এআই লেখে না।')).'</p>' : ''))),
+                    .($record?->status === 'proposed' ? '<p style="opacity:.75;margin-top:.5rem">'.e(__('প্রথম পর্বটি “লেখা” পাতায় অপেক্ষায় আছে। সেটি মনোনীত করলে ধারাবাহিক শুরু হবে। ধারাবাহিক হিসেবে না নিতে চাইলে উপরে “প্রস্তাব বাতিল করুন”, আর গল্পটি একক লেখা হিসেবে নিতে চাইলে “ধারাবাহিক নয়, একক লেখা হিসেবে নিন”। এই ধারাবাহিকের পর্ব লেখক নিজেই লেখেন, এআই লেখে না।')).'</p>' : ''))),
             ]),
             Section::make(__('গল্পের পরিকল্পনা (শুধু ডেস্কে)'))->collapsible()->visible(fn (?Serial $record) => ! $record?->user_id)->schema([
                 \Filament\Forms\Components\Placeholder::make('bible_view')->hiddenLabel()->content(fn (?Serial $record) => new HtmlString(self::bibleHtml($record))),

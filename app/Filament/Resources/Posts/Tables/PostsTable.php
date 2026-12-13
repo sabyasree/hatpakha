@@ -259,6 +259,16 @@ class PostsTable
                     Notification::make()->title(__('লেখককে ই-মেল পাঠানো হয়েছে'))
                         ->body($fixed ? Bn::num((string) $fixed).__('টি ছোট সংশোধন লেখায় বসানো হয়েছে।') : null)->success()->send();
                 }),
+            // D425: the first piece of a writer's serial proposal can be taken as an ordinary piece instead
+            Action::make('makeSingle')->label(__('একক লেখা হিসেবে নিন'))->icon('heroicon-o-document-text')->color('gray')
+                ->visible(fn (Post $record) => in_array($record->status, ['pending', 'changes', 'draft', 'confirm'], true) && $record->serial?->isWriterProposal())
+                ->requiresConfirmation()->modalHeading(fn (Post $record) => __('ধারাবাহিক নয়, একক লেখা: ').$record->title)
+                ->modalDescription(fn (Post $record) => __('লেখকের ধারাবাহিকের প্রস্তাব').' “'.$record->serial?->title.'” '.__('বন্ধ হবে, আর এই লেখাটি সাধারণ লেখা হয়ে যেমন ছিল তেমন থাকবে। তারপর অন্য লেখার মতোই মনোনীত, বদল চাই বা বাতিল করবেন। লেখক এখন কোনো ই-মেল পাবেন না।'))
+                ->modalSubmitActionLabel(__('একক লেখা করুন'))
+                ->action(function (Post $record) {
+                    $record->serial?->makeSingle();
+                    Notification::make()->title(__('প্রস্তাব বন্ধ হল; লেখাটি এখন সাধারণ লেখা'))->success()->send();
+                }),
             Action::make('reject')->label(__('বাতিল'))->icon('heroicon-o-x-circle')->color('gray')
                 ->visible(fn (Post $record) => $record->status === 'pending')
                 ->modalHeading(fn (Post $record) => __('এবার নয়: ').$record->title)->modalSubmitActionLabel(__('লেখককে পাঠান'))

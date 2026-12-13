@@ -22,6 +22,34 @@ class EditSerial extends EditRecord
                     SerialResource::start($this->record);
                     Notification::make()->title(__('ধারাবাহিক চালু হয়েছে'))->success()->send();
                 }),
+            // D425 (owner: "no way to reject the proposals… no way to convert proposal to normal piece")
+            Action::make('makeSingle')->label(__('ধারাবাহিক নয়, একক লেখা হিসেবে নিন'))->icon('heroicon-o-document-text')->color('gray')
+                ->visible(fn () => $this->record->isWriterProposal())
+                ->requiresConfirmation()->modalHeading(__('একক লেখা হিসেবে নেবেন?'))
+                ->modalDescription(__('প্রস্তাবটি বন্ধ হবে। পর্ব ১ একটি সাধারণ লেখা হয়ে "লেখা" তালিকায় যেমন ছিল তেমন থাকবে: সেখানে অন্য লেখার মতোই মনোনীত, বদল চাই বা বাতিল করবেন। লেখক এখন কোনো ই-মেল পাবেন না; লেখাটি নিয়ে সিদ্ধান্তের ই-মেলেই জানবেন। চাইলে সেই ই-মেলের বার্তায় লিখে দিন যে এটি একক লেখা হিসেবে নেওয়া হল।'))
+                ->modalSubmitActionLabel(__('একক লেখা করুন'))
+                ->action(function () {
+                    $p = $this->record->makeSingle();
+                    Notification::make()->title(__('প্রস্তাব বন্ধ হল; লেখাটি এখন সাধারণ লেখা'))->success()->send();
+                    $this->redirect($p ? \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $p]) : SerialResource::getUrl());
+                }),
+            Action::make('declineProposal')->label(__('প্রস্তাব বাতিল করুন'))->icon('heroicon-o-x-circle')->color('danger')
+                ->visible(fn () => $this->record->isWriterProposal())
+                ->modalHeading(__('ধারাবাহিকের প্রস্তাব বাতিল'))
+                ->modalDescription(fn () => ($this->record->episodes()->whereIn('status', ['pending', 'changes', 'confirm'])->exists()
+                    ? __('প্রস্তাব বন্ধ হবে আর পর্ব ১ এবার নেওয়া হবে না। লেখক নিচের বার্তাসহ একটি ই-মেল পাবেন। "লেখককে পাঠান" না টিপলে কিছু যায় না।')
+                    : __('প্রস্তাব বন্ধ হবে। এর কোনো পর্ব সিদ্ধান্তের অপেক্ষায় নেই, তাই লেখকের কাছে ই-মেল যাবে না।'))
+                    .' '.__('লেখাটি গল্প হিসেবে ভালো হলে "ধারাবাহিক নয়, একক লেখা হিসেবে নিন" বেছে নিন।'))
+                ->schema([
+                    \Filament\Forms\Components\Textarea::make('note')->label(__('লেখককে বার্তা'))->required()->rows(6)->maxLength(2000)
+                        ->default('আপনার ধারাবাহিকের প্রস্তাব আর প্রথম পর্ব পড়লাম। এবার এটি ধারাবাহিক হিসেবে নিতে পারছি না। অন্য লেখা, বা পরে নতুন কোনো ধারাবাহিকের প্রস্তাব পাঠাতে পারেন।'),   // the writer's e-mail is in Bengali whatever the desk's language
+                ])
+                ->modalSubmitActionLabel(__('লেখককে পাঠান'))
+                ->action(function (array $data) {
+                    $n = \App\Support\Review::rejectProposal($this->record, auth()->user(), (string) $data['note']);
+                    Notification::make()->title($n ? __('প্রস্তাব বাতিল হল, লেখককে ই-মেল পাঠানো হয়েছে') : __('প্রস্তাব বাতিল হল'))->success()->send();
+                    $this->redirect(SerialResource::getUrl());
+                }),
             // D214: one button for a detective case: the owner has read the solution, the rest runs itself
             Action::make('startCase')->label(__('সমাধান পড়েছি, কেস শুরু করুন'))->icon('heroicon-o-play')->color('success')
                 ->visible(fn () => $this->record->writer === 'serial_detective' && $this->record->status === 'proposed' && $this->record->episodes()->where('status', 'draft')->exists())

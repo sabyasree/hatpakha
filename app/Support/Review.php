@@ -97,6 +97,31 @@ final class Review
     }
 
     /**
+     * D425 (owner: "for submitted proposal, there is no way to reject the proposals"): the writer's serial proposal is
+     * declined from its own page. Each of its pieces not yet decided is declined with the owner's note (the usual one
+     * e-mail per piece to the writer), and the proposal is closed. @return how many pieces were declined
+     */
+    public static function rejectProposal(\App\Models\Serial $serial, User $editor, string $note): int
+    {
+        if (! $serial->isWriterProposal()) {
+            return 0;
+        }
+        $pieces = Post::where('serial_id', $serial->id)->whereIn('status', ['pending', 'changes', 'confirm'])->get();
+        // a draft the writer has not sent yet is theirs: it only leaves the serial (no e-mail about it)
+        Post::where('serial_id', $serial->id)->where('status', 'draft')->update(['serial_id' => null, 'episode_no' => null]);
+        foreach ($pieces as $p) {
+            self::reject($p, $editor, $note);
+        }
+        if ($serial->fresh()->status === 'proposed') {
+            $serial->forceFill(['status' => 'dropped'])->save();
+        }
+        \App\Models\EditorTask::open('serial')->where('subject_type', $serial->getMorphClass())->where('subject_id', $serial->id)->get()->each->close();
+        AuditLog::record('serial.declined', null, ['serial' => $serial->id, 'by' => $editor->id, 'posts' => $pieces->pluck('id')->all()]);
+
+        return $pieces->count();
+    }
+
+    /**
      * D272 (audit): a serial proposal whose only episode was declined or deleted is closed ("dropped"), so the writer can
      * propose a new serial (it stayed "proposed" for ever and blocked every new proposal).
      */

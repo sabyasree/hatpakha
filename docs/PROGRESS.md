@@ -655,6 +655,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] লেখকের পাতা / Author profile page (D422): /lekhoker-pata/ and /author-profile/, what the writer's page is, free, how to get it, how it looks; reviewed by UX
 - [x] A reported festival word or harder word in the word game is looked at like any other (D423)
 - [x] Held mantras: compare the AI's wording with what websites print, differences marked, choose one in the page editor (D424)
+- [x] A writer's serial proposal can be declined or taken as a single piece from its desk page (D425)
 - [ ] পাঠচক্র, small reading circles (Part 2 of the owner's plan): waiting list by form, circles of five or six, one draft a month, notes on two others' drafts
 - [ ] Owner: read লেখকের আড্ডা on a real phone; tell the regular writers the room is open (an invitation is a bulk e-mail: ask first)
 - [ ] Owner: YouTube channel profile: upload the picture, banner and watermark, paste the description and links (files and text given 2026-12-12)
