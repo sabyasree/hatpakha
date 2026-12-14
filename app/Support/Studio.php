@@ -58,17 +58,19 @@ final class Studio
     {
         $count = Bn::num((string) $a->published_count).'টি লেখা';
         $photo = $a->avatar_path ? url($a->avatar_path) : null;
+        // 'v' makes the job draw again: the first cards with a photo were taken before the photo had loaded (2026-12-14)
+        $v = $photo ? ['v' => 2] : [];
         if (trim((string) $a->home_line) === '') {
             $writes = \App\Models\Post::published()->whereHas('authors', fn ($q) => $q->whereKey($a->id))
                 ->join('sections', 'sections.id', '=', 'posts.section_id')->selectRaw('sections.name_bn as name, count(*) as n')
                 ->groupBy('sections.name_bn')->orderByDesc('n')->limit(2)->pluck('name')->implode(' ও ');
 
             return ['t' => 'writer', 'quote' => '', 'label' => 'হাতপাখার লেখক', 'name' => $a->publicName(), 'initial' => $a->initial(),
-                'sub' => ($writes !== '' ? $writes.' · ' : '').$count, 'photo' => $photo];
+                'sub' => ($writes !== '' ? $writes.' · ' : '').$count, 'photo' => $photo] + $v;
         }
 
         return ['t' => 'writer', 'quote' => (string) $a->home_line, 'name' => $a->publicName(), 'initial' => $a->initial(),
-            'sub' => 'হাতপাখায় আমার ঘর · '.$count, 'photo' => $photo];
+            'sub' => 'হাতপাখায় আমার ঘর · '.$count, 'photo' => $photo] + $v;
     }
 
     public static function writerHash(\App\Models\Author $a): string

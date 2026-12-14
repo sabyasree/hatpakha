@@ -252,7 +252,7 @@ function writerCard(stage, s) {
     who.append(name, el('div', 'og-s', s.sub || ''));
     l.append(q, who);
     const r = el('div', 'og-r'), p = el('div', 'og-p', s.initial || '');
-    if (s.photo) { const img = document.createElement('img'); img.alt = ''; img.src = s.photo; img.onerror = () => img.remove(); p.textContent = ''; p.append(img); }
+    if (s.photo) { const img = document.createElement('img'); img.alt = ''; img.src = s.photo; img.onerror = () => { img.remove(); p.textContent = s.initial || ''; }; p.textContent = ''; p.append(img); }
     r.append(p, el('div', 'og-b', 'হাতপাখা'));
     stage.append(l, r);
     plain ? fit(name, l, 96, 54) : fit(q, l, 62, 34);
