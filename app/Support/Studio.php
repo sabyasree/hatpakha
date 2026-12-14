@@ -50,11 +50,25 @@ final class Studio
         return array_merge(self::posts($max), self::writers());
     }
 
-    /** What a writer's link preview shows (D337); its hash says when the picture must be drawn again. */
+    /**
+     * What a writer's link preview shows (D337); its hash says when the picture must be drawn again.
+     * D429: every writer with a piece out gets one. Without a chosen line the card leads with the name and what they write.
+     */
     public static function writerCard(\App\Models\Author $a): array
     {
+        $count = Bn::num((string) $a->published_count).'টি লেখা';
+        $photo = $a->avatar_path ? url($a->avatar_path) : null;
+        if (trim((string) $a->home_line) === '') {
+            $writes = \App\Models\Post::published()->whereHas('authors', fn ($q) => $q->whereKey($a->id))
+                ->join('sections', 'sections.id', '=', 'posts.section_id')->selectRaw('sections.name_bn as name, count(*) as n')
+                ->groupBy('sections.name_bn')->orderByDesc('n')->limit(2)->pluck('name')->implode(' ও ');
+
+            return ['t' => 'writer', 'quote' => '', 'label' => 'হাতপাখার লেখক', 'name' => $a->publicName(), 'initial' => $a->initial(),
+                'sub' => ($writes !== '' ? $writes.' · ' : '').$count, 'photo' => $photo];
+        }
+
         return ['t' => 'writer', 'quote' => (string) $a->home_line, 'name' => $a->publicName(), 'initial' => $a->initial(),
-            'sub' => 'হাতপাখায় আমার ঘর · '.Bn::num((string) $a->published_count).'টি লেখা', 'photo' => $a->avatar_path ? url($a->avatar_path) : null];
+            'sub' => 'হাতপাখায় আমার ঘর · '.$count, 'photo' => $photo];
     }
 
     public static function writerHash(\App\Models\Author $a): string
@@ -62,10 +76,11 @@ final class Studio
         return substr(sha1(json_encode(self::writerCard($a), JSON_UNESCAPED_UNICODE)), 0, 16);
     }
 
-    /** Writers whose line, name, count or photo changed since their preview was drawn (a few each run). */
-    private static function writers(int $max = 6): array
+    /** Writers with no preview yet come first, then those whose line, name, count or photo changed (some each run). */
+    private static function writers(int $max = 20): array
     {
-        return \App\Models\Author::whereNotNull('home_line')->where('is_desk', false)->where('published_count', '>', 0)->latest('updated_at')->limit(60)->get()
+        return \App\Models\Author::where('is_desk', false)->where('published_count', '>', 0)
+            ->orderByRaw('case when home_og_path is null then 0 else 1 end')->latest('updated_at')->limit(80)->get()
             ->filter(fn ($a) => $a->home_og_for !== self::writerHash($a))->take($max)
             ->map(fn ($a) => ['id' => 'a'.$a->id, 'format' => 'og', 'slides' => [self::writerCard($a)], 'reel' => null])->values()->all();
     }

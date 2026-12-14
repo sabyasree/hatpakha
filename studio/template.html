@@ -23,6 +23,8 @@ html, body { background: var(--paper); }
 #stage.og { width: 1200px; height: 630px; display: flex; }
 .og-l { flex: 1; background: var(--peach-light); padding: 56px 60px 48px; display: flex; flex-direction: column; justify-content: space-between; }
 .og-q { font-family: "Galada", "Anek", sans-serif; color: var(--red); line-height: 1.32; }
+.og-k { font-family: "Galada", "Anek", sans-serif; color: var(--red); font-size: 46px; line-height: 1.2; }
+.og-k::after { content: ""; display: block; width: 120px; height: 6px; border-radius: 3px; background: var(--red); margin-top: 14px; }
 .og-n { font-size: 54px; font-weight: 800; line-height: 1.1; }
 .og-s { font-size: 30px; font-weight: 600; color: var(--ink2); margin-top: 8px; }
 .og-r { width: 380px; background: var(--red); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
@@ -243,14 +245,17 @@ function reel(stage, s, t) {
 /** D337: a writer's link preview. s = {t: 'writer', quote, name, sub, initial, photo}. All text by textContent. */
 function writerCard(stage, s) {
     stage.className = 'og'; stage.replaceChildren();
-    const l = el('div', 'og-l'), q = el('div', 'og-q', '“' + (s.quote || '') + '”'), who = el('div');
-    who.append(el('div', 'og-n', s.name || ''), el('div', 'og-s', s.sub || ''));
+    // D429: a writer who chose no line gets the name large, under a small "হাতপাখার লেখক"
+    const plain = !s.quote;
+    const l = el('div', 'og-l'), q = plain ? el('div', 'og-k', s.label || '') : el('div', 'og-q', '“' + s.quote + '”'), who = el('div');
+    const name = el('div', 'og-n', s.name || '');
+    who.append(name, el('div', 'og-s', s.sub || ''));
     l.append(q, who);
     const r = el('div', 'og-r'), p = el('div', 'og-p', s.initial || '');
     if (s.photo) { const img = document.createElement('img'); img.alt = ''; img.src = s.photo; img.onerror = () => img.remove(); p.textContent = ''; p.append(img); }
     r.append(p, el('div', 'og-b', 'হাতপাখা'));
     stage.append(l, r);
-    fit(q, l, 62, 34);
+    plain ? fit(name, l, 96, 54) : fit(q, l, 62, 34);
 }
 
 window.LENGTH = LENGTH;

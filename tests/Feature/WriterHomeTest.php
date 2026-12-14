@@ -295,11 +295,16 @@ class WriterHomeTest extends TestCase
         $this->assertSame(1, $author->fresh()->published_count);
     }
 
-    public function test_the_studio_draws_a_link_preview_for_writers_with_a_line(): void
+    public function test_the_studio_draws_a_link_preview_for_every_writer(): void
     {
         [, $author] = $this->writer();
         $p = $this->poem($author);
-        $this->assertSame([], array_filter(Studio::pending(), fn ($j) => str_starts_with((string) $j['id'], 'a')));
+        // D429: a writer with no chosen line gets a card too: the name and what they write, no made-up quote
+        $plain = array_values(array_filter(Studio::pending(), fn ($j) => $j['id'] === 'a'.$author->id));
+        $this->assertSame('', $plain[0]['slides'][0]['quote']);
+        $this->assertSame('হাতপাখার লেখক', $plain[0]['slides'][0]['label']);
+        $this->assertStringContainsString('১টি লেখা', $plain[0]['slides'][0]['sub']);
+        $this->get('/author/manorama/')->assertSee('images/og/card-default.jpg', false);   // until it is drawn
         $author->forceFill(['home_line' => 'উঠোনে এখনও বিকেলের আলো,', 'home_line_post_id' => $p->id])->save();
         $jobs = array_values(array_filter(Studio::pending(), fn ($j) => $j['id'] === 'a'.$author->id));
         $this->assertSame('og', $jobs[0]['format']);
