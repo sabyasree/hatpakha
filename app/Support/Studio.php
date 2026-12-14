@@ -78,11 +78,16 @@ final class Studio
         return substr(sha1(json_encode(self::writerCard($a), JSON_UNESCAPED_UNICODE)), 0, 16);
     }
 
-    /** Writers with no preview yet come first, then those whose line, name, count or photo changed (some each run). */
+    /**
+     * Writers whose card is missing or out of date (line, name, count or photo changed), some each run.
+     * Writers with a photo come first (the active ones, who share their links), then those with no card yet.
+     * The whole list is looked through, a hundred at a time, until enough are found.
+     */
     private static function writers(int $max = 20): array
     {
         return \App\Models\Author::where('is_desk', false)->where('published_count', '>', 0)
-            ->orderByRaw('case when home_og_path is null then 0 else 1 end')->latest('updated_at')->limit(80)->get()
+            ->orderByRaw('case when avatar_path is not null then 0 when home_og_path is null then 1 else 2 end')
+            ->orderByDesc('updated_at')->orderBy('id')->lazy(100)
             ->filter(fn ($a) => $a->home_og_for !== self::writerHash($a))->take($max)
             ->map(fn ($a) => ['id' => 'a'.$a->id, 'format' => 'og', 'slides' => [self::writerCard($a)], 'reel' => null])->values()->all();
     }
