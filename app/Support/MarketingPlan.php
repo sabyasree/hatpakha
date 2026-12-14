@@ -380,11 +380,12 @@ final class MarketingPlan
      * Today's message for the WhatsApp Channel (WhatsApp gives no way to post to a Channel by program, so the owner
      * pastes this one message; shown on the marketing page). Real items only.
      */
-    public static function whatsapp(): string
+    /** The day's message for a channel nobody can post to from outside (WhatsApp D236, Facebook's broadcast channel D431). */
+    public static function whatsapp(string $source = 'whatsapp'): string
     {
         $parts = ['আজ হাতপাখায়'];
         if ($p = Post::published()->with('authors')->where('published_at', '>=', now()->subDays(2))->latest('published_at')->first()) {
-            $parts[] = 'নতুন লেখা: '.$p->title.(($by = $p->authors->first()?->publicName()) ? ' — '.$by : '')."\n".$p->url().'?utm_source=whatsapp&utm_medium=social&utm_campaign=daily';
+            $parts[] = 'নতুন লেখা: '.$p->title.(($by = $p->authors->first()?->publicName()) ? ' — '.$by : '')."\n".$p->url().'?utm_source='.$source.'&utm_medium=social&utm_campaign=daily';
         }
         if (WordGame::number() >= 1) {
             $parts[] = 'আজকের ধাঁধা: '.WordGame::riddle()['words'][0]['clue']."\nউত্তর মিলিয়ে নিন: ".Url::to('/khela/dhadha');
