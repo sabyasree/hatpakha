@@ -102,6 +102,25 @@ class EditIssue extends EditRecord
                     Notification::make()->title(__('সংখ্যা অনুমোদিত'))->body($draft ? __('সম্পাদকীয়টি এখনও খসড়া: সম্পাদনা করে প্রকাশ করুন।') : null)->success()->send();
                     $this->refreshFormData(['status']);
                 }),
+            // D426: an issue made by hand is in planning and never had the approve button.
+            Action::make('publishIssue')->label(__('সংখ্যা প্রকাশ করুন'))->icon('heroicon-o-check-badge')->color('success')
+                ->visible(fn (Issue $record) => $isAdmin() && $record->status === 'planning')
+                ->modalHeading(fn (Issue $record) => __('প্রকাশ: ').$record->title)
+                ->modalDescription(__('আজকের বা আগের দিন দিলে সংখ্যাটি এখনই পাঠকেরা দেখবেন। পরের দিন দিলে সেই দিন নিজে থেকে প্রকাশ হবে।'))
+                ->schema([
+                    \Filament\Forms\Components\Placeholder::make('not_ready')->hiddenLabel()
+                        ->visible(fn (Issue $record) => (bool) array_filter(\App\Ai\IssueWatch::needs($record)))
+                        ->content(fn (Issue $record) => new \Illuminate\Support\HtmlString('<div style="border-left:4px solid #CB1B32;padding:.6rem .8rem;background:rgba(203,27,50,.08);font-weight:700">⚠ '
+                            .e(__('এখনও বাকি')).': '.e(implode(' · ', array_filter(\App\Ai\IssueWatch::needs($record)))).'</div>')),
+                    DateTimePicker::make('at')->label(__('প্রকাশের দিন'))->seconds(false)->native(false)->displayFormat('d/m/Y, h:i A')->required()
+                        ->default(fn (Issue $record) => $record->published_at ?? now()),
+                ])
+                ->action(function (Issue $record, array $data) {
+                    IssuePlanner::approve($record, auth()->user(), Carbon::parse($data['at']), []);
+                    \Illuminate\Support\Facades\Cache::forget('issue.latest');
+                    Notification::make()->title($record->isLive() ? __('সংখ্যা প্রকাশিত') : __('সংখ্যাটি দিনে নিজে থেকে প্রকাশ হবে'))->success()->send();
+                    $this->redirect(static::getResource()::getUrl('edit', ['record' => $record]));
+                }),
             // Owner (2026-11-12): the magazine as it will look, before readers see it.
             Action::make('previewMagazine')->label(__('পত্রিকা কেমন দেখাবে'))->icon('heroicon-o-eye')->color('gray')
                 ->url(fn (Issue $record) => \App\Support\Url::to('/issue-preview/'.$record->id), shouldOpenInNewTab: true),
