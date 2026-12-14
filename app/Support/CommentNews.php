@@ -60,17 +60,21 @@ final class CommentNews
             $more = $list->count() - self::QUOTED;
             $url = $list->count() === 1 ? $list->first()->post->url().'#comment-'.$list->first()->id
                 : ($list->pluck('post')->unique('id')->count() === 1 ? $list->first()->post->url().'#comments' : Url::to('/account/writings'));
-            $sent += (int) rescue(function () use ($user, $list, $quoted, $more, $url) {
-                $user->notify(new \App\Notifications\TemplateMail('new_comments', [
-                    '{কতটি}' => Bn::num((string) $list->count()),
-                    '{মন্তব্য}' => $quoted,
-                    '{আরও}' => $more > 0 ? 'আরও '.Bn::num((string) $more).'টি মন্তব্য লেখার পাতায় আছে।' : '',
-                ], $url));
-
-                \Illuminate\Support\Facades\Cache::store('database')->put('hp.cnews.'.$user->id, true, now()->addMinutes(self::GAP_MINUTES));   // survives a release (D271)
-
-                return true;
-            }, false, true);
+            $ok = MailRetry::send(fn () => $user->notify(new \App\Notifications\TemplateMail('new_comments', [
+                '{কতটি}' => Bn::num((string) $list->count()),
+                '{মন্তব্য}' => $quoted,
+                '{আরও}' => $more > 0 ? 'আরও '.Bn::num((string) $more).'টি মন্তব্য লেখার পাতায় আছে।' : '',
+            ], $url)));
+            $store = \Illuminate\Support\Facades\Cache::store('database');
+            if ($ok) {
+                $store->put('hp.cnews.'.$user->id, true, now()->addMinutes(self::GAP_MINUTES));   // survives a release (D271)
+                $sent++;
+            } elseif ($store->add('hp.cnews.tries.'.$user->id, 0, now()->addDay()) || true) {
+                if ((int) $store->increment('hp.cnews.tries.'.$user->id) >= 3) {
+                    continue;
+                }
+                $held = array_merge($held, $list->pluck('id')->all());   // D427: the letter failed twice; these comments are told on the next run
+            }
         }
         // Marked whether or not an e-mail went (the desk's pieces, a writer without an account, letters switched off): never held over.
         DB::table('comments')->whereIn('id', $new->pluck('id')->diff($held))->update(['writer_told_at' => now()]);
