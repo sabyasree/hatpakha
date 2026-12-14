@@ -65,6 +65,7 @@ class UsersTable
                         Notification::make()->title($ok ? __('লিংক পাঠানো হয়েছে') : __('এখনই পাঠানো গেল না, একটু পরে চেষ্টা করুন'))
                             ->{$ok ? 'success' : 'warning'}()->send();
                     }),
+                \App\Filament\Support\DeskLetter::action('mailPerson', fn ($record) => $record),   // D430
                 self::gameBlock(),
                 EditAction::make(),
                 \App\Filament\Support\Deleting::row(),

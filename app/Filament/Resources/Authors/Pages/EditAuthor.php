@@ -34,6 +34,7 @@ class EditAuthor extends EditRecord
                 ->requiresConfirmation()->modalHeading(__('এঁর চোখে সাইটটি দেখুন'))
                 ->modalDescription(__('শুধু দেখা যাবে: কিছু বদলানো বা পাঠানো যাবে না। ৩০ মিনিট পরে বা "বন্ধ করুন" টিপলে শেষ হবে।'))
                 ->action(fn () => ($to = \App\Http\Middleware\ViewAs::start($this->record->user)) ? $this->redirect($to) : null),
+            \App\Filament\Support\DeskLetter::action('mailPerson', fn () => $this->record->user),   // D430
             \App\Filament\Support\Deleting::page(static::$resource),
         ];
     }
