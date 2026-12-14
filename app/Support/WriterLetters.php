@@ -28,7 +28,7 @@ final class WriterLetters
         // are left out on purpose (their links open the account); the newsletter keeps its own list.
         'piece_live' => 'লেখা প্রকাশিত', 'submission_received' => 'লেখা পাওয়া গেছে', 'new_comments' => 'লেখায় মন্তব্য', 'comment_reply' => 'মন্তব্যের উত্তর', 'adda_reply' => 'আড্ডায় উত্তর',
         'kolom_picked' => 'পাঠকের কলমে বাছাই', 'game_title' => 'খেলার খেতাব', 'new_from_writer' => 'অনুসরণকারীকে: নতুন লেখা', 'new_episode' => 'অনুসরণকারীকে: নতুন পর্ব',
-        'relaunch' => 'ফিরে আসার চিঠি',
+        'relaunch' => 'ফিরে আসার চিঠি', 'desk_letter' => 'ডেস্ক থেকে চিঠি',
     ];
 
     public static function mark(MailMessage $mail, string $kind, ?Post $post = null): MailMessage

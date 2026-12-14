@@ -36,6 +36,7 @@ class AuthorsTable
             ])
             ->recordActions([
                 Action::make('view')->label(__('দেখুন'))->icon('heroicon-o-arrow-top-right-on-square')->url(fn (Author $record) => $record->url())->openUrlInNewTab(),
+                \App\Filament\Support\DeskLetter::action('mailPerson', fn ($record) => $record->user),   // D430
                 EditAction::make(),
                 \App\Filament\Support\Deleting::row(),
             ])

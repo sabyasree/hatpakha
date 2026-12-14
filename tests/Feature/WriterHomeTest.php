@@ -322,4 +322,23 @@ class WriterHomeTest extends TestCase
         $this->get('/author/manorama/')->assertSee($path, false);   // the link preview
         @unlink(public_path(ltrim($path, '/')));
     }
+
+    public function test_writers_with_a_photo_are_drawn_before_those_without_a_card(): void
+    {
+        Carbon::setTestNow('2026-12-14 12:00:00');
+        [, $old] = $this->writer();
+        $this->poem($old);
+        $old->forceFill(['avatar_path' => '/media/authors/2026/12/a.jpg', 'home_og_path' => '/media/cards/2026/12/old.jpg', 'home_og_for' => 'stale'])->save();
+        for ($i = 1; $i <= 3; $i++) {
+            $a = Author::create(['slug' => 'lekhok-'.$i, 'display_name' => 'Writer '.$i, 'display_name_bn' => 'লেখক '.$i]);
+            $this->poem($a, ['title' => 'লেখা '.$i, 'slug' => 'lekha-'.$i]);
+            $a->forceFill(['updated_at' => now()->addMinutes($i)])->saveQuietly();
+        }
+        $ids = array_column(array_filter(Studio::pending(), fn ($j) => str_starts_with((string) $j['id'], 'a')), 'id');
+        $this->assertSame('a'.$old->id, $ids[0], 'the writer with a photo and an old card first');
+        $this->assertCount(4, $ids);
+
+        $old->forceFill(['home_og_for' => Studio::writerHash($old)])->saveQuietly();
+        $this->assertNotContains('a'.$old->id, array_column(Studio::pending(), 'id'), 'a card that is up to date is not drawn again');
+    }
 }

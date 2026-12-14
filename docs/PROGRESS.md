@@ -256,6 +256,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D254: pieces marked for the ফিরে আসা সংখ্যা wait for 14 Dec (never auto-selected; মনোনীত fills in the issue day)
 - [x] D428: the editor's pick dialog suggests up to five pieces with reasons (score, reads, date); one tap fills the piece and note
 - [x] D429: every writer with a piece out gets their own share picture for the profile link (name, what they write, photo), not only those who chose a line
+- [x] D430: the owner can e-mail any one writer or reader from the desk (users, writers, and পাঠানো চিঠি → নতুন চিঠি লিখুন); kept in পাঠানো চিঠি
 - [x] D427: a failed letter is tried again on a fresh connection; a writer who missed the "piece is live" letter (14 Dec, SMTP timeout) gets it once
 - [x] D426: a planned issue goes out on its day by itself (job "সংখ্যা প্রকাশ"), a "সংখ্যা প্রকাশ করুন" button on its page, and a desk warning when its day has passed
 - [ ] ফিরে আসা সংখ্যা, next: the issue's cover and editorial draft in the first week of December; posts and reels for it; the letter to all readers on the day

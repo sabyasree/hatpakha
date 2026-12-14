@@ -3786,5 +3786,14 @@
     "প্রস্তাবটি বন্ধ হবে। পর্ব ১ একটি সাধারণ লেখা হয়ে \"লেখা\" তালিকায় যেমন ছিল তেমন থাকবে: সেখানে অন্য লেখার মতোই মনোনীত, বদল চাই বা বাতিল করবেন। লেখক এখন কোনো ই-মেল পাবেন না; লেখাটি নিয়ে সিদ্ধান্তের ই-মেলেই জানবেন। চাইলে সেই ই-মেলের বার্তায় লিখে দিন যে এটি একক লেখা হিসেবে নেওয়া হল।": "The proposal closes. Episode 1 becomes an ordinary piece and stays on the Pieces list as it was: approve it, ask for changes or decline it like any piece. The writer gets no e-mail now; they hear in the e-mail about the decision on the piece. You may say in that message that it was taken as a single piece.",
     "বন্ধ হবে, আর এই লেখাটি সাধারণ লেখা হয়ে যেমন ছিল তেমন থাকবে। তারপর অন্য লেখার মতোই মনোনীত, বদল চাই বা বাতিল করবেন। লেখক এখন কোনো ই-মেল পাবেন না।": "will close, and this piece becomes an ordinary piece, staying as it was. Then approve it, ask for changes or decline it like any piece. The writer gets no e-mail now.",
     "লেখকের ধারাবাহিকের প্রস্তাব": "The writer's serial proposal",
-    "লেখাটি গল্প হিসেবে ভালো হলে \"ধারাবাহিক নয়, একক লেখা হিসেবে নিন\" বেছে নিন।": "If it is good as a story on its own, choose \"Not a serial: take it as a single piece\"."
+    "লেখাটি গল্প হিসেবে ভালো হলে \"ধারাবাহিক নয়, একক লেখা হিসেবে নিন\" বেছে নিন।": "If it is good as a story on its own, choose \"Not a serial: take it as a single piece\".",
+    "ই-মেল পাঠান": "Send e-mail",
+    "একজনকে ই-মেল": "E-mail one person",
+    "শুধু এই একজনের কাছে যাবে, \"নমস্কার\" আর নাম দিয়ে শুরু হবে, শেষে \"হাতপাখা সম্পাদকমণ্ডলী\"। পাঠানো চিঠিতে রাখা থাকবে।": "Goes to this one person only. It starts with \"Namaskar\" and their name and ends with \"Hatpakha editors\". A copy is kept in Sent letters.",
+    "নাম বা ই-মেলের কয়েকটি অক্ষর লিখুন": "Type a few letters of the name or e-mail",
+    "ফাঁকা লাইন দিলে নতুন অনুচ্ছেদ। \"নমস্কার, নাম\" নিজে থেকে বসবে, লিখবেন না।": "A blank line starts a new paragraph. \"Namaskar, name\" is added by itself; do not write it.",
+    "একটি লিংক (ইচ্ছে হলে)": "A link (optional)",
+    "লিংকের বোতামে কী লেখা থাকবে": "Text on the link button",
+    "এঁর ই-মেল ঠিকানা নেই": "This person has no e-mail address",
+    "নতুন চিঠি লিখুন": "Write a new letter"
 }
