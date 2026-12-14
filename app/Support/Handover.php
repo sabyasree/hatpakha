@@ -44,6 +44,8 @@ final class Handover
         // D301: the "জেনে রাখুন" reference pages, written, checked and given their dates by the desk
         'janun' => ['জেনে রাখুন', 'ভাষা, পুজো আর পাঠশালার পাতা লেখা হয়, ওয়েবে তথ্য যাচাই হয় (মন্ত্র পরিচিত সূত্রে হুবহু না মিললে বাদ), তারপর সপ্তাহে তিনটি করে নিজে থেকে প্রকাশ হয়।'],
         'cases' => ['গোয়েন্দা সিরিজ', 'একটি কেস শেষ হওয়ার আগে পরের কেসের পরিকল্পনা তৈরি হয়; আপনি সমাধান পড়ে শুরু করলে প্রতিটি পর্ব যাচাই হয়ে নিজে থেকে প্রকাশ হয়।'],
+        // D426: an issue the owner planned, with its day set, goes out on that day
+        'issues' => ['সংখ্যা প্রকাশ', 'পরিকল্পনায় থাকা সংখ্যার প্রকাশের দিন এলে, আর তার অন্তত একটি লেখা প্রকাশিত থাকলে, সংখ্যাটি নিজে থেকে প্রকাশ হয়।'],
     ];
 
     public const LETTER_HOURS = 12;
@@ -222,6 +224,27 @@ final class Handover
             $to = NewsletterSender::queue($letter, $owner);
             $letter->forceFill(['auto_send_at' => null])->saveQuietly();
             self::note('letter', null, ['newsletter' => $letter->id, 'recipients' => $to]);
+            $n++;
+        }
+
+        return $n;
+    }
+
+    /**
+     * D426 (owner, 2026-12-14, the ফিরে আসা সংখ্যা stayed in planning on its day while its pieces went live:
+     * "when time, it should publish automatically"). Only an issue with a day the owner set and a piece readers can see.
+     */
+    public static function issues(): int
+    {
+        $n = 0;
+        $owner = self::owner();
+        foreach (\App\Models\Issue::where('status', 'planning')->whereNotNull('published_at')->where('published_at', '<=', now())->get() as $issue) {
+            if (! $owner || ! $issue->posts()->published()->exists()) {
+                continue;   // nothing to show yet: the desk says so (DeskInbox)
+            }
+            \App\Ai\IssuePlanner::approve($issue, $owner, $issue->published_at, []);
+            AuditLog::record('issue.published_itself', $issue, []);
+            \Illuminate\Support\Facades\Cache::forget('issue.latest');
             $n++;
         }
 

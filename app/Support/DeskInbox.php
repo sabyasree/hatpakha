@@ -218,6 +218,12 @@ final class DeskInbox
                 'sub' => Bn::num((string) count((array) ($i->ai_plan['post_ids'] ?? []))).__('টি লেখা বাছা হয়েছে · দেখে অনুমোদন দিন'),
                 'url' => \App\Filament\Resources\Issues\IssueResource::getUrl('edit', ['record' => $i]), 'button' => __('সংখ্যা দেখুন'), 'when' => $i->updated_at]);
         }
+        // D426: an issue still in planning on its day (the job is off, or no piece of it is out yet)
+        foreach (\App\Models\Issue::where('status', 'planning')->whereNotNull('published_at')->where('published_at', '<=', now())->limit(3)->get() as $i) {
+            $add(['key' => 'ip'.$i->id, 'group' => 'today', 'tag' => 'issue', 'title' => $i->title.': '.__('প্রকাশের দিন এসে গেছে, সংখ্যাটি এখনও প্রকাশ হয়নি'), 'who' => '',
+                'sub' => $i->posts()->published()->exists() ? __('সংখ্যার পাতায় গিয়ে "সংখ্যা প্রকাশ করুন" টিপুন') : __('এই সংখ্যার কোনো লেখা এখনও প্রকাশ হয়নি'),
+                'url' => \App\Filament\Resources\Issues\IssueResource::getUrl('edit', ['record' => $i]), 'button' => __('সংখ্যা দেখুন'), 'when' => $i->published_at]);
+        }
         foreach (rescue(fn () => \App\Ai\IssueWatch::current()->filter(fn ($i) => \App\Ai\IssueWatch::needs($i)), collect(), false) as $i) {
             $st = \App\Ai\IssueWatch::status($i);
             $edNeeded = in_array($st['editorial'], ['missing', 'draft'], true);

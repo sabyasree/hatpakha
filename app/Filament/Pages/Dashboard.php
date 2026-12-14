@@ -327,6 +327,48 @@ class Dashboard extends BaseDashboard
         return mb_strlen($line) > 160 ? rtrim(mb_substr($line, 0, 157)).'…' : $line;
     }
 
+    /**
+     * D428 (owner: "it should suggest which one to select also… there needs an option for suggestion"): up to five
+     * pieces worth putting on the home page, with the reason in plain words. No AI call: the AI editor's waiting weekly
+     * choice first, then writers' pieces of the last 45 days by the AI editor's score, then by reads in two weeks.
+     * Never the piece already there, one picked in the last two months, the desk's own pieces or an editorial.
+     *
+     * @return array<int, array{label: string, why: string}>
+     */
+    public static function pickSuggestions(): array
+    {
+        $current = (int) (json_decode((string) \App\Models\Setting::get('home.pick'), true)['post_id'] ?? 0);
+        $used = \App\Models\AuditLog::where('action', 'home.pick_set')->where('created_at', '>=', now()->subDays(60))->pluck('subject_id')->push($current)->filter()->all();
+        $posts = Post::published()->certifiable()->with('authors', 'latestAiReview')->where('published_at', '>=', now()->subDays(45))
+            ->whereNotIn('id', $used)->latest('published_at')->limit(80)->get();
+        $reads = \Illuminate\Support\Facades\DB::table('post_views')->whereIn('post_id', $posts->pluck('id'))->where('day', '>=', now()->subDays(14)->toDateString())
+            ->groupBy('post_id')->selectRaw('post_id, SUM(views) as n')->pluck('n', 'post_id');
+        $ai = (int) (\App\Models\EditorTask::open('pick')->latest('id')->first()?->payload['pick_id'] ?? 0);
+        $out = [];
+        $line = function (Post $p, bool $chosen) use ($reads) {
+            $score = $p->latestAiReview?->score;
+            $n = (int) ($reads[$p->id] ?? 0);
+
+            return ['label' => $p->title.' — '.($p->authors->first()?->publicName() ?? ''), 'why' => implode(' · ', array_filter([
+                $chosen ? __('এআই সম্পাদকের এ সপ্তাহের বাছাই') : null,
+                $score ? __('এআই সম্পাদকের নম্বর').' '.\App\Support\Bn::num((string) $score).'/'.\App\Support\Bn::num('10') : null,
+                $n ? __('দু সপ্তাহে পড়া হয়েছে').' '.\App\Support\Bn::num((string) $n).__(' বার') : null,
+                __('প্রকাশিত').' '.\App\Support\Bn::date($p->published_at),
+            ]))];
+        };
+        if ($ai && ! in_array($ai, $used, true) && ($p = Post::published()->with('authors', 'latestAiReview')->find($ai))) {
+            $out[$p->id] = $line($p, true);
+        }
+        foreach ($posts->sortBy([fn ($a, $b) => ($b->latestAiReview?->score ?? 0) <=> ($a->latestAiReview?->score ?? 0), fn ($a, $b) => ($reads[$b->id] ?? 0) <=> ($reads[$a->id] ?? 0)]) as $p) {
+            if (count($out) >= 5) {
+                break;
+            }
+            $out[$p->id] ??= $line($p, false);
+        }
+
+        return $out;
+    }
+
     /** What is on the home page now as the editor's pick. @return array{post: ?Post, note: ?string} */
     public function currentPick(): array
     {
@@ -345,6 +387,15 @@ class Dashboard extends BaseDashboard
             ->modalHeading(__('প্রথম পাতায় সম্পাদকের পছন্দ'))
             ->fillForm(fn () => ['post_id' => $this->currentPick()['post']?->id, 'note' => $this->currentPick()['note']])
             ->schema([
+                \Filament\Forms\Components\Radio::make('suggest')->label(__('প্রস্তাব: কোনটি বসানো যায়'))->dehydrated(false)->live()
+                    ->visible(fn () => self::pickSuggestions() !== [])
+                    ->options(fn () => array_map(fn ($s) => $s['label'], self::pickSuggestions()))
+                    ->descriptions(fn () => array_map(fn ($s) => $s['why'], self::pickSuggestions()))
+                    ->helperText(__('একটিতে টিপলে নিচের ঘরে বসে যাবে। পছন্দ না হলে নিচে নিজে খুঁজে নিন।'))
+                    ->afterStateUpdated(function ($state, $set) {
+                        $set('post_id', (int) $state);
+                        $set('note', self::pickNote((int) $state));
+                    }),
                 self::pickSelect()->helperText(__('প্রকাশিত যে-কোনো লেখা। নাম লিখে খুঁজুন।')),
                 \Filament\Forms\Components\TextInput::make('note')->label(__('প্রথম পাতার ছোট লেখা'))->maxLength(160)->helperText(__('লেখা বাছলে তার ছোট পরিচয় এখানে নিজে থেকে বসে। চাইলে বদলে নিন; ফাঁকা রাখলেও চলে।')),
             ])
