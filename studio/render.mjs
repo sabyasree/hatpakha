@@ -175,6 +175,9 @@ for (const job of jobs) {
             // D337: a writer's link preview is 1200 × 630
             await page.setViewportSize(job.format === 'og' ? { width: 1200, height: 630 } : { width: 1080, height: 1350 });
             await page.evaluate((s) => window.draw(s, null), slide);
+            // D429: wait for the pictures on the slide (a writer's photo comes from the site), at most 15 seconds;
+            // one that does not come is left out by the template
+            await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {});
             await page.locator('#stage').screenshot({ path: join(dir, `${++n}.jpg`), type: 'jpeg', quality: 90 });
         }
         if (tall && job.reel) {
