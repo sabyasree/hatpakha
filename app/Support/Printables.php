@@ -71,6 +71,43 @@ final class Printables
             'what' => 'Type your words and print a word search puzzle, easy to hard, with its answer key.',
             'group' => 'Games',
         ],
+        // D432 (owner, after the Keyword Planner check of 15 Dec 2026): themed bingo pages, raffle tickets, seating charts
+        'bridal-shower-bingo' => [
+            'name' => 'Bridal Shower Bingo',
+            'short' => 'Bridal shower bingo',
+            'what' => 'Printable bridal shower bingo cards with gift words, ready to print or change, every card different.',
+            'group' => 'Games',
+        ],
+        'baby-shower-bingo' => [
+            'name' => 'Baby Shower Bingo',
+            'short' => 'Baby shower bingo',
+            'what' => 'Printable baby shower bingo cards with baby gift words, ready to print or change, every card different.',
+            'group' => 'Games',
+        ],
+        'christmas-bingo' => [
+            'name' => 'Christmas Bingo',
+            'short' => 'Christmas bingo',
+            'what' => 'Printable Christmas bingo cards with holiday words for a class, family or office party, every card different.',
+            'group' => 'Games',
+        ],
+        'classroom-bingo' => [
+            'name' => 'Classroom Bingo',
+            'short' => 'Classroom bingo',
+            'what' => 'Printable bingo for the classroom: sight words, math facts or your own vocabulary, one different card per student.',
+            'group' => 'Games',
+        ],
+        'raffle-ticket-generator' => [
+            'name' => 'Raffle Ticket Generator',
+            'short' => 'Raffle tickets',
+            'what' => 'Printable raffle tickets with numbers: your event, prize and price on each ticket, a numbered stub to keep, cut lines.',
+            'group' => 'Events',
+        ],
+        'seating-chart-maker' => [
+            'name' => 'Seating Chart Maker',
+            'short' => 'Seating chart',
+            'what' => 'Make a classroom seating chart from your class list: rows or groups, mix seats at random, print. With a name picker and group maker.',
+            'group' => 'School',
+        ],
         'classic-poems-and-stories' => [
             'name' => 'Classic Poems and Short Stories',
             'short' => 'Classics study guides',
@@ -91,7 +128,16 @@ final class Printables
         'bingo-card-generator' => ['word-search-maker', 'name-tracing-worksheet', 'printable-calendar'],
         'word-search-maker' => ['bingo-card-generator', 'name-tracing-worksheet', 'classic-poems-and-stories'],
         'classic-poems-and-stories' => ['final-grade-calculator', 'word-search-maker'],
+        'bridal-shower-bingo' => ['baby-shower-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
+        'baby-shower-bingo' => ['bridal-shower-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
+        'christmas-bingo' => ['classroom-bingo', 'bingo-card-generator', 'word-search-maker'],
+        'classroom-bingo' => ['seating-chart-maker', 'word-search-maker', 'name-tracing-worksheet'],
+        'raffle-ticket-generator' => ['bingo-card-generator', 'bridal-shower-bingo', 'baby-shower-bingo'],
+        'seating-chart-maker' => ['classroom-bingo', 'word-search-maker', 'name-tracing-worksheet'],
     ];
+
+    /** D432: the pages whose title and description live in their own words file (resources/printables/{slug}.php). */
+    public const OWN_WORDS = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo', 'raffle-ticket-generator', 'seating-chart-maker'];
 
     /** Every top-level address these pages own, so a piece can never take one (Post::saving). */
     public static function reservedSlugs(): array
@@ -136,7 +182,7 @@ final class Printables
         $file = resource_path('printables/'.$slug.'.php');
         $c = is_file($file) ? require $file : [];
 
-        return ['steps' => $c['steps'] ?? [], 'faq' => $c['faq'] ?? []];
+        return ['steps' => $c['steps'] ?? [], 'faq' => $c['faq'] ?? [], 'words' => $c];
     }
 
     /** The year a calendar page opens on: this year, or next year from 1 November (when people print next year's). */

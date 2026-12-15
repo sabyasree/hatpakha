@@ -547,7 +547,7 @@ class Marketing extends Page
         $schedule = SocialPost::whereBetween('slot_at', [$from, $from->copy()->addDays(2)])->orderBy('slot_at')->limit(30)->get()
             ->map(fn (SocialPost $s) => ['s' => $s, 'sum' => \App\Support\MarketingStats::sum($s), 'where' => self::where($s)]);
 
-        return ['schedule' => $schedule, 'whatsapp' => \App\Support\MarketingPlan::whatsapp(), 'lessons' => \App\Support\MarketingStats::saved(), 'review' => \App\Support\MarketingAnalyst::saved(),
+        return ['schedule' => $schedule, 'whatsapp' => \App\Support\MarketingPlan::whatsapp(), 'fbChannel' => \App\Support\MarketingPlan::whatsapp('facebook_channel'), 'lessons' => \App\Support\MarketingStats::saved(), 'review' => \App\Support\MarketingAnalyst::saved(),
             'comments' => \App\Models\SocialComment::with('post')->whereIn('status', ['flagged', 'replied', 'failed'])->orderByRaw("status = 'flagged' desc")->latest('id')->limit(30)->get(), 'plans' => $plans, 'newsletter' => $newsletter, 'readers' => $readers, 'items' => $items->map(fn (SocialPost $s) => ['s' => $s, 'card' => self::card($s), 'link' => self::link($s)])];
     }
 

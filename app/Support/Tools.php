@@ -124,6 +124,13 @@ final class Tools
             'en' => 'Bengali invitation card maker',
             'icon' => 'card',
         ],
+        'bangla-application-letter' => [   // D432
+            'name' => 'দরখাস্ত ও চিঠি লিখুন',
+            'short' => 'দরখাস্ত ও চিঠি',
+            'what' => 'ছুটির দরখাস্ত, প্রশংসাপত্র, চাকরির আবেদন, মানপত্র, চিঠি: বাংলাদেশ বা পশ্চিমবঙ্গের নিয়মে, নমুনাসহ; তৈরি চিঠি ছাপুন বা কপি করুন।',
+            'en' => 'Bengali application and letter writer',
+            'icon' => 'card',
+        ],
     ];
 
     /** Addresses the tool pages own (D376): no piece may use them. */
@@ -143,6 +150,7 @@ final class Tools
      * "next step" under the tool). The rest of the list follows in its own order.
      */
     public const RELATED = [
+        'bangla-application-letter' => ['bangla-date-converter', 'bangla-invitation-card', 'bangla-typing'],   // D432
         'bijoy-converter' => ['unicode-to-bijoy', 'bangla-text-fixer', 'bangla-word-counter'],
         'unicode-to-bijoy' => ['bijoy-converter', 'bangla-text-fixer', 'bangla-word-counter'],
         'bangla-typing' => ['bangla-typing-test', 'bijoy-converter', 'bangla-text-on-photo'],
@@ -232,6 +240,7 @@ final class Tools
             'bangla-invitation-card' => [
                 [null, ['অনুষ্ঠান বেছে নিন: বিয়ে, বৌভাত, অন্নপ্রাশন, উপনয়ন, সাধভক্ষণ, জন্মদিন, পুজো, গৃহপ্রবেশ, আকিকা বা অন্য অনুষ্ঠান।', 'নাম, তারিখ আর সময় লিখুন: কার্ড সঙ্গে সঙ্গে নিচে (কম্পিউটারে পাশে) তৈরি হতে থাকবে।', 'শিরোনাম আর আমন্ত্রণের কথা বসানোই থাকে; চাইলে বদলে নিজের মতো লিখুন। স্থান, নিবেদক আর ফোন নম্বর দিন; খালি ঘর কার্ডে আসে না।', 'অনুষ্ঠানের সঙ্গে মানানসই নকশা নিজে থেকেই বসে। কার্ডের নিচে ষোলোটি নকশার ছোট ছবি আছে, অনুষ্ঠানের সঙ্গে মানানসইগুলো আগে (টোপর, জোড়া মাছ, শাঁখা-পলা, বেনারসি, পটচিত্র, কাঁথা, টেরাকোটা, মঙ্গলঘট, কলকাতা আর আরও): পাশে সরিয়ে দেখুন, পছন্দেরটা টিপুন। মাপ বাছুন: লম্বা কার্ড বা চৌকো।', '“শেয়ার করুন” টিপে WhatsApp-এ পাঠান, “ছবি নামান” টিপে রাখুন, বা “ছাপুন” টিপে A5 বা A4 কাগজে ছাপুন।']],
             ],
+            'bangla-application-letter' => Dorkhasto::STEPS,   // D432
             default => [],
         };
     }
@@ -366,6 +375,7 @@ final class Tools
                 ['কার্ডটা কি ছাপানো যায়?', 'হ্যাঁ। “ছাপুন” টিপে A5 (কার্ডের মাপ) বা A4 কাগজে ছাপুন, বা PDF হিসেবে রাখুন। দোকানে ছাপাতে চাইলে নামানো ছবিটাই দিন।'],
                 ['লেখা কি কোথাও জমা থাকে?', 'যা লেখেন তা আমাদের কাছে আসে না। পরে আবার এসে শেষ করতে পারেন, তাই খসড়াটা শুধু আপনার এই ব্রাউজারেই রাখা থাকে; “সব মুছে নতুন করে” টিপলে মুছে যায়।'],
             ],
+            'bangla-application-letter' => Dorkhasto::FAQ,   // D432
             default => [],
         };
     }

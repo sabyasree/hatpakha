@@ -3795,5 +3795,8 @@
     "একটি লিংক (ইচ্ছে হলে)": "A link (optional)",
     "লিংকের বোতামে কী লেখা থাকবে": "Text on the link button",
     "এঁর ই-মেল ঠিকানা নেই": "This person has no e-mail address",
-    "নতুন চিঠি লিখুন": "Write a new letter"
+    "নতুন চিঠি লিখুন": "Write a new letter",
+    "আজকের ফেসবুক চ্যানেলের বার্তা": "Today's Facebook channel message",
+    "ফেসবুক পেজের ব্রডকাস্ট চ্যানেলেও বাইরে থেকে পোস্ট করা যায় না। দিনে একবার এটি কপি করে চ্যানেলে পেস্ট করুন।": "Facebook gives no way to post into a Page's broadcast channel from outside either. Copy this once a day and paste it into the channel.",
+    "চ্যানেল খোলার পর তার লিংক ENV_FILE-এ FACEBOOK_CHANNEL_URL নামে দিন, তাহলে এখানে \"চ্যানেল খুলুন\" বোতাম আসবে।": "Once the channel is open, add its link to ENV_FILE as FACEBOOK_CHANNEL_URL and an \"Open channel\" button appears here."
 }

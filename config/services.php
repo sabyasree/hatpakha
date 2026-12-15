@@ -40,6 +40,8 @@ return [
         'linkedin' => env('LINKEDIN_PAGE_URL', 'https://www.linkedin.com/company/hatpakha/'),
         // D357: the X (Twitter) profile the owner opened (2026-12-01); footer link, Organization sameAs and twitter:site
         'x' => env('X_PROFILE_URL', 'https://x.com/Hatpakha'),
+        // D431: the Facebook Page's broadcast channel (Messenger), once the owner opens one; posted to by hand from /desk → মার্কেটিং
+        'facebook_channel' => env('FACEBOOK_CHANNEL_URL'),
         // D391: the Telegram channel the owner opened (2026-12-06); footer link and Organization sameAs
         'telegram' => env('TELEGRAM_CHANNEL_URL', 'https://t.me/hatpakhaonline'),
         // D394: the Pinterest profile the owner opened (2026-12-06); footer link and Organization sameAs

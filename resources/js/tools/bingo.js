@@ -131,7 +131,8 @@ export function makeCards(opts) {
 /** The caller's sheet: every number by column (classic), or every word, A to Z. */
 export function callerList(mode, words) {
     if (mode !== 'words') return COLUMNS.map(([letter, first]) => [letter, Array.from({ length: 15 }, (_, i) => first + i)]);
-    return [['', words.slice().sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))]];
+    // numbers in number order (D432: multiplication bingo's answers read 1, 2, 3 … 100, not 1, 10, 100, 12)
+    return [['', words.slice().sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true }))]];
 }
 
 /** Which column letter a classic number belongs to (for the caller: "B 7"). */

@@ -3,8 +3,6 @@
 // Settings are kept in this browser only (h.store). User text only ever goes in through .textContent / .value.
 import { makeCards, parseWords, wordsNeeded, callerList, newSeed, hasFree, MAX_CARDS } from './bingo.js';
 
-const KEY = 'hp.bingo';
-const WORDS = 'hp.bingo.words';
 // the printable area inside the 11 mm margins that h.printOnly sets, less a little so a sheet never spills onto a blank page
 const PAPER = { letter: [192, 254], a4: [186, 272] };
 const FONT = 'Arial, Helvetica, sans-serif';
@@ -45,7 +43,14 @@ function fitText(text, cell) {
 
 export function init(root, h) {
     const $ = (s) => root.querySelector(s);
-    const saved = h.store.get(KEY, {});
+    // D432: a themed page (/bridal-shower-bingo/ …) opens on its own word list and remembers its own settings,
+    // so it never takes over the plain generator's (and the other way round)
+    const theme = root.dataset.bgTheme || '';
+    const start = theme ? root.querySelector(`[data-bg-list="${CSS.escape(root.dataset.bgStart || '')}"]`) : null;
+    const KEY = theme ? `hp.bingo.${theme}` : 'hp.bingo';
+    const WORDS = `${KEY}.words`;
+    const fresh = theme && !h.store.get(KEY, null);
+    const saved = fresh ? { mode: 'words', title: start?.dataset.title ?? '', count: +root.dataset.bgCards || 12 } : h.store.get(KEY, {});
     const st = {
         mode: saved.mode === 'words' ? 'words' : 'classic',
         size: [3, 4, 5].includes(saved.size) ? saved.size : 5,
@@ -171,14 +176,14 @@ export function init(root, h) {
         }
         const list = callerList('words', words)[0][1];
         const cols = 4;
-        const cw = W / cols;
+        const cw = (W - 1) / cols;   // a millimetre to spare, so the right-hand cut line is not clipped at the page edge
         const ch = 12;
         const perPage = cols * Math.floor((H - 24) / ch);
         for (let s = 0, p = 0; s < list.length; s += perPage, p++) {
             const page = pageBox(s + perPage >= list.length);
             if (p === 0) page.append(...head(name));
             else page.append(el('div', 'font-size:4mm;font-weight:700;text-align:center;margin-bottom:3mm;', name + ' (continued)'));
-            const t = el('table', `border-collapse:collapse;table-layout:fixed;width:${W}mm;`);
+            const t = el('table', `border-collapse:collapse;table-layout:fixed;width:${W - 1}mm;margin:0 auto;`);
             const chunk = list.slice(s, s + perPage);
             for (let r = 0; r < chunk.length; r += cols) {
                 const row = el('tr');
@@ -295,7 +300,7 @@ export function init(root, h) {
     $('[data-bg-caller]').addEventListener('change', (e) => { st.caller = e.target.checked; draw(); });
     addEventListener('resize', fit);
 
-    input.value = h.store.get(WORDS, '');
+    input.value = h.store.get(WORDS, '') || (start ? start.dataset.words.split('|').join('\n') : '');
     titleIn.value = st.title;
     countIn.value = String(st.count);
     seedIn.value = String(st.seed);

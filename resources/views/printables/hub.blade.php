@@ -6,7 +6,7 @@
             <a href="{{ \App\Support\Url::to('/') }}" class="inline-flex min-h-11 items-center underline hover:text-navy">Hatpakha</a> <span aria-hidden="true">›</span> <span aria-current="page">Free Printables</span>
         </nav>
         <h1 class="mt-1 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Free Printables &amp; Calculators</h1>
-        <p class="mt-2 max-w-[70ch] text-lg text-ink2">Calendars with US holidays, school calculators, worksheets for kids, party games and study guides. Free, no sign-up, and what you type stays in your browser.</p>
+        <p class="mt-2 max-w-[70ch] text-lg text-ink2">Calendars with US holidays, school calculators and seating charts, worksheets for kids, bingo for showers and parties, raffle tickets and study guides. Free, no sign-up, and what you type stays in your browser.</p>
         @foreach (collect(\App\Support\Printables::LIST)->groupBy('group', true) as $group => $tools)
             <h2 class="mt-8 font-display text-2xl font-extrabold">{{ $group }}</h2>
             <ul class="mt-3 grid gap-4 sm:grid-cols-2">

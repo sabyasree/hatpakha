@@ -72,7 +72,7 @@
     // বাংলা টুলস (D376–D380): a few named tools in four groups, all on the hub /tools/
     $toolGroups = [
         ['লেখা ও টাইপিং', [['বাংলা টাইপিং', '/bangla-typing'], ['বিজয় থেকে ইউনিকোড', '/bijoy-converter'], ['ইউনিকোড থেকে বিজয়', '/unicode-to-bijoy'], ['টাইপিং টেস্ট', '/bangla-typing-test'], ['শব্দ গণনা', '/bangla-word-counter']]],
-        ['ছবি ও কার্ড', [['ছবিতে বাংলা লেখা', '/bangla-text-on-photo'], ['নিমন্ত্রণপত্র', '/bangla-invitation-card'], ['ছবি ও স্বাক্ষর রিসাইজ', '/photo-signature-resizer']]],
+        ['ছবি, কার্ড ও চিঠি', [['ছবিতে বাংলা লেখা', '/bangla-text-on-photo'], ['নিমন্ত্রণপত্র', '/bangla-invitation-card'], ['দরখাস্ত ও চিঠি', '/bangla-application-letter'], ['ছবি ও স্বাক্ষর রিসাইজ', '/photo-signature-resizer']]],   // D432 দরখাস্ত
         ['হিসাব', [['বয়স ক্যালকুলেটর', '/bangla-age-calculator'], ['সংখ্যা কথায়', '/bangla-number-to-words'], ['জমির মাপ', '/land-measurement-converter'], ['জিপিএ ক্যালকুলেটর', '/gpa-calculator']]],
         ['ছাপার পাতা', [['হাতের লেখার পাতা', '/bangla-handwriting-sheet'], ['ক্যালেন্ডার PDF', '/bangla-calendar-pdf']]],
     ];
@@ -94,7 +94,7 @@
         ['abc', 'Learn to read Bengali', 'The free বাংলা শিখি course with English instructions, plus Bengali numbers, everyday phrases and words by topic.', '/janun/learn-bengali/english', 'Start learning', null],
         ['person', 'Your name in Bengali', 'Type a name in English letters and see it in Bengali script, letter by letter, with a picture to share.', '/your-name-in-bengali', 'Write your name', null],
         ['book', 'Classic poems and stories', 'Study pages for well-known classics, and Tagore\'s Gitanjali in his own English with notes.', '/classic-poems-and-stories', 'Read the classics', null],
-        ['print', 'Free printables and calculators', 'Printable calendars, US federal holidays, GPA and grade calculators, name tracing, passport photo 2x2, bingo and word search.', '/free-printables', 'See all printables', null],
+        ['print', 'Free printables and calculators', 'Printable calendars, US federal holidays, GPA and grade calculators, name tracing, passport photo 2x2, bingo for showers and classrooms, raffle tickets, seating charts and word search.', '/free-printables', 'See all printables', null],
         $live['festivals'] ? ['cal', 'Bengali festival dates and times', 'Puja dates and tithi times in India and the USA, in your own time zone.', '/festivals', 'Festival dates', null] : null,
         $live['babyNames'] ? ['heart', 'Bengali baby names', 'Boys\' and girls\' names A to Z, with Bengali spelling, meaning and origin.', '/bengali-baby-names', 'Browse names', null] : null,
         $live['english'] ? ['pen', 'Hatpakha in English', 'Poems, stories and essays written in English by Hatpakha\'s writers.', '/category/english', 'Read in English', null] : null,

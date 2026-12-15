@@ -75,6 +75,7 @@ eq(calls.map(([l]) => l).join(''), 'BINGO');
 eq(calls.flatMap(([, n]) => n).length, 75);
 eq(calls[4][1][14], 75);
 eq(callerList('words', ['pear', 'Apple', 'banana'])[0][1], ['Apple', 'banana', 'pear'], 'A to Z');
+eq(callerList('words', ['100', '12', '9', '42', '1'])[0][1], ['1', '9', '12', '42', '100'], 'numbers in number order (D432)');
 eq([1, 15, 16, 45, 46, 75].map(letterFor).join(''), 'BBINGO', 'letters');
 
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }

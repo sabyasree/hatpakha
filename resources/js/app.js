@@ -1014,10 +1014,12 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
     note.hidden = true;
     box.insertAdjacentElement('afterend', note);
     const bn = (n) => String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+    const en = box.closest('[lang]')?.getAttribute('lang') === 'en';   // D432: the English printables say it in English
     const show = () => {
         const left = max - box.value.length;
         note.hidden = box.value.length < max * 0.75;
-        note.textContent = left > 0 ? `আর ${bn(left)} অক্ষর লেখা যাবে` : 'আর লেখা যাবে না; একটু ছোট করুন';
+        note.textContent = en ? (left > 0 ? `${left} characters left` : 'No room left; please shorten it')
+            : (left > 0 ? `আর ${bn(left)} অক্ষর লেখা যাবে` : 'আর লেখা যাবে না; একটু ছোট করুন');
         note.classList.toggle('text-red', left <= Math.max(20, max * 0.05));
     };
     box.addEventListener('input', show);

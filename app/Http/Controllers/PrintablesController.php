@@ -20,7 +20,7 @@ class PrintablesController extends Controller
     {
         $url = Printables::url();
         $seo = new Seo(title: 'Free Printables & Calculators: Calendars, GPA, Worksheets', usa: true,
-            description: 'Free printable calendars with US holidays, GPA and final grade calculators, name tracing sheets, bingo cards, word searches and a 2x2 passport photo maker.',
+            description: 'Free printable calendars, GPA calculators, bingo cards for showers and classrooms, raffle tickets, a seating chart maker and word searches.',
             image: asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Free Printables', $url]]),
                 ['@type' => 'ItemList', 'itemListElement' => collect(Printables::LIST)->keys()->values()->map(fn ($s, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => Printables::url($s), 'name' => Printables::LIST[$s]['name']])->all()]]);
@@ -100,6 +100,19 @@ class PrintablesController extends Controller
     {
         return $this->tool('word-search-maker', 'Word Search Maker: Free Printable with Answer Key',
             'Make a free word search puzzle with your own words: choose the size and difficulty, then print it with its answer key. Letter or A4, no sign-up.');
+    }
+
+    /**
+     * D432: a page whose title, description and view are set in its own words file (resources/printables/{slug}.php:
+     * 'title', 'description', optional 'view' when it reuses another tool's page, as the themed bingo pages do).
+     */
+    public function page(string $slug)
+    {
+        abort_unless(in_array($slug, Printables::OWN_WORDS, true), 404);
+        $w = Printables::content($slug)['words'];
+
+        return $this->tool($slug, (string) ($w['title'] ?? Printables::LIST[$slug]['name']), (string) ($w['description'] ?? Printables::LIST[$slug]['what']),
+            view: $w['view'] ?? null);
     }
 
     public function classics()
@@ -204,7 +217,7 @@ class PrintablesController extends Controller
      * A tool page: the view printables/{slug}.blade.php with its steps, questions and the page's structured data.
      * $address is the page's own address when it differs from the tool's (a year page); $crumb its last breadcrumb.
      */
-    private function tool(string $slug, string $title, string $description, array $data = [], ?string $address = null, ?string $crumb = null, ?\Closure $faq = null)
+    private function tool(string $slug, string $title, string $description, array $data = [], ?string $address = null, ?string $crumb = null, ?\Closure $faq = null, ?string $view = null)
     {
         $t = Printables::LIST[$slug];
         $url = Printables::url($address ?? $slug);
@@ -226,6 +239,6 @@ class PrintablesController extends Controller
             ])));
         $this->english();
 
-        return view('printables.'.$slug, ['seo' => $seo, 'slug' => $slug, 'tool' => $t, 'crumbs' => $crumbs] + $c + $data);
+        return view($view ?? 'printables.'.$slug, ['seo' => $seo, 'slug' => $slug, 'tool' => $t, 'crumbs' => $crumbs] + $c + $data);
     }
 }
