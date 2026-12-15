@@ -292,6 +292,42 @@ class ToolsController extends Controller
             'বাংলায় বিয়ে, বৌভাত, অন্নপ্রাশন, জন্মদিন, পুজো বা গৃহপ্রবেশের নিমন্ত্রণপত্র: নাম, দিন, সময়, ঠিকানা লিখুন; ছবি হিসেবে WhatsApp-এ পাঠান বা ছাপুন।');
     }
 
+    /**
+     * D432 দরখাস্ত ও চিঠি: the main page (the rules, every purpose) and one page per purpose (its own sample in both
+     * styles, its own rules and questions), all with the same tool. The letters come from App\Support\Dorkhasto.
+     */
+    public function application(?string $purpose = null)
+    {
+        $slug = 'bangla-application-letter';
+        $t = Tools::LIST[$slug];
+        $p = $purpose ? \App\Support\Dorkhasto::PURPOSES[$purpose] : null;
+        $url = \App\Support\Dorkhasto::url($purpose);
+        $faq = $p['faq'] ?? \App\Support\Dorkhasto::FAQ;
+        $crumbs = [['হাতপাখা', Url::to('/')], ['বাংলা টুলস', Tools::url()], [$t['short'], Tools::url($slug)]];
+        if ($p) {
+            $crumbs[] = [$p['name'], $url];
+        }
+        $card = 'images/og/tool-'.$slug.'.jpg';
+        $seo = new Seo(
+            title: $p['title'] ?? 'দরখাস্ত লেখার নিয়ম ও নমুনা · Application in Bangla',
+            description: $p['description'] ?? 'দরখাস্ত ও আবেদনপত্র লেখার নিয়ম, বাংলাদেশ ও পশ্চিমবঙ্গের ধরনে: ছুটির দরখাস্ত, প্রশংসাপত্র, চাকরির আবেদন, মানপত্র, শোক প্রস্তাব, চিঠি। তথ্য দিন, তৈরি চিঠি ছাপুন।',
+            canonical: $url,
+            image: asset(is_file(public_path($card)) ? $card : 'images/og/card-learn.jpg'),
+            jsonLd: [
+                JsonLd::breadcrumbs($crumbs),
+                JsonLd::webApp($p['name'] ?? $t['name'], $url, $p ? $p['lead'] : $t['what'], $t['en']),
+                JsonLd::faq($faq),
+            ],
+        );
+        Ads::allow();
+
+        return view('tools.bangla-application-letter', [
+            'seo' => $seo, 'slug' => $slug, 'tool' => $t, 'purpose' => $purpose, 'p' => $p, 'faq' => $faq,
+            'steps' => \App\Support\Dorkhasto::STEPS, 'today' => BanglaCalendarController::today(),
+            'data' => \App\Support\Dorkhasto::forPage($purpose ?? \App\Support\Dorkhasto::FIRST),
+        ]);
+    }
+
     private function tool(string $slug, string $title, string $description, array $data = [], bool $noindex = false, ?string $view = null)
     {
         $t = Tools::LIST[$slug];

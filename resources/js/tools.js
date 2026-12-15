@@ -751,6 +751,10 @@ const ownTools = {
     bingo: () => import('./tools/bingo-page.js'),
     'word-search': () => import('./tools/word-search-page.js'),
     'classic-quiz': () => import('./tools/classic-quiz.js'),
+    // D432
+    raffle: () => import('./tools/raffle-page.js'),
+    seating: () => import('./tools/seating-page.js'),
+    application: () => import('./tools/application-page.js'),
 };
 const ownRoot = document.querySelector('[data-tool]');
 if (ownRoot && ownTools[ownRoot.dataset.tool]) {

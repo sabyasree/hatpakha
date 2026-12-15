@@ -25,6 +25,8 @@ const example = {
   'land-measurement-converter': ['৩৩ শতক', '১৯ কাঠা ১৫.৪৪ ছটাক'],
   'gpa-calculator': ['৯ বিষয় + চতুর্থ বিষয়', 'জিপিএ ৪.৭২'],
   'bangla-invitation-card': ['নাম · তারিখ · ঠিকানা', 'নিমন্ত্রণপত্রের ছবি'],
+  // D432
+  'bangla-application-letter': ['ছুটি · প্রশংসাপত্র · চাকরি', 'দরখাস্ত তৈরি, ছাপুন'],
 };
 const card = (name, [a, b]) => `<link rel="stylesheet" href="${base}/fonts/fonts.css"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:'Anek Bangla',sans-serif;color:#13212C;background:#FFFBF4;position:relative;overflow:hidden}</style>
 <body>

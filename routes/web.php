@@ -119,6 +119,8 @@ Route::controller(\App\Http\Controllers\ToolsController::class)->group(function 
     Route::get('/land-measurement-converter', 'land')->name('tools.land');
     Route::get('/gpa-calculator', 'gpa')->name('tools.gpa');
     Route::get('/bangla-invitation-card', 'invitation')->name('tools.invitation');
+    Route::get('/bangla-application-letter', 'application')->name('tools.application');   // D432: দরখাস্ত ও চিঠি
+    Route::get('/bangla-application-letter/{purpose}', 'application')->whereIn('purpose', \App\Support\Dorkhasto::slugs());
 });
 // D393: free printables and calculators in English, for the USA: direct addresses, one hub (App\Support\Printables)
 Route::controller(\App\Http\Controllers\PrintablesController::class)->group(function () {
@@ -136,6 +138,9 @@ Route::controller(\App\Http\Controllers\PrintablesController::class)->group(func
     Route::get('/bingo-card-generator', 'bingo');
     Route::get('/word-search-maker', 'wordSearch');
     Route::get('/classic-poems-and-stories', 'classics');
+    foreach (\App\Support\Printables::OWN_WORDS as $own) {   // D432: one fixed address each, like the classics below
+        Route::get('/'.$own, 'page')->defaults('slug', $own);
+    }
     foreach (array_keys(\App\Support\Classics::LIST) as $classic) {   // one fixed address each: a '/{slug}' here would replace the pieces' own route
         Route::get('/'.$classic, 'classic')->defaults('slug', $classic);
     }

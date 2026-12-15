@@ -198,6 +198,9 @@ class SitemapController extends Controller
         foreach (array_merge([null], array_diff(array_keys(\App\Support\Tools::LIST), ['bangla-typing'])) as $tool) {   // D376
             $other[] = ['loc' => \App\Support\Tools::url($tool), 'lastmod' => null, 'image' => null];
         }
+        foreach (\App\Support\Dorkhasto::sitemapUrls() as $loc) {   // D432: one page per kind of letter
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+        }
         foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
