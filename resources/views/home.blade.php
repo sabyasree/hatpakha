@@ -334,6 +334,8 @@
         </div>
     </section>
 
+    @include('partials.home-tools')
+
     @if ($collection && $collectionPosts->isNotEmpty())
         {{-- D97: the collection in season. D289: three of a pool shown per visit; the first of them large (D368).
              A computer: one peach panel in three parts (about it, the first piece large, two rows). --}}

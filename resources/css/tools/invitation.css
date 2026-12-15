@@ -39,3 +39,23 @@
 .inv-area { min-height: 0; height: auto; padding-top: 10px; padding-bottom: 10px; line-height: 1.6; resize: vertical; }
 /* the share icon sits beside the words, as the print icon does */
 [data-tool="invitation"] .tl-print > span { display: inline-flex; align-items: center; gap: 10px; }
+
+/* the date in Bengali under the browser's own date picker (mm/dd/yyyy) */
+.inv-date-bn { font-family: var(--font-serif); color: var(--color-navy); }
+.inv-date-bn:empty { display: none; }
+
+/* UX review: sending the card stays the one red action; printing is a visible second button beside it (outlined navy) */
+.inv-btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border: 1.5px solid var(--color-navy);
+    border-radius: 999px; background: #fff; color: var(--color-navy); font: 800 1.05rem/1.1 var(--font-display); cursor: pointer; }
+.inv-btn2:hover { background: var(--color-peach-light); }
+.inv-btn2:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+.inv-btn2 svg { flex: none; }
+.tl-more-actions .inv-btn2 { min-height: 48px; }
+@media (max-width: 1023px) {
+    /* the phone's fixed bar: send (wide) and print side by side; the design summary gives way to them */
+    [data-tool="invitation"] .tl-actions .tl-mini { display: none; }
+    [data-tool="invitation"] .tl-actions .inv-btn2 { flex: none; min-height: 48px; padding: 0 16px; font-size: 1rem; }
+    [data-tool="invitation"] .tl-more-actions { align-items: center; gap: var(--tl-s3) var(--tl-s5); }
+}
+/* the Bengali date line makes the date column taller: the time field beside it stays at the top */
+[data-tool="invitation"] .tl-row2 > .tl-f { align-content: start; }

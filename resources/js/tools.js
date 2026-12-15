@@ -86,6 +86,21 @@ if (bijoyRoot) {
         if (n) say = setTimeout(() => { msg.textContent = `রূপান্তর হয়েছে: ${bn(n)}টি শব্দ।`; }, 700);
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(render, input.value.length > 20000 ? 250 : 0); };
+    // UX review: on a phone the answer lies under the box, below the fold; after the first paste, bring it into view once
+    // (smoothly unless the reader asked for less motion; the focus stays in the box). Typing a letter at a time never scrolls.
+    let shown = false;
+    const showResult = async () => {
+        if (shown || !matchMedia('(max-width: 1023px)').matches) return;
+        await render();
+        if (!out.textContent.trim()) return;
+        shown = true;
+        const sheet = out.closest('.tx-sheet') ?? out;
+        const r = sheet.getBoundingClientRect();
+        const nav = parseFloat(getComputedStyle(sheet).scrollMarginBottom) || 0;
+        if (r.top >= 0 && r.bottom <= innerHeight - nav) return;
+        sheet.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    input.addEventListener('input', (e) => { if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') showResult(); });
 
     const setDir = (d, text) => {
         dir = d;

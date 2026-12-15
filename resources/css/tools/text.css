@@ -28,6 +28,12 @@
     /* the input: a big white field */
     .tx-in { min-height: 9rem; font-size: 1.1875rem; line-height: 1.6; }
     @media (min-width: 1024px) { .tx-in { min-height: 17rem; } }
+    /* বিজয় ⇄ ইউনিকোড on a phone: a shorter box, so the converted text under it starts higher (UX review); the page script
+       also scrolls the answer into view after a paste, keeping it clear of the bottom menu */
+    @media (max-width: 1023px) {
+        [data-tool="bijoy"] .tx-in { min-height: 0; height: 7.25rem; }
+        [data-tool="bijoy"] .tx-sheet { scroll-margin: 16px 0 calc(var(--tl-nav) + 16px); }
+    }
     .tx-in:lang(bn) { font-family: var(--font-serif); }
     .tx-in-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--tl-s4); }
     .tx-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--tl-s5); }

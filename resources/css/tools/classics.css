@@ -150,3 +150,25 @@
 .cl-ws .ch span::before { content: ""; display: inline-block; width: 3mm; height: 3mm; margin-right: 1.8mm; border: .25mm solid #13212C; border-radius: 50%; vertical-align: -.3mm; }
 .cl-ws-key li { margin-top: 2.4mm; font-size: 10pt; }
 .cl-ws-foot { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 var(--font-display); color: #4D5A63; }
+
+/* ---------- the page itself printed from the browser's menu (the hub; a study page prints its worksheet instead) ----------
+   Only the reading: no site header, menus, ads, footer or links to other pages, on white paper, in the site's fonts. */
+@media print {
+    html:not(.hp-printing), html:not(.hp-printing) body { background: #fff !important; }
+    html:not(.hp-printing) body { padding: 0 !important; }
+    body > header, body > footer, body > nav, [data-dnav-compact], [data-bottom-nav], [data-sheet], [data-install], .tl-crumbs, .tl-bar,
+    .tl-ad, .tl-after, .tl-onward, .tl-search, .tl-related, .tl-all, .cl-rail, .cl-next, .cl-all, [data-print] { display: none !important; }
+    #main, .tl-page { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+    .cl-layout { display: block; }
+    .tl-page { color: #13212C; }
+    .tl-page a { color: inherit; text-decoration: none; }
+    .tl-h2 { break-after: avoid; }
+    .cl-toc { gap: 0 10mm; }
+    .cl-toc a { padding: 3mm 0 4mm; break-inside: avoid; }
+    .cl-book { margin: 0; padding: 0; box-shadow: none; background: #fff; }
+    .cl-book::before { display: none; }
+    .cl-poem p, .cl-lines li, .cl-dl > div, .cl-qa > div, .tl-faq details { break-inside: avoid; }
+    .tl-faq details::details-content { content-visibility: visible; display: block; height: auto; }
+    .tl-faq summary::after, .tl-h2:has(+ .tl-related) { display: none !important; }
+    .tl-faq summary { min-height: 0; padding-bottom: 2mm; }
+}

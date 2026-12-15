@@ -57,8 +57,9 @@
                     <input id="ws-title" data-ws-title type="text" maxlength="50" autocomplete="off" placeholder="What the puzzle is about" class="tl-input">
                 </x-tool.field>
                 <x-tool.field for="ws-in" label="Your words" optional="(one per line, up to 40)">
-                    <textarea id="ws-in" data-ws-in rows="7" maxlength="4000" spellcheck="true" aria-describedby="ws-count" class="tl-input ws-words"></textarea>
+                    <textarea id="ws-in" data-ws-in rows="7" maxlength="4000" spellcheck="true" aria-describedby="ws-count ws-warn" class="tl-input ws-words"></textarea>
                     <p id="ws-count" data-ws-count class="tl-hint" aria-live="polite"></p>
+                    <p id="ws-warn" data-ws-warn class="tl-hint ws-warn" role="alert" hidden></p>
                 </x-tool.field>
             </x-tool.section>
 

@@ -40,6 +40,7 @@
 .gp-ssc .gp-l { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .gp-fourth .gp-ssc .gp-l { position: static; width: auto; height: auto; margin: 0 0 4px; overflow: visible; clip: auto; white-space: normal; }
 .gp-fourth .gp-row { border: 0; padding-top: 0; }
+.gp-fourth { margin: 0; padding: 0; list-style: none; }
 .gp-fourth[hidden] { display: none; }
 .gp-in { scroll-margin-bottom: 9rem; padding-left: 10px; padding-right: 10px; }
 select.gp-in { padding-right: 28px; background-position: right 9px center; }

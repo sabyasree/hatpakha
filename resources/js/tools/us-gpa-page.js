@@ -55,6 +55,7 @@ export function init(root, h) {
 
     // ---------------------------------------------------------------- shared: the sheet's own settings (name, paper, ink)
     let data = null;   // the calculator's entries, set below
+    let blankSheet = true;   // a GPA with no result yet: it prints as a clean blank worksheet, without the screen's hints
     const meta = () => data.meta;
     function fillMeta() {
         $$('[data-gpa-meta]').forEach((i) => {
@@ -114,12 +115,36 @@ export function init(root, h) {
         const page = el('div', 'gr-page tl-sheet-page' + (m.ink ? ' is-ink' : ''));
         page.style.cssText = `width:${W}mm;min-height:${H}mm;padding-bottom:6mm;`;
         const wrap = el('div', 'gr-w');
-        wrap.append(paper.cloneNode(true));
+        const copy = paper.cloneNode(true);
+        if (blankSheet) worksheet(copy);
+        wrap.append(copy);
         page.append(wrap);
         const ref = kind === 'final' ? planBlock() : refBlock();
         if (ref) page.append(ref);
         page.append(el('div', 'gr-credit', 'hatpakha.com'));
         return page;
+    }
+    /** a sheet with nothing worked out yet prints as a worksheet: the screen's hint ("Type a grade…") becomes the
+     *  sum to do by hand, and the empty rows get lines in every column (Points and Weighted too) */
+    function worksheet(copy) {
+        const line = copy.querySelector('[data-gpa-line]');
+        if (kind === 'final') {
+            if (line) line.textContent = 'Needed = (goal − now × (1 − w)) ÷ w, where w is the final\'s weight as a decimal (20% = 0.2).';
+            const rev = copy.querySelector('[data-gpa-reverse]');
+            if (rev) rev.textContent = 'Final grade = now × (1 − w) + score × w';
+            copy.querySelectorAll('[data-gpa-work]').forEach((x) => x.replaceChildren());
+            return;
+        }
+        if (line) line.textContent = kind === 'hs'
+            ? 'GPA = (points × credits for each class, added up) ÷ all the credits. Weighted: use the points with the bonus.'
+            : 'Quality points = points × credits. Semester GPA = all the quality points ÷ the graded credits.';
+        copy.querySelectorAll('[data-gpa-work], [data-gpa-goal]').forEach((x) => x.replaceChildren());
+        const body = copy.querySelector('[data-gpa-tbody]');
+        if (!body) return;
+        for (const tr of body.rows) {
+            if (!tr.querySelector('td.c.gap')) continue;
+            tr.querySelectorAll('td.p, td.w').forEach((td) => { td.textContent = ''; td.classList.add('gap'); });
+        }
     }
     /** under a printed exam plan: the grade with each score on the final (when the boxes are filled), and lines for a study plan */
     function planBlock() {
@@ -410,6 +435,12 @@ export function init(root, h) {
             } else if (r.prevError) {
                 line = 'Give both your earlier GPA and its credits.';
             }
+            blankSheet = r.status !== 'ok';
+            if (r.status === 'ok' && r.errors.length) {
+                const left = r.errors.map((e) => name(e.i));
+                line += ` · ${left.length} left out`;
+                lines.unshift(`Not counted until fixed: ${left.join(', ')} (see the red note on ${left.length === 1 ? 'that row' : 'those rows'}).`);
+            }
             if (r.prevError && r.status === 'ok') lines.push('Earlier GPA: give both the GPA and its credits (GPA no higher than the scale allows).');
 
             // the sheet
@@ -589,6 +620,7 @@ export function init(root, h) {
             big($('[data-gpa-value="needed"]'), need, need === null ? '' : '%');
             const lineEl = $('[data-gpa-line]');
             lineEl.replaceChildren(document.createTextNode(line));
+            blankSheet = !summary;   // nothing worked out yet: the printed plan shows the sums, not the screen's prompts
             if (sub) lineEl.append(el('small', '', sub));
             $('[data-gpa-mini-value]').textContent = need === null ? 'You need –' : `You need ${need}%`;
             $('[data-gpa-work]').replaceChildren(...lines.map(item));

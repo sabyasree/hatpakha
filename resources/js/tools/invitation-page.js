@@ -1,6 +1,6 @@
 // D380 নিমন্ত্রণপত্র: the page. The card is drawn on a canvas with the site's own Bengali fonts, in the logo palette,
 // every design drawn as paths (D387, invitation-designs.js; no images). Nothing is sent; the draft stays in this browser (h.store).
-import { OCCASIONS, fitFont, parts, switchOccasion, designAfter, OLD_DESIGNS, firstLetter, designOrder, SUGGEST } from './invitation.js';
+import { OCCASIONS, bnDate, fitFont, parts, switchOccasion, designAfter, OLD_DESIGNS, firstLetter, designOrder, SUGGEST } from './invitation.js';
 import DESIGNS, { drawCard } from './invitation-designs.js';
 import '../../css/tools/invitation.css';
 
@@ -22,7 +22,10 @@ export function init(root, h) {
     const inputs = [...root.querySelectorAll('[data-inv-field]')];
 
     const save = () => h.store.set('hp.invite', { ...st, fields });
-    const fill = () => { for (const i of inputs) i.value = fields[i.dataset.invField] ?? ''; };
+    // the date picker shows the browser's own format (mm/dd/yyyy): the chosen day is repeated under it in Bengali, as the card writes it
+    const dateBn = $('[data-inv-date-bn]');
+    const sayDate = () => { if (dateBn) dateBn.textContent = bnDate(fields.date || ''); };
+    const fill = () => { for (const i of inputs) i.value = fields[i.dataset.invField] ?? ''; sayDate(); };
     // D433: the choices are real radios (design picker, size, paper) and a select (occasion); the script only marks the chosen one
     const press = (attr, v) => {
         if (attr === 'occasion') { $('[data-inv-occasion-select]').value = v; return; }
@@ -111,7 +114,7 @@ export function init(root, h) {
     // ---- inputs ----
     fill(); labels();
     press('occasion', st.occasion); press('design', st.design); press('size', st.size); press('paper', st.paper);
-    for (const i of inputs) i.addEventListener('input', () => { fields[i.dataset.invField] = i.value; redraw(); });
+    for (const i of inputs) i.addEventListener('input', () => { fields[i.dataset.invField] = i.value; if (i.dataset.invField === 'date') sayDate(); redraw(); });
     $('[data-inv-occasion-select]').addEventListener('change', (e) => {
         const to = OCCASIONS[e.target.value] ? e.target.value : 'biye';
         fields = switchOccasion(fields, st.occasion, to);

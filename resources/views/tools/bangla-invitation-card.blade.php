@@ -3,7 +3,7 @@
      resources/css/tools/invitation.css). Nothing is sent; the draft stays in this browser. D387: sixteen designs drawn as paths
      (invitation-designs.js), logo palette only, each shown in the design picker as a real small picture of the reader's own
      card; a small "hatpakha.com" line inside the design (owner, D387). D433: the card lies on the mat; one primary action
-     (send the picture), saving and printing as text buttons. --}}
+     (send the picture), printing as a visible second button (the note says both work), saving as a text button. --}}
 @php
     $occasions = ['biye' => 'বিয়ে', 'bouvat' => 'বৌভাত', 'annaprashan' => 'অন্নপ্রাশন', 'upanayan' => 'উপনয়ন', 'sadh' => 'সাধভক্ষণ', 'jonmodin' => 'জন্মদিন', 'pujo' => 'পুজো', 'grihoprobesh' => 'গৃহপ্রবেশ', 'akika' => 'আকিকা', 'onno' => 'অন্য অনুষ্ঠান'];
     // the same keys and names as invitation-designs.js (ToolsTest checks)
@@ -42,9 +42,9 @@
                 <x-tool.print-bar>
                     <x-slot:mini><b data-inv-mini>নকশা: টোপর</b><span data-inv-mini-sub>লম্বা কার্ড · A5</span></x-slot:mini>
                     <x-tool.print-button icon="none" data-inv-share><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>কার্ড পাঠান</x-tool.print-button>
+                    <button type="button" class="inv-btn2" data-inv-print><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2"/><path d="M7 14h10v7H7z"/></svg><span>ছাপুন</span></button>
                     <button type="button" class="tl-textbtn" data-inv-save>ছবি নামান</button>
-                    <button type="button" class="tl-textbtn" data-inv-print>ছাপুন</button>
-                    <x-slot:note>ফোনে “কার্ড পাঠান” টিপলে WhatsApp বা অন্য অ্যাপ খোলে; কম্পিউটারে ছবিটা নেমে আসে।</x-slot:note>
+                    <x-slot:note>ছবি পাঠানো আর কাগজে ছাপা, দুটোই হয়। ফোনে “কার্ড পাঠান” টিপলে WhatsApp বা অন্য অ্যাপ খোলে; কম্পিউটারে ছবিটা নেমে আসে। “ছাপুন” টিপলে A5 বা A4 কাগজে ছাপা যায়।</x-slot:note>
                 </x-tool.print-bar>
                 <p class="inv-msg" data-inv-msg role="status"></p>
             </x-slot:desk>
@@ -61,7 +61,7 @@
                     <input id="inv-names" data-inv-field="names" type="text" maxlength="120" lang="bn" autocomplete="off" class="tl-input font-serif">
                 </x-tool.field>
                 <div class="tl-row2">
-                    <x-tool.field for="inv-date" label="তারিখ"><input id="inv-date" data-inv-field="date" type="date" class="tl-input"></x-tool.field>
+                    <x-tool.field for="inv-date" label="তারিখ"><input id="inv-date" data-inv-field="date" type="date" aria-describedby="inv-date-bn" class="tl-input"><p class="tl-hint inv-date-bn" id="inv-date-bn" data-inv-date-bn lang="bn"></p></x-tool.field>
                     <x-tool.field for="inv-time" label="সময়"><input id="inv-time" data-inv-field="time" type="text" maxlength="80" lang="bn" placeholder="বেলা আর সময়" class="tl-input"></x-tool.field>
                 </div>
             </x-tool.section>
@@ -103,8 +103,8 @@
                 <p class="tl-hint -mt-2">A5 হল কার্ডের সাধারণ মাপ (A4-এর অর্ধেক)। প্রিন্টারে A5 না থাকলে A4-এ ছেপে কেটে নিন।</p>
                 <x-tool.privacy>যা লেখেন তা আমাদের কাছে আসে না: কার্ড আপনার ফোন বা কম্পিউটারেই তৈরি হয়, খসড়া থাকে শুধু এই ব্রাউজারে।</x-tool.privacy>
                 <x-tool.more-actions>
+                    <button type="button" class="inv-btn2" data-inv-print><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2"/><path d="M7 14h10v7H7z"/></svg><span>কাগজে ছাপুন</span></button>
                     <button type="button" class="tl-textbtn" data-inv-save>ছবি নামান</button>
-                    <button type="button" class="tl-textbtn" data-inv-print>ছাপুন</button>
                 </x-tool.more-actions>
                 <button type="button" class="tl-textbtn mt-2" data-inv-reset>সব মুছে নতুন করে</button>
             </x-tool.section>

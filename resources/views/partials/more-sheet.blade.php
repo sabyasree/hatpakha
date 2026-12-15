@@ -91,6 +91,12 @@
                 @endif
             </div>
 
+            {{-- D433 (UX review): the free tools on the first screen of the sheet, not twelve rows down --}}
+            <div class="mt-2.5 grid grid-cols-2 gap-2" data-more-tools>
+                <a href="{{ \App\Support\Tools::url() }}" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['grid']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">{{ __('বাংলা টুলস') }}</span><span class="block text-xs font-bold text-ink2">{{ __('বিজয়, দরখাস্ত, টাইপিং') }}</span></span></a>
+                <a href="{{ \App\Support\Printables::url() }}" lang="en" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['print']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">Free printables</span><span class="block text-xs font-bold text-ink2">Bingo, raffle, calendars</span></span></a>
+            </div>
+
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>
             {!! $rowLink(Url::to('/dharabahik'), 'serial', __('ধারাবাহিক'), __('পর্বে পর্বে চলা লেখা')) !!}
             @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
@@ -108,8 +114,6 @@
             {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), __('তারিখ, উৎসব, সময়')) !!}
             {!! $rowLink(Url::to('/janun'), 'note', __('জেনে রাখুন'), __('মন্ত্র, প্রবাদ, বানান')) !!}
             {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')) !!}
-            {!! $rowLink(\App\Support\Tools::url(), 'grid', __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, দরখাস্ত ও চিঠি, সংখ্যা কথায়')) !!}
-            {!! $rowLink(\App\Support\Printables::url(), 'print', 'Free printables', 'Bingo, raffle tickets, seating charts, calendars') !!}   {{-- D433 --}}
 
             <details class="mt-5 rounded-2xl border-2 border-navy px-3">
                 <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-extrabold [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>

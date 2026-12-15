@@ -165,6 +165,12 @@ export function init(root, h) {
         $('[data-pp-crop]').hidden = false;
         update();
     };
+    // Save and Print on Letter paper wait for a photo (a reason is shown next to them); the main button opens the picker
+    const needs = (have) => {
+        root.querySelectorAll('[data-pp-needs]').forEach((b) => { b.disabled = !have; });
+        root.querySelectorAll('[data-pp-need]').forEach((x) => { x.hidden = have; });
+    };
+    needs(false);
     const open = async (f) => {
         if (!f) return;
         if (f.type && !f.type.startsWith('image/')) { say('That file is not a photo. Choose a JPG or PNG photo.'); return; }
@@ -177,6 +183,7 @@ export function init(root, h) {
             return;
         }
         $('[data-pp-empty]').hidden = true;
+        needs(true);
         start();
         say('Now drag and zoom until your face fits the guide. Your photo stays on your device.');
         view.focus({ preventScroll: true });
@@ -280,7 +287,16 @@ export function init(root, h) {
     const letter = () => {
         const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
         const page = el('div', 'pp-letter');
-        if (!one) { page.append(el('p', 'pp-l-sub', 'Choose a photo on hatpakha.com/passport-photo-2x2/ first, then print the sheet.')); return page; }
+        if (!one) {
+            // printed from the browser's menu before a photo was chosen: say so plainly, in type that can be read
+            const head = el('div', 'pp-l-head');
+            head.append(el('b', '', 'US passport photos'), el('span', 'pp-l-sub', '2 x 2 inches (51 x 51 mm) each'));
+            const box = el('div', 'pp-l-none');
+            box.append(el('b', '', 'No photo chosen yet'),
+                el('p', '', 'Open hatpakha.com/passport-photo-2x2/, choose or take a photo, line up your face with the guide, then press “Print on Letter paper”. Six 2 x 2 inch photos print on this sheet, with crop marks to cut by.'));
+            page.append(head, box, el('div', 'pp-l-credit', 'hatpakha.com'));
+            return page;
+        }
         const head = el('div', 'pp-l-head');
         head.append(el('b', '', 'US passport photos'), el('span', 'pp-l-sub', '2 x 2 inches (51 x 51 mm) each. Cut along the crop marks.'));
         const grid = el('div', 'pp-l-grid');
@@ -310,6 +326,7 @@ export function init(root, h) {
     $('[data-pp-again]').addEventListener('click', () => {
         img = null; crop = null; busy++;
         one = null; sheet = null;
+        needs(false);
         $('[data-pp-crop]').hidden = true; $('[data-pp-result]').hidden = true; $('[data-pp-empty]').hidden = false; $('[data-pp-wait]').hidden = false;
         $('[data-pp-main-label]').textContent = 'Choose a photo';
         $('[data-pp-mini]').textContent = '2 x 2 in'; $('[data-pp-mini-sub]').textContent = 'No photo yet';

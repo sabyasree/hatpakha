@@ -333,4 +333,18 @@ class ToolsTest extends TestCase
 
         return substr($html, $from, strpos($html, '</template>', $from) - $from);
     }
+
+    public function test_the_tool_pages_have_the_bengali_tools_strip_with_their_own_tool_marked(): void
+    {
+        // D433 (UX review): the twin of the English printables' bar
+        $html = $this->get('/bangla-application-letter/')->assertOk()->getContent();
+        $bar = substr($html, strpos($html, '<nav aria-label="বাংলা টুলস"'), 3000);
+        $this->assertStringContainsString('class="tl-bar tl-bar-in', $bar);
+        $this->assertStringContainsString(url('/bangla-application-letter').'/" aria-current="page"', $bar);
+        $this->assertStringContainsString('href="'.url('/bijoy-converter').'/"', $bar);
+        $this->assertLessThan(strpos($html, '<h1'), strpos($html, '<nav aria-label="বাংলা টুলস"'));
+        $this->assertStringNotContainsString('class="tl-facts"', $html, 'no stat chips on a tool page');
+        $hub = $this->get('/tools/')->assertOk()->getContent();
+        $this->assertStringContainsString('class="tl-bar-home" aria-current="page"', $hub);
+    }
 }

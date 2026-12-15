@@ -69,3 +69,12 @@
 .pp-l-inch { flex: none; width: 1in; height: 3mm; border-left: .75pt solid #13212C; border-right: .75pt solid #13212C; background: linear-gradient(#13212C, #13212C) center / 100% .75pt no-repeat; }
 .pp-l-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 7pt; color: #4D5A63; }
 .pp-result { clear: both; }
+.pp-l-none { margin-top: .6in; padding: 8mm 9mm; border: .75pt solid #13212C; border-radius: 2mm; }
+.pp-l-none b { display: block; font-family: var(--font-serif); font-size: 18pt; }
+.pp-l-none p { margin: 3mm 0 0; font-size: 12pt; line-height: 1.45; }
+
+/* Save and Print on Letter paper wait for a photo; the reason sits beside them (the phone's fixed bar shows only the main button) */
+[data-tool="passport"] .tl-textbtn:disabled { color: var(--color-ink2); text-decoration: none; cursor: not-allowed; }
+.pp-need { font-size: var(--tl-hint); color: var(--color-ink2); }
+.pp-need[hidden] { display: none; }
+@media (max-width: 1023px) { .tl-actions .pp-need { display: none; } }

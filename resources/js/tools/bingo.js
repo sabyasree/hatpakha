@@ -154,7 +154,7 @@ export const MAX_LINES = 3;     // a phrase wraps on at most three lines
 const SHEETS = {
     1: { cols: 1, rows: 1, land: false, margin: 10, titleH: 14, titlePt: 28, metaPt: 9 },
     2: { cols: 2, rows: 1, land: true, margin: 8, titleH: 10, titlePt: 20, metaPt: 8 },
-    4: { cols: 2, rows: 2, land: false, margin: 6, titleH: 8, titlePt: 15, metaPt: 7 },
+    4: { cols: 2, rows: 2, land: false, margin: 6, titleH: 8, titlePt: 15, metaPt: 8 },   // nothing printed under 8 pt but the credit
 };
 export const PER = [1, 2, 4];
 export const orientation = (per) => (SHEETS[per] ?? SHEETS[2]).land ? 'landscape' : 'portrait';

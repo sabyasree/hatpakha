@@ -53,7 +53,7 @@
                     @endforeach
                 </x-tool.picker>
                 <nav class="tl-f" aria-labelledby="uc-years-l">
-                    <span class="tl-label" id="uc-years-l">Another year</span>
+                    <span class="tl-label" id="uc-years-l">Year</span>
                     <ul class="uc-years">
                         @foreach (\App\Support\Printables::YEARS as $y)
                             <li>@if ($y === $year)<span aria-current="page">{{ $y }}</span>@else<a href="{{ \App\Support\Printables::url('printable-calendar-'.$y) }}" aria-label="{{ $y }} printable calendar">{{ $y }}</a>@endif</li>

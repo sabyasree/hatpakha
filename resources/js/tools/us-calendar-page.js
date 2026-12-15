@@ -68,7 +68,7 @@ export function init(root, h) {
     // ---- the pages (mm) ----
     const page = (land) => {
         const [w, hh] = AREA[st.paper];
-        const p = el('section', 'ucp-page' + (land ? ' is-land' : '') + (st.ink ? ' is-ink' : ''));
+        const p = el('div', 'ucp-page' + (land ? ' is-land' : '') + (st.ink ? ' is-ink' : ''));
         p.style.width = `${land ? hh : w}mm`;
         p.style.height = `${land ? w : hh}mm`;
         return p;

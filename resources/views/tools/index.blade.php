@@ -21,6 +21,7 @@
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tl-hub>
+        @include('tools.partials.bar', ['here' => null])
         <x-tool.head crumb-label="ব্রেডক্রাম্ব" :crumbs="[['হাতপাখা', \App\Support\Url::to('/')], ['বাংলা টুলস', $T::url()]]" h1="বাংলা টুলস"
             lead="বাংলায় লেখার রোজকার কাজের জন্য: বিনামূল্যে, কিছু ইনস্টল করতে হয় না, আর আপনার লেখা আমাদের কাছে আসে না।" lead-en="Free Bengali writing tools."
             :facts="[[\App\Support\Bn::num((string) count($T::LIST)).'টি', 'বিনামূল্যে টুল'], [\App\Support\Bn::num((string) count($L::PURPOSES)).'টি', 'দরখাস্ত ও চিঠি'], ['সাইন-আপ নেই', 'লেখা আপনার কাছেই']]">
@@ -33,10 +34,10 @@
             <nav aria-label="টুলের ভাগ"><ul class="tl-jump">@foreach ($groups as $g => $s)<li><a href="#{{ $ids[$g] }}">{{ $g }}</a></li>@endforeach<li><a href="#dorkhasto">সব দরখাস্ত ও চিঠি</a></li></ul></nav>
         </x-tool.head>
 
-        <section class="tl-mat" aria-labelledby="popular-h" data-tl-group>
-            <div class="tl-ruler" aria-hidden="true">@for ($i = 1; $i <= 11; $i++)<span style="left: {{ $i * 120 + 3 }}px">{{ $i }}</span>@endfor</div>
-            <h2 id="popular-h" class="relative z-[1] mb-4 font-display text-xl font-extrabold text-white">সবচেয়ে বেশি খোঁজা</h2>
-            <ul class="tl-shelf relative z-[1]">
+        {{-- UX review: the navy mat is kept for a tool's product preview; the most used ones are paper cards on the page --}}
+        <section class="tl-popular" aria-labelledby="popular-h" data-tl-group>
+            <h2 id="popular-h" class="tl-group-h">সবচেয়ে বেশি খোঁজা</h2>
+            <ul class="tl-shelf">
                 @foreach ($popular as $s => $line)
                     @php($t = $T::LIST[$s])
                     <li data-tl-item data-words="{{ mb_strtolower($t['name'].' '.$t['short'].' '.$t['what'].' '.$t['en']) }}"><a href="{{ $T::url($s) }}"><x-tool.picture :slug="$s" /><b>{{ $t['short'] }}</b><span>{{ $line }}</span></a></li>

@@ -25,10 +25,10 @@
             <nav aria-label="Groups"><ul class="tl-jump">@foreach ($groups as $g => $t)<li><a href="#{{ $id($g) }}">{{ $g }}</a></li>@endforeach</ul></nav>
         </x-tool.head>
 
-        <section class="tl-mat" aria-labelledby="popular-h" data-tl-group>
-            <div class="tl-ruler" aria-hidden="true">@for ($i = 1; $i <= 11; $i++)<span style="left: {{ $i * 120 + 3 }}px">{{ $i }}</span>@endfor</div>
-            <h2 id="popular-h" class="relative z-[1] mb-4 font-display text-xl font-extrabold text-white">Most searched for</h2>
-            <ul class="tl-shelf relative z-[1]">
+        {{-- UX review: the navy mat is kept for a tool's product preview; the most used ones are paper cards on the page --}}
+        <section class="tl-popular" aria-labelledby="popular-h" data-tl-group>
+            <h2 id="popular-h" class="tl-group-h">Most searched for</h2>
+            <ul class="tl-shelf">
                 @foreach ($popular as $s => $line)
                     @php($t = $P::LIST[$s])
                     <li data-tl-item data-words="{{ strtolower($t['name'].' '.$t['short'].' '.$t['what']) }}"><a href="{{ $P::link($s) }}"><x-tool.picture :slug="$s" /><b>{{ $t['short'] }}</b><span>{{ $line }}</span></a></li>

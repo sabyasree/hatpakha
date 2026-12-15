@@ -23,12 +23,14 @@
 .uc-thumb { background: #fff; aspect-ratio: 192 / 254; width: 74%; margin: 0 auto; }
 .uc-thumb.is-land { width: 100%; aspect-ratio: 254 / 192; margin-top: 10%; }
 .uc-thumb .ucp-page { pointer-events: none; }
-/* other years: plain links, a 44px row */
-.uc-years { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; font: 700 1.0625rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
-.uc-years a, .uc-years span { display: inline-flex; align-items: center; min-height: 44px; }
-.uc-years a { color: var(--color-sky-night); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
-.uc-years a:hover { color: var(--color-navy); }
-.uc-years span { color: var(--color-navy); border-bottom: 3px solid var(--color-red); min-height: 38px; margin-bottom: 6px; }
+/* the year switch: links (each year has its own page, for search), drawn as the segmented control the other choices use */
+.uc-years { display: flex; gap: 3px; margin: 0; padding: 3px; list-style: none; border: 1px solid var(--color-ink2); border-radius: var(--tl-radius); background: #fff; }
+.uc-years li { flex: 1; display: flex; }
+.uc-years a, .uc-years span { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0 6px; border-radius: 7px; text-decoration: none;
+    font: 700 1rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-navy); }
+.uc-years a:hover { background: var(--color-peach-light); }
+.uc-years a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 1px; }
+.uc-years span { background: var(--color-navy); color: #fff; }
 /* the small sheet under the preview */
 .uc-mini { gap: 2px; padding: 6px; }
 .uc-mini i { display: block; background: #FBEBD8; border-radius: 1px; }

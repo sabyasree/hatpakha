@@ -3,7 +3,7 @@
 // resources/css/tools/word-search.css), so they print crisp on any printer; the preview on the mat is the same page,
 // scaled. Settings are kept in this browser only (h.store). User text only ever goes in through .textContent / .value.
 import '../../css/tools/word-search.css';
-import { makePuzzle, parseWords, cells, newSeed, clampSize } from './word-search.js';
+import { makePuzzle, parseWords, cells, newSeed, clampSize, MAX_SIZE } from './word-search.js';
 
 const KEY = 'hp.wordsearch';
 const WORDS = 'hp.wordsearch.words';
@@ -57,6 +57,7 @@ export function init(root, h) {
     const input = $('[data-ws-in]');
     const msg = $('[data-ws-msg]');
     const count = $('[data-ws-count]');
+    const warn = $('[data-ws-warn]');
     const stack = $('[data-ws-box]');
     const front = $('[data-ws-preview]');
     const behind = $('[data-ws-behind]');
@@ -102,7 +103,7 @@ export function init(root, h) {
 
     function page(answers) {
         const [W, H] = PAPER[st.paper];
-        const p = el('section', 'wsp-page' + (st.ink ? ' is-ink' : ''));
+        const p = el('div', 'wsp-page' + (st.ink ? ' is-ink' : ''));
         p.style.width = `${W}mm`;
         p.style.height = `${H}mm`;
         const head = el('header', 'wsp-head');
@@ -171,12 +172,24 @@ export function init(root, h) {
         const parsed = parseWords(input.value, st.size);
         puz = makePuzzle({ words: parsed.words, size: st.size, level: st.level, seed: st.seed });
         $('[data-ws-level-note]').textContent = NOTES[st.level];
-        count.textContent = parsed.words.length ? `${parsed.words.length} word${parsed.words.length > 1 ? 's' : ''}, ${puz.placed.length} hidden in the grid.` : '';
-        // nothing is left out without saying so
+        const typed = parsed.words.length + parsed.rejected.length;
+        count.textContent = typed ? `${typed} word${typed > 1 ? 's' : ''} typed, ${puz.placed.length} hidden in the grid.` : '';
+        // nothing is left out without saying so: next to the words (seen on a phone too) and in the print bar
         const notes = [];
+        const letters = (r) => r.show.normalize('NFD').replace(/[^A-Za-z]/g, '').length;
+        const long = parsed.rejected.filter((r) => r.reason.startsWith('longer'));
+        const other = parsed.rejected.filter((r) => !r.reason.startsWith('longer'));
+        for (const r of long) {
+            const n = letters(r);
+            notes.push(n <= MAX_SIZE
+                ? `Not in the puzzle: ${r.show} has ${n} letters, too long for a ${st.size} × ${st.size} grid. Choose a grid size of ${n} × ${n} or more under “The puzzle”, or shorten the word.`
+                : `Not in the puzzle: ${r.show} has ${n} letters, longer than the biggest grid (${MAX_SIZE} × ${MAX_SIZE}). Shorten it or split it into two words.`);
+        }
         if (puz.missing.length) notes.push(`Did not fit: ${puz.missing.map((w) => w.show).join(', ')}. Make the grid bigger, use fewer words, or press New puzzle to try again.`);
-        if (parsed.rejected.length) notes.push(`Not used: ${parsed.rejected.map((r) => `${r.show} (${r.reason})`).join(', ')}.`);
+        if (other.length) notes.push(`Not used: ${other.map((r) => `${r.show} (${r.reason})`).join(', ')}.`);
         msg.textContent = notes.join(' ');
+        warn.replaceChildren(...notes.map((t) => el('span', '', t)));
+        warn.hidden = !notes.length;
 
         const [W, H] = PAPER[st.paper];
         stack.style.aspectRatio = `${W} / ${H}`;

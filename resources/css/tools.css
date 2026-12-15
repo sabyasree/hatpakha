@@ -43,6 +43,17 @@
     .tl-crumbs li + li::before { content: "›"; margin: 0 .4em; }
     .tl-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink2); text-decoration: underline; text-decoration-thickness: 1px; }
     .tl-crumbs a:hover { color: var(--color-navy); }
+    /* UX review: on a phone a long trail (a letter's purpose page) stays on one line, the names cut with "…", and keeps
+       clear of the h1; the full names are in the BreadcrumbList and in each link's title. */
+    @media (max-width: 767px) {
+        .tl-crumbs { margin-bottom: var(--tl-s1); }
+        .tl-crumbs ol { flex-wrap: nowrap; }
+        .tl-crumbs li { min-width: 3em; flex: 0 1 auto; }
+        .tl-crumbs li:first-child { flex-shrink: 0; min-width: 0; }
+        .tl-crumbs li:last-child { flex: 0 12 auto; min-width: 4em; }   /* the h1 below says it in full: cut this one first */
+        .tl-crumbs li > a, .tl-crumbs li > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tl-crumbs li > a { padding-block: 13px; min-height: 44px; }
+    }
     .tl-intro { display: grid; gap: var(--tl-s2); padding: var(--tl-s1) 0 var(--tl-s4); }
     @media (min-width: 1024px) {
         .tl-intro { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--tl-s2) var(--tl-s7); padding-bottom: var(--tl-s4); }
@@ -255,17 +266,18 @@
     .tl-share a, .tl-share button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: 700 var(--tl-hint)/1.2 var(--font-display); color: var(--color-navy);
         text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
     .tl-share a:hover, .tl-share button:hover { color: var(--color-red-deep); }
-    /* how to use it: columns with a hairline on top and a big condensed red numeral */
-    .tl-steps { display: grid; gap: var(--tl-s5); margin: 0; padding: 0; list-style: none; counter-reset: tl-s; }
+    /* how to use it (UX review): plain reading, not a template. One or two steps: a paragraph. More: a quiet list with
+       small navy numerals in a narrow column. Several parts: side by side, each under a small heading. */
+    .tl-steps { max-width: 68ch; }
+    .tl-steps.tl-steps-parts { display: grid; gap: var(--tl-s5); max-width: none; }
     @media (min-width: 768px) { .tl-steps.tl-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tl-s6); } .tl-steps.tl-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tl-s6); } }
-    .tl-steps > li { counter-increment: tl-s; border-top: 1px solid var(--color-rule); padding-top: var(--tl-s4); min-width: 0; }
-    .tl-steps > li::before { content: counter(tl-s); display: block; margin-bottom: var(--tl-s2); font: 800 2.625rem/1 var(--font-display); font-stretch: 75%; color: var(--color-red); }
-    :lang(bn) .tl-steps > li::before { content: counter(tl-s, bengali); }
-    .tl-steps h3 { margin: 0 0 6px; font: 800 1.125rem/1.3 var(--font-display); color: var(--color-navy); }
-    .tl-steps ol, .tl-steps ul { margin: 0; padding-left: 1.15em; list-style: disc; }
-    .tl-steps li li { margin: 0 0 .5em; font-size: 1rem; line-height: 1.55; color: var(--color-ink2); }
-    :lang(bn) .tl-steps li li { font-size: 1.0625rem; }
-    .tl-steps li li::marker { color: var(--color-red); }
+    .tl-steps-part { min-width: 0; }
+    .tl-steps h3 { margin: 0 0 var(--tl-s2); font: 700 1.0625rem/1.3 var(--font-display); color: var(--color-navy); }
+    .tl-steps-p { margin: 0; font-size: var(--tl-body); line-height: 1.65; color: var(--color-ink2); }
+    .tl-steps-ol { display: grid; gap: var(--tl-s3); margin: 0; padding: 0; list-style: none; counter-reset: tl-s; }
+    .tl-steps-ol > li { counter-increment: tl-s; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 0 var(--tl-s2); font-size: var(--tl-body); line-height: 1.6; color: var(--color-ink2); }
+    .tl-steps-ol > li::before { content: counter(tl-s) "."; font-weight: 700; color: var(--color-navy); font-variant-numeric: tabular-nums; }
+    :lang(bn) .tl-steps-ol > li::before { content: counter(tl-s, bengali) "."; }
     /* the questions: <details> with hairlines only */
     .tl-faq { max-width: 68ch; border-top: 1px solid var(--color-rule); }
     .tl-faq details { border-bottom: 1px solid var(--color-rule); }
@@ -325,13 +337,21 @@
     .tl-tile .tl-tile-sub { margin-top: 6px; color: var(--color-navy); }
     @media (prefers-reduced-motion: reduce) { .tl-tile .tl-pic { transition: none; } .tl-tile:hover .tl-pic { transform: none; } }
     /* the popular ones: bigger tiles on the mat */
-    .tl-shelf { display: grid; gap: var(--tl-s3); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @media (min-width: 1024px) { .tl-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tl-s4); } }
-    .tl-shelf a { display: grid; gap: var(--tl-s2); justify-items: start; height: 100%; padding: var(--tl-s4); border-radius: 12px; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .06); outline: 1px solid rgba(124, 203, 238, .25); }
-    .tl-shelf a:hover { background: rgba(255, 255, 255, .12); }
-    .tl-shelf .tl-pic { width: 100%; max-width: 128px; height: auto; aspect-ratio: 4 / 3; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .35)); }
+    /* the hubs' most used tools (UX review): paper cards lying on the page, a tray of peach under each drawing; the navy mat
+       is kept for a tool's own preview */
+    .tl-popular { margin-top: var(--tl-s5); }
+    .tl-shelf { display: grid; gap: var(--tl-s3); margin: var(--tl-s3) 0 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 1024px) { .tl-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tl-s5); } }
+    .tl-shelf a { display: grid; gap: 4px; align-content: start; height: 100%; padding: 0 0 var(--tl-s4); border: 1px solid var(--color-rule); border-radius: 4px; color: var(--color-navy); text-decoration: none;
+        background: #fff; box-shadow: 0 1px 0 rgba(19, 33, 44, .05), 0 12px 20px -14px rgba(19, 33, 44, .45); transition: transform .15s, box-shadow .15s; overflow: hidden; }
+    .tl-shelf a:hover { transform: translateY(-2px) rotate(-.4deg); box-shadow: 0 1px 0 rgba(19, 33, 44, .05), 0 18px 26px -16px rgba(19, 33, 44, .5); }
+    .tl-shelf a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+    .tl-shelf .tl-pic { justify-self: stretch; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bottom: var(--tl-s2); padding: var(--tl-s2) 0; background: var(--color-peach-light); border-bottom: 1px solid var(--color-rule); }
+    .tl-shelf b, .tl-shelf span { padding-inline: var(--tl-s4); }
+    @media (max-width: 639px) { .tl-shelf b, .tl-shelf span { padding-inline: var(--tl-s3); } }
     .tl-shelf b { font: 800 1.0625rem/1.25 var(--font-display); }
-    .tl-shelf span { font-size: var(--tl-micro); line-height: 1.35; color: var(--color-sky-light); }
+    .tl-shelf span { font-size: var(--tl-hint); line-height: 1.4; color: var(--color-ink2); }
+    @media (prefers-reduced-motion: reduce) { .tl-shelf a { transition: none; } .tl-shelf a:hover { transform: none; } }
     .tl-chiplinks { display: flex; flex-wrap: wrap; gap: var(--tl-s2) var(--tl-s5); margin: var(--tl-s2) 0 0; padding: 0; list-style: none; }
     .tl-chiplinks a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--tl-hint); font-weight: 700; color: var(--color-sky-night); text-decoration: underline; text-underline-offset: 4px; }
     [data-tl-hide] { display: none !important; }
@@ -344,6 +364,12 @@
     .tl-bar a:hover { box-shadow: inset 0 -3px 0 var(--color-rule); }
     .tl-bar a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--color-red); }
     .tl-bar .tl-bar-home { font-weight: 800; color: var(--color-red); }
+    /* D433 (UX review): the Bengali tools' strip sits inside the page's article (drawn by tools/partials/head); it reaches the
+       screen's edges by a painted band (no wider box, so no sideways scroll) and its scroller runs to the page's gutters. */
+    .tl-bar-in { margin-inline: calc(-1 * var(--tl-s4)); border-bottom: 0; box-shadow: 0 0 0 100vmax var(--color-peach-light), 0 1px 0 100vmax var(--color-rule); clip-path: inset(0 -100vmax -1px); }
+    @media (min-width: 768px) { .tl-bar-in { margin-inline: calc(-1 * var(--tl-s6)); } }
+    .tl-bar-in > div { max-width: none; }
+    .tl-bar-in a { font-size: 1.0625rem; }
 }
 
 /* ---------- print: what a tool prints is a copy of its sheet alone (tools.js printOnly). Site chrome and ads never print. ---------- */

@@ -48,3 +48,13 @@
 .wsp-words .is-done i { background: #1A86C2; border-color: #1A86C2; }
 .is-ink .wsp-words .is-done i { background: #13212C; border-color: #13212C; }
 .wsp-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 var(--font-display); color: #4D5A63; }
+
+/* a word left out is named next to the words, in red, on every screen size (the print bar's status is hidden on phones) */
+.ws-warn { display: grid; gap: 4px; margin-top: 6px; font-weight: 700; color: var(--color-red); }
+.ws-warn[hidden] { display: none; }
+/* phones: less empty paper under the form (the fixed print bar needs ~65px), and "Copy link" kept on the links' line */
+@media (max-width: 1023px) {
+    [data-tool="word-search"] .tl-bench { padding-bottom: 72px; }
+    [data-tool="word-search"] .tl-bench + .tl-after { margin-top: 0; }
+}
+@media (max-width: 479px) { [data-tool="word-search"] .tl-share > span { flex-basis: 100%; } }

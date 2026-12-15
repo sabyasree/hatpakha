@@ -70,8 +70,9 @@
                 <x-tool.print-bar>
                     <x-slot:mini><b data-pp-mini>2 x 2 in</b><span data-pp-mini-sub>No photo yet</span></x-slot:mini>
                     <x-tool.print-button icon="download" data-pp-sheet><span data-pp-main-label>Choose a photo</span></x-tool.print-button>
-                    <button type="button" class="tl-textbtn" data-pp-save>Save the 2 x 2 photo</button>
-                    <button type="button" class="tl-textbtn" data-pp-letter>Print on Letter paper</button>
+                    <button type="button" class="tl-textbtn" data-pp-save data-pp-needs aria-describedby="pp-need">Save the 2 x 2 photo</button>
+                    <button type="button" class="tl-textbtn" data-pp-letter data-pp-needs aria-describedby="pp-need">Print on Letter paper</button>
+                    <span id="pp-need" class="pp-need" data-pp-need>Choose a photo first to save or print it.</span>
                     <x-slot:note>The 4 x 6 file prints as a regular photo at any photo counter. At home, use photo paper and print at 100% (“Actual size”).</x-slot:note>
                 </x-tool.print-bar>
             </x-slot:desk>

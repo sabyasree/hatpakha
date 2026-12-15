@@ -149,7 +149,7 @@ export function init(root, h) {
                 d.classList.add('is-free');
                 d.insertAdjacentHTML('afterbegin', FAN[style]);
                 const f = el('b', '', 'FREE');
-                f.style.fontSize = U(cell * 0.15);
+                f.style.fontSize = U(Math.max(cell * 0.15, 8 * PT));   // never under 8 pt (4 to a page)
                 d.append(f);
             } else if (typeof x === 'number') {
                 const b = el('b', 'bc-num', String(x));

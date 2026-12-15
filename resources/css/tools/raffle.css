@@ -88,14 +88,36 @@
 .rt-mark { position: absolute; background: #13212C; }
 .rt-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 'Anek Bangla', system-ui, sans-serif; color: #4D5A63; }
 .rt-slips-h { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 4mm; font-weight: 800; line-height: 1.2; }
-.rt-slips-h span { display: block; font-size: 2.8mm; font-weight: 400; color: #4D5A63; }
+.rt-slips-h span { display: block; font-size: 3mm; font-weight: 400; color: #4D5A63; }
 .rt-slip { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm; box-shadow: inset 0 0 0 .1mm #4D5A63; }
 .rt-slip b { font-weight: 800; font-stretch: 75%; font-size: 28pt; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
 .rt-slip b.is-long { font-size: 20pt; }
-.rt-slip span { max-width: 90%; font-size: 2.4mm; color: #4D5A63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-slip span { max-width: 90%; font-size: 8pt; color: #4D5A63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the fold line across each slip */
 .rt-slip::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; border-top: .2mm dashed rgba(77, 90, 99, .45); }
 .rt-slip b, .rt-slip span { position: relative; z-index: 1; background: #fff; padding: 0 1.5mm; }
+
+/* on the printed sheets nothing is set under 8 pt (only the 7 pt credit): at 10 or 12 to a sheet a ticket is about 92 mm wide,
+   where the proportional sizes above would give 4–6 pt. The stub's kicker may wrap, its event name and the draw line keep one
+   line, and a narrow ticket's face is a little tighter so the fine print still fits. */
+.rt-page .rt-kick { font-size: max(1.35cqw, 8pt); letter-spacing: max(.28cqw, .08em); }
+.rt-page .rt-stub .rt-kick { white-space: normal; line-height: 1.1; letter-spacing: .06em; }
+.rt-page .rt-ev { font-size: max(1.6cqw, 8pt); -webkit-line-clamp: 1; }
+.rt-page .rt-line { font-size: max(1.55cqw, 8pt); }
+.rt-page .rt-lines { gap: max(2.1cqw, 2.6mm); }
+.rt-page .rt-keep { font-size: max(1.5cqw, 8pt); line-height: 1.2; }
+.rt-page .rt-prize { font-size: max(2.4cqw, 9pt); }
+.rt-page .rt-lbl { font-size: max(.85em, 8pt); }
+.rt-page .rt-draw { font-size: max(1.95cqw, 8pt); }
+.rt-page .rt-draw > span:last-child { -webkit-line-clamp: 1; }
+.rt-page .rt-fine { font-size: max(1.45cqw, 8pt); }
+.rt-page .rt-back-no { font-size: max(1.6cqw, 8pt); }
+.rt-page .rt-no small { font-size: max(.42em, 8pt); }
+.rt-page .rt-back-text { font-size: max(2.3cqw, 9pt); }
+@container (max-width: 110mm) {
+    .rt-page .rt-face { padding-top: 2cqw; padding-bottom: 1.8cqw; }
+    .rt-page .rt-prize { margin-top: .8cqw; }
+}
 
 /* ---------- on the mat: the small real sheet ---------- */
 .rt-mini { display: block; border-radius: 1px; outline: .5px solid rgba(19, 33, 44, .35);

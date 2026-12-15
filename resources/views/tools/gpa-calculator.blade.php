@@ -58,7 +58,7 @@
                 </x-tool.section>
                 <x-tool.section n="২" title="চতুর্থ (ঐচ্ছিক) বিষয়">
                     <x-tool.switch id="gpa-fourth-on" label="আমার চতুর্থ বিষয় আছে" hint="চতুর্থ বিষয়ে ২-এর বেশি যা পয়েন্ট, শুধু সেটুকু যোগ হয় (A+ পেলে ৩, A পেলে ২)। এই বিষয়ে F হলে অকৃতকার্য হয় না, শুধু কিছু যোগ হয় না।" data-gpa-fourth-on :checked="true" />
-                    <div data-gpa-fourth class="gp-fourth"></div>
+                    <ul data-gpa-fourth class="gp-fourth"></ul>
                 </x-tool.section>
             </div>
 
