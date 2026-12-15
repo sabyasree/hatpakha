@@ -57,5 +57,9 @@ class RaffleTicketTest extends TestCase
             $this->assertStringContainsString(e($heading), $html);
         }
         $this->assertStringContainsString('Check the rules where you live', $html);
+        // a long event name fits (the ticket wraps it), and the first view says the ticket is a sample
+        $this->assertMatchesRegularExpression('/id="rf-event"[^>]*maxlength="70"/', $html);
+        $this->assertStringContainsString('data-rf-label>Sample — type your details below</p>', $html);
+        $this->assertSame(2, substr_count($html, 'data-rf-print '));   // above the form on a wide screen, after it on a phone
     }
 }

@@ -20,7 +20,7 @@ class PrintablesController extends Controller
     {
         $url = Printables::url();
         $seo = new Seo(title: 'Free Printables & Calculators: Calendars, GPA, Worksheets', usa: true,
-            description: 'Free printable calendars with US holidays, GPA calculators, bingo cards for showers and classrooms, raffle tickets, a classroom seating chart maker, word searches and more.',
+            description: 'Free printable calendars, GPA calculators, bingo cards for showers and classrooms, raffle tickets, a seating chart maker and word searches.',
             image: asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Free Printables', $url]]),
                 ['@type' => 'ItemList', 'itemListElement' => collect(Printables::LIST)->keys()->values()->map(fn ($s, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => Printables::url($s), 'name' => Printables::LIST[$s]['name']])->all()]]);

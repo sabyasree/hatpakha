@@ -90,6 +90,10 @@
                             @if ($f['hint'])<span class="mt-1 block text-sm text-ink2" data-dk-hint="{{ $key }}">{{ $f['hint'] }}</span>@endif
                         @endif
                     </div>
+                    @if ($key === 'to' && isset($fields['from']))
+                        {{-- D432 review: an end date before the start is said aloud, and the letter leaves the dates blank --}}
+                        <p data-dk-warn role="alert" hidden class="rounded-xl border-2 border-red bg-white p-3 font-bold text-red sm:col-span-2"></p>
+                    @endif
                 @endforeach
                 <div class="flex flex-wrap gap-2 sm:col-span-2">
                     <a href="#dk-paper" class="{{ $btn }} lg:hidden">↑ চিঠিটা দেখুন</a>
@@ -102,6 +106,9 @@
         @include('tools.partials.guide')
 
         @if ($p)
+            {{-- D432 review: the general how-to lives once, on the main page --}}
+            <p class="mt-6 text-ink2">টুলটা কীভাবে চালাবেন আর দরখাস্তের প্রতিটি অংশের নিয়ম: <a href="{{ $D::url() }}" class="font-bold text-sky-night underline">দরখাস্ত লেখার নিয়ম, ধাপে ধাপে →</a></p>
+
             <h2 class="mt-10 font-display text-3xl font-extrabold">নমুনা: {{ $p['name'] }}</h2>
             <p class="mt-2 max-w-[70ch] text-ink2">“ক খ গ” নমুনার নাম; নিজের নাম, প্রতিষ্ঠান আর তারিখ বসিয়ে লিখুন, বা ওপরের টুলে তথ্য দিয়ে তৈরি চিঠি ছাপুন।</p>
             <div class="mt-4 grid gap-5 lg:grid-cols-2">

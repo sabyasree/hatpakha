@@ -98,7 +98,12 @@ export function init(root, h) {
     let printWhat = 'tickets';
     let timer = null;
 
-    const save = () => h.store.set(KEY, st);
+    // the preview says it is the sample until the reader changes something (or comes back with saved settings)
+    const label = $('[data-rf-label]');
+    let sample = !(loaded && typeof loaded === 'object');
+    const showLabel = () => { label.textContent = sample ? 'Sample — type your details below' : 'Your ticket (changes as you type)'; };
+    const edited = () => { if (sample) { sample = false; showLabel(); } };
+    const save = () => { if (!sample) h.store.set(KEY, st); };
     const press = (attr, value) => root.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(value))));
     const opts = () => normalise(st);
     const numbers = () => ticketNumbers(opts());
@@ -162,7 +167,7 @@ export function init(root, h) {
         let evWrap = one;
         if (evSize < u * 0.1 && ev.includes(' ')) {
             // the largest size at which the words, wrapped as the browser wraps them, take two lines at most
-            const room = roomW * 0.96;
+            const room = roomW * 0.9;   // wrapping in the browser breaks a little earlier than the canvas sum, so keep some slack
             const words = ev.split(/\s+/);
             let fs = u * 0.115;
             for (let i = 0; i < 40 && fs > evSize; i++) {
@@ -311,7 +316,7 @@ export function init(root, h) {
     };
     addEventListener('afterprint', () => { printWhat = 'tickets'; });   // the browser's own Print prints the tickets
     root.querySelectorAll('[data-rf-print]').forEach((b) => b.addEventListener('click', () => go('tickets')));
-    $('[data-rf-print-slips]').addEventListener('click', () => go('slips'));
+    root.querySelectorAll('[data-rf-print-slips]').forEach((b) => b.addEventListener('click', () => go('slips')));
 
     // ---- the controls ----
     const texts = root.querySelectorAll('[data-rf]');
@@ -356,8 +361,14 @@ export function init(root, h) {
         backBox.hidden = !st.backside;
         for (const [attr, key] of chips) press(attr, st[key]);
     };
+    // any edit in the form (typing, a choice, a tick) makes it the reader's own ticket; reset makes it the sample again
+    for (const ev of ['input', 'change']) root.addEventListener(ev, edited);
+    root.addEventListener('click', (e) => { if (e.target.closest('[data-rf-small],[data-rf-pad],[data-rf-style],[data-rf-per],[data-rf-paper]')) edited(); }, true);
     $('[data-rf-reset]').addEventListener('click', () => {
         Object.assign(st, SAMPLE, { lines: [...SAMPLE.lines] });
+        sample = true;
+        showLabel();
+        try { localStorage.removeItem(KEY); } catch (e) { /* private window */ }
         fill();
         draw();
         msg.textContent = '';
@@ -365,5 +376,6 @@ export function init(root, h) {
     });
 
     fill();
+    showLabel();
     draw();
 }

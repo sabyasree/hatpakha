@@ -28,13 +28,19 @@ const el = (tag, style = '', text = null) => {
 
 /** A name split over one or two lines and the font size (in the units of w and h) that fits it in a w x h desk. */
 export function fitName(name, w, h) {
-    const sizeOf = (lines) => Math.min(h * (lines.length > 1 ? 0.34 : 0.46), (w * 0.9) / (Math.max(...lines.map((l) => l.length), 3) * 0.6));
+    const sizeOf = (lines) => Math.min(h * [0.46, 0.34, 0.27][lines.length - 1], (w * 0.9) / (Math.max(...lines.map((l) => l.length), 3) * 0.6));
     let best = [name];
-    // two lines when that lets the name be bigger: broken at a space or after a hyphen, where the longer line is shortest
-    for (let i = 1; i < name.length; i++) {
-        if (name[i] !== ' ' && name[i - 1] !== '-') continue;
-        const two = [name.slice(0, i).trim(), name.slice(i).trim()];
-        if (two[0] && two[1] && sizeOf(two) > sizeOf(best)) best = two;
+    // two or three lines when that lets the name be bigger, broken only at a space or after a hyphen (never inside a word)
+    const cuts = [];
+    for (let i = 1; i < name.length; i++) if (name[i] === ' ' || name[i - 1] === '-') cuts.push(i);
+    const parts = (at) => [0, ...at, name.length].slice(1).map((e, k, a) => name.slice(k ? a[k - 1] : 0, e).trim());
+    for (const i of cuts) {
+        const two = parts([i]);
+        if (two.every(Boolean) && sizeOf(two) > sizeOf(best)) best = two;
+        for (const j of cuts.filter((c) => c > i)) {
+            const three = parts([i, j]);
+            if (three.every(Boolean) && sizeOf(three) > sizeOf(best)) best = three;
+        }
     }
     return { lines: best, size: sizeOf(best) };
 }
@@ -134,7 +140,11 @@ export function init(root, h) {
         const c = cls();
         const r = sync();
         const avail = Math.max(200, chartBox.clientWidth - 20);
-        const unit = Math.max(56, Math.min(120, avail / r.W));
+        // review (D432): the room is scaled to the width of the box, so a phone shows every column; only a room too big to
+        // read at 40px a desk scrolls, and then the page says so
+        const unit = Math.max(40, Math.min(120, avail / r.W));
+        const hint = $('[data-st-scroll]');
+        if (hint) hint.hidden = r.W * unit <= avail + 1;
         const W = r.W * unit;
         const totalH = (r.H + BAND) * unit;
         const shift = c.view === 'student' ? BAND : 0;
@@ -165,7 +175,7 @@ export function init(root, h) {
         r.seats.forEach((s, i) => {
             const p = pos(s);
             const name = c.seats[i];
-            const b = el('button', `position:absolute;${css(p)};padding:2px 3px;line-height:1.1;overflow:hidden;`);
+            const b = el('button', `position:absolute;${css(p)};padding:1px 2px;line-height:1.1;overflow:hidden;`);
             b.type = 'button';
             b.dataset.seat = String(i);
             b.setAttribute('aria-pressed', String(sel === i));
@@ -174,8 +184,8 @@ export function init(root, h) {
             b.className = 'flex flex-col items-center justify-center rounded-lg border-2 text-center font-bold focus-visible:z-10 '
                 + (sel === i ? 'border-red bg-red text-white' : name ? `border-navy bg-white hover:bg-paper ${isSample() ? 'text-ink2' : 'text-navy'}` : 'border-dashed border-rule bg-white/60 text-ink2 hover:border-navy');
             if (name) {
-                const f = fitName(name, p.width - 6, p.height - 4);
-                f.lines.forEach((l) => b.append(el('span', `display:block;font-size:${Math.max(10, f.size)}px;max-width:100%;overflow-wrap:anywhere;`, l)));
+                const f = fitName(name, p.width - 8, p.height - 6);
+                f.lines.forEach((l) => b.append(el('span', `display:block;font-size:${Math.max(6, f.size)}px;max-width:100%;white-space:nowrap;overflow-wrap:normal;word-break:normal;`, l)));
             } else {
                 b.append(el('span', `font-size:${Math.max(10, unit * 0.15)}px;font-weight:600;`, 'empty'));
             }

@@ -1,7 +1,7 @@
 // D432 দরখাস্ত ও চিঠি: the page. The fields and the letter's layout come from the page's JSON (App\Support\Dorkhasto);
 // application.js fills them. Nothing is sent: the letter is made here, and only the reader's own details (name, class,
 // school…) and the chosen style are remembered in this browser (h.store).
-import { values, sampleInput, startInput, fill, toText, blanks } from './application.js';
+import { values, sampleInput, startInput, fill, toText, blanks, dateProblem } from './application.js';
 
 // the same look as resources/views/tools/partials/letter.blade.php (the server's sample)
 const CLASSES = {
@@ -51,6 +51,7 @@ export function init(root, h) {
         const f = fieldsOf();
         const v = values(f, data.words[style], input, today);
         const s = values(f, data.words[style], sampleInput(f, today), today);
+        if (dateProblem(f, input)) { s.days = ''; s.range = ''; }   // wrong dates show as blanks, never as the sample's dates
         return fill(data.layout[style], v, s, preview);
     };
 
@@ -89,7 +90,20 @@ export function init(root, h) {
         }
         into.replaceChildren(wrap);
     };
-    const render = () => draw(paper, filled(true));
+    const warn = $('[data-dk-warn]');
+    const render = () => {
+        // the end date cannot be before the start: the picker says so (min) and a warning is read out
+        const from = root.querySelector('[data-dk-field="from"]');
+        const to = root.querySelector('[data-dk-field="to"]');
+        if (from && to) to.min = from.value || '';
+        if (warn) {
+            const problem = dateProblem(fieldsOf(), input);
+            warn.textContent = problem;
+            warn.hidden = !problem;
+            to?.setAttribute('aria-invalid', problem ? 'true' : 'false');
+        }
+        draw(paper, filled(true));
+    };
 
     // ---- the form ----
     const press = (key, v) => root.querySelectorAll(`[data-dk-choice="${key}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === v)));

@@ -19,7 +19,8 @@
         <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             {{-- the preview comes first on a phone, so the ticket is the first thing seen; on a wide screen it stays in view on the right --}}
             <div class="flex min-w-0 flex-col gap-3 lg:sticky lg:top-4 lg:order-2 lg:self-start">
-                <p class="{{ $label }}">Your ticket <span class="font-normal">(changes as you type)</span></p>
+                {{-- until the reader edits a field (or has saved settings) the ticket is the sample, and says so --}}
+                <p class="{{ $label }}" data-rf-label>Sample — type your details below</p>
                 <div data-rf-box class="overflow-hidden rounded-2xl border-2 border-rule bg-paper p-2">
                     <div data-rf-scale class="origin-top-left"><div data-rf-preview></div></div>
                 </div>
@@ -30,11 +31,12 @@
                     <p data-rf-info class="text-sm font-bold" aria-live="polite"></p>
                 </div>
                 <p data-rf-msg class="min-h-6 font-bold text-red" role="status"></p>
-                <div class="grid gap-2 sm:grid-cols-2">
+                {{-- on a phone these sit under the form instead (below), so the sample is not printed by mistake --}}
+                <div class="hidden gap-2 sm:grid-cols-2 lg:grid">
                     <button type="button" data-rf-print class="flex min-h-11 items-center justify-center rounded-full bg-red px-5 font-extrabold text-white">Print tickets</button>
                     <button type="button" data-rf-print-slips class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper">Print draw slips only</button>
                 </div>
-                <p class="text-sm text-ink2">To keep a PDF, choose <b>Save as PDF</b> as the printer. In the print window set the scale to 100% (or "Actual size") and turn off the browser's headers and footers.</p>
+                <p class="hidden text-sm text-ink2 lg:block">To keep a PDF, choose <b>Save as PDF</b> as the printer. In the print window set the scale to 100% (or "Actual size") and turn off the browser's headers and footers.</p>
             </div>
 
             <div class="flex min-w-0 flex-col gap-4 lg:order-1">
@@ -44,7 +46,7 @@
                     <legend class="{{ $legend }}">On the ticket</legend>
                     <div>
                         <label for="rf-event" class="{{ $label }}">Event name</label>
-                        <input id="rf-event" data-rf="event" type="text" maxlength="50" placeholder="Spring Fundraiser Raffle" class="{{ $field }}">
+                        <input id="rf-event" data-rf="event" type="text" maxlength="70" placeholder="Spring Fundraiser Raffle" class="{{ $field }}">
                     </div>
                     <div>
                         <label for="rf-prize" class="{{ $label }}">Prize or prizes <span class="font-normal">(optional)</span></label>
@@ -154,9 +156,13 @@
                     </div>
                 </fieldset>
                 <p class="text-sm text-ink2">Everything you type stays in this browser and is kept for your next visit. Nothing is sent to us.</p>
+                {{-- on a phone the print buttons come here, after the form --}}
+                <div class="grid gap-2 sm:grid-cols-2 lg:hidden">
+                    <button type="button" data-rf-print class="flex min-h-11 items-center justify-center rounded-full bg-red px-5 font-extrabold text-white">Print tickets</button>
+                    <button type="button" data-rf-print-slips class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper">Print draw slips only</button>
+                    <p class="text-sm text-ink2 sm:col-span-2">To keep a PDF, choose <b>Save as PDF</b> as the printer. In the print window set the scale to 100% (or "Actual size") and turn off the browser's headers and footers.</p>
+                </div>
                 <div class="flex flex-wrap gap-2">
-                    {{-- on a phone the print button above is far away once the form is filled in --}}
-                    <button type="button" data-rf-print class="flex min-h-11 flex-1 items-center justify-center rounded-full bg-red px-5 font-extrabold text-white lg:hidden">Print tickets</button>
                     <button type="button" data-rf-reset class="min-h-11 rounded-full border-2 border-rule px-4 text-sm font-bold hover:border-navy">Start again with the sample</button>
                 </div>
             </div>

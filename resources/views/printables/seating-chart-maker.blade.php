@@ -61,6 +61,7 @@
                         <label class="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" data-st-back checked> Empty seats at the back</label>
                     </div>
                     <p data-st-msg class="mt-2 min-h-6 font-bold text-red" role="status"></p>
+                    <p data-st-scroll hidden class="text-right text-sm font-bold text-sky-night">This room is wide: scroll sideways to see it all →</p>
                     <div data-st-chart-box class="mt-1 overflow-x-auto rounded-2xl border-2 border-rule bg-paper p-2">
                         <div data-st-chart class="relative mx-auto" role="group" aria-label="Seating chart: tap a student, then another seat, to swap"></div>
                     </div>

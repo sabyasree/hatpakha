@@ -91,6 +91,13 @@ export function values(fields, words, input, today) {
     return v;
 }
 
+/** D432 review: a range whose end is before its start is never filled in (nor shown with the sample dates); this says why. */
+export function dateProblem(fields, input) {
+    if (!('from' in fields && 'to' in fields)) return '';
+    const [a, b] = [input.from, input.to];
+    return parseIso(a) && parseIso(b) && !dayCount(a, b) ? 'শেষের তারিখ শুরুর আগে হতে পারে না। “কবে পর্যন্ত” ঠিক করে নিন।' : '';
+}
+
 /** The sample values: each field's sample, the dates counted from today (Dorkhasto::sampleValues()). */
 export function sampleInput(fields, today) {
     const input = {};

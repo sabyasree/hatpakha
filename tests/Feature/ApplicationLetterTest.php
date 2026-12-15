@@ -81,6 +81,12 @@ class ApplicationLetterTest extends TestCase
             foreach ($p['guide'] as $g) {
                 $this->assertStringContainsString(e($g), $html, $slug.' guide');
             }
+            // D432 review: questions of its own; the general how-to only once, on the main page (linked)
+            $this->assertGreaterThanOrEqual(4, count($p['faq']), $slug);
+            $this->assertStringNotContainsString('কীভাবে ব্যবহার করবেন', $html, $slug);
+            $this->assertStringContainsString('দরখাস্ত লেখার নিয়ম, ধাপে ধাপে →', $html, $slug);
+            // a date range warns about an end before its start
+            $this->assertSame(array_key_exists('from', $p['fields']), str_contains($html, 'data-dk-warn'), $slug.' date warning');
             // the tool here writes this purpose; both samples are on the page, whole
             preg_match('~<script type="application/json" data-dk-data>(.*?)</script>~s', $html, $m);
             $this->assertSame($slug, json_decode($m[1], true)['slug']);
@@ -99,6 +105,11 @@ class ApplicationLetterTest extends TestCase
             $this->assertGreaterThan(strpos($html, 'লেখা পাঠান →'), strpos($html, 'data-ad-slot'), $slug.': the first ad after the tool');
         }
         $this->assertCount(count($titles), array_unique($titles), 'every purpose page has its own title');
+        // D432 review: descriptions fit Google's snippet whole
+        $this->assertLessThanOrEqual(150, mb_strlen(Dorkhasto::DESCRIPTION));
+        foreach (Dorkhasto::PURPOSES as $slug => $p) {
+            $this->assertLessThanOrEqual(150, mb_strlen($p['description']), $slug.' description');
+        }
         $this->assertCount(count(Dorkhasto::PURPOSES), array_unique(array_column(Dorkhasto::PURPOSES, 'description')));
 
         $this->get('/bangla-application-letter/no-such-letter/')->assertNotFound();
@@ -160,6 +171,23 @@ class ApplicationLetterTest extends TestCase
             }
         }
         $this->assertCount(count(Dorkhasto::PURPOSES), Dorkhasto::sitemapUrls());
+    }
+
+    public function test_the_page_copy_speaks_to_the_reader_as_apni(): void   // D432 review
+    {
+        $copy = [Dorkhasto::DESCRIPTION, ...array_merge(...Dorkhasto::FAQ), ...Dorkhasto::STEPS[0][1]];
+        foreach (Dorkhasto::PURPOSES as $slug => $p) {
+            $copy = [...$copy, $p['lead'], $p['description'], ...$p['guide'], ...array_merge(...$p['faq'])];
+            foreach (['bd', 'wb'] as $style) {
+                foreach (Dorkhasto::fields($slug, $style) as $f) {
+                    $copy[] = $f['label'].' '.$f['hint'];
+                }
+            }
+        }
+        foreach ($copy as $text) {
+            $plain = preg_replace('/“[^”]*”/u', '', $text);   // quoted letter words keep their own তুমি
+            $this->assertDoesNotMatchRegularExpression('/(^|\s)(তুমি|তোমার|তোমাকে|লেখো|দাও|নাও|করো|বলো|পারো|চাও)([\s।,?]|$)/u', $plain, $text);
+        }
     }
 
     public function test_the_browser_fills_every_sample_exactly_as_the_server_does(): void

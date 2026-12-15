@@ -22,6 +22,10 @@
                     <span class="mt-auto hidden pt-1 text-sm text-ink2 sm:block" lang="en">{{ $t['en'] }}</span></a></li>
             @endforeach
         </ul>
+        {{-- D432: the English tools are a page of their own; readers here look for them too --}}
+        <a href="{{ \App\Support\Printables::url() }}" lang="en" class="mt-6 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-navy bg-peach-light p-4 hover:bg-paper">
+            <span><b class="block font-display text-xl">Free printables in English</b>Bingo cards, raffle tickets, seating charts, calendars and GPA calculators.</span>
+            <span class="font-extrabold text-red">Open →</span></a>
         <x-ad-slot spot="tool" :height="250" />
         <a href="{{ \App\Support\Url::to('/submit') }}" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-tint p-4 text-sky-night">
             <span><b class="block text-lg">কবিতা বা গল্প লেখেন?</b>হাতপাখায় পাঠান। ছাপা হলে শংসাপত্র আর আপনার নিজের লেখকের পাতা।</span>

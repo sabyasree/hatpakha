@@ -309,8 +309,8 @@ class ToolsController extends Controller
         }
         $card = 'images/og/tool-'.$slug.'.jpg';
         $seo = new Seo(
-            title: $p['title'] ?? 'দরখাস্ত লেখার নিয়ম ও নমুনা · Application in Bangla',
-            description: $p['description'] ?? 'দরখাস্ত ও আবেদনপত্র লেখার নিয়ম, বাংলাদেশ ও পশ্চিমবঙ্গের ধরনে: ছুটির দরখাস্ত, প্রশংসাপত্র, চাকরির আবেদন, মানপত্র, শোক প্রস্তাব, চিঠি। তথ্য দিন, তৈরি চিঠি ছাপুন।',
+            title: $p['title'] ?? \App\Support\Dorkhasto::TITLE,
+            description: $p['description'] ?? \App\Support\Dorkhasto::DESCRIPTION,
             canonical: $url,
             image: asset(is_file(public_path($card)) ? $card : 'images/og/card-learn.jpg'),
             jsonLd: [
@@ -323,7 +323,8 @@ class ToolsController extends Controller
 
         return view('tools.bangla-application-letter', [
             'seo' => $seo, 'slug' => $slug, 'tool' => $t, 'purpose' => $purpose, 'p' => $p, 'faq' => $faq,
-            'steps' => \App\Support\Dorkhasto::STEPS, 'today' => BanglaCalendarController::today(),
+            'steps' => $p ? [] : \App\Support\Dorkhasto::STEPS,   // the how-to once, on the main page (review)
+            'today' => BanglaCalendarController::today(),
             'data' => \App\Support\Dorkhasto::forPage($purpose ?? \App\Support\Dorkhasto::FIRST),
         ]);
     }

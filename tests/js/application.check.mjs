@@ -2,7 +2,7 @@
 // With a JSON file as the argument (written by tests/Feature/ApplicationLetterTest: every purpose's page data, the
 // day, and the sample letters the server made) it also checks the browser fills every sample exactly as the server does.
 import { readFileSync } from 'node:fs';
-import { bnDigits, parseIso, isoPlus, longDate, dayCount, range, clean, values, sampleInput, startInput, fillLine, fill, toText, blanks, BLANK } from '../../resources/js/tools/application.js';
+import { dateProblem, bnDigits, parseIso, isoPlus, longDate, dayCount, range, clean, values, sampleInput, startInput, fillLine, fill, toText, blanks, BLANK } from '../../resources/js/tools/application.js';
 
 const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
@@ -44,6 +44,18 @@ eq(values(fields, words, { from: '2026-12-15', to: '2026-12-25' }, today).days, 
 eq(values(fields, words, { from: '2026-12-17', to: '2026-12-15' }, today).days, '', 'backwards dates are not counted');
 eq(startInput(fields, today), { name: '', gender: 'm', section: '', fee: 'full', from: '2026-12-15', to: '2026-12-17', reason: 'জ্বর' });
 const s = values(fields, words, sampleInput(fields, today), today);
+
+// an end before the start: a warning, and the preview leaves the dates blank (D432 review)
+ok(dateProblem(fields, { from: '2026-12-17', to: '2026-12-15' }).startsWith('শেষের তারিখ শুরুর আগে'), 'backwards dates are named');
+eq(dateProblem(fields, { from: '2026-12-15', to: '2026-12-15' }), '', 'one day is fine');
+eq(dateProblem(fields, { from: '', to: '2026-12-15' }), '', 'an empty date is a blank, not a problem');
+eq(dateProblem({ name: fields.name }, {}), '', 'no range, no problem');
+{
+    const bad = values(fields, words, { from: '2026-12-17', to: '2026-12-15' }, today);
+    const sv = values(fields, words, sampleInput(fields, today), today);
+    const shown = fill([{ t: 'p', lines: ['{range} মোট {days} দিন'] }], bad, { ...sv, days: '', range: '' }, true);
+    eq(toText(shown), `${BLANK} মোট ${BLANK} দিন`, 'never the sample dates for a wrong range');
+}
 
 // optional parts and blanks
 eq(fillLine('((শাখা: {section}))', v, s, true), null, 'an empty optional part is left out, even in the preview');
