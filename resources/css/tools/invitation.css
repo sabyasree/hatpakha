@@ -1,0 +1,61 @@
+/* D433 নিমন্ত্রণপত্র (resources/views/tools/bangla-invitation-card.blade.php): the card lies on the mat, a second copy behind it;
+   on wide screens the sentence about the card sits beside it, so the whole card and the button fit a 1280×800 screen.
+   Loaded by resources/js/tools/invitation-page.js. Logo palette only. */
+.inv-stage { display: flex; justify-content: center; }
+.inv-cardbox { position: relative; display: grid; place-items: center; padding: 6px 18px 6px 4px; }
+/* the card keeps its own shape; its height follows the screen so the button under the mat stays in view */
+.inv-front { line-height: 0; }
+.inv-canvas { display: block; width: auto; height: clamp(260px, calc(100svh - 480px), 600px); aspect-ratio: 1080 / 1528; border-radius: 3px; background: var(--color-peach-light); }
+.inv-is-square .inv-canvas { aspect-ratio: 1; height: clamp(240px, calc(100svh - 490px), 520px); }
+.inv-behind { inset: auto; top: 0; left: 50%; width: auto; height: clamp(260px, calc(100svh - 480px), 600px); aspect-ratio: 1080 / 1528; transform: translate(-38%, -3%) rotate(4deg); border-radius: 3px; background: var(--color-peach-light); }
+.inv-is-square .inv-behind { aspect-ratio: 1; height: clamp(240px, calc(100svh - 490px), 520px); }
+@media (max-width: 1023px) {
+    .inv-canvas, .inv-behind { height: 260px; }
+    .inv-is-square .inv-canvas, .inv-is-square .inv-behind { height: 230px; }
+}
+.inv-side { display: none; }
+@media (min-width: 1024px) {
+    .inv-stage { justify-content: flex-start; align-items: center; gap: 28px; }
+    .inv-side { display: grid; gap: 16px; align-content: center; max-width: 220px; }
+    .inv-side .tl-count { font-size: 1.25rem; }
+}
+.inv-side p { margin: 0; }
+/* the small real sheet: one card on it, A5 (the whole sheet) or A4 (the card centred, room to cut) */
+.inv-sheet { width: 64px; grid-template: 1fr / 1fr; padding: 9px 12px; }
+.inv-sheet i { background: linear-gradient(var(--color-red) 0 0) 50% 8% / 50% 6% no-repeat, var(--color-peach-light); box-shadow: inset 0 0 0 1px var(--color-peach-deep); }
+.inv-sheet.is-a5 { padding: 3px; }
+.inv-msg { margin: 0 0 4px; font-size: var(--tl-hint); color: var(--color-ink2); line-height: 1.45; }
+.inv-msg:empty { display: none; }
+@media (max-width: 1023px) { .inv-msg { padding: 8px var(--tl-s4) 0; } }
+
+/* the design picker: sixteen cards, three to a row (two on a narrow phone); the occasion's own designs come first */
+.inv-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 359px) { .inv-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.inv-picks .tl-pick { padding: 8px 8px 6px; gap: 6px; text-align: center; }
+.inv-thumb { display: block; width: 100%; height: auto; aspect-ratio: 240 / 340; border-radius: 2px; background: var(--color-peach-light); }
+.inv-is-square .inv-thumb { aspect-ratio: 1; }
+.inv-suits { margin-top: -4px; font-size: var(--tl-micro); font-weight: 400; line-height: 1.2; color: var(--color-ink2); }
+.inv-hand { font-size: 1.5rem; }
+.inv-area { min-height: 0; height: auto; padding-top: 10px; padding-bottom: 10px; line-height: 1.6; resize: vertical; }
+/* the share icon sits beside the words, as the print icon does */
+[data-tool="invitation"] .tl-print > span { display: inline-flex; align-items: center; gap: 10px; }
+
+/* the date in Bengali under the browser's own date picker (mm/dd/yyyy) */
+.inv-date-bn { font-family: var(--font-serif); color: var(--color-navy); }
+.inv-date-bn:empty { display: none; }
+
+/* UX review: sending the card stays the one red action; printing is a visible second button beside it (outlined navy) */
+.inv-btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border: 1.5px solid var(--color-navy);
+    border-radius: 999px; background: #fff; color: var(--color-navy); font: 800 1.05rem/1.1 var(--font-display); cursor: pointer; }
+.inv-btn2:hover { background: var(--color-peach-light); }
+.inv-btn2:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+.inv-btn2 svg { flex: none; }
+.tl-more-actions .inv-btn2 { min-height: 48px; }
+@media (max-width: 1023px) {
+    /* the phone's fixed bar: send (wide) and print side by side; the design summary gives way to them */
+    [data-tool="invitation"] .tl-actions .tl-mini { display: none; }
+    [data-tool="invitation"] .tl-actions .inv-btn2 { flex: none; min-height: 48px; padding: 0 16px; font-size: 1rem; }
+    [data-tool="invitation"] .tl-more-actions { align-items: center; gap: var(--tl-s3) var(--tl-s5); }
+}
+/* the Bengali date line makes the date column taller: the time field beside it stays at the top */
+[data-tool="invitation"] .tl-row2 > .tl-f { align-content: start; }

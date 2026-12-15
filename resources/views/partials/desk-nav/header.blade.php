@@ -26,7 +26,9 @@
         return '<a href="'.e(Url::to('/khela/aaj')).'" data-dnav-item class="relative '.$dnItem.'"'.($on ? ' aria-current="page"' : '').'>'.e(__('খেলা'))
             .($hpGameDot ? '<span data-game-dot class="h-2 w-2 flex-none rounded-full bg-red" aria-hidden="true"></span><span class="sr-only">'.e(__('আজকের খেলা বাকি')).'</span>' : '').'</a>';
     };
-    $dnTrigger = fn (string $k, bool $compact) => '<a href="'.e($dnFallback[$k]).'" class="'.$dnItem.' '.$dnNoJs.'">'.e($dnLabels[$k]).'</a>'
+    $dnTrigger = fn (string $k, bool $compact) => '<a href="'.e($dnFallback[$k]).'" class="'.$dnItem.' '.$dnNoJs.'">'.e($dnLabels[$k])
+        // "More" alone tells a search engine or a screen reader nothing: name where it leads
+        .($k === 'aro' ? '<span class="sr-only"> — '.e(__('হাতপাখায় কী কী আছে')).'</span>' : '').'</a>'
         .'<button type="button" id="dnav-'.$k.'-btn'.($compact ? '-c' : '').'" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-'.$k.'"'
         .($k === 'porun' && $hpReading ? ' aria-current="true"' : '').' class="'.$dnItem.' '.$dnJsOnly.'">'.e($dnLabels[$k]).$dnCaret.'</button>';
 @endphp

@@ -1,0 +1,95 @@
+/* D433 bingo cards (direction.md §7.2): one drawing on screen and on paper. Every length inside a card is
+   calc(var(--u) * mm): --u is 1mm on the printed sheet (.bc-page) and a share of the box's width on screen (.bc-w), so the
+   preview on the mat and the style thumbnails are the printed card. Loaded by resources/js/tools/bingo-page.js.
+   Logo palette only; white text only on navy. */
+.bc-w { container-type: inline-size; }
+.bc-w > .bc-slot { --u: calc(100cqw / var(--W)); }
+
+/* the piece of paper a card is cut to */
+.bc-slot {
+    --line: max(1px, calc(var(--u) * .265));   /* 0.75 pt inner lines */
+    --frame: max(1.5px, calc(var(--u) * .7));   /* 2 pt outer frame */
+    position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden;
+    background: #fff; color: #13212C; font-family: 'Anek Bangla', system-ui, sans-serif; line-height: 1.12;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.bc-w > .bc-slot { border-radius: 2px; }
+.bc-w > .bc-slot::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: multiply; background: var(--tl-grain); }
+.bc-card { display: flex; flex-direction: column; }
+.bc-meta { display: flex; justify-content: space-between; align-items: flex-start; color: #4D5A63; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.bc-title { display: flex; align-items: center; justify-content: center; margin-bottom: calc(var(--u) * 1.5); font-family: 'Noto Serif Bengali', serif; font-weight: 700; line-height: 1.1; min-width: 0; }
+.bc-title span { white-space: nowrap; overflow: hidden; }
+.bc-title .bc-fan { flex: none; height: auto; }
+
+/* the frame: B-I-N-G-O over the squares; the navy behind shows through as the lines */
+.bc-frame { display: grid; gap: var(--line); padding: var(--frame); background: #13212C; }
+.bc-band { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--line); }
+.bc-band.is-spread { gap: 0; }
+.bc-band span { display: grid; place-items: center; background: #13212C; color: #fff; font-weight: 800; font-stretch: 75%; line-height: 1; }
+.bc-grid { display: grid; gap: var(--line); }
+.bc-cell { aspect-ratio: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 7%; background: #fff; text-align: center; }
+.bc-color .bc-cell.is-alt { background: #FBEBD8; }
+.bc-word { font-weight: 600; line-height: 1.12; overflow-wrap: normal; hyphens: none; }
+.bc-num { font-weight: 700; font-stretch: 75%; font-variant-numeric: tabular-nums lining-nums; line-height: 1; }
+.bc-cell.is-free { background: #FBEBD8; padding: 6%; gap: 4%; }
+.bc-cell.is-free .bc-fan { width: 70%; height: auto; }
+.bc-cell.is-free b { font-weight: 800; letter-spacing: .12em; margin-right: -.12em; color: #CB1B32; line-height: 1; }
+
+/* Ink saver: white only, lines and letters in navy, an outline fan */
+.bc-ink .bc-band span { background: #fff; color: #13212C; }
+.bc-ink .bc-cell.is-free { background: #fff; }
+.bc-ink .bc-cell.is-free b { color: #13212C; }
+.bc-ink.bc-slot::before { display: none; }
+
+/* ---------- the printed sheets (mm) ---------- */
+.bc-page { position: relative; overflow: hidden; background: #fff; color: #13212C; font-family: 'Anek Bangla', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bc-page + .bc-page { break-before: page; }
+.bc-sheet { position: absolute; left: 0; top: 0; display: grid; }
+.bc-cut { position: absolute; }
+.bc-cut.is-v { border-left: .3mm dotted #4D5A63; }
+.bc-cut.is-h { border-top: .3mm dotted #4D5A63; }
+.bc-credit { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; font: 400 7pt/1 'Anek Bangla', system-ui, sans-serif; color: #4D5A63; }
+
+/* the caller's sheet: equal slips in a hairline grid (cut along the lines), each with a 5 mm box to tick */
+.bc-call-h { position: absolute; left: 0; right: 0; top: 0; text-align: center; }
+.bc-call-t { display: flex; align-items: center; justify-content: center; gap: 2mm; font: 700 16pt/1.2 'Noto Serif Bengali', serif; }
+.bc-call-t .bc-fan { width: 9mm; height: auto; }
+.bc-call-sub { margin-top: 1.2mm; font-size: 8pt; line-height: 1.3; color: #4D5A63; }
+.bc-call { position: absolute; left: 0; right: 0; display: grid; border-top: .18mm solid #4D5A63; border-left: .18mm solid #4D5A63; }
+.bc-call > * { border-right: .18mm solid #4D5A63; border-bottom: .18mm solid #4D5A63; }
+.bc-call-l { display: grid; place-items: center; background: #13212C; color: #fff; font-weight: 800; font-stretch: 75%; font-size: 5.5mm; line-height: 1; }
+.bc-slip { display: flex; align-items: center; gap: 2.5mm; min-width: 0; padding: 0 3mm; }
+.bc-slip i { flex: none; width: 5mm; height: 5mm; box-sizing: border-box; border: .3mm solid #13212C; border-radius: .5mm; }
+.bc-slip span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.bc-call-w .bc-slip span { font-weight: 500; font-size: 11pt; line-height: 1.15; }
+.bc-call-n .bc-slip { justify-content: flex-start; }
+.bc-call-n .bc-slip small { margin-right: .3em; font-size: .62em; font-weight: 400; font-stretch: 100%; color: #4D5A63; vertical-align: .12em; }
+.bc-call-n .bc-slip span { font-weight: 700; font-stretch: 75%; font-variant-numeric: tabular-nums lining-nums; line-height: 1; white-space: nowrap; }
+
+/* ---------- on the mat: two cards lying on the desk, the small real sheet beside them ---------- */
+[data-tool="bingo"] .tl-stage { --bc: min(52%, 236px); min-height: 250px; padding: 14px 4% 20px; }
+[data-tool="bingo"] .bc-front { width: var(--bc); margin-left: 8%; }
+[data-tool="bingo"] .tl-stage .bc-behind { inset: auto; top: 26px; left: calc(8% + var(--bc) * .5); width: var(--bc); transform: rotate(4deg); opacity: 1; }
+@media (min-width: 1024px) {
+    [data-tool="bingo"] .tl-mat { display: grid; grid-template-columns: minmax(0, 1fr) 210px; column-gap: 16px; align-items: center; }
+    [data-tool="bingo"] .tl-stage { --bc: 214px; padding: 10px 0 16px 2%; }
+    [data-tool="bingo"] .bc-front { margin-left: 2%; }
+    [data-tool="bingo"] .tl-sheetrow { flex-direction: column; align-items: flex-start; gap: 14px; border-top: 0; border-left: 1px dashed rgba(124, 203, 238, .35); padding: 6px 0 6px 20px; }
+}
+.bc-mini { display: block; background: #fff; position: relative; outline: .5px solid rgba(19, 33, 44, .3); }
+.bc-mini::after { content: ""; position: absolute; left: 22%; right: 22%; top: 18%; bottom: 18%;
+    background: linear-gradient(#13212C 0 14%, transparent 14%), repeating-linear-gradient(90deg, #fff 0 20%, #FBEBD8 20% 40%); outline: .5px solid #13212C; }
+.bc-mini.bc-ink::after { background: linear-gradient(#13212C 0 14%, transparent 14%), #fff; }
+
+/* the style thumbnails in the picker */
+.tl-pick-art .bc-w { width: 64%; margin: 4px auto 0; }
+
+/* the reading part: lists and the column table */
+[data-tool="bingo"] .tl-prose ul { list-style: disc; margin: 0 0 1em; padding-left: 1.3em; }
+[data-tool="bingo"] .tl-prose li { margin-bottom: .35em; }
+.bc-table { max-width: 68ch; margin: 0 0 var(--tl-s5); overflow-x: auto; }
+.bc-table table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.bc-table th { text-align: left; font-weight: 700; border-bottom: 1.5px solid #13212C; padding: 8px 12px 8px 0; }
+.bc-table td { border-bottom: 1px solid var(--color-rule); padding: 10px 12px 10px 0; }
+.bc-themes { margin-top: var(--tl-s7); }
+.bc-themes .tl-h2 { margin-top: 0; }

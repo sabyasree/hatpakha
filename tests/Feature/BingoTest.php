@@ -40,10 +40,23 @@ class BingoTest extends TestCase
     public function test_the_controls_and_the_column_table_are_right(): void
     {
         $html = $this->get('/'.self::SLUG.'/')->getContent();
-        foreach (['data-bg-mode="classic"', 'data-bg-mode="words"', 'data-bg-size="3"', 'data-bg-size="4"', 'data-bg-size="5"',
-            'data-bg-per="1"', 'data-bg-per="2"', 'data-bg-per="4"', 'data-bg-paper="letter"', 'max="100"', 'data-bg-free', 'data-bg-print-caller'] as $c) {
+        // D433: the choices are real radios (segmented controls), the count a stepper; one primary Print button
+        foreach (['name="bg-mode" value="classic"', 'name="bg-mode" value="words"', 'name="bg-size" value="3"', 'name="bg-size" value="4"',
+            'name="bg-size" value="5"', 'name="bg-per" value="1"', 'name="bg-per" value="2"', 'name="bg-per" value="4"', 'name="bg-paper" value="letter"',
+            'name="bg-paper" value="a4"', 'name="bg-style" value="color"', 'name="bg-style" value="ink"', 'max="100"', 'data-bg-free', 'data-bg-print-caller',
+            'data-bg-lists', 'data-bg-use'] as $c) {
             $this->assertStringContainsString($c, $html, $c);
         }
+        $this->assertSame(1, substr_count($html, 'class="tl-print"'));
+        // every field has its label
+        preg_match_all('/<(?:input|textarea|select)[^>]*\sid="([^"]+)"/', $html, $ids);
+        foreach ($ids[1] as $id) {
+            if (str_starts_with($id, 'bg-')) {
+                $this->assertStringContainsString('for="'.$id.'"', $html, $id);
+            }
+        }
+        // the ads come after the tool, never between its controls and Print
+        $this->assertGreaterThan(strpos($html, 'data-bg-print-caller'), strpos($html, 'class="tl-after'));
         $flat = $this->flat($html);
         foreach (['B 1–15 5 numbers', 'I 16–30 5 numbers', 'N 31–45 4 numbers and the FREE space', 'G 46–60 5 numbers', 'O 61–75 5 numbers'] as $row) {
             $this->assertStringContainsString($row, $flat, $row);

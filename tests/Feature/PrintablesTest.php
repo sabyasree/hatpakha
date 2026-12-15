@@ -167,4 +167,32 @@ class PrintablesTest extends TestCase
         $this->assertStringContainsString('href="'.url('/category/english').'/"', $this->get('/free-printables/')->getContent());
         $this->assertStringNotContainsString('href="'.url('/english').'/"', $this->get('/tools/')->getContent());
     }
+
+    public function test_ads_on_the_english_pages_are_labelled_in_english(): void
+    {
+        // D433 (UX review): the ad label follows the page's language
+        config(['services.adsense.slots' => ['english' => '7', 'tool_faq' => '8', 'list' => '6'], 'services.adsense.force' => true]);
+        $html = $this->get('/raffle-ticket-generator/')->assertOk()->getContent();
+        $this->assertStringContainsString('aria-label="Advertisement">', $html);
+        $this->assertStringContainsString('>Advertisement</div>', $html);
+        $this->assertStringNotContainsString('বিজ্ঞাপন</div>', $html);
+        $bn = $this->get('/bijoy-converter/')->assertOk()->getContent();
+        $this->assertStringContainsString('>বিজ্ঞাপন</div>', $bn);
+        $this->assertStringNotContainsString('Advertisement', $bn);
+    }
+
+    public function test_the_free_tools_are_on_the_home_page_and_first_in_the_more_menu(): void
+    {
+        // D433 (UX review): a light strip of tools on the home page; বাংলা টুলস and Free printables near the top of আরও
+        $html = $this->get('/')->assertOk()->getContent();
+        $at = strpos($html, 'data-home="tools"');
+        $strip = substr($html, $at, strpos($html, '</section>', $at) - $at);
+        foreach (['bangla-application-letter', 'bijoy-converter', 'bangla-typing', 'bangla-invitation-card'] as $s) {
+            $this->assertStringContainsString(url('/'.$s).'/', $strip, $s);
+        }
+        $this->assertStringContainsString('href="'.url('/free-printables').'/" lang="en"', $strip);
+        $more = substr($html, strpos($html, 'id="more-sheet"'));
+        $this->assertLessThan(strpos($more, 'পড়ুন ও খুঁজুন'), strpos($more, 'data-more-tools'), 'before the long lists');
+        $this->assertStringContainsString(url('/tools').'/', substr($more, strpos($more, 'data-more-tools'), 1500));
+    }
 }

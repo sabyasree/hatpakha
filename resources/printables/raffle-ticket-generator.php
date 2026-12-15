@@ -1,6 +1,6 @@
 <?php
 
-// D432 Raffle ticket generator: the page's title and description (written for "printable raffle tickets", "raffle ticket template",
+// D432/D433 Raffle ticket generator: the page's title and description (written for "printable raffle tickets", "raffle ticket template",
 // "raffle ticket generator" and "numbered raffle tickets"), the steps, a short guide to running a raffle, and the questions
 // (the page's FAQPage data, word for word). No legal claims: raffle rules differ by place, so the page says to check them.
 
@@ -11,16 +11,16 @@ return [
         ['Fill in the ticket', [
             'Type the event name, the prize, the draw date and time, the place and the price. Leave out what you do not need.',
             'Choose where the numbers start, how many tickets you need (up to 1,000) and how the number looks: 1, 001 or 0001, with letters in front if you like.',
-            'Tick the lines the buyer fills in on the stub: name, phone, email or address.',
+            'Tick the lines the buyer fills in on the stub: name, phone, email or address. Leave the prize or the draw date empty and the ticket gets a line to write it by hand.',
         ]],
         ['Choose the look', [
             'Pick a design: Classic, Bold, Festive, or Ink saver for a plain black-and-white ticket.',
-            'Choose 8, 10 or 12 tickets per page and US Letter or A4. Eight to a page gives the most room for writing on the stub.',
+            'Choose 8, 10 or 12 tickets per page and US Letter or A4. Eight to a page prints sideways and gives the biggest tickets, with the most room on the stub.',
             'Add draw slips or a back side if you want them. The ticket preview shows every change as you type.',
         ]],
         ['Print and cut', [
-            'Press Print tickets, or choose Save as PDF to print at a copy shop. Keep the scale at 100%.',
-            'Cut along the dashed lines around each ticket. Fold the dashed line between the stub and the ticket a few times before tearing, or cut it.',
+            'Press Print, or choose Save as PDF to print at a copy shop. Keep the scale at 100%.',
+            'The tickets meet edge to edge: line a ruler up with the small crop marks at the edges of the sheet and cut, so each cut separates two rows. Fold the dotted line between the stub and the ticket a few times before tearing, or cut it.',
             'Give the buyer the ticket, keep the stub with their details, and put the stubs (or the draw slips) in the drum.',
         ]],
     ],
@@ -40,7 +40,7 @@ return [
         ]],
         ['Printing tips', [
             'Card stock (65–110 lb cover, or 176–300 g/m²) makes tickets that feel real and do not tear. Most home printers take card stock through the single-sheet or rear tray. Print one test page first and check that the cut lines sit where you expect.',
-            'A paper trimmer or a metal ruler with a craft knife cuts faster and straighter than scissors. Cut the long lines first, then the short ones. For many sheets, tick Number down the stack and cut the whole pile at once: each pile then holds tickets in order. A second print run in another color paper, with letters before the number (A-, B-), keeps two batches apart.',
+            'A paper trimmer or a metal ruler with a craft knife cuts faster and straighter than scissors. Cut the long lines first, then the short ones. For many sheets, turn on Number down the stack and cut the whole pile at once: each pile then holds tickets in order. A second print run in another color paper, with letters before the number (A-, B-), keeps two batches apart.',
         ]],
     ],
     'rules' => 'A note on the rules: raffles are regulated differently from one state or country to another, and charity raffles often need a permit or have limits on prizes and who may sell tickets. Check the rules where you live before you sell. This page only prints the tickets.',
@@ -48,17 +48,17 @@ return [
         ['How do I number raffle tickets?',
             'Type the first number and how many tickets you need, and every ticket and its stub get the same number automatically, counting up by one. Choose 0001 for leading zeros so all numbers are the same width, and add letters in front (for example A-) if you run two batches. Nothing is numbered by hand.'],
         ['How many raffle tickets fit on one page?',
-            'This page prints 8, 10 or 12 tickets on a US Letter or A4 sheet, in two columns, each with its stub. Eight to a page gives the biggest tickets and the most room on the stub for a name and phone number; 12 to a page saves paper and card stock.'],
+            'This page prints 8, 10 or 12 tickets on a US Letter or A4 sheet, in two columns, each with its stub. Eight to a page prints sideways and gives the biggest tickets, close to the usual 5.5 by 2 inch shape, with the most room on the stub for a name and phone number; 12 to a page saves paper and card stock.'],
         ['What should a raffle ticket say?',
             'The name of the event or cause, the prize, the date, time and place of the draw, the price, the ticket number and a way to contact the organizer. The stub repeats the number and has lines for the buyer\'s name and phone number, so you can reach the winner. Add any small print such as "Need not be present to win".'],
         ['Can I print raffle tickets double-sided?',
-            'Yes. Tick Print a back side and type the text for the back, such as the rules or where to collect the prize. Each sheet is followed by its back, laid out so it lines up when the paper is flipped on the long edge. Printers shift the back a little, so print one test sheet first.'],
+            'Yes. Turn on Print a back side and type the text for the back, such as the rules or where to collect the prize. Each sheet is followed by its back, laid out so it lines up when the paper is flipped on the edge the sheet names: the long edge for 10 or 12 to a sheet, the short edge for 8 (they print sideways). Printers shift the back a little, so print one test sheet first.'],
         ['What paper should I print raffle tickets on?',
             'Plain paper works, but light card stock (65–110 lb cover in the US, 176–300 g/m² elsewhere) feels like a real ticket and survives a pocket. Colored paper helps you tell batches apart. Choose Ink saver if you print many sheets on a home printer.'],
         ['What are draw slips?',
-            'Small slips with only the ticket number (and the event name), printed after the tickets or on their own. Cut them apart and put them in the drum when the organizer keeps the stubs, or when the stubs are too big to fold. Put in only the slips for tickets that were sold.'],
+            'Small slips with only the ticket number (and the event name), 24 to a sheet, printed after the tickets or on their own. Cut them apart and put them in the drum when the organizer keeps the stubs, or when the stubs are too big to fold. Put in only the slips for tickets that were sold.'],
         ['How do I cut raffle tickets?',
-            'Cut along the dashed lines around each ticket with a paper trimmer or a ruler and craft knife, long lines first. The dashed line between the stub and the ticket is where they separate: fold it back and forth before tearing, or cut it. To cut a pile of sheets at once, tick Number down the stack first.'],
+            'The tickets meet edge to edge, so one cut separates two of them. Line a paper trimmer or a ruler up with the small crop marks at the edges of the sheet and cut the long lines first. The dotted line between the stub and the ticket is where they separate: fold it back and forth before tearing, or cut it. To cut a pile of sheets at once, turn on Number down the stack first.'],
         ['Is this raffle ticket generator free?',
             'Yes, it is free with no sign-up and no watermark beyond a small hatpakha.com line at the foot of each page. What you type stays in your browser and is never sent to us.'],
     ],

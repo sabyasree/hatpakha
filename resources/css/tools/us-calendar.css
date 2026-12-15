@@ -1,0 +1,119 @@
+/* D433 printable calendar (resources/js/tools/us-calendar-page.js): the printed pages, drawn in millimetres in the site's
+   fonts, and the same pages scaled onto the mat and into the layout thumbnails. Logo palette only; white only on red or
+   navy. "is-ink" is the ink-saver twin: no fills, holidays circled in outline. */
+
+/* ---------- on the screen ---------- */
+.uc-desk { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.uc-stack { --uc-maxh: 300px; position: relative; flex: none; width: min(100%, calc(var(--uc-maxh) * var(--uc-ar, .756))); margin: 0 auto; }
+.uc-aside { display: none; }
+@media (min-width: 1024px) {
+    .uc-stack { --uc-maxh: 296px; width: min(62%, calc(var(--uc-maxh) * var(--uc-ar, .756))); margin: 0; }
+    .uc-aside { display: grid; gap: 4px; align-content: center; flex: 1; min-width: 0; max-width: 240px; }
+    .uc-aside .tl-sheet { margin-bottom: 14px; }
+    .uc-aside p { margin: 0; }
+}
+.uc-stack .tl-front { transform: rotate(-1.2deg); }
+.uc-stack .tl-behind { inset: 0 auto auto 0; width: 100%; transform: translate(7%, -5%) rotate(2.6deg); }
+.uc-stack.is-land .tl-behind { transform: translate(4%, -8%) rotate(2deg); }
+.uc-sheet { background: #fff; }
+.uc-fit { position: relative; overflow: hidden; }
+.uc-fit > .ucp-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* the layout thumbnails: the real pages, scaled */
+.uc-picks3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.uc-thumb { background: #fff; aspect-ratio: 192 / 254; width: 74%; margin: 0 auto; }
+.uc-thumb.is-land { width: 100%; aspect-ratio: 254 / 192; margin-top: 10%; }
+.uc-thumb .ucp-page { pointer-events: none; }
+/* the year switch: links (each year has its own page, for search), drawn as the segmented control the other choices use */
+.uc-years { display: flex; gap: 3px; margin: 0; padding: 3px; list-style: none; border: 1px solid var(--color-ink2); border-radius: var(--tl-radius); background: #fff; }
+.uc-years li { flex: 1; display: flex; }
+.uc-years a, .uc-years span { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0 6px; border-radius: 7px; text-decoration: none;
+    font: 700 1rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-navy); }
+.uc-years a:hover { background: var(--color-peach-light); }
+.uc-years a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 1px; }
+.uc-years span { background: var(--color-navy); color: #fff; }
+/* the small sheet under the preview */
+.uc-mini { gap: 2px; padding: 6px; }
+.uc-mini i { display: block; background: #FBEBD8; border-radius: 1px; }
+.uc-mini i.is-red { background: radial-gradient(circle, #CB1B32 0 28%, #FBEBD8 32%); }
+
+/* ---------- the pages ---------- */
+.ucp-page { position: relative; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #13212C;
+    font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; line-height: 1.2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ucp .ucp-page + .ucp-page { break-before: page; }
+.ucp-page h3 { margin: 0; }
+.ucp-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 var(--font-display); color: #4D5A63; }
+
+/* the head: the year (or month) big, a red kicker, the hatpakha fan; a navy rule under it */
+.ucp-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 6mm; padding-bottom: 2.2mm; border-bottom: .75pt solid #13212C; }
+.ucp-head-l { display: flex; align-items: flex-end; gap: 4mm; min-width: 0; }
+.ucp-year { font-weight: 800; font-stretch: 75%; font-size: 46pt; line-height: .82; letter-spacing: -.01em; color: #13212C; }
+.ucp-sub { display: grid; gap: .8mm; padding-bottom: .6mm; font-size: 10pt; color: #4D5A63; }
+.ucp-kick { font-weight: 800; font-size: 8pt; letter-spacing: .24em; text-transform: uppercase; color: #CB1B32; }
+.ucp-fan { width: 22mm; height: auto; flex: none; margin-bottom: .4mm; }
+.is-ink .ucp-fan { display: none; }
+
+/* the year: twelve small months */
+.ucp-yg { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 3mm 7mm; margin-top: 4mm; }
+.is-land .ucp-yg { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 2mm 7mm; margin-top: 3mm; }
+.ucp-mm { min-height: 0; display: flex; flex-direction: column; }
+.ucp-mn { flex: none; font-family: var(--font-serif); font-weight: 700; font-size: 12pt; line-height: 1.1; color: #13212C; padding-bottom: 1.2mm; }
+.ucp-mg { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); text-align: center; font-size: 9.5pt; font-weight: 500; }
+.ucp-mg > span { display: grid; place-items: center; min-height: 0; }
+.ucp-mg > span.is-we { background: #FFF4E6; }
+.is-ink .ucp-mg > span.is-we { background: none; }
+.ucp-mg .ucp-wd { font-size: 6.5pt; font-weight: 700; color: #4D5A63; border-bottom: .3pt solid #13212C; background: none !important; }
+.ucp-mg i { font-style: normal; display: grid; place-items: center; width: 5.2mm; height: 5.2mm; border-radius: 50%; }
+.ucp-mg i.is-fed { background: #CB1B32; color: #fff; font-weight: 800; }
+.ucp-mg i.is-obs { box-shadow: inset 0 0 0 .5mm #CB1B32; color: #CB1B32; font-weight: 800; }
+.ucp-mg i.is-oth { box-shadow: inset 0 -.5mm 0 #1A86C2; border-radius: 0; height: 4.4mm; }
+.is-ink .ucp-mg i.is-fed { background: none; color: #13212C; box-shadow: inset 0 0 0 .45mm #13212C; }
+.is-ink .ucp-mg i.is-obs { color: #13212C; box-shadow: none; outline: .35mm dotted #13212C; outline-offset: -.6mm; }
+.is-ink .ucp-mg i.is-oth { box-shadow: inset 0 -.35mm 0 #13212C; }
+.ucp-side .ucp-mg i { width: auto; height: auto; }
+
+/* the list of the year's days under the months, and the key */
+.ucp-hl { flex: none; columns: 3; column-gap: 6mm; margin: 3mm 0 0; padding: 2.4mm 0 0; list-style: none; font-size: 7.6pt; line-height: 1.5; border-top: .3pt solid #13212C; }
+.is-land .ucp-hl { columns: 4; font-size: 7pt; line-height: 1.4; margin-top: 2mm; padding-top: 1.6mm; }
+.ucp-hl li { break-inside: avoid; display: flex; gap: 1.6mm; }
+.ucp-hl b { flex: none; min-width: 10.5mm; font-weight: 800; }
+.ucp-hl .is-fed b, .ucp-hl .is-obs b { color: #CB1B32; }
+.ucp-hl .is-oth { color: #4D5A63; }
+.is-ink .ucp-hl .is-fed b, .is-ink .ucp-hl .is-obs b { color: #13212C; }
+.ucp-key { flex: none; display: flex; flex-wrap: wrap; gap: 1mm 6mm; margin: 1.8mm 0 5.5mm; font-size: 7pt; color: #4D5A63; }
+.ucp-key span { display: inline-flex; align-items: center; gap: 1.5mm; }
+.ucp-key span::before { content: ""; flex: none; width: 3mm; height: 3mm; border-radius: 50%; }
+.ucp-key .is-fed::before { background: #CB1B32; }
+.ucp-key .is-obs::before { box-shadow: inset 0 0 0 .45mm #CB1B32; }
+.ucp-key .is-oth::before { border-radius: 0; height: 0; border-bottom: .5mm solid #1A86C2; }
+.is-ink .ucp-key .is-fed::before { background: none; box-shadow: inset 0 0 0 .45mm #13212C; }
+.is-ink .ucp-key .is-obs::before { box-shadow: none; outline: .35mm dotted #13212C; outline-offset: -.5mm; }
+.is-ink .ucp-key .is-oth::before { border-color: #13212C; }
+.ucp-year-page:not(:has(.ucp-key)) .ucp-yg { margin-bottom: 6mm; }
+
+/* a month: the name in the serif, the year in red, the months before and after; a big grid with room to write */
+.ucp-month { font-family: var(--font-serif); font-weight: 700; font-size: 32pt; line-height: .95; }
+.ucp-year2 { font-weight: 800; font-stretch: 75%; font-size: 32pt; line-height: .85; color: #CB1B32; }
+.is-ink .ucp-year2 { color: #13212C; }
+.ucp-side { display: flex; gap: 6mm; }
+.ucp-side .ucp-mm { width: 34mm; height: 25mm; }
+.ucp-side .ucp-mn { font-size: 7.5pt; padding-bottom: .4mm; }
+.ucp-side .ucp-mg { font-size: 6pt; font-weight: 400; }
+.ucp-side .ucp-wd { font-size: 4.8pt; }
+.ucp-big { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 3.5mm 0 5mm; border: .75pt solid #13212C; }
+.ucp-bwd { display: flex; align-items: center; justify-content: center; background: #13212C; color: #fff; font-size: 8.5pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.is-ink .ucp-bwd { background: #fff; color: #13212C; border-bottom: .75pt solid #13212C; }
+.ucp-cell { position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: .6mm; padding: 1.4mm 1.6mm 1.2mm; overflow: hidden;
+    border-right: .3pt solid #4D5A63; border-bottom: .3pt solid #4D5A63; }
+.ucp-cell:nth-child(7n) { border-right: 0; }
+.ucp-cell.is-we { background: #FFF4E6; }
+.ucp-cell.is-out { background: repeating-linear-gradient(-45deg, #FBEBD8 0 .3mm, transparent .3mm 2mm); }
+.is-ink .ucp-cell.is-we, .is-ink .ucp-cell.is-out { background: none; }
+.ucp-num { align-self: flex-start; display: grid; place-items: center; min-width: 7.4mm; height: 7.4mm; margin: -.6mm 0 0 -.6mm; border-radius: 50%; font-size: 13pt; font-weight: 700; line-height: 1; }
+.ucp-num.is-fed { background: #CB1B32; color: #fff; font-weight: 800; }
+.ucp-num.is-obs { box-shadow: inset 0 0 0 .5mm #CB1B32; color: #CB1B32; font-weight: 800; }
+.is-ink .ucp-num.is-fed { background: none; color: #13212C; box-shadow: inset 0 0 0 .5mm #13212C; }
+.is-ink .ucp-num.is-obs { color: #13212C; box-shadow: none; outline: .4mm dotted #13212C; outline-offset: -.6mm; }
+.ucp-names { display: grid; gap: .4mm; font-size: 7.2pt; line-height: 1.15; }
+.ucp-names .is-fed, .ucp-names .is-obs { color: #CB1B32; font-weight: 700; }
+.ucp-names .is-oth { color: #1A86C2; font-weight: 500; }
+.is-ink .ucp-names span { color: #13212C; }

@@ -22,7 +22,7 @@ class YourNameController extends Controller
         $result = $name !== '' ? NameScript::write($name) : null;
         $url = Url::to('/your-name-in-bengali');
         $seo = new Seo(
-            title: $result ? $name.' in Bengali: '.$result['bn'] : 'Your Name in Bengali: See Any Name Written in Bengali Script',
+            title: $result ? $name.' in Bengali: '.$result['bn'] : 'Your Name in Bengali: See It Written in Bengali Script',
             description: $result ? $name.' written in Bengali script is '.$result['bn'].'. See it letter by letter, share it as a card, and learn to read Bengali free.'
                 : 'Type your name and see it written in Bengali script, letter by letter, with how each letter sounds. Share it as a card, then learn to read Bengali free.',
             canonical: $url,

@@ -193,7 +193,7 @@ class ClassicsTest extends TestCase
         foreach (array_diff(array_keys(Classics::LIST), Classics::slugs()) as $slug) {
             $this->assertStringNotContainsString(Classics::url($slug), $html, $slug.' is not written yet, so it is not listed');
         }
-        $this->assertStringContainsString('<h2 class="mt-10 font-display text-3xl font-extrabold">Poems</h2>', $html);
+        $this->assertStringContainsString('<h2 class="tl-h2" id="poems">Poems</h2>', $html);
         $faq = Printables::content('classic-poems-and-stories')['faq'];
         $this->assertGreaterThanOrEqual(4, count($faq));
         foreach ($faq as [$q]) {

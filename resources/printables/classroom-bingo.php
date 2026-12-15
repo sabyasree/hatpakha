@@ -18,7 +18,7 @@ return [
     'description' => 'Free classroom bingo cards: Dolch sight words, multiplication facts or your own vocabulary words. A different card for every student, up to 100.',
     'view' => 'printables.bingo-card-generator',
     'h1' => 'Classroom Bingo Cards',
-    'lead' => 'Bingo for the whole class: Dolch sight words from pre-primer to second grade, multiplication facts, or your own vocabulary list. Every student gets a different card, and the set number lets you print the same cards again next week.',
+    'lead' => 'Dolch sight words, multiplication facts or your own vocabulary, with a different card for every student.',
     'start' => 'first',
     'count' => 30,
     'first' => ['preprimer', 'primer'],
@@ -34,7 +34,7 @@ return [
     ],
     'steps' => [
         ['Make the class set', [
-            'The first grade sight words are already in the box. Press another list (pre-primer to second grade, or multiplication answers), or paste your own words, one per line.',
+            'The first grade sight words are already in the box. Choose another list (pre-primer to second grade, or multiplication answers), or paste your own words, one per line.',
             'Set the number of cards to your class size. Every card is different, so neighbours cannot copy.',
             'Choose 1 card to a page for kindergarten and first grade, 2 or 4 for older students. Write the set number down to print the same set again.',
         ]],

@@ -1,0 +1,129 @@
+/* D433 raffle tickets (direction.md §7.1): the same drawing on screen and on paper. Everything inside a ticket is sized in
+   cqw (a hundredth of the ticket's width), so a ticket keeps its look at any size: the preview on the mat, a design
+   thumbnail, or 122 mm wide on a printed sheet. Loaded by resources/js/tools/raffle-page.js. Logo palette only. */
+.rt-w { container-type: inline-size; }
+.rt {
+    --face: #FBEBD8; --stubbg: #FFFBF4; --ink: #13212C; --num: #CB1B32; --kick: #CB1B32; --hatch: #E39A6A; --frame: #CB1B32; --stub: 27%;
+    position: relative; display: grid; grid-template-columns: var(--stub) minmax(0, 1fr); aspect-ratio: var(--ar, 2.65); height: auto;
+    color: var(--ink); overflow: hidden; border-radius: .9cqw; background: var(--stubbg); font-family: 'Anek Bangla', system-ui, sans-serif; line-height: 1.2;
+    -webkit-mask: radial-gradient(circle 2cqw at var(--stub) 0, #0000 97%, #000), radial-gradient(circle 2cqw at var(--stub) 100%, #0000 97%, #000);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.rt-fill .rt { aspect-ratio: auto; height: 100%; }
+.rt::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: multiply;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .17 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* the stub: kept by the seller, with the buyer's details */
+.rt-stub { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 2.6cqw 2.4cqw 2.2cqw 2.6cqw; background: var(--stubbg); }
+/* the perforation: a column of small dots, and the notches (the mask above) where it meets the edges */
+.rt-stub::after { content: ""; position: absolute; right: 0; top: 2.4cqw; bottom: 2.4cqw; width: .5cqw; opacity: .7;
+    background: radial-gradient(circle, var(--ink) .17cqw, transparent .2cqw) center top / .5cqw 1.15cqw repeat-y; }
+.rt-kick { font-weight: 800; font-size: 1.35cqw; letter-spacing: .28cqw; text-transform: uppercase; color: var(--kick); line-height: 1; white-space: nowrap; overflow: hidden; }
+.rt-stub .rt-kick { color: var(--ink); opacity: .72; }
+.rt-no { font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums lining-nums; color: var(--num); line-height: .95; letter-spacing: .02em; white-space: nowrap; }
+.rt-no small { font-size: .42em; font-weight: 700; letter-spacing: .08em; margin-right: .15em; vertical-align: .55em; }
+.rt-stub .rt-no { margin-top: 1cqw; font-size: 5.6cqw; }
+.rt-stub .rt-no.is-long { font-size: 4.2cqw; }
+.rt-ev { margin-top: .8cqw; font-size: 1.6cqw; line-height: 1.25; opacity: .8; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.rt-lines { display: grid; gap: 2.1cqw; margin-top: auto; padding-top: 1cqw; }
+.rt-line { display: flex; align-items: flex-end; gap: .8cqw; font-size: 1.55cqw; font-weight: 700; }
+.rt-line::after { content: ""; flex: 1; border-bottom: .14cqw solid currentColor; opacity: .7; transform: translateY(-.25cqw); }
+.rt-keep { font-size: 1.5cqw; opacity: .8; }
+
+/* the ticket: a security hatch round a face with a red rule */
+.rt-main { position: relative; min-width: 0; background: repeating-linear-gradient(-45deg, var(--hatch) 0 .2cqw, transparent .2cqw .75cqw), var(--face); }
+.rt-face { position: absolute; inset: 1.5cqw; display: flex; flex-direction: column; overflow: hidden; padding: 2.4cqw 3cqw 2.2cqw;
+    background: var(--face); outline: .22cqw solid var(--frame); outline-offset: -.7cqw; }
+.rt-fan { position: absolute; right: -2cqw; bottom: -1cqw; width: 26cqw; opacity: .22; pointer-events: none; }
+.rt-top { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; }
+.rt-top .rt-no { font-size: 4.4cqw; }
+.rt-title { position: relative; margin-top: 1.4cqw; font-family: 'Noto Serif Bengali', Georgia, serif; font-weight: 700; font-size: 8.6cqw; line-height: 1.04; letter-spacing: -.01em;
+    overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rt-title.is-long { font-size: 6cqw; }
+.rt-title.is-longer { font-size: 4.8cqw; }
+.rt-prize { position: relative; display: flex; gap: .8cqw; align-items: flex-end; margin-top: 1.2cqw; font-size: 2.4cqw; font-weight: 600; line-height: 1.2; }
+.rt-prize > span:last-child { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rt-lbl { flex: none; font-weight: 800; color: var(--kick); font-size: .85em; letter-spacing: .06em; text-transform: uppercase; }
+.rt-blank::after { content: ""; flex: 1; min-width: 30cqw; border-bottom: .14cqw solid currentColor; opacity: .7; transform: translateY(-.35cqw); }
+.rt-foot { position: relative; display: flex; align-items: flex-end; gap: 2cqw; margin-top: auto; padding-top: 1cqw; }
+.rt-foot-l { flex: 1; min-width: 0; }
+.rt-draw { display: flex; gap: .8cqw; align-items: flex-end; font-size: 1.95cqw; font-weight: 600; min-width: 0; }
+.rt-draw > span:last-child { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rt-fine { margin-top: .7cqw; font-family: 'Noto Serif Bengali', Georgia, serif; font-style: italic; font-size: 1.45cqw; line-height: 1.3; opacity: .78; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rt-price { flex: none; max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: .9cqw 1.6cqw .7cqw; border-radius: .5cqw; transform: rotate(-4deg);
+    font-weight: 800; font-stretch: 75%; font-size: 3.6cqw; line-height: 1; background: #CB1B32; color: #fff; box-shadow: inset 0 0 0 .25cqw #CB1B32, inset 0 0 0 .45cqw #fff; }
+
+/* the four designs */
+.rt-bold { --face: #13212C; --stubbg: #fff; --num: #CB1B32; --kick: #EFC08D; --hatch: #CB1B32; --frame: #EFC08D; }
+.rt-bold .rt-face { color: #fff; }
+.rt-bold .rt-face .rt-no { color: #EFC08D; }
+.rt-bold .rt-title { font-family: 'Anek Bangla', system-ui, sans-serif; font-weight: 800; font-stretch: 80%; text-transform: uppercase; letter-spacing: .01em; }
+.rt-bold .rt-fan { opacity: .16; }
+.rt-festive { --face: #DDF1FA; --stubbg: #FBEBD8; --hatch: #2DAAE2; --frame: #CB1B32; }
+.rt-festive .rt-stub { background: repeating-conic-gradient(from -90deg at 50% 115%, rgba(203, 27, 50, .13) 0 6deg, transparent 6deg 12deg), #FBEBD8; }
+.rt-festive .rt-title { font-style: italic; }
+.rt-festive .rt-fan { opacity: .4; }
+.rt-minimal { --face: #fff; --stubbg: #fff; --num: #13212C; --kick: #13212C; --hatch: transparent; --frame: #13212C; box-shadow: inset 0 0 0 .15cqw #13212C; }
+.rt-minimal .rt-price { background: #fff; color: #13212C; box-shadow: inset 0 0 0 .25cqw #13212C; }
+.rt-minimal .rt-fan { display: none; }
+.rt-minimal::before { display: none; }
+/* the white stub of Bold and Ink saver needs an edge on white paper */
+.rt-bold .rt-stub, .rt-minimal .rt-stub { box-shadow: inset .15cqw .15cqw 0 rgba(19, 33, 44, .55), inset 0 -.15cqw 0 rgba(19, 33, 44, .55); }
+
+/* the back of a ticket (double-sided): the stub's back sits behind the stub, on the other side */
+.rt.rt-back { --stub: 73%; grid-template-columns: minmax(0, 1fr) 27%; --face: #fff; --stubbg: #fff; box-shadow: inset 0 0 0 .15cqw rgba(19, 33, 44, .55); }
+.rt-back::before { display: none; }
+.rt-back .rt-main { background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5cqw; padding: 3cqw 4cqw; text-align: center; }
+.rt-back-text { font-size: 2.3cqw; line-height: 1.4; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+.rt-back-no { font-size: 1.6cqw; font-weight: 700; color: #4D5A63; }
+.rt-back .rt-stub { justify-content: center; align-items: center; }
+.rt-back .rt-stub::after { left: 0; right: auto; }
+
+/* ---------- the printed sheets (millimetres; site fonts; exact colours) ---------- */
+.rt-page { position: relative; overflow: hidden; background: #fff; color: #13212C; font-family: 'Anek Bangla', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rt-page + .rt-page { break-before: page; }
+.rt-grid { position: absolute; display: grid; }
+.rt-cell { position: relative; }
+.rt-mark { position: absolute; background: #13212C; }
+.rt-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 'Anek Bangla', system-ui, sans-serif; color: #4D5A63; }
+.rt-slips-h { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 4mm; font-weight: 800; line-height: 1.2; }
+.rt-slips-h span { display: block; font-size: 3mm; font-weight: 400; color: #4D5A63; }
+.rt-slip { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm; box-shadow: inset 0 0 0 .1mm #4D5A63; }
+.rt-slip b { font-weight: 800; font-stretch: 75%; font-size: 28pt; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.rt-slip b.is-long { font-size: 20pt; }
+.rt-slip span { max-width: 90%; font-size: 8pt; color: #4D5A63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the fold line across each slip */
+.rt-slip::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; border-top: .2mm dashed rgba(77, 90, 99, .45); }
+.rt-slip b, .rt-slip span { position: relative; z-index: 1; background: #fff; padding: 0 1.5mm; }
+
+/* on the printed sheets nothing is set under 8 pt (only the 7 pt credit): at 10 or 12 to a sheet a ticket is about 92 mm wide,
+   where the proportional sizes above would give 4–6 pt. The stub's kicker may wrap, its event name and the draw line keep one
+   line, and a narrow ticket's face is a little tighter so the fine print still fits. */
+.rt-page .rt-kick { font-size: max(1.35cqw, 8pt); letter-spacing: max(.28cqw, .08em); }
+.rt-page .rt-stub .rt-kick { white-space: normal; line-height: 1.1; letter-spacing: .06em; }
+.rt-page .rt-ev { font-size: max(1.6cqw, 8pt); -webkit-line-clamp: 1; }
+.rt-page .rt-line { font-size: max(1.55cqw, 8pt); }
+.rt-page .rt-lines { gap: max(2.1cqw, 2.6mm); }
+.rt-page .rt-keep { font-size: max(1.5cqw, 8pt); line-height: 1.2; }
+.rt-page .rt-prize { font-size: max(2.4cqw, 9pt); }
+.rt-page .rt-lbl { font-size: max(.85em, 8pt); }
+.rt-page .rt-draw { font-size: max(1.95cqw, 8pt); }
+.rt-page .rt-draw > span:last-child { -webkit-line-clamp: 1; }
+.rt-page .rt-fine { font-size: max(1.45cqw, 8pt); }
+.rt-page .rt-back-no { font-size: max(1.6cqw, 8pt); }
+.rt-page .rt-no small { font-size: max(.42em, 8pt); }
+.rt-page .rt-back-text { font-size: max(2.3cqw, 9pt); }
+@container (max-width: 110mm) {
+    .rt-page .rt-face { padding-top: 2cqw; padding-bottom: 1.8cqw; }
+    .rt-page .rt-prize { margin-top: .8cqw; }
+}
+
+/* ---------- on the mat: the small real sheet ---------- */
+.rt-mini { display: block; border-radius: 1px; outline: .5px solid rgba(19, 33, 44, .35);
+    background: linear-gradient(90deg, #FFFBF4 0 27%, #13212C 27% 28%, #FBEBD8 28%); position: relative; }
+.rt-mini::after { content: ""; position: absolute; right: 10%; top: 20%; width: 22%; height: 16%; background: #CB1B32; }
+.rt-mini.rt-bold { background: linear-gradient(90deg, #fff 0 27%, #13212C 27%); }
+.rt-mini.rt-festive { background: linear-gradient(90deg, #FBEBD8 0 27%, #13212C 27% 28%, #DDF1FA 28%); }
+.rt-mini.rt-minimal { background: #fff; }
+.rt-mini.rt-minimal::after { background: #13212C; }

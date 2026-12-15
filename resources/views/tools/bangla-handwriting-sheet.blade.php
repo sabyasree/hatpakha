@@ -1,9 +1,10 @@
-{{-- D378 হাতের লেখার পাতা: any letters, words or a name made into a handwriting sheet in the reader's browser
+{{-- D378/D433 হাতের লেখার পাতা: any letters, words or a name made into a handwriting sheet in the reader's browser
      (resources/js/tools.js): see it, write over the grey, write alone; printed or saved as PDF from the print dialog.
-     The fixed lesson sheets stay at /janun/learn-bengali/worksheets/ (D321). --}}
+     The fixed lesson sheets stay at /janun/learn-bengali/worksheets/ (D321).
+     D433: the sheet lies on the mat (first page in view, the rest scrolls inside the paper); one primary action, print.
+     The script presses buttons (data-size, data-style, data-font, data-paper) and reads the two selects on "change";
+     the look is in resources/css/tools/bn-pages.css. --}}
 @php
-    $chip = 'min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white';
-    $field = 'mt-1 min-h-11 w-full rounded-xl border-2 border-rule bg-paper px-3 text-base font-bold';
     $lists = [
         'swar' => ['স্বরবর্ণ', 'অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ'],
         'byanjan' => ['ব্যঞ্জনবর্ণ', 'ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য় ৎ ং ঃ'],
@@ -13,70 +14,103 @@
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="sheet">
+    <article class="tl-page" data-tool="sheet">
         <x-side-ad :wide="true" />
-        @include('tools.partials.head', ['lead' => 'ছোটদের নাম, বানানের শব্দ, কবিতার লাইন বা যেকোনো অক্ষর দিয়ে হাতের লেখার পাতা বানান: দেখে লেখা, ধূসরের ওপর বোলানো, তারপর নিজে লেখা। ছাপুন বা PDF রাখুন।', 'leadEn' => 'Make a Bengali handwriting practice sheet from any letters or words.'])
+        @include('tools.partials.head', ['h1More' => 'দেখে লেখা, বোলানো, নিজে লেখা',
+            'lead' => 'ছোটদের নাম, বানানের শব্দ, কবিতার লাইন বা যেকোনো অক্ষর দিয়ে হাতের লেখার পাতা বানান: দেখে লেখা, ধূসরের ওপর বোলানো, তারপর নিজে লেখা। ছাপুন বা PDF রাখুন।',
+            'leadEn' => 'Make a Bengali handwriting practice sheet from any letters or words.',
+            'facts' => [['৪টি তৈরি তালিকা', 'স্বর, ব্যঞ্জন, অঙ্ক, কার'], ['A4 বা Letter', 'ছাপুন বা PDF'], ['বিনামূল্যে', 'পাতা ফোনেই তৈরি হয়']]])
 
-        <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <div class="flex min-w-0 flex-col gap-4">
-                <div>
-                    <label for="sh-in" class="text-sm font-extrabold text-ink2">কী লেখা অনুশীলন হবে <span class="font-normal">(প্রতি লাইনে একটা অক্ষর, শব্দ বা নাম)</span></label>
-                    <textarea id="sh-in" data-in rows="5" lang="bn" maxlength="2000" placeholder="মা&#10;বাবা&#10;আমার নাম" class="mt-1 w-full resize-y rounded-xl border-2 border-rule bg-paper p-3 font-serif text-xl leading-relaxed focus:border-sky-deep focus:bg-white"></textarea>
-                    <label class="flex min-h-11 items-center gap-3 text-base font-bold"><input type="checkbox" data-phonetic class="h-6 w-6"> ইংরেজি অক্ষরে লিখছি (ma → মা)</label>
-                    <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink2">তৈরি তালিকা:
+        <x-tool.bench>
+            <x-slot:desk>
+                <x-tool.mat label="পাতার নমুনা">
+                    <div class="sh-stage">
+                        <div class="tl-front tl-paper sh-front">
+                            <div data-hw-box class="sh-box" tabindex="0" role="group" aria-label="পাতার নমুনা: পুরো পাতা দেখতে এর ভেতরে নামুন">
+                                <div data-hw-scale class="sh-scale">
+                                    <div data-hw-sheet lang="bn" aria-label="পাতার নমুনা" role="region" class="bg-white text-navy"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </x-tool.mat>
+                <x-tool.print-bar>
+                    <x-tool.print-button icon="print" data-print>ছাপুন বা PDF রাখুন</x-tool.print-button>
+                    <x-slot:note>ছাপার জানলায় “Save as PDF” বেছে নিলে PDF হয়।</x-slot:note>
+                </x-tool.print-bar>
+                <p class="bn-msg" data-msg role="status"></p>
+            </x-slot:desk>
+
+            <noscript><p class="font-bold text-red">পাতা আপনার ব্রাউজারেই তৈরি হয়: জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
+
+            <x-tool.section n="১" title="কী লেখা অনুশীলন হবে">
+                <div class="tl-f">
+                    <span class="tl-label" id="sh-lists">তৈরি তালিকা</span>
+                    <div class="sh-lists" role="group" aria-labelledby="sh-lists">
                         @foreach ($lists as $k => [$label, $items])
-                            <button type="button" data-preset="{{ $items }}" class="min-h-11 rounded-full border-2 border-rule px-3 font-bold text-navy hover:border-navy">{{ $label }}</button>
+                            <button type="button" data-preset="{{ $items }}" class="sh-preset">{{ $label }}</button>
                         @endforeach
-                    </p>
-                </div>
-                <div>
-                    <label for="sh-title" class="text-sm font-extrabold text-ink2">পাতার ওপরে <span class="font-normal">(ঐচ্ছিক)</span></label>
-                    <input id="sh-title" data-title type="text" maxlength="60" lang="bn" placeholder="হাতের লেখা অনুশীলন" class="mt-1 w-full rounded-xl border-2 border-rule bg-paper p-3 text-lg focus:border-sky-deep focus:bg-white">
-                    <label class="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" data-namebox checked> নাম আর তারিখ লেখার জায়গা</label>
-                </div>
-                <div role="group" aria-labelledby="sh-size" class="flex flex-wrap gap-2">
-                    <span id="sh-size" class="w-full text-sm font-extrabold text-ink2">অক্ষরের মাপ</span>
-                    <button type="button" data-size="big" aria-pressed="true" class="{{ $chip }}">বড় (ছোটদের)</button>
-                    <button type="button" data-size="mid" aria-pressed="false" class="{{ $chip }}">মাঝারি</button>
-                    <button type="button" data-size="small" aria-pressed="false" class="{{ $chip }}">ছোট</button>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <label class="text-sm font-extrabold text-ink2">বোলানোর লাইন
-                        <select data-trace class="{{ $field }}">@foreach ([1, 2, 3, 4] as $n)<option value="{{ $n }}" @selected($n === 2)>{{ \App\Support\Bn::num((string) $n) }}</option>@endforeach</select></label>
-                    <label class="text-sm font-extrabold text-ink2">নিজে লেখার লাইন
-                        <select data-blank class="{{ $field }}">@foreach ([0, 1, 2, 3] as $n)<option value="{{ $n }}" @selected($n === 1)>{{ \App\Support\Bn::num((string) $n) }}</option>@endforeach</select></label>
-                </div>
-                <div role="group" aria-labelledby="sh-style" class="flex flex-wrap gap-2">
-                    <span id="sh-style" class="w-full text-sm font-extrabold text-ink2">বোলানোর অক্ষর</span>
-                    <button type="button" data-style="grey" aria-pressed="true" class="{{ $chip }}">হালকা ধূসর</button>
-                    <button type="button" data-style="outline" aria-pressed="false" class="{{ $chip }}">শুধু রেখা</button>
-                </div>
-                <div role="group" aria-labelledby="sh-font" class="flex flex-wrap gap-2">
-                    <span id="sh-font" class="w-full text-sm font-extrabold text-ink2">অক্ষরের ধরন</span>
-                    <button type="button" data-font="sans" aria-pressed="true" class="{{ $chip }} font-sans">সোজা</button>
-                    <button type="button" data-font="serif" aria-pressed="false" class="{{ $chip }} font-serif">বইয়ের মতো</button>
-                </div>
-                <div role="group" aria-labelledby="sh-paper" class="flex flex-wrap gap-2">
-                    <span id="sh-paper" class="w-full text-sm font-extrabold text-ink2">কাগজ</span>
-                    <button type="button" data-paper="a4" aria-pressed="true" class="{{ $chip }}">A4</button>
-                    <button type="button" data-paper="letter" aria-pressed="false" class="{{ $chip }}" lang="en">US Letter</button>
-                </div>
-            </div>
-            <div class="flex min-w-0 flex-col gap-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-print class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">ছাপুন বা PDF রাখুন</button>
-                    <span class="text-sm text-ink2" data-msg role="status">ছাপার জানলায় “Save as PDF” বেছে নিলে PDF হয়।</span>
-                </div>
-                <div data-hw-box class="overflow-hidden rounded-2xl border-2 border-rule bg-paper p-2">
-                    <div data-hw-scale class="origin-top-left">
-                        <div data-hw-sheet lang="bn" aria-label="পাতার নমুনা" role="region" class="bg-white text-navy"></div>
                     </div>
                 </div>
-            </div>
-        </div>
+                <x-tool.field for="sh-in" label="অথবা নিজে লিখুন" hint="প্রতি লাইনে একটা অক্ষর, শব্দ বা নাম।">
+                    <textarea id="sh-in" data-in rows="4" lang="bn" maxlength="2000" placeholder="প্রতি লাইনে একটা শব্দ" class="tl-input font-serif sh-area"></textarea>
+                </x-tool.field>
+                <x-tool.switch id="sh-phonetic" label="ইংরেজি অক্ষরে লিখছি" hint="ma লিখলে মা হবে: বাংলা কি-বোর্ড না থাকলে।" data-phonetic />
+            </x-tool.section>
+
+            <x-tool.section n="২" title="লাইন আর অক্ষর">
+                <div class="tl-f">
+                    <span class="tl-label" id="sh-size">অক্ষরের মাপ</span>
+                    <div class="tl-seg bn-seg" role="group" aria-labelledby="sh-size">
+                        <button type="button" data-size="big" aria-pressed="true">বড়<small>ছোটদের</small></button>
+                        <button type="button" data-size="mid" aria-pressed="false">মাঝারি</button>
+                        <button type="button" data-size="small" aria-pressed="false">ছোট</button>
+                    </div>
+                </div>
+                <div class="tl-row2 tl-keep">
+                    <x-tool.field for="sh-trace" label="বোলানোর লাইন">
+                        <select id="sh-trace" data-trace class="tl-input">@foreach ([1, 2, 3, 4] as $n)<option value="{{ $n }}" @selected($n === 2)>{{ \App\Support\Bn::num((string) $n) }}</option>@endforeach</select>
+                    </x-tool.field>
+                    <x-tool.field for="sh-blank" label="নিজে লেখার লাইন">
+                        <select id="sh-blank" data-blank class="tl-input">@foreach ([0, 1, 2, 3] as $n)<option value="{{ $n }}" @selected($n === 1)>{{ \App\Support\Bn::num((string) $n) }}</option>@endforeach</select>
+                    </x-tool.field>
+                </div>
+                <div class="tl-row2 tl-keep">
+                    <div class="tl-f">
+                        <span class="tl-label" id="sh-style">বোলানোর অক্ষর</span>
+                        <div class="tl-seg bn-seg" role="group" aria-labelledby="sh-style">
+                            <button type="button" data-style="grey" aria-pressed="true">হালকা ধূসর</button>
+                            <button type="button" data-style="outline" aria-pressed="false">শুধু রেখা</button>
+                        </div>
+                    </div>
+                    <div class="tl-f">
+                        <span class="tl-label" id="sh-font">অক্ষরের ধরন</span>
+                        <div class="tl-seg bn-seg" role="group" aria-labelledby="sh-font">
+                            <button type="button" data-font="sans" aria-pressed="true" class="font-sans">সোজা</button>
+                            <button type="button" data-font="serif" aria-pressed="false" class="font-serif">বইয়ের মতো</button>
+                        </div>
+                    </div>
+                </div>
+            </x-tool.section>
+
+            <x-tool.section n="৩" title="পাতা">
+                <x-tool.field for="sh-title" label="পাতার ওপরে" optional="(না দিলে “হাতের লেখা অনুশীলন”)">
+                    <input id="sh-title" data-title type="text" maxlength="60" lang="bn" class="tl-input">
+                </x-tool.field>
+                <x-tool.switch id="sh-namebox" label="নাম আর তারিখ লেখার জায়গা" :checked="true" data-namebox />
+                <div class="tl-f">
+                    <span class="tl-label" id="sh-paper">কাগজ</span>
+                    <div class="tl-seg bn-seg" role="group" aria-labelledby="sh-paper">
+                        <button type="button" data-paper="a4" aria-pressed="true">A4</button>
+                        <button type="button" data-paper="letter" aria-pressed="false" lang="en">US Letter</button>
+                    </div>
+                </div>
+                <x-tool.privacy>আপনার লেখা আমাদের কাছে আসে না: পাতা আপনার ফোন বা কম্পিউটারেই তৈরি হয়।</x-tool.privacy>
+            </x-tool.section>
+        </x-tool.bench>
 
         @include('tools.partials.guide')
-        <p class="mt-6"><a href="{{ \App\Support\LearnCourse::url('worksheets') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বাংলা শিখির তৈরি ওয়ার্কশিট আর চার্ট (PDF) →</a></p>
+        <p class="mt-4"><a href="{{ \App\Support\LearnCourse::url('worksheets') }}" class="tl-next">বাংলা শিখির তৈরি ওয়ার্কশিট আর চার্ট (PDF) →</a></p>
         @include('tools.partials.faq')
     </article>
 </x-layouts.app>

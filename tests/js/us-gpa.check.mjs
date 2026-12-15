@@ -53,7 +53,11 @@ near(highSchool([{ grade: 'F', type: 'ap' }], { weightF: true }).weighted, 1, 'F
 near(highSchool([{ grade: 'A+', type: 'regular' }, { grade: 'B', type: 'regular' }], { aPlus: 4.3 }).unweighted, 3.65);
 // errors name the row
 r = highSchool([{ grade: 'A' }, { grade: 'X' }]);
-eq(r.status, 'error'); eq(r.errors[0].i, 1); eq(r.errors[0].what, 'grade');
+eq(r.status, 'ok', 'an unreadable row is left out'); near(r.unweighted, 4, 'the GPA of the rows that can be read'); eq(r.errors[0].i, 1); eq(r.errors[0].what, 'grade');
+eq(highSchool([{ grade: 'zz' }]).status, 'error', 'no row can be read');
+r = college([{ grade: 'B', credits: '3' }, { grade: 'zz', credits: '3' }]);
+eq(r.status, 'ok'); near(r.gpa, 3, 'college: unreadable row left out'); eq(r.errors[0].i, 1);
+eq(college([{ grade: 'zz', credits: '3' }]).status, 'error');
 r = highSchool([{ grade: 'A', credits: '0' }]);
 eq(r.errors[0].what, 'credits', 'zero credits');
 eq(highSchool([{ grade: '' }]).status, 'empty');

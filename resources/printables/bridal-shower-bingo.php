@@ -9,7 +9,7 @@ return [
     'description' => 'Free printable bridal shower bingo cards with gift and wedding words: every card different, up to 100 cards, the bride\'s name on top. No sign-up.',
     'view' => 'printables.bingo-card-generator',
     'h1' => 'Bridal Shower Bingo Cards',
-    'lead' => 'Gift bingo for the bridal shower, ready to print: 48 common shower gifts already in the box, a different card for every guest, and a sheet to tick the gifts as the bride opens them. Change any word to match the registry.',
+    'lead' => 'Gift bingo for the bridal shower: 48 common shower gifts are already on the cards, and every guest gets a different card.',
     'start' => 'bridal-gifts',
     'count' => 20,
     'lists' => [
@@ -31,7 +31,7 @@ return [
         ['Before the shower', [
             'The page opens with the bridal shower gift list in the box. Take out gifts that do not fit the couple and add things from their registry, one per line.',
             'Put the bride\'s name in the title if you like (up to 40 characters), and set the number of cards to the number of guests plus a few spare.',
-            'Press Print cards. Two cards to a page on card stock is a good size; cut along the dashed line.',
+            'Press Print. Two cards to a page on card stock is a good size; cut along the dotted line.',
         ]],
         ['At the shower', [
             'Give every guest a card and a pen as they sit down for the gifts.',

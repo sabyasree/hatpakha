@@ -7,23 +7,23 @@ return [
     'steps' => [
         ['Make the sheet', [
             'Type the child\'s name. For a class, type one name per line: each name gets its own page.',
-            'Pick the letters: Emma (capital first letter), EMMA or emma.',
-            'Pick a letter size: Large for first tries, Medium or Small once the letters get easier.',
+            'Pick the capitals: Name (a capital first letter), NAME or name.',
+            'Pick a letter size: Large for first tries, Medium or Small once the letters get easier. Starting dots show where each stroke begins.',
         ]],
         ['Set up the page', [
             'Choose how many rows, and whether to leave blank rows at the end for writing the name alone.',
             'Keep or remove the "Name" and "Date" line at the top.',
-            'Choose US Letter or A4 paper. The preview shows exactly what will print.',
+            'Choose US Letter or A4 paper. The sheet on the preview is exactly what will print.',
         ]],
         ['Print it', [
-            'Press "Print / Save as PDF". Only the worksheet prints, one page per name.',
+            'Press the red Print button. Only the worksheet prints, one page per name.',
             'To keep a file, choose "Save as PDF" in the print window. Leave scale at 100%.',
             'The first row is solid letters to look at; the dotted rows are for tracing.',
         ]],
     ],
     'faq' => [
         ['How do I make a name tracing worksheet?',
-            'Type the name in the box above, pick the letter case and size, and press "Print / Save as PDF". The sheet has the name in solid letters on the first row, then the same name in dotted letters to trace, on handwriting lines with a dashed midline. You can add blank rows at the end so the child can try writing the name alone.'],
+            'Type the name in the box above, pick the capitals and the letter size, and press the red Print button. The sheet has the name in solid letters on the first row, then the same name in dotted letters to trace, on handwriting lines with a dashed midline. You can add blank rows at the end so the child can try writing the name alone.'],
         ['Can I make name tracing sheets for a whole class?',
             'Yes. Type one name per line, up to 40 names, and each name prints on its own page with the same settings. Print once and you have a page for every child.'],
         ['When should a child learn to write their name?',
@@ -33,7 +33,7 @@ return [
         ['What do the three lines on the worksheet mean?',
             'They are the lines of primary writing paper. Capitals and tall letters like b, d, h, k and l touch the solid top line, small letters like a, c and o reach the dashed midline, and every letter sits on the solid baseline. The tails of g, j, p, q and y hang below the baseline.'],
         ['How do I save the name tracing worksheet as a PDF?',
-            'Press "Print / Save as PDF", then in the print window choose "Save as PDF" (or "Microsoft Print to PDF" on some Windows computers) as the printer. Leave the scale at 100% so the letters keep their size. Only the worksheet is printed, not the rest of this page.'],
+            'Press the red Print button, then in the print window choose "Save as PDF" (or "Microsoft Print to PDF" on some Windows computers) as the printer. Leave the scale at 100% so the letters keep their size. Only the worksheet is printed, not the rest of this page.'],
         ['Is there a cursive option?',
             'Not at the moment. The sheets use simple print letters made of straight lines and circles, the kind most US schools teach first; cursive, where schools teach it, usually comes later.'],
         ['Is this name tracing worksheet maker free?',

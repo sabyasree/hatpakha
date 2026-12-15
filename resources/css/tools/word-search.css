@@ -1,0 +1,60 @@
+/* D433 word search maker (resources/js/tools/word-search-page.js): the printed page, drawn in millimetres in the site's
+   fonts with an SVG grid, and the same page scaled onto the mat. Logo palette only. "is-ink" is the ink-saver twin. */
+
+/* ---------- on the screen ---------- */
+.ws-desk { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.ws-stack { --ws-maxh: 310px; position: relative; flex: none; width: min(100%, calc(var(--ws-maxh) * var(--ws-ar, .756))); }
+.ws-sheet { background: #fff; }
+.ws-stack .tl-front { transform: rotate(-1.3deg); }
+.ws-stack .tl-behind { inset: 0 auto auto 0; width: 100%; transform: translate(8%, -5%) rotate(2.6deg); }
+.ws-fit { position: relative; overflow: hidden; }
+.ws-fit > .wsp-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.ws-aside { display: none; }
+@media (min-width: 1024px) {
+    .ws-stack { --ws-maxh: 296px; width: min(62%, calc(var(--ws-maxh) * var(--ws-ar, .756))); }
+    .ws-aside { display: grid; gap: 4px; align-content: center; flex: 1; min-width: 0; max-width: 240px; }
+    .ws-aside .tl-sheet { margin-bottom: 14px; }
+    .ws-aside p { margin: 0; }
+}
+.ws-mini { grid-template-rows: 1.6fr .5fr .5fr; gap: 4px; padding: 8px; }
+.ws-mini i { display: block; border: 1px solid #13212C; border-radius: 2px; background: radial-gradient(circle, #13212C .7px, transparent 1px) 0 0 / 5px 5px; }
+.ws-mini b { display: block; background: repeating-linear-gradient(90deg, #4D5A63 0 9px, transparent 9px 13px) center / 100% 2px no-repeat; }
+.ws-listrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.ws-listrow select { flex: 1 1 14rem; width: auto; min-width: 0; }
+.ws-words { text-transform: uppercase; }
+.ws-words::placeholder { text-transform: none; }
+
+/* ---------- the page ---------- */
+.wsp-page { position: relative; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #13212C;
+    font-family: var(--font-display); line-height: 1.2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wsp .wsp-page + .wsp-page { break-before: page; }
+.wsp-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 6mm; height: 18mm; padding-bottom: 2mm; border-bottom: .75pt solid #13212C; box-sizing: border-box; }
+.wsp-head-l { min-width: 0; display: grid; gap: 1mm; }
+.wsp-kick { font-weight: 800; font-size: 8pt; letter-spacing: .24em; text-transform: uppercase; color: #CB1B32; }
+.wsp-title { font-family: var(--font-serif); font-weight: 700; font-size: 21pt; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wsp-fan { flex: none; width: 20mm; height: auto; }
+.is-ink .wsp-kick { color: #13212C; }
+.wsp-name { flex: none; display: flex; gap: 8mm; height: 10mm; align-items: flex-end; padding-bottom: 1.5mm; box-sizing: border-box; font-size: 10pt; color: #4D5A63; }
+.wsp-name span { display: flex; align-items: flex-end; gap: 2mm; }
+.wsp-name span:first-child { flex: 2; } .wsp-name span:last-child { flex: 1; }
+.wsp-name span::after { content: ""; flex: 1; border-bottom: .5pt solid #13212C; }
+.wsp-gridbox { flex: none; margin-top: 4mm; }
+.wsp-grid { display: block; margin: 0 auto; }
+.wsp-bank { flex: none; margin-top: 5mm; }
+.wsp-bank-h { margin: 0 0 1.5mm; font-weight: 800; font-size: 8pt; letter-spacing: .18em; text-transform: uppercase; color: #4D5A63; }
+.wsp-words { display: grid; grid-auto-flow: column; column-gap: 5mm; margin: 0; padding: 0; list-style: none; font-size: 11pt; font-weight: 600; letter-spacing: .04em; }
+.wsp-words li { display: flex; align-items: center; gap: 2.2mm; white-space: nowrap; overflow: hidden; }
+.wsp-words i { flex: none; width: 3.2mm; height: 3.2mm; border: .6pt solid #13212C; border-radius: .6mm; box-sizing: border-box; }
+.wsp-words .is-done i { background: #1A86C2; border-color: #1A86C2; }
+.is-ink .wsp-words .is-done i { background: #13212C; border-color: #13212C; }
+.wsp-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 var(--font-display); color: #4D5A63; }
+
+/* a word left out is named next to the words, in red, on every screen size (the print bar's status is hidden on phones) */
+.ws-warn { display: grid; gap: 4px; margin-top: 6px; font-weight: 700; color: var(--color-red); }
+.ws-warn[hidden] { display: none; }
+/* phones: less empty paper under the form (the fixed print bar needs ~65px), and "Copy link" kept on the links' line */
+@media (max-width: 1023px) {
+    [data-tool="word-search"] .tl-bench { padding-bottom: 72px; }
+    [data-tool="word-search"] .tl-bench + .tl-after { margin-top: 0; }
+}
+@media (max-width: 479px) { [data-tool="word-search"] .tl-share > span { flex-basis: 100%; } }

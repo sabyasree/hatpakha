@@ -1,21 +1,42 @@
-// D393 Classics study pages (resources/views/printables/classic.blade.php): the quiz and the printable worksheet.
-// The questions, choices and answers are in the page (server-rendered); this only checks a choice, keeps the score, and
-// prints the worksheet. Without JavaScript the answers are in a <details> under the quiz. Nothing is stored or sent.
+// D393/D433 Classics study pages (resources/views/printables/classic.blade.php) and their hub: the quiz, the printable
+// worksheet, and the contents rail that marks the part being read. The questions, choices and answers are in the page
+// (server-rendered); this only checks a choice, keeps the score, and prints the worksheet. Without JavaScript the answers
+// are in a <details> under the quiz. Nothing is stored or sent, except the paper size (this browser only).
+// The look (reading first) is resources/css/tools/classics.css.
+import '../../css/tools/classics.css';
 
 export function init(root, h) {
     const quiz = root.querySelector('[data-quiz]');
     const sheet = root.querySelector('[data-worksheet]');
-    const paperSel = root.querySelector('[data-paper]');
+    const papers = [...root.querySelectorAll('input[data-paper]')];
     const PAPER = 'hp.classics.paper';
+    const paper = () => (papers.find((r) => r.checked)?.value === 'a4' ? 'a4' : 'letter');
 
-    // ---------- the worksheet: printed alone, on the paper chosen ----------
+    // ---------- the worksheet: printed alone, on the paper chosen, in the site's fonts ----------
     if (sheet) {
-        if (paperSel) {
-            paperSel.value = h.store.get(PAPER, 'letter') === 'a4' ? 'a4' : 'letter';
-            paperSel.addEventListener('change', () => h.store.set(PAPER, paperSel.value));
-        }
-        h.printOnly(() => sheet, () => (paperSel?.value === 'a4' ? 'a4' : 'letter'));
-        root.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+        const want = h.store.get(PAPER, 'letter') === 'a4' ? 'a4' : 'letter';
+        papers.forEach((r) => {
+            r.checked = r.value === want;
+            r.addEventListener('change', () => { if (r.checked) h.store.set(PAPER, r.value); });
+        });
+        h.printOnly(() => sheet, paper);
+        root.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', async () => {
+            await h.fontsReady();
+            window.print();
+        }));
+    }
+
+    // ---------- the contents rail: the part on screen is marked ----------
+    const links = [...root.querySelectorAll('[data-cl-on] a')];
+    if (links.length && 'IntersectionObserver' in window) {
+        const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+        const seen = new Map();
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.boundingClientRect.top : null));
+            const on = [...seen.entries()].filter(([, top]) => top !== null).sort((a, b) => a[1] - b[1])[0]?.[0];
+            if (on) links.forEach((a) => { if (a === byId.get(on)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        }, { rootMargin: '-10% 0px -70% 0px' });
+        byId.forEach((a, id) => { const t = document.getElementById(id); if (t) io.observe(t); });
     }
     if (!quiz) return;
 

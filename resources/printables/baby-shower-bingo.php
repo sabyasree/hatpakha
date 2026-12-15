@@ -6,10 +6,10 @@
 
 return [
     'title' => 'Baby Shower Bingo: Free Printable Cards, All Different',
-    'description' => 'Free baby shower bingo cards to print: baby gift words, nursery rhymes or baby animals, a different card for every guest, and a caller\'s sheet. No sign-up.',
+    'description' => 'Free baby shower bingo cards to print: baby gift words, nursery rhymes or baby animals, a different card for every guest, and a caller\'s sheet.',
     'view' => 'printables.bingo-card-generator',
     'h1' => 'Baby Shower Bingo Cards',
-    'lead' => 'Print baby shower bingo in a minute: the baby gift list is already in the box and every guest gets a different card. Play it while the gifts are opened, or try nursery rhyme or baby animal bingo.',
+    'lead' => 'Baby gift bingo, ready to print, with a different card for every guest. Or play nursery rhyme or baby animal bingo.',
     'start' => 'baby',
     'count' => 20,
     'first' => ['baby'],
@@ -27,8 +27,8 @@ return [
     'steps' => [
         ['Make the cards', [
             'The baby gift list is already in the box, with "Baby Shower Bingo" as the title. Add the gifts on the parents\' registry and take out what does not fit.',
-            'Or press Nursery rhymes or Baby animals for a game that does not depend on the gifts.',
-            'Set the number of cards to the number of guests plus a few, and press Print cards.',
+            'Or choose Nursery rhymes or Baby animals under Start from a list, for a game that does not depend on the gifts.',
+            'Set the number of cards to the number of guests plus a few, and press Print.',
         ]],
         ['Play', [
             'Gift bingo: guests mark each gift on their card as it is unwrapped. Nursery rhymes: the host sings or reads the first line. Baby animals: the host says the grown-up animal ("sheep") and guests look for its baby ("Lamb").',

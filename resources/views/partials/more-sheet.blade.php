@@ -18,6 +18,7 @@
         'out' => '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
         'serial' => '<path d="M4 5h16M4 12h16M4 19h10"/>',
         'grid' => '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+        'print' => '<path d="M7 9V3h10v6M7 17H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/>',   // D433
         'heart' => '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
         'archive' => '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
         'chat' => '<path d="M4 4h16v12H8l-4 4z"/>',
@@ -90,6 +91,12 @@
                 @endif
             </div>
 
+            {{-- D433 (UX review): the free tools on the first screen of the sheet, not twelve rows down --}}
+            <div class="mt-2.5 grid grid-cols-2 gap-2" data-more-tools>
+                <a href="{{ \App\Support\Tools::url() }}" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['grid']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">{{ __('বাংলা টুলস') }}</span><span class="block text-xs font-bold text-ink2">{{ __('বিজয়, দরখাস্ত, টাইপিং') }}</span></span></a>
+                <a href="{{ \App\Support\Printables::url() }}" lang="en" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['print']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">Free printables</span><span class="block text-xs font-bold text-ink2">Bingo, raffle, calendars</span></span></a>
+            </div>
+
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>
             {!! $rowLink(Url::to('/dharabahik'), 'serial', __('ধারাবাহিক'), __('পর্বে পর্বে চলা লেখা')) !!}
             @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
@@ -107,7 +114,6 @@
             {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), __('তারিখ, উৎসব, সময়')) !!}
             {!! $rowLink(Url::to('/janun'), 'note', __('জেনে রাখুন'), __('মন্ত্র, প্রবাদ, বানান')) !!}
             {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')) !!}
-            {!! $rowLink(\App\Support\Tools::url(), 'grid', __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, সংখ্যা কথায়, শব্দ গণনা')) !!}
 
             <details class="mt-5 rounded-2xl border-2 border-navy px-3">
                 <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-extrabold [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>

@@ -1,6 +1,7 @@
 // D380 ছবি ও স্বাক্ষর রিসাইজ: the page (D386: any size; the ready sizes only fill the boxes). The photo is read into this tab only (an ImageBitmap), cropped under a fixed
 // frame, drawn at exactly the asked size on white and saved as JPEG at the best quality under the limit. Nothing is sent.
 import { PRESETS, matchPreset, customSize, maxBytes, minBytes, kb, fitCrop, containCrop, zoomCrop, moveCrop, drawRect, levels, whiten, histogram, findQuality, fileName } from './resize.js';
+import '../../css/tools/resizer.css';
 
 export function init(root, h) {
     const $ = (s) => root.querySelector(s);
@@ -11,6 +12,10 @@ export function init(root, h) {
     const cropBox = $('[data-rs-crop]');
     const result = $('[data-rs-result]');
     const whitenBox = $('[data-rs-whiten]');
+    // D433: the frame on the mat (empty: the blank frame of the asked size), the photo under it, the save button
+    const empty = $('[data-rs-empty]');
+    const viewBox = $('[data-rs-viewbox]');
+    const saveBtn = $('[data-rs-save]');
     const saved = h.store.get('hp.resizer', {});
     const st = { kind: saved.kind === 'sign' ? 'sign' : 'photo', whiten: saved.whiten !== false };
     const own = { w: '300', h: '300', maxKB: '100', minKB: '', ...h.store.get('hp.resizer.own', {}) };
@@ -30,9 +35,16 @@ export function init(root, h) {
     };
 
     // ---- the crop view: the photo under a frame of the output's shape ----
+    // the frame keeps the screen: on a computer the button under the mat stays in view; a tall frame gets narrower
+    const frameW = () => {
+        const room = viewBox.clientWidth || empty.parentElement.clientWidth || 320;
+        const maxH = matchMedia('(min-width: 1024px)').matches ? Math.max(240, innerHeight - 470) : 250;
+        return Math.max(80, Math.min(room, Math.round(maxH * size.w / size.h)));
+    };
     const paintView = () => {
         if (!img || !crop) return;
-        const cssW = view.clientWidth || 320;
+        const cssW = frameW();
+        view.style.width = cssW + 'px';
         const cssH = Math.max(40, Math.round(cssW * size.h / size.w));
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         view.style.height = cssH + 'px';
@@ -79,11 +91,13 @@ export function init(root, h) {
         if (job !== busy) return;
         out.src = url;
         out.width = s.w; out.height = s.h;
-        out.style.width = Math.min(s.w, 300) + 'px';
         out.alt = `তৈরি ছবি, ${px(s.w, s.h)} পিক্সেল`;
+        out.style.aspectRatio = `${s.w} / ${s.h}`;
         info.textContent = `${px(s.w, s.h)} পিক্সেল · ${bnKB(blob.size)}`;
+        $('[data-rs-mini]').textContent = px(s.w, s.h);
+        $('[data-rs-mini-sub]').textContent = bnKB(blob.size);
         result.hidden = false;
-        $('[data-rs-save]').disabled = !best.ok;
+        saveBtn.disabled = !best.ok;
         if (!best.ok) {
             say(`সবচেয়ে কম মানেও ছবিটা ${bnKB(blob.size)} হচ্ছে, ${h.bn(s.maxKB)} KB-র মধ্যে আনা গেল না। আরও কাছে টেনে (জুম করে) বা সাদামাটা পেছনের ছবি দিয়ে দেখুন।`);
         } else if (s.minKB && blob.size < minBytes(s.minKB)) {
@@ -97,27 +111,42 @@ export function init(root, h) {
     const startCrop = () => {
         crop = fitCrop(img.width, img.height, size.w / size.h);
         cropBox.hidden = false;
+        $('[data-rs-crop-wait]').hidden = true;
+        root.querySelectorAll('[data-rs-again]').forEach((b) => { b.hidden = false; });
+        empty.hidden = true;
+        viewBox.hidden = false;
         update();
+    };
+    // the blank frame shows the shape and size asked for
+    const showFrame = () => {
+        empty.style.aspectRatio = `${size.w} / ${size.h}`;
+        empty.style.width = frameW() + 'px';
+        empty.classList.toggle('rs-low', size.h / size.w < 0.62);
+        $('[data-rs-empty-size]').textContent = `${px(size.w, size.h)} পিক্সেল` + (size.maxKB ? ` · ${h.bn(size.maxKB)} KB-র মধ্যে` : '');
+        if (!img) { $('[data-rs-mini]').textContent = px(size.w, size.h); $('[data-rs-mini-sub]').textContent = 'আগে ছবি দিন'; }
     };
     const applySize = () => {
         const s = sizeNow();
         if (s.error) { say(s.error); return false; }
         size = s;
+        showFrame();
         if (img) startCrop();
         return true;
     };
 
     const boxes = () => ({ w: $('[data-rs-w]').value, h: $('[data-rs-h]').value, maxKB: $('[data-rs-max]').value, minKB: $('[data-rs-min]').value });
-    // the ready-size chip that matches the boxes is shown pressed; none when the numbers are the reader's own
+    // the ready size that matches the boxes is shown in the list; "নিজের মাপ" when the numbers are the reader's own
     const press = () => {
         const s = customSize(boxes());
         const k = s.error ? null : matchPreset(s);
-        root.querySelectorAll('[data-rs-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rsPreset === k)));
-        root.querySelectorAll('[data-rs-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rsKind === st.kind)));
+        $('[data-rs-ready]').value = k ?? '';
+        const r = root.querySelector(`input[name="rs-kind"][value="${st.kind}"]`);
+        if (r) r.checked = true;
     };
     const showKind = () => {
         press();
         $('[data-rs-whiten-row]').hidden = st.kind !== 'sign';
+        root.querySelectorAll('[data-rs-sil]').forEach((g) => { g.hidden = g.dataset.rsSil !== st.kind; });
         $('[data-rs-pick]').textContent = st.kind === 'sign' ? 'স্বাক্ষরের ছবি বেছে নিন' : 'ছবি বেছে নিন';
         $('[data-rs-tip]').textContent = st.kind === 'sign'
             ? 'সাদা কাগজে কালো বা নীল কালিতে সই করুন, ভালো আলোয় সোজা ওপর থেকে ছবি তুলুন। তারপর ফ্রেমে শুধু সইটুকু রাখুন।'
@@ -130,20 +159,22 @@ export function init(root, h) {
     whitenBox.checked = st.whiten;
     showKind();
     applySize();
-    root.querySelectorAll('[data-rs-kind]').forEach((b) => b.addEventListener('click', () => {
-        st.kind = b.dataset.rsKind;
+    root.querySelectorAll('input[name="rs-kind"]').forEach((b) => b.addEventListener('change', () => {
+        if (!b.checked) return;
+        st.kind = b.value;
         keep();
         showKind();
         update();
     }));
-    root.querySelectorAll('[data-rs-preset]').forEach((b) => b.addEventListener('click', () => {
-        const p = PRESETS[b.dataset.rsPreset];
+    $('[data-rs-ready]').addEventListener('change', (e) => {
+        const p = PRESETS[e.target.value];
+        if (!p) { $('[data-rs-w]').focus(); return; }
         $('[data-rs-w]').value = p.w; $('[data-rs-h]').value = p.h; $('[data-rs-max]').value = p.maxKB || ''; $('[data-rs-min]').value = p.minKB || '';
         st.kind = p.kind;
         keep();
         showKind();
         if (applySize() && img) say('মাপ বদলানো হয়েছে। ফ্রেমে ঠিক অংশটা আছে কি না দেখে নিন।');
-    }));
+    });
     for (const k of ['w', 'h', 'max', 'min']) {
         $(`[data-rs-${k}]`).addEventListener('input', () => {
             keep();
@@ -165,8 +196,9 @@ export function init(root, h) {
         if (!applySize()) return;
         startCrop();
         say('ছবি বসানো হয়েছে। টেনে সরিয়ে বা কাছে এনে ঠিক অংশটা ফ্রেমে রাখুন।');
-        // UX review: on a phone the frame opens below the size boxes, out of sight; bring it into view
-        if (cropBox.getBoundingClientRect().top > innerHeight * 0.6) cropBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // UX review: the frame must be in sight after a photo is chosen (on a phone it sits at the top, on the mat)
+        const top = viewBox.getBoundingClientRect().top;
+        if (top < 0 || top > innerHeight * 0.6) viewBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
     root.querySelectorAll('[data-rs-file]').forEach((inp) => inp.addEventListener('change', async () => { await open(inp.files[0]); inp.value = ''; }));
 
@@ -224,18 +256,21 @@ export function init(root, h) {
         else return;
         e.preventDefault();
     });
-    addEventListener('resize', paintView);
+    addEventListener('resize', () => { showFrame(); paintView(); });
 
     // ---- save, start again ----
-    $('[data-rs-save]').addEventListener('click', () => {
+    saveBtn.addEventListener('click', () => {
         if (!blob) return;
         h.download(blob, fileName(st.kind === 'sign' ? 'signature' : 'photo', size.w, size.h));   // download() reports 'download' itself
         say(`ছবিটি নামানো হয়েছে: ${fileName(st.kind === 'sign' ? 'signature' : 'photo', size.w, size.h)} (${bnKB(blob.size)})।`);
     });
-    $('[data-rs-again]').addEventListener('click', () => {
+    root.querySelectorAll('[data-rs-again]').forEach((b) => b.addEventListener('click', () => {
         img = null; crop = null; blob = null; busy++;
         cropBox.hidden = true; result.hidden = true; out.removeAttribute('src');
+        $('[data-rs-crop-wait]').hidden = false; viewBox.hidden = true; empty.hidden = false; saveBtn.disabled = true;
+        root.querySelectorAll('[data-rs-again]').forEach((x) => { x.hidden = true; });
+        showFrame();
         say('আগের ছবি সরানো হয়েছে। নতুন ছবি দিন।');
         root.querySelector('[data-rs-file]').focus();
-    });
+    }));
 }

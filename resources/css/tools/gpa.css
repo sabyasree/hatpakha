@@ -1,0 +1,58 @@
+/* D433 জিপিএ ক্যালকুলেটর (resources/views/tools/gpa-calculator.blade.php): the result is a slip lying on the mat (a result
+   card: a red rule on top, the GPA in big condensed red numerals, the grade and the working); the rows of subjects are
+   plain lines with hairlines, no boxes. Loaded by resources/js/tools/gpa-page.js. Logo palette only. */
+.gp-slip { position: relative; padding: 22px 26px 14px; border-radius: 2px; background: #FFFDF8; color: var(--color-navy); border-top: 5px solid var(--color-red); }
+.gp-slip::before { content: ""; position: absolute; inset: 0; background: var(--tl-grain); mix-blend-mode: multiply; pointer-events: none; }
+.gp-behind { position: absolute; inset: var(--tl-s4) 6% var(--tl-s4) 3%; border-top-color: var(--color-peach-deep); }
+.tl-front.gp-slip { min-height: 230px; }
+.gp-slip:focus { outline: none; }
+.gp-slip p, .gp-slip h2 { margin: 0; }
+.gp-kick { font: 400 1.375rem/1.2 var(--font-hand); color: var(--color-red); }
+.gp-label { margin-top: 6px !important; font: 700 var(--tl-label)/1.3 var(--font-display); color: var(--color-ink2); }
+.gp-value { font: 800 clamp(3.25rem, 2.6rem + 2.4vw, 4.25rem)/1 var(--font-display); font-stretch: 75%; color: var(--color-red); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.gp-value.gp-empty { color: var(--color-rule); }
+.gp-grade { margin-top: 6px !important; font: 700 1.25rem/1.35 var(--font-display); }
+.gp-work { margin: 12px 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid var(--color-rule); font: 400 1rem/1.55 var(--font-serif); font-variant-numeric: tabular-nums; }
+.gp-work:empty { display: none; }
+.gp-note { margin: 0 0 4px; font-size: var(--tl-hint); line-height: 1.45; color: var(--color-ink2); }
+@media (max-width: 1023px) { .gp-note { padding: 4px var(--tl-s4) 0; } }
+.gp-credit { margin-top: 8px !important; text-align: right; font: 400 .75rem/1 var(--font-display); color: var(--color-ink2); }
+.gp-msg { margin: 0 0 4px; font-size: var(--tl-hint); font-weight: 700; color: var(--color-ink2); line-height: 1.45; }
+.gp-msg:empty { display: none; }
+@media (max-width: 1023px) { .gp-msg { padding: 8px var(--tl-s4) 0; } }
+
+/* the mode switch sits above the numbered parts */
+[data-tool="gpa"] .tl-panel > .tl-f:first-child { margin-bottom: var(--tl-s2); }
+[data-gpa-panel] .tl-sec:first-of-type { border-top: 0; }
+
+/* rows of subjects: name, marks, grade, × on one line (SSC/HSC); a course on two lines (name + × / credit, marks, grade) */
+.gp-rows { margin: 0 0 var(--tl-s2); padding: 0; list-style: none; }
+.gp-row { display: grid; gap: 8px; align-items: end; padding: 8px 0; border-bottom: 1px solid var(--color-rule); }
+.gp-row:last-child { border-bottom: 0; }
+.gp-ssc { grid-template-columns: minmax(0, 1fr) 4.75rem 6.75rem 44px; }
+.gp-ssc.gp-fixed { grid-template-columns: minmax(0, 1fr) 4.75rem 6.75rem; }
+.gp-uni { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gp-uni .gp-name { grid-column: 1 / 3; }
+.gp-uni .gp-del { justify-self: end; }
+.gp-cols { display: grid; gap: 8px; padding-bottom: 2px; border-bottom: 1px solid var(--color-rule); font: 700 var(--tl-hint)/1.3 var(--font-display); color: var(--color-ink2); }
+.gp-l { display: block; margin-bottom: 4px; font: 700 var(--tl-hint)/1.3 var(--font-display); color: var(--color-navy); }
+/* SSC/HSC: the column names are shown once above the rows; each row's own labels stay for screen readers */
+.gp-ssc .gp-l { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.gp-fourth .gp-ssc .gp-l { position: static; width: auto; height: auto; margin: 0 0 4px; overflow: visible; clip: auto; white-space: normal; }
+.gp-fourth .gp-row { border: 0; padding-top: 0; }
+.gp-fourth { margin: 0; padding: 0; list-style: none; }
+.gp-fourth[hidden] { display: none; }
+.gp-in { scroll-margin-bottom: 9rem; padding-left: 10px; padding-right: 10px; }
+select.gp-in { padding-right: 28px; background-position: right 9px center; }
+.gp-del { display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; border-radius: var(--tl-radius); background: none;
+    font: 400 1.6rem/1 var(--font-display); color: var(--color-ink2); cursor: pointer; }
+.gp-del:hover { background: var(--color-peach-light); color: var(--color-red-deep); }
+
+/* the tables under the guide: hairlines, no boxes */
+.gp-scales { display: grid; gap: var(--tl-s6); }
+@media (min-width: 1024px) { .gp-scales { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gp-table-wrap { overflow-x: auto; }
+.gp-table { width: 100%; border-collapse: collapse; font-size: var(--tl-body); font-variant-numeric: tabular-nums; }
+.gp-table th, .gp-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--color-rule); text-align: left; vertical-align: top; }
+.gp-table thead th { font-weight: 700; color: var(--color-ink2); border-bottom: 1.5px solid var(--color-navy); }
+.gp-table tbody th { font-weight: 700; }

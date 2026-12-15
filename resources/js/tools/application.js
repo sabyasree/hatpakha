@@ -8,7 +8,7 @@ export const bnDigits = (s) => String(s).replace(/\d/g, (d) => DIGITS[d]);
 
 const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 
-/** The dotted blank a required field leaves in the copy and the print, to fill in by hand. */
+/** A required field left empty: …… in copied text (the sheet and the print draw a write-in line instead, D433). */
 export const BLANK = '……………';
 
 /** "2026-12-15" → [2026, 12, 15], or null for anything that is not a real date. */
@@ -117,9 +117,9 @@ export function startInput(fields, today) {
 }
 
 /**
- * One line filled, as segments [{t, s}] (s: a sample shown in place of an empty field; b: a dotted blank), or null when
- * the line is left out. ((…)) is dropped when a field inside it is empty. preview: empty fields show their sample; else
- * they become BLANK.
+ * One line filled, as segments [{t, k, s, b}] (k: the field a segment comes from; s: a sample shown in place of an empty
+ * field; b: a blank, drawn as a write-in line on the sheet and as …… in copied text), or null when the line is left out.
+ * ((…)) is dropped when a field inside it is empty. preview: empty fields show their sample; else they become BLANK.
  */
 export function fillLine(line, v, sample, preview) {
     const empty = (k) => (v[k] ?? '') === '';
@@ -129,9 +129,9 @@ export function fillLine(line, v, sample, preview) {
     for (const m of line.matchAll(/\{(\w+)\}/g)) {
         if (m.index > at) segs.push({ t: line.slice(at, m.index) });
         const k = m[1];
-        if (!empty(k)) segs.push({ t: v[k] });
-        else if (preview && (sample[k] ?? '') !== '') segs.push({ t: sample[k], s: true });
-        else segs.push({ t: BLANK, b: true });
+        if (!empty(k)) segs.push({ t: v[k], k });
+        else if (preview && (sample[k] ?? '') !== '') segs.push({ t: sample[k], s: true, k });
+        else segs.push({ t: BLANK, b: true, k });
         at = m.index + m[0].length;
     }
     if (at < line.length) segs.push({ t: line.slice(at) });
@@ -174,3 +174,7 @@ export function toText(blocks) {
 
 /** How many fields a printed copy leaves blank. */
 export const blanks = (blocks) => blocks.flatMap((b) => ['lines', 'left', 'right'].flatMap((k) => (b[k] ?? []).flat())).filter((x) => x.b).length;
+
+/** D433: the fields a reader fills in themselves (name, class, school…): empty, they are a write-in line on the sheet, and
+ * their sample ("ক খ গ") is only ever shown as a marked example (resources/views/tools/partials/letter.blade.php). */
+export const ownKeys = (fields) => Object.keys(fields).filter((k) => ['text', 'long'].includes(fields[k].type) && !fields[k].prefill);

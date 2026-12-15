@@ -142,7 +142,7 @@ class PrintablesController extends Controller
         // SEO review: the search is "{title} summary" / "{title} analysis"; the longest form that fits 60 characters wins
         $seo = new Seo(title: self::fits(60, $p['title'].' by '.$p['author'].': Summary, Analysis & Quiz',
             $p['title'].' Summary & Analysis ('.$p['author'].')', $p['title'].': Summary & Analysis'), usa: true, type: 'article',
-            description: self::fits(155, $p['title'].' by '.$p['author'].' ('.$p['year'].'): the full '.$what.', summary, '.$meaning.', themes, literary devices, questions and answers, and a quiz.',
+            description: self::fits(150, $p['title'].' by '.$p['author'].' ('.$p['year'].'): the full '.$what.', summary, '.$meaning.', themes, literary devices, questions and answers, and a quiz.',
                 $p['title'].' by '.$p['author'].' ('.$p['year'].'): the full '.$what.', summary, '.$meaning.', themes, literary devices and a quiz.',
                 $p['title'].' by '.$p['author'].': the full '.$what.', summary, '.$meaning.', themes and a quiz.'),
             image: asset('images/og/card-english.jpg'),

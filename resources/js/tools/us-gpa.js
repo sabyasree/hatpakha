@@ -101,7 +101,7 @@ function previous(prev, maxGpa) {
  * High-school GPA.
  * rows: [{ name, grade, type, credits }]; opts: { bonus: {honors, ap, ib, dual}, aPlus, plusMinus, weightF }
  * prev: { gpa, credits, kind: 'weighted'|'unweighted' }
- * → { status: 'empty'|'error'|'ok', errors: [{ i, what }], unweighted, weighted, credits, count, max, rows: [...],
+ * → { status: 'empty'|'error'|'ok' (ok with errors: those rows are left out), errors: [{ i, what }], unweighted, weighted, credits, count, max, rows: [...],
  *     cumulative: { kind, gpa, credits } | null, prevError }
  */
 export function highSchool(rows, opts = {}, prev = null) {
@@ -127,8 +127,9 @@ export function highSchool(rows, opts = {}, prev = null) {
     const maxGpa = Math.max(aTop, 4) + Math.max(0, ...Object.values(bonus).map(Number).filter((x) => x >= 0));
     const pv = previous(prev, maxGpa);
     const out = { status: 'empty', errors, rows: used, credits: cr, count: used.length, unweighted: null, weighted: null, cumulative: null, prevError: Boolean(pv?.error) };
-    if (errors.length) { out.status = 'error'; return out; }
-    if (!cr) return out;
+    // a row that cannot be read is left out (it shows its own hint) and the GPA comes from the rows that can; only when
+    // no row can be read is the result an error
+    if (!cr) { if (errors.length) out.status = 'error'; return out; }
     out.status = 'ok';
     out.unweighted = pts / cr;
     out.weighted = wpts / cr;
@@ -161,7 +162,7 @@ export function college(rows, opts = {}, prev = null) {
     });
     const pv = previous(prev, opts.aPlus ?? 4.0);
     const out = { status: 'empty', errors, gpa: null, credits: cr, points: pts, skipped, count, cumulative: null, prevError: Boolean(pv?.error) };
-    if (errors.length) { out.status = 'error'; return out; }
+    if (errors.length && !cr) { out.status = 'error'; return out; }   // as above: unreadable rows are left out
     if (pv && !pv.error) out.cumulative = { gpa: (pv.gpa * pv.credits + pts) / (pv.credits + cr), credits: pv.credits + cr, prev: pv };
     if (!cr && !out.cumulative) return out;
     out.status = 'ok';

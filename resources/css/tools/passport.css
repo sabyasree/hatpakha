@@ -1,0 +1,80 @@
+/* D433 US passport photo 2x2 (resources/js/tools/passport-page.js): the crop square on the mat, the file buttons, the
+   zoom row, the two results, the rules checklist, and the printed Letter sheet (exact inches, crop marks, site fonts).
+   Logo palette only; white only on red or navy. */
+
+/* ---------- on the mat ---------- */
+.pp-desk { display: grid; justify-items: center; gap: 16px; }
+.pp-photo { position: relative; width: min(100%, 300px); aspect-ratio: 1; margin: 0; background: #fff; padding: 8px; box-shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 14px 16px -4px rgba(0, 0, 0, .38); }
+@media (min-width: 1024px) {
+    .pp-desk { grid-template-columns: auto minmax(0, 220px); align-items: center; justify-content: center; gap: 28px; }
+    .pp-photo { width: 296px; }
+    .pp-key { flex-direction: column; justify-content: flex-start; gap: 12px; }
+}
+.pp-photo svg, .pp-photo canvas { display: block; width: 100%; height: 100%; }
+.pp-photo canvas { cursor: grab; touch-action: none; background: #fff; }
+.pp-photo canvas:focus-visible { outline: 3px solid var(--color-sky-light); outline-offset: 4px; }
+.pp-tilt { transform: rotate(-1.6deg); }
+.pp-photo[hidden] { display: none; }
+.pp-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--tl-hint); line-height: 1.35; color: var(--color-sky-light); }
+.pp-key li { display: inline-flex; align-items: center; gap: 8px; }
+.pp-key i { flex: none; display: inline-block; width: 24px; height: 0; }
+.pp-key i.is-small { border-top: 3px dashed var(--color-sky); }
+.pp-key i.is-large { border-top: 3px solid #F08D90; }
+.pp-key i.is-eyes { height: 12px; background: var(--color-sky-tint); box-shadow: inset 0 0 0 1.5px #fff; }
+
+/* ---------- the controls ---------- */
+.pp-note { margin: 0 0 var(--tl-s4); padding: 0 0 0 14px; border-left: 3px solid var(--color-red); font-size: var(--tl-hint); line-height: 1.5; color: var(--color-navy); }
+.pp-note a { color: var(--color-sky-night); text-decoration: underline; text-underline-offset: 3px; }
+.pp-files { display: flex; flex-wrap: wrap; gap: var(--tl-s3); margin-bottom: var(--tl-s3); }
+.pp-pick { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 1px solid var(--color-ink2); border-radius: var(--tl-radius);
+    background: #fff; font: 700 1.0625rem/1.2 var(--font-display); color: var(--color-navy); cursor: pointer; }
+@media (min-width: 640px) { .pp-pick.pp-take { display: none; } }
+.pp-pick:hover { border-color: var(--color-navy); background: var(--color-peach-light); }
+.pp-pick:focus-within { border-color: var(--color-sky-deep); box-shadow: var(--tl-ring); }
+.pp-zoom { display: flex; align-items: center; gap: 10px; }
+.pp-zoom button { flex: none; width: 44px; height: 44px; border: 1px solid var(--color-ink2); border-radius: var(--tl-radius); background: var(--color-peach-light);
+    font: 700 1.4rem/1 var(--font-display); color: var(--color-navy); cursor: pointer; }
+.pp-zoom button:hover { background: var(--color-peach); }
+.pp-zoom input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--color-red); }
+.pp-outs { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--tl-s4); align-items: end; margin-bottom: var(--tl-s4); }
+.pp-outs figure { margin: 0; display: grid; gap: 6px; }
+.pp-outs img { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 0 0 1px var(--color-rule), 0 6px 12px -8px rgba(19, 33, 44, .5); }
+.pp-msg { min-height: 0; margin-top: var(--tl-s3); color: var(--color-navy); }
+.pp-msg:empty { display: none; }
+
+/* the rules: a checklist with hairlines, no cards */
+.pp-rules { display: grid; gap: 0 var(--tl-s6); margin: var(--tl-s4) 0 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .pp-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pp-rules label { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); font-size: 1rem; line-height: 1.5; cursor: pointer; }
+.pp-rules input { margin-top: 2px; }
+
+/* ---------- the printed Letter sheet (inches; printOnly sets Letter and 11 mm margins) ---------- */
+.pp-letter { width: 7.5in; color: #13212C; background: #fff; font-family: var(--font-display); -webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; min-height: 9.8in; }
+.pp-l-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; padding-bottom: 2mm; border-bottom: .75pt solid #13212C; }
+.pp-l-head b { font-family: var(--font-serif); font-size: 15pt; font-weight: 700; }
+.pp-l-sub { margin: 0; font-size: 9pt; color: #4D5A63; }
+.pp-l-grid { display: grid; grid-template-columns: repeat(3, 2in); justify-content: center; gap: .45in; margin-top: .45in; }
+.pp-l-cell { position: relative; width: 2in; height: 2in; }
+.pp-l-cell img { display: block; width: 2in; height: 2in; }
+/* crop marks: 0.25 pt lines, 3 mm long, 1 mm off each corner */
+.pp-l-mark { position: absolute; width: 3mm; height: 3mm; }
+.pp-l-mark::before, .pp-l-mark::after { content: ""; position: absolute; background: #13212C; }
+.pp-l-mark::before { width: .25pt; height: 3mm; }
+.pp-l-mark::after { width: 3mm; height: .25pt; }
+.pp-l-mark.is-tl { left: -4mm; top: -4mm; } .pp-l-mark.is-tl::before { right: -1mm; top: 0; } .pp-l-mark.is-tl::after { left: 0; bottom: -1mm; }
+.pp-l-mark.is-tr { right: -4mm; top: -4mm; } .pp-l-mark.is-tr::before { left: -1mm; top: 0; } .pp-l-mark.is-tr::after { right: 0; bottom: -1mm; }
+.pp-l-mark.is-bl { left: -4mm; bottom: -4mm; } .pp-l-mark.is-bl::before { right: -1mm; bottom: 0; } .pp-l-mark.is-bl::after { left: 0; top: -1mm; }
+.pp-l-mark.is-br { right: -4mm; bottom: -4mm; } .pp-l-mark.is-br::before { left: -1mm; bottom: 0; } .pp-l-mark.is-br::after { right: 0; top: -1mm; }
+.pp-l-check { display: flex; align-items: center; gap: 4mm; margin: .5in 0 2mm; font-size: 9pt; }
+.pp-l-inch { flex: none; width: 1in; height: 3mm; border-left: .75pt solid #13212C; border-right: .75pt solid #13212C; background: linear-gradient(#13212C, #13212C) center / 100% .75pt no-repeat; }
+.pp-l-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 7pt; color: #4D5A63; }
+.pp-result { clear: both; }
+.pp-l-none { margin-top: .6in; padding: 8mm 9mm; border: .75pt solid #13212C; border-radius: 2mm; }
+.pp-l-none b { display: block; font-family: var(--font-serif); font-size: 18pt; }
+.pp-l-none p { margin: 3mm 0 0; font-size: 12pt; line-height: 1.45; }
+
+/* Save and Print on Letter paper wait for a photo; the reason sits beside them (the phone's fixed bar shows only the main button) */
+[data-tool="passport"] .tl-textbtn:disabled { color: var(--color-ink2); text-decoration: none; cursor: not-allowed; }
+.pp-need { font-size: var(--tl-hint); color: var(--color-ink2); }
+.pp-need[hidden] { display: none; }
+@media (max-width: 1023px) { .tl-actions .pp-need { display: none; } }

@@ -1,11 +1,10 @@
-{{-- D380 নিমন্ত্রণপত্র: the card is drawn on a canvas in the reader's browser (resources/js/tools/invitation-page.js; wording
-     and text arithmetic in invitation.js, tested by tests/js/invitation.check.mjs). Nothing is sent; the draft stays in
-     this browser. D387: eight designs drawn as paths (invitation-designs.js), logo palette only, each shown as a real
-     small picture of the reader's own card; a small "hatpakha.com" line inside the design (owner, D387). --}}
+{{-- D380/D433 নিমন্ত্রণপত্র: the card is drawn on a canvas in the reader's browser (resources/js/tools/invitation-page.js; wording
+     and text arithmetic in invitation.js, tested by tests/js/invitation.check.mjs; the page's look in
+     resources/css/tools/invitation.css). Nothing is sent; the draft stays in this browser. D387: sixteen designs drawn as paths
+     (invitation-designs.js), logo palette only, each shown in the design picker as a real small picture of the reader's own
+     card; a small "hatpakha.com" line inside the design (owner, D387). D433: the card lies on the mat; one primary action
+     (send the picture), printing as a visible second button (the note says both work), saving as a text button. --}}
 @php
-    $chip = 'min-h-11 rounded-full border-2 border-navy px-4 font-bold aria-pressed:bg-navy aria-pressed:text-white';
-    $btn = 'flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper';
-    $field = 'mt-1 w-full rounded-xl border-2 border-rule bg-paper p-3 text-lg focus:border-sky-deep focus:bg-white';
     $occasions = ['biye' => 'বিয়ে', 'bouvat' => 'বৌভাত', 'annaprashan' => 'অন্নপ্রাশন', 'upanayan' => 'উপনয়ন', 'sadh' => 'সাধভক্ষণ', 'jonmodin' => 'জন্মদিন', 'pujo' => 'পুজো', 'grihoprobesh' => 'গৃহপ্রবেশ', 'akika' => 'আকিকা', 'onno' => 'অন্য অনুষ্ঠান'];
     // the same keys and names as invitation-designs.js (ToolsTest checks)
     // in the order of POPULAR in invitation.js; the page puts the occasion's own designs first (D390)
@@ -13,92 +12,103 @@
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="invitation">
+    <article class="tl-page" data-tool="invitation">
         <x-side-ad :wide="true" />
-        @include('tools.partials.head', ['lead' => 'বিয়ে, বৌভাত, অন্নপ্রাশন, উপনয়ন, সাধভক্ষণ, জন্মদিন, পুজো, গৃহপ্রবেশ বা আকিকার নিমন্ত্রণপত্র বাংলায়: অনুষ্ঠান বেছে নাম, দিন আর ঠিকানা লিখুন, তারপর WhatsApp-এ পাঠান বা ছাপুন।', 'leadEn' => 'Bengali invitation card maker.'])
+        @include('tools.partials.head', ['h1More' => 'বিয়ে, অন্নপ্রাশন, জন্মদিনের কার্ড',
+            'lead' => 'অনুষ্ঠান বেছে নাম, দিন আর ঠিকানা লিখুন, পছন্দের নকশা নিন: কার্ডের ছবি WhatsApp-এ পাঠান বা ছেপে নিন।',
+            'leadEn' => 'Bengali invitation card maker.',
+            'facts' => [['১৬টি', 'বাংলা নকশা'], ['A5 বা A4', 'ছাপার কাগজ'], ['বিনামূল্যে', 'কিছুই আমাদের কাছে আসে না']]])
 
-        <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            {{-- on a phone the card comes right after the first fields, so typing visibly works; on a computer it stays in view --}}
-            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
-                <div role="group" aria-labelledby="inv-occ" class="flex flex-wrap gap-2">
-                    <span id="inv-occ" class="w-full text-sm font-extrabold text-ink2">কোন অনুষ্ঠান</span>
-                    @foreach ($occasions as $k => $label)
-                        <button type="button" data-inv-occasion="{{ $k }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="{{ $chip }}">{{ $label }}</button>
-                    @endforeach
-                </div>
-                <div>
-                    <label for="inv-names" class="text-sm font-extrabold text-ink2" data-inv-names-label>পাত্র ও পাত্রীর নাম</label>
-                    <input id="inv-names" data-inv-field="names" type="text" maxlength="120" lang="bn" autocomplete="off" class="{{ $field }} font-serif">
-                </div>
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <div>
-                        <label for="inv-date" class="text-sm font-extrabold text-ink2">তারিখ</label>
-                        <input id="inv-date" data-inv-field="date" type="date" class="{{ $field }} min-h-[3.25rem]">
+        <x-tool.bench>
+            <x-slot:desk>
+                <x-tool.mat label="আপনার কার্ডের নমুনা" :inches="7">
+                    <div class="inv-stage">
+                        <div class="inv-cardbox">
+                            {{-- a second card behind (many cards, without words); the script copies the card onto it --}}
+                            <canvas class="tl-behind tl-paper inv-behind" data-inv-behind width="270" height="382" aria-hidden="true"></canvas>
+                            <div class="tl-front tl-paper inv-front">
+                                <canvas data-inv-canvas width="1080" height="1528" role="img" aria-label="আপনার নিমন্ত্রণপত্র" class="inv-canvas"></canvas>
+                            </div>
+                        </div>
+                        <div class="inv-side">
+                            <div class="tl-sheet is-a4 inv-sheet" data-inv-sheet aria-hidden="true"><i></i></div>
+                            <div>
+                                <p class="tl-count" data-inv-count aria-live="polite">নকশা: টোপর</p>
+                                <p class="tl-count-sub" data-inv-count-sub>ছবি ১০৮০×১৫২৮ পিক্সেল, WhatsApp-এ পাঠানোর মাপ। ছাপা হবে A5 কাগজে।</p>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label for="inv-time" class="text-sm font-extrabold text-ink2">সময়</label>
-                        <input id="inv-time" data-inv-field="time" type="text" maxlength="80" lang="bn" placeholder="যেমন: সন্ধ্যা ৭টা" class="{{ $field }}">
-                    </div>
-                </div>
-            </div>
+                </x-tool.mat>
+                <x-tool.print-bar>
+                    <x-slot:mini><b data-inv-mini>নকশা: টোপর</b><span data-inv-mini-sub>লম্বা কার্ড · A5</span></x-slot:mini>
+                    <x-tool.print-button icon="none" data-inv-share><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>কার্ড পাঠান</x-tool.print-button>
+                    <button type="button" class="inv-btn2" data-inv-print><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2"/><path d="M7 14h10v7H7z"/></svg><span>ছাপুন</span></button>
+                    <button type="button" class="tl-textbtn" data-inv-save>ছবি নামান</button>
+                    <x-slot:note>ছবি পাঠানো আর কাগজে ছাপা, দুটোই হয়। ফোনে “কার্ড পাঠান” টিপলে WhatsApp বা অন্য অ্যাপ খোলে; কম্পিউটারে ছবিটা নেমে আসে। “ছাপুন” টিপলে A5 বা A4 কাগজে ছাপা যায়।</x-slot:note>
+                </x-tool.print-bar>
+                <p class="inv-msg" data-inv-msg role="status"></p>
+            </x-slot:desk>
 
-            <div class="row-start-2 flex min-w-0 flex-col items-center gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24 lg:self-start">
-                <canvas data-inv-canvas width="1080" height="1528" role="img" aria-label="আপনার নিমন্ত্রণপত্র" class="h-auto max-h-[75vh] lg:max-h-[56vh] w-auto max-w-full rounded-xl border-2 border-rule shadow-[3px_3px_0_#E8DCCB]"></canvas>
-                <div role="group" aria-labelledby="inv-design" class="w-full">
-                    <span id="inv-design" class="text-sm font-extrabold text-ink2">নকশা বাছুন <span class="font-normal">(পাশে সরিয়ে আরও দেখুন)</span></span>
-                    <div data-inv-designs class="relative mt-1 flex snap-x scroll-px-2 gap-2 overflow-x-auto px-2 pt-2 pb-3">
+            <noscript><p class="font-bold text-red">কার্ড আপনার ব্রাউজারেই আঁকা হয়: জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
+
+            <x-tool.section n="১" title="অনুষ্ঠান আর নাম">
+                <x-tool.field for="inv-occasion" label="কোন অনুষ্ঠান">
+                    <select id="inv-occasion" data-inv-occasion-select class="tl-input">
+                        @foreach ($occasions as $k => $label)<option value="{{ $k }}" data-inv-occasion="{{ $k }}" @selected($loop->first)>{{ $label }}</option>@endforeach
+                    </select>
+                </x-tool.field>
+                <x-tool.field for="inv-names" label="পাত্র ও পাত্রীর নাম" data-inv-names-field>
+                    <input id="inv-names" data-inv-field="names" type="text" maxlength="120" lang="bn" autocomplete="off" class="tl-input font-serif">
+                </x-tool.field>
+                <div class="tl-row2">
+                    <x-tool.field for="inv-date" label="তারিখ"><input id="inv-date" data-inv-field="date" type="date" aria-describedby="inv-date-bn" class="tl-input"><p class="tl-hint inv-date-bn" id="inv-date-bn" data-inv-date-bn lang="bn"></p></x-tool.field>
+                    <x-tool.field for="inv-time" label="সময়"><input id="inv-time" data-inv-field="time" type="text" maxlength="80" lang="bn" placeholder="বেলা আর সময়" class="tl-input"></x-tool.field>
+                </div>
+            </x-tool.section>
+
+            <x-tool.section n="২" title="নকশা">
+                <div class="tl-f">
+                    <span class="tl-label" id="inv-design-l">কার্ডের নকশা <span class="tl-opt">(অনুষ্ঠানের সঙ্গে মানানসইগুলো আগে)</span></span>
+                    <div class="tl-picks inv-picks" role="radiogroup" aria-labelledby="inv-design-l" data-inv-designs>
                         @foreach ($designs as $k => $label)
-                            <button type="button" data-inv-design="{{ $k }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
-                                class="w-[88px] shrink-0 snap-start rounded-xl border-2 border-rule bg-white p-1 text-center text-sm leading-tight font-bold hover:border-navy aria-pressed:border-navy aria-pressed:ring-4 aria-pressed:ring-sky-deep sm:w-[100px]">
-                                <canvas data-inv-thumb="{{ $k }}" width="240" height="340" aria-hidden="true" class="block h-auto w-full rounded-lg bg-peach-light"></canvas>
-                                <span class="mt-1 block py-0.5">{{ $label }}</span>
-                                <span data-inv-suits hidden class="block text-xs font-bold text-red">মানানসই</span>
-                            </button>
+                            <label class="tl-pick"><input type="radio" name="inv-design" value="{{ $k }}" data-inv-design="{{ $k }}" @checked($loop->first)><div class="tl-pick-art" aria-hidden="true"><canvas data-inv-thumb="{{ $k }}" width="240" height="340" class="inv-thumb"></canvas></div><span class="tl-pick-name">{{ $label }}</span><span data-inv-suits hidden class="inv-suits">মানানসই</span></label>
                         @endforeach
                     </div>
                 </div>
-                <div class="flex flex-wrap justify-center gap-2">
-                    <button type="button" data-inv-share class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">শেয়ার করুন</button>
-                    <button type="button" data-inv-save class="{{ $btn }}">ছবি নামান</button>
-                    <button type="button" data-inv-print class="{{ $btn }}">ছাপুন</button>
-                </div>
-                <p class="text-center text-sm text-ink2" data-inv-msg role="status">যা লেখেন তা আমাদের কাছে আসে না: কার্ড আপনার ফোন বা কম্পিউটারেই তৈরি হয়, খসড়া থাকে শুধু এই ব্রাউজারে।</p>
-            </div>
+            </x-tool.section>
 
-            <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">
-                <div>
-                    <label for="inv-heading" class="text-sm font-extrabold text-ink2">শিরোনাম</label>
-                    <input id="inv-heading" data-inv-field="heading" type="text" maxlength="60" lang="bn" class="{{ $field }} font-hand text-2xl">
+            <x-tool.section n="৩" title="কার্ডের কথা">
+                <x-tool.field for="inv-heading" label="শিরোনাম">
+                    <input id="inv-heading" data-inv-field="heading" type="text" maxlength="60" lang="bn" class="tl-input font-hand inv-hand">
+                </x-tool.field>
+                <x-tool.field for="inv-text" label="আমন্ত্রণের কথা" hint="অনুষ্ঠান বাছলে চেনা কথা বসে যায়; বদলে নিজের মতো লিখতে পারেন।">
+                    <textarea id="inv-text" data-inv-field="text" rows="4" maxlength="400" lang="bn" aria-describedby="inv-text-hint" class="tl-input font-serif inv-area"></textarea>
+                </x-tool.field>
+                <x-tool.field for="inv-venue" label="স্থান">
+                    <textarea id="inv-venue" data-inv-field="venue" rows="2" maxlength="200" lang="bn" placeholder="অনুষ্ঠানবাড়ির নাম ও ঠিকানা" class="tl-input inv-area"></textarea>
+                </x-tool.field>
+                <x-tool.field for="inv-from" label="নিবেদক" optional="(যাঁরা নিমন্ত্রণ করছেন)">
+                    <textarea id="inv-from" data-inv-field="from" rows="2" maxlength="200" lang="bn" class="tl-input inv-area"></textarea>
+                </x-tool.field>
+                <x-tool.field for="inv-phone" label="যোগাযোগের ফোন" optional="(না দিলেও চলে)">
+                    <input id="inv-phone" data-inv-field="phone" type="tel" maxlength="40" autocomplete="off" class="tl-input">
+                </x-tool.field>
+            </x-tool.section>
+
+            <x-tool.section n="৪" title="মাপ আর কাগজ">
+                <div class="tl-row2 tl-keep">
+                    <x-tool.segmented name="inv-size" label="কার্ডের মাপ" :options="['card' => 'লম্বা', 'square' => 'চৌকো']" value="card" data-inv-size />
+                    <x-tool.segmented name="inv-paper" label="ছাপার কাগজ" :options="['a5' => 'A5', 'a4' => 'A4']" value="a5" data-inv-paper />
                 </div>
-                <div>
-                    <label for="inv-text" class="text-sm font-extrabold text-ink2">আমন্ত্রণের কথা <span class="font-normal">(বদলে নিজের মতো লিখতে পারেন)</span></label>
-                    <textarea id="inv-text" data-inv-field="text" rows="4" maxlength="400" lang="bn" class="{{ $field }} resize-y font-serif leading-relaxed"></textarea>
-                </div>
-                <div>
-                    <label for="inv-venue" class="text-sm font-extrabold text-ink2">স্থান</label>
-                    <textarea id="inv-venue" data-inv-field="venue" rows="2" maxlength="200" lang="bn" placeholder="অনুষ্ঠানবাড়ির নাম ও ঠিকানা" class="{{ $field }} resize-y"></textarea>
-                </div>
-                <div>
-                    <label for="inv-from" class="text-sm font-extrabold text-ink2">নিবেদক <span class="font-normal">(যাঁরা নিমন্ত্রণ করছেন)</span></label>
-                    <textarea id="inv-from" data-inv-field="from" rows="2" maxlength="200" lang="bn" class="{{ $field }} resize-y"></textarea>
-                </div>
-                <div>
-                    <label for="inv-phone" class="text-sm font-extrabold text-ink2">যোগাযোগের ফোন <span class="font-normal">(ঐচ্ছিক)</span></label>
-                    <input id="inv-phone" data-inv-field="phone" type="tel" maxlength="40" autocomplete="off" class="{{ $field }}">
-                </div>
-                <div role="group" aria-labelledby="inv-size" class="flex flex-wrap gap-2">
-                    <span id="inv-size" class="w-full text-sm font-extrabold text-ink2">মাপ</span>
-                    <button type="button" data-inv-size="card" aria-pressed="true" class="{{ $chip }}">কার্ড (লম্বা)</button>
-                    <button type="button" data-inv-size="square" aria-pressed="false" class="{{ $chip }}">চৌকো</button>
-                </div>
-                <div role="group" aria-labelledby="inv-paper" class="flex flex-wrap gap-2">
-                    <span id="inv-paper" class="w-full text-sm font-extrabold text-ink2">ছাপার কাগজ</span>
-                    <button type="button" data-inv-paper="a5" aria-pressed="true" class="{{ $chip }}">A5 (কার্ডের মাপ)</button>
-                    <button type="button" data-inv-paper="a4" aria-pressed="false" class="{{ $chip }}">A4</button>
-                </div>
-                <button type="button" data-inv-reset class="{{ $btn }} self-start">সব মুছে নতুন করে</button>
-            </div>
-        </div>
+                <p class="tl-hint -mt-2">A5 হল কার্ডের সাধারণ মাপ (A4-এর অর্ধেক)। প্রিন্টারে A5 না থাকলে A4-এ ছেপে কেটে নিন।</p>
+                <x-tool.privacy>যা লেখেন তা আমাদের কাছে আসে না: কার্ড আপনার ফোন বা কম্পিউটারেই তৈরি হয়, খসড়া থাকে শুধু এই ব্রাউজারে।</x-tool.privacy>
+                <x-tool.more-actions>
+                    <button type="button" class="inv-btn2" data-inv-print><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2"/><path d="M7 14h10v7H7z"/></svg><span>কাগজে ছাপুন</span></button>
+                    <button type="button" class="tl-textbtn" data-inv-save>ছবি নামান</button>
+                </x-tool.more-actions>
+                <button type="button" class="tl-textbtn mt-2" data-inv-reset>সব মুছে নতুন করে</button>
+            </x-tool.section>
+        </x-tool.bench>
 
         @include('tools.partials.guide')
         @include('tools.partials.faq')

@@ -1,30 +1,63 @@
-{{-- D393: the English printables' hub, for readers in the USA: every tool, grouped --}}
+{{-- D393/D433: the English printables' hub: the most used ones first on the desk, then every tool by what it is for, each
+     with a small drawing of what it makes; a filter box for people who know what they want. The ItemList data comes from
+     the controller. --}}
+@php
+    $P = \App\Support\Printables::class;
+    $popular = ['bingo-card-generator' => 'Numbers or your own words', 'raffle-ticket-generator' => 'Numbered, with a stub', 'printable-calendar' => 'A year or a month a page', 'seating-chart-maker' => 'Rows or groups, mixed at random'];
+    // the groups in the order people look for them (the Keyword Planner check of 15 Dec 2026: games and events lead)
+    $order = ['Games' => 'Bingo, word search', 'School' => 'Grades and classrooms', 'Calendars' => 'With US holidays', 'Events' => 'Raffles and parties', 'Kids' => 'Worksheets', 'Everyday' => 'Photos', 'Reading' => 'Study guides'];
+    $groups = collect($P::LIST)->groupBy('group', true)->sortBy(fn ($v, $g) => array_search($g, array_keys($order), true) === false ? 99 : array_search($g, array_keys($order), true));
+    $id = fn ($g) => 'g-'.\Illuminate\Support\Str::slug($g);
+@endphp
 <x-layouts.app :seo="$seo">
+    @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => null])
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" lang="en">
-        <nav aria-label="Breadcrumb" class="text-sm text-ink2">
-            <a href="{{ \App\Support\Url::to('/') }}" class="inline-flex min-h-11 items-center underline hover:text-navy">Hatpakha</a> <span aria-hidden="true">›</span> <span aria-current="page">Free Printables</span>
-        </nav>
-        <h1 class="mt-1 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Free Printables &amp; Calculators</h1>
-        <p class="mt-2 max-w-[70ch] text-lg text-ink2">Calendars with US holidays, school calculators and seating charts, worksheets for kids, bingo for showers and parties, raffle tickets and study guides. Free, no sign-up, and what you type stays in your browser.</p>
-        @foreach (collect(\App\Support\Printables::LIST)->groupBy('group', true) as $group => $tools)
-            <h2 class="mt-8 font-display text-2xl font-extrabold">{{ $group }}</h2>
-            <ul class="mt-3 grid gap-4 sm:grid-cols-2">
-                @foreach ($tools as $s => $t)
-                    <li><a href="{{ $s === 'federal-holidays' ? \App\Support\Printables::url('federal-holidays-'.\App\Support\Printables::calendarYear()) : \App\Support\Printables::url($s) }}" class="flex h-full min-h-11 flex-col gap-1 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] hover:bg-paper">
-                        <h3 class="flex items-baseline justify-between gap-2 font-display text-2xl font-extrabold">{{ $t['name'] }}<span aria-hidden="true" class="shrink-0 text-base text-red">Open →</span></h3>
-                        <span class="font-serif text-lg leading-relaxed">{{ $t['what'] }}</span></a></li>
+    <article class="tl-page" lang="en" data-tl-hub>
+        <x-tool.head :crumbs="[['Hatpakha', \App\Support\Url::to('/')], ['Free Printables', $P::url()]]" h1="Free Printables & Calculators"
+            lead="Bingo cards for showers and classrooms, raffle tickets, seating charts, calendars with US holidays, school calculators and worksheets for kids. Free, no sign-up, and what you type stays in your browser."
+            :facts="[[count($P::LIST), 'free tools'], ['Letter & A4', 'paper sizes'], ['No sign-up', 'nothing sent to us']]">
+            <div class="tl-search">
+                <label for="hub-find" class="tl-sr">Find a printable</label>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input id="hub-find" type="search" class="tl-input" placeholder="Find a printable: bingo, GPA, calendar…" autocomplete="off" data-tl-filter aria-describedby="hub-find-n">
+            </div>
+            <p id="hub-find-n" class="tl-hint" role="status" data-tl-filter-note></p>
+            <nav aria-label="Groups"><ul class="tl-jump">@foreach ($groups as $g => $t)<li><a href="#{{ $id($g) }}">{{ $g }}</a></li>@endforeach</ul></nav>
+        </x-tool.head>
+
+        {{-- UX review: the navy mat is kept for a tool's product preview; the most used ones are paper cards on the page --}}
+        <section class="tl-popular" aria-labelledby="popular-h" data-tl-group>
+            <h2 id="popular-h" class="tl-group-h">Most searched for</h2>
+            <ul class="tl-shelf">
+                @foreach ($popular as $s => $line)
+                    @php($t = $P::LIST[$s])
+                    <li data-tl-item data-words="{{ strtolower($t['name'].' '.$t['short'].' '.$t['what']) }}"><a href="{{ $P::link($s) }}"><x-tool.picture :slug="$s" /><b>{{ $t['short'] }}</b><span>{{ $line }}</span></a></li>
                 @endforeach
             </ul>
-            @if ($loop->index === 1)<x-ad-slot spot="english" :height="250" />@endif
+        </section>
+
+        {{-- the groups with several tools first, full width; the one-tool groups side by side after them --}}
+        @php([$big, $small] = $groups->partition(fn ($t) => count($t) > 1))
+        @foreach ($big as $g => $tools)
+            @include('printables.partials.hub-group')
+            @if ($loop->index === 1)<x-tool.ad spot="english" />@endif
         @endforeach
-        <h2 class="mt-8 font-display text-2xl font-extrabold">Calendars by year</h2>
-        <ul class="mt-3 flex flex-wrap gap-2">
-            @foreach (\App\Support\Printables::YEARS as $y)
-                <li><a href="{{ \App\Support\Printables::url('printable-calendar-'.$y) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-paper">{{ $y }} calendar</a></li>
-                <li><a href="{{ \App\Support\Printables::url('federal-holidays-'.$y) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-paper">{{ $y }} federal holidays</a></li>
+        <div class="tl-groups-row">
+            @foreach ($small as $g => $tools)
+                @include('printables.partials.hub-group')
             @endforeach
-        </ul>
+        </div>
+        <p class="tl-hint mt-6" data-tl-filter-empty hidden>No printable matches those words. Try "bingo", "calendar" or "grade", or clear the box.</p>
+
+        {{-- D433: the other hub: Bengali writing tools, and learning Bengali --}}
+        <section class="tl-group" aria-labelledby="bn-h">
+            <h2 class="tl-group-h" id="bn-h">In Bengali <small>For people who write or learn Bengali</small></h2>
+            <ul class="tl-tiles">
+                <li><a href="{{ \App\Support\Tools::url() }}" class="tl-tile"><x-tool.picture kind="swap" /><span><b>Bengali writing tools</b><span>Bijoy to Unicode, Bengali typing, Bengali dates, application letters and more (in Bengali).</span></span></a></li>
+                <li><a href="{{ \App\Support\Url::to('/janun/learn-bengali/english') }}" class="tl-tile"><x-tool.picture kind="handwriting" /><span><b>Learn Bengali</b><span>The Bengali alphabet, words and phrases, explained in English.</span></span></a></li>
+                <li><a href="{{ \App\Support\Url::to('/your-name-in-bengali') }}" class="tl-tile"><x-tool.picture kind="letter" /><span><b>Your name in Bengali</b><span>See how your name is written in Bengali script.</span></span></a></li>
+            </ul>
+        </section>
         @include('printables.partials.about')
     </article>
 </x-layouts.app>

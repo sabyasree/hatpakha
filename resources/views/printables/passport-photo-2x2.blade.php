@@ -10,13 +10,12 @@
      full face visible and no shadows. Expression: neutral, or a natural smile (online renewal page), both eyes open. No
      filters or edits; taken in the last six months; plain white or off-white background; even lighting, no shadows; someone
      else takes it (online renewal page: no selfies). Visa photos are the same 2 x 2 inch size and head size (visa photo
-     composition template). --}}
+     composition template).
+     D433: in the tool pages' look. The crop square lies on the navy mat (not tilted: it is dragged); the 4 x 6 print and the
+     Letter sheet (exact 2 x 2 inch photos with crop marks and a 1 inch check line) are made in passport-page.js. --}}
 @php
-    $btn = 'flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-4 font-extrabold hover:bg-paper';
-    $chip = 'flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-paper aria-pressed:bg-navy aria-pressed:text-white';
-    $small = 'text-sm font-extrabold text-ink2';
-    $th = 'border-2 border-rule bg-peach-light px-3 py-2 text-left font-extrabold';
-    $td = 'border-2 border-rule px-3 py-2';
+    $th = 'border-b border-rule py-3 pr-4 text-left align-top font-bold';
+    $td = 'border-b border-rule py-3 pr-3 align-top';
     $rules = [
         ['Size', '2 x 2 inches (51 x 51 mm), in color.'],
         ['Head size', 'From the bottom of the chin to the top of the head (hair included): 1 to 1 3/8 inches (25 to 35 mm), which is 50% to 69% of the photo.'],
@@ -35,108 +34,116 @@
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => $slug])
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="passport" lang="en">
+    <article class="tl-page" data-tool="passport" lang="en">
         <x-side-ad :wide="true" />
-        @include('printables.partials.head', ['lead' => 'Crop your photo to the 2 x 2 inch US passport size with a head-size guide, then save it or print six on one 4 x 6 photo. Your photo is never uploaded: everything happens on your phone or computer.'])
+        @include('printables.partials.head', ['h1' => 'US Passport Photo Maker', 'h1More' => '2 x 2 Inches, Print Six on a 4 x 6',
+            'lead' => 'Crop your photo to the 2 x 2 inch US passport size with a head-size guide, then save it or print six on one 4 x 6 photo. Your photo is never uploaded.',
+            'facts' => [['2 x 2 in', '600 to 1200 pixels'], ['6', 'photos on one 4 x 6'], ['Private', 'never leaves your device']]])
 
-        <p class="mt-4 max-w-[75ch] rounded-2xl border-2 border-red bg-peach-light p-4" data-pp-disclaimer>
-            <b>Please note:</b> this tool helps you crop and print your photo at the right size. It cannot check every rule (light, shadows, expression, background),
-            and the U.S. Department of State decides whether a photo is accepted. Check your photo against the list below before you use it.</p>
+        <x-tool.bench>
+            <x-slot:desk>
+                <x-tool.mat label="Your photo in the 2 x 2 inch frame" :inches="6">
+                    <div class="pp-desk">
+                        {{-- before a photo is chosen: what the guide will look like (the same geometry as passport.js guide(), in a 200 x 200 box) --}}
+                        <figure data-pp-empty class="pp-photo tl-paper pp-tilt">
+                            <svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true">
+                                <rect width="200" height="200" fill="#FFFBF4"/>
+                                <rect x="0" y="62" width="200" height="26" fill="#DDF1FA"/>
+                                <path d="M40 200 C44 160 66 150 100 150 C134 150 156 160 160 200 Z" fill="#E8DCCB"/>
+                                <ellipse cx="100" cy="84" rx="42" ry="57" fill="#E8DCCB"/>
+                                <ellipse cx="100" cy="80" rx="37" ry="50" fill="none" stroke="#1A86C2" stroke-width="2.5" stroke-dasharray="7 5"/>
+                                <ellipse cx="100" cy="81.9" rx="51" ry="69" fill="none" stroke="#CB1B32" stroke-width="2.5"/>
+                            </svg>
+                            <figcaption class="sr-only">2 x 2 inches. Your head, from chin to the top of your hair, fits between the two ovals: 1 to 1 3/8 inches.</figcaption>
+                        </figure>
+                        {{-- the crop: the photo moves under a fixed square frame; the ovals show the smallest and largest head allowed --}}
+                        <div data-pp-crop hidden class="pp-photo">
+                            <canvas data-pp-view tabindex="0" role="img" aria-label="Your photo in the 2 x 2 inch frame, with the head-size guide" aria-describedby="pp-how" width="440" height="440"></canvas>
+                        </div>
+                        <ul class="pp-key" aria-label="What the guide shows">
+                            <li><i class="is-small" aria-hidden="true"></i> Smallest head allowed (1 inch)</li>
+                            <li><i class="is-large" aria-hidden="true"></i> Largest head allowed (1 3/8 inch)</li>
+                            <li><i class="is-eyes" aria-hidden="true"></i> Your eyes go inside this band</li>
+                        </ul>
+                    </div>
+                </x-tool.mat>
+                <x-tool.print-bar>
+                    <x-slot:mini><b data-pp-mini>2 x 2 in</b><span data-pp-mini-sub>No photo yet</span></x-slot:mini>
+                    <x-tool.print-button icon="download" data-pp-sheet><span data-pp-main-label>Choose a photo</span></x-tool.print-button>
+                    <button type="button" class="tl-textbtn" data-pp-save data-pp-needs aria-describedby="pp-need">Save the 2 x 2 photo</button>
+                    <button type="button" class="tl-textbtn" data-pp-letter data-pp-needs aria-describedby="pp-need">Print on Letter paper</button>
+                    <span id="pp-need" class="pp-need" data-pp-need>Choose a photo first to save or print it.</span>
+                    <x-slot:note>The 4 x 6 file prints as a regular photo at any photo counter. At home, use photo paper and print at 100% (“Actual size”).</x-slot:note>
+                </x-tool.print-bar>
+            </x-slot:desk>
 
-        <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <noscript><p class="font-bold text-red">This tool works in your browser: please turn on JavaScript.</p></noscript>
-            <div class="flex min-w-0 flex-col gap-4">
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="flex min-h-11 cursor-pointer items-center rounded-full bg-red px-5 font-extrabold text-white focus-within:ring-4 focus-within:ring-sky-deep">
-                        <input type="file" data-pp-file accept="image/*" class="sr-only"> Choose a photo</label>
-                    <label class="flex min-h-11 cursor-pointer items-center rounded-full bg-navy px-5 font-extrabold text-white focus-within:ring-4 focus-within:ring-sky-deep sm:hidden">
-                        <input type="file" data-pp-file accept="image/*" capture="environment" class="sr-only"> Take a photo</label>
-                </div>
-                <p class="text-sm text-ink2">Stand in front of a plain white or off-white wall in even daylight, glasses off, and ask someone to take the photo straight on, with your head and shoulders in the picture.</p>
 
-                {{-- the crop: the photo moves under a fixed square frame; the ovals show the smallest and largest head allowed --}}
-                <div data-pp-crop hidden class="flex flex-col gap-3">
-                    <span class="{{ $small }}">Line up your face</span>
-                    <canvas data-pp-view tabindex="0" role="img" aria-label="Your photo in the 2 x 2 inch frame, with the head-size guide" aria-describedby="pp-how"
-                        class="mx-auto block aspect-square w-full max-w-[440px] cursor-grab touch-none rounded-xl border-2 border-navy bg-white"></canvas>
-                    <ul class="grid gap-1 text-sm" aria-label="What the guide shows">
-                        <li class="flex items-center gap-2"><span aria-hidden="true" class="inline-block h-1 w-6 border-t-[3px] border-dashed border-sky-deep"></span> Smallest head allowed (1 inch)</li>
-                        <li class="flex items-center gap-2"><span aria-hidden="true" class="inline-block h-1 w-6 border-t-[3px] border-red"></span> Largest head allowed (1 3/8 inch)</li>
-                        <li class="flex items-center gap-2"><span aria-hidden="true" class="inline-block h-3 w-6 bg-sky-tint ring-2 ring-navy"></span> Your eyes go inside this band</li>
-                    </ul>
-                    <p id="pp-how" class="text-sm text-ink2">Drag the photo with your finger or mouse; pinch or use the slider to zoom. Your chin and the top of your hair should sit between the two ovals, with your eyes in the band.
-                        On a keyboard: arrow keys move, + and − zoom.</p>
-                    <label class="{{ $small }}" for="pp-zoom">Zoom</label>
-                    <div class="flex items-center gap-2">
-                        <button type="button" data-pp-zoom="out" class="{{ $btn }} min-w-11 text-2xl" aria-label="Zoom out">−</button>
-                        <input id="pp-zoom" type="range" min="0" max="100" step="0.1" value="20" data-pp-slider class="min-h-11 w-full min-w-0 accent-red">
-                        <button type="button" data-pp-zoom="in" class="{{ $btn }} min-w-11 text-2xl" aria-label="Zoom in">+</button>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" data-pp-rotate class="{{ $btn }}">Rotate 90°</button>
-                        <button type="button" data-pp-zoom="reset" class="{{ $btn }}">Start over</button>
-                    </div>
+            <x-tool.section n="1" title="Your photo">
+                <p class="pp-note" data-pp-disclaimer><b>Please note:</b> this tool helps you crop and print your photo at the right size. It cannot check every rule (light, shadows, expression, background),
+                    and the U.S. Department of State decides whether a photo is accepted. Check your photo against the <a href="#rules">list of rules</a> before you use it.</p>
+                <div class="pp-files">
+                    <label class="pp-pick"><input type="file" data-pp-file accept="image/*" class="sr-only">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Choose a photo</label>
+                    <label class="pp-pick pp-take"><input type="file" data-pp-file accept="image/*" capture="environment" class="sr-only">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo</label>
                 </div>
-            </div>
+                <p class="tl-hint">Stand in front of a plain white or off-white wall in even daylight, glasses off, and ask someone to take the photo straight on, with your head and shoulders in the picture.</p>
+            </x-tool.section>
 
-            <div class="flex min-w-0 flex-col items-center gap-3 lg:sticky lg:top-24 lg:self-start">
-                {{-- before a photo is chosen: what the guide will look like (the same geometry as passport.js guide(), in a 200 x 200 box) --}}
-                <figure data-pp-empty class="flex flex-col items-center gap-2 text-center">
-                    <svg viewBox="0 0 200 200" width="200" height="200" class="h-auto w-40 sm:w-48" aria-hidden="true">
-                        <rect x="1" y="1" width="198" height="198" rx="6" fill="#FFFBF4" stroke="#13212C" stroke-width="2"/>
-                        <rect x="2" y="62" width="196" height="26" fill="#DDF1FA"/>
-                        <path d="M40 200 C44 160 66 150 100 150 C134 150 156 160 160 200 Z" fill="#E8DCCB"/>
-                        <ellipse cx="100" cy="84" rx="42" ry="57" fill="#E8DCCB"/>
-                        <ellipse cx="100" cy="80" rx="37" ry="50" fill="none" stroke="#1A86C2" stroke-width="2.5" stroke-dasharray="7 5"/>
-                        <ellipse cx="100" cy="81.9" rx="51" ry="69" fill="none" stroke="#CB1B32" stroke-width="2.5"/>
-                    </svg>
-                    <figcaption class="max-w-[30ch] text-sm text-ink2"><b class="text-navy">2 x 2 inches.</b> Your head, from chin to the top of your hair, fits between the two ovals: 1 to 1 3/8 inches.</figcaption>
-                </figure>
-                <div data-pp-result hidden class="flex w-full flex-col gap-4 rounded-2xl bg-paper p-4">
-                    <section class="flex flex-col items-center gap-2" aria-labelledby="pp-one">
-                        <h2 id="pp-one" class="font-display text-xl font-extrabold">Your 2 x 2 photo</h2>
-                        <img data-pp-out alt="Your passport photo, 2 x 2 inches" width="600" height="600" class="h-auto w-48 border-2 border-rule bg-white">
-                        <div role="group" aria-label="Pixel size of the digital photo" class="flex flex-wrap justify-center gap-2">
-                            <button type="button" data-pp-px="600" aria-pressed="true" class="{{ $chip }} text-sm">600 x 600 px</button>
-                            <button type="button" data-pp-px="1200" aria-pressed="false" class="{{ $chip }} text-sm">1200 x 1200 px</button>
-                        </div>
-                        <p class="text-center text-sm text-ink2" data-pp-info></p>
-                        <button type="button" data-pp-save class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">Download 2 x 2 photo (JPEG)</button>
-                    </section>
-                    <section class="flex flex-col items-center gap-2 border-t-2 border-rule pt-4" aria-labelledby="pp-print">
-                        <h2 id="pp-print" class="font-display text-xl font-extrabold">Print it</h2>
-                        <img data-pp-sheet-out alt="A 4 x 6 inch print with your passport photos" width="1800" height="1200" class="h-auto w-full max-w-[360px] border-2 border-rule bg-white">
-                        <div role="group" aria-label="Photos on the 4 x 6 print" class="flex flex-wrap justify-center gap-2">
-                            <button type="button" data-pp-layout="six" aria-pressed="true" class="{{ $chip }} text-sm">6 photos</button>
-                            <button type="button" data-pp-layout="two" aria-pressed="false" class="{{ $chip }} text-sm">2 photos, easy to cut</button>
-                        </div>
-                        <div class="flex flex-wrap justify-center gap-2">
-                            <button type="button" data-pp-sheet class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">Download 4 x 6 print (JPEG)</button>
-                            <button type="button" data-pp-letter class="{{ $btn }}">Print on Letter paper</button>
-                        </div>
-                        <p class="text-center text-sm text-ink2">Order the 4 x 6 file as a regular 4 x 6 photo print at a photo counter (CVS, Walgreens, Walmart and others), then cut along the lines.
-                            On a home printer, use photo paper and print at 100% (“Actual size”), not “Fit to page”.</p>
-                    </section>
-                    <button type="button" data-pp-again class="{{ $btn }} self-center">Use another photo</button>
+            <x-tool.section n="2" title="Line up your face">
+                <p id="pp-how" class="tl-hint mb-4">Drag the photo with your finger or mouse; pinch or use the slider to zoom. Your chin and the top of your hair should sit between the two ovals, with your eyes in the band.
+                    On a keyboard: arrow keys move, + and − zoom.</p>
+                <x-tool.field for="pp-zoom" label="Zoom">
+                    <div class="pp-zoom">
+                        <button type="button" data-pp-zoom="out" aria-label="Zoom out">−</button>
+                        <input id="pp-zoom" type="range" min="0" max="100" step="0.1" value="20" data-pp-slider>
+                        <button type="button" data-pp-zoom="in" aria-label="Zoom in">+</button>
+                    </div>
+                </x-tool.field>
+                <div class="flex flex-wrap gap-x-6">
+                    <button type="button" class="tl-textbtn" data-pp-rotate>Rotate 90°</button>
+                    <button type="button" class="tl-textbtn" data-pp-zoom="reset">Fit the photo again</button>
                 </div>
-                <p class="text-center text-sm text-ink2" data-pp-msg role="status">Your photo stays on your device: it is not uploaded, sent or kept anywhere.</p>
-            </div>
-        </div>
+            </x-tool.section>
+
+            <x-tool.section n="3" title="Save or print">
+                <p class="tl-hint" data-pp-wait>Choose a photo first: your 2 x 2 photo and the 4 x 6 print appear here.</p>
+                <div data-pp-result hidden class="pp-result">
+                    <div class="pp-outs">
+                        <figure><img data-pp-out alt="Your passport photo, 2 x 2 inches" width="600" height="600" class="pp-out-1"><figcaption class="tl-hint" data-pp-info></figcaption></figure>
+                        <figure><img data-pp-sheet-out alt="A 4 x 6 inch print with your passport photos" width="1800" height="1200" class="pp-out-6"><figcaption class="tl-hint">4 x 6 inch print</figcaption></figure>
+                    </div>
+                    <div class="tl-row2">
+                        <x-tool.segmented name="pp-px" label="Digital photo" :options="['600' => '600 px', '1200' => '1200 px']" value="600" />
+                        <x-tool.segmented name="pp-layout" label="On the 4 x 6" :options="['six' => '6 photos', 'two' => ['2 photos', 'easy to cut']]" value="six" />
+                    </div>
+                    <p class="tl-hint">Order the 4 x 6 file as a regular 4 x 6 photo print at a photo counter (CVS, Walgreens, Walmart and others), then cut along the lines.
+                        On a home printer, use photo paper and print at 100% (“Actual size”), not “Fit to page”.</p>
+                    <x-tool.more-actions>
+                        <button type="button" class="tl-textbtn" data-pp-save>Save the 2 x 2 photo</button>
+                        <button type="button" class="tl-textbtn" data-pp-letter>Print on Letter paper</button>
+                    </x-tool.more-actions>
+                    <button type="button" class="tl-textbtn" data-pp-again>Use another photo</button>
+                </div>
+                <p class="tl-hint pp-msg" data-pp-msg role="status"></p>
+                <x-tool.privacy>Your photo is opened on this device only: it is not uploaded, sent or kept anywhere.</x-tool.privacy>
+            </x-tool.section>
+        </x-tool.bench>
 
         @include('printables.partials.guide')
 
-        <h2 class="mt-10 font-display text-3xl font-extrabold" id="rules">US passport photo rules: a checklist</h2>
-        <p class="mt-2 max-w-[75ch] text-lg">The U.S. Department of State's rules for passport photos, in short. Tick each one before you print. The tool takes care of the size; the rest is up to the photo itself.</p>
-        <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+        <h2 class="tl-h2" id="rules">US passport photo rules: a checklist</h2>
+        <p class="tl-prose">The U.S. Department of State's rules for passport photos, in short. Tick each one before you print. The tool takes care of the size; the rest is up to the photo itself.</p>
+        <ul class="pp-rules">
             @foreach ($rules as [$name, $text])
-                <li><label class="flex h-full gap-3 rounded-2xl border-2 border-rule bg-white p-3"><input type="checkbox" class="mt-1">
-                    <span><b>{{ $name }}.</b> {{ $text }}</span></label></li>
+                <li><label><input type="checkbox"><span><b>{{ $name }}.</b> {{ $text }}</span></label></li>
             @endforeach
         </ul>
 
-        <h2 class="mt-10 font-display text-3xl font-extrabold">Passport photo size at a glance</h2>
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full min-w-[320px] border-collapse bg-white text-left">
+        <h2 class="tl-h2">Passport photo size at a glance</h2>
+        <div class="max-w-[46rem]">
+            <table class="w-full border-collapse text-left">
                 <tbody>
                     <tr><th scope="row" class="{{ $th }}">Printed photo</th><td class="{{ $td }}">2 x 2 inches (51 x 51 mm)</td></tr>
                     <tr><th scope="row" class="{{ $th }}">Head, chin to top of hair</th><td class="{{ $td }}">1 to 1 3/8 inches (25 to 35 mm), 50% to 69% of the photo's height</td></tr>
@@ -146,7 +153,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="mt-3 max-w-[75ch] text-lg">A US visa photo has the same 2 x 2 inch size and head size, so the same crop works for a visa application. Rules can change: the State Department's
+        <p class="tl-note-box">A US visa photo has the same 2 x 2 inch size and head size, so the same crop works for a visa application. Rules can change: the State Department's
             passport and visa photo pages at travel.state.gov have the final word.</p>
 
         @include('printables.partials.faq')

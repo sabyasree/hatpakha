@@ -95,6 +95,16 @@
         return $o.'</div></div>';
     };
 @endphp
+        @php
+            $foot = '<footer class="pc-foot"><img class="pc-logo" src="'.e($wordmark).'" alt="Hatpakha" width="367" height="90">'
+                .'<div class="pc-say"><b>প্রতিদিনের বাংলা তারিখ, তিথি ও পার্বণ: <span class="pc-url" lang="en">'.e($site).'</span></b>'
+                .'<small>হাতপাখা · বাংলা সাহিত্যের ওয়েব পত্রিকা, ২০১২ থেকে · গল্প, কবিতা, প্রবন্ধ আর বাংলা টুলস</small></div>'
+                .($qr ? '<div class="pc-qr"><span>ফোনে স্ক্যান করুন:<br>আজকের বাংলা তারিখ</span>'.$qr.'</div>' : '').'</footer>';
+            $key = function (bool $moons) use ($hol, $moonSvg) {
+                return '<div class="pc-key"><span><i></i>লাল তারিখ: '.($hol === 5 ? 'শুক্রবার (সাপ্তাহিক ছুটি)' : 'রবিবার').' ও পার্বণের দিন</span>'
+                    .($moons ? '<span>'.$moonSvg('full').'পূর্ণিমা</span><span>'.$moonSvg('new').'অমাবস্যা</span><span>(তিথি ভারতের সময়ে)</span>' : '').'</div>';
+            };
+        @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
     <style>
@@ -213,46 +223,90 @@
         .pc-sfests p { margin: 0; }
         .pc-sfests b { color: #CB1B32; }
     </style>
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="calendar-pdf">
+    <article class="tl-page" data-tool="calendar-pdf">
         <x-side-ad :wide="true" />
-        @include('tools.partials.head', ['h1' => 'বাংলা ক্যালেন্ডার '.$N($year).' PDF', 'lead' => 'বৈশাখ থেকে চৈত্র, পুরো বছরের বাংলা ক্যালেন্ডার: প্রতিটি বাংলা তারিখের পাশে ইংরেজি তারিখ, পুজো-পার্বণ। ছেপে নিন বা PDF রাখুন।', 'leadEn' => 'Bengali calendar '.$year.' ('.$gy.'), printable or as PDF.'])
+        @include('tools.partials.head', ['h1' => 'বাংলা ক্যালেন্ডার '.$N($year).' PDF', 'h1More' => 'ছাপার মতো পুরো বছর',
+            'lead' => 'বৈশাখ থেকে চৈত্র: প্রতিটি বাংলা তারিখের পাশে ইংরেজি তারিখ, পুজো-পার্বণ। ছেপে নিন বা PDF রাখুন।',
+            'leadEn' => 'Bengali calendar '.$year.' ('.$gy.'), printable or as PDF.',
+            'facts' => [['১২ মাস', 'প্রতিটি দিনে দুই তারিখ'], ['A4 বা Letter', 'কাগজ'], ['বিনামূল্যে', 'ছাপুন বা PDF রাখুন']]])
 
-        <div class="mt-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6">
-            <form method="get" action="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}" class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                <div><label for="cal-year" class="text-sm font-extrabold text-ink2">বঙ্গাব্দ</label>
-                    <select id="cal-year" name="sal" class="{{ $field }}">
-                        @foreach ($years as $y)<option value="{{ $y }}" @selected($y === $year)>{{ $N($y) }} ({{ ($y + 593).'-'.substr((string) ($y + 594), 2) }})</option>@endforeach
-                    </select></div>
-                <div><label for="cal-where" class="text-sm font-extrabold text-ink2">কোন ক্যালেন্ডার</label>
-                    <select id="cal-where" name="cal" class="{{ $field }}">
-                        <option value="wb" @selected($cal === 'wb')>পশ্চিমবঙ্গ</option>
-                        <option value="bd" @selected($cal === 'bd')>বাংলাদেশ</option>
-                    </select></div>
-                <button class="flex min-h-12 items-center justify-center rounded-full border-2 border-navy px-6 font-extrabold hover:bg-paper">দেখুন</button>
-            </form>
-            <div class="mt-4 flex flex-wrap items-center gap-2" data-cal-tools hidden>
-                <span class="w-full text-sm font-extrabold text-ink2">ছাপার ধরন</span>
-                <button type="button" data-cal-layout="one" aria-pressed="true" class="{{ $chip }}">প্রতি পাতায় এক মাস</button>
-                <button type="button" data-cal-layout="six" aria-pressed="false" class="{{ $chip }}">এক পাতায় ছয় মাস</button>
-                <button type="button" data-cal-paper="a4" aria-pressed="true" class="{{ $chip }}">A4</button>
-                <button type="button" data-cal-paper="letter" aria-pressed="false" class="{{ $chip }}" lang="en">US Letter</button>
-                <button type="button" data-cal-go class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">ছাপুন বা PDF রাখুন</button>
-                <span class="w-full text-sm text-ink2">এক মাস করে ছাপলে আগে একটি মলাট-পাতা থাকে (মোট ১৩ পাতা); ছয় মাস করে ছাপলে ২ পাতা। রঙিন ছাপা সবচেয়ে সুন্দর, সাদা-কালোতেও পড়া যায়।</span>
-            </div>
-            <p class="mt-3 text-sm text-ink2" data-msg role="status" @if ($missing === count($months)) hidden @endif>ছাপার জানলায় “Save as PDF” বেছে নিলে PDF হয়। {{ $cal === 'bd' ? 'বাংলাদেশের তারিখ সরকারি নিয়মে (২০১৯ থেকে চালু) হিসাব করা।' : 'পশ্চিমবঙ্গের তারিখ প্রকাশিত পঞ্জিকার সঙ্গে মিলিয়ে।' }}</p>
-            {{-- UX review: a calendar with no checked month would print 13 empty pages; say so, and offer the one that is ready --}}
-            @if ($missing === count($months))
-                <p class="mt-2 rounded-xl bg-peach-light p-3" data-cal-none>{{ $where }}ের {{ $N($year) }} সনের মাসগুলো এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই এই ক্যালেন্ডার এখন ছাপার মতো তৈরি নয়।
-                    <a href="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}?sal={{ $year }}&amp;cal=bd" class="font-bold text-sky-night underline">বাংলাদেশের ক্যালেন্ডার {{ $N($year) }} পুরোটা দেখুন →</a></p>
-            @elseif ($missing)
-                <p class="mt-2 rounded-xl bg-peach-light p-3">{{ $where }}ের {{ $N($missing) }}টি মাস এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই সেগুলো ফাঁকা রাখা হয়েছে।
-                    <a href="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}?sal={{ $year }}&amp;cal=bd" class="font-bold text-sky-night underline">বাংলাদেশের ক্যালেন্ডার পুরোটা দেখুন →</a></p>
-            @endif
-        </div>
+        <x-tool.bench>
+            <x-slot:desk>
+                <x-tool.mat label="ছাপা পাতার নমুনা">
+                    {{-- the printed sheet itself, small (the same partials as the print templates below); the layout and paper
+                         buttons switch it by CSS (:has), so the preview needs no script --}}
+                    <div class="cp-stage">
+                        <div class="cp-box" aria-hidden="true">
+                            <div class="tl-behind tl-paper cp-paper cp-behind"></div>
+                            <div class="tl-front tl-paper cp-paper">
+                                <div class="cp-zoom">
+                                    <div class="pc-doc cp-one" data-layout="one" lang="bn">@include('tools.partials.calendar-pdf-month', ['m' => $months[0]['month'], 'g' => $months[0]['grid'], 'idx' => 0])</div>
+                                    <div class="pc-doc cp-six" data-layout="six" lang="bn">@include('tools.partials.calendar-pdf-six', ['half' => array_slice($months, 0, 6)])</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cp-side">
+                            <p class="tl-count"><span class="cp-if-one">১৩ পাতা: মলাট আর বারো মাস</span><span class="cp-if-six">২ পাতা, ছয় মাস করে</span></p>
+                            <p class="tl-count-sub">বঙ্গাব্দ {{ $N($year) }} · {{ $where }} · <span class="cp-if-a4">A4</span><span class="cp-if-letter" lang="en">US Letter</span>। প্রতিটি পাতার নিচে হাতপাখার ঠিকানা আর আজকের তারিখের QR কোড।</p>
+                        </div>
+                    </div>
+                </x-tool.mat>
+                <x-tool.print-bar>
+                    <x-slot:mini><b>বঙ্গাব্দ {{ $N($year) }}</b><span><span class="cp-if-one">১৩ পাতা</span><span class="cp-if-six">২ পাতা</span> · {{ $where }}</span></x-slot:mini>
+                    <x-tool.print-button data-cal-go :disabled="$missing === count($months)">ক্যালেন্ডার ছাপুন</x-tool.print-button>
+                    <x-slot:note>PDF চাইলে ছাপার জানলায় “Save as PDF” বেছে নিন। রঙিন ছাপা সবচেয়ে সুন্দর, সাদা-কালোতেও পড়া যায়।</x-slot:note>
+                </x-tool.print-bar>
+                <p class="cp-msg" data-msg role="status" @if ($missing === count($months)) hidden @endif>{{ $cal === 'bd' ? 'বাংলাদেশের তারিখ সরকারি নিয়মে (২০১৯ থেকে চালু) হিসাব করা।' : 'পশ্চিমবঙ্গের তারিখ প্রকাশিত পঞ্জিকার সঙ্গে মিলিয়ে।' }}</p>
+            </x-slot:desk>
 
+            <x-tool.section n="১" title="কোন বছর, কোন ক্যালেন্ডার">
+                <form method="get" action="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}">
+                    <div class="tl-row2">
+                        <x-tool.field for="cal-year" label="বঙ্গাব্দ">
+                            <select id="cal-year" name="sal" class="tl-input">
+                                @foreach ($years as $y)<option value="{{ $y }}" @selected($y === $year)>{{ $N($y) }} ({{ ($y + 593).'-'.substr((string) ($y + 594), 2) }})</option>@endforeach
+                            </select></x-tool.field>
+                        <x-tool.field for="cal-where" label="কোন ক্যালেন্ডার">
+                            <select id="cal-where" name="cal" class="tl-input">
+                                <option value="wb" @selected($cal === 'wb')>পশ্চিমবঙ্গ</option>
+                                <option value="bd" @selected($cal === 'bd')>বাংলাদেশ</option>
+                            </select></x-tool.field>
+                    </div>
+                    <button class="cp-go">এই ক্যালেন্ডার দেখুন</button>
+                </form>
+                {{-- UX review: a calendar with no checked month would print 13 empty pages; say so, and offer the one that is ready --}}
+                @if ($missing === count($months))
+                    <p class="tl-note-box cp-none" data-cal-none>{{ $where }}ের {{ $N($year) }} সনের মাসগুলো এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই এই ক্যালেন্ডার এখন ছাপার মতো তৈরি নয়।
+                        <a href="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}?sal={{ $year }}&amp;cal=bd" class="font-bold text-sky-night underline">বাংলাদেশের ক্যালেন্ডার {{ $N($year) }} পুরোটা দেখুন →</a></p>
+                @elseif ($missing)
+                    <p class="tl-note-box cp-none">{{ $where }}ের {{ $N($missing) }}টি মাস এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি, তাই সেগুলো ফাঁকা রাখা হয়েছে।
+                        <a href="{{ \App\Support\Tools::url('bangla-calendar-pdf') }}?sal={{ $year }}&amp;cal=bd" class="font-bold text-sky-night underline">বাংলাদেশের ক্যালেন্ডার পুরোটা দেখুন →</a></p>
+                @endif
+            </x-tool.section>
+
+            <x-tool.section n="২" title="ছাপার ধরন" data-cal-tools hidden>
+                <div class="tl-f">
+                    <span class="tl-label" id="cal-layout-l">কত মাস এক পাতায়</span>
+                    <div class="tl-seg bn-seg" role="group" aria-labelledby="cal-layout-l">
+                        <button type="button" data-cal-layout="one" aria-pressed="true">এক মাস<small>মলাটসহ ১৩ পাতা</small></button>
+                        <button type="button" data-cal-layout="six" aria-pressed="false">ছয় মাস<small>২ পাতা</small></button>
+                    </div>
+                </div>
+                <div class="tl-f">
+                    <span class="tl-label" id="cal-paper-l">কাগজ</span>
+                    <div class="tl-seg bn-seg" role="group" aria-labelledby="cal-paper-l">
+                        <button type="button" data-cal-paper="a4" aria-pressed="true">A4</button>
+                        <button type="button" data-cal-paper="letter" aria-pressed="false" lang="en">US Letter</button>
+                    </div>
+                </div>
+                <x-tool.privacy>ক্যালেন্ডার আপনার ব্রাউজারেই ছাপা হয়; কিছুই আমাদের কাছে পাঠানো হয় না।</x-tool.privacy>
+            </x-tool.section>
+        </x-tool.bench>
+
+        <h2 class="tl-h2 cp-year-h">বঙ্গাব্দ {{ $N($year) }}: পুরো বছর এক নজরে <span class="cp-year-where">({{ $where }})</span></h2>
         <div data-cal-sheet data-layout="one" data-cal-title="বাংলা ক্যালেন্ডার {{ $N($year) }} · {{ $where }}" lang="bn" class="mt-6 grid gap-6 md:grid-cols-2">
             @foreach ($months as ['month' => $m, 'grid' => $g])
-                <section class="cal-month min-w-0 overflow-hidden rounded-2xl border-2 border-rule bg-white">
+                <section class="cal-month min-w-0 overflow-hidden rounded-lg border border-rule bg-white">
                     <h2 class="flex items-end justify-between gap-3 border-t-4 border-red bg-peach-light px-4 pb-2 pt-3">
                         <span class="font-hand text-4xl leading-none text-red">{{ BanglaDate::MONTHS[$m - 1] }}</span>
                         <span class="text-right font-display text-sm font-bold leading-tight text-ink2"><span class="block text-xl font-extrabold text-red-dark">{{ $N($year) }}</span>@if ($g){{ $span($g) }}@endif</span>
@@ -284,23 +338,13 @@
                 </section>
             @endforeach
         </div>
-        <div class="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-peach-light p-4">
+        <div class="tl-note-box flex flex-wrap items-center gap-4">
             <img src="{{ $wordmark }}" alt="Hatpakha" width="367" height="90" class="h-8 w-auto">
-            <p class="min-w-0 flex-1 text-sm text-ink2">ছাপা প্রতিটি পাতার নিচে হাতপাখার নাম, ঠিকানা আর একটি QR কোড থাকে: ফোনে স্ক্যান করলেই আজকের বাংলা তারিখ, তিথি আর পার্বণ।</p>
+            <p class="min-w-0 flex-1">ছাপা প্রতিটি পাতার নিচে হাতপাখার নাম, ঠিকানা আর একটি QR কোড থাকে: ফোনে স্ক্যান করলেই আজকের বাংলা তারিখ, তিথি আর পার্বণ।</p>
         </div>
-        <p class="mt-4"><a href="{{ BanglaDate::url($year) }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">প্রতিটি মাসের পাতা, তিথি আর পার্বণের সময়: বঙ্গাব্দ {{ $N($year) }} →</a></p>
+        <p class="mt-4"><a href="{{ BanglaDate::url($year) }}" class="tl-next">প্রতিটি মাসের পাতা, তিথি আর পার্বণের সময়: বঙ্গাব্দ {{ $N($year) }} →</a></p>
 
         {{-- ---------- D388: the printed sheets ---------- --}}
-        @php
-            $foot = '<footer class="pc-foot"><img class="pc-logo" src="'.e($wordmark).'" alt="Hatpakha" width="367" height="90">'
-                .'<div class="pc-say"><b>প্রতিদিনের বাংলা তারিখ, তিথি ও পার্বণ: <span class="pc-url" lang="en">'.e($site).'</span></b>'
-                .'<small>হাতপাখা · বাংলা সাহিত্যের ওয়েব পত্রিকা, ২০১২ থেকে · গল্প, কবিতা, প্রবন্ধ আর বাংলা টুলস</small></div>'
-                .($qr ? '<div class="pc-qr"><span>ফোনে স্ক্যান করুন:<br>আজকের বাংলা তারিখ</span>'.$qr.'</div>' : '').'</footer>';
-            $key = function (bool $moons) use ($hol, $moonSvg) {
-                return '<div class="pc-key"><span><i></i>লাল তারিখ: '.($hol === 5 ? 'শুক্রবার (সাপ্তাহিক ছুটি)' : 'রবিবার').' ও পার্বণের দিন</span>'
-                    .($moons ? '<span>'.$moonSvg('full').'পূর্ণিমা</span><span>'.$moonSvg('new').'অমাবস্যা</span><span>(তিথি ভারতের সময়ে)</span>' : '').'</div>';
-            };
-        @endphp
         <template data-cal-print="one">
             <div class="pc-doc" data-layout="one" lang="bn">
                 {{-- the cover --}}
@@ -321,109 +365,14 @@
                     {!! $foot !!}
                 </section>
                 @foreach ($months as ['month' => $m, 'grid' => $g])
-                    @php $moons = $g ? collect($g['days'])->contains(fn ($d) => $moon($d)) : false; @endphp
-                    <section class="pc-page">
-                        <header>
-                            <div class="pc-head">
-                                {!! $medallion() !!}
-                                <div class="pc-title">
-                                    <h2 class="pc-month-name pc-hand">{{ BanglaDate::MONTHS[$m - 1] }}</h2>
-                                    <p class="pc-sub">{{ BanglaDate::SEASONS[$m - 1] }} ঋতু @if ($g)· <b>{{ $span($g) }}</b> · {{ $N(count($g['days'])) }} দিন @endif</p>
-                                </div>
-                                <div class="pc-year"><div class="pc-y">{{ $N($year) }}</div><div class="pc-yl">বঙ্গাব্দ</div><span class="pc-where">{{ $where }}</span></div>
-                            </div>
-                            <div class="pc-head-rule">{!! $strip() !!}</div>
-                        </header>
-                        @if ($g)
-                            @php $events = collect($g['days'])->filter(fn ($d) => $d['events']); @endphp
-                            <div class="pc-grid">
-                                @foreach (BanglaDate::WEEKDAYS as $i => $w)<div class="pc-wd {{ $i === $hol ? 'pc-hol' : '' }}">{{ $w }}</div>@endforeach
-                                @php
-                                    $weeks = $cellsOf($g);
-                                    $lead = $g['lead'];
-                                    $trail = 7 - count(array_filter(end($weeks)));
-                                    $prev = $loop->index > 0 ? $months[$loop->index - 1] : null;
-                                    $next = $months[$loop->index + 1] ?? null;
-                                @endphp
-                                @foreach ($weeks as $w => $week)
-                                    @foreach ($week as $i => $d)
-                                        @if (! $d && $w === 0 && $i === 0 && $lead >= 2 && $prev && $prev['grid'])
-                                            <div class="pc-blank" style="grid-column: span {{ $lead }}">{!! $mini($prev, 'আগের মাস') !!}</div>
-                                        @elseif (! $d && $w === 0 && $lead >= 2 && $prev && $prev['grid'])
-                                        @elseif (! $d && $w === count($weeks) - 1 && $trail >= 2 && $next && $next['grid'] && $i === 7 - $trail)
-                                            <div class="pc-blank" style="grid-column: span {{ $trail }}">{!! $mini($next, 'পরের মাস') !!}</div>
-                                        @elseif (! $d && $w === count($weeks) - 1 && $trail >= 2 && $next && $next['grid'])
-                                        @elseif ($d)
-                                            <div class="pc-day {{ $i === $hol ? 'pc-hol' : '' }} {{ $d['events'] ? 'pc-fest' : '' }}">
-                                                <span class="pc-bn">{{ $N($d['n']) }}</span><span class="pc-en" lang="en">{{ $enDay($d) }}</span>
-                                                @if ($moon($d)){!! $moonSvg($moon($d)) !!}@endif
-                                                @if ($d['events'])<span class="pc-ev">{{ collect($d['events'])->pluck(0)->join(', ') }}</span>@endif
-                                            </div>
-                                        @else
-                                            <div class="pc-blank"></div>
-                                        @endif
-                                    @endforeach
-                                @endforeach
-                            </div>
-                            @if ($events->isNotEmpty())
-                                <div class="pc-fests"><h3>এ মাসের পার্বণ</h3>
-                                    <ul>@foreach ($events as $d)<li><b>{{ $N($d['n']) }} {{ BanglaDate::MONTHS[$m - 1] }}</b> <span>({{ $N($d['g']->day) }} {{ $EN[$d['g']->month - 1] }}, {{ $WD[$d['g']->dayOfWeek] }})</span> {{ collect($d['events'])->pluck(0)->join(', ') }}</li>@endforeach</ul>
-                                </div>
-                            @endif
-                            {!! $key($moons) !!}
-                        @else
-                            <p class="pc-none">{{ $where }}ের এই মাস এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি।<br>মেলানো হলে এই পাতায় তারিখ আসবে: {{ $site }}</p>
-                        @endif
-                        {!! $foot !!}
-                    </section>
+                    @include('tools.partials.calendar-pdf-month', ['m' => $m, 'g' => $g, 'idx' => $loop->index])
                 @endforeach
             </div>
         </template>
         <template data-cal-print="six">
             <div class="pc-doc" data-layout="six" lang="bn">
                 @foreach (array_chunk($months, 6) as $half)
-                    @php $anyMoon = collect($half)->contains(fn ($x) => $x['grid'] && collect($x['grid']['days'])->contains(fn ($d) => $moon($d))); @endphp
-                    <section class="pc-page">
-                        <header class="pc-shead">
-                            {!! $medallion() !!}
-                            <h2>বাংলা ক্যালেন্ডার {{ $N($year) }}<small>বঙ্গাব্দ · {{ $gyBn }} খ্রিস্টাব্দ · {{ $where }}</small></h2>
-                            <span class="pc-range pc-hand">{{ BanglaDate::MONTHS[$half[0]['month'] - 1] }} – {{ BanglaDate::MONTHS[end($half)['month'] - 1] }}</span>
-                        </header>
-                        <div class="pc-head-rule">{!! $strip() !!}</div>
-                        <div class="pc-six">
-                            @foreach ($half as ['month' => $m, 'grid' => $g])
-                                <div class="pc-mini">
-                                    <h3><b class="pc-hand">{{ BanglaDate::MONTHS[$m - 1] }}</b>@if ($g)<span>{{ $span($g) }}</span>@endif</h3>
-                                    @if ($g)
-                                        <div class="pc-mgrid">
-                                            @foreach ($WD as $i => $w)<div class="pc-wd {{ $i === $hol ? 'pc-hol' : '' }}">{{ $w }}</div>@endforeach
-                                            @foreach ($cellsOf($g) as $week)
-                                                @foreach ($week as $i => $d)
-                                                    @if ($d)
-                                                        <div class="pc-day {{ $i === $hol ? 'pc-hol' : '' }} {{ $d['events'] ? 'pc-fest' : '' }}"><span class="pc-bn">{{ $N($d['n']) }}</span><span class="pc-en" lang="en">{{ $enDay($d) }}</span>@if ($moon($d)){!! $moonSvg($moon($d)) !!}@endif</div>
-                                                    @else
-                                                        <div class="pc-blank"></div>
-                                                    @endif
-                                                @endforeach
-                                            @endforeach
-                                        </div>
-                                    @else
-                                        <p class="pc-none">এখনও প্রকাশিত পঞ্জিকার সঙ্গে মেলানো হয়নি</p>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-                        <div class="pc-sfests">
-                            @foreach ($half as ['month' => $m, 'grid' => $g])
-                                @php $events = $g ? collect($g['days'])->filter(fn ($d) => $d['events']) : collect(); @endphp
-                                @if ($events->isNotEmpty())
-                                    <p><b>{{ BanglaDate::MONTHS[$m - 1] }}:</b> @foreach ($events as $d){{ $N($d['n']) }} ({{ $N($d['g']->day) }} {{ $EN[$d['g']->month - 1] }}) {{ collect($d['events'])->pluck(0)->join(', ') }}@if (! $loop->last) · @endif @endforeach</p>
-                                @endif
-                            @endforeach
-                        </div>
-                        {!! $key($anyMoon) !!}
-                        {!! $foot !!}
-                    </section>
+                    @include('tools.partials.calendar-pdf-six', ['half' => $half])
                 @endforeach
             </div>
         </template>

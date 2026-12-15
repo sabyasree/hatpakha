@@ -1,5 +1,5 @@
-// D432: the seating chart rules (resources/js/tools/seating.js). Run: node tests/js/seating.check.mjs → prints "ok".
-import { rng, shuffle, parseNames, sortNames, cleanLayout, fitLayout, layout, place, neighbours, conflicts, assign, reconcile, makeGroups, pickNext, cleanLocks, cleanApart, MAX_NAMES } from '../../resources/js/tools/seating.js';
+// D432/D433: the seating chart rules (resources/js/tools/seating.js). Run: node tests/js/seating.check.mjs → prints "ok".
+import { rng, shuffle, parseNames, sortNames, cleanLayout, fitLayout, layout, place, neighbours, conflicts, assign, reconcile, makeGroups, pickNext, cleanLocks, cleanApart, blocks, MAX_NAMES, DESK_H } from '../../resources/js/tools/seating.js';
 
 const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
@@ -70,6 +70,24 @@ for (const [kind, n] of [['rows', 37], ['groups', 29], ['ushape', 33], ['rows', 
     const f = fitLayout({ kind }, n);
     ok(layout(f).seats.length >= n, `fit ${kind} ${n}`);
 }
+
+// D433: desks are 3:2, rows 0.6 of a desk apart, pairs touch (one table) and are one block; the door is kept
+ok(Math.abs(rows.seats[0].w / rows.seats[0].h - 1.5) < 0.01, 'desks are 3:2');
+ok(Math.abs(rows.seats[6].y - rows.seats[0].y - DESK_H * 1.6) < 0.01, 'the gap between rows is 0.6 of a desk');
+const pr = layout({ kind: 'rows', rows: 2, cols: 6, pairs: true });
+ok(Math.abs(pr.seats[1].x - (pr.seats[0].x + 1)) < 1e-6, 'a pair touches');
+ok(pr.seats[2].x - (pr.seats[1].x + 1) > 0.5, 'a gap after a pair');
+const pb = blocks(pr);
+eq(pb.boxes.length, 6, 'six pairs, six blocks');
+ok(pb.seatBlock[0] === pb.seatBlock[1] && pb.seatBlock[1] !== pb.seatBlock[2], 'partners share a block');
+eq(blocks(rows).boxes.length, 30, 'single desks: a block each');
+eq(blocks(groups).boxes.length, 6, 'a table is a block');
+eq(blocks(groups).boxes[0].table, 1, 'the block knows its table');
+const odd = layout({ kind: 'rows', rows: 1, cols: 6, pairs: true, aisle: true });
+noOverlaps(odd, 'pairs with an aisle through a pair');
+eq([cleanLayout({}).door, cleanLayout({ door: 'left' }).door, cleanLayout({ door: 'x' }).door], ['right', 'left', 'right'], 'the door');
+eq(layout({ door: 'none' }).door, 'none', 'no door');
+ok(rows.teacher.y > 0.3 && rows.seats[0].y > rows.teacher.y + rows.teacher.h, 'room for BOARD along the front wall');
 
 // the views: the teacher's view is the room turned half a turn
 const front = rows.seats[0];

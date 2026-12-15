@@ -1,0 +1,210 @@
+/* D433 the US school calculators (high school GPA, college GPA, final grade): the "product" is a sheet of paper on the
+   mat, a GPA report or a final-exam plan, drawn once and used three ways: the preview, the phone, and the printed page.
+   Everything inside a sheet is sized in cqw (a hundredth of the sheet's width), so it keeps its look at 340 px on a phone
+   or 192 mm on paper. Loaded by resources/js/tools/us-gpa-page.js. Logo palette only; site fonts only. */
+.gr-w { container-type: inline-size; }
+.gr {
+    --ink: #13212C; --ink2: #4D5A63; --red: #CB1B32; --rule: #E8DCCB; --face: #FFFBF4; --tint: #FBEBD8; --sky: #DDF1FA;
+    position: relative; display: flex; flex-direction: column; min-height: 56cqw; padding: 4.2cqw 4.6cqw 3.4cqw;
+    background: var(--face); color: var(--ink); font-family: 'Anek Bangla', system-ui, sans-serif; font-size: 2.3cqw; line-height: 1.3;
+    border-radius: .6cqw; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* paper grain (navy noise at .07, multiply) and a red margin rule, like a school report */
+.gr::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: multiply;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .13 0 0 0 0 .17 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.gr::after { content: ""; position: absolute; left: 2.3cqw; top: 0; bottom: 0; width: .22cqw; background: var(--red); opacity: .55; }
+.gr > * { position: relative; z-index: 1; }
+
+/* the head: kicker, title, write-in lines for the name and date */
+.gr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1cqw 4cqw; align-items: end; padding-bottom: 1.6cqw; border-bottom: .45cqw double var(--ink); }
+.gr-kick { font-weight: 800; font-size: 1.45cqw; letter-spacing: .26cqw; text-transform: uppercase; color: var(--red); line-height: 1; }
+.gr-title { margin-top: .9cqw; font: 700 5cqw/1.08 'Noto Serif Bengali', serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.gr-title.is-sm { font-size: 4.1cqw; }
+.gr-title small { display: block; margin-top: .5cqw; font: 400 2.1cqw/1.25 'Anek Bangla', system-ui, sans-serif; letter-spacing: 0; color: var(--ink2); }
+.gr-who { display: grid; gap: 1.5cqw; min-width: 30cqw; font-size: 1.9cqw; }
+.gr-wl { display: flex; align-items: flex-end; gap: 1cqw; font-weight: 700; color: var(--ink2); }
+.gr-wl span { flex: 1; min-height: 2.6cqw; border-bottom: .15cqw solid var(--ink2); font-weight: 400; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the table of classes */
+.gr-tab { width: 100%; margin-top: 1.4cqw; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.gr-tab th { padding: .9cqw .8cqw .6cqw; font-weight: 700; font-size: 1.5cqw; letter-spacing: .14cqw; text-transform: uppercase; color: var(--ink2); text-align: left; border-bottom: .15cqw solid var(--ink); }
+.gr-tab td { padding: .55cqw .8cqw; height: 4.1cqw; border-bottom: .1cqw solid var(--rule); vertical-align: bottom; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-tab .n { width: 4.5cqw; color: var(--ink2); font-size: 1.8cqw; }
+.gr-tab .c { width: auto; }
+.gr-tab .t { width: 15cqw; }
+.gr-tab .g { width: 9cqw; }
+.gr-tab td.g { font-weight: 800; font-size: 2.6cqw; }
+.gr-tab .k { width: 10cqw; text-align: right; }
+.gr-tab .p, .gr-tab .w { width: 10.5cqw; text-align: right; }
+.gr-tab .w { color: var(--ink2); }
+.gr-tab th.k, .gr-tab th.p, .gr-tab th.w { text-align: right; }
+.gr-tab .off { color: var(--ink2); font-weight: 400; }
+/* a row with nothing typed: lines to write on, so a blank report is a usable worksheet */
+.gr-tab td.gap::after { content: ""; display: block; border-bottom: .12cqw solid var(--ink2); opacity: .45; margin-top: 1.4cqw; }
+.gr-tab tr.is-bad td { background: rgba(203, 27, 50, .07); }
+.gr-tab tfoot td { border: 0; padding-top: 1cqw; font-size: 1.8cqw; color: var(--ink2); height: auto; }
+
+/* the result: big condensed numbers in boxes */
+.gr-res { display: flex; flex-wrap: wrap; align-items: stretch; gap: 2.4cqw; margin: 2.4cqw 0 .6cqw; }
+.gr-box { flex: 0 1 auto; min-width: 25cqw; padding: 1.4cqw 2.4cqw 1.4cqw; border: .3cqw solid var(--ink); border-radius: .8cqw; background: #fff; }
+.gr-box.is-main { border-color: var(--red); box-shadow: inset 0 0 0 .3cqw var(--face), inset 0 0 0 .45cqw var(--red); }
+.gr-box b { display: block; font-weight: 800; font-size: 1.45cqw; letter-spacing: .2cqw; text-transform: uppercase; color: var(--ink2); }
+.gr-big { display: block; font-weight: 800; font-stretch: 75%; font-size: 10cqw; line-height: .95; letter-spacing: -.01em; font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+.gr-box.is-main .gr-big { color: var(--red); }
+.gr-big small { font-size: .3em; font-weight: 700; font-stretch: 100%; letter-spacing: 0; color: var(--ink2); margin-left: .3em; }
+/* empty: a line to write the GPA on */
+.gr-big.is-empty { min-width: 18cqw; height: 9.5cqw; border-bottom: .15cqw solid var(--ink2); }
+.gr-side { flex: 1 1 30cqw; min-width: 0; display: grid; align-content: center; gap: 1cqw; font-size: 2cqw; }
+.gr-line { font-weight: 800; font-size: 2.3cqw; }
+.gr-work { margin: 0; padding: 0; list-style: none; display: grid; gap: .5cqw; color: var(--ink2); font-size: 1.75cqw; font-variant-numeric: tabular-nums; }
+.gr-goal { padding: 1cqw 1.6cqw; border-radius: .6cqw; background: var(--sky); color: var(--ink); font-size: 1.95cqw; }
+.gr-goal:empty { display: none; }
+.gr-rules { margin-top: auto; padding-top: 2.2cqw; font-size: 1.6cqw; color: var(--ink2); }
+.gr-rules b { color: var(--ink); }
+
+/* the final-exam plan: the bar of what is secured, what the final can add, and the goal */
+.gr-need { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1cqw 3cqw; align-items: center; margin-top: 2.4cqw; }
+.gr-need .gr-box { min-width: 30cqw; }
+.gr-need .gr-big { font-size: 11.5cqw; }
+.gr-say { font-size: 2.6cqw; line-height: 1.3; font-weight: 700; }
+.gr-say small { display: block; margin-top: .8cqw; font-weight: 400; font-size: 1.9cqw; color: var(--ink2); }
+.gr-bar { position: relative; height: 6cqw; margin: 6cqw 0 5.4cqw; border: .2cqw solid var(--ink); border-radius: .5cqw; background: #fff; }
+.gr-bar i { position: absolute; top: 0; bottom: 0; left: 0; }
+.gr-bar .have { background: var(--ink); }
+.gr-bar .can { background: repeating-linear-gradient(-45deg, #E39A6A 0 .35cqw, transparent .35cqw 1.1cqw), var(--tint); border-left: .2cqw solid var(--ink); }
+.gr-bar .goal, .gr-bar .score { width: 0; border-left: .45cqw solid var(--red); top: -2.2cqw; bottom: -1cqw; }
+.gr-bar .score { border-left-color: #1A86C2; border-left-style: dotted; top: -1cqw; bottom: -2.2cqw; }
+.gr-bar .goal span, .gr-bar .score span { position: absolute; left: -.2cqw; transform: translateX(-50%); white-space: nowrap; font-size: 1.6cqw; font-weight: 800; }
+.gr-bar .goal span { bottom: 100%; color: var(--red); }
+.gr-bar .score span { top: 100%; color: #12304A; }
+.gr-bar .lab { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 1cqw; font-size: 1.6cqw; font-weight: 700; white-space: nowrap; }
+.gr-bar .lab.on-ink { color: #fff; }
+.gr-scale { position: absolute; left: 0; right: 0; top: 100%; display: flex; justify-content: space-between; margin-top: .4cqw; font-size: 1.4cqw; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.gr-bar.is-empty .have, .gr-bar.is-empty .can, .gr-bar.is-empty .goal, .gr-bar.is-empty .score, .gr-bar .is-off { display: none; }
+.gr-cuts { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gr-cuts th, .gr-cuts td { padding: .8cqw 1cqw; border-bottom: .1cqw solid var(--rule); text-align: left; }
+.gr-cuts thead th { font-size: 1.5cqw; letter-spacing: .14cqw; text-transform: uppercase; color: var(--ink2); border-bottom: .15cqw solid var(--ink); }
+.gr-cuts tbody th { font-weight: 800; width: 34%; }
+.gr-cuts td { font-weight: 700; }
+.gr-cuts td.is-over { color: var(--red); font-weight: 400; }
+.gr-cuts td.is-safe { color: var(--ink2); font-weight: 400; }
+.gr-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4cqw; align-items: start; }
+.gr-if { padding: 1.6cqw 2cqw; border-radius: .6cqw; background: var(--sky); font-size: 2cqw; }
+.gr-if b { display: block; font-size: 1.45cqw; letter-spacing: .2cqw; text-transform: uppercase; color: #12304A; margin-bottom: .6cqw; }
+.gr-facts { display: flex; flex-wrap: wrap; gap: .6cqw 3cqw; margin-top: 1.6cqw; font-size: 1.9cqw; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.gr-facts b { color: var(--ink); }
+.gr-blank { display: inline-block; min-width: 7cqw; border-bottom: .15cqw solid var(--ink2); }
+
+/* a narrow preview (a phone): fewer columns, larger text, so the report stays readable */
+@container (max-width: 460px) {
+    .gr { font-size: 3.4cqw; padding: 5cqw 4.6cqw 4cqw 6cqw; min-height: 0; }
+    .gr::after { left: 3cqw; }
+    .gr-head { grid-template-columns: minmax(0, 1fr); }
+    .gr-who { display: none; }
+    .gr-kick { font-size: 2.4cqw; }
+    .gr-title, .gr-title.is-sm { font-size: 7cqw; }
+    .gr-title small { font-size: 3.1cqw; }
+    .gr-tab th { font-size: 2.3cqw; }
+    .gr-tab td { height: 6.4cqw; }
+    .gr-tab .n, .gr-tab .w, .gr-tab .t { display: none; }
+    .gr-tab .g { width: 14cqw; }
+    .gr-tab td.g { font-size: 3.8cqw; }
+    .gr-tab .k { width: 13cqw; }
+    .gr-tab .p { width: 15cqw; }
+    .gr-tab tfoot td { font-size: 2.8cqw; }
+    .gr-box { min-width: 0; flex: 1 1 0; padding: 2cqw 3cqw; }
+    .gr-box b { font-size: 2.4cqw; }
+    .gr-big { font-size: 13cqw; }
+    .gr-side { flex-basis: 100%; font-size: 3cqw; }
+    .gr-line { font-size: 3.4cqw; }
+    .gr-work { font-size: 2.8cqw; }
+    .gr-goal { font-size: 3cqw; }
+    .gr-rules { font-size: 2.6cqw; }
+    .gr-need { grid-template-columns: minmax(0, 1fr); }
+    .gr-need .gr-big { font-size: 17cqw; }
+    .gr-say { font-size: 3.8cqw; }
+    .gr-say small { font-size: 3cqw; }
+    .gr-bar { height: 8cqw; margin: 8cqw 0 8cqw; }
+    .gr-bar .lab { font-size: 2.6cqw; }
+    .gr-bar .goal span, .gr-bar .score span, .gr-scale { font-size: 2.5cqw; }
+    .gr-cols { grid-template-columns: minmax(0, 1fr); }
+    .gr-cuts thead th { font-size: 2.3cqw; }
+    .gr-if { font-size: 3.1cqw; }
+    .gr-if b { font-size: 2.3cqw; }
+    .gr-facts { font-size: 3cqw; }
+}
+
+/* the bench: the rows of classes (a class's name, then grade, type and credits) */
+.gr-rows { display: grid; gap: 0; margin: 0 0 var(--tl-s3); padding: 0; list-style: none; counter-reset: gr; }
+.gr-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px var(--tl-s2); padding: var(--tl-s3) 0; border-top: 1px solid var(--color-rule); }
+.gr-row:first-child { border-top: 0; padding-top: 0; }
+.gr-row .gr-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gr-row .gr-name b { flex: none; font: 800 1.05rem/1 var(--font-display); font-stretch: 75%; color: var(--color-red); min-width: 1.4em; font-variant-numeric: tabular-nums; }
+.gr-row .gr-name input { min-height: 44px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--color-rule); border-radius: 0; background: transparent; font: 400 1.0625rem/1.3 var(--font-display); color: var(--color-navy); width: 100%; min-width: 0; }
+.gr-row .gr-name input::placeholder { color: var(--color-ink2); opacity: .8; }
+.gr-row .gr-name input:hover { border-bottom-color: var(--color-ink2); }
+.gr-row .gr-name input:focus-visible { outline: 0; border-bottom: 2px solid var(--color-sky-deep); }
+.gr-del { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--color-ink2); font: 400 1.6rem/1 var(--font-display); cursor: pointer; }
+.gr-del:hover { background: var(--color-peach-light); color: var(--color-red-deep); }
+.gr-fields { grid-column: 1 / -1; display: grid; gap: var(--tl-s2); align-items: end; }
+.gr-fields.is-hs { grid-template-columns: 76px minmax(0, 1fr) 128px; }
+.gr-fields.is-col { grid-template-columns: 128px minmax(0, 1fr); }
+.gr-fields .tl-f { margin: 0; gap: 2px; }
+.gr-fields .tl-label { font-size: var(--tl-micro); font-weight: 700; color: var(--color-ink2); }
+.gr-fields .tl-input { min-height: 44px; padding: 8px 10px; }
+.gr-fields select.tl-input { padding-right: 30px; background-position: right 10px center; }
+.gr-fields .tl-input[aria-invalid="true"], .tl-input[aria-invalid="true"] { border-color: var(--color-red); box-shadow: 0 0 0 1px var(--color-red); }
+.gr-fields .tl-step .tl-input { padding: 8px 2px; }
+.gr-hint { grid-column: 1 / -1; margin: 0; font-size: var(--tl-hint); color: var(--color-ink2); }
+.gr-hint:empty { display: none; }
+.gr-hint.is-bad { color: var(--color-red-deep); }
+.gr-add { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 1px dashed var(--color-ink2); border-radius: var(--tl-radius); background: #fff; font: 700 1rem/1 var(--font-display); color: var(--color-navy); cursor: pointer; }
+.gr-add:hover { border-style: solid; border-color: var(--color-navy); }
+.gr-msg { margin: 6px 0 0; min-height: 0; font-size: var(--tl-hint); color: var(--color-ink2); }
+.gr-msg:empty { display: none; }
+.gr-out { margin: var(--tl-s3) 0 0; padding: var(--tl-s3) var(--tl-s4); border-radius: var(--tl-radius); background: var(--color-sky-tint); color: var(--color-sky-night); font-weight: 700; font-size: 1rem; line-height: 1.45; }
+@media (max-width: 380px) {
+    .gr-fields.is-hs { grid-template-columns: 64px minmax(0, 1fr) 118px; gap: 6px; }
+    .gr-fields .tl-step button { width: 40px; }
+}
+
+/* the mat: the sheet sits flat-ish (a report is read, not admired), the behind copy is page 2 of the stack */
+.gr-stage .tl-front { transform: rotate(-.8deg); }
+.gr-stage .tl-behind { transform: translate(3%, -3%) rotate(1.8deg); }
+.gr-stage .tl-behind .gr { min-height: 40cqw; }
+
+/* on screen the sheet may run past the mat's lower edge (a long class list): the result is at its top, the print has it all */
+/* the sheet slides off the mat's lower edge (no margin under it) and a soft shadow line marks the edge */
+.gr-stage { padding-bottom: 0; }
+.gr-stage .tl-stage { max-height: 214px; overflow: hidden; padding-bottom: 0; }
+.gr-stage .tl-stage:not(.is-cut) { padding-bottom: var(--tl-s4); }
+.gr-stage .tl-stage.is-cut::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: linear-gradient(transparent, rgba(0, 0, 0, .28)); pointer-events: none; z-index: 2; }
+@media (min-width: 640px) and (max-width: 1023px) { .gr-stage .tl-stage { max-height: 300px; } }
+@media (min-width: 1024px) { .gr-stage .tl-stage { max-height: 352px; } }
+
+/* the reading part: a reference table in the site's quiet style */
+.gr-ref { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 1rem; }
+.gr-ref caption { text-align: left; padding-bottom: 8px; font-size: var(--tl-hint); color: var(--color-ink2); }
+.gr-ref th, .gr-ref td { padding: 10px 12px; border-bottom: 1px solid var(--color-rule); text-align: left; }
+.gr-ref thead th { font: 700 var(--tl-micro)/1.2 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--color-ink2); border-bottom: 1.5px solid var(--color-navy); }
+.gr-ref tbody th { font-weight: 800; color: var(--color-navy); }
+.gr-twocol { display: grid; gap: var(--tl-s6); align-items: start; }
+@media (min-width: 1024px) { .gr-twocol { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: var(--tl-s7); } }
+.gr-formula { margin: var(--tl-s4) 0; padding: var(--tl-s4) var(--tl-s5); border-left: 3px solid var(--color-red); background: #fff; font: 700 1.0625rem/1.5 var(--font-display); color: var(--color-navy); overflow-x: auto; }
+
+/* print: one sheet, the report on top and the scale it used under it */
+.gr-page { position: relative; box-sizing: border-box; background: #fff; }
+.gr-page .gr { border-radius: 0; min-height: 0; }
+.gr-page .gr-ref-print { margin-top: 6mm; font: 400 8.5pt/1.35 'Anek Bangla', system-ui, sans-serif; color: #13212C; }
+.gr-ref-print h3 { margin: 0 0 2mm; font: 800 9pt/1.2 'Anek Bangla', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #CB1B32; }
+.gr-ref-print .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+.gr-ref-print table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gr-ref-print td, .gr-ref-print th { padding: .8mm 1.5mm; border-bottom: .2mm solid #E8DCCB; text-align: left; }
+.gr-ref-print p { margin: 0 0 1.6mm; }
+.gr-page .gr-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 'Anek Bangla', system-ui, sans-serif; color: #4D5A63; }
+.gr-page.is-ink .gr { background: #fff; }
+.gr-page.is-ink .gr::before, .gr-page.is-ink .gr::after { display: none; }
+.gr-page.is-ink .gr-bar .have { background: repeating-linear-gradient(90deg, #13212C 0 .2cqw, #fff .2cqw .8cqw); }
+.gr-page.is-ink .gr-goal, .gr-page.is-ink .gr-if { background: #fff; border: .15cqw solid #13212C; }
+.gr-unit { flex: none; display: grid; place-items: center; min-width: 44px; padding: 0 12px; border-left: 1px solid var(--color-rule); background: var(--color-peach-light); font: 700 1.0625rem/1 var(--font-display); color: var(--color-navy); }
+.gr-ref-print .gr-wline { height: 8mm; border-bottom: .2mm solid #4D5A63; }

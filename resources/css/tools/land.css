@@ -1,0 +1,37 @@
+/* D433 জমির মাপ (resources/views/tools/land-measurement-converter.blade.php): the answer is written on a ruled slip (a khata
+   page: faint rule lines, a red margin line) lying on the mat, a second slip behind it. Loaded by resources/js/tools/land-page.js.
+   Logo palette only. */
+.ld-slip { --ld-line: 34px; position: relative; padding: 0 22px 12px 56px; border-radius: 2px; color: var(--color-navy);
+    background:
+        linear-gradient(90deg, transparent 40px, rgba(203, 27, 50, .55) 40px 41.5px, transparent 41.5px),
+        repeating-linear-gradient(transparent 0 calc(var(--ld-line) - 1px), rgba(26, 134, 194, .22) calc(var(--ld-line) - 1px) var(--ld-line)) 0 44px / 100% calc(100% - 44px) no-repeat,
+        #FFFDF8; }
+.ld-slip::before { content: ""; position: absolute; inset: 0; background: var(--tl-grain); mix-blend-mode: multiply; pointer-events: none; }
+.ld-behind { position: absolute; inset: var(--tl-s4) 6% var(--tl-s4) 3%; }
+.tl-front.ld-slip { min-height: 248px; display: flex; flex-direction: column; }
+.ld-slip-h { margin: 0; height: 44px; font: 400 1.5rem/50px var(--font-hand); color: var(--color-red); }
+.ld-break { flex: 1; }
+.ld-break p { margin: 0; }
+.ld-head { font: 800 clamp(1.6rem, 1.2rem + 1.5vw, 2.1rem)/calc(1.5 * var(--ld-line)) var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ld-head.ld-quiet { font: 400 1.125rem/var(--ld-line) var(--font-serif); color: var(--color-ink2); }
+.ld-line { font: 400 1.25rem/var(--ld-line) var(--font-serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ld-rules { margin: 0; padding: 0; list-style: none; font: 400 1.0625rem/var(--ld-line) var(--font-serif); color: var(--color-navy); }
+.ld-rules[hidden] { display: none; }
+.ld-credit { margin: 8px 0 0; text-align: right; font: 400 .75rem/1 var(--font-display); color: var(--color-ink2); }
+.ld-msg { margin: 0 0 4px; font-size: var(--tl-hint); color: var(--color-ink2); line-height: 1.45; }
+@media (max-width: 1023px) { .ld-msg { padding: 8px var(--tl-s4) 0; } }
+
+/* the units: two to a row, the input under its name (a two-line name never pushes its box down) */
+.ld-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--tl-s3); }
+.ld-f { grid-template-rows: 1fr auto; align-items: end; }
+.ld-f[hidden] { display: none; }
+.ld-input { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* the table under the guide: hairlines, no boxes */
+.ld-table-wrap { overflow-x: auto; max-width: 40rem; }
+.ld-table { width: 100%; border-collapse: collapse; font-size: var(--tl-body); font-variant-numeric: tabular-nums; }
+.ld-table th, .ld-table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--color-rule); text-align: left; }
+.ld-table thead th { font-weight: 700; color: var(--color-ink2); border-bottom: 1.5px solid var(--color-navy); }
+.ld-table tbody th { font-weight: 700; }
+.ld-list { margin: var(--tl-s5) 0 0; padding-left: 1.2em; list-style: disc; }
+.ld-list li { margin-bottom: .4em; }
