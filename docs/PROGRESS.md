@@ -259,6 +259,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D430: the owner can e-mail any one writer or reader from the desk (users, writers, and পাঠানো চিঠি → নতুন চিঠি লিখুন); kept in পাঠানো চিঠি
 - [x] D431: ready-to-copy message for the Facebook broadcast channel in /desk → মার্কেটিং (no way to post there automatically); button once FACEBOOK_CHANNEL_URL is set
 - [x] D432: four tools from the Keyword Planner check: themed bingo (/bridal-shower-bingo/, /baby-shower-bingo/, /christmas-bingo/, /classroom-bingo/), /raffle-ticket-generator/, /seating-chart-maker/ (with name picker and group maker), and দরখাস্ত ও চিঠি /bangla-application-letter/ with 16 letter pages (BD and WB formats); linked from both hubs, the printables menu and footer, হাতপাখায় কী আছে and the sitemap
+- [x] D433: tools and English section redesigned ("quiet bench, loud paper"): shared components/tool + tools.css, both hubs, all English printables, classics, GPA calculators, your-name page, all Bengali tools; printed products in the site fonts; listed in More menu, home জেনে রাখুন, footer
 - [ ] D432 follow-up: a native Bengali copy editor reads the 16 sample letters (owner); check Search Console for the new pages after a month
 - [x] D427: a failed letter is tried again on a fresh connection; a writer who missed the "piece is live" letter (14 Dec, SMTP timeout) gets it once
 - [x] D426: a planned issue goes out on its day by itself (job "সংখ্যা প্রকাশ"), a "সংখ্যা প্রকাশ করুন" button on its page, and a desk warning when its day has passed

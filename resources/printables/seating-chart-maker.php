@@ -1,18 +1,19 @@
 <?php
 
-// D432 Seating chart maker: the title and description (the searches are "seating chart maker", "classroom seating chart
+// D432/D433 Seating chart maker: the title and description (the searches are "seating chart maker", "classroom seating chart
 // maker", "random name picker" and "random group generator"), the steps, the tips and the questions (the page's FAQPage
 // data, word for word). The rules are in resources/js/tools/seating.js, checked by tests/js/seating.check.mjs.
 
 return [
     'title' => 'Classroom Seating Chart Maker: Free, Printable, Random',
-    'description' => 'Paste your class list, choose rows, groups or a U-shape, mix seats at random and print. Free, no sign-up, with a random name picker and group maker.',
+    'description' => 'Paste your class list, choose rows, tables or a U-shape, mix seats at random and print. Free, with a random name picker and group maker.',
     'h1' => 'Classroom Seating Chart Maker',
-    'lead' => 'Paste your class list, pick a room layout and mix the seats at random, alphabetically or by hand. Lock a student in place, keep two apart, and print a clear chart for your desk or a substitute.',
+    'h1More' => 'Free Printable Seating Charts',
+    'lead' => 'Paste your class list, pick the room and mix the seats. Lock a student in place, keep two apart, and print.',
     'steps' => [
         ['Make the chart', [
             'Type or paste your class list, one name per line. A column copied from a spreadsheet or your gradebook works too.',
-            'Choose the room: rows of desks (in pairs or with an aisle if you like), tables of 4 to 6, or a U-shape. Set where your desk stands at the front.',
+            'Choose the room: rows of desks (in pairs or with an aisle if you like), tables of 4 to 6, or a U-shape. Set where your desk and the door are.',
             'Press Mix seats for a random chart, or Alphabetical for a chart that is easy to learn names from.',
         ]],
         ['Make it fit your class', [
@@ -22,7 +23,7 @@ return [
         ]],
         ['Print and keep it', [
             'Choose the teacher\'s view (the front of the room at the bottom, as you see the class) or the students\' view (the front at the top).',
-            'Press Print seating chart. It prints landscape on one sheet of Letter or A4 paper, with the class name, period and a date line.',
+            'Press Print seating chart. It prints sideways on one sheet of Letter or A4 paper, with the class name, period, and lines for the date and the teacher\'s name.',
             'Your classes stay saved in this browser, so next month you can open the same class and mix again.',
         ]],
     ],
@@ -36,7 +37,7 @@ return [
         ['How do I make a seating chart for my class?',
             'Paste your class list, one name per line, choose rows, tables or a U-shape, and press Mix seats or Alphabetical. Swap any two students by tapping them, then press Print seating chart. The chart is made in your browser; your class list is not sent anywhere.'],
         ['How do I make a random seating chart?',
-            'Press Mix seats. Every press gives a new random chart, keeping locked students where they are and keeping apart the pairs you added. If some seats stay empty, they are left at the back unless you untick Empty seats at the back.'],
+            'Press Mix seats. Every press gives a new random chart, keeping locked students where they are and keeping apart the pairs you added. If some seats stay empty, they are left at the back unless you turn off Empty seats at the back.'],
         ['Can I keep certain students apart or seat a student at the front?',
             'Yes. Add pairs under Keep apart, and the random mix keeps them out of seats beside, in front of, behind or diagonal to each other, or at the same table. To keep a student at the front, tap them, move them to a front seat and choose Lock in this seat.'],
         ['What is the best seating arrangement for a classroom?',

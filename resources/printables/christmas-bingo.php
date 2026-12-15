@@ -9,7 +9,7 @@ return [
     'description' => 'Free printable Christmas bingo cards: holiday words or Christmas songs, up to 100 cards, every one different. For a class, family or office party.',
     'view' => 'printables.bingo-card-generator',
     'h1' => 'Christmas Bingo Cards',
-    'lead' => 'Christmas bingo for the classroom, the family table or the office party: 35 holiday words are already in the box, every card is different, and the caller\'s sheet prints after the cards. Or switch to Christmas song bingo.',
+    'lead' => 'Holiday words for a class, family or office party, with a different card for every player. Or play Christmas song bingo.',
     'start' => 'christmas',
     'count' => 24,
     'first' => ['christmas'],
@@ -24,9 +24,9 @@ return [
     ],
     'steps' => [
         ['Make the cards', [
-            'The Christmas word list is already in the box. Keep it, change a few words, or press Christmas songs for music bingo.',
+            'The Christmas word list is already in the box. Keep it, change a few words, or choose Christmas songs under Start from a list for music bingo.',
             'For young children choose 3 × 3 or 4 × 4 cards and 1 card to a page; for grown-ups 5 × 5 and 2 to a page.',
-            'Type how many players you have, then press Print cards. The caller\'s sheet comes after the cards.',
+            'Type how many players you have, then press Print. The caller\'s sheet comes after the cards.',
         ]],
         ['Call the game', [
             'Cut the caller\'s sheet into squares and put them in a bowl, a stocking or a Santa hat.',
@@ -40,7 +40,7 @@ return [
         ['How do I make Christmas bingo for kindergarten?',
             'Choose 3 × 3 cards and 1 card to a page, so the squares are big and the words easy to find. Hold up each word as you call it, so children can match the letters if they cannot read it yet. Candy or cereal pieces make good markers.'],
         ['How does Christmas song bingo work?',
-            'Press Christmas songs to put 33 carols and holiday songs on the cards. Make a playlist of the same songs in a random order and play 15 to 20 seconds of each. Players who know the song mark its title. It works well at an office party, where people of all ages know the songs.'],
+            'Choose the Christmas songs list to put 33 carols and holiday songs on the cards. Make a playlist of the same songs in a random order and play 15 to 20 seconds of each. Players who know the song mark its title. It works well at an office party, where people of all ages know the songs.'],
         ['What can I use as Christmas bingo markers?',
             'Mini marshmallows, chocolate chips, small candies, buttons or pieces of red and green paper. If you put the cards in clear sheet protectors, players can mark them with a dry-erase marker and you can use the same cards next year.'],
         ['Can I print Christmas bingo in color?',

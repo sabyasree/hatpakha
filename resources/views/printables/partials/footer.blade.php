@@ -1,11 +1,11 @@
-{{-- D393: the English printables' footer (the layout uses it when the request sets hp.usa-footer): short, in English --}}
+{{-- D393/D433: the English printables' footer (the layout uses it when the request sets hp.usa-footer): short, in English --}}
 @php
     $U = fn (string $p) => \App\Support\Url::to($p);
     $P = \App\Support\Printables::class;
     $cols = [
-        'Free printables' => [['All free printables', $P::url()], ['Printable calendar', $P::url('printable-calendar')], ['Federal holidays', $P::url('federal-holidays-'.$P::calendarYear())], ['Name tracing worksheets', $P::url('name-tracing-worksheet')], ['Passport photo 2x2', $P::url('passport-photo-2x2')], ['Bingo cards', $P::url('bingo-card-generator')], ['Bridal shower bingo', $P::url('bridal-shower-bingo')], ['Baby shower bingo', $P::url('baby-shower-bingo')], ['Raffle tickets', $P::url('raffle-ticket-generator')], ['Word search maker', $P::url('word-search-maker')]],
+        'Free printables' => [['All free printables', $P::url()], ['Printable calendar', $P::url('printable-calendar')], ['Federal holidays', $P::url('federal-holidays-'.$P::calendarYear())], ['Name tracing worksheets', $P::url('name-tracing-worksheet')], ['Passport photo 2x2', $P::url('passport-photo-2x2')], ['Bingo cards', $P::url('bingo-card-generator')], ['Bridal shower bingo', $P::url('bridal-shower-bingo')], ['Baby shower bingo', $P::url('baby-shower-bingo')], ['Christmas bingo', $P::url('christmas-bingo')], ['Raffle tickets', $P::url('raffle-ticket-generator')], ['Word search maker', $P::url('word-search-maker')]],
         'School' => [['High school GPA', $P::url('high-school-gpa-calculator')], ['College GPA', $P::url('college-gpa-calculator')], ['Final grade calculator', $P::url('final-grade-calculator')], ['Seating chart maker', $P::url('seating-chart-maker')], ['Classroom bingo', $P::url('classroom-bingo')], ['Classic poems and stories', $P::url('classic-poems-and-stories')], ['Tagore\'s Gitanjali', $U('/tagore/gitanjali')]],
-        'Hatpakha' => [['Hatpakha in English', $U('/category/english')], ['Learn Bengali', $U('/janun/learn-bengali/english')], ['Your name in Bengali', $U('/your-name-in-bengali')], ['Contact us', $U('/contact-us')], ['Privacy policy', $U('/privacy-policy')], ['Terms', $U('/terms-conditions')]],
+        'Hatpakha' => [['Hatpakha in English', $U('/category/english')], ['Learn Bengali', $U('/janun/learn-bengali/english')], ['Your name in Bengali', $U('/your-name-in-bengali')], ['Bengali writing tools', \App\Support\Tools::url()], ['Contact us', $U('/contact-us')], ['Privacy policy', $U('/privacy-policy')], ['Terms', $U('/terms-conditions')]],
     ];
 @endphp
 <footer lang="en" class="mt-16 bg-navy text-paper {{ ($hpBottomPad ?? true) ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">

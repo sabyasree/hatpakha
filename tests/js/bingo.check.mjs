@@ -1,5 +1,8 @@
 // D393: the bingo card rules (resources/js/tools/bingo.js). Run: node tests/js/bingo.check.mjs → prints "ok".
-import { makeCards, parseWords, wordsNeeded, callerList, letterFor, signature, squares, rng } from '../../resources/js/tools/bingo.js';
+import {
+    makeCards, parseWords, wordsNeeded, callerList, letterFor, signature, squares, rng, cardLayout, orientation, fitSize, tooLong, lineCount,
+    cardNo, PAPER, FOOT, PT, MIN_PT, BAND,
+} from '../../resources/js/tools/bingo.js';
 
 const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
@@ -77,6 +80,48 @@ eq(calls[4][1][14], 75);
 eq(callerList('words', ['pear', 'Apple', 'banana'])[0][1], ['Apple', 'banana', 'pear'], 'A to Z');
 eq(callerList('words', ['100', '12', '9', '42', '1'])[0][1], ['1', '9', '12', '42', '100'], 'numbers in number order (D432)');
 eq([1, 15, 16, 45, 46, 75].map(letterFor).join(''), 'BBINGO', 'letters');
+
+// D433: the printed sheet. Every card fits its slot inside the printable area, with square cells; 2 to a page turns
+// sideways so each card keeps the tall card shape; bigger cells with fewer cards to a page.
+for (const paper of ['letter', 'a4']) {
+    const cells = {};
+    for (const per of [1, 2, 4]) {
+        for (const size of [3, 4, 5]) {
+            const L = cardLayout(paper, per, size);
+            const [W, H] = L.page;
+            eq(L.land ? [H, W] : [W, H], PAPER[paper], `${paper} ${per} page`);
+            eq(L.cols * L.rows, per, `${paper} ${per} slots`);
+            ok(L.slot[0] * L.cols <= W + 1e-9 && L.slot[1] * L.rows <= H - FOOT + 1e-9, `${paper} ${per} slots fit the page`);
+            ok(L.grid <= L.slot[0] - 2 * L.margin + 1e-9, `${paper} ${per} card fits across`);
+            ok(L.cardH <= L.slot[1] - 2 * L.margin + 1e-9, `${paper} ${per} card fits down`);
+            ok(Math.abs(L.cell * size - L.grid) < 1e-9 && Math.abs(L.band - L.grid * BAND) < 1e-9, 'square cells, the B-I-N-G-O row');
+            ok(L.cardH / L.grid > 1, `${paper} ${per} a card is taller than wide`);
+            if (size === 5) cells[per] = L.cell;
+        }
+    }
+    eq(orientation(2), 'landscape'); eq(orientation(1), 'portrait'); eq(orientation(4), 'portrait');
+    ok(cells[1] > cells[2] && cells[2] > cells[4], `${paper}: fewer cards to a page, bigger squares`);
+    ok(cells[2] >= 22, `${paper}: 2 to a page gives squares of 22 mm or more (${cells[2].toFixed(1)})`);
+    ok(cells[4] >= 16, `${paper}: 4 to a page still 16 mm squares`);
+}
+
+// the words on a card: ONE size per card, the longest word fits its cell, at most three lines, never under 9 pt
+const fake = (t) => String(t).length * 0.5;   // a monospaced stand-in for the font: half an em a character
+const cell = 22;
+const room = cell * 0.86;
+const phrases = ['Car seat', 'Diapers', 'Twinkle Twinkle Little Star', 'Bib'];
+const fs = fitSize(phrases, cell, fake);
+ok(fs >= MIN_PT * PT && fs <= cell * 0.26, 'size in range');
+for (const p of phrases) {
+    for (const w of p.split(' ')) ok(fake(w) * fs <= room + 1e-9, `"${w}" fits across`);
+    ok(lineCount(p, fs, room, fake) <= 3, `"${p}" on three lines at most`);
+}
+ok(fitSize(['Bib', 'Cup'], cell, fake) > fs, 'shorter words, bigger letters');
+eq(lineCount('a b c', 1, 100, fake), 1); eq(lineCount('aaaa bbbb', 1, 3, fake), 2);
+eq(fitSize(['x'.repeat(40)], 16.8, fake), MIN_PT * PT, 'never under 9 pt');
+eq(tooLong(['x'.repeat(40), 'Bib'], 16.8, fake), ['x'.repeat(40)], 'the long one is reported');
+eq(tooLong(phrases, cell, fake), [], 'the usual words fit 2 to a page');
+eq([cardNo(7, 20), cardNo(7, 100), cardNo(3, 9)], ['07', '007', '3'], 'card numbers');
 
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('ok');

@@ -64,7 +64,8 @@ class ApplicationLetterTest extends TestCase
             $html = $this->get('/bangla-application-letter/'.$slug.'/')->assertOk()->getContent();
             $this->assertStringContainsString('<link rel="canonical" href="'.$url.'"', $html, $slug);
             $this->assertSame(1, substr_count($html, '<h1'), $slug);
-            $this->assertStringContainsString(e($p['name']).': নিয়ম ও নমুনা</h1>', $html, $slug);
+            // D433: the h1 keeps the whole phrase ("…: নিয়ম ও নমুনা"); the second half is its sub-line
+            $this->assertStringContainsString('>'.e($p['name']).'<span class="tl-sr">: </span><span class="tl-h1-more">নিয়ম ও নমুনা</span></h1>', $html, $slug);
             preg_match('/<title>([^<]*)<\/title>/u', $html, $t);
             $this->assertLessThanOrEqual(72, mb_strlen(html_entity_decode($t[1])), $slug.' title');
             $titles[] = $t[1];
@@ -90,12 +91,13 @@ class ApplicationLetterTest extends TestCase
             // the tool here writes this purpose; both samples are on the page, whole
             preg_match('~<script type="application/json" data-dk-data>(.*?)</script>~s', $html, $m);
             $this->assertSame($slug, json_decode($m[1], true)['slug']);
+            $words = strip_tags($html);   // D433: the sample's example names are marked (<span class="dk-eg">) inside a line
             foreach (['bd', 'wb'] as $style) {
                 $text = Dorkhasto::text(Dorkhasto::sample($slug, $style, CarbonImmutable::create(2026, 12, 15)));
                 $this->assertDoesNotMatchRegularExpression('/[{}]|\(\(|\)\)|\[\[|\]\]|……/u', $text, "$slug $style: no template marks or gaps");
                 foreach (explode("\n", $text) as $line) {
                     if ($line !== '') {
-                        $this->assertStringContainsString(e($line), $html, "$slug $style: $line");
+                        $this->assertStringContainsString(e($line), $words, "$slug $style: $line");
                     }
                 }
             }
@@ -175,7 +177,7 @@ class ApplicationLetterTest extends TestCase
 
     public function test_the_page_copy_speaks_to_the_reader_as_apni(): void   // D432 review
     {
-        $copy = [Dorkhasto::DESCRIPTION, ...array_merge(...Dorkhasto::FAQ), ...Dorkhasto::STEPS[0][1]];
+        $copy = [Dorkhasto::DESCRIPTION, ...array_merge(...Dorkhasto::FAQ), ...array_merge(...array_column(Dorkhasto::STEPS, 1))];
         foreach (Dorkhasto::PURPOSES as $slug => $p) {
             $copy = [...$copy, $p['lead'], $p['description'], ...$p['guide'], ...array_merge(...$p['faq'])];
             foreach (['bd', 'wb'] as $style) {

@@ -18,6 +18,7 @@
         'out' => '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
         'serial' => '<path d="M4 5h16M4 12h16M4 19h10"/>',
         'grid' => '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+        'print' => '<path d="M7 9V3h10v6M7 17H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/>',   // D433
         'heart' => '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
         'archive' => '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
         'chat' => '<path d="M4 4h16v12H8l-4 4z"/>',
@@ -107,7 +108,8 @@
             {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), __('তারিখ, উৎসব, সময়')) !!}
             {!! $rowLink(Url::to('/janun'), 'note', __('জেনে রাখুন'), __('মন্ত্র, প্রবাদ, বানান')) !!}
             {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')) !!}
-            {!! $rowLink(\App\Support\Tools::url(), 'grid', __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, সংখ্যা কথায়, শব্দ গণনা')) !!}
+            {!! $rowLink(\App\Support\Tools::url(), 'grid', __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, দরখাস্ত ও চিঠি, সংখ্যা কথায়')) !!}
+            {!! $rowLink(\App\Support\Printables::url(), 'print', 'Free printables', 'Bingo, raffle tickets, seating charts, calendars') !!}   {{-- D433 --}}
 
             <details class="mt-5 rounded-2xl border-2 border-navy px-3">
                 <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-extrabold [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>

@@ -1,9 +1,13 @@
 // D393 US passport photo 2x2: the page. The photo is opened in this tab only (an ImageBitmap, turned the way the camera
 // held it), cropped under a square frame with a head-size guide and drawn on white as a 2 x 2 photo, a 4 x 6 print and a
 // Letter sheet. Nothing is fetched or sent: no network call is made with the photo, and it is never stored.
+// D433: the tool pages' look (resources/css/tools/passport.css): the crop square on the navy mat, one primary action (the
+// 4 x 6 print; before a photo it opens the picker), site fonts on the 4 x 6 and the Letter sheet, crop marks to cut by.
+import '../../css/tools/passport.css';
 import { DIGITAL, guide, coverCrop, clampCrop, zoomCrop, moveCrop, sliderToW, wToSlider, drawRect, sheet4x6, fileName } from './passport.js';
 
-const NAVY = '#13212C'; const RED = '#CB1B32'; const SKY_DEEP = '#1A86C2';
+const NAVY = '#13212C'; const RED = '#CB1B32'; const SKY_DEEP = '#1A86C2'; const INK2 = '#4D5A63';
+const FONT = '"Anek Bangla", system-ui, sans-serif';
 
 export function init(root, h) {
     const $ = (s) => root.querySelector(s);
@@ -88,11 +92,23 @@ export function init(root, h) {
             g.moveTo(0, L.s); g.lineTo(L.w, L.s);
             g.stroke();
         } else {
-            g.setLineDash([12, 10]);
-            for (const cell of L.cells) g.strokeRect(cell.x - 1, cell.y - 1, cell.s + 2, cell.s + 2);
-            g.setLineDash([]);
-            g.fillStyle = '#4D5A63'; g.font = '28px sans-serif'; g.textAlign = 'center';
-            g.fillText('Cut on the dashed lines. Each photo is 2 x 2 inches.  hatpakha.com', L.w / 2, L.h - 90);
+            // crop marks (3 mm long, set 1 mm off each corner) instead of a dashed box
+            const mm = 300 / 25.4; const len = Math.round(3 * mm); const off = Math.round(mm);
+            g.strokeStyle = NAVY; g.lineWidth = 2;
+            g.beginPath();
+            for (const c of L.cells) {
+                for (const [x, sx] of [[c.x, -1], [c.x + c.s, 1]]) {
+                    for (const [y, sy] of [[c.y, -1], [c.y + c.s, 1]]) {
+                        g.moveTo(x, y + sy * off); g.lineTo(x, y + sy * (off + len));
+                        g.moveTo(x + sx * off, y); g.lineTo(x + sx * (off + len), y);
+                    }
+                }
+            }
+            g.stroke();
+            g.fillStyle = INK2; g.font = `30px ${FONT}`; g.textAlign = 'center';
+            g.fillText('Cut along the crop marks. Each photo is 2 x 2 inches.', L.w / 2, L.h - 110);
+            g.font = `21px ${FONT}`;
+            g.fillText('hatpakha.com', L.w / 2, L.h - 50);
         }
         return c;
     };
@@ -111,9 +127,12 @@ export function init(root, h) {
         sheet = k2;
         out.src = one.url;
         sheetOut.src = sheet.url;
-        $('[data-pp-info]').textContent = `${st.px} x ${st.px} pixels, JPEG, ${kb(b1.size)}`;
+        $('[data-pp-info]').textContent = `2 x 2 in · ${st.px} x ${st.px} pixels, JPEG, ${kb(b1.size)}`;
         $('[data-pp-result]').hidden = false;
-        $('[data-pp-empty]').hidden = true;
+        $('[data-pp-wait]').hidden = true;
+        $('[data-pp-main-label]').textContent = 'Save the 4 x 6 print';
+        $('[data-pp-mini]').textContent = st.layout === 'six' ? '6 photos' : '2 photos';
+        $('[data-pp-mini-sub]').textContent = 'on a 4 x 6 print';
     };
     const update = () => { paint(); slider.value = String(wToSlider(crop.w, img.width, img.height)); clearTimeout(timer); timer = setTimeout(render, 250); };
 
@@ -157,6 +176,7 @@ export function init(root, h) {
             say('This photo could not be opened. Try a JPG or PNG. On an iPhone, a HEIC photo opens in most browsers; if not, take a screenshot of it and choose that.');
             return;
         }
+        $('[data-pp-empty]').hidden = true;
         start();
         say('Now drag and zoom until your face fits the guide. Your photo stays on your device.');
         view.focus({ preventScroll: true });
@@ -231,61 +251,68 @@ export function init(root, h) {
     addEventListener('resize', paint);
 
     // ---- choices ----
-    const press = () => {
-        root.querySelectorAll('[data-pp-px]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.ppPx) === st.px)));
-        root.querySelectorAll('[data-pp-layout]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ppLayout === st.layout)));
-    };
-    press();
-    root.querySelectorAll('[data-pp-px]').forEach((b) => b.addEventListener('click', () => { st.px = Number(b.dataset.ppPx); h.store.set('hp.passport', st); press(); render(); }));
-    root.querySelectorAll('[data-pp-layout]').forEach((b) => b.addEventListener('click', () => { st.layout = b.dataset.ppLayout; h.store.set('hp.passport', st); press(); render(); }));
+    for (const [name, key, cast] of [['pp-px', 'px', Number], ['pp-layout', 'layout', String]]) {
+        root.querySelectorAll(`input[name="${name}"]`).forEach((r) => {
+            r.checked = r.value === String(st[key]);
+            r.addEventListener('change', () => { if (r.checked) { st[key] = cast(r.value); h.store.set('hp.passport', st); render(); } });
+        });
+    }
 
     // ---- save, print ----
     const ready = async () => { clearTimeout(timer); await render(); return one && sheet; };
-    $('[data-pp-save]').addEventListener('click', async () => {
+    const pick = () => root.querySelector('[data-pp-file]').click();
+    root.querySelectorAll('[data-pp-save]').forEach((b) => b.addEventListener('click', async () => {
+        if (!img) { pick(); return; }
         if (!(await ready())) return;
         const name = fileName('2x2', st.px, st.px);
         h.download(one.blob, name);
         say(`Saved: ${name} (${kb(one.blob.size)}).`);
-    });
+    }));
     $('[data-pp-sheet]').addEventListener('click', async () => {
+        if (!img) { pick(); return; }
         if (!(await ready())) return;
         const name = fileName('4x6-print', 1800, 1200);
         h.download(sheet.blob, name);
         say(`Saved: ${name}. Order it as a regular 4 x 6 photo print, then cut along the lines.`);
     });
 
-    // the Letter sheet: six photos at exactly 2 x 2 inches, cut lines, and a 1 inch line to check the printer's scale
+    // the Letter sheet: six photos at exactly 2 x 2 inches with crop marks, and a 1 inch line to check the printer's scale
     const letter = () => {
-        const el = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
-        const page = el('div', 'width:7.5in;font-family:sans-serif;color:#13212C;background:#fff;');
-        if (!one) { page.append(el('p', 'font-size:12pt;', 'Choose a photo on hatpakha.com/passport-photo-2x2/ first, then print the sheet.')); return page; }
-        page.append(el('div', 'font-size:11pt;font-weight:700;', 'US passport photos, 2 x 2 inches. Cut along the grey lines.'));
-        const grid = el('div', 'display:grid;grid-template-columns:repeat(3,2in);gap:0.25in;margin-top:0.25in;');
+        const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+        const page = el('div', 'pp-letter');
+        if (!one) { page.append(el('p', 'pp-l-sub', 'Choose a photo on hatpakha.com/passport-photo-2x2/ first, then print the sheet.')); return page; }
+        const head = el('div', 'pp-l-head');
+        head.append(el('b', '', 'US passport photos'), el('span', 'pp-l-sub', '2 x 2 inches (51 x 51 mm) each. Cut along the crop marks.'));
+        const grid = el('div', 'pp-l-grid');
         for (let i = 0; i < 6; i++) {
-            const cell = el('div', 'width:2in;height:2in;outline:1px dashed #9AA3A9;outline-offset:0;');
-            const im = el('img', 'display:block;width:2in;height:2in;');
+            const cell = el('div', 'pp-l-cell');
+            const im = el('img');
             im.src = one.url;
             im.alt = '';
             cell.append(im);
+            for (const k of ['tl', 'tr', 'bl', 'br']) cell.append(el('i', 'pp-l-mark is-' + k));
             grid.append(cell);
         }
-        page.append(grid);
-        const check = el('div', 'margin-top:0.35in;font-size:9pt;display:flex;align-items:center;gap:0.15in;');
-        check.append(el('span', 'display:inline-block;width:1in;height:0;border-top:2px solid #13212C;'), el('span', '', 'This line should measure exactly 1 inch. If it does not, print again at 100% (Actual size).'));
-        page.append(check, el('div', 'margin-top:0.2in;font-size:8pt;color:#4D5A63;', 'Made on your own device with hatpakha.com/passport-photo-2x2/. Use photo paper. The State Department decides whether a photo is accepted.'));
+        const check = el('div', 'pp-l-check');
+        check.append(el('span', 'pp-l-inch'), el('span', '', 'This line should measure exactly 1 inch. If it does not, print again at 100% (Actual size).'));
+        page.append(head, grid, check, el('p', 'pp-l-sub', 'Use photo paper. The U.S. Department of State decides whether a photo is accepted.'), el('div', 'pp-l-credit', 'hatpakha.com'));
         return page;
     };
     h.printOnly(letter, () => 'letter');
-    $('[data-pp-letter]').addEventListener('click', async () => {
+    root.querySelectorAll('[data-pp-letter]').forEach((b) => b.addEventListener('click', async () => {
+        if (!img) { pick(); return; }
         if (!(await ready())) return;
         try { const i = new Image(); i.src = one.url; await i.decode(); } catch (e) { /* printed anyway */ }
+        await h.fontsReady();
         window.print();
-    });
+    }));
 
     $('[data-pp-again]').addEventListener('click', () => {
         img = null; crop = null; busy++;
         one = null; sheet = null;
-        $('[data-pp-crop]').hidden = true; $('[data-pp-result]').hidden = true; $('[data-pp-empty]').hidden = false;
+        $('[data-pp-crop]').hidden = true; $('[data-pp-result]').hidden = true; $('[data-pp-empty]').hidden = false; $('[data-pp-wait]').hidden = false;
+        $('[data-pp-main-label]').textContent = 'Choose a photo';
+        $('[data-pp-mini]').textContent = '2 x 2 in'; $('[data-pp-mini-sub]').textContent = 'No photo yet';
         out.removeAttribute('src'); sheetOut.removeAttribute('src');
         say('The photo has been removed from this page. Choose another one.');
         root.querySelector('[data-pp-file]').focus();

@@ -1,34 +1,96 @@
-{{-- D376 বাংলা টুলস: every tool, one card each, linking to its own page --}}
+{{-- D376/D433 বাংলা টুলস: the most used tools first on the desk, then every tool by the job it does, each with a small drawing
+     of what it makes; a filter box; every letter the letters tool writes (each has its own page); the English printables.
+     The ItemList data comes from the controller. --}}
+@php
+    $T = \App\Support\Tools::class;
+    $L = \App\Support\Dorkhasto::class;
+    $popular = ['bijoy-converter' => 'বিজয় ⇄ ইউনিকোড, Word ফাইলও', 'bangla-typing' => 'ইংরেজি অক্ষরে লিখুন', 'bangla-application-letter' => 'ছুটির দরখাস্ত থেকে চাকরির আবেদন', 'gpa-calculator' => 'এসএসসি, এইচএসসি, সিজিপিএ'];
+    // every tool in one group, by the job it does (a tool added to Tools::LIST later shows under "আরও")
+    $groups = [
+        'লেখা ও টাইপিং' => ['bangla-typing', 'bijoy-converter', 'unicode-to-bijoy', 'bangla-text-fixer', 'bangla-word-counter', 'bangla-typing-test'],
+        'চিঠি, কার্ড ও ছাপার পাতা' => ['bangla-application-letter', 'bangla-invitation-card', 'bangla-text-on-photo', 'bangla-handwriting-sheet', 'bangla-calendar-pdf'],
+        'হিসাব, তারিখ ও ফর্ম' => ['gpa-calculator', 'bangla-date-converter', 'bangla-age-calculator', 'bangla-number-to-words', 'land-measurement-converter', 'photo-signature-resizer'],
+    ];
+    $rest = array_diff(array_keys($T::LIST), array_merge(...array_values($groups)));
+    if ($rest) {
+        $groups['আরও'] = array_values($rest);
+    }
+    $ids = ['লেখা ও টাইপিং' => 'lekha', 'চিঠি, কার্ড ও ছাপার পাতা' => 'chhapa', 'হিসাব, তারিখ ও ফর্ম' => 'hisab', 'আরও' => 'aro'];
+    $purposes = collect($L::PURPOSES)->groupBy('group', true);
+@endphp
 <x-layouts.app :seo="$seo">
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6">
-        <nav aria-label="ব্রেডক্রাম্ব" class="text-sm text-ink2">
-            <a href="{{ \App\Support\Url::to('/') }}" class="inline-flex min-h-11 items-center underline hover:text-navy">হাতপাখা</a> <span aria-hidden="true">›</span> <span aria-current="page">বাংলা টুলস</span>
-        </nav>
-        <h1 class="mt-1 font-display text-4xl font-extrabold leading-tight sm:text-5xl">বাংলা টুলস</h1>
-        <p class="mt-2 max-w-[70ch] text-ink2">বাংলায় লেখার রোজকার কাজের জন্য: বিনামূল্যে, কিছু ইনস্টল করতে হয় না, আর আপনার লেখা আমাদের কাছে আসে না। <span lang="en">Free Bengali writing tools.</span></p>
-        {{-- UX review: sixteen cards are a long scroll on a phone; the short names first, so a reader who knows what they want taps once --}}
-        <nav aria-label="সব টুল এক নজরে" class="mt-4">
-            <ul class="flex flex-wrap gap-2">
-                @foreach (\App\Support\Tools::LIST as $s => $t)
-                    <li><a href="{{ \App\Support\Tools::url($s) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-3 text-sm font-bold hover:bg-paper">{{ $t['short'] }}</a></li>
+    @vite('resources/js/tools.js')
+    <article class="tl-page" data-tl-hub>
+        <x-tool.head crumb-label="ব্রেডক্রাম্ব" :crumbs="[['হাতপাখা', \App\Support\Url::to('/')], ['বাংলা টুলস', $T::url()]]" h1="বাংলা টুলস"
+            lead="বাংলায় লেখার রোজকার কাজের জন্য: বিনামূল্যে, কিছু ইনস্টল করতে হয় না, আর আপনার লেখা আমাদের কাছে আসে না।" lead-en="Free Bengali writing tools."
+            :facts="[[\App\Support\Bn::num((string) count($T::LIST)).'টি', 'বিনামূল্যে টুল'], [\App\Support\Bn::num((string) count($L::PURPOSES)).'টি', 'দরখাস্ত ও চিঠি'], ['সাইন-আপ নেই', 'লেখা আপনার কাছেই']]">
+            <div class="tl-search">
+                <label for="hub-find" class="tl-sr">টুল খুঁজুন</label>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input id="hub-find" type="search" class="tl-input" placeholder="খুঁজুন: বিজয়, জিপিএ, দরখাস্ত, bijoy…" autocomplete="off" data-tl-filter aria-describedby="hub-find-n">
+            </div>
+            <p id="hub-find-n" class="tl-hint" role="status" data-tl-filter-note></p>
+            <nav aria-label="টুলের ভাগ"><ul class="tl-jump">@foreach ($groups as $g => $s)<li><a href="#{{ $ids[$g] }}">{{ $g }}</a></li>@endforeach<li><a href="#dorkhasto">সব দরখাস্ত ও চিঠি</a></li></ul></nav>
+        </x-tool.head>
+
+        <section class="tl-mat" aria-labelledby="popular-h" data-tl-group>
+            <div class="tl-ruler" aria-hidden="true">@for ($i = 1; $i <= 11; $i++)<span style="left: {{ $i * 120 + 3 }}px">{{ $i }}</span>@endfor</div>
+            <h2 id="popular-h" class="relative z-[1] mb-4 font-display text-xl font-extrabold text-white">সবচেয়ে বেশি খোঁজা</h2>
+            <ul class="tl-shelf relative z-[1]">
+                @foreach ($popular as $s => $line)
+                    @php($t = $T::LIST[$s])
+                    <li data-tl-item data-words="{{ mb_strtolower($t['name'].' '.$t['short'].' '.$t['what'].' '.$t['en']) }}"><a href="{{ $T::url($s) }}"><x-tool.picture :slug="$s" /><b>{{ $t['short'] }}</b><span>{{ $line }}</span></a></li>
                 @endforeach
             </ul>
-        </nav>
-        <ul class="mt-6 grid gap-4 sm:grid-cols-2">
-            @foreach (\App\Support\Tools::LIST as $s => $t)
-                <li><a href="{{ \App\Support\Tools::url($s) }}" class="flex h-full min-h-11 flex-col gap-1 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] hover:bg-paper">
-                    <h2 class="flex items-baseline justify-between gap-2 font-display text-2xl font-extrabold">{{ $t['name'] }}<span aria-hidden="true" class="shrink-0 text-base text-red">খুলুন →</span></h2>
-                    <span class="font-serif text-lg leading-relaxed">{{ $t['what'] }}</span>
-                    <span class="mt-auto hidden pt-1 text-sm text-ink2 sm:block" lang="en">{{ $t['en'] }}</span></a></li>
-            @endforeach
-        </ul>
-        {{-- D432: the English tools are a page of their own; readers here look for them too --}}
-        <a href="{{ \App\Support\Printables::url() }}" lang="en" class="mt-6 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-navy bg-peach-light p-4 hover:bg-paper">
-            <span><b class="block font-display text-xl">Free printables in English</b>Bingo cards, raffle tickets, seating charts, calendars and GPA calculators.</span>
-            <span class="font-extrabold text-red">Open →</span></a>
-        <x-ad-slot spot="tool" :height="250" />
-        <a href="{{ \App\Support\Url::to('/submit') }}" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-tint p-4 text-sky-night">
-            <span><b class="block text-lg">কবিতা বা গল্প লেখেন?</b>হাতপাখায় পাঠান। ছাপা হলে শংসাপত্র আর আপনার নিজের লেখকের পাতা।</span>
-            <span class="flex min-h-11 items-center rounded-full bg-red px-5 font-extrabold text-white">লেখা পাঠান →</span></a>
+        </section>
+
+        @foreach ($groups as $g => $slugs)
+            <section class="tl-group" id="{{ $ids[$g] }}" aria-labelledby="{{ $ids[$g] }}-h" data-tl-group>
+                <h2 class="tl-group-h" id="{{ $ids[$g] }}-h">{{ $g }}</h2>
+                <ul class="tl-tiles">
+                    @foreach ($slugs as $s)
+                        @php($t = $T::LIST[$s])
+                        <li data-tl-item data-words="{{ mb_strtolower($t['name'].' '.$t['short'].' '.$t['what'].' '.$t['en'].' '.$g) }}"><a href="{{ $T::url($s) }}" class="tl-tile"><x-tool.picture :slug="$s" />
+                            <span><b>{{ $t['name'] }}</b><span>{{ $t['what'] }}</span><span class="tl-tile-sub" lang="en">{{ $t['en'] }}</span></span></a></li>
+                    @endforeach
+                </ul>
+            </section>
+            @if ($loop->index === 1)<x-tool.ad spot="tool" />@endif
+        @endforeach
+        <p class="tl-hint mt-6" data-tl-filter-empty hidden>এই কথায় কোনো টুল মিলল না। “বিজয়”, “তারিখ” বা “দরখাস্ত” লিখে দেখুন, বা বাক্সটা খালি করুন।</p>
+
+        {{-- D433: every letter the letters tool writes has its own page; listed here so it is found in one tap --}}
+        <section class="tl-group" id="dorkhasto" aria-labelledby="dorkhasto-h" data-tl-group>
+            <h2 class="tl-group-h" id="dorkhasto-h">দরখাস্ত ও চিঠি: কোনটা লিখবেন <small>নমুনাসহ, বাংলাদেশ ও পশ্চিমবঙ্গের নিয়মে</small></h2>
+            <div class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($L::GROUPS as $key => $gname)
+                    @if ($purposes->has($key))
+                        <div class="border-t border-rule pt-3">
+                            <h3 class="font-display text-base font-bold text-ink2">{{ $gname }}</h3>
+                            <ul class="mt-1">
+                                @foreach ($purposes[$key] as $ps => $p)
+                                    <li data-tl-item data-words="{{ mb_strtolower($p['name'].' দরখাস্ত চিঠি আবেদন application letter') }}"><a href="{{ $L::url($ps) }}" class="tl-next">{{ $p['name'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+        </section>
+
+        {{-- D432/D433: the English tools are a hub of their own; readers here look for them too --}}
+        <section class="tl-group" lang="en" aria-labelledby="en-h">
+            <h2 class="tl-group-h" id="en-h">Free printables in English <small>Bingo, raffle tickets, seating charts, calendars</small></h2>
+            <ul class="tl-tiles">
+                @foreach (['bingo-card-generator', 'raffle-ticket-generator', 'seating-chart-maker'] as $s)
+                    <li><a href="{{ \App\Support\Printables::link($s) }}" class="tl-tile"><x-tool.picture :slug="$s" /><span><b>{{ \App\Support\Printables::LIST[$s]['name'] }}</b><span>{{ \App\Support\Printables::LIST[$s]['what'] }}</span></span></a></li>
+                @endforeach
+            </ul>
+            <a href="{{ \App\Support\Printables::url() }}" class="tl-all">All free printables in English →</a>
+        </section>
+
+        <a href="{{ \App\Support\Url::to('/submit') }}" class="tl-invite mt-12">
+            <span><b>কবিতা বা গল্প লেখেন?</b>হাতপাখায় পাঠান। ছাপা হলে শংসাপত্র আর আপনার নিজের লেখকের পাতা।</span>
+            <span class="tl-invite-go">লেখা পাঠান →</span></a>
     </article>
 </x-layouts.app>

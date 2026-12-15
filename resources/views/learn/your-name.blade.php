@@ -1,97 +1,127 @@
-{{-- D359 "Your name in Bengali" (owner approved the mockup, 2026-12-01): an English tool for anyone in the world. The form
-     works without JavaScript (the name goes in the address); the share card is drawn in the browser like the quote card (D173). --}}
+{{-- D359/D433 "Your name in Bengali" (owner approved the mockup, 2026-12-01; D433 look, "quiet bench, loud paper"): an English
+     tool for anyone in the world. The form works without JavaScript (the name goes in the address); the share card is drawn
+     in the browser like the quote card (D173, resources/js/app.js [data-yn-card]) and lies on the navy mat as the product.
+     With no name yet, the mat shows the card blank, with a line where the name goes (no sample name). --}}
 @php
     $U = fn ($p) => \App\Support\Url::to($p);
     $C = \App\Support\LearnCourse::class;
     $shareUrl = $url.($name !== '' ? '?name='.rawurlencode($name) : '');
+    $crumbs = [['Hatpakha', $U('/')], ['Learn Bengali', $C::url('english')], ['Your name in Bengali', $url]];
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="relative mx-auto max-w-[1120px] px-5 py-8" lang="en">
+    <article class="tl-page" lang="en">
         <x-side-ad :wide="true" />
-        <nav aria-label="Breadcrumb" class="text-sm text-ink2"><a href="{{ $U('/') }}" class="inline-flex min-h-11 items-center underline">Hatpakha</a> › <a href="{{ $C::url('english') }}" class="inline-flex min-h-11 items-center underline">Learn Bengali</a> › <span>Your name in Bengali</span></nav>
-        <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Your name in Bengali</h1>
-        <p class="mt-3 max-w-[60ch] font-serif text-lg leading-relaxed text-ink2">Type your name and see it written in Bengali script, letter by letter. Then share it as a card, or learn to read those letters yourself.</p>
+        <x-tool.head :crumbs="$crumbs" h1="Your name in Bengali"
+            lead="Type your name and see it written in Bengali script, letter by letter. Then share it as a card, or learn to read those letters yourself." />
 
-        <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
-            <section class="rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6" aria-labelledby="yn-form">
+        <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+            <section aria-labelledby="yn-form" class="min-w-0">
                 <form method="GET" action="{{ $url }}" data-md-skip>
-                    <label id="yn-form" for="yn-name" class="text-base font-extrabold">Your name, in English letters</label>
+                    <label id="yn-form" for="yn-name" class="tl-label">Your name, in English letters</label>
                     <div class="mt-2 flex gap-2">
                         <input id="yn-name" name="name" value="{{ $name }}" maxlength="{{ \App\Support\NameScript::MAX }}" autocomplete="given-name" autocapitalize="words" spellcheck="false" required
-                            placeholder="e.g. Olivia" class="h-14 min-w-0 flex-1 rounded-2xl border-2 border-navy bg-paper px-4 text-xl font-semibold focus:border-sky-deep focus:bg-white">
-                        <button class="h-14 flex-none rounded-full bg-red px-6 text-lg font-extrabold text-white">Show</button>
+                            aria-describedby="yn-name-hint" class="tl-input min-w-0 flex-1 !min-h-14 !text-xl">
+                        {{-- the one red button: Show while there is no card; once there is, "Save the card" is --}}
+                        <button class="{{ $result ? 'rounded-full bg-navy px-6 font-display text-lg font-extrabold text-white hover:bg-sky-night' : 'tl-print' }} flex-none !min-h-14">Show</button>
                     </div>
+                    <p id="yn-name-hint" class="tl-hint mt-2">First name, or first and last. Spaces and hyphens are fine.</p>
                 </form>
 
                 @if ($result)
-                    <p class="mt-5 text-center font-serif font-bold leading-[1.25] text-red [font-size:clamp(2.5rem,12vw,5rem)] [overflow-wrap:anywhere]" lang="bn" data-yn-bn>{{ $result['bn'] }}</p>
-                    <p class="mt-1 text-center text-ink2">Reads: <b class="text-navy">{{ \App\Support\NameScript::sound($result['bn']) }}</b>@unless ($result['known']) · <span class="font-semibold">our best guess from the spelling</span>@endunless</p>
-                    @foreach ($result['notes'] as $note)<p class="mt-1 text-center text-sm text-ink2">{{ $note }}</p>@endforeach
-                    <ol class="mt-4 flex flex-wrap justify-center gap-2" aria-label="The letters, one by one">
+                    <p class="mt-6 tl-hint">Reads: <b class="text-base text-navy">{{ \App\Support\NameScript::sound($result['bn']) }}</b>@unless ($result['known']) · our best guess from the spelling @endunless</p>
+                    @foreach ($result['notes'] as $note)<p class="tl-hint mt-1">{{ $note }}</p>@endforeach
+                    <h2 class="tl-label mt-5 block">Letter by letter</h2>
+                    <ol class="mt-2 flex flex-wrap gap-2" aria-label="The letters, one by one">
                         @foreach ($result['tiles'] as [$g, $s, $sign])
                             @if ($g === ' ')<li class="w-3" aria-hidden="true"></li>@continue @endif
-                            <li class="w-[62px] rounded-2xl border-2 {{ $sign ? 'border-dashed' : '' }} border-navy bg-paper px-1 pb-2 pt-1 text-center">
-                                <span class="block font-serif text-3xl leading-snug" lang="bn">{{ $sign && $g !== '্' ? '◌'.$g : $g }}</span>
-                                <span class="block text-xs leading-tight text-ink2">{{ $s }}{{ $sign && $g !== '্' ? ' sign' : '' }}</span>
+                            <li class="grid w-[64px] justify-items-center rounded-lg bg-white px-1 pb-2 pt-1.5 text-center shadow-[0_1px_0_#E8DCCB,0_6px_12px_-8px_rgba(19,33,44,.5)] {{ $sign ? 'outline-1 outline-dashed outline-offset-[-4px] outline-ink2' : '' }}">
+                                <span class="block font-serif text-[2rem] leading-snug text-navy" lang="bn">{{ $sign && $g !== '্' ? '◌'.$g : $g }}</span>
+                                <span class="block text-sm leading-tight text-ink2">{{ $s }}{{ $sign && $g !== '্' ? ' sign' : '' }}</span>
                             </li>
                         @endforeach
                     </ol>
                     @if ($result['others'])
-                        <p class="mt-4 text-base">Not quite how you say it? Other spellings:
-                            @foreach ($result['others'] as $o)<span class="m-1 inline-flex min-h-10 items-center rounded-full border-2 border-navy px-3 font-serif" lang="bn">{{ $o }}</span>@endforeach
+                        <p class="mt-4 text-base text-ink2">Not quite how you say it? Other spellings:
+                            @foreach ($result['others'] as $o)<b class="font-serif text-xl text-navy" lang="bn">{{ $o }}</b>@if (! $loop->last) · @endif @endforeach
                         </p>
                     @endif
-                    <a href="{{ $C::url('english') }}" class="mt-4 block rounded-2xl bg-sky-tint p-4 text-sky-night">
-                        <b class="block">Dashed letters are vowel signs: they never stand alone.</b>
-                        They hang on the letter before them, and ি (i) is even written in front of it. Learn all the letters free, a few minutes a day →</a>
+                    <a href="{{ $C::url('english') }}" class="mt-5 block border-l-[3px] border-sky bg-white px-4 py-3 text-sky-night">
+                        <b class="block font-display">Dashed letters are vowel signs: they never stand alone.</b>
+                        <span class="text-[.9375rem]">They hang on the letter before them, and ি (i) is even written in front of it. Learn all the letters free, a few minutes a day →</span></a>
                 @else
-                    <p class="mt-5 text-center text-ink2">Try one: @foreach (array_slice(\App\Support\NameScript::POPULAR, 0, 4) as $p)<a href="{{ $url }}?name={{ $p }}" class="mx-1 inline-flex min-h-11 items-center font-bold text-sky-night underline">{{ $p }}</a>@endforeach</p>
+                    <p class="mt-5 text-ink2">Try one:
+                        @foreach (array_slice(\App\Support\NameScript::POPULAR, 0, 4) as $p)<a href="{{ $url }}?name={{ $p }}" class="mx-1 inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">{{ $p }}</a>@endforeach</p>
                 @endif
+                <p class="tl-privacy">Your name is not stored: it only stays in this page's address.</p>
             </section>
 
             @if ($result)
                 {{-- the share card, drawn in the browser; without JavaScript the WhatsApp link still works --}}
-                <section class="grid justify-items-center gap-3" aria-label="Share your name" data-yn-card data-bn="{{ $result['bn'] }}" data-en="{{ $name }}" data-url="{{ $shareUrl }}">
-                    <canvas width="1080" height="1080" class="aspect-square w-full max-w-[380px] rounded-3xl bg-peach-light" data-yn-canvas role="img" aria-label="{{ $name }} in Bengali: {{ $result['bn'] }}"></canvas>
-                    <div class="grid w-full max-w-[380px] grid-cols-2 gap-2">
-                        <button type="button" data-yn-download class="flex min-h-12 items-center justify-center rounded-full bg-red px-3 font-extrabold text-white">Save the card</button>
-                        <a href="https://wa.me/?text={{ rawurlencode('My name in Bengali: '.$result['bn'].' — '.$shareUrl) }}" rel="noopener" target="_blank" class="flex min-h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-extrabold">Send on WhatsApp</a>
+                <div class="min-w-0 -mx-4 sm:mx-0" data-yn-card data-bn="{{ $result['bn'] }}" data-en="{{ $name }}" data-url="{{ $shareUrl }}">
+                    <x-tool.mat label="Your name card" :inches="6">
+                        <div class="tl-front tl-paper mx-auto w-full max-w-[400px]">
+                            <canvas width="1080" height="1080" class="block aspect-square w-full rounded-sm bg-peach-light" data-yn-canvas role="img" aria-label="{{ $name }} in Bengali: {{ $result['bn'] }}"></canvas>
+                        </div>
+                    </x-tool.mat>
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 sm:px-0">
+                        <x-tool.print-button icon="download" data-yn-download>Save the card</x-tool.print-button>
+                        <a href="https://wa.me/?text={{ rawurlencode('My name in Bengali: '.$result['bn'].' — '.$shareUrl) }}" rel="noopener" target="_blank" class="tl-textbtn">Send on WhatsApp</a>
+                        <p data-yn-msg class="tl-hint basis-full" role="status"></p>
                     </div>
-                    <p data-yn-msg class="text-sm text-ink2" role="status"></p>
-                </section>
+                </div>
+            @else
+                {{-- the card, blank: where your name will go --}}
+                <div class="min-w-0 -mx-4 sm:mx-0">
+                    <x-tool.mat label="Your name card, blank until you type a name" :inches="6">
+                        <div class="tl-front tl-paper relative mx-auto aspect-square w-full max-w-[400px] overflow-hidden rounded-sm bg-peach-light" aria-hidden="true">
+                            <svg viewBox="0 0 400 400" class="absolute inset-0 size-full" aria-hidden="true">
+                                @foreach (range(0, 357, 7) as $a)
+                                    <path d="M415 -15 L{{ round(415 + 207 * cos(deg2rad($a)), 1) }} {{ round(-15 + 207 * sin(deg2rad($a)), 1) }} A207 207 0 0 1 {{ round(415 + 207 * cos(deg2rad($a + 7)), 1) }} {{ round(-15 + 207 * sin(deg2rad($a + 7)), 1) }} Z" fill="{{ ($a / 7) % 2 ? '#F08D90' : '#CB1B32' }}"/>
+                                @endforeach
+                                <circle cx="415" cy="-15" r="74" fill="#EFC08D"/>
+                                <text x="30" y="63" font-family="Galada, 'Anek Bangla', sans-serif" font-size="24" fill="#CB1B32">আমার নাম বাংলায়</text>
+                                <rect x="30" y="200" width="300" height="2" fill="#4D5A63" opacity=".6"/>
+                                <text x="31" y="236" font-family="'Anek Bangla', sans-serif" font-size="17" font-weight="700" fill="#4D5A63">Your name, in Bengali</text>
+                                <rect x="0" y="344" width="400" height="56" fill="#13212C"/>
+                                <text x="30" y="381" font-family="Galada, 'Anek Bangla', sans-serif" font-size="24" fill="#FFFBF4">হাতপাখা</text>
+                            </svg>
+                        </div>
+                    </x-tool.mat>
+                    <p class="tl-hint px-4 pt-3 sm:px-0">Type a name and press Show: your card is drawn here, ready to save or send.</p>
+                </div>
             @endif
         </div>
 
         {{-- D359/D361: the first ad only after the tool and the card; on the empty page (just the form) it would be on the first screen, so it waits for the explanation below --}}
-        @if ($result)<x-ad-slot spot="english" :height="250" />@endif
+        @if ($result)<x-tool.ad spot="english" />@endif
 
-        <h2 class="mt-10 font-display text-3xl font-extrabold">How English names become Bengali</h2>
-        <div class="mt-4 grid gap-6 sm:grid-cols-3">
-            <div class="border-t-4 border-red pt-2"><h3 class="text-lg font-extrabold">Sounds, not spelling</h3><p class="mt-1 text-ink2">Bengali writes what you hear. "Sophia" and "Sofia" are both <span lang="bn" class="font-serif">সোফিয়া</span>.</p></div>
-            <div class="border-t-4 border-red pt-2"><h3 class="text-lg font-extrabold">Some sounds need a stand-in</h3><p class="mt-1 text-ink2">Bengali has no "v" or "z" of its own: v becomes <span lang="bn" class="font-serif">ভ</span> (bh), z becomes <span lang="bn" class="font-serif">জ</span> (j). "F" is written <span lang="bn" class="font-serif">ফ</span>.</p></div>
-            <div class="border-t-4 border-red pt-2"><h3 class="text-lg font-extrabold">Vowels attach to letters</h3><p class="mt-1 text-ink2">After a consonant, a vowel becomes a small sign on it. "Li" is <span lang="bn" class="font-serif">লি</span>: the sign ি comes first on paper, but is read after the ল.</p></div>
+        <div class="tl-after">
+            <h2 class="tl-h2">How English names become Bengali</h2>
+            <ol class="tl-steps tl-cols-3">
+                <li><h3>Sounds, not spelling</h3><p class="leading-relaxed text-ink2">Bengali writes what you hear. "Sophia" and "Sofia" are both <span lang="bn" class="font-serif text-navy">সোফিয়া</span>.</p></li>
+                <li><h3>Some sounds need a stand-in</h3><p class="leading-relaxed text-ink2">Bengali has no "v" or "z" of its own: v becomes <span lang="bn" class="font-serif text-navy">ভ</span> (bh), z becomes <span lang="bn" class="font-serif text-navy">জ</span> (j). "F" is written <span lang="bn" class="font-serif text-navy">ফ</span>.</p></li>
+                <li><h3>Vowels attach to letters</h3><p class="leading-relaxed text-ink2">After a consonant, a vowel becomes a small sign on it. "Li" is <span lang="bn" class="font-serif text-navy">লি</span>: the sign ি comes first on paper, but is read after the ল.</p></li>
+            </ol>
         </div>
 
-        @unless ($result)<x-ad-slot spot="english" :height="250" />@endunless
-        <h2 class="mt-10 font-display text-3xl font-extrabold">Popular names in Bengali</h2>
-        <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        @unless ($result)<x-tool.ad spot="english" />@endunless
+        <h2 class="tl-h2">Popular names in Bengali</h2>
+        <ul class="grid grid-cols-1 gap-x-8 min-[420px]:grid-cols-2 lg:grid-cols-4">
             @foreach ($popular as $en => $bn)
-                <li><a href="{{ $url }}?name={{ $en }}" class="flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 border-rule px-3 py-2 hover:border-navy"><span>{{ $en }}</span><b class="font-serif text-xl" lang="bn">{{ $bn }}</b></a></li>
+                <li><a href="{{ $url }}?name={{ $en }}" class="group flex min-h-12 items-baseline justify-between gap-3 border-t border-rule py-2.5 text-navy">
+                    <span class="font-display group-hover:underline group-hover:underline-offset-4">{{ $en }}</span><b class="font-serif text-xl" lang="bn">{{ $bn }}</b></a></li>
             @endforeach
         </ul>
 
-        @if (\App\Support\NameEnglish::pages()->isNotEmpty())<p class="mt-4"><a href="{{ \App\Support\NameEnglish::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">Choosing a name? Bengali baby names with meanings →</a></p>@endif
+        @if (\App\Support\NameEnglish::pages()->isNotEmpty())<a href="{{ \App\Support\NameEnglish::url() }}" class="tl-next mt-3">Choosing a name? Bengali baby names with meanings →</a>@endif
         {{-- D359: the second ad, between whole sections, after the reader has their name and the examples --}}
-        <x-ad-slot spot="english" :height="250" />
+        <x-tool.ad spot="english" />
 
-        <section class="mt-10 rounded-3xl bg-peach-light p-5 sm:p-6">
-            <h2 class="font-display text-2xl font-extrabold">Want to read Bengali yourself?</h2>
-            <p class="mt-2 font-serif text-lg leading-relaxed">Hatpakha's free course teaches the whole script with English instructions, a few minutes a day, for children and grown-ups. No account needed.</p>
-            <div class="mt-4 flex flex-wrap gap-3">
-                <a href="{{ $C::url('english') }}" class="inline-flex min-h-12 items-center rounded-full bg-red px-5 font-extrabold text-white">How Bengali writing works →</a>
-                <a href="{{ $C::url('charts/alphabet/print') }}" class="inline-flex min-h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-extrabold">Printable alphabet chart</a>
-            </div>
-        </section>
-        <p class="mt-6 text-sm text-ink2">Your name is not stored: it only stays in this page's address. Common names follow the spelling Bengali newspapers use; any other name is spelt by its sound.</p>
+        <a href="{{ $C::url('english') }}" class="tl-invite">
+            <span><b>Want to read Bengali yourself?</b>Hatpakha's free course teaches the whole script with English instructions, a few minutes a day, for children and grown-ups. No account needed.</span>
+            <span class="tl-invite-go">How Bengali writing works →</span>
+        </a>
+        <p class="mt-4"><a href="{{ $C::url('charts/alphabet/print') }}" class="tl-next">Printable alphabet chart →</a></p>
+        <p class="tl-about">Common names follow the spelling Bengali newspapers use; any other name is spelt by its sound. Made by <b>Hatpakha</b>, an online literary magazine published since 2012 (ISSN 2321-3035).</p>
     </article>
 </x-layouts.app>

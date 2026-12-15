@@ -1,12 +1,18 @@
-// D393: printable calendar with US holidays (resources/views/printables/printable-calendar.blade.php). The server draws the
-// year (Sunday start, federal holidays); this script redraws it for the reader's choices and builds the printed sheets:
-// the year on one portrait page and/or a landscape page per month. Holidays come from the page's JSON (App\Support\UsHolidays).
+// D393/D433: printable calendar with US holidays (resources/views/printables/printable-calendar.blade.php). The page's JSON
+// holds the year's marked days (App\Support\UsHolidays). This script draws the printed pages in millimetres, in the site's
+// fonts (look: resources/css/tools/us-calendar.css): the year on one page and/or a landscape page per month. The preview
+// on the mat and the layout thumbnails are the same pages, scaled. Only fixed words and the JSON's names reach the page,
+// through .textContent.
+import '../../css/tools/us-calendar.css';
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const KEY = 'hp.uscal';
+const PX = 96 / 25.4;   // CSS pixels in a millimetre
 
-/** Inside the margins of each paper (mm): [portrait width, portrait height]; landscape swaps them. Margins are 10 mm. */
-const PAPER = { letter: [195.9, 259.4], a4: [190, 277] };
+/** The printable area inside printOnly's 11 mm margins (mm, portrait [w, h]); a little is kept back so nothing spills. */
+export const AREA = { letter: [192, 254], a4: [186, 272] };
+const PAPER_NAME = { letter: 'US Letter', a4: 'A4' };
 
 /** The cells of a month: null for the blanks before the 1st, then 1..n, then blanks to fill the last week. */
 export function monthCells(year, month, weekStart) {
@@ -20,13 +26,22 @@ export function monthCells(year, month, weekStart) {
 }
 
 const ymd = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-
-function el(tag, cls, text) {
+const el = (tag, cls = '', text = null) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
+    if (text !== null) e.textContent = text;
     return e;
-}
+};
+
+// the hatpakha fan (the logo's hand-fan, as in resources/views/components/fan.blade.php): a fixed drawing, no user text
+const FAN = (() => {
+    let d = '';
+    for (let k = 0; k < 16; k++) {
+        const p = (a) => `${(100 + 98 * Math.cos(a)).toFixed(2)} ${(100 + 98 * Math.sin(a)).toFixed(2)}`;
+        d += `<path d="M100 100 L${p(Math.PI + Math.PI * k / 16)} A98 98 0 0 1 ${p(Math.PI + Math.PI * (k + 1) / 16)} Z" fill="${k % 2 ? '#F08D90' : '#CB1B32'}"/>`;
+    }
+    return `<svg class="ucp-fan" viewBox="0 0 200 100" aria-hidden="true">${d}<path d="M62 100 A38 38 0 0 1 138 100 Z" fill="#EFC08D"/></svg>`;
+})();
 
 export function init(root, h) {
     const data = JSON.parse(root.querySelector('[data-uc-data]').textContent);
@@ -37,175 +52,213 @@ export function init(root, h) {
         week: saved.week === 1 ? 1 : 0,
         marks: ['federal', 'all', 'none'].includes(saved.marks) ? saved.marks : 'federal',
         paper: saved.paper === 'a4' ? 'a4' : 'letter',
+        ink: saved.ink === true,
     };
-    const controls = root.querySelector('[data-uc-controls]');
-    const screen = root.querySelector('[data-uc-screen]');
-    controls.hidden = false;
+    const $ = (s) => root.querySelector(s);
+    const $$ = (s) => [...root.querySelectorAll(s)];
 
-    const marksOn = (y, m, d) => {
+    const marksOn = (m, d) => {
         if (st.marks === 'none') return [];
-        return (data.days[ymd(y, m, d)] || []).filter((x) => st.marks === 'all' || x[1] !== 'other');
+        return (data.days[ymd(year, m, d)] || []).filter((x) => st.marks === 'all' || x[1] !== 'other');
     };
     const kindOf = (marks) => (marks.some((x) => x[1] === 'federal') ? 'fed' : marks.some((x) => x[1] === 'observed') ? 'obs' : marks.length ? 'oth' : '');
     const weekdays = (len) => Array.from({ length: 7 }, (_, i) => WD[(i + st.week) % 7].slice(0, len));
+    const isWeekend = (col) => [0, 6].includes((col + st.week) % 7);
 
-    /** the small month: on screen, and on the year page */
-    function mini(m, { screenCard }) {
-        const box = el('div', screenCard ? 'uc-m rounded-2xl border-2 border-rule bg-white p-2' : 'ucp-mm');
-        box.append(el('h3', screenCard ? 'text-center font-display text-lg font-extrabold' : 'ucp-mn', MONTHS[m]));
-        const g = el('div', screenCard ? 'uc-g mt-1 text-sm' : 'ucp-mg');
-        weekdays(1).forEach((w) => { const s = el('span', screenCard ? 'uc-wd' : 'ucp-wd', w); s.setAttribute('aria-hidden', 'true'); g.append(s); });
-        monthCells(year, m, st.week).forEach((d) => {
-            if (d === null) { g.append(el('span')); return; }
-            const marks = marksOn(year, m, d);
-            const k = kindOf(marks);
-            const s = el('span', k ? (screenCard ? 'uc-' : 'ucp-') + k : '', String(d));
-            if (marks.length) s.title = marks.map((x) => x[0]).join(', ');
+    // ---- the pages (mm) ----
+    const page = (land) => {
+        const [w, hh] = AREA[st.paper];
+        const p = el('section', 'ucp-page' + (land ? ' is-land' : '') + (st.ink ? ' is-ink' : ''));
+        p.style.width = `${land ? hh : w}mm`;
+        p.style.height = `${land ? w : hh}mm`;
+        return p;
+    };
+
+    /** a small month: on the year page, and the previous / next month on a month page */
+    function mini(y, m, marked) {
+        const box = el('div', 'ucp-mm');
+        box.append(el('div', 'ucp-mn', MONTHS[(m + 12) % 12]));
+        const g = el('div', 'ucp-mg');
+        weekdays(1).forEach((w, i) => g.append(el('span', 'ucp-wd' + (isWeekend(i) ? ' is-we' : ''), w)));
+        monthCells(y, m, st.week).forEach((d, i) => {
+            const s = el('span', isWeekend(i % 7) ? 'is-we' : '');
+            if (d !== null) {
+                const k = marked ? kindOf(marksOn(m, d)) : '';
+                const n = el('i', k ? 'is-' + k : '', String(d));
+                s.append(n);
+            }
             g.append(s);
         });
         box.append(g);
         return box;
     }
 
-    function drawScreen() {
-        screen.replaceChildren(...MONTHS.map((_, m) => mini(m, { screenCard: true })));
+    function credit() {
+        return el('footer', 'ucp-credit', 'hatpakha.com');
     }
 
-    function foot() {
-        const f = el('footer', 'ucp-foot');
-        const img = el('img', 'ucp-logo');
-        img.src = data.logo || '/images/logo-wordmark.png';
-        img.alt = 'Hatpakha';
-        f.append(img, el('span', '', 'Free printable calendars at ' + data.site + '/printable-calendar/'));
-        return f;
-    }
-
-    // one orientation for the whole print (Chromium shrinks every page when portrait and landscape are mixed):
-    // the year alone prints portrait; with the months, everything is landscape and the year is four months wide
-    const land = () => st.layout !== 'year';
-
-    function yearPage() {
-        const p = el('section', 'ucp-page ' + (land() ? 'ucp-land ucp-yland' : 'ucp-port'));
+    function yearPage(land) {
+        const p = page(land);
+        p.classList.add('ucp-year-page');
         const head = el('header', 'ucp-head');
-        head.append(el('b', 'ucp-year', String(year)), el('span', 'ucp-sub', st.marks === 'none' ? 'Calendar' : 'Calendar · US holidays'));
+        const left = el('div', 'ucp-head-l');
+        left.append(el('b', 'ucp-year', String(year)));
+        const sub = el('div', 'ucp-sub');
+        sub.append(el('span', 'ucp-kick', 'Calendar'), el('span', '', st.marks === 'none' ? `January to December ${year}` : 'With US federal holidays'));
+        left.append(sub);
+        head.append(left);
+        head.insertAdjacentHTML('beforeend', FAN);   // a fixed drawing, no user text
         p.append(head);
         const grid = el('div', 'ucp-yg');
-        MONTHS.forEach((_, m) => grid.append(mini(m, { screenCard: false })));
+        MONTHS.forEach((_, m) => grid.append(mini(year, m, true)));
         p.append(grid);
         if (st.marks !== 'none') {
             const list = el('ul', 'ucp-hl');
             Object.keys(data.days).sort().forEach((day) => {
                 data.days[day].filter((x) => st.marks === 'all' || x[1] !== 'other').forEach(([name, kind]) => {
                     const [, mm, dd] = day.split('-').map(Number);
-                    const li = el('li', 'ucp-' + (kind === 'federal' ? 'fedt' : kind === 'observed' ? 'obst' : 'otht'));
-                    li.append(el('b', '', MONTHS[mm - 1].slice(0, 3) + ' ' + dd), document.createTextNode(' ' + name));
+                    const li = el('li', 'is-' + (kind === 'federal' ? 'fed' : kind === 'observed' ? 'obs' : 'oth'));
+                    li.append(el('b', '', `${MONTHS[mm - 1].slice(0, 3)} ${dd}`), el('span', '', name));
                     list.append(li);
                 });
             });
             p.append(list);
+            const key = el('p', 'ucp-key');
+            key.append(el('span', 'is-fed', 'Federal holiday'), el('span', 'is-obs', 'Day off when a holiday falls on a weekend'));
+            if (st.marks === 'all') key.append(el('span', 'is-oth', 'Popular day, offices open'));
+            p.append(key);
         }
-        p.append(foot());
+        p.append(credit());
         return p;
     }
 
     function monthPage(m) {
-        const p = el('section', 'ucp-page ucp-land');
+        const p = page(true);
+        p.classList.add('ucp-month-page');
         const head = el('header', 'ucp-head');
-        head.append(el('b', 'ucp-month', MONTHS[m]), el('span', 'ucp-year2', String(year)));
+        const left = el('div', 'ucp-head-l');
+        left.append(el('b', 'ucp-month', MONTHS[m]), el('b', 'ucp-year2', String(year)));
+        const side = el('div', 'ucp-side');
+        side.append(mini(m === 0 ? year - 1 : year, m === 0 ? 11 : m - 1, false), mini(m === 11 ? year + 1 : year, m === 11 ? 0 : m + 1, false));
+        head.append(left, side);
         p.append(head);
         const cells = monthCells(year, m, st.week);
         const g = el('div', 'ucp-big');
-        g.style.gridTemplateRows = `7mm repeat(${cells.length / 7}, 1fr)`;
+        g.style.gridTemplateRows = `7mm repeat(${cells.length / 7}, minmax(0, 1fr))`;
         weekdays(9).forEach((w) => g.append(el('span', 'ucp-bwd', w)));
-        cells.forEach((d) => {
-            const c = el('div', 'ucp-cell' + (d === null ? ' ucp-empty' : ''));
+        cells.forEach((d, i) => {
+            const c = el('div', 'ucp-cell' + (d === null ? ' is-out' : '') + (isWeekend(i % 7) ? ' is-we' : ''));
             if (d !== null) {
-                const marks = marksOn(year, m, d);
+                const marks = marksOn(m, d);
                 const k = kindOf(marks);
-                c.append(el('b', 'ucp-num' + (k === 'fed' || k === 'obs' ? ' ucp-red' : ''), String(d)));
-                marks.forEach(([name, kind]) => c.append(el('span', 'ucp-hn ucp-' + kind, name)));
+                c.append(el('b', 'ucp-num' + (k ? ' is-' + k : ''), String(d)));
+                const names = el('div', 'ucp-names');
+                marks.forEach(([name, kind]) => names.append(el('span', 'is-' + (kind === 'federal' ? 'fed' : kind === 'observed' ? 'obs' : 'oth'), name)));
+                if (marks.length) c.append(names);
             }
             g.append(c);
         });
-        p.append(g, foot());
+        p.append(g, credit());
         return p;
     }
 
-    const sheet = el('div', 'ucp');
-    const style = el('style');
-    document.head.append(style);
-    function buildPrint() {
-        const [w, hgt] = PAPER[st.paper];
-        const pages = [];
-        if (st.layout !== 'months') pages.push(yearPage());
-        if (st.layout !== 'year') MONTHS.forEach((_, m) => pages.push(monthPage(m)));
-        sheet.replaceChildren(...pages);
-        const size = st.paper === 'a4' ? 'A4' : 'letter';
-        // printOnly (tools.js) hides the page and prints the sheet; this rule comes after its @page and sets the orientation
-        style.textContent = `
-            @page { size: ${size} ${land() ? 'landscape' : 'portrait'}; margin: 10mm; }
-            .ucp { color: #13212C; font-family: var(--font-sans); }
-            .ucp-page { box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
-            .ucp-page:last-child { break-after: auto; }
-            .ucp-port { width: ${w}mm; height: ${hgt - 1}mm; }
-            .ucp-land { width: ${hgt}mm; height: ${w - 1}mm; }
-            .ucp-yland .ucp-yg { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2mm 7mm; }
-            .ucp-yland .ucp-year { font-size: 30pt; } .ucp-yland .ucp-mg { font-size: 8.5pt; line-height: 1.4; }
-            .ucp-yland .ucp-hl { columns: 4; font-size: 7pt; }
-            .ucp-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: .8mm solid #CB1B32; padding-bottom: 1.5mm; }
-            .ucp-year { font-family: var(--font-display); font-size: 40pt; font-weight: 800; line-height: 1; }
-            .ucp-sub { font-size: 12pt; font-weight: 700; color: #4D5A63; }
-            .ucp-month { font-family: var(--font-display); font-size: 30pt; font-weight: 800; line-height: 1; }
-            .ucp-year2 { font-family: var(--font-display); font-size: 24pt; font-weight: 800; color: #CB1B32; line-height: 1; }
-            .ucp-yg { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 3mm 6mm; margin-top: 3mm; }
-            .ucp-mm { min-height: 0; }
-            .ucp-mn { font-family: var(--font-display); font-size: 12pt; font-weight: 800; margin: 0 0 1mm; color: #12304A; }
-            .ucp-mg { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 9pt; line-height: 1.55; font-variant-numeric: tabular-nums; }
-            .ucp-wd { font-size: 7pt; font-weight: 800; color: #4D5A63; border-bottom: .2mm solid #E8DCCB; }
-            .ucp-fed { background: #CB1B32; color: #fff; border-radius: 9999px; font-weight: 800; }
-            .ucp-obs { box-shadow: inset 0 0 0 .35mm #CB1B32; border-radius: 9999px; font-weight: 800; }
-            .ucp-mg .ucp-fed, .ucp-mg .ucp-obs { justify-self: center; box-sizing: border-box; min-width: 1.75em; padding: 0 .2em; }
-            .ucp-oth { text-decoration: underline; text-decoration-color: #1A86C2; text-underline-offset: .6mm; }
-            .ucp-hl { columns: 3; column-gap: 6mm; margin: 2mm 0 0; padding: 2mm 0 0; list-style: none; font-size: 7.6pt; line-height: 1.45; border-top: .2mm solid #E8DCCB; }
-            .ucp-hl li { break-inside: avoid; } .ucp-hl b { display: inline-block; min-width: 11mm; }
-            .ucp-fedt b, .ucp-obst b { color: #CB1B32; } .ucp-otht { color: #4D5A63; }
-            .ucp-big { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 3mm; border-left: .3mm solid #4D5A63; border-top: .3mm solid #4D5A63; }
-            .ucp-bwd { display: flex; align-items: center; justify-content: center; background: #13212C; color: #fff; font-size: 9pt; font-weight: 800; border-right: .3mm solid #4D5A63; }
-            .ucp-cell { border-right: .3mm solid #4D5A63; border-bottom: .3mm solid #4D5A63; padding: 1.2mm 1.6mm; overflow: hidden; display: flex; flex-direction: column; gap: .4mm; }
-            .ucp-empty { background: #FFFBF4; }
-            .ucp-num { font-size: 13pt; font-weight: 800; line-height: 1; } .ucp-red { color: #CB1B32; }
-            .ucp-hn { font-size: 7.5pt; line-height: 1.2; } .ucp-hn.ucp-federal, .ucp-hn.ucp-observed { color: #CB1B32; font-weight: 700; } .ucp-hn.ucp-other { color: #4D5A63; }
-            .ucp-foot { display: flex; align-items: center; justify-content: space-between; gap: 4mm; margin-top: 2.5mm; font-size: 8pt; color: #4D5A63; }
-            .ucp-logo { height: 6mm; width: auto; }
-            @media screen { [data-print-copy].ucp { display: none !important; } }`;
+    // one orientation for the whole print (Chromium shrinks every page when portrait and landscape are mixed): the year
+    // alone prints portrait; with the months everything is landscape and the year is four months wide
+    const land = () => st.layout !== 'year';
+    const pagesFor = (layout = st.layout) => {
+        const out = [];
+        if (layout !== 'months') out.push(() => yearPage(layout !== 'year'));
+        if (layout !== 'year') MONTHS.forEach((_, m) => out.push(() => monthPage(m)));
+        return out;
+    };
+    const printDoc = () => {
+        const doc = el('div', 'ucp');
+        doc.append(...pagesFor().map((f) => f()));
+        return doc;
+    };
+
+    // ---- the screen: the pages scaled onto the mat, and into the thumbnails ----
+    /** put a page into a box, scaled to the box's width; the box takes the page's shape */
+    function fitInto(box, pg) {
+        const wrap = el('div', 'uc-fit');
+        wrap.append(pg);
+        box.replaceChildren(wrap);
+        const scale = () => {
+            const pw = parseFloat(pg.style.width) * PX;
+            const ph = parseFloat(pg.style.height) * PX;
+            const k = (box.clientWidth || 1) / pw;
+            pg.style.transform = `scale(${k})`;
+            wrap.style.height = `${ph * k}px`;
+        };
+        scale();
+        return scale;
     }
 
-    function press() {
-        root.querySelectorAll('[data-uc-layout]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ucLayout === st.layout)));
-        root.querySelectorAll('[data-uc-week]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.ucWeek) === st.week)));
-        root.querySelectorAll('[data-uc-marks]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ucMarks === st.marks)));
-        root.querySelectorAll('[data-uc-paper]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ucPaper === st.paper)));
-    }
-    function update() {
+    const stack = $('[data-uc-stack]');
+    const front = $('[data-uc-front]');
+    const behind = $('[data-uc-behind]');
+    const sheetEl = $('[data-uc-mini]');
+    let scalers = [];
+    const rescale = () => scalers.forEach((f) => f());
+
+    function draw() {
+        const pages = pagesFor();
+        const first = pages[0]();
+        const isLand = land() || st.layout === 'months';
+        const [w, hh] = AREA[st.paper];
+        stack.style.aspectRatio = isLand ? `${hh} / ${w}` : `${w} / ${hh}`;
+        stack.style.setProperty('--uc-ar', (isLand ? hh / w : w / hh).toFixed(4));
+        stack.classList.toggle('is-land', isLand);
+        scalers = [fitInto(front, first)];
+        first.setAttribute('role', 'img');
+        first.setAttribute('aria-label', st.layout === 'months' ? `January ${year}, the first of 12 monthly pages` : `The ${year} calendar on one page`);
+        behind.hidden = pages.length < 2;
+        if (pages.length > 1) scalers.push(fitInto(behind, pages[1]()));
+        for (const b of $$('[data-uc-thumb]')) {
+            const k = b.dataset.ucThumb;
+            const pg = k === 'months' ? monthPage(0) : yearPage(k === 'both');
+            b.classList.toggle('is-land', k !== 'year');
+            scalers.push(fitInto(b, pg));
+        }
+
+        // the small real sheet under the preview, and the words
+        const n = pages.length;
+        sheetEl.className = 'tl-sheet uc-mini' + (st.paper === 'a4' ? ' is-a4' : '') + (isLand ? ' is-land' : '');
+        const cells = st.layout === 'year' ? 12 : 35;
+        sheetEl.style.gridTemplateColumns = `repeat(${st.layout === 'year' ? 3 : 7}, 1fr)`;
+        sheetEl.replaceChildren(...Array.from({ length: cells }, (_, i) => el('i', st.marks !== 'none' && (st.layout === 'year' ? i % 5 === 0 : [0, 18, 30].includes(i)) ? 'is-red' : '')));
+        const pname = PAPER_NAME[st.paper];
+        const counts = { year: `1 page: all of ${year}`, months: `12 pages, January to December ${year}`, both: `13 pages: ${year} on one page, then each month` };
+        $('[data-uc-count]').textContent = counts[st.layout];
+        const marksLine = st.marks === 'none' ? 'A blank calendar, no days marked.'
+            : st.ink ? 'Federal holidays are circled; a dotted ring marks the day off when a holiday falls on a weekend.'
+                : 'Federal holidays are filled in red; a red ring marks the day off when a holiday falls on a weekend.';
+        $('[data-uc-count-sub]').textContent = `${pname}, ${isLand ? 'printed sideways' : 'portrait'}${st.layout !== 'year' ? ', with room to write in every day' : ''}. ${marksLine}`;
+        $('[data-uc-print-label]').textContent = { year: `Print the ${year} calendar`, months: 'Print 12 monthly pages', both: 'Print all 13 pages' }[st.layout];
+        $('[data-uc-mini-sub]').textContent = `${n} page${n > 1 ? 's' : ''}, ${st.paper === 'a4' ? 'A4' : 'Letter'}`;
         h.store.set(KEY, st);
-        press();
-        drawScreen();
-        buildPrint();
     }
 
-    root.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b || !root.contains(b)) return;
-        if (b.dataset.ucLayout) st.layout = b.dataset.ucLayout;
-        else if (b.dataset.ucWeek) st.week = Number(b.dataset.ucWeek);
-        else if (b.dataset.ucMarks) st.marks = b.dataset.ucMarks;
-        else if (b.dataset.ucPaper) st.paper = b.dataset.ucPaper;
-        else if (b.hasAttribute('data-uc-print')) { buildPrint(); window.print(); return; }
-        else return;
-        update();
+    h.printOnly(printDoc, () => st.paper, () => (land() ? 'landscape' : 'portrait'));
+    $('[data-uc-print]').addEventListener('click', async () => {
+        await h.fontsReady();   // the pages print in the site's own fonts
+        window.print();
     });
 
-    h.printOnly(() => sheet, () => st.paper);
-    addEventListener('beforeprint', () => document.head.append(style));   // after printOnly's own @page rule
-    update();
+    // ---- the controls ----
+    const radios = { 'uc-layout': ['layout', String], 'uc-week': ['week', Number], 'uc-marks': ['marks', String], 'uc-paper': ['paper', String] };
+    for (const [name, [key, cast]] of Object.entries(radios)) {
+        $$(`input[name="${name}"]`).forEach((r) => {
+            r.checked = r.value === String(st[key]);
+            r.addEventListener('change', () => { if (r.checked) { st[key] = cast(r.value); draw(); } });
+        });
+    }
+    const ink = $('[data-uc-ink]');
+    ink.checked = st.ink;
+    ink.addEventListener('change', () => { st.ink = ink.checked; draw(); });
+
+    if (typeof ResizeObserver === 'function') new ResizeObserver(rescale).observe(stack);
+    else addEventListener('resize', rescale);
+    draw();
+    h.fontsReady().then(rescale);
 }

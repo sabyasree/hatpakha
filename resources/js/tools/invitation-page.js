@@ -2,6 +2,7 @@
 // every design drawn as paths (D387, invitation-designs.js; no images). Nothing is sent; the draft stays in this browser (h.store).
 import { OCCASIONS, fitFont, parts, switchOccasion, designAfter, OLD_DESIGNS, firstLetter, designOrder, SUGGEST } from './invitation.js';
 import DESIGNS, { drawCard } from './invitation-designs.js';
+import '../../css/tools/invitation.css';
 
 const SIZES = { card: [1080, 1528], square: [1080, 1080] };
 const FONT = { hand: "'Galada', 'Anek Bangla', cursive", serif: "'Noto Serif Bengali', serif", sans: "'Anek Bangla', sans-serif" };
@@ -22,11 +23,29 @@ export function init(root, h) {
 
     const save = () => h.store.set('hp.invite', { ...st, fields });
     const fill = () => { for (const i of inputs) i.value = fields[i.dataset.invField] ?? ''; };
-    const press = (attr, v) => root.querySelectorAll(`[data-inv-${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(`data-inv-${attr}`) === v)));
+    // D433: the choices are real radios (design picker, size, paper) and a select (occasion); the script only marks the chosen one
+    const press = (attr, v) => {
+        if (attr === 'occasion') { $('[data-inv-occasion-select]').value = v; return; }
+        const r = root.querySelector(`input[name="inv-${attr}"][value="${v}"]`);
+        if (r) r.checked = true;
+    };
     const labels = () => {
         const o = OCCASIONS[st.occasion];
-        $('[data-inv-names-label]').textContent = o.names;
+        $('[data-inv-names-field] .tl-label').textContent = o.names;
         $('#inv-names').placeholder = o.namesHint;
+    };
+    // the words on the mat and in the phone's print bar: which design, what size, what paper
+    const behind = $('[data-inv-behind]');
+    const sayCard = () => {
+        const d = `নকশা: ${DESIGNS[st.design].label}`;
+        const [W, H] = SIZES[st.size];
+        const paper = st.paper === 'a5' ? 'A5' : 'A4';
+        $('[data-inv-count]').textContent = d;
+        $('[data-inv-count-sub]').textContent = `ছবি ${h.bn(W).replace(/,/g, '')}×${h.bn(H).replace(/,/g, '')} পিক্সেল, WhatsApp-এ পাঠানোর মাপ। ছাপা হবে ${paper} কাগজে।`;
+        $('[data-inv-mini]').textContent = d;
+        $('[data-inv-mini-sub]').textContent = `${st.size === 'square' ? 'চৌকো' : 'লম্বা'} কার্ড · ${paper}`;
+        root.classList.toggle('inv-is-square', st.size === 'square');
+        $('[data-inv-sheet]').classList.toggle('is-a5', st.paper === 'a5');
     };
 
     // ---- the card, and a small picture of it in every design ----
@@ -51,6 +70,11 @@ export function init(root, h) {
         g.setTransform(1, 0, 0, 1, 0, 0);
         const fits = drawCard(g, W, H, st.design, list, opts());
         canvas.setAttribute('aria-label', `আপনার নিমন্ত্রণপত্র (নকশা: ${DESIGNS[st.design].label}): ` + list.map(([, v]) => v).join(', '));
+        // the second card behind it on the mat: the same card, small
+        const bw = 270; const bh = Math.round(bw * H / W);
+        if (behind.width !== bw || behind.height !== bh) { behind.width = bw; behind.height = bh; }
+        behind.getContext('2d').drawImage(canvas, 0, 0, bw, bh);
+        sayCard();
         return fits;
     };
     // the small pictures: drawn a little after the big card, so typing stays quick
@@ -76,34 +100,31 @@ export function init(root, h) {
     // the occasion's own designs first in the row (D390), marked so a reader sees which suit it
     const arrange = () => {
         const order = designOrder(st.occasion); const own = SUGGEST[st.occasion] ?? [];
-        root.querySelectorAll('[data-inv-design]').forEach((b) => {
+        root.querySelectorAll('input[data-inv-design]').forEach((b) => {
             const k = b.dataset.invDesign;
-            b.style.order = String(order.indexOf(k));
-            b.querySelector('[data-inv-suits]')?.toggleAttribute('hidden', !own.includes(k));
+            const card = b.closest('.tl-pick');
+            card.style.order = String(order.indexOf(k));
+            card.querySelector('[data-inv-suits]')?.toggleAttribute('hidden', !own.includes(k));
         });
-    };
-    // the chosen design in view inside its row (never scrolls the page itself)
-    const showChosen = () => {
-        const row = $('[data-inv-designs]'); const b = row?.querySelector(`[data-inv-design="${st.design}"]`);
-        if (row && b) row.scrollLeft = b.offsetLeft - row.clientWidth / 2 + b.offsetWidth / 2;
     };
 
     // ---- inputs ----
     fill(); labels();
     press('occasion', st.occasion); press('design', st.design); press('size', st.size); press('paper', st.paper);
     for (const i of inputs) i.addEventListener('input', () => { fields[i.dataset.invField] = i.value; redraw(); });
-    root.querySelectorAll('[data-inv-occasion]').forEach((b) => b.addEventListener('click', () => {
-        const to = b.dataset.invOccasion;
+    $('[data-inv-occasion-select]').addEventListener('change', (e) => {
+        const to = OCCASIONS[e.target.value] ? e.target.value : 'biye';
         fields = switchOccasion(fields, st.occasion, to);
         st.occasion = to;
         const was = st.design; st.design = designAfter(st, to);
-        press('occasion', to); press('design', st.design); arrange(); showChosen(); labels(); fill(); redraw();
+        press('design', st.design); arrange(); labels(); fill(); redraw();
         msg.textContent = `${OCCASIONS[to].label}: শিরোনাম আর আমন্ত্রণের কথা বসানো হয়েছে (আপনার নিজের লেখা থাকলে সেটাই আছে)` + (was !== st.design ? `, নকশা “${DESIGNS[st.design].label}”` : '') + '। দরকারমতো বদলে নিন।';
-    }));
-    for (const [attr, key] of [['design', 'design'], ['size', 'size'], ['paper', 'paper']]) {
-        root.querySelectorAll(`[data-inv-${attr}]`).forEach((b) => b.addEventListener('click', () => {
-            st[key] = b.getAttribute(`data-inv-${attr}`); if (attr === 'design') st.picked = true;
-            press(attr, st[key]); redraw();
+    });
+    for (const key of ['design', 'size', 'paper']) {
+        root.querySelectorAll(`input[name="inv-${key}"]`).forEach((b) => b.addEventListener('change', () => {
+            if (!b.checked) return;
+            st[key] = b.value; if (key === 'design') st.picked = true;
+            sayCard(); redraw();
         }));
     }
     $('[data-inv-reset]').addEventListener('click', () => {
@@ -116,10 +137,10 @@ export function init(root, h) {
     // ---- share, save, print ----
     const fileName = () => `invitation-card-${st.size === 'square' ? '1080x1080' : '1080x1528'}.png`;
     $('[data-inv-share]').addEventListener('click', async () => { await draw(); h.shareCanvas(canvas, fileName(), '', msg); });
-    $('[data-inv-save]').addEventListener('click', async () => {
+    root.querySelectorAll('[data-inv-save]').forEach((b) => b.addEventListener('click', async () => {
         await draw();
-        canvas.toBlob((b) => { if (b) { h.download(b, fileName()); msg.textContent = 'ছবিটি নামানো হয়েছে। WhatsApp-এ পাঠান বা দোকানে ছাপাতে দিন।'; } }, 'image/png');
-    });
+        canvas.toBlob((blob) => { if (blob) { h.download(blob, fileName()); msg.textContent = 'ছবিটি নামানো হয়েছে। WhatsApp-এ পাঠান বা দোকানে ছাপাতে দিন।'; } }, 'image/png');
+    }));
     // a printed <canvas> copy is blank, so the print shows a picture of it; A5 sets its own page (after printOnly's own style)
     h.printOnly(() => {
         const box = document.createElement('div');
@@ -133,15 +154,16 @@ export function init(root, h) {
     const page = document.createElement('style');
     document.head.append(page);
     addEventListener('beforeprint', () => { page.textContent = st.paper === 'a5' ? '@page { size: A5; margin: 8mm; }' : ''; });
-    $('[data-inv-print]').addEventListener('click', async () => {
+    root.querySelectorAll('[data-inv-print]').forEach((b) => b.addEventListener('click', async () => {
+        await h.fontsReady();
         await draw();
         const warm = new Image(); warm.src = canvas.toDataURL('image/png');
         try { await warm.decode(); } catch (e) { /* print anyway */ }
         msg.textContent = st.paper === 'a5' ? 'ছাপার সময় কাগজ A5 বেছে নিন (না থাকলে A4-এ ছাপুন, পরে কেটে নিন)।' : 'A4 কাগজে ছাপা হবে।';
         print();
-    });
+    }));
 
     document.fonts.ready.then(() => { draw(); drawThumbs(); });
-    arrange(); showChosen();
+    arrange(); sayCard();
     draw(); drawThumbs();
 }

@@ -1,9 +1,10 @@
-{{-- D393 Bingo card generator: classic 1-75 bingo or the reader's own words, made in the browser (resources/js/tools/bingo.js,
-     checked by tests/js/bingo.check.mjs; the page script is resources/js/tools/bingo-page.js). Nothing typed is sent anywhere.
+{{-- D393/D433 Bingo card generator: classic 1-75 bingo or the reader's own words, made in the browser (rules and the sheet
+     layout in resources/js/tools/bingo.js, checked by tests/js/bingo.check.mjs; the page script is
+     resources/js/tools/bingo-page.js, the card's look resources/css/tools/bingo.css). Nothing typed is sent anywhere.
      The column ranges below are the standard US 75-ball game: B 1-15, I 16-30, N 31-45, G 46-60, O 61-75.
      D432: the themed pages (/bridal-shower-bingo/ and others, App\Support\Printables::OWN_WORDS) render this same view with
      their own words file as $words: they open in "My own words" with the theme's 'start' list in the box, show the theme's
-     lists first, its h1, lead and guide. The plain /bingo-card-generator/ page is unchanged. --}}
+     lists first, its h1, lead and guide. D433: the page in the tool pages' new look ("quiet bench, loud paper"). --}}
 @php
     $lists = (require resource_path('printables/bingo-card-generator.php'))['lists'];
     $themes = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo'];
@@ -14,150 +15,155 @@
         $lists = [$theme['start'] => $lists[$theme['start']]] + $lists;
         $start = $lists[$theme['start']];
         $startTitle = $start[2] ?? ucwords($start[0]).' Bingo';
-        $h1 = $theme['h1'];
     }
-    $chip = 'flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-paper aria-pressed:bg-navy aria-pressed:text-white';
-    $field = 'mt-1 min-h-11 w-full rounded-xl border-2 border-rule bg-paper px-3 text-base focus:border-sky-deep focus:bg-white';
-    $label = 'text-sm font-extrabold text-ink2';
-    $th = 'border-2 border-rule bg-peach-light px-3 py-2 text-left font-extrabold';
-    $td = 'border-2 border-rule px-3 py-2';
+    $listTitle = fn ($k, $list) => $list[2] ?? (in_array($k, ['preprimer', 'primer'], true) ? 'Sight Word Bingo' : ucwords($list[0]).' Bingo');
+    $mode = $theme ? 'words' : 'classic';
+    $count = $theme['count'] ?? 12;
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => $slug])
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="bingo" lang="en"
-        @if ($theme) data-bg-theme="{{ $slug }}" data-bg-start="{{ $theme['start'] }}" data-bg-cards="{{ $theme['count'] ?? 12 }}" @endif>
+    <article class="tl-page" data-tool="bingo" lang="en"
+        @if ($theme) data-bg-theme="{{ $slug }}" data-bg-start="{{ $theme['start'] }}" data-bg-cards="{{ $count }}" @endif>
         <x-side-ad :wide="true" />
-        @include('printables.partials.head', ['lead' => $theme['lead'] ?? 'Print bingo cards with numbers 1–75 or your own words: baby shower, classroom sight words, Christmas, road trip or any party. Up to 100 cards, every one different, with a caller\'s sheet.'])
+        @include('printables.partials.head', $theme
+            ? ['h1' => $theme['h1'], 'lead' => $theme['lead'], 'facts' => [['1–100', 'cards, all different'], ['1, 2 or 4', 'to a page'], ['Free', 'nothing is sent to us']]]
+            : ['h1' => 'Bingo Card Generator', 'h1More' => 'Free Printable Bingo Cards',
+                'lead' => 'Numbers 1–75 or your own words for a baby shower, classroom or party: every card different, with a caller\'s sheet.',
+                'facts' => [['1–100', 'cards, all different'], ['75 numbers', 'or your own words'], ['Free', 'nothing is sent to us']]])
 
-        <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <div class="flex min-w-0 flex-col gap-4">
-                <noscript><p class="font-bold text-red">The cards are made in your browser: please turn on JavaScript.</p></noscript>
-                <div role="group" aria-labelledby="bg-mode" class="flex flex-wrap gap-2">
-                    <span id="bg-mode" class="w-full {{ $label }}">What goes on the cards</span>
-                    <button type="button" data-bg-mode="classic" aria-pressed="{{ $theme ? 'false' : 'true' }}" class="{{ $chip }}">Numbers 1–75</button>
-                    <button type="button" data-bg-mode="words" aria-pressed="{{ $theme ? 'true' : 'false' }}" class="{{ $chip }}">My own words</button>
-                </div>
-
-                <div data-bg-words @unless ($theme) hidden @endunless class="flex flex-col gap-3">
-                    <div>
-                        <p class="{{ $label }}">Start from a list <span class="font-normal">(then change it as you like)</span></p>
-                        <div class="mt-1 flex flex-wrap gap-2">
-                            @foreach ($lists as $k => $list)
-                                <button type="button" data-bg-list="{{ $k }}" data-title="{{ $list[2] ?? (in_array($k, ['preprimer', 'primer']) ? 'Sight Word Bingo' : ucwords($list[0]).' Bingo') }}" data-words="{{ implode('|', $list[1]) }}" class="min-h-11 rounded-full border-2 border-rule px-3 text-sm font-bold text-navy hover:border-navy">{{ $list[0] }}</button>
-                            @endforeach
+        <x-tool.bench>
+            <x-slot:desk>
+                <x-tool.mat label="Preview of your bingo cards">
+                    <div class="tl-behind tl-paper bc-w bc-behind" data-bg-behind aria-hidden="true"></div>
+                    {{-- the space is kept before the script draws the card (no layout shift) --}}
+                    <div class="tl-front tl-paper bc-w bc-front" data-bg-front style="aspect-ratio: 0.8"></div>
+                    <x-slot:sheet>
+                        <div class="tl-sheet is-land" data-bg-sheet aria-hidden="true"></div>
+                        <div>
+                            <p class="tl-count" data-bg-count-line aria-live="polite">{{ $count }} cards, all different</p>
+                            <p class="tl-count-sub" data-bg-count-sub></p>
                         </div>
-                    </div>
-                    <div>
-                        <label for="bg-in" class="{{ $label }}">Your words <span class="font-normal">(one per line)</span></label>
-                        <textarea id="bg-in" data-bg-in rows="7" maxlength="12000" spellcheck="true" placeholder="{{ $theme ? implode("\n", array_slice($start[1], 0, 3)) : "Diapers\nBaby bottle\nRattle" }}" class="mt-1 w-full resize-y rounded-xl border-2 border-rule bg-paper p-3 text-base leading-relaxed focus:border-sky-deep focus:bg-white">{{ $theme ? implode("\n", $start[1]) : '' }}</textarea>
-                        <p data-bg-count class="text-sm font-bold" aria-live="polite"></p>
-                    </div>
-                    <div role="group" aria-labelledby="bg-size" class="flex flex-wrap gap-2">
-                        <span id="bg-size" class="w-full {{ $label }}">Card size</span>
-                        @foreach ([5, 4, 3] as $n)
-                            <button type="button" data-bg-size="{{ $n }}" aria-pressed="{{ $n === 5 ? 'true' : 'false' }}" class="{{ $chip }}">{{ $n }} × {{ $n }}</button>
-                        @endforeach
-                    </div>
+                    </x-slot:sheet>
+                </x-tool.mat>
+                <x-tool.print-bar>
+                    <x-slot:mini><b data-bg-mini>{{ $count }} cards</b><span data-bg-mini-sub></span></x-slot:mini>
+                    <x-tool.print-button data-bg-print><span data-bg-print-label>Print {{ $count }} cards</span></x-tool.print-button>
+                    <button type="button" class="tl-textbtn" data-bg-print-caller>Print the caller's sheet only</button>
+                    <x-slot:note>To keep a PDF, choose “Save as PDF” as the printer. Set the scale to 100% and turn off headers and footers.</x-slot:note>
+                </x-tool.print-bar>
+            </x-slot:desk>
+
+            <noscript><p class="font-bold text-red">The cards are made in your browser: please turn on JavaScript.</p></noscript>
+
+            <x-tool.section n="1" title="What goes on the cards">
+                <x-tool.segmented name="bg-mode" label="Squares" :options="['classic' => 'Numbers 1–75', 'words' => 'My own words']" :value="$mode" />
+
+                <div data-bg-words @unless ($theme) hidden @endunless class="bc-words">
+                    <x-tool.field for="bg-lists" label="Start from a list" hint="Then change the words in the box as you like.">
+                        <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+                            <select id="bg-lists" data-bg-lists aria-describedby="bg-lists-hint" class="tl-input min-w-0 flex-1 basis-56">
+                                @foreach ($lists as $k => $list)
+                                    <option value="{{ $k }}" data-bg-list="{{ $k }}" data-title="{{ $listTitle($k, $list) }}" data-words="{{ implode('|', $list[1]) }}">{{ $list[0] }} ({{ count($list[1]) }})</option>
+                                @endforeach
+                            </select>
+                            <button type="button" class="tl-textbtn" data-bg-use>Use this list</button>
+                        </div>
+                    </x-tool.field>
+                    <x-tool.field for="bg-in" label="Your words" optional="(one per line)">
+                        <textarea id="bg-in" data-bg-in rows="7" maxlength="12000" spellcheck="true" aria-describedby="bg-in-count" placeholder="One word or short phrase on each line" class="tl-input bc-text">{{ $theme ? implode("\n", $start[1]) : '' }}</textarea>
+                        <p id="bg-in-count" data-bg-count class="tl-hint" aria-live="polite"></p>
+                        <p data-bg-msg class="tl-hint font-bold text-red" role="status"></p>
+                        <p data-bg-long class="tl-hint" aria-live="polite"></p>
+                    </x-tool.field>
+                    <x-tool.segmented name="bg-size" label="Card size" :options="[5 => '5 × 5', 4 => '4 × 4', 3 => '3 × 3']" :value="5" hint="5 × 5 needs 24 words with the FREE square, 4 × 4 needs 16, 3 × 3 needs 8." />
                 </div>
 
-                <div>
-                    <label for="bg-title" class="{{ $label }}">Title on each card <span class="font-normal">(optional)</span></label>
-                    <input id="bg-title" data-bg-title type="text" maxlength="40" placeholder="{{ $theme ? $startTitle : 'Baby Shower Bingo' }}" @if ($theme) value="{{ $startTitle }}" @endif class="{{ $field }}">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="bg-count" class="{{ $label }}">Number of cards</label>
-                        <input id="bg-count" data-bg-count-in type="number" inputmode="numeric" min="1" max="100" value="{{ $theme['count'] ?? 12 }}" class="{{ $field }}">
-                    </div>
-                    <div>
-                        <label for="bg-seed" class="{{ $label }}">Set number</label>
-                        <div class="flex gap-2">
-                            <input id="bg-seed" data-bg-seed type="text" inputmode="numeric" maxlength="6" autocomplete="off" class="{{ $field }} min-w-0">
-                            <button type="button" data-bg-new class="mt-1 min-h-11 shrink-0 rounded-full border-2 border-navy px-3 text-sm font-bold hover:bg-paper" aria-label="New set of cards">New</button>
+                <x-tool.field for="bg-title" label="Title on each card" optional="(optional)" hint="Left empty, the cards say “Bingo”.">
+                    <input id="bg-title" data-bg-title type="text" maxlength="40" autocomplete="off" placeholder="Printed at the top of every card" aria-describedby="bg-title-hint" @if ($theme) value="{{ $startTitle }}" @endif class="tl-input">
+                </x-tool.field>
+            </x-tool.section>
+
+            <x-tool.section n="2" title="How many">
+                <div class="tl-row2">
+                    <x-tool.stepper id="bg-count" label="Number of cards" :min="1" :max="100" :step="10" :value="$count" less="Ten fewer" more="Ten more" data-bg-count-in />
+                    <x-tool.field for="bg-seed" label="Set number">
+                        <div class="flex items-center gap-4">
+                            <input id="bg-seed" data-bg-seed type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="bg-seed-hint" class="tl-input tl-num min-w-0 flex-1">
+                            <button type="button" class="tl-textbtn" data-bg-new aria-label="New set of cards">New set</button>
                         </div>
-                    </div>
+                    </x-tool.field>
                 </div>
-                <div role="group" aria-labelledby="bg-per" class="flex flex-wrap gap-2">
-                    <span id="bg-per" class="w-full {{ $label }}">Cards per page</span>
-                    @foreach ([1, 2, 4] as $n)
-                        <button type="button" data-bg-per="{{ $n }}" aria-pressed="{{ $n === 2 ? 'true' : 'false' }}" class="{{ $chip }}">{{ $n }}</button>
+                <p class="tl-hint -mt-2" id="bg-seed-hint">It is printed on every card. The same set number with the same words prints the same cards again.</p>
+            </x-tool.section>
+
+            <x-tool.section n="3" title="Look and paper">
+                <x-tool.picker name="bg-style" label="Design">
+                    @foreach (['color' => 'Colour', 'ink' => 'Ink saver'] as $k => $l)
+                        <x-tool.pick :value="$k" :label="$l" :checked="$k === 'color'"><div class="bc-w" data-bg-thumb="{{ $k }}" style="aspect-ratio: 0.8"></div></x-tool.pick>
                     @endforeach
+                </x-tool.picker>
+                <div class="tl-row2 tl-keep">
+                    <x-tool.segmented name="bg-per" label="Cards per page" :options="[1 => '1', 2 => '2', 4 => '4']" :value="2" />
+                    <x-tool.segmented name="bg-paper" label="Paper" :options="['letter' => 'Letter', 'a4' => 'A4']" value="letter" />
                 </div>
-                <div role="group" aria-labelledby="bg-paper" class="flex flex-wrap gap-2">
-                    <span id="bg-paper" class="w-full {{ $label }}">Paper</span>
-                    <button type="button" data-bg-paper="letter" aria-pressed="true" class="{{ $chip }}">US Letter</button>
-                    <button type="button" data-bg-paper="a4" aria-pressed="false" class="{{ $chip }}">A4</button>
-                </div>
+                <p class="tl-hint -mt-2 mb-2">2 to a page prints sideways, one card on each half. 1 to a page gives big squares for young children.</p>
                 <div>
-                    <label class="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" data-bg-free checked class="h-6 w-6"> FREE space in the middle</label>
-                    <p data-bg-free-note class="text-sm text-ink2" hidden>A 4 × 4 card has no middle square, so it has no free space.</p>
-                    <label class="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" data-bg-caller checked class="h-6 w-6"> Add the caller's sheet after the cards</label>
+                    <x-tool.switch id="bg-free" label="FREE square in the middle" hint="The centre square counts for every player." data-bg-free :checked="true">
+                        <p data-bg-free-note class="tl-hint" hidden>A 4 × 4 card has no middle square, so it has no FREE square.</p>
+                    </x-tool.switch>
+                    <x-tool.switch id="bg-caller" label="Caller's sheet after the cards" hint="Every number or word with a box to tick, in slips you can cut apart." data-bg-caller :checked="true" />
                 </div>
-            </div>
-
-            <div class="flex min-w-0 flex-col gap-3">
-                <p class="{{ $label }}" data-bg-info aria-live="polite">Preview</p>
-                <div data-bg-box class="overflow-hidden rounded-2xl border-2 border-rule bg-paper p-2">
-                    <div data-bg-scale class="origin-top-left"><div data-bg-preview></div></div>
-                </div>
-                <p data-bg-msg class="min-h-6 font-bold text-red" role="status"></p>
-                <div class="grid gap-2 sm:grid-cols-2">
-                    <button type="button" data-bg-print class="flex min-h-11 items-center justify-center rounded-full bg-red px-5 font-extrabold text-white">Print cards</button>
-                    <button type="button" data-bg-print-caller class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper">Print caller's sheet only</button>
-                </div>
-                <p class="text-sm text-ink2">To keep a PDF, choose <b>Save as PDF</b> as the printer. Turn off the browser's own headers and footers in the print window for a clean page.</p>
-            </div>
-        </div>
+                <x-tool.privacy>Your words stay in this browser for your next visit. Nothing is sent to us.</x-tool.privacy>
+                <x-tool.more-actions>
+                    <button type="button" class="tl-textbtn" data-bg-print-caller>Print the caller's sheet only</button>
+                </x-tool.more-actions>
+            </x-tool.section>
+        </x-tool.bench>
 
         {{-- D432: the ready-made themes, so readers of any bingo page find them --}}
-        <nav aria-labelledby="bg-themes" class="mt-5 rounded-2xl border-2 border-rule bg-white p-4">
-            <h2 id="bg-themes" class="font-display text-xl font-extrabold">{{ $theme ? 'More bingo themes' : 'Ready-made themes' }}</h2>
-            <ul class="mt-2 flex flex-wrap gap-2">
-                @foreach ($themes as $t)
-                    @continue($t === $slug)
-                    <li><a href="{{ \App\Support\Printables::url($t) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-paper">{{ \App\Support\Printables::LIST[$t]['name'] }}</a></li>
-                @endforeach
-                @if ($theme)
-                    <li><a href="{{ \App\Support\Printables::url('bingo-card-generator') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-paper">Any words or numbers 1–75</a></li>
-                @endif
-            </ul>
+        <nav aria-labelledby="bg-themes" class="bc-themes print:hidden">
+            <x-tool.related :heading="$theme ? 'More bingo themes' : 'Ready-made themes'" heading-id="bg-themes"
+                :items="collect($themes)->reject(fn ($t) => $t === $slug)->map(fn ($t) => ['slug' => $t, 'href' => \App\Support\Printables::url($t), 'name' => \App\Support\Printables::LIST[$t]['name'], 'what' => \App\Support\Printables::LIST[$t]['what']])
+                    ->when($theme, fn ($c) => $c->push(['slug' => 'bingo-card-generator', 'href' => \App\Support\Printables::url('bingo-card-generator'), 'name' => 'Any words or numbers 1–75', 'what' => 'The bingo card generator: classic number bingo, or any word list of your own.']))->values()->all()" />
         </nav>
 
-        @include('printables.partials.guide')
+        @include('printables.partials.guide', ['h1' => $theme['h1'] ?? 'Bingo Card Generator'])
 
         @if ($theme)
             @foreach ($theme['guide'] as [$heading, $paras, $items])
-                <h2 class="mt-10 font-display text-3xl font-extrabold">{{ $heading }}</h2>
-                @foreach ($paras as $para)
-                    <p class="mt-2 max-w-[70ch] font-serif text-lg leading-relaxed">{{ $para }}</p>
-                @endforeach
-                @if ($items)
-                    <ul class="mt-2 max-w-[70ch] list-disc space-y-1 pl-6 font-serif text-lg leading-relaxed">
-                        @foreach ($items as [$b, $text])<li><b>{{ $b }}:</b> {{ $text }}</li>@endforeach
-                    </ul>
-                @endif
+                <h2 class="tl-h2">{{ $heading }}</h2>
+                <div class="tl-prose">
+                    @foreach ($paras as $para)<p>{{ $para }}</p>@endforeach
+                    @if ($items)
+                        <ul>@foreach ($items as [$b, $text])<li><b>{{ $b }}:</b> {{ $text }}</li>@endforeach</ul>
+                    @endif
+                </div>
             @endforeach
         @else
-        <h2 class="mt-10 font-display text-3xl font-extrabold">The numbers on a classic bingo card</h2>
-        <p class="mt-2 max-w-[70ch] font-serif text-lg leading-relaxed">American bingo halls and home sets use 75 balls. Each column of the card draws its five numbers from its own range, so a caller says the letter with the number ("B 7", "O 68") and players know where to look.</p>
-        <div class="mt-3 overflow-x-auto">
-            <table class="w-full max-w-xl border-collapse bg-white text-base">
-                <thead><tr><th class="{{ $th }}">Column</th><th class="{{ $th }}">Numbers</th><th class="{{ $th }}">On each card</th></tr></thead>
-                <tbody>
-                    @foreach ([['B', 1, 15], ['I', 16, 30], ['N', 31, 45], ['G', 46, 60], ['O', 61, 75]] as [$l, $a, $b])
-                        <tr><td class="{{ $td }} font-extrabold">{{ $l }}</td><td class="{{ $td }}">{{ $a }}–{{ $b }}</td><td class="{{ $td }}">{{ $l === 'N' ? '4 numbers and the FREE space' : '5 numbers' }}</td></tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        <h3 class="mt-6 font-display text-2xl font-extrabold">Ways to win</h3>
-        <ul class="mt-2 max-w-[70ch] list-disc space-y-1 pl-6 font-serif text-lg leading-relaxed">
-            <li><b>A line:</b> five in a row across, down or corner to corner. The FREE space counts.</li>
-            <li><b>Four corners:</b> the four corner squares.</li>
-            <li><b>Blackout</b> (or cover-all): every square on the card. It takes the longest, so it suits a last game or a big prize.</li>
-        </ul>
-        <p class="mt-2 max-w-[70ch] font-serif text-lg leading-relaxed">Agree on the pattern before you start. For a classroom or a baby shower, a line is quick and keeps everyone playing.</p>
+            <h2 class="tl-h2">The numbers on a classic bingo card</h2>
+            <div class="tl-prose">
+                <p>American bingo halls and home sets use 75 balls. Each column of the card draws its five numbers from its own range, so a caller says the letter with the number ("B 7", "O 68") and players know where to look.</p>
+            </div>
+            <div class="bc-table">
+                <table>
+                    <thead><tr><th scope="col">Column</th><th scope="col">Numbers</th><th scope="col">On each card</th></tr></thead>
+                    <tbody>
+                        @foreach ([['B', 1, 15], ['I', 16, 30], ['N', 31, 45], ['G', 46, 60], ['O', 61, 75]] as [$l, $a, $b])
+                            <tr><td><b>{{ $l }}</b></td><td class="tl-num">{{ $a }}–{{ $b }}</td><td>{{ $l === 'N' ? '4 numbers and the FREE space' : '5 numbers' }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="tl-prose">
+                <h3 class="tl-h3">Ways to win</h3>
+                <ul>
+                    <li><b>A line:</b> five in a row across, down or corner to corner. The FREE space counts.</li>
+                    <li><b>Four corners:</b> the four corner squares.</li>
+                    <li><b>Blackout</b> (or cover-all): every square on the card. It takes the longest, so it suits a last game or a big prize.</li>
+                </ul>
+                <p>Agree on the pattern before you start. For a classroom or a baby shower, a line is quick and keeps everyone playing.</p>
+            </div>
         @endif
 
         @include('printables.partials.faq')

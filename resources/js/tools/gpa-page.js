@@ -1,6 +1,7 @@
 // D380 জিপিএ ক্যালকুলেটর: the page (resources/views/tools/gpa-calculator.blade.php). The rules are in ./gpa.js.
 // Entries are kept in this browser only (h.store), one set per mode. User text is only ever set as .value or .textContent.
 import { sscGpa, cgpa, resolve, num, SSC, UGC } from './gpa.js';
+import '../../css/tools/gpa.css';
 
 const KEY = { ssc: 'hp.gpa.ssc', uni: 'hp.gpa.uni', mode: 'hp.gpa.mode' };
 const sscBlank = () => ({ rows: Array.from({ length: 9 }, () => ({ name: '', marks: '', grade: '' })), fourth: { on: true, name: '', marks: '', grade: '' } });
@@ -63,8 +64,8 @@ export function init(root, h) {
         const del = li.querySelector('[data-gpa-del]');
         if (!removable) {
             del.remove();
-            // no × button: on a phone the name takes the whole first line
-            li.querySelector('[data-gpa-f="name"]').parentElement.classList.add('max-sm:col-span-3');
+            // no × button: the name takes its room
+            li.classList.add('gp-fixed');
         }
         else del.addEventListener('click', () => {
             const list = data[kind].rows;
@@ -155,6 +156,8 @@ export function init(root, h) {
         }
         out.textContent = value;
         mini.textContent = value;
+        $('[data-gpa-mini-sub]').textContent = done ? line : 'নম্বর দিন';
+        out.classList.toggle('gp-empty', value === '–');
         grade.textContent = line;
         work.replaceChildren(...lines.map(item));
         if (!done) summary = '';
@@ -164,13 +167,14 @@ export function init(root, h) {
     function setMode(m) {
         mode = m;
         h.store.set(KEY.mode, m);
-        root.querySelectorAll('[data-gpa-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gpaMode === m)));
+        const r = root.querySelector(`input[name="gpa-mode"][value="${m}"]`);
+        if (r) r.checked = true;
         root.querySelectorAll('[data-gpa-panel]').forEach((p) => { p.hidden = p.dataset.gpaPanel !== m; });
         msg.textContent = '';
         show();
     }
 
-    root.querySelectorAll('[data-gpa-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.gpaMode)));
+    root.querySelectorAll('input[name="gpa-mode"]').forEach((b) => b.addEventListener('change', () => { if (b.checked) setMode(b.value); }));
     root.querySelectorAll('[data-gpa-add]').forEach((b) => b.addEventListener('click', () => {
         const kind = b.dataset.gpaAdd;
         const list = data[kind].rows;
@@ -190,14 +194,14 @@ export function init(root, h) {
     }));
     $('[data-gpa-copy]').addEventListener('click', (e) => {
         if (!summary) { msg.textContent = 'আগে নম্বর বা গ্রেড দিন, তারপর কপি করুন।'; return; }
-        h.copy(`${summary}\nহিসাব: হাতপাখা জিপিএ ক্যালকুলেটর ${location.origin}${location.pathname}`, $('[data-gpa-grade]'), msg, e.currentTarget);
+        h.copy(`${summary}\nহিসাব: হাতপাখা জিপিএ ক্যালকুলেটর ${location.origin}${location.pathname}`, $('[data-gpa-grade]'), msg, e.currentTarget.querySelector('span') ?? e.currentTarget);
     });
-    $('[data-gpa-reset]').addEventListener('click', () => {
+    root.querySelectorAll('[data-gpa-reset]').forEach((b) => b.addEventListener('click', () => {
         if (!confirm(mode === 'ssc' ? 'এসএসসি/এইচএসসির সব নম্বর মুছে যাবে। মুছবেন?' : 'সিজিপিএর সব কোর্স আর নম্বর মুছে যাবে। মুছবেন?')) return;
         data[mode] = mode === 'ssc' ? sscBlank() : uniBlank();
         save(); build(mode); show();
         msg.textContent = 'সব মুছে দেওয়া হয়েছে।';
-    });
+    }));
 
     build('ssc'); build('uni');
     setMode(mode);

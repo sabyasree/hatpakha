@@ -25,12 +25,17 @@ class NameTracingTest extends TestCase
     public function test_the_tool_has_its_choices(): void
     {
         $html = $this->get('/name-tracing-worksheet/')->getContent();
-        foreach (['data-nt-names', 'data-nt-case="cap"', 'data-nt-case="upper"', 'data-nt-case="lower"', 'data-nt-size="large"', 'data-nt-size="medium"',
-            'data-nt-size="small"', 'data-nt-rows', 'data-nt-blank', 'data-nt-header', 'data-nt-paper="letter"', 'data-nt-paper="a4"', 'data-nt-print', 'data-nt-pages'] as $hook) {
+        // D433: the choices are real radios (segmented controls) named nt-case, nt-size, nt-blank and nt-paper
+        foreach (['data-nt-names', 'name="nt-case" value="cap"', 'name="nt-case" value="upper"', 'name="nt-case" value="lower"', 'name="nt-size" value="large"',
+            'name="nt-size" value="medium"', 'name="nt-size" value="small"', 'data-nt-rows', 'data-nt-blank', 'data-nt-header', 'name="nt-paper" value="letter"',
+            'name="nt-paper" value="a4"', 'data-nt-print', 'data-nt-pages', 'data-nt-start'] as $hook) {
             $this->assertStringContainsString($hook, $html, $hook);
         }
+        $this->assertSame(1, substr_count($html, 'class="tl-print"'));
         // Letter first, for the USA; no cursive (the site has no cursive font)
-        $this->assertMatchesRegularExpression('/data-nt-paper="letter" aria-pressed="true"/', $html);
+        $this->assertMatchesRegularExpression('/name="nt-paper" value="letter"[^>]*checked>/', $html);
+        // no invented sample name on the page or in its script (D433: an empty sheet is practice paper)
+        $this->assertStringNotContainsString('Emma', file_get_contents(resource_path('js/tools/name-tracing-page.js')));
         $this->assertStringNotContainsString('data-nt-style', $html);
     }
 
@@ -53,9 +58,8 @@ class NameTracingTest extends TestCase
     {
         // the same writing spaces and row counts as SIZES in resources/js/tools/name-tracing.js (checked there too)
         $html = $this->get('/name-tracing-worksheet/')->getContent();
-        foreach (['24 mm (about 0.94 in)</td><td class="border-2 border-rule px-3 py-2">5</td><td class="border-2 border-rule px-3 py-2">6',
-            '18 mm (about 0.71 in)</td><td class="border-2 border-rule px-3 py-2">7</td><td class="border-2 border-rule px-3 py-2">8',
-            '13 mm (about 0.51 in)</td><td class="border-2 border-rule px-3 py-2">10</td><td class="border-2 border-rule px-3 py-2">11'] as $row) {
+        $td = '<td class="border-b border-rule py-3 pr-3 align-top tabular-nums">';
+        foreach (['24 mm (about 0.94 in)</td>'.$td.'5</td>'.$td.'6', '18 mm (about 0.71 in)</td>'.$td.'7</td>'.$td.'8', '13 mm (about 0.51 in)</td>'.$td.'10</td>'.$td.'11'] as $row) {
             $this->assertStringContainsString($row, $html);
         }
         $js = file_get_contents(resource_path('js/tools/name-tracing.js'));

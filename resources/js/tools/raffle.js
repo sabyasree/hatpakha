@@ -1,15 +1,22 @@
 // D432 Raffle ticket generator: the rules, with no page in sight (tested by tests/js/raffle.check.mjs).
 // Numbers, the order they go on the sheets, the sizes of the tickets on Letter and A4, and how the draw date reads.
+// D433: 8 to a sheet prints sideways (landscape), so the tickets keep the standard ticket shape (about 4.8 × 1.75 in);
+// tickets meet edge to edge (one cut per line) and crop marks in a band round the grid show where to cut.
 
 export const MAX_TICKETS = 1000;
 export const MAX_START = 99999;
 export const PER_PAGE = [8, 10, 12];
 export const PADS = [0, 3, 4, 5];
 
-// the printable area inside the 11 mm page margins (as the bingo sheets), less a little so a sheet never spills onto a blank page,
-// and the room kept at the foot of each page for the small credit line
+// the printable area inside the 11 mm page margins (as the bingo sheets), portrait, less a little so a sheet never spills onto
+// a blank page; the room kept at the foot of each page for the small credit line; the band round the grid for the crop marks
 export const PAPER = { letter: [192, 254], a4: [186, 272] };
 export const FOOT = 5;
+export const MARK = 4.5;
+/** the longest a ticket may be for its height (a standard raffle ticket is 5.5 × 2 in, 2.75:1) */
+export const MAX_RATIO = 2.8;
+/** the part of a ticket's width that is the stub */
+export const STUB = 0.27;
 
 const int = (v, d) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : d; };
 export const clamp = (v, lo, hi, d = lo) => Math.min(hi, Math.max(lo, int(v, d)));
@@ -44,13 +51,28 @@ export function grid(per) {
     return { cols: 2, rows: p / 2 };
 }
 
-/** the size of one ticket (its cut-out slot) in millimetres, and where the perforation falls */
+/** 8 to a sheet prints sideways; 10 and 12 upright */
+export function orientation(per) {
+    return per === 8 ? 'landscape' : 'portrait';
+}
+
+/** the printable area [width, height] in mm for the paper, turned for a landscape sheet */
+export function area(paper, per) {
+    const [w, h] = PAPER[paper === 'a4' ? 'a4' : 'letter'];
+    return orientation(per) === 'landscape' ? [h, w] : [w, h];
+}
+
+/**
+ * The size of one ticket in millimetres (tickets meet edge to edge), where the stub ends, and where the grid sits on the
+ * page: centred across, below the crop-mark band, above the credit line.
+ */
 export function ticketSize(paper, per) {
-    const [W, H] = PAPER[paper === 'a4' ? 'a4' : 'letter'];
+    const [W, H] = area(paper, per);
     const { cols, rows } = grid(per);
-    const w = W / cols;
-    const h = (H - FOOT) / rows;
-    return { w, h, stub: Math.round(w * 0.31 * 10) / 10 };
+    const h = (H - FOOT - 2 * MARK) / rows;
+    const w = Math.min((W - 2 * MARK) / cols, h * MAX_RATIO);
+    const r = (x) => Math.round(x * 100) / 100;
+    return { w: r(w), h: r(h), stub: r(w * STUB), left: r((W - w * cols) / 2), top: MARK, page: [W, H] };
 }
 
 /**
@@ -85,17 +107,18 @@ export function backSlots(per) {
     return out;
 }
 
-/** the draw slips (number only, to fold into the drum): columns, rows and slip size on the page */
-export function slipLayout(paper) {
-    const [W, H] = PAPER[paper === 'a4' ? 'a4' : 'letter'];
-    const cols = 5;
-    const rows = Math.floor((H - FOOT - 12) / 18);
-    return { cols, rows, w: W / cols, h: (H - FOOT - 12) / rows, per: cols * rows };
+/** the draw slips (number only, to fold into the drum): 3 × 8 upright, 4 × 6 on a sideways sheet */
+export function slipLayout(paper, land = false) {
+    const p = paper === 'a4' ? 'a4' : 'letter';
+    const [W, H] = land ? [PAPER[p][1], PAPER[p][0]] : PAPER[p];
+    const cols = land ? 4 : 3;
+    const rows = land ? 6 : 8;
+    return { cols, rows, w: W / cols, h: (H - FOOT - 12) / rows, per: cols * rows, page: [W, H] };
 }
 
 /** how many pages the draw slips take */
-export function slipPages(count, paper) {
-    return Math.ceil(Math.max(0, int(count, 0)) / slipLayout(paper).per);
+export function slipPages(count, paper, land = false) {
+    return Math.ceil(Math.max(0, int(count, 0)) / slipLayout(paper, land).per);
 }
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

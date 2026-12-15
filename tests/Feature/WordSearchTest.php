@@ -39,7 +39,14 @@ class WordSearchTest extends TestCase
         }
         $this->assertStringNotContainsString('<option value="9"', $html);
         $this->assertStringNotContainsString('<option value="21"', $html);
-        foreach (['data-ws-level="easy"', 'data-ws-level="medium"', 'data-ws-level="hard"', 'data-ws-paper="letter"', 'data-ws-paper="a4"', 'data-ws-key', 'data-ws-new'] as $c) {
+        $this->assertSame(1, substr_count($html, 'class="tl-print"'));
+        // every ready-made list is offered in the list box, with its words
+        foreach ((require resource_path('printables/'.self::SLUG.'.php'))['lists'] as $k => [$name, $words]) {
+            $this->assertStringContainsString('<option value="'.$k.'"', $html, $k);
+            $this->assertStringContainsString(implode('|', $words), $html, $k);
+        }
+        // D433: level and paper are segmented controls (real radios named ws-level and ws-paper)
+        foreach (['name="ws-level" value="easy"', 'name="ws-level" value="medium"', 'name="ws-level" value="hard"', 'name="ws-paper" value="letter"', 'name="ws-paper" value="a4"', 'data-ws-key', 'data-ws-new', 'data-ws-lists', 'data-ws-use'] as $c) {
             $this->assertStringContainsString($c, $html, $c);
         }
     }

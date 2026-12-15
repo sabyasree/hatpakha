@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import './tools.css';   /* D433: the tool pages' shared building blocks */
+@import './tools/text.css';   /* D433: the Bengali text tools (Bijoy, typing, counter, fixer, number, date, age) */
+@import './tools/application.css';   /* D433: দরখাস্ত ও চিঠি, the letter as an A4 sheet */
+@import './tools/bn-pages.css';   /* D433: text on photo, handwriting sheet, calendar PDF (their scripts are in tools.js) */
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

@@ -1,7 +1,7 @@
-// D432: the raffle ticket rules (resources/js/tools/raffle.js). Run: node tests/js/raffle.check.mjs → prints "ok".
+// D432/D433: the raffle ticket rules (resources/js/tools/raffle.js). Run: node tests/js/raffle.check.mjs → prints "ok".
 import {
     formatNumber, normalise, ticketNumbers, grid, ticketSize, sheets, backSlots, slipLayout, slipPages,
-    formatDate, formatTime, drawWhen, formatPrice, PAPER, FOOT, MAX_TICKETS,
+    formatDate, formatTime, drawWhen, formatPrice, PAPER, FOOT, MARK, MAX_TICKETS, MAX_RATIO, orientation, area,
 } from '../../resources/js/tools/raffle.js';
 
 const bad = [];
@@ -53,22 +53,37 @@ for (let s = 0; s < 8; s++) {
     ok(col.every((x, i) => i === 0 || x === col[i - 1] + 1), `slot ${s} pile in order`);
 }
 
-// the layouts fit the page
+// the layouts fit the page (D433: 8 to a sheet prints sideways; crop marks in a band round the grid)
+eq(orientation(8), 'landscape', '8 sideways');
+eq(orientation(10), 'portrait');
+eq(orientation(12), 'portrait');
+eq(area('letter', 8), [PAPER.letter[1], PAPER.letter[0]], 'turned');
 for (const paper of ['letter', 'a4']) {
     for (const per of [8, 10, 12]) {
         const { cols, rows } = grid(per);
         eq(cols * rows, per, `${per} slots`);
         const t = ticketSize(paper, per);
-        ok(t.w * cols <= PAPER[paper][0] + 0.01, `${paper} ${per} width`);
-        ok(t.h * rows + FOOT <= PAPER[paper][1] + 0.01, `${paper} ${per} height`);
+        const [W, H] = area(paper, per);
+        eq(t.page, [W, H], `${paper} ${per} page`);
+        ok(t.left >= MARK - 0.01 && t.left + t.w * cols <= W - MARK + 0.01, `${paper} ${per} width with the crop-mark band`);
+        ok(t.top + t.h * rows + MARK + FOOT <= H + 0.01, `${paper} ${per} height`);
+        ok(Math.abs(t.left * 2 + t.w * cols - W) < 0.05, `${paper} ${per} centred`);
         ok(t.h >= 35, `${paper} ${per} tall enough for three lines`);
-        ok(t.stub > 25 && t.stub < t.w / 2, `${paper} ${per} stub`);
+        ok(t.w / t.h <= MAX_RATIO + 0.01, `${paper} ${per} not longer than a real ticket`);
+        ok(t.stub > 22 && t.stub < t.w / 2, `${paper} ${per} stub`);
     }
-    const sl = slipLayout(paper);
-    ok(sl.h >= 18 && sl.rows * sl.h + 12 + FOOT <= PAPER[paper][1] + 0.01, `${paper} slips fit`);
+    // 8 to a sheet keeps the ticket shape (about 2.5–2.8 : 1), not the old fat 1.5 : 1
+    const e = ticketSize(paper, 8);
+    ok(e.w / e.h > 2.5, `${paper} 8 a sheet is ticket-shaped (${(e.w / e.h).toFixed(2)})`);
+    for (const land of [false, true]) {
+        const sl = slipLayout(paper, land);
+        eq(sl.per, 24, `${paper} ${land} 24 slips`);
+        ok(sl.h >= 18 && sl.rows * sl.h + 12 + FOOT <= sl.page[1] + 0.01 && sl.cols * sl.w <= sl.page[0] + 0.01, `${paper} ${land} slips fit`);
+    }
 }
 eq(slipPages(0, 'letter'), 0);
 eq(slipPages(slipLayout('letter').per + 1, 'letter'), 2, 'one more slip, one more page');
+eq(slipPages(100, 'a4', true), 5, 'sideways slips');
 
 // the back of a sheet: columns swap, rows stay
 eq(backSlots(8), [1, 0, 3, 2, 5, 4, 7, 6], 'mirrored');

@@ -1,4 +1,4 @@
-// D432 Seating chart maker: the rules, kept apart from the page (resources/js/tools/seating-page.js) so they can be checked
+// D432/D433 Seating chart maker: the rules, kept apart from the page (resources/js/tools/seating-page.js) so they can be checked
 // in node (tests/js/seating.check.mjs). Everything random takes a seed, so the same list, layout and seed give the same chart.
 //
 // A layout is drawn in "desk units": one desk is 1 wide and DESK_H deep. y = 0 is the FRONT of the room as the students see
@@ -6,9 +6,10 @@
 
 export const MAX_NAMES = 60;
 export const MAX_NAME_LEN = 40;
-export const DESK_H = 0.7;
+// D433 (direction.md §7.3): desks are 3:2, and the gap between rows is 0.6 of a desk's depth
+export const DESK_H = 2 / 3;
 const PITCH_X = 1.12;     // desk to desk, side by side
-const PITCH_Y = 1.05;     // row to row
+const PITCH_Y = DESK_H * 1.6;     // row to row
 const PAIR_GAP = 0.55;    // the extra space between pairs of desks
 const AISLE_GAP = 0.9;    // the extra space of a middle aisle
 const TEACHER = { w: 1.9, h: 0.8 };
@@ -86,6 +87,7 @@ export function cleanLayout(o = {}) {
         useats: clampInt(o.useats, 4, MAX_NAMES, 24),
         inner: !!o.inner,
         teacher: ['left', 'center', 'right', 'none'].includes(o.teacher) ? o.teacher : 'center',
+        door: ['left', 'right', 'none'].includes(o.door) ? o.door : 'right',   // D433: the door in the front wall
     };
 }
 
@@ -141,7 +143,8 @@ const splitRing = (m) => {
  */
 export function layout(opts) {
     const L = cleanLayout(opts);
-    const y0 = L.teacher === 'none' ? 0.35 : TEACHER.h + 0.75;
+    // the front wall is y = 0; "BOARD" is written along it, then the teacher's desk, then the first row
+    const y0 = L.teacher === 'none' ? 0.55 : TEACHER.h + 0.95;
     let seats = [];
     const tables = [];
     if (L.kind === 'rows') {
@@ -149,8 +152,10 @@ export function layout(opts) {
         for (let r = 0; r < L.rows; r++) {
             let x = 0;
             for (let c = 0; c < L.cols; c++) {
-                // pairs: a gap after every second desk; aisle: a wider gap in the middle (the wider of the two where both fall)
-                if (c > 0) x += PITCH_X + Math.max(L.pairs && c % 2 === 0 ? PAIR_GAP : 0, L.aisle && c === mid ? AISLE_GAP : 0);
+                // pairs: two desks touch (one table, drawn split by a hairline) and a gap follows; aisle: a wider gap in the
+                // middle (the wider of the two where both fall; an aisle through a pair parts it)
+                const aisle = L.aisle && c === mid && L.cols > 1;
+                if (c > 0) x += L.pairs && c % 2 === 1 && !aisle ? 1 : PITCH_X + Math.max(L.pairs && c % 2 === 0 ? PAIR_GAP : 0, aisle ? AISLE_GAP : 0);
                 seats.push({ x, y: y0 + r * PITCH_Y, g: -1 });
             }
         }
@@ -214,11 +219,39 @@ export function layout(opts) {
     let teacher = null;
     if (L.teacher !== 'none') {
         const x = L.teacher === 'left' ? 0 : L.teacher === 'right' ? W - TEACHER.w : (W - TEACHER.w) / 2;
-        teacher = { x, y: 0.2, w: TEACHER.w, h: TEACHER.h };
+        teacher = { x, y: 0.35, w: TEACHER.w, h: TEACHER.h };
     }
     const round = (v) => Math.round(v * 1000) / 1000;
     const r = (o) => ({ ...o, x: round(o.x), y: round(o.y), w: round(o.w), h: round(o.h) });
-    return { kind: L.kind, seats: seats.map(r), tables: tables.map(r), teacher: teacher && r(teacher), W: round(W), H: round(H), count: seatCount(L) };
+    return { kind: L.kind, seats: seats.map(r), tables: tables.map(r), teacher: teacher && r(teacher), W: round(W), H: round(H), count: seatCount(L), door: L.door };
+}
+
+/**
+ * D433: the desks that are drawn as one piece of furniture: a pair of desks that touch (one rectangle split by a hairline),
+ * the seats round one table, or a desk on its own. Returns, for each seat, its block number; and the blocks' boxes.
+ * The printed chart spreads the blocks to use the whole sheet while each desk keeps its 3:2 shape.
+ */
+export function blocks(room) {
+    const of = room.seats.map((_, i) => i);
+    const find = (i) => (of[i] === i ? i : (of[i] = find(of[i])));
+    room.seats.forEach((a, i) => room.seats.forEach((b, j) => {
+        if (j <= i) return;
+        const same = room.kind === 'groups' ? a.g === b.g
+            : room.kind === 'rows' && Math.abs(a.y - b.y) < 1e-6 && Math.abs(b.x - (a.x + a.w)) < 1e-6;
+        if (same) of[find(j)] = find(i);
+    }));
+    const ids = [...new Set(room.seats.map((_, i) => find(i)))];
+    const seatBlock = room.seats.map((_, i) => ids.indexOf(find(i)));
+    const boxes = ids.map((_, k) => {
+        const s = room.seats.filter((_, i) => seatBlock[i] === k);
+        const t = room.kind === 'groups' ? room.tables[s[0].g] : null;
+        const x = t ? t.x : Math.min(...s.map((d) => d.x));
+        const y = t ? t.y : Math.min(...s.map((d) => d.y));
+        const w = t ? t.w : Math.max(...s.map((d) => d.x + d.w)) - x;
+        const h = t ? t.h : Math.max(...s.map((d) => d.y + d.h)) - y;
+        return { x, y, w, h, n: s.length, table: t ? t.n : 0 };
+    });
+    return { seatBlock, boxes };
 }
 
 /** Where a box goes in the chosen view: the student view as laid out, the teacher view turned half a turn. */

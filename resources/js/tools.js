@@ -1,4 +1,5 @@
 // D376 হাতপাখার টুলস: each tool page's behaviour. Nothing the reader types or opens is sent anywhere.
+import { wire as wireBench, fontsReady } from './tools/bench.js';   // D433: the shared tool-page controls and the hubs' filter
 const bn = (n) => new Intl.NumberFormat('bn-BD').format(n);
 const store = {
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
@@ -286,13 +287,14 @@ function wrapLines(g, text, width) {
  * Print one part of the page alone (a worksheet, a CV): a copy of it becomes the only thing in <body> while the
  * print dialog is open, on the paper asked for. Works for the browser's own Print too (beforeprint).
  */
-function printOnly(getEl, getPaper) {
+function printOnly(getEl, getPaper, getOrient = () => 'portrait') {
     const style = document.createElement('style');
     document.head.append(style);
     let copyNode = null;
     addEventListener('beforeprint', () => {
         used('print');
-        style.textContent = `@page { size: ${getPaper() === 'letter' ? 'letter' : 'A4'}; margin: 11mm; }
+        // D433: a sheet may print sideways (raffle tickets 8 to a sheet): getOrient() returns 'landscape' or 'portrait'
+        style.textContent = `@page { size: ${getPaper() === 'letter' ? 'letter' : 'A4'}${getOrient() === 'landscape' ? ' landscape' : ''}; margin: 11mm; }
             @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing, html.hp-printing body { background: #fff !important; }
             [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`;
         copyNode?.remove();   // never two copies, whatever fires the event
@@ -706,7 +708,7 @@ if (shRoot) {
     printOnly(() => sheet, () => st.paper);
     $('[data-print]').addEventListener('click', async () => {
         // D379 (UX review): an empty box printed a blank sheet; the grey hint in the box is not real text
-        if (!(await items()).length) { input.focus(); $('[data-msg]').textContent = 'আগে ওপরের ঘরে কিছু লিখুন, বা তৈরি তালিকা (স্বরবর্ণ, ব্যঞ্জনবর্ণ…) বেছে নিন।'; return; }
+        if (!(await items()).length) { input.focus(); $('[data-msg]').textContent = 'আগে লেখার ঘরে কিছু লিখুন, বা তৈরি তালিকা (স্বরবর্ণ, ব্যঞ্জনবর্ণ…) বেছে নিন।'; return; }
         await draw(); await document.fonts.ready; print();
     });
 
@@ -758,8 +760,9 @@ const ownTools = {
 };
 const ownRoot = document.querySelector('[data-tool]');
 if (ownRoot && ownTools[ownRoot.dataset.tool]) {
-    ownTools[ownRoot.dataset.tool]().then((m) => m.init(ownRoot, { bn, store, used, copy, download, shareCanvas, printOnly }));
+    ownTools[ownRoot.dataset.tool]().then((m) => m.init(ownRoot, { bn, store, used, copy, download, shareCanvas, printOnly, fontsReady }));
 }
+wireBench();
 
 // D380 বাংলা ক্যালেন্ডার PDF: the layout and paper choice, and printing only the year's sheet
 const calRoot = document.querySelector('[data-tool="calendar-pdf"]');

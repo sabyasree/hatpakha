@@ -49,7 +49,7 @@ class ThemedBingoTest extends TestCase
             $start = $w['lists'][$w['start']] ?? (require resource_path('printables/bingo-card-generator.php'))['lists'][$w['start']];
             $this->assertGreaterThanOrEqual(24, count($start[1]), $slug);   // a 5x5 card with the free space
             $this->assertStringContainsString('data-bg-start="'.$w['start'].'"', $html, $slug);
-            $this->assertStringContainsString('data-bg-mode="words" aria-pressed="true"', $html, $slug);
+            $this->assertMatchesRegularExpression('/name="bg-mode" value="words"[^>]*\schecked/', $html, $slug);
             $this->assertMatchesRegularExpression('/<textarea[^>]*data-bg-in[^>]*>'.preg_quote(e(implode("\n", $start[1])), '/').'<\/textarea>/', $html, $slug);
             $this->assertStringContainsString('data-bg-list="'.$w['start'].'"', $html, $slug);
             // the theme's own lists are offered, before the generator's
@@ -127,7 +127,8 @@ class ThemedBingoTest extends TestCase
             $this->assertStringContainsString('href="'.url('/'.$slug).'/"', $html, $slug);
         }
         $this->assertStringNotContainsString('data-bg-theme', $html);
-        $this->assertStringContainsString('data-bg-mode="classic" aria-pressed="true"', $html);
+        $this->assertMatchesRegularExpression('/name="bg-mode" value="classic"[^>]*\schecked/', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="bg-mode" value="words"[^>]*\schecked/', $html);
         $this->assertMatchesRegularExpression('/<div data-bg-words\s+hidden/', $html);
         $this->assertMatchesRegularExpression('/<textarea[^>]*data-bg-in[^>]*><\/textarea>/', $html);
         $this->assertStringContainsString('The numbers on a classic bingo card', $html);

@@ -12,7 +12,7 @@ return [
         ]],
         ['Print it', [
             'Press Print puzzle. The puzzle with its word bank comes on page one and the answer key on page two.',
-            'Print only page 1 for the players, or untick the answer key before you print.',
+            'Print only page 1 for the players, or turn off the answer key before you print.',
             'Choose Save as PDF as the printer to keep a copy or send it to others.',
         ]],
     ],

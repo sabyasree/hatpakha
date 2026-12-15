@@ -1,0 +1,19 @@
+/* D433 name tracing worksheet (resources/js/tools/name-tracing-page.js): the sheet on the mat. The printed page is the same
+   SVG drawing in mm (sizes and colours in the script). Logo palette only. */
+.nt-desk { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.nt-stack { --nt-maxh: 310px; position: relative; flex: none; width: min(100%, calc(var(--nt-maxh) * var(--nt-ar, .773))); }
+.nt-sheet { background: #fff; }
+.nt-sheet .nt-svg { display: block; width: 100%; height: auto; }
+.nt-stack .tl-front { transform: rotate(-1.4deg); }
+.nt-stack .tl-behind { inset: 0 auto auto 0; width: 100%; transform: translate(8%, -5%) rotate(2.8deg); }
+.nt-aside { display: none; }
+@media (min-width: 1024px) {
+    .nt-stack { --nt-maxh: 296px; width: min(62%, calc(var(--nt-maxh) * var(--nt-ar, .773))); }
+    .nt-aside { display: grid; gap: 4px; align-content: center; flex: 1; min-width: 0; max-width: 240px; }
+    .nt-aside .tl-sheet { margin-bottom: 14px; }
+    .nt-aside p { margin: 0; }
+}
+/* the small real sheet: one stripe per row, the model row darker */
+.nt-mini { gap: 4px; padding: 10px 6px 8px; }
+.nt-mini i { display: block; border-top: 1px solid #1A86C2; border-bottom: 1.5px solid #CB1B32; background: linear-gradient(#fff 0 48%, #7CCBEE 48% 52%, #fff 52%); }
+.nt-mini i.is-model { background: linear-gradient(#fff 0 20%, #13212C 20% 80%, #fff 80%); background-size: 40% 100%; background-repeat: no-repeat; background-position: 8% 0; }

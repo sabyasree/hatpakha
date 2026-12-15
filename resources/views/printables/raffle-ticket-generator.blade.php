@@ -1,183 +1,134 @@
-{{-- D432 Raffle ticket generator: numbered tickets with a stub, drawn in the browser (rules in resources/js/tools/raffle.js, checked by
-     tests/js/raffle.check.mjs; the page script is resources/js/tools/raffle-page.js). Nothing typed is sent anywhere.
-     The sample words in the fields are obviously sample; the reader types their own. --}}
-@php
-    $chip = 'flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-paper aria-pressed:bg-navy aria-pressed:text-white';
-    $field = 'mt-1 min-h-11 w-full rounded-xl border-2 border-rule bg-paper px-3 text-base focus:border-sky-deep focus:bg-white';
-    $label = 'text-sm font-extrabold text-ink2';
-    $box = 'rounded-2xl border-2 border-rule p-3';
-    $legend = 'px-1 font-display text-lg font-extrabold';
-@endphp
+{{-- D432/D433 Raffle ticket generator, the reference build of the tool pages' new look ("quiet bench, loud paper"):
+     numbered tickets with a stub, drawn in the browser (rules in resources/js/tools/raffle.js, checked by
+     tests/js/raffle.check.mjs; the page script is resources/js/tools/raffle-page.js, the ticket's look
+     resources/css/tools/raffle.css). Nothing typed is sent anywhere. Nothing is pre-filled: an empty ticket prints as a
+     usable generic ticket with lines to write on. --}}
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => $slug])
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="raffle" lang="en">
+    <article class="tl-page" data-tool="raffle" lang="en">
         <x-side-ad :wide="true" />
-        @include('printables.partials.head', ['h1' => 'Raffle Ticket Generator: Printable Numbered Tickets',
-            'lead' => 'Type your event, prize, draw date and price, and print numbered raffle tickets with a matching stub for the buyer\'s name and phone. Up to 1,000 tickets, 8, 10 or 12 to a page, with cut lines.'])
+        @include('printables.partials.head', ['h1' => 'Raffle Ticket Generator', 'h1More' => 'Printable Numbered Tickets',
+            'lead' => 'Type your event and prize, choose a look, and print numbered tickets with a tear-off stub for the buyer\'s name and phone.',
+            'facts' => [['1–1,000', 'tickets, numbered'], ['8, 10 or 12', 'to a sheet'], ['Free', 'nothing is sent to us']]])
 
-        <div class="mt-5 grid gap-5 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            {{-- the preview comes first on a phone, so the ticket is the first thing seen; on a wide screen it stays in view on the right --}}
-            <div class="flex min-w-0 flex-col gap-3 lg:sticky lg:top-4 lg:order-2 lg:self-start">
-                {{-- until the reader edits a field (or has saved settings) the ticket is the sample, and says so --}}
-                <p class="{{ $label }}" data-rf-label>Sample — type your details below</p>
-                <div data-rf-box class="overflow-hidden rounded-2xl border-2 border-rule bg-paper p-2">
-                    <div data-rf-scale class="origin-top-left"><div data-rf-preview></div></div>
+        <x-tool.bench>
+            <x-slot:desk>
+                <x-tool.mat label="Preview of your ticket">
+                    <div class="tl-behind tl-paper rt-w" data-rf-behind aria-hidden="true"></div>
+                    {{-- the space is kept before the script draws the ticket (no layout shift) --}}
+                    <div class="tl-front tl-paper rt-w" data-rf-front style="min-height: 1px; aspect-ratio: 2.65"></div>
+                    <x-slot:sheet>
+                        <div class="tl-sheet is-land" data-rf-sheet aria-hidden="true"></div>
+                        <div>
+                            <p class="tl-count" data-rf-count aria-live="polite">100 tickets, 0001 to 0100</p>
+                            <p class="tl-count-sub" data-rf-count-sub></p>
+                        </div>
+                    </x-slot:sheet>
+                </x-tool.mat>
+                <x-tool.print-bar>
+                    <x-slot:mini><b data-rf-mini>0001–0100</b><span data-rf-mini-sub></span></x-slot:mini>
+                    <x-tool.print-button data-rf-print><span data-rf-print-label>Print 100 tickets</span></x-tool.print-button>
+                    <button type="button" class="tl-textbtn" data-rf-print-slips>Print draw slips only</button>
+                    <x-slot:note>To keep a PDF, choose “Save as PDF” as the printer. Set the scale to 100% and turn off headers and footers.</x-slot:note>
+                </x-tool.print-bar>
+            </x-slot:desk>
+
+            <noscript><p class="font-bold text-red">The tickets are made in your browser: please turn on JavaScript.</p></noscript>
+
+            <x-tool.section n="1" title="What the ticket says">
+                <x-tool.field for="rf-event" label="Event name">
+                    <input id="rf-event" data-rf="event" type="text" maxlength="70" autocomplete="off" placeholder="The name buyers know it by" class="tl-input">
+                </x-tool.field>
+                <x-tool.field for="rf-prize" label="Prize" optional="(optional)" hint="Left empty, the ticket gets a line to write the prize by hand.">
+                    <input id="rf-prize" data-rf="prize" type="text" maxlength="90" autocomplete="off" aria-describedby="rf-prize-hint" class="tl-input">
+                </x-tool.field>
+                <div class="tl-row2 tl-keep">
+                    <x-tool.field for="rf-date" label="Draw date"><input id="rf-date" data-rf="date" type="date" class="tl-input"></x-tool.field>
+                    <x-tool.field for="rf-time" label="Time"><input id="rf-time" data-rf="time" type="time" class="tl-input"></x-tool.field>
                 </div>
-                <div class="flex items-start gap-3">
-                    <div data-rf-pagebox class="w-28 shrink-0 overflow-hidden rounded-lg border-2 border-rule bg-white sm:w-36" aria-hidden="true">
-                        <div data-rf-pagescale class="origin-top-left"><div data-rf-page></div></div>
-                    </div>
-                    <p data-rf-info class="text-sm font-bold" aria-live="polite"></p>
+                <div class="tl-row2">
+                    <x-tool.field for="rf-price" label="Price" optional="(optional)">
+                        <div class="tl-joined">
+                            <select data-rf="currency" aria-label="Currency" class="tl-input">@foreach (['$', '£', '€', 'C$', 'A$', '₹', '৳', ''] as $c)<option value="{{ $c }}">{{ $c === '' ? 'none' : $c }}</option>@endforeach</select>
+                            <input id="rf-price" data-rf="price" type="text" inputmode="decimal" maxlength="20" autocomplete="off" class="tl-input">
+                        </div>
+                    </x-tool.field>
+                    <x-tool.field for="rf-place" label="Place" optional="(optional)">
+                        <input id="rf-place" data-rf="place" type="text" maxlength="60" autocomplete="off" class="tl-input">
+                    </x-tool.field>
                 </div>
-                <p data-rf-msg class="min-h-6 font-bold text-red" role="status"></p>
-                {{-- on a phone these sit under the form instead (below), so the sample is not printed by mistake --}}
-                <div class="hidden gap-2 sm:grid-cols-2 lg:grid">
-                    <button type="button" data-rf-print class="flex min-h-11 items-center justify-center rounded-full bg-red px-5 font-extrabold text-white">Print tickets</button>
-                    <button type="button" data-rf-print-slips class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper">Print draw slips only</button>
+                <x-tool.field for="rf-org" label="Organizer or contact" optional="(optional)">
+                    <input id="rf-org" data-rf="org" type="text" maxlength="70" autocomplete="off" placeholder="Who runs it, or a phone or email for questions" class="tl-input">
+                </x-tool.field>
+                <x-tool.field for="rf-small" label="Small print" optional="(optional)">
+                    <input id="rf-small" data-rf="small" type="text" maxlength="80" autocomplete="off" class="tl-input">
+                    <x-tool.suggest for="rf-small" :items="['Need not be present to win', 'Must be present to win', 'Thank you for your support!']" />
+                </x-tool.field>
+            </x-tool.section>
+
+            <x-tool.section n="2" title="Numbers">
+                <div class="tl-row2 tl-keep">
+                    <x-tool.stepper id="rf-start" label="First number" :min="0" :max="99999" :step="1" value="1" less="One less" more="One more" data-rf-start />
+                    <x-tool.stepper id="rf-count" label="How many" :min="1" :max="1000" :step="10" value="100" less="Ten fewer" more="Ten more" data-rf-count-in />
                 </div>
-                <p class="hidden text-sm text-ink2 lg:block">To keep a PDF, choose <b>Save as PDF</b> as the printer. In the print window set the scale to 100% (or "Actual size") and turn off the browser's headers and footers.</p>
-            </div>
-
-            <div class="flex min-w-0 flex-col gap-4 lg:order-1">
-                <noscript><p class="font-bold text-red">The tickets are made in your browser: please turn on JavaScript.</p></noscript>
-
-                <fieldset class="{{ $box }} flex flex-col gap-3">
-                    <legend class="{{ $legend }}">On the ticket</legend>
-                    <div>
-                        <label for="rf-event" class="{{ $label }}">Event name</label>
-                        <input id="rf-event" data-rf="event" type="text" maxlength="70" placeholder="Spring Fundraiser Raffle" class="{{ $field }}">
-                    </div>
-                    <div>
-                        <label for="rf-prize" class="{{ $label }}">Prize or prizes <span class="font-normal">(optional)</span></label>
-                        <input id="rf-prize" data-rf="prize" type="text" maxlength="90" placeholder="Grand prize: Gift basket" class="{{ $field }}">
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="rf-date" class="{{ $label }}">Draw date</label>
-                            <input id="rf-date" data-rf="date" type="date" class="{{ $field }}">
-                        </div>
-                        <div>
-                            <label for="rf-time" class="{{ $label }}">Time</label>
-                            <input id="rf-time" data-rf="time" type="time" class="{{ $field }}">
-                        </div>
-                    </div>
-                    <div>
-                        <label for="rf-place" class="{{ $label }}">Place of the draw <span class="font-normal">(optional)</span></label>
-                        <input id="rf-place" data-rf="place" type="text" maxlength="60" placeholder="School gym" class="{{ $field }}">
-                    </div>
-                    <div class="grid grid-cols-[5rem_minmax(0,1fr)] gap-3">
-                        <div>
-                            <label for="rf-cur" class="{{ $label }}">Currency</label>
-                            <input id="rf-cur" data-rf="currency" type="text" maxlength="4" autocomplete="off" class="{{ $field }} text-center">
-                        </div>
-                        <div>
-                            <label for="rf-price" class="{{ $label }}">Price per ticket <span class="font-normal">(optional)</span></label>
-                            <input id="rf-price" data-rf="price" type="text" maxlength="20" placeholder="5 or 5 for $20" class="{{ $field }}">
-                        </div>
-                    </div>
-                    <div>
-                        <label for="rf-org" class="{{ $label }}">Organizer or contact <span class="font-normal">(optional)</span></label>
-                        <input id="rf-org" data-rf="org" type="text" maxlength="70" placeholder="Organized by the PTA" class="{{ $field }}">
-                    </div>
-                    <div>
-                        <label for="rf-small" class="{{ $label }}">Small print <span class="font-normal">(optional)</span></label>
-                        <input id="rf-small" data-rf="small" type="text" maxlength="80" class="{{ $field }}">
-                        <div class="mt-2 flex flex-wrap gap-2">
-                            @foreach (['Need not be present to win', 'Must be present to win', 'Thank you for your support!'] as $s)
-                                <button type="button" data-rf-small="{{ $s }}" class="min-h-11 rounded-full border-2 border-rule px-3 text-sm font-bold text-navy hover:border-navy">{{ $s }}</button>
-                            @endforeach
-                        </div>
-                    </div>
-                </fieldset>
-
-                <fieldset class="{{ $box }} flex flex-col gap-3">
-                    <legend class="{{ $legend }}">Numbers</legend>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="rf-start" class="{{ $label }}">First number</label>
-                            <input id="rf-start" data-rf-start type="number" inputmode="numeric" min="0" max="99999" class="{{ $field }}">
-                        </div>
-                        <div>
-                            <label for="rf-count" class="{{ $label }}">How many tickets</label>
-                            <input id="rf-count" data-rf-count type="number" inputmode="numeric" min="1" max="1000" class="{{ $field }}">
-                        </div>
-                    </div>
-                    <div role="group" aria-labelledby="rf-pad" class="flex flex-wrap gap-2">
-                        <span id="rf-pad" class="w-full {{ $label }}">Leading zeros</span>
-                        @foreach ([0 => '1', 3 => '001', 4 => '0001', 5 => '00001'] as $n => $show)
-                            <button type="button" data-rf-pad="{{ $n }}" aria-pressed="false" class="{{ $chip }}">{{ $show }}</button>
+                <p class="tl-hint -mt-2 mb-4 font-bold text-red" data-rf-msg role="status"></p>
+                <x-tool.segmented name="rf-pad" label="Number looks like" :options="[0 => '1', 3 => '001', 4 => '0001', 5 => '00001']" :value="4">
+                    <p class="tl-range">Your tickets run <b data-rf-range>0001 – 0100</b></p>
+                </x-tool.segmented>
+                <x-tool.field for="rf-prefix" label="Letters before the number" optional="(optional)" hint="For a second batch on other paper: A-, B-…">
+                    <input id="rf-prefix" data-rf="prefix" type="text" maxlength="6" autocomplete="off" aria-describedby="rf-prefix-hint" class="tl-input max-w-40">
+                </x-tool.field>
+                <div class="tl-f">
+                    <span class="tl-label" id="rf-lines-l">Lines on the stub</span>
+                    <div class="tl-checks" role="group" aria-labelledby="rf-lines-l">
+                        @foreach (['name' => 'Name', 'phone' => 'Phone', 'email' => 'Email', 'address' => 'Address'] as $k => $l)
+                            <x-tool.check :label="$l" data-rf-line="{{ $k }}" :checked="in_array($k, ['name', 'phone'], true)" />
                         @endforeach
                     </div>
-                    <div>
-                        <label for="rf-prefix" class="{{ $label }}">Letters before the number <span class="font-normal">(optional, e.g. A- for a second color)</span></label>
-                        <input id="rf-prefix" data-rf="prefix" type="text" maxlength="6" autocomplete="off" placeholder="A-" class="{{ $field }} max-w-40">
-                    </div>
-                    <div>
-                        <p class="{{ $label }}">Lines on the stub for the buyer</p>
-                        <div class="flex flex-wrap gap-x-5">
-                            @foreach (['name' => 'Name', 'phone' => 'Phone', 'email' => 'Email', 'address' => 'Address'] as $k => $l)
-                                <label class="flex min-h-11 items-center gap-2 font-bold"><input type="checkbox" data-rf-line="{{ $k }}" class="h-6 w-6"> {{ $l }}</label>
-                            @endforeach
-                        </div>
-                    </div>
-                </fieldset>
+                </div>
+            </x-tool.section>
 
-                <fieldset class="{{ $box }} flex flex-col gap-3">
-                    <legend class="{{ $legend }}">Design and printing</legend>
-                    <div role="group" aria-labelledby="rf-style" class="flex flex-wrap gap-2">
-                        <span id="rf-style" class="w-full {{ $label }}">Design</span>
-                        @foreach (['classic' => 'Classic', 'bold' => 'Bold', 'festive' => 'Festive', 'minimal' => 'Ink saver'] as $k => $l)
-                            <button type="button" data-rf-style="{{ $k }}" aria-pressed="false" class="{{ $chip }}">{{ $l }}</button>
-                        @endforeach
-                    </div>
-                    <div role="group" aria-labelledby="rf-per" class="flex flex-wrap gap-2">
-                        <span id="rf-per" class="w-full {{ $label }}">Tickets per page</span>
-                        @foreach ([8, 10, 12] as $n)
-                            <button type="button" data-rf-per="{{ $n }}" aria-pressed="false" class="{{ $chip }}">{{ $n }}</button>
-                        @endforeach
-                    </div>
-                    <div role="group" aria-labelledby="rf-paper" class="flex flex-wrap gap-2">
-                        <span id="rf-paper" class="w-full {{ $label }}">Paper</span>
-                        <button type="button" data-rf-paper="letter" aria-pressed="false" class="{{ $chip }}">US Letter</button>
-                        <button type="button" data-rf-paper="a4" aria-pressed="false" class="{{ $chip }}">A4</button>
-                    </div>
-                    <div>
-                        <label class="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" data-rf-slips class="h-6 w-6"> Add draw slips after the tickets</label>
-                        <p class="pl-9 text-sm text-ink2">Small slips with just the number, to fold into the drum if you keep the stubs with you.</p>
-                        <label class="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" data-rf-stack class="h-6 w-6"> Number down the stack</label>
-                        <p class="pl-9 text-sm text-ink2">For cutting a whole pile of sheets at once: each pile of tickets then comes out in order.</p>
-                        <label class="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" data-rf-back class="h-6 w-6"> Print a back side (double-sided)</label>
-                        <div data-rf-backbox hidden class="pl-9">
-                            <label for="rf-backtext" class="{{ $label }}">Text on the back <span class="font-normal">(rules, thank-you, where to collect the prize)</span></label>
-                            <textarea id="rf-backtext" data-rf="back" rows="3" maxlength="300" placeholder="Winners will be called by phone. Prizes must be collected within 30 days." class="mt-1 w-full resize-y rounded-xl border-2 border-rule bg-paper p-3 text-base leading-relaxed focus:border-sky-deep focus:bg-white"></textarea>
-                            <p class="text-sm text-ink2">Each sheet of tickets is followed by its back. Print on both sides, flipping on the long edge.</p>
+            <x-tool.section n="3" title="Look and paper">
+                <x-tool.picker name="rf-style" label="Design">
+                    @foreach (['classic' => 'Classic', 'bold' => 'Bold', 'festive' => 'Festive', 'minimal' => 'Ink saver'] as $k => $l)
+                        <x-tool.pick :value="$k" :label="$l" :checked="$k === 'classic'"><div class="rt-w" data-rf-thumb="{{ $k }}" style="aspect-ratio: 2.65"></div></x-tool.pick>
+                    @endforeach
+                </x-tool.picker>
+                <div class="tl-row2 tl-keep">
+                    <x-tool.segmented name="rf-per" label="Per sheet" :options="[8 => '8', 10 => '10', 12 => '12']" :value="8" />
+                    <x-tool.segmented name="rf-paper" label="Paper" :options="['letter' => 'Letter', 'a4' => 'A4']" value="letter" />
+                </div>
+                <p class="tl-hint -mt-2 mb-2">8 to a sheet prints sideways, so each ticket keeps the usual long ticket shape.</p>
+                <div>
+                    <x-tool.switch id="rf-slips" label="Draw slips after the tickets" hint="Small slips with only the number, to fold into the drum." data-rf-slips />
+                    <x-tool.switch id="rf-stack" label="Number down the stack" hint="Cut the whole pile at once; each pile comes out in order." data-rf-stack />
+                    <x-tool.switch id="rf-back" label="Print a back side" hint="For double-sided printing: rules, a thank-you, where to collect the prize." data-rf-back>
+                        <div data-rf-backbox hidden>
+                            <x-tool.field for="rf-backtext" label="Text on the back">
+                                <textarea id="rf-backtext" data-rf="back" rows="3" maxlength="300" class="tl-input"></textarea>
+                            </x-tool.field>
                         </div>
-                    </div>
-                </fieldset>
-                <p class="text-sm text-ink2">Everything you type stays in this browser and is kept for your next visit. Nothing is sent to us.</p>
-                {{-- on a phone the print buttons come here, after the form --}}
-                <div class="grid gap-2 sm:grid-cols-2 lg:hidden">
-                    <button type="button" data-rf-print class="flex min-h-11 items-center justify-center rounded-full bg-red px-5 font-extrabold text-white">Print tickets</button>
-                    <button type="button" data-rf-print-slips class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper">Print draw slips only</button>
-                    <p class="text-sm text-ink2 sm:col-span-2">To keep a PDF, choose <b>Save as PDF</b> as the printer. In the print window set the scale to 100% (or "Actual size") and turn off the browser's headers and footers.</p>
+                    </x-tool.switch>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" data-rf-reset class="min-h-11 rounded-full border-2 border-rule px-4 text-sm font-bold hover:border-navy">Start again with the sample</button>
-                </div>
-            </div>
-        </div>
+                <x-tool.privacy>What you type stays in this browser for your next visit. Nothing is sent to us.</x-tool.privacy>
+                <x-tool.more-actions>
+                    <button type="button" class="tl-textbtn" data-rf-print-slips>Print draw slips only</button>
+                </x-tool.more-actions>
+                <button type="button" class="tl-textbtn mt-2" data-rf-reset>Start again with a blank ticket</button>
+            </x-tool.section>
+        </x-tool.bench>
 
         @include('printables.partials.guide', ['h1' => 'Raffle Ticket Generator'])
 
-        <h2 class="mt-10 font-display text-3xl font-extrabold">How to run a raffle with these tickets</h2>
-        @foreach ($words['guide'] as [$heading, $paras])
-            <h3 class="mt-6 font-display text-2xl font-extrabold">{{ $heading }}</h3>
-            @foreach ($paras as $p)
-                <p class="mt-2 max-w-[70ch] font-serif text-lg leading-relaxed">{{ $p }}</p>
+        <h2 class="tl-h2">How to run a raffle with these tickets</h2>
+        <div class="tl-prose">
+            @foreach ($words['guide'] as [$heading, $paras])
+                <h3 class="tl-h3">{{ $heading }}</h3>
+                @foreach ($paras as $p)<p>{{ $p }}</p>@endforeach
             @endforeach
-        @endforeach
-        <p class="mt-6 max-w-[70ch] rounded-2xl border-2 border-rule bg-peach-light p-4 text-base">{{ $words['rules'] }}</p>
+        </div>
+        <p class="tl-note-box">{{ $words['rules'] }}</p>
 
         @include('printables.partials.faq')
     </article>

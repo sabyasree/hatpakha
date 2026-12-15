@@ -2,7 +2,7 @@
 // With a JSON file as the argument (written by tests/Feature/ApplicationLetterTest: every purpose's page data, the
 // day, and the sample letters the server made) it also checks the browser fills every sample exactly as the server does.
 import { readFileSync } from 'node:fs';
-import { dateProblem, bnDigits, parseIso, isoPlus, longDate, dayCount, range, clean, values, sampleInput, startInput, fillLine, fill, toText, blanks, BLANK } from '../../resources/js/tools/application.js';
+import { dateProblem, bnDigits, parseIso, isoPlus, longDate, dayCount, range, clean, values, sampleInput, startInput, fillLine, fill, toText, blanks, ownKeys, BLANK } from '../../resources/js/tools/application.js';
 
 const bad = [];
 const ok = (cond, what) => { if (!cond) bad.push(what); };
@@ -59,8 +59,10 @@ eq(dateProblem({ name: fields.name }, {}), '', 'no range, no problem');
 
 // optional parts and blanks
 eq(fillLine('((শাখা: {section}))', v, s, true), null, 'an empty optional part is left out, even in the preview');
-eq(fillLine('নাম: {name}', { name: '' }, s, true), [{ t: 'নাম: ' }, { t: 'ক খ গ', s: true }], 'preview: the sample, marked');
-eq(fillLine('নাম: {name}', { name: '' }, s, false), [{ t: 'নাম: ' }, { t: BLANK, b: true }], 'print: a dotted blank');
+eq(fillLine('নাম: {name}', { name: '' }, s, true), [{ t: 'নাম: ' }, { t: 'ক খ গ', s: true, k: 'name' }], 'preview: the sample, marked');
+eq(fillLine('নাম: {name}', { name: '' }, s, false), [{ t: 'নাম: ' }, { t: BLANK, b: true, k: 'name' }], 'print: a blank (a write-in line on the sheet)');
+eq(fillLine('আমি {name}।', { name: 'রমা' }, s, false), [{ t: 'আমি ' }, { t: 'রমা', k: 'name' }, { t: '।' }], 'a value knows its field (the sheet marks what was just typed)');
+eq(ownKeys(fields), ['name', 'section'], 'the reader\'s own details: text, not prefilled');
 eq(fillLine('আমি {name}।(( শাখা {section}।))', { name: 'রমা', section: '' }, s, false).map((x) => x.t).join(''), 'আমি রমা।');
 const blocks = [
     { t: 'left', lines: ['বরাবর', '{name}'] },
@@ -84,9 +86,13 @@ if (process.argv[2]) {
             const text = toText(fill(page.layout[style], sv, sv, false));
             eq(text, all.expected[page.slug][style], `${page.slug} ${style}`);
             ok(!text.includes(BLANK) && !/[{}]|\(\(|\[\[/.test(text), `${page.slug} ${style}: the sample has no gaps or template marks`);
-            // a letter started on the page (prefilled fields only) shows a whole letter in the preview
+            // D433: a letter started on the page is drawn as it prints: the prefilled wording and the dates are there, and
+            // only the reader's own details (name, class, school…) are write-in lines, never a sample name
             const st = values(f, page.words[style], startInput(f, day), day);
-            ok(!toText(fill(page.layout[style], st, sv, true)).includes(BLANK), `${page.slug} ${style}: the first preview is a whole letter`);
+            const own = ownKeys(f);
+            const first = fill(page.layout[style], st, sv, false).flatMap((b) => ['lines', 'left', 'right'].flatMap((k) => (b[k] ?? []).flat()));
+            for (const x of first.filter((y) => y.b)) ok(own.includes(x.k), `${page.slug} ${style}: ${x.k} is blank at the start`);
+            ok(!first.some((x) => x.s), `${page.slug} ${style}: no sample shown on the sheet`);
         }
     }
 }

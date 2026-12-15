@@ -1,0 +1,97 @@
+/* D433 the three Bengali tools whose script still lives in resources/js/tools.js (ছবিতে বাংলা লেখা, হাতের লেখার পাতা,
+   বাংলা ক্যালেন্ডার PDF): their look in the new style. Those scripts press buttons (aria-pressed), so the segmented
+   control and the visual picker are drawn here for buttons as tools.css draws them for radios. Imported by
+   resources/css/app.css. Logo palette only; white text only on red or navy. */
+
+/* ---------- a segmented control of toggle buttons (the same look as .tl-seg with radios) ---------- */
+.bn-seg button { position: relative; flex: 1; min-height: 44px; display: grid; place-items: center; align-content: center; padding: 2px 6px; border: 0; border-radius: 7px;
+    background: none; cursor: pointer; font: 700 1.0625rem/1.2 var(--font-display); color: var(--color-navy); text-align: center; }
+.bn-seg button:hover { background: var(--color-peach-light); }
+.bn-seg button[aria-pressed="true"] { background: var(--color-navy); color: #fff; }
+.bn-seg button:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 1px; }
+.bn-seg small { display: block; font-weight: 400; font-size: .8125rem; opacity: .85; line-height: 1.15; }
+.bn-seg .font-serif { font-family: var(--font-serif); }
+.bn-seg .font-hand { font-family: var(--font-hand); font-weight: 400; font-size: 1.2rem; }
+
+/* ---------- a visual picker of toggle buttons (the same look as .tl-pick with radios) ---------- */
+.bn-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tl-s3); }
+.bn-pick { display: grid; gap: 6px; padding: 8px 8px 6px; border-radius: 12px; border: 1px solid var(--color-rule); background: #fff; cursor: pointer;
+    font: 700 var(--tl-label)/1.3 var(--font-display); color: var(--color-navy); text-align: center; }
+.bn-pick:hover { border-color: var(--color-ink2); }
+.bn-pick[aria-pressed="true"] { border-color: var(--color-navy); box-shadow: inset 0 0 0 1px var(--color-navy); }
+.bn-pick[aria-pressed="true"] .bn-pick-name::before { content: "✓ "; color: var(--color-red); }
+.bn-pick:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+
+/* a message line under the print bar (on a phone, inside the page gutter) */
+.bn-msg { margin: 0 0 4px; font-size: var(--tl-hint); color: var(--color-ink2); line-height: 1.45; }
+.bn-msg:empty { display: none; }
+@media (max-width: 1023px) { .bn-msg { padding: 8px var(--tl-s4) 0; } }
+
+/* ---------- বাংলা ক্যালেন্ডার PDF: the printed sheet itself, small, on the mat ---------- */
+.cp-stage { display: flex; justify-content: center; align-items: center; gap: 28px; }
+.cp-box { position: relative; flex: none; }
+.cp-paper { background: #fff; }
+.cp-behind { inset: 0; transform: translate(7%, -3%) rotate(3.5deg); }
+.cp-zoom { zoom: .27; padding: 6mm; }
+@media (min-width: 1024px) { .cp-zoom { zoom: .29; } }
+@media (min-width: 1024px) and (min-height: 900px) { .cp-zoom { zoom: .37; } }
+@media (min-width: 1024px) and (min-height: 1050px) { .cp-zoom { zoom: .45; } }
+.cp-zoom .pc-doc { width: 186mm; }
+.cp-zoom .pc-page { height: 274mm; break-after: auto; }
+[data-tool="calendar-pdf"]:has([data-cal-paper="letter"][aria-pressed="true"]) .cp-zoom .pc-doc { width: 192mm; }
+[data-tool="calendar-pdf"]:has([data-cal-paper="letter"][aria-pressed="true"]) .cp-zoom .pc-page { height: 256mm; }
+/* one month or six to a page: the buttons switch the preview and the words */
+.cp-six, .cp-if-six, .cp-if-letter { display: none; }
+[data-tool="calendar-pdf"]:has([data-cal-layout="six"][aria-pressed="true"]) :is(.cp-six, .cp-if-six) { display: revert; }
+[data-tool="calendar-pdf"]:has([data-cal-layout="six"][aria-pressed="true"]) :is(.cp-one, .cp-if-one) { display: none; }
+[data-tool="calendar-pdf"]:has([data-cal-paper="letter"][aria-pressed="true"]) .cp-if-letter { display: revert; }
+[data-tool="calendar-pdf"]:has([data-cal-paper="letter"][aria-pressed="true"]) .cp-if-a4 { display: none; }
+.cp-six.pc-doc { display: none; }
+[data-tool="calendar-pdf"]:has([data-cal-layout="six"][aria-pressed="true"]) .cp-six.pc-doc { display: block; }
+.cp-side { display: none; }
+.cp-side p { margin: 0; }
+@media (min-width: 1024px) {
+    .cp-stage { justify-content: flex-start; }
+    .cp-side { display: grid; gap: 10px; max-width: 230px; }
+}
+.cp-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--color-navy); border-radius: 999px; background: #fff;
+    font: 700 1.0625rem/1.2 var(--font-display); color: var(--color-navy); cursor: pointer; }
+.cp-go:hover { background: var(--color-peach-light); }
+.cp-msg { margin: 0 0 4px; font-size: var(--tl-hint); color: var(--color-ink2); line-height: 1.45; }
+@media (max-width: 1023px) { .cp-msg { padding: 8px var(--tl-s4) 0; } }
+.cp-none { margin-top: var(--tl-s4); }
+.cp-year-where { font-weight: 400; color: var(--color-ink2); }
+
+/* ---------- ছবিতে বাংলা লেখা: the picture lies on the mat, at its own shape (square, story or cover) ---------- */
+.ph-stage { display: grid; place-items: center; min-height: 240px; }
+.ph-front { line-height: 0; }
+.ph-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; border-radius: 3px; background: var(--color-peach-light); }
+@media (min-width: 1024px) { .ph-canvas { max-height: clamp(280px, calc(100svh - 470px), 620px); } }
+.ph-area { font-size: 1.25rem; line-height: 1.6; }
+.ph-swatch { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(19, 33, 44, .18); font: 700 1.25rem/1 var(--font-serif); }
+.ph-own { display: flex; flex-wrap: wrap; align-items: center; gap: 8px var(--tl-s5); }
+.ph-file { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--color-navy); border-radius: 999px; background: #fff; cursor: pointer;
+    font: 700 1.0625rem/1.2 var(--font-display); color: var(--color-navy); }
+.ph-file:hover { background: var(--color-peach-light); }
+.ph-file:focus-within { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+.ph-range { width: 100%; min-height: 48px; accent-color: var(--color-navy); }
+/* the picture's share button and "save" side by side, also in the phone's bar (the script wires one save button) */
+.ph-bar [data-photo-share] > span { display: inline-flex; align-items: center; gap: 10px; }
+@media (max-width: 1023px) { .tl-actions.ph-bar .ph-keep { display: inline-flex; flex: none; } }
+
+/* ---------- হাতের লেখার পাতা: the real sheet, scaled by the script to the paper's width; the first page shows, the rest scrolls inside ---------- */
+.sh-stage { display: grid; place-items: center; }
+.sh-front { width: min(100%, 300px); padding: 0; }
+.sh-box { height: 300px; overflow-x: hidden; overflow-y: auto; padding: 8px; background: #fff; overscroll-behavior: contain; }
+.sh-box:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+.sh-scale { transform-origin: 0 0; }
+@media (min-width: 1024px) {
+    .sh-front { width: clamp(320px, calc((100svh - 470px) * 1.05), 480px); }
+    .sh-box { height: clamp(260px, calc(100svh - 500px), 660px); }
+}
+.sh-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tl-s3); }
+.sh-preset { min-height: 48px; padding: 6px 10px; border: 1px solid var(--color-navy); border-radius: var(--tl-radius); background: #fff; cursor: pointer;
+    font: 700 1.0625rem/1.2 var(--font-display); color: var(--color-navy); }
+.sh-preset:hover { background: var(--color-peach-light); }
+.sh-preset:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+.sh-area { font-size: 1.25rem; line-height: 1.6; }

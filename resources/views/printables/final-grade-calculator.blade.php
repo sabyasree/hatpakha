@@ -1,88 +1,127 @@
-{{-- D393: final grade calculator: the score needed on the final, from the current grade and the final's weight.
+{{-- D393/D433 Final grade calculator: the score needed on the final, from the current grade and the final's weight, in the
+     tool pages' look: the result is a "final exam plan" on the mat (the score needed, a bar of what is already earned and
+     what the final can add, the A/B/C/D table), printable on one sheet.
      needed = (desired − current × (1 − w)) / w, with w the final's weight as a fraction; the reverse is
      grade = current × (1 − w) + final × w. Worked out in the reader's browser (resources/js/tools/us-gpa.js, tested in
-     tests/js/us-gpa.check.mjs; page script resources/js/tools/us-gpa-page.js). The A/B/C/D rows use the plain
-     90/80/70/60 cutoffs; schools differ, and the page says so. --}}
-@php
-    $field = 'mt-1 min-h-12 w-full rounded-xl border-2 border-rule bg-paper px-3 text-lg focus:border-sky-deep focus:bg-white aria-[invalid=true]:border-red';
-    $small = 'text-sm font-extrabold text-ink2';
-    $btn = 'flex min-h-11 items-center justify-center rounded-full border-2 border-navy px-4 font-extrabold hover:bg-paper';
-    $th = 'border-2 border-rule bg-peach-light px-3 py-2 text-left font-extrabold';
-    $td = 'border-2 border-rule px-3 py-2';
-@endphp
+     tests/js/us-gpa.check.mjs; page script resources/js/tools/us-gpa-page.js, look resources/css/tools/us-gpa.css). The
+     A/B/C/D rows use the plain 90/80/70/60 cutoffs; schools differ, and the page says so. Nothing is pre-filled: an empty
+     plan prints with lines to write on. --}}
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => $slug])
-    <article class="relative mx-auto max-w-[1120px] px-5 py-6" data-tool="us-gpa" data-gpa-kind="final" lang="en">
+    <article class="tl-page" data-tool="us-gpa" data-gpa-kind="final" lang="en">
         <x-side-ad :wide="true" />
-        @include('printables.partials.head', ['lead' => 'Enter your grade in the class now, how much the final exam counts, and the grade you want. See the score you need on the final, what you need for an A, B, C or D, and what your grade will be with any score. Free, no sign-up.'])
+        @include('printables.partials.head', ['h1' => 'Final Grade Calculator', 'h1More' => 'What Do I Need on My Final?',
+            'lead' => 'Enter your grade now, how much the final counts and the grade you want. See the score you need, and your grade with any score.',
+            'facts' => [['A, B, C, D', 'all at once'], ['Any score', 'what you\'d finish with'], ['Free', 'nothing is sent to us']]])
 
-        <div class="mt-5 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div class="min-w-0 rounded-3xl border-2 border-navy bg-white p-3 shadow-[4px_4px_0_#13212C] sm:p-5">
-                <noscript><p class="font-bold text-red">This calculator works in your browser; please turn on JavaScript. The formula below works by hand too.</p></noscript>
-                <h2 class="font-display text-xl font-extrabold">Your class</h2>
-                <div class="mt-3 grid gap-3 sm:grid-cols-3">
-                    <div><label for="fg-current" class="{{ $small }}">Current grade (%)</label>
-                        <input id="fg-current" data-gpa-in="current" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="e.g. 85" class="{{ $field }}"></div>
-                    <div><label for="fg-weight" class="{{ $small }}">Final exam is worth (%)</label>
-                        <input id="fg-weight" data-gpa-in="weight" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="e.g. 20" class="{{ $field }}"></div>
-                    <div><label for="fg-desired" class="{{ $small }}">Grade I want (%)</label>
-                        <input id="fg-desired" data-gpa-in="desired" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="e.g. 90" class="{{ $field }}"></div>
-                </div>
-                <p class="mt-2 text-sm text-ink2">The final's weight is in your syllabus ("Final exam: 20%"). Your current grade is the one in your school's grade portal, before the final.</p>
-
-                <h3 class="mt-5 font-display text-lg font-extrabold">What you need for each grade</h3>
-                <div class="mt-2 overflow-x-auto">
-                    <table class="w-full border-collapse bg-white text-base">
-                        <caption class="sr-only">Score needed on the final for each letter grade</caption>
-                        <thead><tr><th scope="col" class="{{ $th }}">To finish with</th><th scope="col" class="{{ $th }}">You need on the final</th></tr></thead>
-                        <tbody data-gpa-cuts>
-                            @foreach ([['A', 90], ['B', 80], ['C', 70], ['D', 60]] as [$l, $c])
-                                <tr><th scope="row" class="{{ $td }} text-left font-extrabold">{{ $l }} ({{ $c }}%)</th><td class="{{ $td }}" data-gpa-cut="{{ $c }}">–</td></tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                <fieldset class="mt-5 rounded-2xl border-2 border-sky bg-sky-tint p-3">
-                    <legend class="px-1 font-display text-lg font-extrabold">If I get this on the final…</legend>
-                    <div class="grid gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] sm:items-end">
-                        <div><label for="fg-score" class="{{ $small }} text-sky-night">Final exam score (%)</label>
-                            <input id="fg-score" data-gpa-in="score" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="e.g. 75" class="{{ $field }} bg-white"></div>
-                        <p class="font-bold text-sky-night sm:min-h-12" data-gpa-reverse>…your grade will be shown here.</p>
+        <x-tool.bench>
+            <x-slot:desk>
+                <x-tool.mat label="Your final exam plan" class="gr-stage">
+                    {{-- the plan: drawn here empty (lines to write on), filled by the page script as the reader types --}}
+                    <div class="tl-front tl-paper gr-w" data-gpa-sheet>
+                        <div class="gr" data-gpa-paper>
+                            <div class="gr-head">
+                                <div><div class="gr-kick">Final exam plan</div><div class="gr-title is-sm" data-gpa-title>What I need on the final</div></div>
+                                <div class="gr-who"><div class="gr-wl">Name <span data-gpa-who></span></div><div class="gr-wl">Exam date <span></span></div></div>
+                            </div>
+                            <div class="gr-need">
+                                <div class="gr-box is-main"><b>You need</b><span class="gr-big is-empty" data-gpa-value="needed"></span></div>
+                                <p class="gr-say" data-gpa-line>Fill in the three boxes to see the score you need.</p>
+                            </div>
+                            <div class="gr-bar is-empty" data-gpa-bar aria-hidden="true">
+                                <i class="have"></i><i class="can"></i><i class="goal"><span></span></i><i class="score"><span></span></i>
+                                <span class="gr-scale"><span>0%</span><span>50%</span><span>100%</span></span>
+                            </div>
+                            <div class="gr-cols">
+                                <table class="gr-cuts">
+                                    <caption class="tl-sr">Score needed on the final for each letter grade</caption>
+                                    <thead><tr><th scope="col">To finish with</th><th scope="col">You need on the final</th></tr></thead>
+                                    <tbody data-gpa-cuts>
+                                        @foreach ([['A', 90], ['B', 80], ['C', 70], ['D', 60]] as [$l, $c])
+                                            <tr><th scope="row">{{ $l }} ({{ $c }}%)</th><td data-gpa-cut="{{ $c }}"><span class="gr-blank"></span></td></tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                                <div>
+                                    <div class="gr-if"><b>If I get this on the final</b><span data-gpa-reverse>…your grade will be shown here.</span></div>
+                                    <ul class="gr-work mt-2" data-gpa-work></ul>
+                                </div>
+                            </div>
+                            <p class="gr-facts" data-gpa-facts>Grade now <span class="gr-blank"></span> · Final counts <span class="gr-blank"></span> · Goal <span class="gr-blank"></span></p>
+                            <p class="gr-rules">A, B, C and D on the common 90 / 80 / 70 / 60 scale. This assumes your current grade already counts everything except the final.</p>
+                        </div>
                     </div>
-                </fieldset>
+                </x-tool.mat>
+                <x-tool.print-bar>
+                    <x-slot:mini><b data-gpa-mini-value>You need –</b><span data-gpa-mini-sub>on the final</span></x-slot:mini>
+                    <x-tool.print-button data-gpa-print><span>Print my exam plan</span></x-tool.print-button>
+                    <button type="button" class="tl-textbtn" data-gpa-copy>Copy result</button>
+                    <button type="button" class="tl-textbtn" data-gpa-reset>Clear all</button>
+                    <x-slot:note>One sheet. To keep a PDF, choose “Save as PDF” as the printer.</x-slot:note>
+                </x-tool.print-bar>
+            </x-slot:desk>
 
-                <a href="#gpa-result" data-gpa-mini class="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 md:bottom-2 mt-4 flex min-h-12 items-center justify-between gap-3 rounded-full bg-navy px-5 font-extrabold text-white lg:hidden">
-                    <span>You need <span data-gpa-mini-value class="text-xl">–</span></span><span>Details ↓</span></a>
-            </div>
+            <noscript><p class="font-bold text-red">This calculator works in your browser; please turn on JavaScript. The formula below works by hand too.</p></noscript>
+            <p class="tl-sr" aria-live="polite" data-gpa-say></p>
 
-            <aside id="gpa-result" tabindex="-1" class="scroll-mt-24 rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C] lg:sticky lg:top-24" aria-labelledby="gpa-result-h">
-                <h2 id="gpa-result-h" class="{{ $small }}">You need on the final</h2>
-                <p class="mt-1 font-display text-6xl font-extrabold leading-none text-red" data-gpa-value="needed">–</p>
-                <p class="mt-3 text-lg font-extrabold" data-gpa-line>Fill in the three boxes to see the score you need.</p>
-                <ul class="mt-3 space-y-1 border-t-2 border-rule pt-3 text-base" data-gpa-work></ul>
-                <div class="mt-4 grid gap-2">
-                    <button type="button" class="flex min-h-11 items-center justify-center rounded-full bg-red px-5 font-extrabold text-white" data-gpa-copy>Copy result</button>
-                    <button type="button" class="{{ $btn }}" data-gpa-reset>Clear all</button>
+            <x-tool.section n="1" title="Your class">
+                <x-tool.field for="fg-current" label="Current grade" hint="The one in your school's grade portal, before the final.">
+                    <div class="tl-joined"><input id="fg-current" data-gpa-in="current" type="text" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="fg-current-hint" class="tl-input"><span class="gr-unit" aria-hidden="true">%</span></div>
+                </x-tool.field>
+                <x-tool.field for="fg-weight" label="Final exam is worth" hint="From the syllabus (“Final exam: 20%”).">
+                    <div class="tl-joined"><input id="fg-weight" data-gpa-in="weight" type="text" inputmode="decimal" autocomplete="off" maxlength="5" aria-describedby="fg-weight-hint" class="tl-input"><span class="gr-unit" aria-hidden="true">%</span></div>
+                    <x-tool.suggest for="fg-weight" :items="['10', '15', '20', '25', '30', '40']" label="Use:" />
+                </x-tool.field>
+                <x-tool.field for="fg-desired" label="Grade I want">
+                    <div class="tl-joined"><input id="fg-desired" data-gpa-in="desired" type="text" inputmode="decimal" autocomplete="off" maxlength="6" class="tl-input"><span class="gr-unit" aria-hidden="true">%</span></div>
+                    <div class="tl-suggest"><span aria-hidden="true">Use:</span>
+                        @foreach ([['A', 90], ['B', 80], ['C', 70], ['D', 60]] as [$l, $c])<button type="button" data-tl-suggest="fg-desired" data-value="{{ $c }}" aria-label="Use: {{ $c }}% for {{ $l === 'A' ? 'an' : 'a' }} {{ $l }}">{{ $l }} {{ $c }}</button>@endforeach
+                    </div>
+                </x-tool.field>
+            </x-tool.section>
+
+            <x-tool.section n="2" title="If I get this on the final…">
+                <x-tool.field for="fg-score" label="Final exam score" optional="(optional)">
+                    <div class="tl-joined"><input id="fg-score" data-gpa-in="score" type="text" inputmode="decimal" autocomplete="off" maxlength="6" class="tl-input"><span class="gr-unit" aria-hidden="true">%</span></div>
+                </x-tool.field>
+                <p class="gr-out" data-gpa-reverse-form>Fill in your current grade and the final's weight first.</p>
+            </x-tool.section>
+
+            <x-tool.section n="3" title="On the sheet">
+                <div class="tl-row2">
+                    <x-tool.field for="fg-class" label="Class" optional="(optional)">
+                        <input id="fg-class" data-gpa-meta="class" type="text" maxlength="40" autocomplete="off" placeholder="The subject" class="tl-input">
+                    </x-tool.field>
+                    <x-tool.field for="fg-name" label="Your name" optional="(optional)">
+                        <input id="fg-name" data-gpa-meta="name" type="text" maxlength="60" autocomplete="off" class="tl-input">
+                    </x-tool.field>
                 </div>
-                <p class="mt-2 min-h-6 text-sm font-bold text-ink2" role="status" data-gpa-msg></p>
-                <p class="mt-2 text-sm text-ink2">This assumes your current grade already counts everything except the final. If more work is still to be graded, ask your teacher.</p>
-            </aside>
+                <x-tool.segmented name="fg-paper" label="Paper" :options="['letter' => 'Letter', 'a4' => 'A4']" value="letter" data-gpa-meta="paper" />
+                <div>
+                    <x-tool.switch id="fg-ink" label="Ink saver" hint="No coloured fills: black lines on white paper." data-gpa-meta="ink" />
+                </div>
+                <x-tool.privacy>Your grades are not sent to us: the sums are done in your browser, and what you type stays in this browser only.</x-tool.privacy>
+                <x-tool.more-actions>
+                    <button type="button" class="tl-textbtn" data-gpa-copy>Copy result</button>
+                    <button type="button" class="tl-textbtn" data-gpa-reset>Clear all</button>
+                </x-tool.more-actions>
+                <p class="gr-msg" role="status" data-gpa-msg></p>
+            </x-tool.section>
+        </x-tool.bench>
+
+        @include('printables.partials.guide', ['h1' => 'Final Grade Calculator'])
+
+        <h2 class="tl-h2" id="fg-formula">The formula</h2>
+        <div class="tl-prose">
+            <p>Your final grade is a mix of what you have now and the final exam, in the proportion the syllabus sets. With <i>w</i> the final's weight as a decimal (20% = 0.2):</p>
+            <p class="gr-formula">final grade = current × (1 − w) + final exam × w</p>
+            <p>Turn it around to find the score you need:</p>
+            <p class="gr-formula">needed = (desired − current × (1 − w)) ÷ w</p>
+            <p><b>Example:</b> you have an 85%, the final is worth 20%, and you want an 80%. 85 × 0.8 = 68, so the final has to bring 80 − 68 = 12 points; 12 ÷ 0.2 = 60. You need a 60% on the final. For a 90% you would need (90 − 68) ÷ 0.2 = 110%, which is only possible with extra credit.</p>
+            <p>The A, B, C and D rows use the common 90 / 80 / 70 / 60 cutoffs. Many schools draw them elsewhere (an A from 93%, a D from 65%); type your school's cutoff as the grade you want to get its exact number.</p>
         </div>
-        <p class="mt-2 text-sm text-ink2">Your grades are not sent to us: the sums are done in your browser, and what you type stays in this browser only.</p>
-
-        @include('printables.partials.guide')
-
-        <section class="mt-10 font-serif text-lg leading-relaxed" aria-labelledby="fg-formula">
-            <h2 id="fg-formula" class="font-display text-3xl font-extrabold">The formula</h2>
-            <p class="mt-3">Your final grade is a mix of what you have now and the final exam, in the proportion the syllabus sets. With <i>w</i> the final's weight as a decimal (20% = 0.2):</p>
-            <p class="mt-3 overflow-x-auto rounded-2xl border-2 border-rule bg-white p-4 font-sans font-extrabold">final grade = current × (1 − w) + final exam × w</p>
-            <p class="mt-3">Turn it around to find the score you need:</p>
-            <p class="mt-3 overflow-x-auto rounded-2xl border-2 border-rule bg-white p-4 font-sans font-extrabold">needed = (desired − current × (1 − w)) ÷ w</p>
-            <p class="mt-3"><b>Example:</b> you have an 85%, the final is worth 20%, and you want an 80%. 85 × 0.8 = 68, so the final has to bring 80 − 68 = 12 points; 12 ÷ 0.2 = 60. You need a 60% on the final. For a 90% you would need (90 − 68) ÷ 0.2 = 110%, which is only possible with extra credit.</p>
-            <p class="mt-3">The A, B, C and D rows use the common 90 / 80 / 70 / 60 cutoffs. Many schools draw them elsewhere (an A from 93%, a D from 65%); type your school's cutoff as the grade you want to get its exact number.</p>
-        </section>
+        <p class="tl-note-box">This assumes your current grade already counts everything except the final. If more work is still to be graded, ask your teacher.</p>
 
         @include('printables.partials.faq')
     </article>

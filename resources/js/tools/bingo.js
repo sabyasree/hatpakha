@@ -137,3 +137,82 @@ export function callerList(mode, words) {
 
 /** Which column letter a classic number belongs to (for the caller: "B 7"). */
 export const letterFor = (n) => COLUMNS[Math.min(4, Math.floor((n - 1) / 15))][0];
+
+// ---------- D433: the printed sheet and the words on a card (direction.md §7.2) ----------
+// Shared by the preview on the mat and the printed sheets (resources/js/tools/bingo-page.js), so both are one drawing.
+
+/** The printable area inside the 11 mm page margins (tools.js printOnly), portrait, in mm. */
+export const PAPER = { letter: [192, 254], a4: [186, 272] };
+export const FOOT = 5;          // mm kept at the foot of every sheet for the 7pt credit
+export const PT = 25.4 / 72;    // one point in mm
+export const MIN_PT = 9;        // no word on a card is printed smaller than this
+export const BAND = 0.124;      // the B-I-N-G-O row, as a share of the grid's width (60% of a 5x5 cell + the frame)
+export const MAX_LINES = 3;     // a phrase wraps on at most three lines
+
+// 1 to a page: a big portrait card; 2: the sheet turns sideways so each card keeps the tall card shape (a stacked pair on
+// portrait paper would leave square cells of 18 mm with 5 cm of empty paper at each side); 4: two by two, portrait.
+const SHEETS = {
+    1: { cols: 1, rows: 1, land: false, margin: 10, titleH: 14, titlePt: 28, metaPt: 9 },
+    2: { cols: 2, rows: 1, land: true, margin: 8, titleH: 10, titlePt: 20, metaPt: 8 },
+    4: { cols: 2, rows: 2, land: false, margin: 6, titleH: 8, titlePt: 15, metaPt: 7 },
+};
+export const PER = [1, 2, 4];
+export const orientation = (per) => (SHEETS[per] ?? SHEETS[2]).land ? 'landscape' : 'portrait';
+
+/**
+ * Where everything goes, in mm: the page, its slots (one card each, cut apart), and the card inside a slot:
+ * a small meta line (set and card number), the title row, the B-I-N-G-O row and a grid of square cells.
+ */
+export function cardLayout(paper, per, size = 5) {
+    const s = SHEETS[per] ?? SHEETS[2];
+    let [W, H] = PAPER[paper] ?? PAPER.letter;
+    if (s.land) [W, H] = [H, W];
+    const slot = [W / s.cols, (H - FOOT) / s.rows];
+    const w = slot[0] - 2 * s.margin;
+    const h = slot[1] - 2 * s.margin;
+    const meta = s.metaPt * PT * 1.5;
+    const head = meta + s.titleH + 1.5;
+    const grid = Math.min(w, (h - head) / (1 + BAND));
+    return {
+        page: [W, H], cols: s.cols, rows: s.rows, land: s.land, per: s.cols * s.rows, slot, margin: s.margin,
+        titleH: s.titleH, titlePt: s.titlePt, metaPt: s.metaPt, meta, head, grid, band: grid * BAND, cell: grid / size,
+        cardH: head + grid * (1 + BAND),
+    };
+}
+
+/** How many lines `text` takes at font size `fs` (mm) in a line `room` mm wide, wrapped at spaces as the browser does. */
+export function lineCount(text, fs, room, measure) {
+    let lines = 1;
+    let line = 0;
+    const space = measure(' ') * fs;
+    for (const w of String(text).split(' ').filter(Boolean)) {
+        const ww = measure(w) * fs;
+        if (line && line + space + ww > room) { lines++; line = ww; } else line += (line ? space : 0) + ww;
+    }
+    return lines;
+}
+
+/**
+ * ONE font size (mm) for all the words of a card: the largest at which the longest single word fits the cell's width and
+ * every phrase fits in at most three lines, never under 9 pt. `measure(text)` gives a width in em (the font it prints in).
+ */
+export function fitSize(phrases, cell, measure, max = cell * 0.26) {
+    const room = cell * 0.86;
+    const min = MIN_PT * PT;
+    let fs = max;
+    for (const p of phrases) for (const w of String(p).split(' ').filter(Boolean)) fs = Math.min(fs, room / Math.max(measure(w), 0.01));
+    const fits = (f) => phrases.every((p) => { const n = lineCount(p, f, room, measure); return n <= MAX_LINES && n * f * 1.12 <= room; });
+    for (let i = 0; i < 60 && fs > min && !fits(fs); i++) fs *= 0.96;
+    return Math.max(min, fs);
+}
+
+/** The phrases that cannot fit a cell even at 9 pt (the page warns about them; it never shrinks one cell on its own). */
+export function tooLong(phrases, cell, measure) {
+    const room = cell * 0.86;
+    const min = MIN_PT * PT;
+    return phrases.filter((p) => String(p).split(' ').some((w) => measure(w) * min > room)
+        || lineCount(p, min, room, measure) > MAX_LINES);
+}
+
+/** "07" in "Card 07 of 20": the card number with as many digits as the number of cards. */
+export const cardNo = (n, total) => String(n).padStart(String(total).length, '0');

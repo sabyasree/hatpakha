@@ -1,61 +1,82 @@
-// D393 Bingo card generator: the page (resources/views/printables/bingo-card-generator.blade.php). The rules are in ./bingo.js.
-// The printed sheets are built here with inline styles in millimetres, so they print the same whatever the screen.
-// Settings are kept in this browser only (h.store). User text only ever goes in through .textContent / .value.
-import { makeCards, parseWords, wordsNeeded, callerList, newSeed, hasFree, MAX_CARDS } from './bingo.js';
+// D393/D433 Bingo card generator: the page (resources/views/printables/bingo-card-generator.blade.php). The rules and the
+// sheet layout are in ./bingo.js; the card's look in resources/css/tools/bingo.css. One renderer draws the card everywhere:
+// every length is calc(var(--u) * mm), and --u is 1mm on paper and a share of the box's width on screen (the preview on the
+// mat, the two style thumbnails), so the preview is the printed card. Site fonts on paper; text is measured and printed only
+// after they are loaded. Settings stay in this browser (h.store). User text only ever goes in through .textContent / .value.
+import '../../css/tools/bingo.css';
+import {
+    makeCards, parseWords, wordsNeeded, callerList, newSeed, hasFree, MAX_CARDS, PER, PT, cardLayout, orientation, fitSize,
+    tooLong, cardNo, FOOT,
+} from './bingo.js';
 
-// the printable area inside the 11 mm margins that h.printOnly sets, less a little so a sheet never spills onto a blank page
-const PAPER = { letter: [192, 254], a4: [186, 272] };
-const FONT = 'Arial, Helvetica, sans-serif';
+const STYLES = ['color', 'ink'];
+const PAPERS = { letter: 'US Letter', a4: 'A4' };
+const LETTERS = 'BINGO';
+const U = (x) => `calc(var(--u) * ${Number(x).toFixed(3)})`;
+// the hatpakha fan (the logo's hand-fan, as in resources/views/components/fan.blade.php): filled for the colour card,
+// drawn in outline for the ink saver. A fixed drawing, never user text.
+const fan = (outline) => {
+    let d = '';
+    for (let k = 0; k < 12; k++) {
+        const p = (a) => `${(100 + 96 * Math.cos(a)).toFixed(2)} ${(100 + 96 * Math.sin(a)).toFixed(2)}`;
+        const a1 = Math.PI + Math.PI * k / 12;
+        const a2 = Math.PI + Math.PI * (k + 1) / 12;
+        d += outline
+            ? `<path d="M100 100 L${p(a1)} A96 96 0 0 1 ${p(a2)} Z" fill="none" stroke="#13212C" stroke-width="3" stroke-linejoin="round"/>`
+            : `<path d="M100 100 L${p(a1)} A96 96 0 0 1 ${p(a2)} Z" fill="${k % 2 ? '#F08D90' : '#CB1B32'}"/>`;
+    }
+    const hub = outline ? '<path d="M64 100 A36 36 0 0 1 136 100 Z" fill="#fff" stroke="#13212C" stroke-width="3"/>' : '<path d="M64 100 A36 36 0 0 1 136 100 Z" fill="#EFC08D"/>';
+    return `<svg class="bc-fan" viewBox="0 0 200 102" aria-hidden="true">${d}${hub}</svg>`;
+};
+const FAN = { color: fan(false), ink: fan(true) };
 
-const el = (tag, style = '', text = null) => {
+const el = (tag, cls = '', text = null) => {
     const e = document.createElement(tag);
-    if (style) e.style.cssText = style;
+    if (cls) e.className = cls;
     if (text !== null) e.textContent = text;
     return e;
 };
 
-// text is measured with the font it prints in, so a word is never broken in the middle ("Grandm a")
+// text is measured in the font it prints in, so a word is never broken in the middle ("Grandm a")
 let ctx = null;
-const width = (t) => {
-    ctx ??= document.createElement('canvas').getContext('2d');
-    ctx.font = `700 100px ${FONT}`;
-    return ctx.measureText(t).width / 100;   // in em
+const measurer = (font) => {
+    const cache = new Map();
+    return (t) => {
+        if (cache.has(t)) return cache.get(t);
+        ctx ??= document.createElement('canvas').getContext('2d');
+        ctx.font = font;
+        const w = ctx.measureText(t).width / 100;   // in em
+        cache.set(t, w);
+        return w;
+    };
 };
-
-/** a font size (mm) that lets the text fit a square cell of `cell` mm, on as many lines as it needs */
-function fitText(text, cell) {
-    const words = String(text).split(' ');
-    const room = cell * 0.82;
-    let fs = Math.min(cell * 0.3, room / Math.max(...words.map(width), 0.5));
-    for (let i = 0; i < 30; i++) {
-        // wrap word by word, as the browser will
-        let lines = 1;
-        let line = 0;
-        for (const w of words) {
-            const add = (line ? width(' ' + w) : width(w)) * fs;
-            if (line && line + add > room) { lines++; line = width(w) * fs; } else line += add;
-        }
-        if (lines * fs * 1.18 <= cell * 0.84) break;
-        fs *= 0.93;
-    }
-    return Math.max(1.6, fs);
-}
+let wordW = null;
+let titleW = null;
+const fontsChanged = () => {
+    wordW = measurer('600 100px "Anek Bangla", system-ui, sans-serif');
+    titleW = measurer('700 100px "Noto Serif Bengali", serif');
+};
+fontsChanged();
 
 export function init(root, h) {
     const $ = (s) => root.querySelector(s);
+    const $$ = (s) => [...root.querySelectorAll(s)];
     // D432: a themed page (/bridal-shower-bingo/ …) opens on its own word list and remembers its own settings,
     // so it never takes over the plain generator's (and the other way round)
     const theme = root.dataset.bgTheme || '';
-    const start = theme ? root.querySelector(`[data-bg-list="${CSS.escape(root.dataset.bgStart || '')}"]`) : null;
+    const listSel = $('[data-bg-lists]');
+    const optionFor = (k) => [...listSel.options].find((o) => o.dataset.bgList === k) ?? null;
+    const start = theme ? optionFor(root.dataset.bgStart || '') : null;
     const KEY = theme ? `hp.bingo.${theme}` : 'hp.bingo';
     const WORDS = `${KEY}.words`;
     const fresh = theme && !h.store.get(KEY, null);
-    const saved = fresh ? { mode: 'words', title: start?.dataset.title ?? '', count: +root.dataset.bgCards || 12 } : h.store.get(KEY, {});
+    const saved = fresh ? { mode: 'words', title: start?.dataset.title ?? '', count: +root.dataset.bgCards || 12 } : (h.store.get(KEY, {}) ?? {});
     const st = {
         mode: saved.mode === 'words' ? 'words' : 'classic',
         size: [3, 4, 5].includes(saved.size) ? saved.size : 5,
-        per: [1, 2, 4].includes(saved.per) ? saved.per : 2,
+        per: PER.includes(saved.per) ? saved.per : 2,
         paper: saved.paper === 'a4' ? 'a4' : 'letter',
+        style: STYLES.includes(saved.style) ? saved.style : 'color',
         free: saved.free !== false,
         caller: saved.caller !== false,
         title: typeof saved.title === 'string' ? saved.title.slice(0, 40) : '',
@@ -64,143 +85,188 @@ export function init(root, h) {
     };
     const input = $('[data-bg-in]');
     const msg = $('[data-bg-msg]');
-    const info = $('[data-bg-info]');
     const countMsg = $('[data-bg-count]');
-    const box = $('[data-bg-box]');
-    const scaleBox = $('[data-bg-scale]');
-    const preview = $('[data-bg-preview]');
+    const longMsg = $('[data-bg-long]');
+    const front = $('[data-bg-front]');
+    const behind = $('[data-bg-behind]');
+    const sheetEl = $('[data-bg-sheet]');
     let set = null;
     let words = [];
     let printWhat = 'cards';
     let timer = null;
 
     const save = () => { h.store.set(KEY, st); h.store.set(WORDS, input.value.length < 12000 ? input.value : ''); };
-    const press = (attr, value) => root.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(value))));
+    const free = () => (st.mode === 'classic' ? st.free : hasFree(st.size, st.free));
+    const size = () => (st.mode === 'classic' ? 5 : st.size);
+    const title = () => st.title.trim() || 'Bingo';
 
-    // ---- the printed sheets ----
-    const pageBox = (last) => {
-        const [w, hh] = PAPER[st.paper];
-        return el('div', `width:${w}mm;height:${hh}mm;position:relative;box-sizing:border-box;overflow:hidden;background:#fff;color:#000;font-family:${FONT};`
-            + (last ? '' : 'break-after:page;page-break-after:always;'));
-    };
-    const credit = (text) => el('div', 'position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:2.6mm;color:#555;', text);
+    // ---- one card, in its slot (the piece of paper it is cut to) ----
+    /**
+     * cells: the card's rows; n: its number; L: cardLayout(); style: color|ink. trim: the slot hugs the card (the
+     * preview: the card lying on the mat), otherwise it is the full share of the sheet (the printed page).
+     */
+    function card(cells, n, L, style = st.style, trim = false) {
+        const sz = cells.length;
+        const pad = 4;
+        const sw = trim ? L.grid + 2 * pad : L.slot[0];
+        const sh = trim ? L.cardH + 2 * pad : L.slot[1];
+        const slot = el('div', `bc-slot bc-${style}`);
+        slot.style.cssText = `--W:${sw.toFixed(3)};width:${U(sw)};height:${U(sh)};`;
+        const c = el('div', 'bc-card');
+        c.style.cssText = `width:${U(L.grid)};height:${U(L.cardH)};`;
 
-    /** one card, drawn to fit a slot of sw × sh mm */
-    function card(cells, n, sw, sh) {
-        const size = cells.length;
-        const classic = st.mode === 'classic';
-        // a clear margin inside each cut-out slot, so the card does not touch the cutting line
-        const w = sw - (st.per > 1 ? 16 : 8);
-        const hh = sh - (st.per > 1 ? 16 : 8);
-        const u = Math.min(w, hh);
-        const titleH = st.title ? Math.min(14, u * 0.1) : 0;
-        const metaH = Math.max(3.5, u * 0.035);
-        const g = Math.min(w, (hh - titleH - metaH) / (1 + (classic ? 0.7 / size : 0)));
-        const cell = g / size;
-        const wrap = el('div', `width:${g}mm;margin:0 auto;`);
-        if (st.title) wrap.append(el('div', `height:${titleH}mm;line-height:${titleH}mm;font-size:${titleH * 0.62}mm;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`, st.title));
-        const table = el('table', `width:${g}mm;border-collapse:collapse;table-layout:fixed;`);
-        if (classic) {
-            const tr = el('tr');
-            for (const l of 'BINGO') tr.append(el('th', `height:${cell * 0.7}mm;font-size:${cell * 0.5}mm;font-weight:900;text-align:center;padding:0;border:0.5mm solid #000;background:#000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;`, l));
-            table.append(tr);
-        }
-        for (const row of cells) {
-            const tr = el('tr');
-            for (const x of row) {
-                const free = x === 'FREE';
-                const fs = free ? cell * 0.24 : (typeof x === 'number' ? cell * 0.42 : fitText(x, cell));
-                tr.append(el('td', `width:${cell}mm;height:${cell}mm;padding:0 ${cell * 0.05}mm;border:0.45mm solid #000;text-align:center;vertical-align:middle;`
-                    + `font-size:${fs}mm;line-height:1.15;font-weight:${free || typeof x === 'number' ? 800 : 600};overflow-wrap:break-word;`
-                    + (free ? 'background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact;' : ''), free ? 'FREE' : String(x)));
+        // set and card number, small, over the title
+        const meta = el('div', 'bc-meta');
+        meta.style.cssText = `height:${U(L.meta)};font-size:${U(L.metaPt * PT)};`;
+        meta.append(el('span', '', `Set ${st.seed}`), el('span', '', `Card ${cardNo(n, set?.cards.length || 1)} of ${set?.cards.length || 1}`));
+
+        // the title in the serif, with the fan at its left; long titles get smaller, never cut
+        const t = title();
+        const fanW = L.titlePt * PT * 1.3;
+        const room = L.grid - 2 * (fanW + 2);
+        const fs = Math.max(L.titlePt * PT * 0.55, Math.min(L.titlePt * PT, room / Math.max(titleW(t), 0.01)));
+        const head = el('div', 'bc-title');
+        head.style.cssText = `height:${U(L.titleH)};gap:${U(fanW * 0.3)};`;
+        head.insertAdjacentHTML('afterbegin', FAN[style]);
+        head.firstElementChild.style.width = U(fanW);
+        const tt = el('span', '', t);
+        tt.style.fontSize = U(fs);
+        head.append(tt);
+
+        // the frame: B-I-N-G-O, then the squares
+        const frame = el('div', 'bc-frame');
+        const band = el('div', 'bc-band' + (sz === 5 ? '' : ' is-spread'));
+        band.style.cssText = `height:${U(L.band)};font-size:${U(L.band * 0.78)};`;
+        for (const l of LETTERS) band.append(el('span', '', l));
+        const grid = el('div', 'bc-grid');
+        grid.style.gridTemplateColumns = `repeat(${sz}, minmax(0, 1fr))`;
+        const cell = L.grid / sz;
+        const phrases = cells.flat().filter((x) => typeof x === 'string' && x !== 'FREE');
+        const wfs = phrases.length ? fitSize(phrases, cell, wordW) : 0;
+        cells.forEach((row) => row.forEach((x, col) => {
+            const d = el('div', 'bc-cell' + (col % 2 ? ' is-alt' : ''));
+            if (x === 'FREE') {
+                d.classList.add('is-free');
+                d.insertAdjacentHTML('afterbegin', FAN[style]);
+                const f = el('b', '', 'FREE');
+                f.style.fontSize = U(cell * 0.15);
+                d.append(f);
+            } else if (typeof x === 'number') {
+                const b = el('b', 'bc-num', String(x));
+                b.style.fontSize = U(cell * 0.55);
+                d.append(b);
+            } else if (x) {
+                const s = el('span', 'bc-word', x);
+                s.style.fontSize = U(wfs);
+                d.append(s);
             }
-            table.append(tr);
-        }
-        wrap.append(table);
-        const meta = el('div', `height:${metaH}mm;line-height:${metaH}mm;font-size:${Math.min(3, metaH * 0.75)}mm;color:#444;display:flex;justify-content:space-between;`);
-        meta.append(el('span', '', `Card ${n} of ${set.cards.length}`), el('span', '', `Set ${st.seed}`));
-        wrap.append(meta);
-        return wrap;
+            grid.append(d);
+        }));
+        frame.append(band, grid);
+        c.append(meta, head, frame);
+        slot.append(c);
+        return slot;
     }
 
+    // ---- the printed sheets (mm) ----
+    const page = (L) => {
+        const p = el('div', 'bc-page');
+        p.style.cssText = `--u:1mm;width:${L.page[0]}mm;height:${L.page[1]}mm;`;
+        return p;
+    };
+    const credit = (text = 'hatpakha.com') => {
+        const c = el('div', 'bc-credit', text);
+        c.style.height = `${FOOT - 1}mm`;
+        return c;
+    };
+
     function cardPages(onlyFirst = false) {
-        const [W, H] = PAPER[st.paper];
-        const cols = st.per === 4 ? 2 : 1;
-        const rows = st.per === 1 ? 1 : 2;
-        const sw = W / cols;
-        const sh = (H - 5) / rows;
+        const L = cardLayout(st.paper, st.per, size());
         const pages = [];
-        const total = Math.ceil(set.cards.length / st.per);
+        const total = Math.ceil(set.cards.length / L.per);
         for (let p = 0; p < (onlyFirst ? 1 : total); p++) {
-            const page = pageBox(p === total - 1 && !(st.caller && printWhat === 'cards'));
-            const grid = el('div', `display:grid;grid-template-columns:repeat(${cols},${sw}mm);grid-template-rows:repeat(${rows},${sh}mm);`);
-            for (let k = 0; k < st.per; k++) {
-                const i = p * st.per + k;
-                const slot = el('div', `display:flex;align-items:center;justify-content:center;box-sizing:border-box;`
-                    + (st.per > 1 ? 'outline:0.2mm dashed #bbb;outline-offset:-0.1mm;' : ''));
-                if (i < set.cards.length) slot.append(card(set.cards[i], i + 1, sw, sh));
-                grid.append(slot);
+            const pg = page(L);
+            const g = el('div', 'bc-sheet');
+            g.style.cssText = `grid-template-columns:repeat(${L.cols},${L.slot[0]}mm);grid-template-rows:repeat(${L.rows},${L.slot[1]}mm);`;
+            for (let k = 0; k < L.per; k++) {
+                const i = p * L.per + k;
+                g.append(i < set.cards.length ? card(set.cards[i], i + 1, L) : el('div'));
             }
-            page.append(grid, credit('Free bingo cards from hatpakha.com'));
-            pages.push(page);
+            pg.append(g);
+            // the cut lines: one dotted line between the cards, nothing round the edge
+            if (L.cols > 1) { const v = el('i', 'bc-cut is-v'); v.style.cssText = `left:${L.slot[0]}mm;top:4mm;height:${L.slot[1] * L.rows - 8}mm;`; pg.append(v); }
+            if (L.rows > 1) { const hz = el('i', 'bc-cut is-h'); hz.style.cssText = `top:${L.slot[1]}mm;left:4mm;width:${L.page[0] - 8}mm;`; pg.append(hz); }
+            pg.append(credit());
+            pages.push(pg);
         }
         return pages;
     }
 
+    // the caller's sheet follows the cards on the same paper, so it turns sideways with them (2 to a sheet)
+    const CALL_TOP = 17;
+    const CALL_ROW = 12;
+    const callerGrid = (land) => {
+        const L = cardLayout(st.paper, land ? 2 : 1);
+        const cols = land ? 4 : 3;
+        return { L, cols, perPage: cols * Math.floor((L.page[1] - CALL_TOP - FOOT - 2) / CALL_ROW) };
+    };
+    const callerCount = (land) => (st.mode === 'classic' ? 1 : Math.max(1, Math.ceil(words.length / callerGrid(land).perPage)));
+
+    /** The caller's sheet: tick each one as it is called, or cut the squares apart along the lines and draw them. */
     function callerPages() {
-        const [W, H] = PAPER[st.paper];
-        const head = (title) => [
-            el('div', 'font-size:7mm;font-weight:800;text-align:center;margin-bottom:1mm;', title),
-            el('div', 'font-size:3.2mm;text-align:center;color:#333;margin-bottom:4mm;', 'Cut the squares apart and draw them one at a time, or tick each one as you call it.'),
-        ];
-        const name = (st.title || 'Bingo') + ': caller\'s sheet';
+        const land = printWhat === 'cards' && orientation(st.per) === 'landscape';
+        const { L, cols, perPage } = callerGrid(land);
+        const [, H] = L.page;
+        const head = (cont) => {
+            const d = el('div', 'bc-call-h');
+            const t = el('div', 'bc-call-t');
+            t.insertAdjacentHTML('afterbegin', FAN.color);
+            t.append(el('span', '', `${title()}: caller's sheet${cont ? ' (continued)' : ''}`));
+            d.append(t, el('div', 'bc-call-sub', `Set ${st.seed} · ${set.cards.length} card${set.cards.length > 1 ? 's' : ''} · Tick each one as you call it, or cut along the lines and draw the slips from a bowl.`));
+            return d;
+        };
+        const top = CALL_TOP;
         const pages = [];
         if (st.mode === 'classic') {
-            const page = pageBox(true);
-            page.append(...head(name));
-            const cw = Math.min(W / 5, 30);
-            const ch = Math.min(13.5, (H - 30) / 16);
-            const t = el('table', `margin:0 auto;border-collapse:collapse;table-layout:fixed;width:${cw * 5}mm;`);
-            const tr = el('tr');
-            for (const [l] of callerList('classic')) tr.append(el('th', `height:${ch}mm;font-size:${ch * 0.6}mm;font-weight:900;background:#000;color:#fff;border:0.4mm solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact;`, l));
-            t.append(tr);
+            const pg = page(L);
+            const g = el('div', 'bc-call bc-call-n');
+            const rowH = (H - top - FOOT - 9) / 15;
+            g.style.cssText = `top:${top}mm;grid-template-columns:repeat(5,1fr);grid-template-rows:8mm repeat(15,${rowH.toFixed(2)}mm);font-size:${Math.min(rowH * 0.62, 6.5).toFixed(2)}mm;`;
             const cols = callerList('classic');
+            for (const [l] of cols) g.append(el('b', 'bc-call-l', l));
             for (let r = 0; r < 15; r++) {
-                const row = el('tr');
-                for (const [l, nums] of cols) row.append(el('td', `height:${ch}mm;border:0.3mm dashed #555;text-align:center;font-size:${ch * 0.42}mm;font-weight:700;`, `${l} ${nums[r]}`));
-                t.append(row);
+                for (const [l, nums] of cols) {
+                    const c = el('div', 'bc-slip');
+                    const t = el('span');
+                    t.append(el('small', '', l), String(nums[r]));   // the letter quieter, so "O 61" never reads as "061"
+                    c.append(el('i'), t);
+                    g.append(c);
+                }
             }
-            page.append(t, credit('Free bingo cards from hatpakha.com'));
-            pages.push(page);
+            pg.append(head(false), g, credit());
+            pages.push(pg);
             return pages;
         }
         const list = callerList('words', words)[0][1];
-        const cols = 4;
-        const cw = (W - 1) / cols;   // a millimetre to spare, so the right-hand cut line is not clipped at the page edge
-        const ch = 12;
-        const perPage = cols * Math.floor((H - 24) / ch);
+        const rowH = CALL_ROW;
         for (let s = 0, p = 0; s < list.length; s += perPage, p++) {
-            const page = pageBox(s + perPage >= list.length);
-            if (p === 0) page.append(...head(name));
-            else page.append(el('div', 'font-size:4mm;font-weight:700;text-align:center;margin-bottom:3mm;', name + ' (continued)'));
-            const t = el('table', `border-collapse:collapse;table-layout:fixed;width:${W - 1}mm;margin:0 auto;`);
+            const pg = page(L);
+            const g = el('div', 'bc-call bc-call-w');
             const chunk = list.slice(s, s + perPage);
-            for (let r = 0; r < chunk.length; r += cols) {
-                const row = el('tr');
-                for (let c = 0; c < cols; c++) {
-                    const x = chunk[r + c];
-                    row.append(el('td', `width:${cw}mm;height:${ch}mm;border:0.3mm dashed #555;text-align:center;padding:0 1.5mm;font-size:${x ? Math.min(4.2, fitText(x, cw) * 0.9) : 3}mm;font-weight:700;overflow-wrap:break-word;`, x ?? ''));
-                }
-                t.append(row);
+            g.style.cssText = `top:${top}mm;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:${rowH}mm;`;
+            for (const x of chunk) {
+                const c = el('div', 'bc-slip');
+                c.append(el('i'), el('span', '', x));
+                g.append(c);
             }
-            page.append(t, credit('Free bingo cards from hatpakha.com'));
-            pages.push(page);
+            pg.append(head(p > 0), g, credit());
+            pages.push(pg);
         }
         return pages;
     }
 
     const printDoc = () => {
-        const doc = el('div', 'background:#fff;');
+        const doc = el('div', 'bc-doc');
         if (!set?.cards.length) return doc;
         if (printWhat === 'caller') doc.append(...callerPages());
         else doc.append(...cardPages(), ...(st.caller ? callerPages() : []));
@@ -208,107 +274,140 @@ export function init(root, h) {
     };
 
     // ---- the screen ----
-    const fit = () => {
-        const page = preview.firstElementChild;
-        if (!page) { scaleBox.style.transform = ''; scaleBox.style.height = '0px'; return; }
-        const s = Math.min(1, (box.clientWidth - 16) / page.offsetWidth);
-        scaleBox.style.transform = `scale(${s})`;
-        scaleBox.style.width = page.offsetWidth * s + 'px';
-        scaleBox.style.height = page.offsetHeight * s + 'px';
+    /** a card for the preview while the list is still short: the words there are, the rest of the squares blank */
+    const partial = () => {
+        const n = size();
+        const mid = free() ? Math.floor(n / 2) : -1;
+        let k = 0;
+        return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => (r === mid && c === mid ? 'FREE' : (words[k++] ?? ''))));
     };
+    const plural = (n, one, many = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 
     function draw() {
         clearTimeout(timer);
         const parsed = parseWords(input.value);
         words = parsed.words;
-        const free = st.mode === 'classic' ? st.free : hasFree(st.size, st.free);
+        const n = size();
         $('[data-bg-free-note]').hidden = !(st.mode === 'words' && st.size === 4);
         $('[data-bg-free]').disabled = st.mode === 'words' && st.size === 4;
+        const L = cardLayout(st.paper, st.per, n);
+        longMsg.textContent = '';
         if (st.mode === 'words') {
             const { need, more } = wordsNeeded(st.size, st.free, words.length);
             const extra = [];
-            if (parsed.repeats) extra.push(`${parsed.repeats} repeated word${parsed.repeats > 1 ? 's' : ''} left out`);
+            if (parsed.repeats) extra.push(`${plural(parsed.repeats, 'repeated word')} left out`);
             if (parsed.cut) extra.push(`${parsed.cut} cut to 40 characters`);
-            countMsg.textContent = `${words.length} word${words.length === 1 ? '' : 's'}`
-                + (more ? `: a ${st.size} × ${st.size} card needs ${need}, so add ${more} more.` : ` (a ${st.size} × ${st.size} card uses ${need}).`)
+            countMsg.textContent = `${plural(words.length, 'word')}`
+                + (more ? `: a ${n} × ${n} card needs ${need}, so add ${more} more.` : ` (a ${n} × ${n} card uses ${need}).`)
                 + (extra.length ? ' ' + extra.join(', ') + '.' : '');
             countMsg.classList.toggle('text-red', more > 0);
+            // a phrase too long for the squares even at 9 pt: say so here; the card never shrinks that one square
+            const long = tooLong(words, L.cell, wordW);
+            if (long.length) {
+                const q = long.slice(0, 2).map((w) => `“${w}”`);
+                const names = long.length > 2 ? `${q.join(', ')} and ${long.length - 2} more` : q.join(' and ');
+                longMsg.textContent = `${names} ${long.length > 1 ? 'are' : 'is'} long for a ${n} × ${n} card at ${st.per} to a page: shorten ${long.length > 1 ? 'them' : 'it'}, or choose fewer cards per page.`;
+            }
         }
-        set = makeCards({ mode: st.mode, words, size: st.size, free, count: st.count, seed: st.seed });
-        preview.replaceChildren();
+        set = makeCards({ mode: st.mode, words, size: st.size, free: free(), count: st.count, seed: st.seed });
+        const cards = set.error ? [partial()] : set.cards;
+        const put = (box, cells, num, style = st.style) => box.replaceChildren(card(cells, num, L, style, true));
+        put(front, cards[0], 1);
+        put(behind, cards[1] ?? cards[0], cards[1] ? 2 : 1);
+        front.firstElementChild.setAttribute('role', 'img');
+        front.firstElementChild.setAttribute('aria-label', `Card 1: ${title()}, ${n} × ${n}`);
+        $$('[data-bg-thumb]').forEach((b) => put(b, cards[0], 1, b.dataset.bgThumb));
+
+        // the small real sheet: its shape and its cards
+        sheetEl.className = 'tl-sheet' + (st.paper === 'a4' ? ' is-a4' : '') + (L.land ? ' is-land' : '');
+        sheetEl.style.gridTemplateColumns = `repeat(${L.cols}, 1fr)`;
+        sheetEl.style.gridTemplateRows = `repeat(${L.rows}, 1fr)`;
+        sheetEl.replaceChildren(...Array.from({ length: L.per }, () => el('i', `bc-mini bc-${st.style}`)));
+
+        const total = set.error ? 0 : set.cards.length;
+        const sheets = Math.ceil(Math.max(total, 1) / L.per);
+        const callerN = st.caller && total ? callerCount(L.land) : 0;
+        const pname = PAPERS[st.paper];
         if (set.error) {
-            info.textContent = 'Preview';
             msg.textContent = `Add ${set.error.more} more word${set.error.more > 1 ? 's' : ''} to make the cards (${set.error.have} of ${set.error.need}).`;
+            $('[data-bg-count-line]').textContent = `Add ${set.error.more} more word${set.error.more > 1 ? 's' : ''}`;
+            $('[data-bg-count-sub]').textContent = `A ${n} × ${n} card needs ${set.error.need} different words${free() ? ' with the FREE square' : ''}. Type them in the box, one per line.`;
+            $('[data-bg-print-label]').textContent = 'Print cards';
+            $('[data-bg-mini]').textContent = `${set.error.have} of ${set.error.need} words`;
+            $('[data-bg-mini-sub]').textContent = 'add more';
         } else {
             msg.textContent = '';
-            const pages = Math.ceil(set.cards.length / st.per);
-            info.textContent = `Page 1 of ${pages}: ${set.cards.length} card${set.cards.length > 1 ? 's' : ''}, all different`
-                + (st.caller ? ', then the caller\'s sheet' : '');
-            preview.append(cardPages(true)[0]);
+            $('[data-bg-count-line]').textContent = total > 1 ? `${plural(total, 'card')}, all different` : '1 card';
+            $('[data-bg-count-sub]').textContent = `${plural(sheets, 'sheet')} of ${pname}${L.land ? ' (printed sideways)' : ''}, ${L.per} to a sheet`
+                + (callerN ? `, then ${callerN > 1 ? callerN + ' pages' : 'one page'} for the caller` : '') + '.';
+            $('[data-bg-print-label]').textContent = `Print ${plural(total, 'card')}`;
+            $('[data-bg-mini]').textContent = plural(total, 'card');
+            $('[data-bg-mini-sub]').textContent = `${plural(sheets, 'sheet')}, ${pname}`;
         }
-        fit();
         save();
     }
-    const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 200); };
+    const redraw = () => { clearTimeout(timer); timer = setTimeout(draw, 160); };
 
-    h.printOnly(printDoc, () => st.paper);
-    const go = (what) => {
+    h.printOnly(printDoc, () => st.paper, () => (printWhat === 'cards' ? orientation(st.per) : 'portrait'));
+    const go = async (what) => {
         draw();
         if (set.error) { if (st.mode === 'words') input.focus(); return; }
         printWhat = what;
+        await h.fontsReady();   // the cards print in the site's own fonts
         window.print();
     };
     addEventListener('afterprint', () => { printWhat = 'cards'; });   // the browser's own Print prints the cards
-    $('[data-bg-print]').addEventListener('click', () => go('cards'));
-    $('[data-bg-print-caller]').addEventListener('click', () => go('caller'));
+    $$('[data-bg-print]').forEach((b) => b.addEventListener('click', () => go('cards')));
+    $$('[data-bg-print-caller]').forEach((b) => b.addEventListener('click', () => go('caller')));
 
-    const showMode = () => { press('data-bg-mode', st.mode); $('[data-bg-words]').hidden = st.mode !== 'words'; };
-    root.querySelectorAll('[data-bg-mode]').forEach((b) => b.addEventListener('click', () => { st.mode = b.dataset.bgMode; showMode(); draw(); }));
-    root.querySelectorAll('[data-bg-size]').forEach((b) => b.addEventListener('click', () => { st.size = +b.dataset.bgSize; press('data-bg-size', st.size); draw(); }));
-    root.querySelectorAll('[data-bg-per]').forEach((b) => b.addEventListener('click', () => { st.per = +b.dataset.bgPer; press('data-bg-per', st.per); draw(); }));
-    root.querySelectorAll('[data-bg-paper]').forEach((b) => b.addEventListener('click', () => { st.paper = b.dataset.bgPaper; press('data-bg-paper', st.paper); draw(); }));
-    root.querySelectorAll('[data-bg-list]').forEach((b) => b.addEventListener('click', () => {
-        input.value = b.dataset.words.split('|').join('\n');
+    // ---- the controls ----
+    const wordsBox = $('[data-bg-words]');
+    const showMode = () => { wordsBox.hidden = st.mode !== 'words'; };
+    const radios = { 'bg-mode': ['mode', String], 'bg-size': ['size', Number], 'bg-per': ['per', Number], 'bg-paper': ['paper', String], 'bg-style': ['style', String] };
+    for (const [name, [key, cast]] of Object.entries(radios)) {
+        $$(`input[name="${name}"]`).forEach((r) => r.addEventListener('change', () => { if (r.checked) { st[key] = cast(r.value); showMode(); draw(); } }));
+    }
+    const titleIn = $('[data-bg-title]');
+    $('[data-bg-use]').addEventListener('click', () => {
+        const o = listSel.selectedOptions[0];
+        if (!o) return;
+        input.value = o.dataset.words.split('|').join('\n');
         // the list's own title, unless the reader wrote one of their own
-        if (!st.title || [...root.querySelectorAll('[data-bg-list]')].some((x) => st.title === x.dataset.title)) {
-            st.title = b.dataset.title;
-            $('[data-bg-title]').value = st.title;
+        if (!st.title || [...listSel.options].some((x) => st.title === x.dataset.title)) {
+            st.title = o.dataset.title;
+            titleIn.value = st.title;
         }
         draw();
-        msg.textContent = '';
-        countMsg.textContent = `${b.textContent.trim()} list added. ` + countMsg.textContent;
-    }));
+        countMsg.textContent = `${o.textContent.trim()} list added. ` + countMsg.textContent;
+    });
     input.addEventListener('input', redraw);
-    const titleIn = $('[data-bg-title]');
-    titleIn.addEventListener('input', () => { st.title = titleIn.value.trim().slice(0, 40); redraw(); });
+    titleIn.addEventListener('input', () => { st.title = titleIn.value.slice(0, 40); redraw(); });
     const countIn = $('[data-bg-count-in]');
     countIn.addEventListener('input', () => {
-        const n = Math.floor(+countIn.value);
-        if (!n) return;
-        st.count = Math.min(MAX_CARDS, Math.max(1, n));
+        const v = Math.floor(+countIn.value);
+        if (!v) return;
+        st.count = Math.min(MAX_CARDS, Math.max(1, v));
         redraw();
     });
     countIn.addEventListener('change', () => { countIn.value = String(st.count); });
     const seedIn = $('[data-bg-seed]');
     seedIn.addEventListener('input', () => {
-        const n = parseInt(seedIn.value.replace(/\D/g, ''), 10);
-        if (n > 0) { st.seed = n; redraw(); }
+        const v = parseInt(seedIn.value.replace(/\D/g, ''), 10);
+        if (v > 0) { st.seed = Math.min(999999, v); redraw(); }
     });
     seedIn.addEventListener('change', () => { seedIn.value = String(st.seed); });
-    $('[data-bg-new]').addEventListener('click', () => { st.seed = newSeed(); seedIn.value = String(st.seed); draw(); msg.textContent = ''; info.textContent = `New set ${st.seed}. ` + info.textContent; });
+    $('[data-bg-new]').addEventListener('click', () => { st.seed = newSeed(); seedIn.value = String(st.seed); draw(); });
     $('[data-bg-free]').addEventListener('change', (e) => { st.free = e.target.checked; draw(); });
     $('[data-bg-caller]').addEventListener('change', (e) => { st.caller = e.target.checked; draw(); });
-    addEventListener('resize', fit);
 
-    input.value = h.store.get(WORDS, '') || (start ? start.dataset.words.split('|').join('\n') : '');
+    input.value = h.store.get(WORDS, '') || (start ? start.dataset.words.split('|').join('\n') : input.value);
     titleIn.value = st.title;
     countIn.value = String(st.count);
     seedIn.value = String(st.seed);
     $('[data-bg-free]').checked = st.free;
     $('[data-bg-caller]').checked = st.caller;
-    press('data-bg-size', st.size);
-    press('data-bg-per', st.per);
-    press('data-bg-paper', st.paper);
+    for (const [name, [key]] of Object.entries(radios)) $$(`input[name="${name}"]`).forEach((r) => { r.checked = r.value === String(st[key]); });
     showMode();
     draw();
+    h.fontsReady().then(() => { fontsChanged(); draw(); });
 }
