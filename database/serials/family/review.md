@@ -33,3 +33,27 @@ Not published. Built while reading episodes 01-50 in order. "FIX" marks a change
 - Tamal's debt to Nitai: principal 9 lakh, 14.2 lakh with interest (ep 29-30), 16 lakh (ep 47). Yarn dues: see ep 21/22/47.
 
 ## Faults found and fixed (running list)
+- 03 FIX: "বউদি বলেন, চল্লিশ বছর ধরে" contradicted ep 25 (she said তুই and the name until Aghran 1990) -> "ইরা যতদিন দেখছে".
+- 09 FIX: ঠাকুমা "হুনছি" -> "হুনসি" (her স-for-ছ habit); oil on the old lock "this week" though Kamala had been locked out two weeks -> "দু-তিন সপ্তাহের".
+- 10 FIX: slate was drawn 3 days before, not 10; the Shravan drawing "এই মাস" (it is already Bhadra) -> "এই শ্রাবণের"; Kamala locked out 14 days, not 10 (text + summary).
+- 11 FIX: fair in Magh would be 1980, certificate says 1979 -> অঘ্রান. Harendranath came to the loom house "একা" though Haru (ep 12) says he walked him there and stood beside him -> with Haru; Kamala called in.
+- 12 FIX: "দশ দিনের মধ্যে দ্বিতীয়বার" -> চার দিন.
+- 14 FIX: "এই ঠান্ডায়?" in Bhadra -> "এই ঘোলা জলে?".
+- 18-20 FIX (time): Kaushiki amavasya (ep 13) is a full lunar month before Mahalaya, but 18-20 ran on as "two days later ... Mahalaya the day after tomorrow". Added in ep 18 the three weeks Ira could not leave the house (Shefali keeps the front door after the bicycle ride is reported); "ভাদ্রের শেষে" -> আশ্বিন (19); "তিন সপ্তাহ আগে বারণ" -> দেড় মাস (20); Ruma's extra deposits "পাঁচ মাস" since Falgun -> সাত মাস.
+- 19 FIX: letter salutation and signature were run into narration paragraphs; split.
+- 22 FIX: two different "সিন্দুক" (under the stairs in ep 2/15; under the cash box here) -> said plainly it is the gadi's own.
+- 25 FIX: "আমার মেয়ে মরেছে চার দিন হয়নি" (it is Nabami + 10 days) -> "দু-সপ্তাহ হয়নি"; summary "ছ-দিন পরে" -> সাত.
+- 26 FIX: "বাইশ দিন পরে এ ঘরে" -> পাঁচ সপ্তাহ; scene break split.
+- 28 FIX: Tamal's birthday (promised in 27: পায়েস, নাড়ু) was never mentioned next day -> one line. "কার্তিক থেকে দাদন বন্ধ" said when Kartik has already begun -> "আজ থেকে".
+- 29-30 FIX (time): Kali Puja falls two weeks after Kojagari, but 29 said "পরশু পুজো" on the day after Kojagari while 27 gave a seven-day deadline that was to end before Kali Puja. Now: the two small yarn merchants refuse, three days stretch to ten, Subir's seven days lapse, and Ira goes to Nitai on the eve of Bhoot Chaturdashi. Trunk packed "পরশু রাতে" (was "লক্ষ্মীপুজোর পরদিন").
+- 29 FIX: deed stamp 1958 though the loom was set up in 1955 -> 1955; Nitai "মহালয়ার দিন উইল পড়েছিলে" -> আগের দিন; "বিশ হাজার যেদিন বলেছিলে" (Ira never promised it) reworded.
+- 30 FIX: Tamal "আমি তখন জানতাম না উইলে কী আছে" / "দশমীর দিন জানতে": he heard page one read out before he pledged the deed -> rewritten. "আমার নিজের বলতে একটা সাইকেল" (he rides a motorbike, ep 2) -> bike bought in the gadi's name. The will page was called "রুলটানা" (that is Anadi's letter) -> মোটা বাদামি কাগজ. Tamal read out a line that is on page one / not as in ep 25 -> quotes page two as written. Kojagari alpona two weeks old -> "ঝাপসা হয়ে আসা".
+
+## Secrets: who knows what, when
+- Machine sarees: Ira ep 1; Anadi ep 1; Tamal since Falgun (admits ep 14); Ruma (commission, ep 13/18); Haru knows "বাইরের মাল".
+- Kamala drew the border: Ira ep 10; Rakshit guesses the ক ep 8, confirmed ep 20; town from ep 20-24.
+- Will exists: Haru, Sarajubala, Anadi always; Shefali & Kamala believed it burnt; Ira ep 11/15/18; all ep 20 (page 1). Tamal overhears "উইল" ep 15.
+- Page 2 (Tamal is Kamala's and Jatin's son): Shefali, Kamala, Sarajubala, Anadi, Haru always; Ira Nabami night ep 25; lawyer Sulekha Mitra ep 28 (keeps xerox; Kamala not told); Tamal + Subir + Ruma (stairs/courtyard) Kali Puja night ep 30-31; Nitai only suspects (mother Kshantamoni) ep 29.
+- Tamal's 14.2 lakh debt and the deed with Nitai: Ira ep 29; 
+- Bangles pawned with forged signature: Ira ep 7; Ruma overhears ep 8; Ira's father ep 23.
+- Ruma's secret passbook: Ira ep 18. Subir's 5 lakh advance: Ruma->Ira ep 18; everyone ep 27.
