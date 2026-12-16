@@ -57,3 +57,40 @@ Not published. Built while reading episodes 01-50 in order. "FIX" marks a change
 - Tamal's 14.2 lakh debt and the deed with Nitai: Ira ep 29; 
 - Bangles pawned with forged signature: Ira ep 7; Ruma overhears ep 8; Ira's father ep 23.
 - Ruma's secret passbook: Ira ep 18. Subir's 5 lakh advance: Ruma->Ira ep 18; everyone ep 27.
+- 10 FIX (plant): Ira now takes one phone photo of the two looms by lantern before tucking the sheet back; ep 34 depends on it.
+- 03 / 31 FIX (plant): the টগর tree in the east corner of the courtyard is now seen in ep 3 and again on Kali Puja night, before ep 34 (the unwoven টগর border) and ep 39 (the naming).
+- 31 FIX: Thakuma said the boy was born "four days after Lakshmi Puja" and brought home at three days; eps 27-28 keep his birthday the day after Kojagari and ep 25 has the cart arrive four days after -> born "লক্ষ্মীপূজার পরের দিন". The will page "রুলটানা" -> মোটা বাদামি (text + image line). Three speakers in one paragraph split.
+- 32 FIX: Rabeya "তিন দিন বলেছিলে, দু-দিনে এনেছ" (three weeks had passed) -> "তিন হপ্তা লাগালে"; teaser called Tamal "একজন অচেনা লোক".
+- 33 FIX: "কালনা থেকে ট্রেনে দুটো স্টেশন" (not sure of the real count) -> "মিনিট কুড়ি".
+- 34 FIX: Tamal "নব্বই সালের কার্তিক মাসে, লক্ষ্মীপুজোর চার দিন পরে" -> "কোজাগরী লক্ষ্মীপুজোর পরের দিন" (text, summary, excerpt). The photo: was "torch, cobwebs, gamchha on the post" though ep 10 shows a swept room, a lantern and the gamchha on the empty loom -> rewritten to match. "ছত্রিশ বছর ও ঘরে কেউ ঢোকেনি" (Kamala went in for years) -> "ও তাঁতে কেউ হাত দেয়নি". "তাঁতঘরে আটটা তাঁত" (ep 10: two) -> two. Jatin carries the master set of 480 cards; the copy hung on the loom (ep 10).
+- 35 FIX: the nadabi paper "চার দিন বালিশের নিচে" (given the evening before) -> "কাল রাত থেকে"; scene break split.
+- 36 FIX: "কাল ঘাটে" -> আজ ভোরে; "চার দিন বালিশের নিচে" -> দু-রাত.
+- 27 / 37 / 39 FIX (money-time): Rakshit's notice gave 30 days from Kojagari, which ran out on Ras Purnima, yet ep 39 (mid-Aghran) says the draft came "four days early" -> 60 days in 27 and 37 ("কুড়ি দিন গেছে"), "সময়ের ঢের আগে" in 39.
+- 37 FIX: trunk "দেড় মাস ধরে গোছানো" -> আড়াই সপ্তাহ; "আড়াই মাস" without speech since Shravan -> প্রায় চার মাস; "স্কুলে শীতের ছুটি" in November removed; six merged exchanges split.
+- 38 FIX: ledger date "৩ অগ্রহায়ণ" falls before Ras Purnima (7 Aghran 1433) though the episode is after it -> ১২ অগ্রহায়ণ; Tamal left "the day after Ras"; the envelope "came yesterday" and "lay three days" at once; Jatin "বউমা বলল কাল" (Ira was not there) -> the boy told him on the way.
+- 39 FIX: "তার দশ দিনের মাথায়" -> এক সপ্তাহ, "মা এসে" -> শাশুড়ি-মা; Rakshit "মহালয়ায় উইল পড়েছিল" -> আগের দিন; summary month.
+- 40 FIX: loom house "আটটা তাঁতের সাতটা কঙ্কাল", "ঝুল এখন ঝাড়া" -> two looms, as ep 10; "বাবার বাবার গদি" (Harendranath founded it) -> বাবার; "চার মাস" guarding the pages (two) -> দু-মাস.
+- 41 / 42 FIX (time): first consignment "এক মাস দশ দিন" after 12 Aghran + 4 days + "two weeks" of writing practice ran past Poush Sankranti, yet the signing is on 22 Poush -> সাড়ে তিন সপ্তাহ, দশ দিন. 22 Poush 1433 is a Thursday, not Tuesday. Haru's service 50 -> 55 years (41, 50). Lawyer's letter and three speeches called the border "সত্তর বছর" old (drawn 1979) -> প্রায় অর্ধশতাব্দী / পঁয়তাল্লিশ বছরের ওপর / সাতচল্লিশ (41, 42, 48).
+- 42 FIX: the graph book "first seen in Bhadra under the mattress" -> in Shravan in the loom-house trunk (ep 10). LAW softened: Sulekha now adds that the other side will say woven designs fall under a different law and that she will argue it. Shefali "ছেচল্লিশ বছর বুঝে নিচ্ছি" (married 42 years) -> বিয়াল্লিশ (43).
+- 43 FIX: excerpt gave away the death ("শেষ লেখা").
+- 44 FIX: villain moneylender "গোঁসাই মহাজন" of Santipur (a real, well-known lineage of that town) -> "নন্দ মহাজন" (text, summary, beat). "শেষ ছ-মাস" Tamal slept by the chair -> দু-মাস; "সাত দিনে" on the shraddha morning; Mou's figure 100 vs 150; summary said Jatin takes off sandals he is not wearing.
+- 45 FIX: death at dawn of 1 Magh and settlement dated 13 Magh = twelve days, not eleven (x3). Thakuma's earlier thumbprint was in Kartik, not Aghran. LAW softened: Tamal is not Anadi's son by birth or adoption; the lawyer now says "on paper he is still Anadi's son and the moneylender will hold on to that paper". Teaser gave away the third lock.
+- 46 FIX: excerpt gave away the cliffhanger; "seven skeletons, four rebuilt" -> the old empty loom repaired and three new ones put in at the society's cost (ep 47 already says so); three weeks' carpentry would fall inside the mourning -> two; gamchha moved by Kamala to the last loom's post (ep 49 takes it from there).
+- 47 FIX: Kamala married "আশি সালে" (ep 11: একাশি).
+- 48 FIX (sum): Tamal's share was called one-ninth (seven chhatak); Anadi's third goes to four heirs (mother, widow, two sons) -> one-twelfth, about five chhatak, five co-sharers. Deed "আটান্ন সালের" -> পঞ্চান্ন (48, 49), as now in 29.
+- 49 FIX: "the steel lock opened a month late" though Nitai hands the key over in 48 -> same day, immersion two days late; "পৌষ থেকে" at the loom -> অঘ্রান; the Pathrail shuttle "my mother-in-law gave it when I came as a bride" contradicted ep 9 (her father hid it in her bundle in 1950) -> her father's; "নাতনির মেয়ে" -> নাতির মেয়ে; nine merged exchanges split.
+- 50 FIX: Nasrin turned eighteen "in Falgun" (ep 38: four months from 12 Aghran) -> চৈত্রে; slate "সাড়ে তিন মাস" -> তিন; "আট বছর সে খাতা লিখেছে" (three, ep 1-4) reworded.
+- ALL: "ব্যাঙ্ক" (ten episodes) and "ব্যাংক" (the rest) -> ব্যাংক everywhere, serial.json too.
+- serial.json: beats 25, 28-30, 34, 38, 39, 41, 42, 44, 46, 48 brought level with the edited summaries; beat 9 "টাটকা তেল"; Ruma "বড়বউ" (the house calls her মেজবউ; বড়বউ is Shefali); Rabeya is সভানেত্রী; setting note now records the plan as written.
+
+## Rewritten (step 5)
+- 42 ending: was a closed chord (the label "জুঁই"). Now it goes on to the night: ink on Anadi's finger, the doctor's warning, and Anadi asking on the slate how many days to Sankranti.
+- 48, points one to three of the bargaining: was one long speech of fractions. Now a pencil diagram, Ruma's calculator, Rabeya laying Kundu's own "মালঞ্চ" saree on the table, Nitai having the door shut.
+
+## Not cured
+- Gold: 38 g of bangles fetch 2.34 lakh at auction and three women's jewellery about 4.5 lakh; at 2026 prices these would be about double. The sums are consistent with each other, so changing them means re-doing every total in 7, 22, 38, 47-50.
+- Kojagari of 1990 fell in Ashwin; Jatin offers water "প্রতি কার্তিকে" for a child he was told of in Aghran. Harmless; left.
+- Kamala says আপনি to Jatin in 38 and তুমি in 49; read as intended.
+- The 1998 flood (ep 44): the great Nadia flood was 2000; the town is fictional, left.
+- Law is still simplified (probate of a copy, a private padlock, trademark sold under a power of attorney); it is all spoken by characters now.
+- Title and place: a web search found no book or serial called "তাঁতঘরের চাবি" and no real "মালঞ্চপুর" or "মালঞ্চ পাড়" in Nadia; that is a search, not proof.
