@@ -43,8 +43,10 @@ class VerifyEmailController extends Controller
             \Illuminate\Support\Facades\Auth::logout();
             \Illuminate\Support\Facades\Auth::login($user);
             $request->session()->regenerate();
+            $request->session()->forget('url.intended');
 
-            return redirect(Url::to('/account'))->with('status', __('ই-মেল ভেরিফাই হয়ে গেছে। হাতপাখায় স্বাগত!'));
+            // D436: a reader who signed up from an episode's sign-in box goes back to that episode
+            return redirect(AuthController::nextAfterVerify($user->id) ?? Url::to('/account'))->with('status', __('ই-মেল ভেরিফাই হয়ে গেছে। হাতপাখায় স্বাগত!'));
         }
 
         return redirect(Url::to('/login'))->with('status', __('ই-মেল ভেরিফাই হয়ে গেছে। এবার সাইন ইন করুন।'));

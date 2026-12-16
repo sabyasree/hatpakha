@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
  * D269 (owner, 2026-11-23: "need to add a rule that episodes can only publish on Saturday"). Every episode of a serial
  * goes out on the serial's day (Saturday), India time: the desk's approve dialog and the piece's own publishing time
  * refuse any other day; the writer's agreement keeps the day the editor chose; the detective series already keeps it.
+ * D434: a daily serial (the desk's own) may go out on any day; the rule passes for it (Serial::isEpisodeDay).
  */
 final class SerialDay
 {

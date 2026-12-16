@@ -6,11 +6,12 @@
     $box = 'border:1px solid rgba(127,127,127,.25);border-radius:1rem;padding:1rem 1.1rem';
     $did = ['handover.fixes' => __('ছোট সংশোধন বসানো হলো'), 'handover.cover' => __('প্রচ্ছদের ছবি বসানো হলো'), 'handover.comment' => __('মন্তব্য প্রকাশ হলো'),
         'handover.letter' => __('পাঠকদের চিঠি পাঠানো শুরু হলো'), 'handover.monthly' => __('মাসের ছোট কাজ হলো'), 'handover.published' => __('লেখা মনোনীত হলো'),
-        'handover.episode' => __('গোয়েন্দা সিরিজের পর্ব প্রকাশের দিন পেল'), 'handover.case_planned' => __('পরের কেসের পরিকল্পনা তৈরি হলো'), 'handover.case_finished' => __('একটি কেস শেষ হলো'),
+        'handover.episode' => __('ধারাবাহিকের পর্ব প্রকাশের দিন পেল'), 'handover.serial_planned' => __('পরের ধারাবাহিকের পরিকল্পনা তৈরি হলো'), 'handover.serial_finished' => __('একটি ধারাবাহিক শেষ হলো'),
+        'handover.episode_painted' => __('ধারাবাহিকের পর্বের ছবি আঁকানো হলো'), 'handover.serial_poster' => __('ধারাবাহিকের পোস্টার আঁকানো হলো'), 'handover.episode_mended' => __('পর্বের ভুল সারানো হলো'), 'handover.case_planned' => __('পরের কেসের পরিকল্পনা তৈরি হলো'), 'handover.case_finished' => __('একটি কেস শেষ হলো'),
         'handover.publish_stopped' => __('আপনি একটি লেখা থামালেন'), 'handover.letter_stopped' => __('আপনি চিঠি থামালেন'), 'handover.switch' => __('সুইচ বদলানো হলো')];
 @endphp
 <x-filament-panels::page>
-    <p style="max-width:52rem">{{ __('এই কাজগুলো এআই দল নিজে থেকে করে। প্রতিটি আলাদা করে বন্ধ করা যায়। লেখা বাতিল করা, লেখককে বদল করতে বলা, সম্পাদকীয়, ধারাবাহিক আর নকলের সতর্কতা আগের মতোই আপনার হাতে।') }}</p>
+    <p style="max-width:52rem">{{ __('এই কাজগুলো এআই দল নিজে থেকে করে। প্রতিটি আলাদা করে বন্ধ করা যায়। লেখা বাতিল করা, লেখককে বদল করতে বলা, সম্পাদকীয়, লেখকদের ধারাবাহিক আর নকলের সতর্কতা আগের মতোই আপনার হাতে।') }}</p>
 
     <p style="font-size:.9rem;opacity:.8">{{ __('শেষ কাজ হয়েছে:') }} {{ $ranAt ? $when($ranAt) : __('এখনও হয়নি') }}
         @if ($ranAt && $ranAt->lt(now()->subMinutes(45)))<strong style="color:#CB1B32"> · {{ __('অনেকক্ষণ চলেনি; সাইটের নির্ধারিত কাজ (cron) চলছে কি না দেখুন।') }}</strong>@endif</p>

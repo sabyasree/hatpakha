@@ -65,6 +65,66 @@ class Serial extends Model
         return self::DAYS[$this->day] ?? 'শনিবার';
     }
 
+    /** D434: the desk's own serials go out every day; a writer's serial and the detective series once a week. */
+    public function isDaily(): bool
+    {
+        return $this->cadence === 'daily';
+    }
+
+    /** The desk's own serial (no writer's account behind it). */
+    public function isDesk(): bool
+    {
+        return ! $this->user_id;
+    }
+
+    /** "প্রতিদিন" or "প্রতি শনিবার": how often, in two words (lists, cards, /desk). */
+    public function cadenceShort(): string
+    {
+        return $this->isDaily() ? 'প্রতিদিন' : 'প্রতি '.$this->dayName();
+    }
+
+    /** "প্রতিদিন নতুন পর্ব" or "প্রতি শনিবার নতুন পর্ব". */
+    public function cadenceLine(): string
+    {
+        return $this->cadenceShort().' নতুন পর্ব';
+    }
+
+    /** "রোজ সকালে নতুন পর্ব" or "প্রতি শনিবার সকালে নতুন পর্ব", where a sentence names the time of day. */
+    public function cadenceMorning(): string
+    {
+        return ($this->isDaily() ? 'রোজ' : 'প্রতি '.$this->dayName()).' সকালে নতুন পর্ব';
+    }
+
+    /** When the next episode comes, to finish "পরের পর্ব আসবে …": "শনিবার", or for a daily serial "আজ"/"কাল সকালে". */
+    public function nextWord(): string
+    {
+        if (! $this->isDaily()) {
+            return $this->dayName();
+        }
+        $next = $this->episodes()->where('status', 'scheduled')->where('published_at', '>', now())->min('published_at');
+
+        return $next && \Illuminate\Support\Carbon::parse($next)->timezone('Asia/Kolkata')->isSameDay(now('Asia/Kolkata')) ? 'আজ' : 'কাল সকালে';
+    }
+
+    /**
+     * D434 (owner: "Poster + every 5th episode"): in a daily desk serial episodes 1, 6, 11, 16… get a picture of
+     * their own; the ones between show the picture before them (App\Support\SerialArt). Weekly serials: every episode.
+     */
+    public function paintsEpisode(int $n): bool
+    {
+        return ! ($this->isDaily() && $this->isDesk()) || $n % 5 === 1;
+    }
+
+    /**
+     * D434: a daily desk serial is posted about on Facebook, Instagram and the rest only for the episodes with a
+     * picture of their own (1, 6, 11…) and for the last one, so five serials a day do not fill the page. Followers of
+     * the serial still hear of every episode (D108).
+     */
+    public function marketsEpisode(int $n): bool
+    {
+        return ! ($this->isDaily() && $this->isDesk()) || $n % 5 === 1 || $n >= $this->plannedEpisodes();
+    }
+
     public function isPublic(): bool
     {
         return in_array($this->status, ['active', 'paused', 'finished'], true) && filled($this->slug);
@@ -78,6 +138,7 @@ class Serial extends Model
     /**
      * D269 (owner: "episodes can only publish on Saturday"): the serial's day (Saturday) at 9am India time, the next one
      * an hour or more ahead and at least six days after the last episode out or set; an episode's own date is ignored.
+     * D434: a daily serial takes the next free day at 9am India time: an hour or more ahead, never two on one day.
      */
     public function nextEpisodeAt(?int $exceptPostId = null): \Illuminate\Support\Carbon
     {
@@ -85,20 +146,20 @@ class Serial extends Model
         $from = now($tz)->addHour();
         $before = $this->episodes()->whereIn('status', ['published', 'scheduled'])->when($exceptPostId, fn ($q) => $q->whereKeyNot($exceptPostId))->max('published_at');
         if ($before) {
-            $from = $from->max(\Illuminate\Support\Carbon::parse($before)->timezone($tz)->addDays(6)->startOfDay());
+            $from = $from->max(\Illuminate\Support\Carbon::parse($before)->timezone($tz)->addDays($this->isDaily() ? 1 : 6)->startOfDay());
         }
         $day = $from->copy()->setTime(9, 0);
-        while ($day->dayOfWeek !== (int) ($this->day ?? 6) || $day->lt($from)) {
+        while ((! $this->isDaily() && $day->dayOfWeek !== (int) ($this->day ?? 6)) || $day->lt($from)) {
             $day->addDay()->setTime(9, 0);
         }
 
         return $day->utc();
     }
 
-    /** Whether a time falls on the serial's day (Saturday), India time. */
+    /** Whether a time falls on the serial's day (Saturday), India time; any day for a daily serial. */
     public function isEpisodeDay(\DateTimeInterface $at): bool
     {
-        return \Illuminate\Support\Carbon::instance($at)->timezone('Asia/Kolkata')->dayOfWeek === (int) ($this->day ?? 6);
+        return $this->isDaily() || \Illuminate\Support\Carbon::instance($at)->timezone('Asia/Kolkata')->dayOfWeek === (int) ($this->day ?? 6);
     }
 
     public function nextEpisodeNo(): int

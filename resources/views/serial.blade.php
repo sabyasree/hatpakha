@@ -20,11 +20,13 @@
         <div class="mt-4 flex flex-wrap items-center gap-2 text-sm font-bold">
             <span class="rounded-full bg-red px-3 py-1 text-white">ধারাবাহিক</span>
             @if ($serial->genre)<span class="rounded-full border-2 border-navy px-3 py-0.5">{{ $serial->genre }}</span>@endif
-            <span class="text-ink2">{{ $serial->status === 'finished' ? 'সমাপ্ত' : 'প্রতি '.$serial->dayName().' নতুন পর্ব' }}</span>
+            @if ($genrePage = \App\Support\Genres::forSerial($serial))<a href="{{ $genrePage['url'] }}" class="inline-flex min-h-11 items-center text-sky-night underline underline-offset-4" data-genre-link>আরও {{ $genrePage['name'] }} →</a>@endif   {{-- D435 --}}
+            <span class="text-ink2">{{ $serial->status === 'finished' ? 'সমাপ্ত' : $serial->cadenceLine() }}</span>
         </div>
-        <h1 class="mt-3 font-display text-5xl font-extrabold leading-tight md:text-6xl" style="font-stretch: 85%">{{ $serial->title }}</h1>
+        {{-- D436: the heading says what the page is (the serial's name, then "রহস্য ধারাবাহিক গল্প") --}}
+        <h1 class="mt-3 font-display text-5xl font-extrabold leading-tight md:text-6xl" style="font-stretch: 85%">{{ $serial->title }}<span class="mt-1 block font-sans text-xl font-bold text-ink2" style="font-stretch: 100%">{{ \App\Support\SerialSeo::kind($serial) }}</span></h1>
         @if ($serial->logline)<p class="mt-4 font-serif text-xl leading-relaxed">{{ $serial->logline }}</p>@endif
-        @if ($episodes->isNotEmpty())<p class="mt-2 font-bold text-ink2">{{ \App\Support\Bn::num((string) $episodes->count()) }}টি পর্ব বেরিয়েছে{{ $serial->status === 'active' ? ' · প্রতি '.$serial->dayName().' নতুন পর্ব' : '' }}</p>@endif
+        @if ($episodes->isNotEmpty())<p class="mt-2 font-bold text-ink2">{{ \App\Support\Bn::num((string) $episodes->count()) }}টি পর্ব বেরিয়েছে{{ $serial->status === 'active' ? ' · '.$serial->cadenceLine() : '' }}</p>@endif
 
         @if (session('serial_status'))<p class="mt-4 rounded-2xl bg-sky-tint p-3 font-semibold" role="status">{{ session('serial_status') }}</p>@endif
         <div class="mt-5 flex flex-wrap gap-3">
@@ -39,7 +41,20 @@
             @endif
         </div>
 
+        {{-- D436: the newest episode, one tap away --}}
+        @if ($episodes->count() > 1)
+            @php $newest = $episodes->sortByDesc('published_at')->first(); @endphp
+            <p class="mt-5" data-newest-episode><a href="{{ $newest->url() }}" class="flex min-h-14 items-center justify-between gap-3 rounded-xl border-2 border-navy bg-sky-tint px-4 py-2 hover:bg-peach-light">
+                <span><span class="block text-sm font-bold text-red-dark">নতুন পর্ব · {{ \App\Support\Bn::date($newest->published_at) }}</span><span class="block font-serif text-lg font-bold">{{ $newest->episodeLabel() }}</span></span><span aria-hidden="true">→</span></a></p>
+        @endif
+
         <h2 class="mt-10 font-display text-3xl font-extrabold">সব পর্ব</h2>
+        @guest
+            @if ($episodes->contains(fn ($e) => \App\Support\SerialGate::inRange($e)))
+                {{-- D436 --}}
+                <p class="mt-1 text-sm text-ink2" data-gate-note>প্রথম তিনটি পর্ব সবার জন্য খোলা। পরের পর্বগুলো পড়তে শুধু একবার সাইন ইন করতে হয়, টাকা লাগে না।</p>
+            @endif
+        @endguest
         @if ($episodes->isEmpty())
             <p class="mt-3 text-ink2">প্রথম পর্ব শিগগির আসছে।</p>
         @else
@@ -47,7 +62,7 @@
                 @foreach ($episodes as $e)
                     <li><a href="{{ $e->url() }}" class="flex min-h-14 items-center justify-between gap-3 py-3 hover:text-red">
                         <span><span class="block font-serif text-lg font-bold">{{ $e->episodeLabel() }}@if ($loop->first && $episodes->count() > 1) <span class="ml-1 rounded-full bg-red px-2 align-middle font-sans text-xs text-white">শুরু এখান থেকে</span>@endif</span>
-                            <span class="block text-sm text-ink2">{{ \App\Support\Bn::date($e->published_at) }}</span></span>@if ($m = \App\Support\EpisodeNav::mark($read, $e->id))<span class="flex-none text-sm font-bold {{ $m === 'অর্ধেক পড়া' ? 'text-red' : 'text-ink2' }}">{{ $m }}</span>@else<span aria-hidden="true">→</span>@endif</a></li>
+                            <span class="block text-sm text-ink2">{{ \App\Support\Bn::date($e->published_at) }}@guest @if (\App\Support\SerialGate::inRange($e)) · সাইন ইন করে পড়ুন@endif @endguest</span></span>@if ($m = \App\Support\EpisodeNav::mark($read, $e->id))<span class="flex-none text-sm font-bold {{ $m === 'অর্ধেক পড়া' ? 'text-red' : 'text-ink2' }}">{{ $m }}</span>@else<span aria-hidden="true">→</span>@endif</a></li>
                     @if ($loop->iteration === 8 && $loop->remaining >= 2)<li class="list-none"><x-ad-slot spot="list" :height="250" /></li>@endif   {{-- D361 (B4): a long serial gets a second ad --}}
                 @endforeach
             </ol>
@@ -55,7 +70,7 @@
                 @if ($teaser = $episodes->last()?->episode_teaser)
                     <p class="mt-4 rounded-xl border-2 border-navy bg-sky-tint p-3 font-serif text-lg"><strong class="font-sans text-sm text-red">পরের পর্বে</strong><br>{{ $teaser }}</p>
                 @endif
-                <p class="mt-3 font-bold text-ink2">পরের পর্ব আসবে {{ $serial->dayName() }}।</p>
+                <p class="mt-3 font-bold text-ink2">পরের পর্ব আসবে {{ $serial->nextWord() }}।</p>
             @endif
             @include('case-guess', ['serial' => $serial])
             <x-ad-slot spot="list" :height="250" />

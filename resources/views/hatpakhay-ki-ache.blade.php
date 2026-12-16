@@ -52,7 +52,7 @@
     $reader = [
         ['archive', $years.' বছরের লেখা', '২০১২ থেকে গল্প, কবিতা, প্রবন্ধ, ভ্রমণ। সাল ধরে, লেখক ধরে, বিভাগ ধরে খুঁজুন।', '/archive', 'আর্কাইভ খুলুন', null],
         ['issue', 'মাসের সংখ্যা', 'প্রতি মাসের সংখ্যা, বইয়ের মতো পাতা উল্টে পড়া যায়।', '/sonkha', 'সব সংখ্যা', null],
-        ['stack', 'ধারাবাহিক', 'সপ্তাহে সপ্তাহে নতুন পর্ব। অনুসরণ করলে পর্ব এলেই খবর।', '/dharabahik', 'সব ধারাবাহিক', null],
+        ['stack', 'ধারাবাহিক', 'রোজ সকালে নতুন পর্ব। অনুসরণ করলে পর্ব এলেই খবর।', '/dharabahik', 'সব ধারাবাহিক', null],
         ['pen', 'নতুন লেখা', 'গত কয়েক দিনে যা প্রকাশ হয়েছে, নতুন থেকে পুরনো, এক পাতায়।', '/notun-lekha', 'নতুন লেখা পড়ুন', null],
         ['tag', 'বিষয় ধরে পড়ুন', 'ভূতের গল্প, প্রেমের কবিতা, পাহাড়ের ভ্রমণ… আর বিষয় ধরে বাছাই করা সংকলন।', '/bishoy', 'বিষয়গুলো দেখুন', null],
         ['save', 'নিজের লাইব্রেরি', 'পছন্দের লেখা রেখে দিন, পরে পড়ুন। যেখানে থেমেছিলেন, সেখান থেকেই আবার শুরু; টানা পড়ার হিসাবও।', null, null, 'অ্যাকাউন্ট খুললে'],
@@ -177,6 +177,7 @@
                 <summary class="inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 border-navy bg-white px-4 font-bold">পাঠকদের জন্য আরও {{ Bn::num((string) (count($reader) - 4)) }}টি</summary>
                 @include('partials.feature-cards', ['cards' => array_slice($reader, 4), 'tone' => 'bg-sky-tint text-navy'])
             </details>
+            @include('partials.genre-chips', ['heading' => 'গল্পের ধরন ধরে পড়ুন', 'class' => 'mt-4'])   {{-- D435 --}}
             <a href="{{ $issue ? $issue->url() : Url::to('/sonkha') }}" class="mt-4 flex min-h-14 items-center justify-center rounded-full bg-navy px-8 py-2 text-center text-lg font-bold text-white shadow-[3px_3px_0_#CB1B32] sm:inline-flex">
                 {{ $issue ? 'পড়ুন: '.$issue->title : 'সব সংখ্যা পড়ুন' }}
             </a>

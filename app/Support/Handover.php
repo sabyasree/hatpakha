@@ -27,7 +27,8 @@ use App\Support\Transliterate;
  *             unless stopped; anything the AI is unsure about is held for the owner with the reason
  *
  * This is the owner's explicit exception to "the AI prepares, the owner approves" (D42). Declining a piece, asking a
- * writer for changes, the editorial, serials and plagiarism warnings stay with the owner.
+ * writer for changes, the editorial, writers' serials and plagiarism warnings stay with the owner. (The detective
+ * series, D214, and the desk's own daily serials, D434, publish their checked episodes by themselves.)
  */
 final class Handover
 {
@@ -44,6 +45,8 @@ final class Handover
         // D301: the "জেনে রাখুন" reference pages, written, checked and given their dates by the desk
         'janun' => ['জেনে রাখুন', 'ভাষা, পুজো আর পাঠশালার পাতা লেখা হয়, ওয়েবে তথ্য যাচাই হয় (মন্ত্র পরিচিত সূত্রে হুবহু না মিললে বাদ), তারপর সপ্তাহে তিনটি করে নিজে থেকে প্রকাশ হয়।'],
         'cases' => ['গোয়েন্দা সিরিজ', 'একটি কেস শেষ হওয়ার আগে পরের কেসের পরিকল্পনা তৈরি হয়; আপনি সমাধান পড়ে শুরু করলে প্রতিটি পর্ব যাচাই হয়ে নিজে থেকে প্রকাশ হয়।'],
+        // D434: the desk's own daily serials (not the detective series): written ahead, checked, published by themselves
+        'serials' => ['ডেস্কের ধারাবাহিক', 'ডেস্কের ধারাবাহিকের পর্ব রোজ লেখা হয়, দ্বিতীয়বার পড়ে যাচাই হয়, তারপর প্রতিদিন সকালে একটি করে নিজে থেকে প্রকাশ হয়। যাচাইয়ে আটকালে আপনার জন্য থাকে। ছবি: পোস্টার আর প্রতি পাঁচ পর্বে একটি।'],
         // D426: an issue the owner planned, with its day set, goes out on that day
         'issues' => ['সংখ্যা প্রকাশ', 'পরিকল্পনায় থাকা সংখ্যার প্রকাশের দিন এলে, আর তার অন্তত একটি লেখা প্রকাশিত থাকলে, সংখ্যাটি নিজে থেকে প্রকাশ হয়।'],
     ];
@@ -151,7 +154,7 @@ final class Handover
             ->with('latestAiReview')->limit(80)->get()->filter(fn (Post $p) => EditorPackage::report($p) && self::hold($p) !== null)->count());
     }
 
-    private static function note(string $what, $subject = null, array $meta = []): void
+    public static function note(string $what, $subject = null, array $meta = []): void
     {
         AuditLog::record('handover.'.$what, $subject, $meta + ['auto' => true]);
     }
@@ -422,6 +425,12 @@ final class Handover
         return \App\Ai\CalendarDesk::run();
     }
 
+    /** D434 */
+    public static function serials(): int
+    {
+        return SerialDesk::run();
+    }
+
     public static function cases(): int
     {
         $owner = self::owner();
@@ -514,7 +523,7 @@ final class Handover
      * its check is written again by the same writer, with the problems named, up to twice. Never an episode a person
      * has changed by hand: that text is theirs.
      */
-    private static function repairEpisode(\App\Models\Serial $case, Post $ep, array $problems): bool
+    public static function repairEpisode(\App\Models\Serial $case, Post $ep, array $problems): bool
     {
         if (! config('ai.enabled') || blank(config('ai.anthropic.key')) || \App\Ai\AiSwitch::paused()
             || \App\Models\PostVersion::where('post_id', $ep->id)->where('kind', 'desk_edit')->exists()
@@ -528,15 +537,16 @@ final class Handover
     }
 
     /** Checked once for the text as it stands; again only if the episode was changed. @return ?list<string> */
-    private static function episodeProblems(\App\Models\Serial $case, Post $ep): ?array
+    public static function episodeProblems(\App\Models\Serial $case, Post $ep): ?array
     {
+        $case_ = $case->writer === 'serial_detective';   // D434: every other desk serial has the general continuity check
         $log = AuditLog::where('action', 'handover.episode_checked')->where('subject_type', $ep->getMorphClass())->where('subject_id', $ep->id)->latest('id')->first();
         if ($log && ($log->meta['hash'] ?? '') === md5((string) $ep->body_html)) {
             return (array) ($log->meta['problems'] ?? []);
         }
-        $problems = rescue(fn () => \App\Ai\Casebook::check($case, $ep), null, true);
+        $problems = rescue(fn () => $case_ ? \App\Ai\Casebook::check($case, $ep) : \App\Ai\SerialCheck::check($case, $ep), null, true);
         if ($problems !== null) {
-            self::note('episode_checked', $ep, ['hash' => md5((string) $ep->body_html), 'problems' => $problems, 'doubts' => \App\Ai\Casebook::$doubts]);
+            self::note('episode_checked', $ep, ['hash' => md5((string) $ep->body_html), 'problems' => $problems, 'doubts' => $case_ ? \App\Ai\Casebook::$doubts : \App\Ai\SerialCheck::$doubts]);
         }
 
         return $problems;

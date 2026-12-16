@@ -43,7 +43,8 @@ final class PushNotifier
         }
 
         // D132: readers who asked for every new piece of a section (e.g. only কবিতা). No account needed.
-        if ($post->section_id && $post->section) {
+        // D434: a daily desk serial reaches the section's subscribers only with the episodes it is marketed with (1, 6, 11… and the last)
+        if ($post->section_id && $post->section && (! $post->serial_id || ! $post->serial || $post->serial->marketsEpisode((int) $post->episode_no))) {
             $send(PushSubscription::whereJsonContains('topics', 'section:'.$post->section_id)->limit(5000)->get(),
                 ['title' => $post->section->name_bn.': নতুন লেখা', 'body' => $post->title, 'url' => $link, 'tag' => 'post-'.$post->id, 'kind' => 'section']);
         }

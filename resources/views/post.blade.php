@@ -144,7 +144,12 @@
             <x-title-card :post="$post" class="mt-7 hidden !aspect-[16/7] sm:block" />
         @endif
 
-        @if ($post->audio_path && $post->audio_status === 'approved')
+        @php
+            // D436: from the fourth episode of a serial a guest gets the opening and the sign-in box ($gate from PostController)
+            $gate ??= null;
+            $locked = (bool) ($gate['locked'] ?? false);
+        @endphp
+        @if ($post->audio_path && $post->audio_status === 'approved' && ! $locked)
             {{-- D67: the writer reads their own piece --}}
             <div class="mt-6 rounded-2xl border-2 border-navy bg-sky-tint p-4">
                 @if ($post->audio_ai)
@@ -160,15 +165,25 @@
 
         {{-- body_html is sanitised on save (App\Support\HtmlSanitizer) — the only raw output allowed. --}}
         @php
-            $bodyHtml = \App\Support\Images::renderBody(\App\Support\Embeds::render($post->body_html));
             // Poems (2026-12): lines sit left inside a block centred on the page, never centred one by one; each line is a
             // .ln so a long one wraps with a hanging indent (presentation only: App\Support\PoemLines keeps every word and tag).
-            if ($post->isPoem()) {
-                $bodyHtml = \App\Support\PoemLines::wrap($bodyHtml);
-            }
-            $bodyClass = ($post->isPoem() ? 'poem-bn mt-8'.($post->poemLinesAreParagraphs() ? ' poem-tight' : '') : 'prose-bn mt-6').($post->isKids() ? ' kids-read' : '');
-            $bodyHalves = \App\Support\Ads::splitForMid($bodyHtml, $post);   // D167: one ad near the middle of a long story only
+            $renderBody = function (string $html) use ($post) {
+                $html = \App\Support\Images::renderBody(\App\Support\Embeds::render($html));
+
+                return $post->isPoem() ? \App\Support\PoemLines::wrap($html) : $html;
+            };
+            // D436: a guest gets only the opening (cut on the server); everybody else the rest too, inside .gated
+            $bodyHtml = $renderBody($gate ? ($locked ? $gate['opening'] : $gate['rest']) : (string) $post->body_html);
+            $bodyKind = ($post->isPoem() ? 'poem-bn'.($post->poemLinesAreParagraphs() ? ' poem-tight' : '') : 'prose-bn').($post->isKids() ? ' kids-read' : '');
+            $bodyTop = $post->isPoem() ? ' mt-8' : ' mt-6';
+            $openingFirst = $gate && ! $locked && ! $gate['whole'];   // the opening in its own block, then the rest
+            $bodyClass = $bodyKind.($openingFirst ? '' : $bodyTop);
+            $bodyHalves = $locked ? null : \App\Support\Ads::splitForMid($bodyHtml, $post);   // D167: one ad near the middle of a long story only
         @endphp
+        @if ($openingFirst)
+            <div class="{{ $bodyKind.$bodyTop }}" lang="{{ $post->language }}" data-read-body>{!! $renderBody($gate['opening']) !!}</div>
+        @endif
+        @if ($gate && ! $locked)<div class="{{ \App\Support\SerialGate::CSS }}">@endif
         @if ($bodyHalves)
             <div class="{{ $bodyClass }}" lang="{{ $post->language }}" data-read-body>{!! $bodyHalves[0] !!}</div>
             <x-ad-slot spot="article_mid" :height="280" class="!mb-2 !mt-10" />
@@ -176,6 +191,10 @@
             <div class="prose-bn" lang="{{ $post->language }}" data-read-body>{!! $bodyHalves[1] !!}</div>
         @else
             <div class="{{ $bodyClass }}" lang="{{ $post->language }}" data-read-body>{!! $bodyHtml !!}</div>
+        @endif
+        @if ($gate && ! $locked)</div>@endif
+        @if ($locked)
+            @include('partials.serial-gate')
         @endif
 
         @if ($post->isKids() && $post->glossaryRows())
@@ -195,7 +214,7 @@
 
         @if ($nav)
             {{-- D108: a serial episode ends with "ক্রমশ" (to be continued), as Bengali magazines always printed it --}}
-            <div class="hp-mark my-10 text-center font-hand text-3xl text-red">{{ $post->isLastEpisode() ? 'সমাপ্ত' : 'ক্রমশ…' }}</div>
+            @unless ($locked)<div class="hp-mark my-10 text-center font-hand text-3xl text-red">{{ $post->isLastEpisode() ? 'সমাপ্ত' : 'ক্রমশ…' }}</div>@endunless
             {{-- D281: previous and next as two equal buttons, the way back to the start, and every episode --}}
             <nav class="mb-8 rounded-2xl border-2 border-navy bg-sky-tint p-4" aria-label="ধারাবাহিকের পর্ব">
                 <div class="text-sm font-bold text-ink2">ধারাবাহিক: <a href="{{ $post->serial->url() }}" class="text-navy underline">{{ $post->serial->title }}</a></div>
@@ -208,7 +227,7 @@
                     @elseif ($post->isLastEpisode())
                         <span class="flex min-h-14 items-center justify-center rounded-xl border-2 border-navy bg-white px-2 text-center font-bold">গল্প শেষ</span>
                     @else
-                        <span class="flex min-h-14 flex-col items-center justify-center rounded-xl border-2 border-dashed border-navy bg-white px-2 py-1 text-center font-bold leading-snug text-ink2">পরের পর্ব আসবে<span class="text-sm font-semibold">{{ $post->serial->dayName() }}</span></span>
+                        <span class="flex min-h-14 flex-col items-center justify-center rounded-xl border-2 border-dashed border-navy bg-white px-2 py-1 text-center font-bold leading-snug text-ink2">পরের পর্ব আসবে<span class="text-sm font-semibold">{{ $post->serial->nextWord() }}</span></span>
                     @endif
                 </div>
                 @if (! $nav['next'] && ! $post->isLastEpisode())
@@ -225,8 +244,10 @@
                     <a href="{{ \App\Support\Url::to('/dharabahik') }}" class="mt-2 flex min-h-12 items-center justify-center rounded-xl bg-navy px-3 font-bold text-white">সব ধারাবাহিক দেখুন →</a>
                 @endif
                 @include('partials.episode-nav', ['nav' => $nav, 'where' => 'end'])
+                @if ($genrePage = \App\Support\Genres::forSerial($post->serial))<a href="{{ $genrePage['url'] }}" class="mt-1 inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4" data-genre-link>আরও {{ $genrePage['name'] }} →</a>@endif   {{-- D435 --}}
             </nav>
             @include('case-guess', ['serial' => $post->serial])
+            @include('partials.more-serials')   {{-- D436: two or three other serials to go on with --}}
         @else
         <div class="hp-mark my-10 text-center font-hand text-3xl text-red">সমাপ্ত</div>
         @endif

@@ -670,3 +670,16 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: YouTube channel profile: upload the picture, banner and watermark, paste the description and links (files and text given 2026-12-12)
 - [ ] Owner: the short descriptions left are your own pages in /desk → পাতা (terms-conditions, advertise): add a sentence to each if you wish
 
+
+## Serials: daily, genres, sign-in from episode 4, five long serials (D434–D437), 2026-12-16
+- [x] D434: desk serials daily (cadence, wording, /desk switch); 30–35-episode plans from the next serial; the handed-over job "ডেস্কের ধারাবাহিক" (write ahead, check, publish, hold, finish, propose the next); poster + a picture every 5th episode; social and section-notice cap; romance writer (DailySerialsTest)
+- [x] D435: five genre pages, sitemap, reserved slugs, links from /dharabahik/, serial and episode pages, footer, phone menu (GenrePagesTest)
+- [x] D436: episodes 1–3 open, then a free sign-in box; proved Google/Bing crawlers get the whole text; paywall structured data; episode titles and descriptions of their own; series and list structured data (SerialGateTest, SerialSeoTest)
+- [x] D437: loader for ready-written serials (`hatpakha:serials-load`), tested with a fixture
+- [x] D437: the five 50-episode serials written and each read through by a continuity editor: সুতোর টান (প্রেম), তাঁতঘরের চাবি (সম্পর্ক), নিরানব্বইয়ের পর (অলৌকিক), মৃতের খাতায় নাম (রহস্য), মাপের খাতা (গোয়েন্দা); loaded by the migration, one episode a morning
+- [ ] D437: once the live database holds all 250 episodes, delete `database/serials/` from the repo (owner's request)
+- [ ] After release: Search Console → URL inspection on an episode 4+ (Google should see the whole text and the paywall markup); Rich Results test on a serial page; watch the server's response time on episodes 4+ (they are no longer served from the shared cache)
+- [ ] After release: each genre page shows its serial; the "এক বসায় পড়ার …" block holds the right pieces (সামাজিক গল্প has no topic of its own)
+- [ ] Owner: should `/bishoy/bhuter-golpo/`, `/bishoy/premer-golpo/`, `/bishoy/rohosyo-golpo/` point to the new genre pages?
+- [ ] Owner: watch the first week's AI cost of the daily serials (/desk → নিজে থেকে চলা কাজ has the switch "ডেস্কের ধারাবাহিক")
+- [ ] A native Bengali reader samples the five serials (a few episodes of each)

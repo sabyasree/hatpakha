@@ -15,7 +15,7 @@
             <div style="margin-top:.35rem"><b>{{ __('লেখক') }}:</b> {{ $s->user?->name ?? __('এআই দল') }} · <b>{{ __('আনুমানিক পর্ব') }}:</b> {{ \App\Support\Bn::num((string) (int) $s->planned_count) }}</div>
             @if ($s->logline)<div style="margin-top:.35rem"><b>{{ __('এক-দুই লাইনে') }}:</b> {{ $s->logline }}</div>@endif
             @if ($s->plan)<details style="margin-top:.35rem" open><summary style="cursor:pointer;font-weight:700">{{ __('লেখকের পুরো পরিকল্পনা') }}</summary><div style="white-space:pre-line;margin-top:.3rem">{{ $s->plan }}</div></details>@endif
-            <div style="margin-top:.5rem;opacity:.85">{{ __('এই পর্বটি মনোনীত করলে ধারাবাহিক শুরু হবে; নতুন পর্ব প্রতি শনিবার সকালে। বাতিল করলে প্রস্তাবও বাতিল।') }}</div>
+            <div style="margin-top:.5rem;opacity:.85">{{ $s->isDaily() ? __('এই পর্বটি প্রকাশ করলে ধারাবাহিক শুরু হবে; তারপর রোজ সকালে একটি করে নতুন পর্ব।') : __('এই পর্বটি মনোনীত করলে ধারাবাহিক শুরু হবে; নতুন পর্ব প্রতি শনিবার সকালে। বাতিল করলে প্রস্তাবও বাতিল।') }}</div>
         @else
             <div style="font-weight:800;font-size:1.05rem">{{ __('ধারাবাহিক') }} ‘{{ $s->title }}’ · {{ __('পর্ব') }} {{ \App\Support\Bn::num((string) $post->episode_no) }}</div>
             <div style="margin-top:.35rem">

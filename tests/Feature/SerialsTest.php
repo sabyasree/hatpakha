@@ -36,9 +36,9 @@ class SerialsTest extends TestCase
 
             return in_array('cover_prompt', $schema['required'] ?? [], true)
                 ? ['title' => 'ছায়ার বাড়ি', 'logline' => 'পুরনো বাড়ির দরজায় রোজ রাতে টোকা পড়ে।', 'setting' => 'উত্তর কলকাতা',
-                    'characters' => [['name' => 'অমল', 'role' => 'ভাড়াটে']], 'episodes' => [['title' => 'বন্ধ দরজা', 'beat' => 'চিঠি'], ['title' => 'দ্বিতীয় রাত', 'beat' => 'ছায়া']],
+                    'characters' => [['name' => 'অমল', 'role' => 'ভাড়াটে']], 'episodes' => array_merge([['title' => 'বন্ধ দরজা', 'beat' => 'চিঠি'], ['title' => 'দ্বিতীয় রাত', 'beat' => 'ছায়া']], array_fill(0, 28, ['title' => 'আরও এক রাত', 'beat' => 'টোকা'])),   // D434: 30 to 35 episodes
                     'episode' => $ep, 'cover_prompt' => 'a dark old house']
-                : ['episode' => ['title' => str_contains($user, 'Write episode 1,') ? 'বন্ধ দরজা' : 'দ্বিতীয় রাত'] + $ep];
+                : ['episode' => ['title' => str_contains($user, 'Write episode 1 of ') ? 'বন্ধ দরজা' : 'দ্বিতীয় রাত'] + $ep];
         };
     }
 
@@ -53,7 +53,9 @@ class SerialsTest extends TestCase
         [$serial] = SerialWriter::start('serial_ghost');
         $this->assertSame('proposed', $serial->status);
         $this->assertSame('অলৌকিক', $serial->genre);
-        $this->assertCount(2, $serial->bible['episodes']);
+        $this->assertCount(30, $serial->bible['episodes']);
+        $this->assertSame('daily', $serial->fresh()->cadence, 'D434: the desk\'s serials are daily');
+        $this->assertStringContainsString('30 to 35', $this->seen[0][2]['properties']['episodes']['description'], 'The plan is asked for 30 to 35 episodes');
         $ep1 = $serial->episodes()->first();
         $this->assertSame('draft', $ep1->status, 'Nothing is published by the AI');
         $this->assertSame(['hatpakha-desk'], $ep1->authors->pluck('slug')->all(), 'House byline, never a made-up author');
@@ -67,12 +69,14 @@ class SerialsTest extends TestCase
 
         $this->assertSame(0, SerialWriter::keepAhead(), 'A proposed serial waits for the owner');
         $serial->activate();
-        $this->assertSame(0, SerialWriter::keepAhead(), 'Episode 1 is still unpublished: already one ahead');
-        $ep1->forceFill(['status' => 'published', 'published_at' => now()->subMinute()])->save();
-        $this->assertSame(1, SerialWriter::keepAhead());
+        $this->assertSame(1, SerialWriter::keepAhead(), 'D434: a daily serial keeps two episodes ready');
+        $this->assertSame(0, SerialWriter::keepAhead(), 'Episodes 1 and 2 are unpublished: already two ahead');
         $ep2 = $serial->episodes()->where('episode_no', 2)->first();
         $this->assertSame('draft', $ep2->status);
         $this->assertCount(3, $this->seen, 'Plan, episode 1, episode 2: separate requests so none is cut off');
+        $ep1->forceFill(['status' => 'published', 'published_at' => now()->subMinute()])->save();
+        $this->assertSame(1, SerialWriter::keepAhead());
+        $this->assertSame([1, 2, 3], $serial->episodes()->pluck('episode_no')->all());
         $this->assertStringContainsString('অমল রাতে একটি চিঠি পায়', $this->seen[2][1], 'The story so far is given, for continuity');
         $this->get($ep1->fresh()->url())->assertOk()->assertSee('পরের পর্বে')->assertSee('ত্রিশ বছর আগে পুড়ে গেছে');   // shown until episode 2 is out
         $ep2->forceFill(['status' => 'published', 'published_at' => now()->subSecond()])->save();
@@ -208,8 +212,8 @@ class SerialsTest extends TestCase
         $this->assertMatchesRegularExpression('/^[a-z0-9-]+$/', $serial->slug);
 
         $this->get('/dharabahik/')->assertOk()->assertSee($serial->title);
-        $this->get($serial->url())->assertOk()->assertSee('পর্ব ১: বন্ধ দরজা')->assertSee('নতুন পর্ব এলে জানান')->assertSee('প্রতি শনিবার');
-        $this->get($ep1->url())->assertOk()->assertSee('ক্রমশ…')->assertSee('পরের পর্ব আসবে')->assertSee('শনিবার')->assertDontSee('>সমাপ্ত<', false);
+        $this->get($serial->url())->assertOk()->assertSee('পর্ব ১: বন্ধ দরজা')->assertSee('নতুন পর্ব এলে জানান')->assertSee('প্রতিদিন নতুন পর্ব')->assertDontSee('প্রতি শনিবার');   // D434: the desk's serials are daily
+        $this->get($ep1->url())->assertOk()->assertSee('ক্রমশ…')->assertSee('পরের পর্ব আসবে')->assertSee('কাল সকালে')->assertDontSee('>সমাপ্ত<', false);
         $this->get('/category/dharabahik/')->assertRedirect($serial->url() === '' ? '' : \App\Support\Url::to('/dharabahik'));
 
         $reader = User::factory()->create(['email_verified_at' => now()]);

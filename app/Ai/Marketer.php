@@ -23,7 +23,7 @@ final class Marketer
     {
         // Owner (2026-11-11): the posts for a piece the team just drafted are ready on the marketing page before it is
         // published ($draft); the link works once the owner publishes it.
-        if ((! $post->isLive() && ! $draft) || (! $force && (SocialPost::hasFor($post, $kind) || self::kids($post)))) {
+        if ((! $post->isLive() && ! $draft) || (! $force && (SocialPost::hasFor($post, $kind) || self::kids($post) || ! self::wanted($post)))) {
             return null;   // D185: nothing from the children's section unless the owner picks the piece by hand
         }
         $post->loadMissing('authors', 'section');
@@ -126,6 +126,16 @@ final class Marketer
      * share them"): a piece that just went live, AND one from the archive, a story first (what readers still read,
      * not shared in the last six months). Never from the children's section.
      */
+    /**
+     * D434: a daily desk serial puts out an episode every morning (five serials: five a day). Posts are written by
+     * themselves only for its episodes 1, 6, 11… (the ones with a picture of their own) and the last one, so the
+     * serials do not fill the Facebook page; the owner can still ask for any episode by hand.
+     */
+    public static function wanted(Post $post): bool
+    {
+        return ! $post->serial_id || ! $post->serial || $post->serial->marketsEpisode((int) $post->episode_no);
+    }
+
     public static function daily(bool $force = false): ?SocialPost
     {
         $today = now('Asia/Kolkata')->startOfDay()->utc();
@@ -133,7 +143,7 @@ final class Marketer
         $notKids = fn ($q) => $q->where('slug', '!=', \App\Models\Section::KIDS)->where(fn ($x) => $x->whereNull('nav_group')->orWhere('nav_group', '!=', 'kids'));
         $marketed = SocialPost::whereIn('kind', ['piece', 'archive'])->where('created_at', '>=', now()->subMonths(6))->whereNotNull('subject_id')->select('subject_id');
         $made = null;
-        if (! $madeToday('piece') && ($new = Post::published()->where('published_at', '>=', now()->subDays(3))->whereNotIn('id', $marketed)->whereHas('section', $notKids)->latest('published_at')->first())) {
+        if (! $madeToday('piece') && ($new = Post::published()->with('serial')->where('published_at', '>=', now()->subDays(3))->whereNotIn('id', $marketed)->whereHas('section', $notKids)->latest('published_at')->limit(40)->get()->first(fn (Post $p) => self::wanted($p)))) {
             $made = self::forPiece($new);
         }
         if (! $madeToday('archive')) {

@@ -16,9 +16,10 @@ class SerialController extends Controller
     public function index()
     {
         $serials = Serial::live()->get();
-        $seo = new Seo(title: 'ধারাবাহিক গল্প (Dharabahik Golpo): সপ্তাহে নতুন পর্ব', description: 'হাতপাখার বাংলা ধারাবাহিক গল্প: রহস্য, অলৌকিক আর সম্পর্কের গল্প, সপ্তাহে একটি করে নতুন পর্ব।',
+        $seo = new Seo(title: 'ধারাবাহিক গল্প (Dharabahik Golpo): রোজ নতুন পর্ব', description: 'হাতপাখার বাংলা ধারাবাহিক গল্প: প্রেম, সংসার, ভূত, রহস্য আর গোয়েন্দা গল্প; রোজ সকালে নতুন পর্ব, প্রথম তিন পর্ব সবার জন্য খোলা।',
             canonical: Url::to('/dharabahik'), noindex: $serials->isEmpty(),
-            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ধারাবাহিক', Url::to('/dharabahik')]])]);
+            jsonLd: array_merge($serials->isEmpty() ? [] : [JsonLd::serialList($serials)],   // D436: the serials as a list
+                [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ধারাবাহিক', Url::to('/dharabahik')]])]));
 
         \App\Support\Ads::allow();   // D361 (B3)
 
@@ -30,16 +31,17 @@ class SerialController extends Controller
         $serial = Serial::where('slug', $slug)->firstOrFail();
         $editor = $request->user()?->hasRole(Role::Editor) ?? false;
         abort_unless($serial->isPublic() || $editor, 404);
-        $episodes = $serial->liveEpisodes()->get();
+        $episodes = $serial->liveEpisodes()->with('authors')->get();
         $seo = new Seo(
-            title: $serial->title.' — ধারাবাহিক',
+            // D436: the page says what it is in search ("…: রহস্য ধারাবাহিক গল্প, সব পর্ব")
+            title: \App\Support\SerialSeo::serialTitle($serial),
             // D419 (Bing: "meta descriptions too short"): a short logline also says what the page is and how much is there
-            description: mb_strlen((string) $serial->logline) >= 90 ? $serial->logline
-                : trim(($serial->logline ? rtrim((string) $serial->logline, " ।.").'। ' : '')."হাতপাখার ধারাবাহিক «{$serial->title}»: ".\App\Support\Bn::num((string) $episodes->count()).'টি পর্ব, প্রথম পর্ব থেকে পরপর পড়ুন।'),
+            description: \App\Support\SerialSeo::serialDescription($serial, $episodes->count()),
             canonical: $serial->url(),
             noindex: $episodes->isEmpty(),
             image: ($pic = $serial->picture()) ? asset($pic['path']) : null,   // a writer's serial: its episode's picture
-            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ধারাবাহিক', Url::to('/dharabahik')], [$serial->title, $serial->url()]])],
+            jsonLd: array_merge($episodes->isEmpty() ? [] : [JsonLd::series($serial, $episodes)],   // D436: the series and its episodes
+                [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ধারাবাহিক', Url::to('/dharabahik')], [$serial->title, $serial->url()]])]),
             shareTitle: $serial->title.' | হাতপাখার ধারাবাহিক',
         );
         $following = $serial->isFollowedBy($request->user());

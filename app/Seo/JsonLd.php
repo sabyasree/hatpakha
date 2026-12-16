@@ -107,16 +107,21 @@ final class JsonLd
         ]);
     }
 
-    public static function post(Post $p): array
+    /** $gated (D436): the page holds a part only signed-in readers get, inside .gated (Google's "paywalled content" markup). */
+    public static function post(Post $p, bool $gated = false): array
     {
         $isPoem = $p->isPoem();
 
-        return array_filter([
+        return array_filter(($gated ? [
+            'isAccessibleForFree' => false,
+            'hasPart' => ['@type' => 'WebPageElement', 'isAccessibleForFree' => false, 'cssSelector' => '.'.\App\Support\SerialGate::CSS],
+        ] : []) + [
             '@type' => $isPoem ? 'CreativeWork' : 'Article',
             '@id' => $p->url().'#work',
             'headline' => mb_substr($p->title, 0, 110),
             'name' => $p->title,
-            'genre' => $isPoem ? 'Poetry' : ($p->section?->name_en ?? null),
+            'description' => $p->isEpisode() ? $p->metaDescription() : null,   // D436
+            'genre' => $isPoem ? 'Poetry' : ($p->isEpisode() && filled($p->serial->genre) ? $p->serial->genre : ($p->section?->name_en ?? null)),
             'inLanguage' => $p->language,
             'url' => $p->url(),
             'mainEntityOfPage' => $p->url(),
@@ -132,6 +137,45 @@ final class JsonLd
             'image' => $p->hasLargeImage() ? asset($p->featured_image_path) : null,
             'wordCount' => count(preg_split('/\s+/u', trim(strip_tags($p->body_html)), -1, PREG_SPLIT_NO_EMPTY)),
         ], fn ($v) => $v !== null && $v !== []);
+    }
+
+    /**
+     * D436: a serial's page: the series with its episodes in order (name, address, number, day out), its genre, picture,
+     * writer (the magazine for the desk's own serials) and publisher. @param \Illuminate\Support\Collection<int, Post> $episodes
+     */
+    public static function series(\App\Models\Serial $s, \Illuminate\Support\Collection $episodes): array
+    {
+        $writers = $episodes->first()?->authors->reject(fn (Author $a) => $a->is_desk)->map(fn (Author $a) => self::person($a))->values()->all();
+        $pic = $s->picture();
+
+        return array_filter([
+            '@type' => 'CreativeWorkSeries',
+            '@id' => $s->url().'#series',
+            'name' => $s->title,
+            'description' => filled($s->logline) ? (string) $s->logline : null,
+            'genre' => filled($s->genre) ? (string) $s->genre : null,
+            'inLanguage' => 'bn',
+            'url' => $s->url(),
+            'mainEntityOfPage' => $s->url(),
+            'image' => $pic ? asset($pic['path']) : null,
+            'startDate' => $episodes->first()?->published_at?->toDateString(),
+            'endDate' => $s->status === 'finished' ? $episodes->last()?->published_at?->toDateString() : null,
+            'dateModified' => $episodes->max('published_at')?->toAtomString(),
+            'author' => $writers ?: self::org(),
+            'publisher' => self::org(),
+            'isPartOf' => ['@id' => Url::to('/').'#periodical'],
+            'hasPart' => $episodes->values()->map(fn (Post $p) => array_filter([
+                '@type' => $p->isPoem() ? 'CreativeWork' : 'Article', '@id' => $p->url().'#work', 'name' => $p->title, 'headline' => mb_substr($p->title, 0, 110),
+                'url' => $p->url(), 'position' => (int) $p->episode_no, 'datePublished' => $p->published_at?->toAtomString(),
+            ]))->all(),
+        ], fn ($v) => $v !== null && $v !== []);
+    }
+
+    /** D436: /dharabahik/: the serials readers can open, as an ordered list. @param \Illuminate\Support\Collection<int, \App\Models\Serial> $serials */
+    public static function serialList(\Illuminate\Support\Collection $serials): array
+    {
+        return ['@type' => 'ItemList', '@id' => Url::to('/dharabahik').'#list', 'name' => 'ধারাবাহিক গল্প', 'numberOfItems' => $serials->count(),
+            'itemListElement' => $serials->values()->map(fn ($s, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $s->url(), 'name' => $s->title])->all()];
     }
 
     public static function issue(Issue $i): array
@@ -259,6 +303,35 @@ final class JsonLd
             'description' => $description, 'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any', 'browserRequirements' => 'Requires JavaScript',
             'inLanguage' => $lang, 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => $lang === 'en' ? 'USD' : 'BDT'],   // D379: most tool users are in Bangladesh; D393: the English ones are for the USA
             'publisher' => self::org()], fn ($v) => $v !== null);
+    }
+
+    /**
+     * D435: a genre page (/bhuter-golpo/…): the page with its serials as an ordered list. Only what the page shows.
+     *
+     * @param  array  $g  one entry of App\Support\Genres (with slug and url)
+     * @param  \Illuminate\Support\Collection<int, \App\Models\Serial>  $serials
+     */
+    public static function genre(array $g, \Illuminate\Support\Collection $serials, ?string $modified = null): array
+    {
+        return array_filter([
+            '@type' => 'CollectionPage',
+            '@id' => $g['url'].'#collection',
+            'name' => $g['h1'],
+            'description' => $g['description'],
+            'url' => $g['url'],
+            'inLanguage' => 'bn',
+            'keywords' => implode(', ', $g['phrases']),
+            'isAccessibleForFree' => true,
+            'dateModified' => $modified,
+            'isPartOf' => ['@id' => Url::to('/').'#website'],
+            'publisher' => self::org(),
+            'mainEntity' => $serials->isEmpty() ? null : [
+                '@type' => 'ItemList',
+                'name' => $g['name'].': ধারাবাহিক',
+                'numberOfItems' => $serials->count(),
+                'itemListElement' => $serials->values()->map(fn ($s, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $s->url(), 'name' => $s->title])->all(),
+            ],
+        ]);
     }
 
     /** D376: the questions shown on a tool page, word for word. @param list<array{0:string,1:string}> $qa */

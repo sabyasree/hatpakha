@@ -185,10 +185,10 @@ final class CoverImage
     public static function remove(Post $post): void
     {
         $old = (string) $post->featured_image_path;
-        self::deleteFiles($old);
         if ($old !== '') {
             $post->forceFill(['featured_image_path' => null, 'featured_image_width' => null, 'featured_image_height' => null, 'image_is_ai' => false])->save();
         }
+        self::deleteFiles($old);   // after the piece let go of it: a file another piece still shows is kept (D434)
     }
 
     /** Covers this app made (writer uploads + AI pictures); old WordPress files are never touched. */
@@ -233,6 +233,12 @@ final class CoverImage
 
     public static function deleteFiles(string $path): void
     {
+        // D434: in a daily serial several episodes show one picture, and the serial's poster too; a file still shown
+        // somewhere is never deleted.
+        if ($path !== '' && (\App\Models\Post::withTrashed()->where(fn ($q) => $q->where('featured_image_path', $path)->orWhere('proposed_image_path', $path))->exists()
+            || \App\Models\Serial::where('cover_path', $path)->exists())) {
+            return;
+        }
         if (self::isOurs($path)) {
             $base = str_starts_with($path, 'media/') ? public_path($path) : storage_path('app/public/'.substr($path, strlen('storage/')));
             @unlink($base);

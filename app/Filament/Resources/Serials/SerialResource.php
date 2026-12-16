@@ -76,7 +76,12 @@ class SerialResource extends Resource
             TextInput::make('title')->label(__('নাম'))->required()->maxLength(150),
             Textarea::make('logline')->label(__('এক-দুই লাইনে গল্প (পাঠক দেখবেন)'))->rows(2)->maxLength(400)
                 ->helperText(__('ফাঁকা থাকলে ধারাবাহিকের পাতায় আর প্রথম পাতায় নামের নিচে কিছু দেখা যায় না। লেখকেরা এখন জমা দেওয়ার সময়েই এটি লেখেন।')),
-            Select::make('day')->label(__('নতুন পর্ব কোন দিন'))->options(\App\Support\Lang::t(Serial::DAYS))->required(),
+            // D434: the desk's own serials go out daily (the owner may put one back to weekly); a writer's serial and the detective series are weekly
+            Select::make('cadence')->label(__('নতুন পর্ব কত ঘন ঘন'))->options(['daily' => __('প্রতিদিন'), 'weekly' => __('প্রতি সপ্তাহে')])->required()->live()->selectablePlaceholder(false)
+                ->visible(fn (?Serial $record) => self::mayBeDaily($record))
+                ->helperText(__('প্রতিদিন: রোজ সকাল ৯টায় একটি পর্ব। প্রতি সপ্তাহে: নিচের দিনে একটি পর্ব। বদলালে শুধু এর পরে দিন পাওয়া পর্বগুলো নতুন নিয়মে যাবে; আগে থেকে দিন দেওয়া পর্ব যেমন আছে থাকবে।')),
+            Select::make('day')->label(__('নতুন পর্ব কোন দিন'))->options(\App\Support\Lang::t(Serial::DAYS))->required()
+                ->visible(fn (?Serial $record, \Filament\Schemas\Components\Utilities\Get $get) => ! self::mayBeDaily($record) || $get('cadence') !== 'daily'),
             // D193: a writer's own serial: who proposed it and their plan for the whole story
             Section::make(__('লেখকের প্রস্তাব'))->visible(fn (?Serial $record) => (bool) $record?->user_id)->schema([
                 \Filament\Forms\Components\Placeholder::make('writer_plan')->hiddenLabel()->content(fn (?Serial $record) => new HtmlString(
@@ -101,7 +106,7 @@ class SerialResource extends Resource
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()
                     ->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => ['proposed' => 'warning', 'active' => 'success'][$state] ?? 'gray'),
-                TextColumn::make('day')->label(__('দিন'))->formatStateUsing(fn ($state) => __(Serial::DAYS[(int) $state] ?? '')),
+                TextColumn::make('day')->label(__('কবে'))->state(fn (Serial $s) => $s->isDaily() ? __('প্রতিদিন') : __('প্রতি সপ্তাহে').' · '.__(Serial::DAYS[(int) $s->day] ?? 'শনিবার')),
                 TextColumn::make('episodes_count')->counts('episodes')->label(__('পর্ব')),
                 // D279: what waits for the editor in this serial, with one click to it
                 TextColumn::make('waiting')->label(__('এখন কী করবেন'))->state(fn (Serial $s) => self::waitingText($s))
@@ -131,6 +136,12 @@ class SerialResource extends Resource
         }
 
         return $s->status === 'proposed' ? __('প্রস্তাব ও পর্ব ১ পড়ুন →') : __('নতুন পর্ব').' '.\App\Support\Bn::num((string) $p->episode_no).' '.__('দেখুন →');
+    }
+
+    /** D434: only the desk's own serials may be daily; a writer's serial and the detective series keep their Saturday. */
+    public static function mayBeDaily(?Serial $s): bool
+    {
+        return $s && ! $s->user_id && $s->writer !== 'serial_detective';
     }
 
     public static function start(Serial $s): void

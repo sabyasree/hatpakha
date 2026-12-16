@@ -331,6 +331,8 @@ final class Illustrator
             // D273 (AI-spend audit): an old WordPress submission gets a picture only once its writer said yes (D104)
             ->where(fn ($q) => $q->where('status', '!=', 'pending')->orWhereNotNull('submitted_by')->orWhere('relaunch_status', 'yes'))
             ->whereNull('proposed_image_path')
+            // D434: a daily desk serial has its own picture rule (poster + every 5th episode, App\Support\SerialArt)
+            ->where(fn ($q) => $q->whereNull('serial_id')->orWhereNotIn('serial_id', \App\Models\Serial::where('cadence', 'daily')->whereNull('user_id')->select('id')))
             ->where(fn ($q) => $q->whereNull('featured_image_path')->orWhere('featured_image_width', '<', 600));
     }
 
