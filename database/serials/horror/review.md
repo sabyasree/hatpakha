@@ -42,4 +42,4 @@ No one says একশো after sunset. The one who counts is not the child: it i
 ## Left as it is
 - Excerpts of 14 episodes run 156-160 characters (validator allows 160).
 - Many episodes have more than thirty paragraphs because of one-line dialogue; that is the writer's manner.
-- বুবাই had counted to a hundred every evening for a week after the vault was opened without harm; the text gives the reason only loosely (that evening he shouted it at the road).
+- Cured afterwards: বুবাই. Rule: until the vault was opened (৫ অগ্র.) the মাটির লোক was bound within the বড়বাড়ি walls, so একশো said elsewhere in the village did nothing (1, 13: Anadi now says so). After it was opened কমলা forbade the counting; the boy kept quiet seven days and on the ১২th shouted it from the window in defiance (42). 47: he goes back to his Siuri hostel (13), not "to school today".
