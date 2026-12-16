@@ -27,7 +27,7 @@ Not published. Built while reading episodes 01-50 in order. "FIX" marks a change
 - Slate; Pathrail shuttle (মাকু); magnifying glass; graph-paper book signed "কমলা বসাক, ১৯৭৯"; the half-woven red-border saree and Jatin's গামছা on the loom-post; post-office passbook (ক-খাত); two pages of the will + xerox with Sulekha Mitra; jacquard cards (two sets); lead type "ক".
 
 ## Money (to be checked wherever it recurs)
-- Bangles pawned 14 months before ep 7 for 1,80,000; auction notice 2,11,000 (ep 22); sold, surplus 22,600 (ep 38).
+- Bangles (two, 24 g) pawned 14 months before ep 7 for 1,80,000; auction notice 2,11,000 (ep 22); sold, surplus 22,600 (ep 38).
 - 1340 received vs 1552 invoiced = 212 extra sarees (ep 4).
 - Subir's advance from Rakshit 5 lakh. Name sold to Nitai 8 lakh (ep 39).
 - Tamal's debt to Nitai: principal 9 lakh, 14.2 lakh with interest (ep 29-30), 16 lakh (ep 47). Yarn dues: see ep 21/22/47.
@@ -87,10 +87,14 @@ Not published. Built while reading episodes 01-50 in order. "FIX" marks a change
 - 42 ending: was a closed chord (the label "জুঁই"). Now it goes on to the night: ink on Anadi's finger, the doctor's warning, and Anadi asking on the slate how many days to Sankranti.
 - 48, points one to three of the bargaining: was one long speech of fractions. Now a pencil diagram, Ruma's calculator, Rabeya laying Kundu's own "মালঞ্চ" saree on the table, Nitai having the door shut.
 
+## Second pass (gold weights, flood year)
+- Gold: no rupee sum changed; weights and ornament lists changed. Rate used: 22K about Rs 11,965 a gram (rate page dated 14 Dec 2026; Rs 11,700-11,800 in late Nov 2026), about Rs 9,000 a gram at the pledge in Ashar 1432 (mid 2025).
+  - 07 (summary, receipt, serial.json beat, notes.md): bangles 38 g -> 24 g; "দু-গাছা মোটা বালা" -> "দু-গাছা বালা". Loan 1,80,000 = Rs 7,500 a gram, about 83% of the 2025 value; auction 2,34,000 (ep 38) = Rs 9,750 a gram, about 81% of the late-2026 value, a forced-sale price.
+  - 47: Kamala's set is now a pair of small কানপাশা, a thin বিছেহার, two thin bangles, a nose stud (about 14 g to sell, "লাখ দেড়েক" at an old-gold price near Rs 10,700 a gram); Shefali's is four bangles and a thin necklace (about 28 g, "তিন লাখের কাছে"). Totals in 47-50 untouched; 22, 23, 38, 48-50 carry no weight.
+- 44 FIX: flood year 1998 -> 2000 ("দু-হাজার সাল"); Subir (40) was fourteen, not twelve (44 body, excerpt, summary, beat; 43 teaser; 42 "তেরো-চোদ্দোর"; 48 "দু-হাজার সালের শান্তিপুর"); the 2000 flood came in late September, so "পুজো দু-মাস পরে" -> "দু-হপ্তা পরে".
+
 ## Not cured
-- Gold: 38 g of bangles fetch 2.34 lakh at auction and three women's jewellery about 4.5 lakh; at 2026 prices these would be about double. The sums are consistent with each other, so changing them means re-doing every total in 7, 22, 38, 47-50.
-- Kojagari of 1990 fell in Ashwin; Jatin offers water "প্রতি কার্তিকে" for a child he was told of in Aghran. Harmless; left.
+- Kojagari of 1990 fell in Ashwin; Jatin offers water "প্রতি কার্তিকে" for a child he was told of in Aghran. No one-word cure: Jatin is in Kartik when he speaks in 34-35 and the close of 35 ("কার্তিক তো ফুরোয়নি") hangs on it; left.
 - Kamala says আপনি to Jatin in 38 and তুমি in 49; read as intended.
-- The 1998 flood (ep 44): the great Nadia flood was 2000; the town is fictional, left.
 - Law is still simplified (probate of a copy, a private padlock, trademark sold under a power of attorney); it is all spoken by characters now.
 - Title and place: a web search found no book or serial called "তাঁতঘরের চাবি" and no real "মালঞ্চপুর" or "মালঞ্চ পাড়" in Nadia; that is a search, not proof.
