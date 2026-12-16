@@ -140,3 +140,18 @@ Chinsurah (চুঁচুড়া), Hooghly. Home: father's two-storey house, 
 - New small names: Shampa's married surname Das; Sudha's husband Parimal Biswas, retired railway guard; Tamal's father Haradhan Bag, boatman; Debu's lawyer Gautam Shil; Aritra's lawyer Mrinmoyee Kar, Sudha's niece by marriage.
 - Who knows what by the end: everyone. Rubina knew the husband's name from ep 22, the cut page from ep 34, Debu's name from ep 42. Malati knows since ep 39. Aritra believed Debu until ep 47-48.
 - Ending (ep 50): entry 1187 struck through in red by order of the SDO; Tamal Bag registered late, Malati signs her own name as informant; Debu in jail awaiting trial for murder and theft; Samanta for fraud; Aritra on bail, to be a witness, still facing the lesser charges; Jhilam reinstated with a written warning.
+
+## Continuity edit (review pass): facts changed in the episodes; these override anything above
+- Aritra reached Surat in early November 2014 (fresh stitches), not December; first money order 17 Dec 2014 (eps 13, 14).
+- He joined the samiti in March 2014 (eps 27, 34; inquest says "eight months"); mess at তোলাফটক. His 30 Oct letter is addressed to the Assistant Registrar (eps 18, 27, 28, 47); he only meant to show it to the president.
+- Stitches: five, at a doctor's on the way (27, 36). Demonetisation withdrawals over two and a half months (11).
+- Nibhanani Sarkar is Sudha's পিসি everywhere. Sudha has 28 years in the office. Jhilam calls Malati মাসি; Aritra and Debu say মাসিমা.
+- Sulekha lived four months on the loan (35, 40). Jhilam was in her second college year then, home at weekends (40).
+- Diary shares now add up and keep the 3:1 ratio: 20/15/5, 13/9/3, 50/45/15 (43).
+- Debu's first promise to surrender is "Thursday" 10 Dec (38); the second, Monday 28 Dec (44, 46).
+- Ep 37: the theft case was closed in 2016 with a final report (not "time-barred").
+- Ep 41 now ends with Debu on his Bullet outside the municipality, waving, then lifting a phone, as Jhilam leaves for the new lawyer.
+- Ep 43: Jhilam accepts Debu's shopping bag on Mrinmoyee's advice; that is why he can keep coming after she named him.
+- Ep 45: Rubina's reply is a played scene; the inquest page is due "next week".
+- Ep 49: Debu no longer quotes Rubina's words from that afternoon; he calls the proofs "threads" by his own reckoning. He does not know about the boatman.
+- Ep 50: Jhilam will not write her own child's entry because the head clerk prefers another hand (not stated as a rule).

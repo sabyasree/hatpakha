@@ -676,7 +676,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D435: five genre pages, sitemap, reserved slugs, links from /dharabahik/, serial and episode pages, footer, phone menu (GenrePagesTest)
 - [x] D436: episodes 1–3 open, then a free sign-in box; proved Google/Bing crawlers get the whole text; paywall structured data; episode titles and descriptions of their own; series and list structured data (SerialGateTest, SerialSeoTest)
 - [x] D437: loader for ready-written serials (`hatpakha:serials-load`), tested with a fixture
-- [ ] D437: the five 50-episode serials written, read through, loaded on staging, then on the live site; then the files deleted from the repo
+- [x] D437: the five 50-episode serials written and each read through by a continuity editor: সুতোর টান (প্রেম), তাঁতঘরের চাবি (সম্পর্ক), নিরানব্বইয়ের পর (অলৌকিক), মৃতের খাতায় নাম (রহস্য), মাপের খাতা (গোয়েন্দা); loaded by the migration, one episode a morning
+- [ ] D437: once the live database holds all 250 episodes, delete `database/serials/` from the repo (owner's request)
 - [ ] After release: Search Console → URL inspection on an episode 4+ (Google should see the whole text and the paywall markup); Rich Results test on a serial page; watch the server's response time on episodes 4+ (they are no longer served from the shared cache)
 - [ ] After release: each genre page shows its serial; the "এক বসায় পড়ার …" block holds the right pieces (সামাজিক গল্প has no topic of its own)
 - [ ] Owner: should `/bishoy/bhuter-golpo/`, `/bishoy/premer-golpo/`, `/bishoy/rohosyo-golpo/` point to the new genre pages?
