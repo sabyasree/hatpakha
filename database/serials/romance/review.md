@@ -90,7 +90,7 @@ Endings
 
 ## Open questions (left as they are)
 - Likeness to the family serial "তাঁতঘরের চাবি", second pass: the weaving family here is now ভৌমিক (ভৌমিকপাড়া, ভৌমিক তাঁতঘর, ফুলিয়া ভৌমিকপাড়া তাঁতশিল্পী দল), the grandmother is 88 and came from নলশোধা (Tangail) in 1950 aged thirteen, and the uncle is পরেশ. Old forms of all three, and of the old age, were replaced by whole tokens in the episodes, headers, serial.json and notes.md; a token search finds none left. What still echoes: a Tangail-origin handloom house at Phulia, a Bangal-speaking grandmother, a মাকু brought across the border, a yarn mahajan, a mortgaged house and a deed that comes back. The মাকু and the looms were left as they are by decision.
-- Real Phulia weaving families of Tangail origin are mostly Basak; ভৌমিক is found among them but is less typical. নলশোধা is a real weaving village beside the better-known one; nothing in the story depends on its geography beyond "Tangail".
+- Real Phulia weaving families of Tangail origin mostly carry one surname; ভৌমিক is found among them but is less typical. নলশোধা is a real weaving village beside the better-known one; nothing in the story depends on its geography beyond "Tangail".
 - Ep28: "রথ গেছে পাঁচ হপ্তা" sits a little loosely beside "ষাট দিন, তার কুড়ি দিন চলে গেছে".
 - Ep29: "তেতাল্লিশ লাখের খেলাপি" at the time of her transfer was 41 to 42 lakh.
 - A settlement at 70% of principal on a secured loan is generous; the story's reason is the walled-off half of the plot. A bank officer buying a share in a borrower's group with written permission is unusual; the story shows her asking first.
