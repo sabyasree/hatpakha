@@ -4,12 +4,12 @@ Kept while reading episodes 1 to 50 in order. The writer's bible is `notes.md`; 
 
 ## People
 - বিপাশা সেন, 30, Assistant Manager, পূর্বাঞ্চল ব্যাংক (invented bank). Kept her surname after marriage (matters in Ep20, Ep43). Counts everything; rule-bound; gives without telling. Renamed in this pass.
-- অনির্বাণ বসাক (অনি), 33. Seven years in a Tiruppur mill, back three years. Scar at the base of the left thumb (shuttle). Does not ask anyone for anything until Ep44.
-- সবিতা বসাক, 57, mother-in-law; the ruled খাতা (30 years old); pale bands on the wrists where the বালা were. Renamed in this pass.
-- নীহারবালা বসাক, 86, ঠাকুমা; blind; from পাথরাইল, Tangail (came in 1950, aged ten or eleven); speaks Bangal dialect; counts looms by ear; the নকশার খাতা.
+- অনির্বাণ ভৌমিক (অনি), 33. Seven years in a Tiruppur mill, back three years. Scar at the base of the left thumb (shuttle). Does not ask anyone for anything until Ep44.
+- সবিতা ভৌমিক, 57, mother-in-law; the ruled খাতা (30 years old); pale bands on the wrists where the বালা were. Renamed in this pass.
+- নীহারবালা ভৌমিক, 88, ঠাকুমা; blind; from নলশোধা, Tangail (came in 1950, aged thirteen); speaks Bangal dialect; counts looms by ear; the নকশার খাতা.
 - তুলিকা (তুলি), 21, sister; reels; রজত প্রামাণিক (power-loom owner's son).
-- হারাধন বসাক (হারু), father, died three years ago in শ্রাবণ after a stroke. "হয়ে যাবে।" Could not sleep without loom sound; three sleepless nights at Puri.
-- নিতাই বসাক (কাকা), সন্ধ্যা (কাকিমা), their son বাপি (fell from scaffolding in Ernakulam).
+- হারাধন ভৌমিক (হারু), father, died three years ago in শ্রাবণ after a stroke. "হয়ে যাবে।" Could not sleep without loom sound; three sleepless nights at Puri.
+- পরেশ ভৌমিক (কাকা), সন্ধ্যা (কাকিমা), their son বাপি (fell from scaffolding in Ernakulam).
 - গোবিন্দ সাহা, yarn mahajan, Haradhan's friend; মৌ (মৌসুমি), 29, pencil behind the ear.
 - Weavers: মালতী সরকার (loom 7, eleven years; son টুবাই), নিবারণ দেবনাথ (master weaver, eyes failing, black glasses from Ep30; renamed in this pass), কানাই দাস (left for Pramanik's mill, back in Ep34 on loom 9), বিশু (বিশ্বনাথ), দুলাল and his nephew (loom 13), হরেন, সঞ্জয় (left for Kerala, Ep8).
 - Bank: সুবিমল হালদার (Shantipur branch manager, green ink, snuff; retires 30 Nov), রুখসানা (always আপনি / ম্যাডাম to Bipasha; daughter মিষ্টি says "হাত-আন্টি"), গোপালদা (peon), সায়ন্তন ঘোষাল (inspection, later Mumbai treasury; says "মিস সেন" at work), তপন মল্লিক (recovery), অনুরাধা বাগচী (inquiry officer, Berhampore), অমলেন্দু কর (settlement committee).
@@ -17,7 +17,7 @@ Kept while reading episodes 1 to 50 in order. The writer's bible is `notes.md`; 
 - Others: সেলভারাজ (Tiruppur), দীপঙ্কর রায়চৌধুরী (shop "আঁচল", Gariahat; owes ₹8,36,000), বিকাশ ঘোষ (promoter, Ranaghat).
 
 ## Places
-ফুলিয়া বসাকপাড়া (courtyard, loom shed with 14 looms, room upstairs up 11 steps with 7 beams, ঠাকুরঘর under the stairs, কলতলা); শান্তিপুর (branch, dawn haat, Saha's গদি in the bazaar); কৃষ্ণনগর regional office (three floors; hearing and committee room on the third); নৈহাটি (terrace with the clothes line, ghat ten minutes away); Kolkata (Dalhousie tea bench, GPO); Mumbai (treasury on the 14th floor at Fort, women's hostel at Dadar, 4th floor).
+ফুলিয়া ভৌমিকপাড়া (courtyard, loom shed with 14 looms, room upstairs up 11 steps with 7 beams, ঠাকুরঘর under the stairs, কলতলা); শান্তিপুর (branch, dawn haat, Saha's গদি in the bazaar); কৃষ্ণনগর regional office (three floors; hearing and committee room on the third); নৈহাটি (terrace with the clothes line, ghat ten minutes away); Kolkata (Dalhousie tea bench, GPO); Mumbai (treasury on the 14th floor at Fort, women's hostel at Dadar, 4th floor).
 
 ## Calendar (as it now stands)
 - Wedding ২০ অঘ্রান. First talk on the Naihati terrace about a month earlier (end of কার্তিক): he says five minutes, she says seven.
@@ -89,8 +89,8 @@ Endings
 - Ep44 and Ep49 rewritten (see `notes.md`).
 
 ## Open questions (left as they are)
-- This serial and the family serial "তাঁতঘরের চাবি" are twins in setting: a বসাক handloom house at Phulia, an 86-year-old Bangal-speaking grandmother from পাথরাইল, a মাকু brought from there, a yarn mahajan, a mortgaged house and a deed that comes back. Here the মাকু runs through fourteen episodes and the last scene; it could not be changed without rewriting them.
-- নিতাই বসাক (the uncle) shares a first name with characters in two other serials.
+- Likeness to the family serial "তাঁতঘরের চাবি", second pass: the weaving family here is now ভৌমিক (ভৌমিকপাড়া, ভৌমিক তাঁতঘর, ফুলিয়া ভৌমিকপাড়া তাঁতশিল্পী দল), the grandmother is 88 and came from নলশোধা (Tangail) in 1950 aged thirteen, and the uncle is পরেশ. Old forms of all three, and of the old age, were replaced by whole tokens in the episodes, headers, serial.json and notes.md; a token search finds none left. What still echoes: a Tangail-origin handloom house at Phulia, a Bangal-speaking grandmother, a মাকু brought across the border, a yarn mahajan, a mortgaged house and a deed that comes back. The মাকু and the looms were left as they are by decision.
+- Real Phulia weaving families of Tangail origin are mostly Basak; ভৌমিক is found among them but is less typical. নলশোধা is a real weaving village beside the better-known one; nothing in the story depends on its geography beyond "Tangail".
 - Ep28: "রথ গেছে পাঁচ হপ্তা" sits a little loosely beside "ষাট দিন, তার কুড়ি দিন চলে গেছে".
 - Ep29: "তেতাল্লিশ লাখের খেলাপি" at the time of her transfer was 41 to 42 lakh.
 - A settlement at 70% of principal on a secured loan is generous; the story's reason is the walled-off half of the plot. A bank officer buying a share in a borrower's group with written permission is unusual; the story shows her asking first.
