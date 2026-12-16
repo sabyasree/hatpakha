@@ -215,7 +215,7 @@ class PostsTable
                     DateTimePicker::make('at')->label(__('প্রকাশের সময়'))->default(fn (Post $record) => \App\Filament\Pages\Planner::takeChosenTime($record) ?? ($record->serial ? $record->serial->nextEpisodeAt($record->id) : (\App\Support\WriterInvites::forIssue($record) ? \App\Support\WriterInvites::issueAt() : Schedule::nextSlot())))->required()->seconds(false)->native(false)->displayFormat('d/m/Y, h:i A')
                         ->rule(fn (Post $record) => \App\Support\SerialDay::rule($record))
                         ->helperText(fn (Post $record) => $record->serial
-                            ? __('ধারাবাহিকের পর্ব: শুধু শনিবার প্রকাশ হয়। পরের খালি শনিবার সকাল ৯টা দেওয়া আছে।')
+                            ? ($record->serial->isDaily() ? __('রোজের ধারাবাহিকের পর্ব: পরের খালি দিনের সকাল ৯টা দেওয়া আছে।') : __('ধারাবাহিকের পর্ব: শুধু শনিবার প্রকাশ হয়। পরের খালি শনিবার সকাল ৯টা দেওয়া আছে।'))
                             : (\App\Support\WriterInvites::forIssue($record)
                             ? __('ফিরে আসা সংখ্যার লেখা: সংখ্যার দিন (১৪ ডিসেম্বর সকাল ৯টা) দেওয়া আছে। লেখক এখনই "মনোনীত" ই-মেল পাবেন, লেখা প্রকাশ হবে সেদিন।')
                             : __('পরের খালি সময় দেওয়া আছে (রোজ চারবার: সকাল ৯টা, দুপুর সাড়ে ১২টা, বিকেল ৪টে, সন্ধে সাড়ে ৭টা)। যে কোনো সময় দিতে পারেন।'))),

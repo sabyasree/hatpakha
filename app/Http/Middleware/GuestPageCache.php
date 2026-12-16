@@ -24,6 +24,21 @@ class GuestPageCache
     {
         $response = $next($request);
 
+        // D436: an episode after the free three has two faces (the opening for guests, the whole text for signed-in
+        // readers and proved search crawlers), so no shared cache may keep any of them. A first-time guest still leaves
+        // without a session cookie, so the rest of the site stays fast for them.
+        if ($request->attributes->get('hp.gated')) {
+            if (! $request->cookies->has(config('session.cookie')) && ! $request->user()) {
+                foreach ($response->headers->getCookies() as $c) {
+                    $response->headers->removeCookie($c->getName(), $c->getPath(), $c->getDomain());
+                }
+            }
+            $response->headers->set('Cache-Control', 'private, no-store');
+            $response->headers->remove('CDN-Cache-Control');
+
+            return $response;
+        }
+
         if (! $request->isMethodCacheable() || $response->getStatusCode() !== 200 || $request->is(...self::PRIVATE)
             || $request->cookies->has(config('session.cookie')) || $request->user()
             || str_contains((string) $response->headers->get('Cache-Control'), 'no-store')) {

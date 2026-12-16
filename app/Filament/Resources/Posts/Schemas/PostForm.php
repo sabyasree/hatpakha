@@ -195,7 +195,7 @@ class PostForm
                         ->options(fn (?Post $record) => \App\Support\Lang::t(array_filter(\App\Filament\Resources\Posts\Tables\PostsTable::STATUS,
                             fn ($k) => $k !== 'confirm' || $record?->status === 'confirm', ARRAY_FILTER_USE_KEY))),
                     DateTimePicker::make('published_at')->label(__('প্রকাশের সময়'))->native(false)->displayFormat('d/m/Y, h:i A')->seconds(false)->live()
-                        ->rule(fn (?Post $record) => \App\Support\SerialDay::rule($record))->helperText(fn (?Post $record) => $record?->serial ? __('ধারাবাহিকের পর্ব: শুধু শনিবার। সময় ভারতের।') : __('সময় ভারতের।')),
+                        ->rule(fn (?Post $record) => \App\Support\SerialDay::rule($record))->helperText(fn (?Post $record) => $record?->serial ? ($record->serial->isDaily() ? __('রোজের ধারাবাহিকের পর্ব: দিনে একটি। সময় ভারতের।') : __('ধারাবাহিকের পর্ব: শুধু শনিবার। সময় ভারতের।')) : __('সময় ভারতের।')),
                     // Owner, 2026-11-23: a writer already told a date hears of a new one, when the editor saves with this ticked.
                     Toggle::make('tell_new_date')->label(__('লেখককে নতুন তারিখ জানান (ই-মেলে)'))->default(true)->dehydrated(false)
                         ->helperText(__('সংরক্ষণ করলে লেখক আগের আর নতুন তারিখ দিয়ে একটি ছোট ই-মেল পাবেন।'))

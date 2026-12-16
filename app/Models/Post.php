@@ -125,7 +125,7 @@ class Post extends Model
         });
         static::saving(function (self $post) {
             // D376: a tool page owns its address; a piece may not take it (the route would win and hide the piece)
-            if ($post->slug && in_array($post->slug, [...\App\Support\Tools::reservedSlugs(), ...\App\Support\Printables::reservedSlugs(), \App\Support\Gitanjali::RESERVED, 'english', 'lekhoker-pata', 'author-profile'], true)) {   // and the Gitanjali pages' /tagore/
+            if ($post->slug && in_array($post->slug, [...\App\Support\Tools::reservedSlugs(), ...\App\Support\Printables::reservedSlugs(), ...\App\Support\Genres::reservedSlugs(), \App\Support\Gitanjali::RESERVED, 'english', 'lekhoker-pata', 'author-profile'], true)) {   // and the Gitanjali pages' /tagore/
                 $post->slug .= '-2';
             }
             // SEO audit, 2026-11-30 (D347): "last changed" for Google means the words changed, not any save
@@ -364,6 +364,9 @@ class Post extends Model
         if ($this->language === 'en') {
             return $base;
         }
+        if ($this->isEpisode() && blank($this->seo_title)) {
+            return \App\Support\SerialSeo::episodeTitle($this);   // D436: serial, episode number, its own name, genre
+        }
         $kind = $this->kindLabel() !== 'লেখা' ? $this->kindLabel() : ($this->section?->name_bn ?? '');
         $writer = $this->authors->first(fn ($a) => ! $a->is_desk)?->publicName() ?? '';
         // a search title written for the piece (by the editor or the SEO expert) already says what it needs: the writer is
@@ -389,8 +392,17 @@ class Post extends Model
         return $title;
     }
 
+    /** D436: an episode of a serial readers can see (its page is titled and described as one). */
+    public function isEpisode(): bool
+    {
+        return $this->serial_id && $this->episode_no && $this->serial?->isPublic();
+    }
+
     public function metaDescription(): string
     {
+        if ($this->isEpisode()) {
+            return \App\Support\SerialSeo::episodeDescription($this);   // D436: from the episode itself, never the serial's logline again
+        }
         $d = $this->describe();
         // an editor's own description, and the picture-only one, are kept as written; D419: but not an old one of a word
         // or two ("গুজি", "Probashi Bangali": the old site's field often held just the title)

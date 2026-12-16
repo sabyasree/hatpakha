@@ -38,7 +38,7 @@
             @if ($nav['episodes']->count() > 12)
                 <li><a href="{{ $s->url() }}" class="flex min-h-12 items-center px-3 font-bold underline">সব পর্ব দেখুন →</a></li>
             @endif
-            @if ($s->status === 'active')<li class="px-3 py-2 text-sm text-ink2">পরের পর্ব আসবে {{ $s->dayName() }}।</li>@endif
+            @if ($s->status === 'active')<li class="px-3 py-2 text-sm text-ink2">পরের পর্ব আসবে {{ $s->nextWord() }}।</li>@endif
         </ol>
     </details>
 @endif

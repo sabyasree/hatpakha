@@ -150,7 +150,7 @@ final class IssueBook
         // D278 (owner: "don't put the next part in the next issue; ask them to go to the site to read more")
         $nextNo = Bn::num((string) ($p->episode_no + 1));
 
-        return ['head' => 'চলবে…', 'text' => 'পর্ব '.$nextNo.' থেকে বাকি গল্প পড়ুন হাতপাখার সাইটে। প্রতি '.$s->dayName().' সকালে নতুন পর্ব।', 'addr' => $addr, 'url' => $s->url()];
+        return ['head' => 'চলবে…', 'text' => 'পর্ব '.$nextNo.' থেকে বাকি গল্প পড়ুন হাতপাখার সাইটে। '.$s->cadenceMorning().'।', 'addr' => $addr, 'url' => $s->url()];
     }
 
     /** D276: an issue that picks a serial up in the middle says where the earlier episodes are. */

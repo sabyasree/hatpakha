@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Seo\JsonLd;
 use App\Seo\Seo;
+use App\Support\SerialGate;
 use App\Support\Slug;
 
 class PostController extends Controller
@@ -73,10 +74,32 @@ class PostController extends Controller
             ->whereNull('parent_id')->where('status', 'approved')->oldest()->limit(50)->get();
 
         $crumbs = [['হাতপাখা', url('/').'/']];
-        if ($post->section) {
-            $crumbs[] = [$post->section->name_bn, $post->section->url()];
+        if ($post->isEpisode()) {
+            // D436: an episode sits under its serial: হাতপাখা › ধারাবাহিক › the serial › পর্ব N
+            $crumbs[] = ['ধারাবাহিক', \App\Support\Url::to('/dharabahik')];
+            $crumbs[] = [$post->serial->title, $post->serial->url()];
+            $crumbs[] = ['পর্ব '.\App\Support\Bn::num((string) $post->episode_no), $post->url()];
+        } else {
+            if ($post->section) {
+                $crumbs[] = [$post->section->name_bn, $post->section->url()];
+            }
+            $crumbs[] = [$post->title, $post->url()];
         }
-        $crumbs[] = [$post->title, $post->url()];
+
+        // D436: from the fourth episode of a serial, a guest gets the opening and a sign-in box. The page is never kept
+        // by a shared cache (GuestPageCache reads hp.gated), so the guest's cut copy, a signed-in reader's whole one and
+        // the whole one a proved search crawler gets can never be served to one another.
+        $gate = null;
+        if (SerialGate::inRange($post)) {
+            [$opening, $rest] = SerialGate::split((string) $post->body_html);
+            if ($rest !== '') {
+                $gate = ['locked' => ! $preview && SerialGate::locked($post, request()->user(), request()), 'opening' => $opening, 'rest' => $rest,
+                    'whole' => $rest === trim((string) $post->body_html)];
+                request()->attributes->set('hp.gated', true);
+            }
+        }
+        $moreSerials = $post->isEpisode()
+            ? \App\Models\Serial::live()->whereKeyNot($post->serial_id)->limit(3)->get() : collect();
 
         $seo = new Seo(
             title: $post->searchTitle(),
@@ -86,7 +109,7 @@ class PostController extends Controller
             image: \App\Support\ShareImage::forPost($post),
             type: 'article',
             lang: $post->language,
-            jsonLd: [JsonLd::post($post), JsonLd::breadcrumbs($crumbs)],
+            jsonLd: [JsonLd::post($post, $gate !== null), JsonLd::breadcrumbs($crumbs)],
             publishedAt: $post->published_at?->toAtomString(),
             shareTitle: $post->shareTitle(),
         );
@@ -97,7 +120,7 @@ class PostController extends Controller
             \App\Support\Ads::allow();   // D111
         }
 
-        return view('post', compact('post', 'related', 'comments', 'seo', 'crumbs', 'preview'));
+        return view('post', compact('post', 'related', 'comments', 'seo', 'crumbs', 'preview', 'gate', 'moreSerials'));
     }
 
     /** Static pages share the /{slug}/ namespace with posts, exactly as on WordPress. */

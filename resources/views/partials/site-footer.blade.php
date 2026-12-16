@@ -83,6 +83,14 @@
             @endforeach
         </nav>
 
+        @if ($genreLinks = \App\Support\Genres::links())
+            {{-- D435: the genre pages, one line --}}
+            <nav data-footer-genres aria-label="গল্পের ধরন" class="flex flex-wrap items-center gap-x-5 border-b border-white/20 py-2 text-base md:mt-8 md:border-b-0 md:border-t md:pb-0 md:pt-4">
+                <span class="font-bold text-peach-light">গল্পের ধরন</span>
+                @foreach ($genreLinks as $gSlug => $gName)<a href="{{ \App\Support\Genres::url($gSlug) }}" class="{{ $link }}">{{ $gName }}</a>@endforeach
+            </nav>
+        @endif
+
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 border-t border-white/20 py-6 md:mt-8">
             @if ($social || filled($whatsapp))
                 <div>

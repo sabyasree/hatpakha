@@ -99,6 +99,12 @@
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>
             {!! $rowLink(Url::to('/dharabahik'), 'serial', __('ধারাবাহিক'), __('পর্বে পর্বে চলা লেখা')) !!}
+            @if ($genreLinks = \App\Support\Genres::links())
+                {{-- D435: the genre pages --}}
+                <div class="flex flex-wrap gap-1.5 border-b border-rule py-2" data-more-genres>
+                    @foreach ($genreLinks as $gSlug => $gName)<a href="{{ \App\Support\Genres::url($gSlug) }}" class="inline-flex min-h-11 items-center rounded-full bg-peach-light px-3 text-sm font-bold">{{ $gName }}</a>@endforeach
+                </div>
+            @endif
             @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
             {!! $rowLink(Url::to('/lekhok'), 'person', __('লেখকেরা'), __('সব লেখক, নাম ধরে')) !!}
             {!! $rowLink(Url::to('/pathoker-pochhondo'), 'heart', __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')) !!}

@@ -25,7 +25,7 @@ final class TeamOffice
     /** room key => [Bengali name, members in seat order]. Every member of Team::AGENTS sits in exactly one room. */
     public const ROOMS = [
         'editorial' => ['সম্পাদকীয়', ['editor', 'proofreader', 'plagiarism']],
-        'writers' => ['লেখার ঘর', ['serial_mystery', 'serial_ghost', 'serial_family', 'serial_detective', 'copywriter']],
+        'writers' => ['লেখার ঘর', ['serial_mystery', 'serial_ghost', 'serial_family', 'serial_romance', 'serial_detective', 'copywriter']],
         'research' => ['গবেষণা', ['strategist', 'scout', 'analyst', 'archivist']],
         'studio' => ['স্টুডিও', ['designer', 'narrator', 'teacher']],
         'growth' => ['প্রচার ও পাঠক', ['marketing', 'seo', 'relations', 'contest']],
@@ -34,7 +34,7 @@ final class TeamOffice
 
     /** Short names for the pills under the desks (the full name is in the panel and for screen readers). */
     public const SHORT = [
-        'editor' => 'সম্পাদক', 'serial_mystery' => 'রহস্য', 'serial_ghost' => 'অলৌকিক', 'serial_family' => 'সম্পর্ক', 'serial_detective' => 'গোয়েন্দা',
+        'editor' => 'সম্পাদক', 'serial_mystery' => 'রহস্য', 'serial_ghost' => 'অলৌকিক', 'serial_family' => 'সম্পর্ক', 'serial_romance' => 'প্রেম', 'serial_detective' => 'গোয়েন্দা',
         'proofreader' => 'প্রুফ রিডার', 'plagiarism' => 'মৌলিকতা', 'seo' => 'এসইও', 'designer' => 'ডিজাইনার', 'marketing' => 'মার্কেটিং',
         'copywriter' => 'কপিরাইটার', 'relations' => 'সম্পর্ক ব্যবস্থাপক', 'contest' => 'প্রতিযোগিতা', 'archivist' => 'সংগ্রাহক', 'strategist' => 'কৌশলবিদ',
         'scout' => 'ট্রেন্ড-সন্ধানী', 'analyst' => 'বিশ্লেষক', 'teacher' => 'শিক্ষক', 'narrator' => 'কথক', 'chief' => 'প্রধান সম্পাদক',

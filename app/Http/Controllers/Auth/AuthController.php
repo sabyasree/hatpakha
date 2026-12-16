@@ -31,14 +31,40 @@ class AuthController extends Controller
 
     public function showLogin(Request $request)
     {
-        // "Log in to comment" brings the reader back to the post. On-site paths only (no open redirect).
+        self::rememberNext($request);
+
+        return view('auth.login', ['seo' => self::seo('সাইন ইন')]);
+    }
+
+    /**
+     * "Log in to comment" (and D436: "sign in to read on") brings the reader back to the page they came from: ?next=
+     * is kept in the session for after the sign-in. On-site paths only (no open redirect).
+     */
+    private static function rememberNext(Request $request): void
+    {
         $next = (string) $request->query('next', '');
         if (str_starts_with($next, '/') && ! str_starts_with($next, '//') && ! preg_match('/[\s\\\\]/', $next)) {
             [$path, $hash] = array_pad(explode('#', $next, 2), 2, null);
             $request->session()->put('url.intended', Url::to(rtrim($path, '/')).($hash ? '#'.$hash : ''));
         }
+    }
 
-        return view('auth.login', ['seo' => self::seo('সাইন ইন')]);
+    /**
+     * D436: a new reader who came from a page (an episode's sign-in box) and must first confirm their e-mail: the page
+     * is kept for a day beside the account, so the link in the e-mail brings them back to it even on another device.
+     */
+    public static function nextAfterVerify(int $userId, ?string $set = null): ?string
+    {
+        $key = 'verify.next.'.$userId;
+        if ($set !== null) {
+            \Illuminate\Support\Facades\Cache::put($key, $set, now()->addDay());
+
+            return $set;
+        }
+        $url = \Illuminate\Support\Facades\Cache::pull($key);
+
+        // only an address on this site, and never the desk
+        return is_string($url) && str_starts_with($url, Url::to('/')) && ! str_contains($url, '/desk') ? $url : null;
     }
 
     public function login(Request $request)
@@ -115,6 +141,7 @@ class AuthController extends Controller
     public function google(Request $request)
     {
         abort_unless(\App\Auth\GoogleSignIn::ready(), 404);
+        self::rememberNext($request);   // D436: from an episode's sign-in box, back to the episode
         $request->session()->put('google', ['state' => $state = Str::random(40), 'nonce' => $nonce = Str::random(40), 'at' => now()->timestamp]);
 
         return redirect()->away(\App\Auth\GoogleSignIn::url($state, $nonce));
@@ -240,8 +267,9 @@ class AuthController extends Controller
         return redirect(url('/').'/');
     }
 
-    public function showRegister()
+    public function showRegister(Request $request)
     {
+        self::rememberNext($request);   // D436: a new reader goes back to the episode they were reading
         // Encrypted timestamp: a form posted back in under 3 seconds is a bot.
         return view('auth.register', ['seo' => self::seo('সাইন আপ'), 'started' => Crypt::encryptString((string) now()->timestamp)]);
     }
@@ -293,12 +321,16 @@ class AuthController extends Controller
         \App\Http\Controllers\Auth\VerifyEmailController::claimSend($user->id);   // so the "check your e-mail" page doesn't send a second one
 
         if ($realMail) {
+            if (is_string($intended = $request->session()->get('url.intended'))) {
+                self::nextAfterVerify($user->id, $intended);   // D436: the link in the e-mail leads back to the page they came from
+            }
+
             return $check;   // signed in only by the link in the e-mail
         }
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect(Url::to('/account'))->with('ga_event', 'sign_up');   // Analytics: a new account
+        return redirect()->intended(Url::to('/account'))->with('ga_event', 'sign_up');   // Analytics: a new account; D436: back to the page they came from
     }
 
     public function checkEmail(Request $request)

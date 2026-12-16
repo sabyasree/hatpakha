@@ -15,7 +15,9 @@ class EditSerial extends EditRecord
     {
         return [
             Action::make('start')->label(__('ধারাবাহিক শুরু করুন'))->icon('heroicon-o-play')->color('success')->requiresConfirmation()
-                ->modalDescription(__('ধারাবাহিকের পাতা চালু হবে। প্রতিটি পর্ব তবুও আপনি নিজে দেখে প্রকাশ করবেন; লেখক এক সপ্তাহ আগে পরের পর্বের খসড়া রাখবেন।'))
+                ->modalDescription(fn () => $this->record->isDaily() && isset(\App\Ai\SerialWriter::WRITERS[$this->record->writer]) && ! $this->record->shelf_key
+                    ? __('ধারাবাহিকের পাতা চালু হবে। প্রথম পর্ব আপনি নিজে দেখে প্রকাশ করবেন; তারপর রোজ একটি করে পর্ব লেখা হবে, যাচাই হবে আর নিজে থেকে প্রকাশ হবে ("নিজে থেকে চলা কাজ" পাতায় বন্ধ করা যায়)।')
+                    : __('ধারাবাহিকের পাতা চালু হবে। প্রতিটি পর্ব তবুও আপনি নিজে দেখে প্রকাশ করবেন; লেখক এক সপ্তাহ আগে পরের পর্বের খসড়া রাখবেন।'))
                 ->visible(fn () => in_array($this->record->status, ['proposed', 'paused'], true))
                 ->action(function () {
                     $this->save();
@@ -62,7 +64,7 @@ class EditSerial extends EditRecord
                     $this->redirect(SerialResource::getUrl('edit', ['record' => $this->record]));
                 }),
             Action::make('next')->label(__('পরের পর্ব লেখান'))->icon('heroicon-o-pencil-square')->color('gray')
-                ->visible(fn () => in_array($this->record->status, ['proposed', 'active'], true) && $this->record->writer)
+                ->visible(fn () => in_array($this->record->status, ['proposed', 'active'], true) && isset(\App\Ai\SerialWriter::WRITERS[$this->record->writer]) && ! $this->record->shelf_key && ! $this->record->user_id)   // D437: never a ready-written serial
                 ->action(function () {
                     \App\Ai\TeamJobs::queue($this->record->writer, 'next');
                     Notification::make()->title(__('এআই দল কাজটি নিয়েছে'))->body(__('কয়েক মিনিটে এখানে দেখা যাবে।'))->success()->send();
@@ -84,6 +86,9 @@ class EditSerial extends EditRecord
     {
         $data['title'] = strip_tags($data['title']);
         $data['logline'] = strip_tags((string) ($data['logline'] ?? ''));
+        if (! SerialResource::mayBeDaily($this->record) || ! in_array($data['cadence'] ?? null, ['daily', 'weekly'], true)) {
+            unset($data['cadence']);   // D434: a writer's serial and the detective series stay weekly, whatever is sent
+        }
 
         return $data;
     }

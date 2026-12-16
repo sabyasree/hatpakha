@@ -79,7 +79,8 @@ class AiShift extends Command
         }
         // Marketing expert (D51): ready-to-post text for pieces and issues that just went live.
         $marketed = \App\Models\SocialPost::where('kind', 'piece')->select('subject_id');
-        foreach (Post::published()->with('authors', 'section')->where('published_at', '>=', now()->subDays(3))->whereNotIn('id', $marketed)->limit(3)->get() as $p) {
+        // D434: of a daily desk serial only episodes 1, 6, 11… and the last are posted about (Marketer::wanted)
+        foreach (Post::published()->with('authors', 'section', 'serial')->where('published_at', '>=', now()->subDays(3))->whereNotIn('id', $marketed)->limit(60)->get()->filter(fn (Post $p) => \App\Ai\Marketer::wanted($p))->take(3) as $p) {
             \App\Ai\Marketer::forPiece($p);
         }
         foreach (\App\Models\Issue::where('status', 'published')->where('published_at', '>=', now()->subDays(7))->get() as $issue) {

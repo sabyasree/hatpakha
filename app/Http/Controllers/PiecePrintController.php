@@ -17,6 +17,14 @@ class PiecePrintController extends Controller
     {
         $post = Post::published()->with(['authors', 'section', 'issue'])->where('slug', Slug::normalize($slug))->first();
         abort_unless($post && $post->isLive(), 404);
+        // D436: the print sheet is another door to the same text: a guest is sent to the episode and its sign-in box
+        // (search crawlers too: the sheet is not indexed, and a guest's copy of it may be kept by a shared cache)
+        if (\App\Support\SerialGate::locked($post, request()->user(), request(), crawlers: false)) {
+            return redirect($post->url().'#porte-thakun');
+        }
+        if (\App\Support\SerialGate::inRange($post)) {
+            request()->attributes->set('hp.gated', true);   // a signed-in reader's whole sheet is never shared
+        }
         $author = $post->authors->first();
         $bio = $author && filled($author->bio)
             ? \Illuminate\Support\Str::limit(trim((preg_split('/(?<=[।?!.])\s+/u', trim(strip_tags((string) $author->bio))) ?: [''])[0]), 220) : '';
