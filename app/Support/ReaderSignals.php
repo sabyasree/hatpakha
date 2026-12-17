@@ -96,7 +96,7 @@ final class ReaderSignals
         $update = [];
         foreach ($add as $col => $n) {
             if ($n) {
-                $update[$col] = DB::raw($col.' + '.$n);
+                $update[$col] = DB::raw(DB::getQueryGrammar()->wrap($col).' + '.$n);
             }
         }
         DB::table('page_stats')->upsert(['path' => $path, 'day' => now('Asia/Kolkata')->toDateString(), 'kind' => Analytics::group($path)] + $add, ['path', 'day'], $update);
@@ -118,7 +118,7 @@ final class ReaderSignals
         $update = [];
         foreach ($add as $col => $n) {
             if ($n) {
-                $update[$col] = DB::raw($col.' + '.$n);
+                $update[$col] = DB::raw(DB::getQueryGrammar()->wrap($col).' + '.$n);
             }
         }
         DB::table('read_stats')->upsert(['post_id' => $postId, 'day' => now('Asia/Kolkata')->toDateString()] + $add, ['post_id', 'day'], $update);
@@ -200,9 +200,9 @@ final class ReaderSignals
                 ->toBase()->get(['id', 'episode_no', 'title'])->map(function ($p) use ($from) {
                     $v = (int) DB::table('post_views')->where('post_id', $p->id)->where('day', '>=', $from)->sum('views');
                     $r = DB::table('read_stats')->where('post_id', $p->id)->where('day', '>=', $from)
-                        ->selectRaw('sum(reads) as reads, sum(q100) as done, sum(gate_shown) as shown, sum(gate_click) as click')->first();
+                        ->selectRaw('sum(`reads`) as rd, sum(q100) as done, sum(gate_shown) as shown, sum(gate_click) as click')->first();
 
-                    return ['id' => $p->id, 'no' => (int) $p->episode_no, 'title' => $p->title, 'views' => $v, 'reads' => (int) ($r->reads ?? 0),
+                    return ['id' => $p->id, 'no' => (int) $p->episode_no, 'title' => $p->title, 'views' => $v, 'reads' => (int) ($r->rd ?? 0),
                         'done' => (int) ($r->done ?? 0), 'shown' => (int) ($r->shown ?? 0), 'click' => (int) ($r->click ?? 0)];
                 })->filter(fn ($e) => $e['views'] > 0 || $e['shown'] > 0)->values()->all();
             if ($rows) {
@@ -221,21 +221,21 @@ final class ReaderSignals
 
         // Pieces readers leave early or read to the end (at least 20 heard readers, so one visit does not decide).
         $pieces = DB::table('read_stats')->join('posts', 'posts.id', '=', 'read_stats.post_id')->where('read_stats.day', '>=', $from)
-            ->groupBy('posts.id', 'posts.title')->havingRaw('sum(read_stats.reads) >= 20')
-            ->selectRaw('posts.id, posts.title, sum(read_stats.reads) as reads, sum(read_stats.q25) as q25, sum(read_stats.q50) as q50, sum(read_stats.q75) as q75, sum(read_stats.q100) as q100')
-            ->get()->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'reads' => (int) $r->reads, 'half' => (int) round(100 * $r->q50 / $r->reads), 'done' => (int) round(100 * $r->q100 / $r->reads)]);
-        $all = DB::table('read_stats')->where('day', '>=', $from)->selectRaw('sum(reads) as reads, sum(q25) as q25, sum(q50) as q50, sum(q75) as q75, sum(q100) as q100')->first();
+            ->groupBy('posts.id', 'posts.title')->havingRaw('sum(read_stats.`reads`) >= 20')
+            ->selectRaw('posts.id, posts.title, sum(read_stats.`reads`) as rd, sum(read_stats.q25) as q25, sum(read_stats.q50) as q50, sum(read_stats.q75) as q75, sum(read_stats.q100) as q100')
+            ->get()->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'reads' => (int) $r->rd, 'half' => (int) round(100 * $r->q50 / $r->rd), 'done' => (int) round(100 * $r->q100 / $r->rd)]);
+        $all = DB::table('read_stats')->where('day', '>=', $from)->selectRaw('sum(`reads`) as rd, sum(q25) as q25, sum(q50) as q50, sum(q75) as q75, sum(q100) as q100')->first();
 
         // D439: pages that are not pieces: the most visited, and what readers said to "did this page help?".
         $pages = DB::table('page_stats')->where('day', '>=', $from)->groupBy('path', 'kind')
-            ->selectRaw('path, kind, sum(views) as views, sum(search) as search, sum(reads) as reads, sum(q100) as done')
+            ->selectRaw('path, kind, sum(views) as views, sum(search) as search, sum(`reads`) as rd, sum(q100) as done')
             ->orderByRaw('sum(views) desc')->limit(40)->get()
             ->map(fn ($r) => ['path' => $r->path, 'kind' => $r->kind, 'views' => (int) $r->views, 'search' => (int) $r->search,
-                'done' => $r->reads >= 20 ? (int) round(100 * $r->done / $r->reads) : null])->all();
+                'done' => $r->rd >= 20 ? (int) round(100 * $r->done / $r->rd) : null])->all();
         $helpful = DB::table('feedback_answers')->where('kind', 'page')->where('created_at', '>=', $since)->whereNotNull('path')->groupBy('path')
-            ->selectRaw("path, sum(case when answer = 'yes' then 1 else 0 end) as yes, sum(case when answer = 'no' then 1 else 0 end) as no")
+            ->selectRaw("path, sum(case when answer = 'yes' then 1 else 0 end) as y, sum(case when answer = 'no' then 1 else 0 end) as n")
             ->orderByRaw("sum(case when answer = 'no' then 1 else 0 end) desc")->orderByRaw('count(*) desc')->limit(30)->get()
-            ->map(fn ($r) => ['path' => $r->path, 'yes' => (int) $r->yes, 'no' => (int) $r->no])->all();
+            ->map(fn ($r) => ['path' => $r->path, 'yes' => (int) $r->y, 'no' => (int) $r->n])->all();
         $helpNotes = DB::table('feedback_answers')->where('kind', 'page')->whereNotNull('note')->where('created_at', '>=', $since)
             ->latest('id')->limit(40)->get(['answer', 'note', 'created_at', 'path'])->all();
 
@@ -247,7 +247,7 @@ final class ReaderSignals
             'writer' => ['answers' => $count('writer'), 'notes' => $notes('writer')],
             'misses' => DB::table('search_misses')->where('last_at', '>=', $since)->orderByDesc('times')->orderByDesc('last_at')->limit(50)->get(['shown', 'times', 'last_at'])->all(),
             'serials' => $serials,
-            'depth' => ['reads' => (int) ($all->reads ?? 0), 'q25' => (int) ($all->q25 ?? 0), 'q50' => (int) ($all->q50 ?? 0), 'q75' => (int) ($all->q75 ?? 0), 'q100' => (int) ($all->q100 ?? 0)],
+            'depth' => ['reads' => (int) ($all->rd ?? 0), 'q25' => (int) ($all->q25 ?? 0), 'q50' => (int) ($all->q50 ?? 0), 'q75' => (int) ($all->q75 ?? 0), 'q100' => (int) ($all->q100 ?? 0)],
             'left' => $pieces->sortBy('done')->take(10)->values()->all(),
             'kept' => $pieces->sortByDesc('done')->take(10)->values()->all(),
         ];

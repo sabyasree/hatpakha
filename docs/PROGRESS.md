@@ -691,6 +691,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Reading behaviour: how far readers get in a piece; serials episode by episode with the biggest drop
 - [x] /desk → হিসাব ও খাতা → "পাঠক কী বলছেন" (owner only); privacy policy updated; ReaderSignalsTest
 - [x] D439: pages that are not pieces (জেনে রাখুন, tools, calendar, lists, home): visits per address, depth on long reference pages, "এই পাতা কাজে লাগল?" on reference pages and tools, two more lists on the desk page; children's pages a plain total only
+- [x] 2026-12-17 fix: the reading counters (D438, D439) failed on the live database because `reads` is a reserved word on MariaDB; raw SQL now quotes it and ReaderSignalsTest checks every statement
 - [x] Security patches for nine libraries (composer audit clean, 2026-12-17)
 - [ ] Owner: look at the page after a week of numbers; the question wording in the box and the e-mail can change
 - [ ] Maybe later (owner asked for advice only): a short survey for readers (end of a piece or on a later visit, not on leaving)
