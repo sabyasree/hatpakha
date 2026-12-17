@@ -1,0 +1,80 @@
+Hatpakha (hatpakha.com) — Proprietary Software Licence
+
+Copyright (c) 2012–2026 Sabyasachi Mondal. All rights reserved.
+
+1. Ownership
+
+   This repository — its source code, database structure, configuration,
+   templates, styles, scripts, designs, the Hatpakha name and logo, the text
+   of the site's own pages, and its documentation (together, "the Work") — is
+   the property of Sabyasachi Mondal ("the Owner") and is protected by the
+   Copyright Act, 1957 (India) and by international copyright treaties.
+
+2. No licence is granted
+
+   The Work is NOT open source. It is made visible only so that the Owner
+   and people the Owner has authorised in writing can build and run
+   hatpakha.com. No right or licence is granted to anyone else, whether
+   expressly, by implication, by estoppel or otherwise.
+
+   Without the Owner's prior written permission you may not:
+
+   a. use, run, deploy or host the Work or any part of it;
+   b. copy, reproduce or download it, except for the temporary copies a
+      web browser makes when showing a page of this repository;
+   c. modify, adapt, translate or make derivative works from it;
+   d. distribute, publish, sublicense, sell, rent or lend it, or any part
+      of it, in any form;
+   e. fork it, mirror it or place it in another repository, except to the
+      limited extent that the terms of service of the platform hosting this
+      repository require the Owner to allow, and then only for viewing on
+      that platform;
+   f. use it, or any part of it, to train, fine-tune, evaluate or test any
+      machine-learning or artificial-intelligence model or system;
+   g. use the Hatpakha name, logo or design to suggest that a site, product
+      or service comes from or is endorsed by Hatpakha;
+   h. remove or change this notice or any copyright notice in the Work.
+
+3. Writers' and readers' work
+
+   Poems, stories, essays, serials, comments and other writing published on
+   hatpakha.com belong to their writers, or to Hatpakha where the magazine's
+   own desk wrote them. They are not licensed by this file, and nothing in
+   this repository gives anyone a right to reuse them.
+
+4. Third-party components
+
+   The Work uses software and fonts made by others (for example Laravel,
+   Filament, Livewire, Alpine.js and Tailwind CSS). Each of those stays under
+   its own licence, held by its own authors. This file covers only what the
+   Owner made, and does not limit any right those licences give you in those
+   components themselves.
+
+5. Contributions
+
+   Unless agreed otherwise in writing, anything a person submits to this
+   repository (code, text, designs or suggestions) is assigned to the Owner,
+   or where assignment is not possible, licensed to the Owner without limit
+   of time, place or purpose and without payment.
+
+6. No warranty
+
+   The Work is provided "as is", without warranty of any kind. To the extent
+   the law allows, the Owner is not liable for any claim, loss or damage
+   arising from the Work or from anyone's use of it.
+
+7. Breach
+
+   Any use not permitted above is an infringement of copyright. Permission,
+   where given, ends at once on any breach of its terms, and all copies must
+   then be destroyed. The Owner may seek any remedy the law allows, including
+   an injunction, damages and costs.
+
+8. Governing law
+
+   This licence is governed by the laws of India. The courts of West Bengal,
+   India, have exclusive jurisdiction over any dispute about it.
+
+9. Permission
+
+   To ask for permission, write to: editor@hatpakha.com
