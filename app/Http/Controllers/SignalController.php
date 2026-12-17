@@ -44,6 +44,40 @@ class SignalController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * D439: a visit to a page that is not a piece (s: the kind of source), or how far the reader got on it (d: 0–100).
+     * The page carries its address and a short proof that this site drew it; anything else is ignored.
+     */
+    public function page(Request $request): Response
+    {
+        $path = $this->provenPath($request);
+        $depth = $request->has('d') ? max(0, min(100, (int) $request->input('d'))) : null;
+        if ($path !== null && $this->counted($request, $depth === null ? 'pv' : 'pd', $path, 1800)) {
+            $src = in_array($request->input('s'), ['search', 'social', 'internal'], true) ? $request->input('s') : null;
+            ReaderSignals::pageView($path, $src, $depth);
+        }
+
+        return response()->noContent();
+    }
+
+    /** D439: "did this page help?": yes or no, and a few words if the reader wrote any. One answer a day per page and browser. */
+    public function helpful(Request $request): Response
+    {
+        $path = $this->provenPath($request);
+        if ($path !== null && $this->counted($request, 'help', $path, 86400)) {
+            ReaderSignals::answer('page', (string) $request->input('a'), (string) $request->input('note'), null, null, $path);
+        }
+
+        return response()->noContent();
+    }
+
+    private function provenPath(Request $request): ?string
+    {
+        $path = ReaderSignals::path((string) $request->input('p'));
+
+        return $path !== null && hash_equals(ReaderSignals::pageKey($path), (string) $request->input('k')) ? $path : null;
+    }
+
     /** The question from the receipt e-mail, with the answer the writer tapped already chosen. Nothing is saved yet. */
     public function writer(Request $request, User $user)
     {
@@ -72,7 +106,7 @@ class SignalController extends Controller
     }
 
     /** True once per browser, piece and kind within $seconds; never for a program. The key is a one-way hash (no IP is stored). */
-    private function counted(Request $request, string $kind, int $post, int $seconds): bool
+    private function counted(Request $request, string $kind, int|string $post, int $seconds): bool
     {
         $ua = (string) $request->userAgent();
 

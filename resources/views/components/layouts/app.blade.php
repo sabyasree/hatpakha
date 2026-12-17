@@ -154,7 +154,20 @@
         @include('partials.desk-nav.header')
     </header>
 
-    <main id="main">{{ $slot }}</main>
+    {{-- D439: a page that is not a piece carries what its visit counter needs (address, proof, what to measure) in a hidden
+         marker; reference pages and tools end with one yes/no question. Totals only; nothing about the reader. The
+         counter can never stop a page: any error here leaves the page without it. --}}
+    @php
+        $hpPage = rescue(fn () => \App\Support\ReaderSignals::page(request(), $seo), null, false);
+    @endphp
+    <main id="main">{{ $slot }}
+        @if ($hpPage)
+            @if ($hpPage['ask'])
+                @include('partials.page-helpful', ['en' => str_starts_with((string) $seo->lang, 'en')])
+            @endif
+            <span hidden data-pv="{{ $hpPage['path'] }}" data-pv-k="{{ $hpPage['key'] }}" @if ($hpPage['depth']) data-pv-depth @endif></span>
+        @endif
+    </main>
 
     @if ($hpCompactFoot)
     {{-- D166: account pages end with one quiet line, not the whole footer --}}

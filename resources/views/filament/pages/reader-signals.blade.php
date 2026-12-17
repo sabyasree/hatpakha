@@ -143,6 +143,53 @@
         @endforeach
     </div>
 
+    {{-- D439: pages that are not pieces --}}
+    <div class="hp-s-grid">
+        <section class="hp-s-card">
+            <h3>{{ __('লেখার বাইরের পাতা: কোনগুলো বেশি দেখা হয়') }}</h3>
+            <p class="hp-s-muted">{{ __('জেনে রাখুন, টুল, ক্যালেন্ডার, তালিকা আর প্রথম পাতা। ঠিকানা ধরে মোট সংখ্যা।') }}</p>
+            @if ($r['pages'])
+                <div class="hp-s-scroll"><table class="hp-s-table">
+                    <thead><tr><th>{{ __('পাতা') }}</th><th>{{ __('দেখা') }}</th><th>{{ __('খোঁজ থেকে') }}</th><th>{{ __('শেষ পর্যন্ত') }}</th></tr></thead>
+                    <tbody>
+                        @foreach ($r['pages'] as $page)
+                            <tr><td><a href="{{ url($page['path']) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $page['path'] }}</a></td><td>{{ $n($page['views']) }}</td><td>{{ $n($page['search']) }}</td><td>{{ $page['done'] === null ? '–' : $n($page['done']).'%' }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table></div>
+            @else
+                <p class="hp-s-muted" style="margin-top:.8rem">{{ __('এখনও গোনা শুরু হয়নি।') }}</p>
+            @endif
+        </section>
+        <section class="hp-s-card">
+            <h3>{{ __('“এই পাতা কাজে লাগল?”') }}</h3>
+            @php
+                $helpTotal = array_sum($r['helpful']['answers']);
+            @endphp
+            <div class="hp-s-big">{{ $n($pct((int) ($r['helpful']['answers']['yes'] ?? 0), $helpTotal)) }}%</div>
+            <p class="hp-s-muted">{{ __('হ্যাঁ বলেছেন') }} ({{ $n($helpTotal) }} {{ __('উত্তরের মধ্যে') }}). {{ __('নিচে যে পাতায় “না” বেশি, সেগুলো আগে।') }}</p>
+            @if ($r['helpful']['rows'])
+                <div class="hp-s-scroll"><table class="hp-s-table">
+                    <thead><tr><th>{{ __('পাতা') }}</th><th>{{ __('না') }}</th><th>{{ __('হ্যাঁ') }}</th></tr></thead>
+                    <tbody>
+                        @foreach ($r['helpful']['rows'] as $row)
+                            <tr><td><a href="{{ url($row['path']) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $row['path'] }}</a></td><td>{{ $n($row['no']) }}</td><td>{{ $n($row['yes']) }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table></div>
+            @else
+                <p class="hp-s-muted" style="margin-top:.8rem">{{ __('এখনও কেউ উত্তর দেননি।') }}</p>
+            @endif
+            @if ($r['helpful']['notes'])
+                <div class="hp-s-notes">
+                    @foreach ($r['helpful']['notes'] as $note)
+                        <p><span class="hp-s-muted">{{ $when($note->created_at) }} · {{ $note->path }}</span><br>{{ $note->note }}</p>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    </div>
+
     {{-- Serials, episode by episode --}}
     <section class="hp-s-card">
         <h3>{{ __('ধারাবাহিক: কোন পর্বে পাঠক কমছে') }}</h3>

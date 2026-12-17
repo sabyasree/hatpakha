@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->whereNumber('post')->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':60,1');
             \Illuminate\Support\Facades\Route::post('/v/{post}/why', [\App\Http\Controllers\SignalController::class, 'why'])
                 ->whereNumber('post')->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':6,1');
+            // D439: the same totals for pages that are not pieces (জেনে রাখুন, tools, lists), and "did this page help?".
+            \Illuminate\Support\Facades\Route::post('/pv', [\App\Http\Controllers\SignalController::class, 'page'])
+                ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':120,1');
+            \Illuminate\Support\Facades\Route::post('/pv/helpful', [\App\Http\Controllers\SignalController::class, 'helpful'])
+                ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':6,1');
             // D127: the service worker, outside the web group: no session or cookie; browsers never keep it, Cloudflare ten minutes (D263).
             \Illuminate\Support\Facades\Route::get('/sw.js', [\App\Http\Controllers\AppController::class, 'serviceWorker']);
             // D132: a tapped notification is counted (kind only; no session, no person).

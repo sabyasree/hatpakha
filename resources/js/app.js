@@ -3,11 +3,12 @@ import './read-desktop';
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.
 const article = document.querySelector('[data-view]');
+const hpRef = (() => { try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch { return ''; } })();
+const hpSrc = !hpRef ? '' : hpRef === location.hostname ? 'internal'
+    : /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(hpRef) ? 'search'
+    : /(^|\.)(facebook|fb|instagram|whatsapp|t|twitter|x|linkedin|reddit|youtube)\.(com|me|co)$/.test(hpRef) || /^l\.facebook\.com$/.test(hpRef) ? 'social' : '';
 if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driving a browser are not readers
-    const ref = document.referrer ? new URL(document.referrer).hostname : '';
-    const src = !ref ? '' : ref === location.hostname ? 'internal'
-        : /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(ref) ? 'search'
-        : /(^|\.)(facebook|fb|instagram|whatsapp|t|twitter|x|linkedin|reddit|youtube)\.(com|me|co)$/.test(ref) || /^l\.facebook\.com$/.test(ref) ? 'social' : '';
+    const src = hpSrc;
     let sent = false;
     const send = () => {
         if (sent || document.visibilityState !== 'visible') return;
@@ -90,6 +91,68 @@ if (article && navigator.sendBeacon && !window.hpBot) {
             addEventListener('pagehide', flush);
             measure();
         }
+    }
+}
+
+// D439: pages that are not pieces (জেনে রাখুন, tools, lists, the home page): one visit after five seconds on screen, how far
+// the reader got on the long ones, and the yes/no "did this page help?" at the end of reference pages and tools.
+const hpPage = document.querySelector('[data-pv]');
+const hpMain = document.getElementById('main');
+if (hpPage && hpMain && !article && navigator.sendBeacon && !window.hpBot) {
+    const pv = (fields, path = '/pv') => {
+        const data = new FormData();
+        data.append('p', hpPage.dataset.pv);
+        data.append('k', hpPage.dataset.pvK);
+        Object.entries(fields).forEach(([k, v]) => data.append(k, String(v)));
+        navigator.sendBeacon(path, data);
+    };
+    const started = Date.now();
+    let viewed = false;
+    const view = () => {
+        if (viewed || document.visibilityState !== 'visible') return;
+        viewed = true;
+        pv({ s: hpSrc });
+    };
+    setTimeout(view, 5000);
+    if ('pvDepth' in hpPage.dataset) {
+        let furthest = 0;
+        let sent = false;
+        const measure = () => {
+            const r = hpMain.getBoundingClientRect();
+            if (r.height <= 0) return;
+            furthest = Math.max(furthest, Math.round((100 * Math.max(0, Math.min(r.height, innerHeight - r.top))) / r.height));
+        };
+        const flush = () => {
+            if (sent || Date.now() - started < 5000) return;
+            sent = true;
+            pv({ d: Math.min(100, furthest) });
+        };
+        addEventListener('scroll', measure, { passive: true });
+        addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+        addEventListener('pagehide', flush);
+        measure();
+    }
+    const box = document.querySelector('[data-helpful]');
+    if (box) {
+        box.hidden = false;
+        let chosen = null;
+        let sent = false;
+        const send = () => {
+            if (sent || !chosen) return;
+            sent = true;
+            pv({ a: chosen, note: box.querySelector('textarea')?.value || '' }, '/pv/helpful');
+            box.querySelector('[data-helpful-ask]').hidden = true;
+            box.querySelector('[data-helpful-more]').hidden = true;
+            box.querySelector('[data-helpful-thanks]').hidden = false;
+        };
+        box.querySelectorAll('[data-helpful-a]').forEach((b) => b.addEventListener('click', () => {
+            chosen = b.dataset.helpfulA;
+            box.querySelectorAll('[data-helpful-a]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            if (chosen === 'yes') send();
+            else box.querySelector('[data-helpful-more]').hidden = false;
+        }));
+        box.querySelector('[data-helpful-send]')?.addEventListener('click', send);
+        addEventListener('pagehide', send);   // "No" tapped but not sent still counts
     }
 }
 

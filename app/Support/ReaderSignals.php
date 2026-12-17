@@ -31,7 +31,77 @@ final class ReaderSignals
         'hard' => 'কঠিন লাগল',
     ];
 
+    /** D439 "এই পাতা কাজে লাগল?" on reference pages and tools: answer key => what the button says (Bengali, English). */
+    public const PAGE = [
+        'yes' => ['হ্যাঁ', 'Yes'],
+        'no' => ['না', 'No'],
+    ];
+
+    /** Kinds of page (App\Support\Analytics::group) that end with the question, and those whose reading depth is measured. */
+    private const ASK = ['reference', 'tool'];
+
+    private const DEPTH = ['reference', 'english'];
+
+    /** Kinds never counted here: pieces have their own counter (D54); account and writing pages are private. */
+    private const SKIP = ['piece', 'writer'];
+
     public const NOTE_MAX = 300;
+
+    /**
+     * D439: what the layout prints on a page that is not a piece, so its visit can be counted: the address, a short
+     * proof that this site drew the page (so nobody can fill the table with made-up addresses), and what to measure.
+     * Null on pages that are not counted: anything not found by search engines (errors, search, previews, accounts).
+     *
+     * @return array{path: string, key: string, kind: string, depth: bool, ask: bool}|null
+     */
+    public static function page(\Illuminate\Http\Request $request, \App\Seo\Seo $seo): ?array
+    {
+        $path = self::path($request->getPathInfo());
+        if ($path === null) {
+            return null;
+        }
+        $kind = Analytics::group($path, $seo->type);
+        if (! $request->isMethod('GET') || $seo->noindex || in_array($kind, self::SKIP, true)
+            || $request->is(...\App\Http\Middleware\GuestPageCache::PRIVATE)) {
+            return null;
+        }
+        $kids = (bool) $request->attributes->get('hp.no_ads') || $kind === 'learn';   // D101: where children read, a plain total only
+        $index = in_array($path, ['/janun/', '/tools/'], true);
+
+        return ['path' => $path, 'key' => self::pageKey($path), 'kind' => $kind,
+            'depth' => ! $kids && in_array($kind, self::DEPTH, true),
+            'ask' => ! $kids && ! $index && in_array($kind, self::ASK, true)];
+    }
+
+    /** An address as it is kept: decoded, one trailing slash, no query; null when it is not a plain page address. */
+    public static function path(string $path): ?string
+    {
+        $path = '/'.trim(rawurldecode($path), '/');
+        $path = $path === '/' ? '/' : $path.'/';
+
+        return mb_strlen($path) <= 160 && preg_match('#^/[\p{L}\p{M}\p{N}@._/-]*$#u', $path) && ! str_contains($path, '//') ? $path : null;
+    }
+
+    public static function pageKey(string $path): string
+    {
+        return substr(hash_hmac('sha256', 'page|'.$path, (string) config('app.key')), 0, 20);
+    }
+
+    /** A visit to a page that is not a piece ($source: search, social, internal or null), or how far the reader got ($depth). */
+    public static function pageView(string $path, ?string $source, ?int $depth = null): void
+    {
+        $add = $depth === null
+            ? ['views' => 1, 'search' => (int) ($source === 'search'), 'social' => (int) ($source === 'social'), 'internal' => (int) ($source === 'internal')]
+            : ['reads' => 1, 'q25' => (int) ($depth >= 25), 'q50' => (int) ($depth >= 50), 'q75' => (int) ($depth >= 75), 'q100' => (int) ($depth >= 95)];
+        $update = [];
+        foreach ($add as $col => $n) {
+            if ($n) {
+                $update[$col] = DB::raw($col.' + '.$n);
+            }
+        }
+        DB::table('page_stats')->upsert(['path' => $path, 'day' => now('Asia/Kolkata')->toDateString(), 'kind' => Analytics::group($path)] + $add, ['path', 'day'], $update);
+    }
+
 
     /** A reader's furthest point in a piece (0–100) and what they met at the sign-in box (0 nothing, 1 saw it, 2 pressed a button). */
     public static function read(int $postId, int $depth, int $gate): void
@@ -73,16 +143,16 @@ final class ReaderSignals
     }
 
     /** A one-tap answer, with the few words the person may have added. Unknown answers are dropped. */
-    public static function answer(string $kind, string $answer, ?string $note = null, ?int $postId = null, ?int $userId = null): bool
+    public static function answer(string $kind, string $answer, ?string $note = null, ?int $postId = null, ?int $userId = null, ?string $path = null): bool
     {
-        $choices = ['gate' => self::GATE, 'writer' => self::WRITER][$kind] ?? [];
+        $choices = ['gate' => self::GATE, 'writer' => self::WRITER, 'page' => self::PAGE][$kind] ?? [];
         if (! isset($choices[$answer])) {
             return false;
         }
         $note = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $note)));
         DB::table('feedback_answers')->insert([
             'kind' => $kind, 'answer' => $answer, 'note' => $note !== '' ? mb_substr($note, 0, self::NOTE_MAX) : null,
-            'post_id' => $postId, 'user_id' => $userId, 'created_at' => now(),
+            'post_id' => $postId, 'user_id' => $userId, 'path' => $path, 'created_at' => now(),
         ]);
 
         return true;
@@ -156,7 +226,22 @@ final class ReaderSignals
             ->get()->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'reads' => (int) $r->reads, 'half' => (int) round(100 * $r->q50 / $r->reads), 'done' => (int) round(100 * $r->q100 / $r->reads)]);
         $all = DB::table('read_stats')->where('day', '>=', $from)->selectRaw('sum(reads) as reads, sum(q25) as q25, sum(q50) as q50, sum(q75) as q75, sum(q100) as q100')->first();
 
+        // D439: pages that are not pieces: the most visited, and what readers said to "did this page help?".
+        $pages = DB::table('page_stats')->where('day', '>=', $from)->groupBy('path', 'kind')
+            ->selectRaw('path, kind, sum(views) as views, sum(search) as search, sum(reads) as reads, sum(q100) as done')
+            ->orderByRaw('sum(views) desc')->limit(40)->get()
+            ->map(fn ($r) => ['path' => $r->path, 'kind' => $r->kind, 'views' => (int) $r->views, 'search' => (int) $r->search,
+                'done' => $r->reads >= 20 ? (int) round(100 * $r->done / $r->reads) : null])->all();
+        $helpful = DB::table('feedback_answers')->where('kind', 'page')->where('created_at', '>=', $since)->whereNotNull('path')->groupBy('path')
+            ->selectRaw("path, sum(case when answer = 'yes' then 1 else 0 end) as yes, sum(case when answer = 'no' then 1 else 0 end) as no")
+            ->orderByRaw("sum(case when answer = 'no' then 1 else 0 end) desc")->orderByRaw('count(*) desc')->limit(30)->get()
+            ->map(fn ($r) => ['path' => $r->path, 'yes' => (int) $r->yes, 'no' => (int) $r->no])->all();
+        $helpNotes = DB::table('feedback_answers')->where('kind', 'page')->whereNotNull('note')->where('created_at', '>=', $since)
+            ->latest('id')->limit(40)->get(['answer', 'note', 'created_at', 'path'])->all();
+
         return [
+            'pages' => $pages,
+            'helpful' => ['answers' => $count('page'), 'rows' => $helpful, 'notes' => $helpNotes],
             'days' => $days,
             'gate' => ['shown' => (int) ($gate->shown ?? 0), 'click' => (int) ($gate->click ?? 0), 'answers' => $count('gate'), 'notes' => $notes('gate')],
             'writer' => ['answers' => $count('writer'), 'notes' => $notes('writer')],

@@ -192,11 +192,102 @@ class ReaderSignalsTest extends TestCase
         })());
     }
 
+    // ---- D439: pages that are not pieces ----
+
+    /** The address and proof a page carries, read from its HTML. @return array{0: string, 1: string} */
+    private function carried(string $html): array
+    {
+        $this->assertSame(1, preg_match('/<span hidden data-pv="([^"]+)" data-pv-k="([a-f0-9]{20})"/', $html, $m), 'the page carries no visit counter');
+
+        return [html_entity_decode($m[1]), $m[2]];
+    }
+
+    public function test_a_reference_page_and_a_tool_carry_the_counter_and_end_with_the_question(): void
+    {
+        foreach (['/janun/bangla-calendar/', '/bangla-word-counter/'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            [$path, $key] = $this->carried($html);
+            $this->assertSame($url, $path);
+            $this->assertSame(ReaderSignals::pageKey($url), $key);
+            $this->assertStringContainsString('এই পাতা কাজে লাগল?', $html);
+            $this->assertStringContainsString('<section data-helpful hidden', $html);   // shown by the script only
+        }
+        $this->assertStringContainsString('data-pv-depth', $this->get('/janun/bangla-calendar/')->getContent());
+        $this->assertStringNotContainsString('data-pv-depth', $this->get('/bangla-word-counter/')->getContent());   // a tool is used, not read
+    }
+
+    public function test_the_home_page_and_lists_are_counted_but_get_no_question(): void
+    {
+        foreach (['/', '/janun/', '/tools/'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertSame($url, $this->carried($html)[0]);
+            $this->assertStringNotContainsString('data-helpful', $html);
+        }
+    }
+
+    public function test_pieces_search_error_pages_and_account_pages_carry_no_page_counter(): void
+    {
+        $post = $this->makePost();
+        $this->assertStringNotContainsString('data-pv=', $this->get($post->url())->assertOk()->getContent());   // pieces have their own counter
+        $this->assertStringNotContainsString('data-pv=', $this->get('/search/?q='.rawurlencode('কিছু'))->assertOk()->getContent());
+        $this->assertStringNotContainsString('data-pv=', $this->get('/no-such-page-here/')->assertNotFound()->getContent());
+        $this->assertStringNotContainsString('data-pv=', $this->get('/login/')->assertOk()->getContent());
+        $this->assertStringNotContainsString('data-pv=', $this->get('/@%2F%2Fevil.example/')->assertNotFound()->getContent());   // an odd address never breaks the page
+    }
+
+    public function test_a_page_visit_and_depth_are_kept_as_daily_totals_for_addresses_this_site_drew(): void
+    {
+        $path = '/janun/bangla-calendar/';
+        $key = ReaderSignals::pageKey($path);
+        $res = $this->post('/pv', ['p' => $path, 'k' => $key, 's' => 'search'], self::UA)->assertNoContent();
+        $this->post('/pv', ['p' => $path, 'k' => $key, 's' => 'search'], self::UA)->assertNoContent();   // the same browser again
+        $this->post('/pv', ['p' => $path, 'k' => $key, 'd' => 96], self::UA)->assertNoContent();
+        $row = DB::table('page_stats')->where('path', $path)->first();
+        $this->assertSame(['reference', 1, 1, 1, 1], [$row->kind, (int) $row->views, (int) $row->search, (int) $row->reads, (int) $row->q100]);
+        $this->assertSame('2026-12-20', (string) $row->day);
+        $this->assertSame([], $res->headers->getCookies());
+
+        // A made-up address, a wrong proof, or a program: nothing is kept.
+        $this->post('/pv', ['p' => '/buy-pills/', 'k' => $key], self::UA)->assertNoContent();
+        $this->post('/pv', ['p' => '/tools/', 'k' => 'aaaaaaaaaaaaaaaaaaaa'], self::UA)->assertNoContent();
+        $this->post('/pv', ['p' => '/tools/', 'k' => ReaderSignals::pageKey('/tools/')], ['HTTP_USER_AGENT' => 'AhrefsBot/7.0'])->assertNoContent();
+        $this->assertSame(1, DB::table('page_stats')->count());
+    }
+
+    public function test_did_this_page_help_keeps_the_answer_the_address_and_the_words_only(): void
+    {
+        $path = '/bangla-word-counter/';
+        $key = ReaderSignals::pageKey($path);
+        $this->post('/pv/helpful', ['p' => $path, 'k' => $key, 'a' => 'no', 'note' => 'অক্ষর গোনার <i>উপায়</i> পাইনি'], self::UA)->assertNoContent();
+        $this->post('/pv/helpful', ['p' => $path, 'k' => $key, 'a' => 'yes'], self::UA)->assertNoContent();   // one answer a day
+        $this->post('/pv/helpful', ['p' => '/janun/', 'k' => 'wrong', 'a' => 'no'], self::UA)->assertNoContent();
+        $rows = DB::table('feedback_answers')->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame(['page', 'no', 'অক্ষর গোনার উপায় পাইনি', $path, null, null], [$rows[0]->kind, $rows[0]->answer, $rows[0]->note, $rows[0]->path, $rows[0]->user_id, $rows[0]->post_id]);
+    }
+
+    public function test_the_desk_page_lists_the_pages_and_the_answers(): void
+    {
+        ReaderSignals::pageView('/janun/bangla-calendar/', 'search');
+        ReaderSignals::pageView('/bangla-word-counter/', null);
+        ReaderSignals::answer('page', 'no', 'মাস ধরে ছাপার উপায় চাই', null, null, '/janun/bangla-calendar/');
+        ReaderSignals::answer('page', 'yes', null, null, null, '/bangla-word-counter/');
+        $r = ReaderSignals::report(30);
+        $this->assertEquals(['yes' => 1, 'no' => 1], $r['helpful']['answers']);
+        $this->assertSame('/janun/bangla-calendar/', $r['helpful']['rows'][0]['path']);   // the page with a "no" comes first
+        $this->assertCount(2, $r['pages']);
+
+        \Livewire\Livewire::actingAs(User::factory()->create(['role' => Role::Admin]))->test(\App\Filament\Pages\ReaderSignalsPage::class)
+            ->assertSee('/janun/bangla-calendar/')->assertSee('মাস ধরে ছাপার উপায় চাই')->assertSee('/bangla-word-counter/');
+    }
+
     public function test_the_privacy_policy_says_what_is_counted(): void
     {
         $policy = (string) file_get_contents(database_path('content/pages/privacy-policy.html'));
         $this->assertStringContainsString('যে খোঁজে কিছু মেলেনি', $policy);
         $this->assertStringContainsString('কতটা পর্যন্ত পড়লেন', $policy);
         $this->assertStringContainsString('এক চাপের উত্তর', $policy);
+        $this->assertStringContainsString('পাতার হিসাব', $policy);
+        $this->assertStringContainsString('এই পাতা কাজে লাগল?', $policy);
     }
 }
