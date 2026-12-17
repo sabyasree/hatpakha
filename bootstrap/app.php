@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function () {
             \Illuminate\Support\Facades\Route::post('/v/{post}', \App\Http\Controllers\ViewController::class)
                 ->whereNumber('post')->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':120,1');
+            // D438: how far a reader got, the sign-in box, and why a guest did not sign in: totals only, same rules as the read counter.
+            \Illuminate\Support\Facades\Route::post('/v/{post}/read', [\App\Http\Controllers\SignalController::class, 'read'])
+                ->whereNumber('post')->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':60,1');
+            \Illuminate\Support\Facades\Route::post('/v/{post}/why', [\App\Http\Controllers\SignalController::class, 'why'])
+                ->whereNumber('post')->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':6,1');
             // D127: the service worker, outside the web group: no session or cookie; browsers never keep it, Cloudflare ten minutes (D263).
             \Illuminate\Support\Facades\Route::get('/sw.js', [\App\Http\Controllers\AppController::class, 'serviceWorker']);
             // D132: a tapped notification is counted (kind only; no session, no person).

@@ -26,7 +26,9 @@ class FormReceived extends Notification
             // D233: "we received your writing" goes by the mail service chosen in the desk when there is one, like every
             // other letter to a writer (D224). Hostinger's mailbox closed the connection on one (owner's error list, 2026-11-18).
             // mark() also sends it by the chosen mail service, and keeps a copy for the desk (D350)
-            'submission' => \App\Support\WriterLetters::mark(\App\Support\MailTemplates::mail('submission_received', ['{নাম}' => $notifiable->name, '{লেখা}' => $this->title], Url::to('/account/writings')), 'submission_received'),
+            // D438: one question under the letter, "how was sending it?" (three links; the answer is saved on the page they open)
+            'submission' => \App\Support\WriterLetters::mark(\App\Support\MailTemplates::mail('submission_received', ['{নাম}' => $notifiable->name, '{লেখা}' => $this->title], Url::to('/account/writings'))
+                ->line(\App\Support\ReaderSignals::writerMailLine((int) $notifiable->getKey())), 'submission_received'),
             'advertise' => \App\Support\MailTemplates::mail('advertise_received', []),
             default => \App\Support\MailTemplates::mail('contact_received', []),
         };

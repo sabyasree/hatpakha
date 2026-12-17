@@ -19,6 +19,80 @@ if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driv
     setTimeout(send, 5000);
 }
 
+// D438: how far readers get in a piece (the furthest quarter, sent once when they leave) and what happens at the
+// serials' sign-in box. Totals only: the piece id and a number; no cookie, nothing about the reader.
+if (article && navigator.sendBeacon && !window.hpBot) {
+    const signal = (fields, path = '/read') => {
+        const data = new FormData();
+        Object.entries(fields).forEach(([k, v]) => data.append(k, String(v)));
+        navigator.sendBeacon('/v/' + article.dataset.view + path, data);
+    };
+    const gateBox = article.querySelector('[data-serial-gate]');
+    if (gateBox) {
+        // The box: counted when it has been on screen, and when one of its sign-in buttons is pressed.
+        let seen = false;
+        let pressed = false;
+        const why = gateBox.querySelector('[data-gate-why]');
+        const ask = () => { if (why && !pressed) why.hidden = false; };
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries, io) => {
+                if (!entries.some((e) => e.isIntersecting) || seen) return;
+                seen = true;
+                io.disconnect();
+                signal({ g: 1 });
+                setTimeout(ask, 20000);   // still here after 20 seconds without signing in
+            }, { threshold: 0.4 }).observe(gateBox);
+        }
+        addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && seen) ask(); });   // came back to the tab
+        gateBox.querySelectorAll('a[href*="/login"], a[href*="/register"]').forEach((a) => a.addEventListener('click', () => {
+            if (pressed) return;
+            pressed = true;
+            signal({ g: 2 });
+        }));
+        if (why) {
+            let chosen = null;
+            let sent = false;
+            const send = () => {
+                if (sent || !chosen) return;
+                sent = true;
+                signal({ a: chosen, note: why.querySelector('textarea')?.value || '' }, '/why');
+                why.querySelector('[data-why-more]').hidden = true;
+                why.querySelector('[role="group"]').hidden = true;
+                why.querySelector('[data-why-thanks]').hidden = false;
+            };
+            why.querySelectorAll('[data-why]').forEach((b) => b.addEventListener('click', () => {
+                chosen = b.dataset.why;
+                why.querySelectorAll('[data-why]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+                why.querySelector('[data-why-more]').hidden = false;
+            }));
+            why.querySelector('[data-why-send]')?.addEventListener('click', send);
+            addEventListener('pagehide', send);   // an answer tapped but not sent still counts
+        }
+    } else {
+        const parts = article.querySelectorAll('[data-read-body]');
+        if (parts.length) {
+            let furthest = 0;
+            let sent = false;
+            const measure = () => {
+                const top = parts[0].getBoundingClientRect().top;
+                const height = parts[parts.length - 1].getBoundingClientRect().bottom - top;
+                if (height <= 0) return;
+                furthest = Math.max(furthest, Math.round((100 * Math.max(0, Math.min(height, innerHeight - top))) / height));
+            };
+            const started = Date.now();
+            const flush = () => {
+                if (sent || Date.now() - started < 5000) return;   // the same five seconds as the read counter
+                sent = true;
+                signal({ d: Math.min(100, furthest) });
+            };
+            addEventListener('scroll', measure, { passive: true });
+            addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+            addEventListener('pagehide', flush);
+            measure();
+        }
+    }
+}
+
 // D166 "আমার পড়া": for a signed-in reader who keeps it on, how far they read this piece (the furthest point, sent when
 // they leave), and "যেখানে থেমেছিলেন" opening the piece at that point (#resume-60).
 const tracked = document.querySelector('[data-read-track]');
