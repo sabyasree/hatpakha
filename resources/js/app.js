@@ -3,11 +3,12 @@ import './read-desktop';
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.
 const article = document.querySelector('[data-view]');
+const hpRef = (() => { try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch { return ''; } })();
+const hpSrc = !hpRef ? '' : hpRef === location.hostname ? 'internal'
+    : /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(hpRef) ? 'search'
+    : /(^|\.)(facebook|fb|instagram|whatsapp|t|twitter|x|linkedin|reddit|youtube)\.(com|me|co)$/.test(hpRef) || /^l\.facebook\.com$/.test(hpRef) ? 'social' : '';
 if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driving a browser are not readers
-    const ref = document.referrer ? new URL(document.referrer).hostname : '';
-    const src = !ref ? '' : ref === location.hostname ? 'internal'
-        : /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(ref) ? 'search'
-        : /(^|\.)(facebook|fb|instagram|whatsapp|t|twitter|x|linkedin|reddit|youtube)\.(com|me|co)$/.test(ref) || /^l\.facebook\.com$/.test(ref) ? 'social' : '';
+    const src = hpSrc;
     let sent = false;
     const send = () => {
         if (sent || document.visibilityState !== 'visible') return;
@@ -17,6 +18,142 @@ if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driv
         navigator.sendBeacon('/v/' + article.dataset.view, data);
     };
     setTimeout(send, 5000);
+}
+
+// D438: how far readers get in a piece (the furthest quarter, sent once when they leave) and what happens at the
+// serials' sign-in box. Totals only: the piece id and a number; no cookie, nothing about the reader.
+if (article && navigator.sendBeacon && !window.hpBot) {
+    const signal = (fields, path = '/read') => {
+        const data = new FormData();
+        Object.entries(fields).forEach(([k, v]) => data.append(k, String(v)));
+        navigator.sendBeacon('/v/' + article.dataset.view + path, data);
+    };
+    const gateBox = article.querySelector('[data-serial-gate]');
+    if (gateBox) {
+        // The box: counted when it has been on screen, and when one of its sign-in buttons is pressed.
+        let seen = false;
+        let pressed = false;
+        const why = gateBox.querySelector('[data-gate-why]');
+        const ask = () => { if (why && !pressed) why.hidden = false; };
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries, io) => {
+                if (!entries.some((e) => e.isIntersecting) || seen) return;
+                seen = true;
+                io.disconnect();
+                signal({ g: 1 });
+                setTimeout(ask, 20000);   // still here after 20 seconds without signing in
+            }, { threshold: 0.4 }).observe(gateBox);
+        }
+        addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && seen) ask(); });   // came back to the tab
+        gateBox.querySelectorAll('a[href*="/login"], a[href*="/register"]').forEach((a) => a.addEventListener('click', () => {
+            if (pressed) return;
+            pressed = true;
+            signal({ g: 2 });
+        }));
+        if (why) {
+            let chosen = null;
+            let sent = false;
+            const send = () => {
+                if (sent || !chosen) return;
+                sent = true;
+                signal({ a: chosen, note: why.querySelector('textarea')?.value || '' }, '/why');
+                why.querySelector('[data-why-more]').hidden = true;
+                why.querySelector('[role="group"]').hidden = true;
+                why.querySelector('[data-why-thanks]').hidden = false;
+            };
+            why.querySelectorAll('[data-why]').forEach((b) => b.addEventListener('click', () => {
+                chosen = b.dataset.why;
+                why.querySelectorAll('[data-why]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+                why.querySelector('[data-why-more]').hidden = false;
+            }));
+            why.querySelector('[data-why-send]')?.addEventListener('click', send);
+            addEventListener('pagehide', send);   // an answer tapped but not sent still counts
+        }
+    } else {
+        const parts = article.querySelectorAll('[data-read-body]');
+        if (parts.length) {
+            let furthest = 0;
+            let sent = false;
+            const measure = () => {
+                const top = parts[0].getBoundingClientRect().top;
+                const height = parts[parts.length - 1].getBoundingClientRect().bottom - top;
+                if (height <= 0) return;
+                furthest = Math.max(furthest, Math.round((100 * Math.max(0, Math.min(height, innerHeight - top))) / height));
+            };
+            const started = Date.now();
+            const flush = () => {
+                if (sent || Date.now() - started < 5000) return;   // the same five seconds as the read counter
+                sent = true;
+                signal({ d: Math.min(100, furthest) });
+            };
+            addEventListener('scroll', measure, { passive: true });
+            addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+            addEventListener('pagehide', flush);
+            measure();
+        }
+    }
+}
+
+// D439: pages that are not pieces (জেনে রাখুন, tools, lists, the home page): one visit after five seconds on screen, how far
+// the reader got on the long ones, and the yes/no "did this page help?" at the end of reference pages and tools.
+const hpPage = document.querySelector('[data-pv]');
+const hpMain = document.getElementById('main');
+if (hpPage && hpMain && !article && navigator.sendBeacon && !window.hpBot) {
+    const pv = (fields, path = '/pv') => {
+        const data = new FormData();
+        data.append('p', hpPage.dataset.pv);
+        data.append('k', hpPage.dataset.pvK);
+        Object.entries(fields).forEach(([k, v]) => data.append(k, String(v)));
+        navigator.sendBeacon(path, data);
+    };
+    const started = Date.now();
+    let viewed = false;
+    const view = () => {
+        if (viewed || document.visibilityState !== 'visible') return;
+        viewed = true;
+        pv({ s: hpSrc });
+    };
+    setTimeout(view, 5000);
+    if ('pvDepth' in hpPage.dataset) {
+        let furthest = 0;
+        let sent = false;
+        const measure = () => {
+            const r = hpMain.getBoundingClientRect();
+            if (r.height <= 0) return;
+            furthest = Math.max(furthest, Math.round((100 * Math.max(0, Math.min(r.height, innerHeight - r.top))) / r.height));
+        };
+        const flush = () => {
+            if (sent || Date.now() - started < 5000) return;
+            sent = true;
+            pv({ d: Math.min(100, furthest) });
+        };
+        addEventListener('scroll', measure, { passive: true });
+        addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+        addEventListener('pagehide', flush);
+        measure();
+    }
+    const box = document.querySelector('[data-helpful]');
+    if (box) {
+        box.hidden = false;
+        let chosen = null;
+        let sent = false;
+        const send = () => {
+            if (sent || !chosen) return;
+            sent = true;
+            pv({ a: chosen, note: box.querySelector('textarea')?.value || '' }, '/pv/helpful');
+            box.querySelector('[data-helpful-ask]').hidden = true;
+            box.querySelector('[data-helpful-more]').hidden = true;
+            box.querySelector('[data-helpful-thanks]').hidden = false;
+        };
+        box.querySelectorAll('[data-helpful-a]').forEach((b) => b.addEventListener('click', () => {
+            chosen = b.dataset.helpfulA;
+            box.querySelectorAll('[data-helpful-a]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            if (chosen === 'yes') send();
+            else box.querySelector('[data-helpful-more]').hidden = false;
+        }));
+        box.querySelector('[data-helpful-send]')?.addEventListener('click', send);
+        addEventListener('pagehide', send);   // "No" tapped but not sent still counts
+    }
 }
 
 // D166 "আমার পড়া": for a signed-in reader who keeps it on, how far they read this piece (the furthest point, sent when

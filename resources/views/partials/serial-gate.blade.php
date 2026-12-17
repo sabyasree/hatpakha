@@ -20,4 +20,20 @@
     @if ($post->serial?->isPublic())
         <p class="mt-1 text-sm"><a href="{{ $post->serial->url() }}" class="inline-flex min-h-11 items-center font-bold underline">প্রথম তিনটি পর্ব সবার জন্য খোলা: সব পর্ব দেখুন</a></p>
     @endif
+    {{-- D438: one question for a guest who stays at the box without signing in (shown by the script after a while, or
+         when they come back to the tab). One tap; a few words if they like. Nothing about the reader is kept. --}}
+    <div data-gate-why="{{ $post->id }}" hidden class="mx-auto mt-5 max-w-[460px] border-t border-rule pt-4 text-left">
+        <p class="font-bold" id="gate-why-h">সাইন ইন করছেন না? কেন, এক চাপে জানাবেন?</p>
+        <div class="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="gate-why-h">
+            @foreach (\App\Support\ReaderSignals::GATE as $key => $label)
+                <button type="button" data-why="{{ $key }}" aria-pressed="false" class="min-h-11 rounded-full border-2 border-navy bg-white px-4 text-sm font-bold hover:bg-sky-tint aria-pressed:bg-navy aria-pressed:text-white">{{ $label }}</button>
+            @endforeach
+        </div>
+        <div data-why-more hidden class="mt-3">
+            <label for="gate-why-note" class="text-sm font-bold">চাইলে দু'কথা লিখুন <span class="font-normal text-ink2">(না লিখলেও চলে)</span></label>
+            <textarea id="gate-why-note" rows="2" maxlength="{{ \App\Support\ReaderSignals::NOTE_MAX }}" class="mt-1 w-full rounded-xl border-2 border-navy bg-white p-2"></textarea>
+            <button type="button" data-why-send class="mt-2 min-h-11 rounded-full bg-navy px-5 text-sm font-bold text-white">পাঠান</button>
+        </div>
+        <p data-why-thanks hidden class="mt-3 font-bold" role="status">ধন্যবাদ, জানলাম।</p>
+    </div>
 </section>

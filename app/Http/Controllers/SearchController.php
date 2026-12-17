@@ -76,6 +76,10 @@ class SearchController extends Controller
             $posts->getCollection()->each(fn (Post $p) => $p->setAttribute('search_snippet', BnSearch::snippet($p, $q)));
             if ($posts->total() === 0 && $authors->isEmpty() && $janun->isEmpty() && ! array_filter($filters)) {
                 $suggest = self::suggest(implode(' ', $words));
+                // D438: what readers looked for and did not find (the words and a count; never who). Programs are not readers.
+                if ((int) $request->query('page', 1) === 1 && ! preg_match('/bot|crawl|spider|slurp|headless|lighthouse/i', (string) $request->userAgent())) {
+                    rescue(fn () => \App\Support\ReaderSignals::miss($q), null, false);
+                }
             }
         }
         $seo = new Seo(title: $q !== '' ? 'খুঁজুন: '.$q : 'খুঁজুন', canonical: Url::to('/search'), noindex: true);

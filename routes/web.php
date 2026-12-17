@@ -353,6 +353,10 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmailVerified::class])->gr
 Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, private'))
     ->middleware('throttle:60,1')->name('csrf');
 
+// D438: a writer says how sending a piece went (signed link in the receipt e-mail; saved only on the button).
+Route::get('/lekhok-mot/{user}', [\App\Http\Controllers\SignalController::class, 'writer'])->whereNumber('user')->middleware('throttle:30,1')->name('writer.feedback');
+Route::post('/lekhok-mot/{user}', [\App\Http\Controllers\SignalController::class, 'writerSave'])->whereNumber('user')->middleware('throttle:10,1');
+
 // Site search (D64): results are noindex.
 Route::get('/search', \App\Http\Controllers\SearchController::class)->middleware('throttle:40,1')->name('search');
 // Reader features (D64): likes, reading list, following writers.
