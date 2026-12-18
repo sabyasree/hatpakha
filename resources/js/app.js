@@ -673,28 +673,89 @@ const hpPush = (() => {
     hpPush.state().then((t) => { topics = t; paint(); }).catch(() => paint());
 })();
 
-// Right after adding Hatpakha to the phone, or on its first opening from the home screen: ask once, with one tap
-// ("হ্যাঁ, জানান" = the daily note, plus the reader's follows when signed in). Never asked again after an answer.
+// Asking about phone notifications, with our own small box first (the browser's own question comes only after a
+// "yes" here, so a "no" costs nothing). When it is shown:
+//   - right after adding Hatpakha to the phone, or on its first opening from the home screen (D128);
+//   - D440, in an ordinary browser that can take notifications: on an episode of a running serial once the reader is
+//     most of the way down ("tell me when the next episode is out"), or on any piece from the second one they read.
+// "এখন না" is asked again once, after 30 days; a "yes", a browser-level "no", or two "এখন না" end it for good.
 (() => {
     const box = document.querySelector('[data-push-ask]');
-    if (!box || !hpPush.supported) return;
-    const answered = () => hpStore.get('hp.push.asked') || Notification.permission !== 'default';
-    const show = async () => {
-        if (answered() || (await hpPush.state()).length) return;
+    if (!box || !hpPush.supported || window.hpBot) return;
+    const DAY = 86400000;
+    const asked = () => { try { return JSON.parse(hpStore.get('hp.push.ask') || '{}'); } catch (e) { return {}; } };
+    const old = hpStore.get('hp.push.asked');   // the answer kept before D440
+    const done = () => {
+        if (Notification.permission !== 'default' || old === 'yes') return true;
+        const a = asked();
+        return a.yes || (a.no || (old === 'no' ? 1 : 0)) >= 2 || (a.at && Date.now() - a.at < 30 * DAY);
+    };
+    let topics = ['daily'];
+    let okText = '✓ চালু হল। সন্ধ্যায় নতুন লেখা থাকলে খবর আসবে।';
+    const show = async (serial) => {
+        if (!box.hidden || done() || (await hpPush.state()).length) return;
+        if (serial) {
+            topics = ['serial:' + serial.id];
+            box.querySelector('[data-push-ask-h]').textContent = '🔔 পরের পর্ব বেরোলে ফোনে জানাব?';
+            box.querySelector('[data-push-ask-p]').textContent = '“' + serial.title + '”-এর নতুন পর্ব বেরোলে একটি খবর, আর কিছু নয়। ছুঁয়ে দিলেই পর্ব খুলবে। যে-কোনো সময় বন্ধ করা যায়।';
+            okText = '✓ চালু হল। নতুন পর্ব বেরোলে খবর আসবে।';
+        }
         document.querySelector('[data-install]')?.setAttribute('hidden', '');
         box.hidden = false;
     };
-    box.querySelector('[data-push-ask-no]').addEventListener('click', () => { hpStore.set('hp.push.asked', 'no'); box.hidden = true; });
+    box.querySelector('[data-push-ask-no]').addEventListener('click', () => {
+        const a = asked();
+        hpStore.set('hp.push.ask', JSON.stringify({ no: (a.no || (old === 'no' ? 1 : 0)) + 1, at: Date.now() }));
+        box.hidden = true;
+    });
     box.querySelector('[data-push-ask-yes]').addEventListener('click', async (e) => {
         e.currentTarget.disabled = true;
-        hpStore.set('hp.push.asked', 'yes');
-        const topics = await hpPush.on(box.hasAttribute('data-account') ? ['daily', 'account'] : ['daily']).catch(() => null);
-        box.querySelector('[data-push-ask-msg]').textContent = topics ? '✓ চালু হল। সন্ধ্যায় নতুন লেখা থাকলে খবর আসবে।' : 'চালু হল না। পরে "ফোনে হাতপাখা" পাতা থেকে চালু করতে পারবেন।';
-        if (topics) document.dispatchEvent(new CustomEvent('hp:push', { detail: topics }));
+        hpStore.set('hp.push.ask', JSON.stringify({ yes: 1, at: Date.now() }));
+        const got = await hpPush.on(box.hasAttribute('data-account') ? [...topics, 'account'] : topics).catch(() => null);
+        box.querySelector('[data-push-ask-msg]').textContent = got ? okText : 'চালু হল না। পরে "ফোনে হাতপাখা" পাতা থেকে চালু করতে পারবেন।';
+        if (got) document.dispatchEvent(new CustomEvent('hp:push', { detail: got }));
         setTimeout(() => { box.hidden = true; }, 2500);
     });
     window.addEventListener('appinstalled', () => setTimeout(show, 800));
     if (hpStandalone()) setTimeout(show, 1500);
+
+    const article = document.querySelector('article[data-view]');
+    if (!article || done()) return;
+    const serial = article.dataset.pushSerial ? { id: article.dataset.pushSerial, title: article.dataset.pushSerialTitle || '' } : null;
+    let seen = [];
+    try { seen = JSON.parse(hpStore.get('hp.push.read') || '[]'); } catch (e) { seen = []; }
+    if (!seen.includes(article.dataset.view)) { seen = [...seen, article.dataset.view].slice(-5); hpStore.set('hp.push.read', JSON.stringify(seen)); }
+    if (!serial && seen.length < 2) return;
+    const onScroll = () => {
+        const r = article.getBoundingClientRect();
+        if (r.height < 200 || (window.innerHeight - r.top) / r.height < 0.7) return;
+        window.removeEventListener('scroll', onScroll);
+        show(serial);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+})();
+
+// D440: a piece marked "পরে পড়ব" on a notification (kept by the service worker in a list only this browser holds) is
+// offered once on the next page; opening it or closing the bar takes it off the list.
+(() => {
+    const bar = document.querySelector('[data-later]');
+    if (!bar || !('caches' in window)) return;
+    const KEY = '/__later';
+    (async () => {
+        const cache = await caches.open('hp-later-v1');
+        const hit = await cache.match(KEY);
+        const list = hit ? await hit.json().catch(() => []) : [];
+        const item = Array.isArray(list) ? list.find((x) => x && typeof x.url === 'string' && x.url.startsWith(location.origin + '/')) : null;
+        const drop = (url) => cache.put(KEY, new Response(JSON.stringify(list.filter((x) => x && x.url !== url)), { headers: { 'Content-Type': 'application/json' } }));
+        if (!item) return;
+        if (item.url === location.origin + location.pathname) { drop(item.url); return; }   // already reading it
+        bar.querySelector('[data-later-link]').href = item.url;
+        bar.querySelector('[data-later-title]').textContent = item.title || 'একটি লেখা';
+        bar.querySelector('[data-later-link]').addEventListener('click', () => { drop(item.url); });
+        bar.querySelector('[data-later-close]').addEventListener('click', () => { drop(item.url); bar.hidden = true; });
+        if (document.querySelector('[data-push-ask]:not([hidden]), [data-install]:not([hidden])')) return;
+        bar.hidden = false;
+    })().catch(() => {});
 })();
 
 // D166, D369: the phone's bottom-bar sheets (পড়ুন, লিখুন, আরও). One open at a time. Each closes with ✕, the dim area,

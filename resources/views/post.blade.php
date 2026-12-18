@@ -33,7 +33,7 @@
     <div class="h-1 bg-gradient-to-r from-pink via-red to-peach" aria-hidden="true"></div>
     <div class="fixed inset-x-0 top-0 z-50 h-[3px] origin-left scale-x-0 bg-red" data-progress aria-hidden="true"></div>
     <x-desk-edit :url="\App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $post], panel: 'desk')" />
-    <article class="relative mx-auto max-w-[760px] px-5 pb-10 pt-8" data-reading @if ($post->isLive() && empty($preview)) data-view="{{ $post->id }}" @endif @if ($post->isLive() && ! $post->isKids()) data-quote-by="{{ $post->authors->map->publicName()->implode(', ') }}" data-quote-title="{{ $post->title }}" data-quote-url="{{ $post->url() }}" @endif @if ($post->isLive() && auth()->user()?->reading_history) data-read-track="{{ route('reading.progress', $post) }}" data-read-token="{{ csrf_token() }}" @endif>
+    <article class="relative mx-auto max-w-[760px] px-5 pb-10 pt-8" data-reading @if ($post->isLive() && $post->serial_id && $post->serial && $post->serial->status === 'active') data-push-serial="{{ $post->serial_id }}" data-push-serial-title="{{ $post->serial->title }}" @endif @if ($post->isLive() && empty($preview)) data-view="{{ $post->id }}" @endif @if ($post->isLive() && ! $post->isKids()) data-quote-by="{{ $post->authors->map->publicName()->implode(', ') }}" data-quote-title="{{ $post->title }}" data-quote-url="{{ $post->url() }}" @endif @if ($post->isLive() && auth()->user()?->reading_history) data-read-track="{{ route('reading.progress', $post) }}" data-read-token="{{ csrf_token() }}" @endif>
         {{-- D111: wide computer screens only: a tall ad in the empty margin beside the text, starting below the first screen (D361: a full screen down; at 85% its label showed on a laptop's first screen), never over the text.
              D167: from 1280px (common laptops) as a narrow 160px ad, the 300px one from 1500px; both fit the margin even with a 17px scrollbar. --}}
         {{-- D352: a long piece gets a second margin ad; the margin is split in two, each ad stays in view only through its own half. --}}
@@ -250,6 +250,13 @@
             @include('partials.more-serials')   {{-- D436: two or three other serials to go on with --}}
         @else
         <div class="hp-mark my-10 text-center font-hand text-3xl text-red">সমাপ্ত</div>
+        @endif
+        {{-- D442: why the editor took this piece, in the editor's own approved words (never shown before the owner's click) --}}
+        @if (filled($post->why_note) && ! $locked)
+            <aside aria-labelledby="why-h" data-why-note class="mx-auto mb-8 max-w-[560px] border-l-4 border-red pl-4">
+                <h2 id="why-h" class="text-sm font-bold text-red">সম্পাদকের টীকা</h2>
+                <p class="mt-1 font-serif text-lg leading-relaxed">{{ $post->why_note }}</p>
+            </aside>
         @endif
         {{-- D356: how the piece left the reader, right where it ends --}}
         @include('partials.reaction-card')

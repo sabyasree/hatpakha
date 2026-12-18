@@ -53,6 +53,20 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->report(function (\Throwable $e) {
             \App\Support\SiteErrors::record($e);
         });
+        // 2026-12-18: when the database has no room even after the second and third try, the reader and the crawler get
+        // "back in a moment" (503 with Retry-After) and not an error page: crawlers slow down on a 503, and Cloudflare may
+        // keep showing the copy it has.
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            for ($x = $e; $x; $x = $x->getPrevious()) {
+                if (($x instanceof \PDOException || $x instanceof \Illuminate\Database\QueryException) && \App\Database\PatientMySqlConnector::busy($x)) {
+                    return $request->expectsJson()
+                        ? response()->json(['message' => 'busy'], 503, ['Retry-After' => '30'])
+                        : response()->view('errors.503', [], 503, ['Retry-After' => '30', 'Cache-Control' => 'no-store']);
+                }
+            }
+
+            return null;
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

@@ -214,6 +214,9 @@ class PostForm
                 TextInput::make('seo_title')->label(__('গুগলের জন্য শিরোনাম'))->maxLength(70),
                 Textarea::make('seo_description')->label(__('গুগলের জন্য বিবরণ'))->maxLength(160)->rows(2),
                 Toggle::make('noindex')->label(__('গুগলে দেখাবে না')),
+                // D442: the owner may write or change the note by hand; saving it here is the approval
+                Textarea::make('why_note')->label(__('সম্পাদকের টীকা'))->rows(2)->maxLength(500)
+                    ->helperText(__('লেখার নিচে দেখানো হয়: এক-দু লাইনে, লেখাটি কেন নিলেন। ফাঁকা রাখলে কিছু দেখানো হয় না।')),
                 // D111: no ads on a piece where they would feel wrong (grief, a death, a tragedy).
                 Toggle::make('no_ads')->label(__('এই লেখায় বিজ্ঞাপন নয়'))->helperText(__('শোক, মৃত্যু বা দুর্ঘটনার লেখায় বিজ্ঞাপন বেমানান লাগলে চালু করুন।')),
                 TextInput::make('seo_keyphrase')->label(__('মূল শব্দগুচ্ছ'))->maxLength(120),

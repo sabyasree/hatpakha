@@ -250,8 +250,8 @@
     @if (\App\Support\WebPush::publicKey())
     {{-- D128: right after adding Hatpakha to the phone (or on its first opening from the home screen), ask once about notifications --}}
     <div data-push-ask @auth data-account @endauth hidden role="dialog" aria-labelledby="hp-push-ask-h" class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#CB1B32] md:bottom-6">
-        <strong id="hp-push-ask-h" class="block text-lg leading-snug">🔔 নতুন লেখা এলে ফোনে জানাব?</strong>
-        <p class="mt-1 text-sm text-ink2">দিনে একবার, সন্ধ্যায়: সেদিন যা নতুন লেখা বেরোল।@auth আর যাঁদের অনুসরণ করেন, তাঁদের নতুন লেখা।@endauth ছুঁয়ে দিলেই লেখা খুলবে। যে-কোনো সময় বন্ধ করা যায়।</p>
+        <strong id="hp-push-ask-h" class="block text-lg leading-snug" data-push-ask-h>🔔 নতুন লেখা এলে ফোনে জানাব?</strong>
+        <p class="mt-1 text-sm text-ink2" data-push-ask-p>দিনে একবার, সন্ধ্যায়: সেদিন যা নতুন লেখা বেরোল।@auth আর যাঁদের অনুসরণ করেন, তাঁদের নতুন লেখা।@endauth ছুঁয়ে দিলেই লেখা খুলবে। যে-কোনো সময় বন্ধ করা যায়।</p>
         <p class="mt-1 text-sm font-bold" data-push-ask-msg role="status"></p>
         <div class="mt-3 flex justify-end gap-2">
             <button type="button" class="h-11 rounded-full px-4 font-bold text-ink2" data-push-ask-no>এখন না</button>
@@ -259,6 +259,11 @@
         </div>
     </div>
     @endif
+    {{-- D440: a piece the reader marked "পরে পড়ব" on a phone notification is offered once on the next page they open --}}
+    <div data-later hidden role="status" class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl border-2 border-navy bg-white p-3 shadow-[4px_4px_0_#CB1B32] md:bottom-6">
+        <a data-later-link href="/" class="min-w-0 flex-1 text-ink no-underline"><span class="block text-sm text-ink2">পরে পড়বেন বলেছিলেন</span><strong class="block truncate" data-later-title></strong></a>
+        <button type="button" data-later-close class="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-navy font-bold" aria-label="বন্ধ করুন">✕</button>
+    </div>
     @if (\App\Support\Ads::on())
         {{-- D111: request each ad only when the reader scrolls near it; hidden spots (e.g. the side ad on smaller screens) are never requested --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

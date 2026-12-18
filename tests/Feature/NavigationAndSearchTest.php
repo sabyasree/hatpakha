@@ -190,7 +190,7 @@ class NavigationAndSearchTest extends TestCase
         $this->assertStringContainsString('href="'.url('/dharabahik').'/"', substr($nav, strpos($nav, 'id="dnav-porun"')));
         // the footer: খেলা and জেনে রাখুন under প্রতিদিন (D375b), the archive called পুরনো লেখা
         $footer = substr($html, strpos($html, 'data-footer-cols'));
-        $more = substr($footer, strpos($footer, '>প্রতিদিন</h2>'), 1500);
+        $more = substr($footer, strpos($footer, '>প্রতিদিন</h2>'), 2200);
         foreach (['/khela/aaj', '/janun', '/janun/bangla-calendar'] as $path) {
             $this->assertStringContainsString('href="'.url($path).'/"', $more, $path.' in the footer\'s প্রতিদিন');
         }

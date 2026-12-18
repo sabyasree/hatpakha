@@ -47,6 +47,9 @@ class SitemapController extends Controller
             'Disallow: /email/',
             'Disallow: /language/',
             'Disallow: /csrf-token',
+            // 2026-12-18 (live log): crawlers opened the print sheet of every piece, the same text a second time, in bursts
+            // that used up the database's connections. The sheet is not indexed and its link is nofollow.
+            'Disallow: /print/',
             'Allow: /',
             '',
             '# Crawlers that only collect training data',
@@ -137,7 +140,7 @@ class SitemapController extends Controller
                 ->concat(\App\Support\Genres::sitemapUrls())   // D435: the genre pages that have something to read
                 ->when(ArchiveController::liveIssues()->isNotEmpty(), fn ($c) => $c->push(['loc' => Url::to('/sonkha'), 'lastmod' => now(), 'image' => null]))   // all issues (2026-11-12)
                 ->push(['loc' => Url::to('/khela'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D174: the daily word game
-                ->push(['loc' => Url::to('/khela/dhadha'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/dhadha/kothin'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/dhadha/uttor'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/probad'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/aaj'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/shobdojobdo'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D177
+                ->push(['loc' => Url::to('/khela/dhadha'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/dhadha/kothin'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/dhadha/uttor'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/probad'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/aaj'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/aaj'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/poribar'), 'lastmod' => now()->startOfWeek(), 'image' => null])->push(['loc' => Url::to('/khela/shobdojobdo'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D177
                 ->push(['loc' => Url::to('/khela/shobdojobdo/sohoj'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/shobdojobdo/kothin'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D201
                 ->when(\App\Support\WordChoice::open(), fn ($c) => $c->push(['loc' => Url::to('/khela/banan'), 'lastmod' => now()->startOfDay(), 'image' => null])
                     ->push(['loc' => Url::to('/khela/ek-shobde'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/akshorjal'), 'lastmod' => now()->startOfDay(), 'image' => null]))

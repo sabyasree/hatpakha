@@ -19,7 +19,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(caches.keys()
-        .then((names) => Promise.all(names.filter((n) => n.startsWith('hp-') && ![PAGES, STATIC, IMAGES, SAVED].includes(n)).map((n) => caches.delete(n))))
+        .then((names) => Promise.all(names.filter((n) => n.startsWith('hp-') && ![PAGES, STATIC, IMAGES, SAVED, 'hp-later-v1'].includes(n)).map((n) => caches.delete(n))))
         .then(() => self.clients.claim()));
 });
 
@@ -104,6 +104,21 @@ self.addEventListener('periodicsync', (event) => {
     })());
 });
 
+const own = (u) => typeof u === 'string' && u.startsWith(self.location.origin + '/');
+// D440 "পরে পড়ব" on a notification: the piece is kept for offline reading and its address is noted in a small list
+// that only this browser holds; the next page the reader opens offers it once (resources/js/app.js).
+const LATER = 'hp-later-v1';
+const later = async (url, title) => {
+    const u = new URL(url);
+    const clean = u.origin + u.pathname;
+    await keep(SAVED, clean);
+    const cache = await caches.open(LATER);
+    const hit = await cache.match('/__later');
+    const list = (hit ? await hit.json().catch(() => []) : []).filter((x) => x && x.url !== clean).slice(-9);
+    list.push({ url: clean, title: String(title || '').slice(0, 160) });
+    await cache.put('/__later', new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } }));
+};
+
 self.addEventListener('push', (event) => {
     let data = {};
     try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
@@ -114,7 +129,10 @@ self.addEventListener('push', (event) => {
         badge: '/images/app/badge-96.png',
         lang: 'bn',
         tag: data.tag || undefined,
-        data: { url, kind: typeof data.kind === 'string' ? data.kind : 'other' },
+        // D440: the piece's picture (our own files only) and, for a piece, two buttons: read now, or keep it for later
+        image: own(data.image) ? data.image : undefined,
+        actions: data.later ? [{ action: 'read', title: 'পড়ুন' }, { action: 'later', title: 'পরে পড়ব' }] : [],
+        data: { url, kind: typeof data.kind === 'string' ? data.kind : 'other', title: data.body || data.title || '' },
     }).then(updateBadge));
 });
 
@@ -137,6 +155,10 @@ self.addEventListener('notificationclick', (event) => {
     event.waitUntil(fetch('/push/opened', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }) }).catch(() => {}));
     const url = event.notification.data && event.notification.data.url;
     if (!url || !url.startsWith(self.location.origin + '/')) return;
+    if (event.action === 'later') {
+        event.waitUntil(later(url, event.notification.data.title).catch(() => {}));
+        return;
+    }
     event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
         const open = list.find((c) => c.url === url);
         return open ? open.focus() : self.clients.openWindow(url);

@@ -48,7 +48,7 @@
     <x-filament::section :heading="__('ঘোষণা')" :description="__('উপরের “সবার ফোনে একটি ঘোষণা” থেকে। মিনিটে ২০০টি করে যায়।')">
         @forelse ($announcements as $a)
             <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.5rem 0;border-bottom:1px solid rgba(127,127,127,.15)">
-                <span><b>{{ $a->title }}</b> <span class="hp-muted">· {{ $a->body }}</span></span>
+                <span><b>{{ $a->title }}</b> <span class="hp-muted">· {{ $a->body }}</span>@if ($a->status === 'queued' && $a->send_at?->isFuture()) <span class="hp-muted">· {{ __('যাবে') }}: {{ $a->send_at->timezone('Asia/Kolkata')->format('d/m H:i') }}</span>@endif @if ($a->image) <span class="hp-muted">· {{ __('ছবিসহ') }}</span>@endif</span>
                 <span class="hp-muted">{{ __(['queued' => 'শুরু হবে', 'sending' => 'যাচ্ছে', 'sent' => 'গেছে', 'cancelled' => 'থামানো'][$a->status] ?? $a->status) }} · {{ $n($a->sent) }}/{{ $n($a->recipients) }}
                     @if (in_array($a->status, ['queued', 'sending'], true))
                         <x-filament::button size="xs" color="danger" outlined wire:click="cancelAnnouncement({{ $a->id }})" wire:confirm="{{ __('ঘোষণা পাঠানো থামাবেন?') }}">{{ __('থামান') }}</x-filament::button>

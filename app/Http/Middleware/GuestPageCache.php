@@ -52,7 +52,7 @@ class GuestPageCache
         // lists 5) and serve it a minute longer while it fetches a new one (CDN-Cache-Control is for Cloudflare only).
         // When the server is down (host maintenance, 521/522 on 2026-11-12), Cloudflare may keep showing its last copy
         // for up to a day instead of an error page (stale-if-error).
-        $edge = $request->is('/', 'category/*', 'tag/*', 'archive*') ? 300 : 600;
+        $edge = $request->is('/', 'category/*', 'tag/*', 'archive*', 'aaj') ? 300 : 600;
         $response->headers->set('Cache-Control', "public, max-age=0, must-revalidate, s-maxage={$edge}");
         // D348 (SEO crawl: uncached pages took ~1.2 s, Google crawls mostly uncached ones): after the 5–10 minutes,
         // Cloudflare answers at once with the copy it has and fetches a fresh one behind it (a piece for a day, lists
