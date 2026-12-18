@@ -64,7 +64,23 @@ final class GreetingPlan
     ];
 
     /** The groups every set is written for: who the message is sent to. */
-    public const GROUPS = ['chhoto' => 'ছোট শুভেচ্ছা', 'poribar' => 'পরিবারের জন্য', 'bondhu' => 'বন্ধুদের জন্য', 'office' => 'সহকর্মী ও অফিসের জন্য'];
+    public const GROUPS = ['chhoto' => 'ছোট শুভেচ্ছা', 'poribar' => 'পরিবারের জন্য', 'bondhu' => 'বন্ধুদের জন্য', 'office' => 'সহকর্মী ও অফিসের জন্য',
+        'boro' => 'একটু বড় বার্তা'];   // D445 (owner: "not only one line"): a few sentences, like a short letter
+
+    /** D445: a longer message is this many characters at least and at most. */
+    public const LONG_MIN = 140;
+
+    public const LONG_MAX = 700;
+
+    /** D445 (owner: "we need to increase continuously"): a live set gets new lines until it has this many. */
+    public const MAX_LINES = 150;
+
+    /**
+     * D445 (owner: these pages should say there is a tool to make a card): the occasion in the নিমন্ত্রণপত্র tool
+     * (/bangla-invitation-card/, keys of invitation-designs.js) that goes with a greetings page.
+     */
+    public const INVITE = ['annaprashan' => 'annaprashan', 'wedding' => 'biye', 'birthday' => 'jonmodin', 'griha-prabesh' => 'grihoprobesh',
+        'saraswati-puja' => 'pujo', 'lakshmi-puja' => 'pujo', 'kali-puja-diwali' => 'pujo', 'durga-puja' => 'pujo', 'anniversary' => 'onno'];
 
     /** At least this many of our own lines left after the check, in at least three groups, or the set is held. */
     public const MIN_LINES = 16;

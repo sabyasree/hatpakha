@@ -177,4 +177,66 @@ class GreetingsTest extends TestCase
         JanunDesk::run(CarbonImmutable::parse('2026-11-27 12:00', 'Asia/Kolkata'));
         $this->assertSame(0, GreetingSet::where('status', '!=', 'planned')->count());
     }
+
+    /** D445 (owner: "we need to increase continuously … not only one line"). */
+    public function test_a_live_set_gets_new_lines_and_longer_messages_a_few_days_later_and_stops_at_the_limit(): void
+    {
+        Http::fake(['*' => Http::response('<p>অন্য কবিতা</p>')]);
+        $s = GreetingSet::create(['slug' => 'annaprashan', 'status' => 'drafted', 'body' => $this->draft()]);
+        GreetingDesk::check($s);
+        $this->assertSame(24, count($s->fresh()->lines()));
+        GreetingSet::whereKey($s->id)->update(['published_at' => '2026-11-27 06:00:00']);
+        $long = 'খোকার মুখে আজ প্রথম ভাত। ঠাকুমা পায়েসের বাটি হাতে দাঁড়িয়ে, দাদু ক্যামেরা নিয়ে ব্যস্ত, আর খোকা সব ফেলে চামচটাই ধরতে চাইছে। এই হাসিটুকু যেন সারা জীবন ওর সঙ্গে থাকে। অনেক আশীর্বাদ আর ভালোবাসা রইল।';
+        $asked = [];
+        Claude::$fake = function ($purpose, $user) use (&$asked, $long) {
+            if (str_contains($user, '<occasion')) {
+                $asked[] = $user;
+
+                return ['groups' => [
+                    ['key' => 'poribar', 'lines' => [['bn' => 'প্রথম ভাতের দিনে খোকার জন্য অনেক আশীর্বাদ রইল।', 'en' => 'Blessings.'], ['bn' => 'ঠাকুমার কোলে বসে প্রথম ভাত, এই দিনটা মনে থাকুক।', 'en' => 'Remember.']]],
+                    ['key' => 'chhoto', 'lines' => [['bn' => 'নতুন বছর আনন্দে কাটুক, ছোট তালিকার এক নম্বর শুভেচ্ছা রইল।', 'en' => 'a repeat of a line already on the page']]],
+                    ['key' => 'boro', 'lines' => [['bn' => $long, 'en' => 'A longer message.'], ['bn' => 'খুব ছোট।', 'en' => 'too short for this group']]],
+                ]];
+            }
+
+            return str_contains($user, '<g n=') ? ['drop' => [['n' => 1, 'why' => 'বানান']]] : null;
+        };
+
+        $this->assertFalse(GreetingDesk::grow(CarbonImmutable::parse('2026-11-30 12:00', 'Asia/Kolkata')), 'a set just written rests');
+        $now = CarbonImmutable::parse('2026-12-05 12:00', 'Asia/Kolkata');
+        $this->assertTrue(GreetingDesk::grow($now));
+        $s->refresh();
+        $this->assertSame(26, count($s->lines()), 'two kept: the repeat, the short "long" one and the proofreader\'s one are left out');
+        $this->assertStringContainsString('ছোট তালিকার এক নম্বর', $asked[0], 'the writer is shown what the page has');
+        $this->assertSame('boro', collect($s->body['groups'])->last()['key']);
+        $this->assertSame(24, collect($s->body['groups'])->where('key', '!=', 'boro')->sum(fn ($g) => count($g['lines'])) - 1, 'nothing already there was removed');
+        $this->assertFalse(GreetingDesk::grow($now->addHour()), 'the set rests again');
+        $this->get('/janun/greetings/annaprashan/')->assertOk()->assertSee('একটু বড় বার্তা')->assertSee('চামচটাই ধরতে চাইছে');
+
+        // full: no more
+        $body = $s->body;
+        for ($i = 0; $i < \App\Support\GreetingPlan::MAX_LINES; $i++) {
+            $body['groups'][0]['lines'][] = ['bn' => 'ভরা তালিকার লাইন '.$i, 'en' => ''];
+        }
+        $s->forceFill(['body' => $body])->save();
+        $this->assertFalse(GreetingDesk::grow($now->addDays(30)));
+    }
+
+    public function test_a_greetings_page_points_to_the_card_tool_with_the_occasion_chosen(): void
+    {
+        Http::fake(['*' => Http::response('<p>অন্য কবিতা</p>')]);
+        foreach (['annaprashan', 'good-morning', 'condolence'] as $slug) {
+            GreetingDesk::check(GreetingSet::create(['slug' => $slug, 'status' => 'drafted', 'body' => $this->draft()]));
+        }
+        $this->get('/janun/greetings/annaprashan/')->assertOk()->assertSee('data-card-tool="invitation"', false)
+            ->assertSee('href="'.url('/bangla-invitation-card').'/?o=annaprashan"', false)->assertSee('নিমন্ত্রণপত্র বানান');
+        $this->get('/janun/greetings/good-morning/')->assertOk()->assertSee('data-card-tool="photo"', false)->assertSee(url('/bangla-text-on-photo').'/', false);
+        $this->get('/janun/greetings/condolence/')->assertOk()->assertDontSee('data-card-tool', false);
+        $this->get('/janun/greetings/')->assertOk()->assertSee('data-card-tool="hub"', false);
+        $this->get('/bangla-invitation-card/?o=annaprashan')->assertOk()->assertSee('<link rel="canonical" href="'.url('/bangla-invitation-card').'/"', false);
+        foreach (\App\Support\GreetingPlan::INVITE as $slug => $key) {
+            $this->assertArrayHasKey($slug, \App\Support\GreetingPlan::OCCASIONS);
+            $this->assertStringContainsString("\n    ".$key.': {', (string) file_get_contents(resource_path('js/tools/invitation.js')), $key);
+        }
+    }
 }

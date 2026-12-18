@@ -25,6 +25,8 @@
         <p data-greet-status role="status" class="sr-only"></p>
         <p class="mt-3 text-sm text-ink2">যে বার্তা আপনার মনের কথা বলে, <b>কপি</b> করুন, <b>হোয়াটসঅ্যাপে</b> পাঠান, বা <b>ছবি</b> বানিয়ে নিন। ছবি আপনার ফোনেই তৈরি হয়।</p>
 
+        @include('janun.partials.card-tool', ['slug' => $s->slug])
+
         @if ($poet)
             <figure class="lined mt-6 rounded-2xl border-2 border-navy bg-peach-light p-5 tilt-a">
                 <blockquote class="poem-bn whitespace-pre-line font-serif text-xl leading-relaxed" data-line>{{ $poet['text'] }}</blockquote>
