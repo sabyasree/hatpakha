@@ -47,6 +47,9 @@ class SitemapController extends Controller
             'Disallow: /email/',
             'Disallow: /language/',
             'Disallow: /csrf-token',
+            // 2026-12-18 (live log): crawlers opened the print sheet of every piece, the same text a second time, in bursts
+            // that used up the database's connections. The sheet is not indexed and its link is nofollow.
+            'Disallow: /print/',
             'Allow: /',
             '',
             '# Crawlers that only collect training data',

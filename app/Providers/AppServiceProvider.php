@@ -13,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // A refused database connection is tried again after a moment (App\Database\PatientMySqlConnector).
+        $this->app->bind('db.connector.mysql', \App\Database\PatientMySqlConnector::class);
     }
 
     public function boot(): void

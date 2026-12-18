@@ -7,7 +7,7 @@
     $dict = \App\Support\Akshorjal::dictionary($game['date']);
     $payload = ['practice' => ! empty($practice)] + \App\Http\Controllers\GameController::shareFor('akshorjal', $game['date']) + ['date' => $game['date'], 'no' => $game['no'], 'grid' => $game['grid'], 'seconds' => \App\Support\Akshorjal::SECONDS, 'url' => Url::to('/khela/akshorjal'),
         // the day's words, so a find is checked at once; their tiles too, so a word is told apart from its letters
-        'w' => base64_encode(json_encode(array_map(fn ($w) => [$w, count($dict[$w])], $game['words']), JSON_UNESCAPED_UNICODE)),
+        'w' => base64_encode(json_encode(array_map(fn ($w) => [$w, count($dict[$w])], array_values(array_filter($game['words'], fn ($w) => isset($dict[$w])))), JSON_UNESCAPED_UNICODE)),
         // D330: up to three of the grid's longer words as the magazine used them, shown at the end
         'mag' => collect($game['words'])->filter(fn ($w) => mb_strlen($w) >= 3)->take(8)->map(fn ($w) => ($m = \App\Support\InMagazine::line($w)) ? base64_encode(json_encode($m, JSON_UNESCAPED_UNICODE)) : null)->filter()->take(3)->values()->all()];
 @endphp
