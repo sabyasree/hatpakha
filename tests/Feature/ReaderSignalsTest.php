@@ -25,15 +25,28 @@ class ReaderSignalsTest extends TestCase
 
     private const UA = ['HTTP_USER_AGENT' => 'Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile'];
 
+    /** @var list<string> */
+    private array $bare = [];
+
     protected function setUp(): void
     {
         parent::setUp();
         Carbon::setTestNow('2026-12-20 10:00:00');
         Cache::flush();
+        // 2026-12-17: "reads" is a reserved word on MariaDB (the live site); SQLite does not mind, so the tests passed and
+        // the counters failed live. Every statement of these tests is checked: the word is never written without quotes.
+        $this->bare = [];
+        DB::listen(function ($q) {
+            if (preg_match('/(?<![`"\w])reads(?![`"\w])/', $q->sql)) {
+                $this->bare[] = $q->sql;
+            }
+        });
     }
 
     protected function tearDown(): void
     {
+        $bare = $this->bare;
+        $this->assertSame([], $bare, 'The column "reads" must be quoted in raw SQL (reserved on MariaDB).');
         Carbon::setTestNow();
         parent::tearDown();
     }
