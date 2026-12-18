@@ -26,9 +26,11 @@
         'লিখুন' => $write,
         // D375b: named for what it holds (the header's menu is still "আরও", which holds more than this)
         'প্রতিদিন' => [
+            ['আজকের হাতপাখা', $U('/aaj')],   // D441
             ['বাংলা ক্যালেন্ডার', \App\Support\BanglaDate::url()],   // D303
             ['জেনে রাখুন', $U('/janun')],   // D301
             ['বাংলা শিখি', $U('/janun/learn-bengali')],
+            ['পরিবারের হাতপাখা', $U('/poribar')],   // D443
             ['আজকের খেলা', $U('/khela/aaj')],
             ['পুরনো খেলা', $U('/khela/purono')],
         ],
@@ -124,7 +126,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-x-6 border-t border-white/20 py-3 text-sm text-peach-light">
-            <p>© ২০১২–{{ $year }} {{ __('হাতপাখা') }}</p>
+            <p>© ২০১২–{{ $year }} {{ __('হাতপাখা') }} | Hatpakha | Operated by Sabyasachi Mondal</p>
             <ul class="flex flex-wrap gap-x-5">
                 @foreach ($legal as $l)
                     <li><a href="{{ $l[1] }}" @if (($l[2] ?? 'bn') === 'en') lang="en" @endif class="flex min-h-11 items-center hover:text-sky">{{ $l[0] }}</a></li>

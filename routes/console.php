@@ -43,6 +43,7 @@ Schedule::call(function () {
 Schedule::call(fn () => \App\Models\SentLetter::where('sent_at', '<', now()->subYears(2))->delete())->name('old letters')->dailyAt('03:40')->timezone('Asia/Kolkata');   // D161: copies of letters to writers are kept two years
 Schedule::call(fn () => \App\Support\IssueEbook::buildDue())->name('ebooks')->dailyAt('04:20')->timezone('Asia/Kolkata')->withoutOverlapping(60);   // each issue's e-book, rebuilt when its pieces change; waits for the owner's approval
 Schedule::call(fn () => \App\Support\PushNotifier::announceBatch())->name('push announcements')->everyMinute()->withoutOverlapping(10);   // D132: the owner's announcement, 200 phones a minute
+Schedule::call(fn () => \App\Ai\WhyNote::daily())->name('editor notes drafts')->dailyAt('07:10')->timezone('Asia/Kolkata')->withoutOverlapping(30);   // D442: drafts only; the owner approves each
 Schedule::call(fn () => \App\Support\PushNotifier::daily())->name('push daily')->dailyAt('19:40')->timezone('Asia/Kolkata')->withoutOverlapping(30);   // D128: the day's new pieces, once, to phones that asked
 Schedule::call(fn () => \App\Support\RelaunchLetters::send())->name('relaunch letters')->hourlyAt(50)->withoutOverlapping(30);
 Schedule::call(fn () => \App\Support\NewsletterSender::batch())->name('newsletter batch')->everyMinute()->withoutOverlapping(10);

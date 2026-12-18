@@ -11,6 +11,6 @@ class PushAnnouncement extends Model
 
     protected function casts(): array
     {
-        return ['sent_at' => 'datetime'];
+        return ['sent_at' => 'datetime', 'send_at' => 'datetime'];
     }
 }

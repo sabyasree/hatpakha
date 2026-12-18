@@ -117,9 +117,11 @@
             {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('লেখকদের জন্য হাতপাখা'), __('শংসাপত্র, লেখকের পাতা, পাঠকের সাড়া')) !!}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('জেনে রাখুন ও শিখুন') }}</p>
+            {!! $rowLink(Url::to('/aaj'), 'clock', __('আজকের হাতপাখা'), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')) !!}
             {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), __('তারিখ, উৎসব, সময়')) !!}
             {!! $rowLink(Url::to('/janun'), 'note', __('জেনে রাখুন'), __('মন্ত্র, প্রবাদ, বানান')) !!}
             {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')) !!}
+            {!! $rowLink(Url::to('/poribar'), 'person', __('পরিবারের হাতপাখা'), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')) !!}
 
             <details class="mt-5 rounded-2xl border-2 border-navy px-3">
                 <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-extrabold [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>

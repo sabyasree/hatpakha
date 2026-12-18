@@ -96,10 +96,12 @@ class PushNotices extends Page
                                 $fail(__('শুধু হাতপাখার নিজের পাতা।'));
                             }
                         }),
-                    Radio::make('audience')->label(__('কারা পাবেন'))->required()->default('all')->live()->options(fn () => [
-                        'all' => __('ফোনে খবর চালু থাকা সবাই').' ('.Bn::num((string) PushNotifier::audience('all')->count()).')',
-                        'daily' => __('শুধু যাঁরা রোজকার খবর চেয়েছেন').' ('.Bn::num((string) PushNotifier::audience('daily')->count()).')',
-                    ]),
+                    Radio::make('audience')->label(__('কারা পাবেন'))->required()->default('all')->live()
+                        ->options(fn () => collect(PushNotifier::AUDIENCES)->map(fn ($label, $key) => __($label).' ('.Bn::num((string) PushNotifier::audience($key)->count()).')')->all()),
+                    // D440: now, or at a time the owner sets (the desk's clocks are India time)
+                    \Filament\Forms\Components\DateTimePicker::make('send_at')->label(__('কখন যাবে'))->seconds(false)->native(false)
+                        ->minDate(fn () => now())->maxDate(fn () => now()->addDays(30))
+                        ->helperText(__('ফাঁকা রাখলে এখনই যাবে। সময় দিলে সেই সময়ে নিজে থেকে যাবে; তার আগে নিচের তালিকা থেকে থামানো যায়।')),
                 ])
                 ->modalSubmitActionLabel(__('পাঠানো শুরু করুন'))
                 ->requiresConfirmation()
@@ -108,9 +110,12 @@ class PushNotices extends Page
                     $a = PushAnnouncement::create([
                         'title' => $data['title'], 'body' => $data['body'], 'url' => $data['url'], 'audience' => $data['audience'],
                         'recipients' => $n, 'created_by' => auth()->id(),
+                        'send_at' => $data['send_at'] ?? null,
+                        // D440: a link to a piece with a wide picture shows that picture on the phone
+                        'image' => PushNotifier::extras(PushNotifier::postAt($data['url']))['image'] ?? null,
                     ]);
                     \App\Models\AuditLog::record('push.announce.queued', null, ['announcement' => $a->id, 'recipients' => $n]);
-                    Notification::make()->title(Bn::num((string) $n).' '.__('টি ফোনে পাঠানো শুরু হবে (মিনিটে ২০০টি করে)'))->success()->send();
+                    Notification::make()->title(Bn::num((string) $n).' '.(filled($data['send_at'] ?? null) ? __('টি ফোনে ঠিক করা সময়ে যাবে') : __('টি ফোনে পাঠানো শুরু হবে (মিনিটে ২০০টি করে)')))->success()->send();
                 }),
             Action::make('testAnnounce')->label(__('আগে নিজের ফোনে দেখুন'))->icon('heroicon-o-device-phone-mobile')->color('gray')
                 ->visible(fn () => WebPush::configured())

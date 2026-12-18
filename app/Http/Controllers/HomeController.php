@@ -17,27 +17,10 @@ class HomeController extends Controller
 
     public const TITLE = 'হাতপাখা — বাংলা অনলাইন সাহিত্য পত্রিকা | Bengali Magazine';
 
-    public function __invoke(Request $request)
+    /** The day's choices (ids and numbers only), shared by the home page and the morning page (D441). */
+    public static function dayIds(): array
     {
-        // Old WordPress "?p=123" links → the post's permanent URL.
-        if (ctype_digit((string) $request->query('p'))) {
-            // Archived posts still redirect: their own URL then answers 410/301 from the redirects table.
-            $post = Post::whereIn('status', ['published', 'archived'])->where('legacy_wp_id', (int) $request->query('p'))->firstOrFail();
-
-            return redirect($post->url(), 301);
-        }
-        if (ctype_digit((string) $request->query('page_id'))) {
-            $page = \App\Models\Page::published()->where('legacy_wp_id', (int) $request->query('page_id'))->firstOrFail();
-
-            return redirect($page->url(), 301);
-        }
-        // ?author=N revealed user names on WordPress (user enumeration): never map it. Old ?cat=, ?s=, ?m= → home.
-        if ($request->hasAny(['author', 'cat', 's', 'm', 'attachment_id', 'tag'])) {
-            return redirect(url('/').'/', 301);
-        }
-
-        // Cache only IDs/scalars: Laravel refuses to unserialize models from the cache (a good default).
-        $ids = Cache::remember(self::CACHE.now()->toDateString(), now()->addMinutes(15), function () {
+        return Cache::remember(self::CACHE.now()->toDateString(), now()->addMinutes(15), function () {
             $base = fn () => Post::published()->latest('published_at');
             // Owner (2026-11-09): "it can be anything, why only poem?" The daily piece rotates: a poem, then a story,
             // then other prose (essay, travel, heritage…), each chosen afresh per date. Never children's, editorial,
@@ -77,6 +60,29 @@ class HomeController extends Controller
                 ],
             ];
         });
+    }
+
+    public function __invoke(Request $request)
+    {
+        // Old WordPress "?p=123" links → the post's permanent URL.
+        if (ctype_digit((string) $request->query('p'))) {
+            // Archived posts still redirect: their own URL then answers 410/301 from the redirects table.
+            $post = Post::whereIn('status', ['published', 'archived'])->where('legacy_wp_id', (int) $request->query('p'))->firstOrFail();
+
+            return redirect($post->url(), 301);
+        }
+        if (ctype_digit((string) $request->query('page_id'))) {
+            $page = \App\Models\Page::published()->where('legacy_wp_id', (int) $request->query('page_id'))->firstOrFail();
+
+            return redirect($page->url(), 301);
+        }
+        // ?author=N revealed user names on WordPress (user enumeration): never map it. Old ?cat=, ?s=, ?m= → home.
+        if ($request->hasAny(['author', 'cat', 's', 'm', 'attachment_id', 'tag'])) {
+            return redirect(url('/').'/', 301);
+        }
+
+        // Cache only IDs/scalars: Laravel refuses to unserialize models from the cache (a good default).
+        $ids = self::dayIds();
 
         $load = fn (array $idList) => Post::with(['authors', 'section'])->whereKey($idList)->get()
             ->sortBy(fn ($p) => array_search($p->id, $idList))->values();

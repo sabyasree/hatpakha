@@ -18,6 +18,6 @@
                     <ul class="mt-2 space-y-0.5">@foreach ($links as [$name, $href])<li><a href="{{ $href }}" class="inline-flex min-h-10 items-center hover:underline">{{ $name }}</a></li>@endforeach</ul></div>
             @endforeach
         </div>
-        <p class="mt-6 border-t border-ink2 pt-4 text-sm text-peach-light">© 2012–{{ now()->year }} Hatpakha</p>
+        <p class="mt-6 border-t border-ink2 pt-4 text-sm text-peach-light">© 2012–{{ now()->year }} Hatpakha | Operated by Sabyasachi Mondal</p>
     </div>
 </footer>

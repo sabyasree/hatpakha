@@ -34,36 +34,65 @@ final class PushNotifier
         if ($post->serial_id && $post->serial) {
             $users = DB::table('serial_follows')->where('serial_id', $post->serial_id)->pluck('user_id');
             $send(self::subscribers($users, 'serial:'.$post->serial_id),
-                ['title' => $post->serial->title.': নতুন পর্ব', 'body' => trim($post->episodeLabel().' · '.$post->title, ' ·'), 'url' => $link, 'tag' => 'serial-'.$post->serial_id, 'kind' => 'serial']);
+                ['title' => $post->serial->title.': নতুন পর্ব', 'body' => trim($post->episodeLabel().' · '.$post->title, ' ·'), 'url' => $link, 'tag' => 'serial-'.$post->serial_id, 'kind' => 'serial'] + self::extras($post));
         }
         foreach ($post->authors->where('is_desk', false) as $author) {
             $users = DB::table('follows')->where('author_id', $author->id)->pluck('user_id');
             $send(self::subscribers($users, 'author:'.$author->id),
-                ['title' => $author->publicName().'-এর নতুন লেখা', 'body' => $post->title, 'url' => $link, 'tag' => 'post-'.$post->id, 'kind' => 'post']);
+                ['title' => $author->publicName().'-এর নতুন লেখা', 'body' => $post->title, 'url' => $link, 'tag' => 'post-'.$post->id, 'kind' => 'post'] + self::extras($post));
         }
 
         // D132: readers who asked for every new piece of a section (e.g. only কবিতা). No account needed.
         // D434: a daily desk serial reaches the section's subscribers only with the episodes it is marketed with (1, 6, 11… and the last)
         if ($post->section_id && $post->section && (! $post->serial_id || ! $post->serial || $post->serial->marketsEpisode((int) $post->episode_no))) {
             $send(PushSubscription::whereJsonContains('topics', 'section:'.$post->section_id)->limit(5000)->get(),
-                ['title' => $post->section->name_bn.': নতুন লেখা', 'body' => $post->title, 'url' => $link, 'tag' => 'post-'.$post->id, 'kind' => 'section']);
+                ['title' => $post->section->name_bn.': নতুন লেখা', 'body' => $post->title, 'url' => $link, 'tag' => 'post-'.$post->id, 'kind' => 'section'] + self::extras($post));
         }
 
         return $sent;
     }
 
+    /**
+     * D440: what a notice about one piece carries besides its words: the piece's picture when it has a wide one, and
+     * the mark that lets the phone offer "পরে পড়ব" beside "পড়ুন". Only our own addresses.
+     *
+     * @return array{image?: string, later?: bool}
+     */
+    public static function extras(?Post $post): array
+    {
+        if (! $post) {
+            return [];
+        }
+
+        return ['later' => true] + ($post->hasLargeImage() ? ['image' => asset($post->featured_image_path)] : []);
+    }
+
+    /** The piece an address of ours opens, or null (a list, a game, another site). */
+    public static function postAt(?string $url): ?Post
+    {
+        $path = trim((string) parse_url((string) $url, PHP_URL_PATH), '/');
+        if ($path === '' || str_contains($path, '/') || ! str_starts_with((string) $url, rtrim(url('/'), '/').'/')) {
+            return null;
+        }
+
+        return Post::published()->where('slug', Slug::normalize($path))->first();
+    }
+
     /** D132: the owner's announcement goes out in batches of 200 a minute (so a big list never times out). */
     public static function announceBatch(int $size = 200): int
     {
-        $a = \App\Models\PushAnnouncement::whereIn('status', ['queued', 'sending'])->oldest('id')->first();
+        // D440: one with a time set waits for it
+        $a = \App\Models\PushAnnouncement::whereIn('status', ['queued', 'sending'])
+            ->where(fn ($q) => $q->whereNull('send_at')->orWhere('send_at', '<=', now()))->oldest('id')->first();
         if (! $a || ! WebPush::configured()) {
             return 0;
         }
         $a->status === 'queued' && $a->forceFill(['status' => 'sending'])->save();
         $subs = self::audience($a->audience)->where('id', '>', $a->last_id)->orderBy('id')->limit($size)->get();
+        $extra = array_filter(['image' => $a->image, 'later' => self::postAt($a->url) !== null]);
         $sent = 0;
         foreach ($subs as $sub) {
-            $sent += WebPush::send($sub, ['title' => $a->title, 'body' => $a->body, 'url' => $a->url, 'tag' => 'announce-'.$a->id, 'kind' => 'announce']) ? 1 : 0;
+            $sent += WebPush::send($sub, ['title' => $a->title, 'body' => $a->body, 'url' => $a->url, 'tag' => 'announce-'.$a->id, 'kind' => 'announce'] + $extra) ? 1 : 0;
         }
         $a->forceFill(['last_id' => $subs->max('id') ?? $a->last_id, 'sent' => $a->sent + $sent])->save();
         if ($subs->count() < $size) {
@@ -74,10 +103,25 @@ final class PushNotifier
         return $sent;
     }
 
-    /** all = every phone with notifications on; daily = phones that asked for the daily note. */
+    /** D440: the groups an announcement can go to (key => label for the desk). */
+    public const AUDIENCES = [
+        'all' => 'ফোনে খবর চালু থাকা সবাই',
+        'daily' => 'শুধু যাঁরা রোজকার খবর চেয়েছেন',
+        'serials' => 'যাঁরা কোনো ধারাবাহিকের খবর চেয়েছেন',
+        'games' => 'যাঁরা খেলার রিমাইন্ডার চেয়েছেন',
+        'account' => 'যাঁদের অ্যাকাউন্ট আছে',
+    ];
+
+    /** The phones of one group. An unknown group is nobody, never everybody. */
     public static function audience(string $audience)
     {
-        return $audience === 'daily' ? PushSubscription::whereJsonContains('topics', 'daily') : PushSubscription::query();
+        return match ($audience) {
+            'all' => PushSubscription::query(),
+            'daily', 'games' => PushSubscription::whereJsonContains('topics', $audience),
+            'serials' => PushSubscription::where('topics', 'like', '%"serial:%'),
+            'account' => PushSubscription::whereNotNull('user_id'),
+            default => PushSubscription::whereRaw('1 = 0'),
+        };
     }
 
     /** Browsers linked to one of these accounts (topic "account"), or that asked for this topic. */
@@ -97,7 +141,7 @@ final class PushNotifier
         $since = Setting::get('push.daily_last');
         $since = $since ? \Illuminate\Support\Carbon::parse($since) : now()->subDay();
         $posts = Post::published()->where('published_at', '>', max($since, now()->subDays(2)))->where('published_at', '<=', now())
-            ->where('noindex', false)->latest('published_at')->get(['id', 'slug', 'title', 'published_at']);
+            ->where('noindex', false)->latest('published_at')->get(['id', 'slug', 'title', 'published_at', 'featured_image_path', 'featured_image_width']);
         Setting::put('push.daily_last', now()->toIso8601String());
         if ($posts->isEmpty()) {
             return 0;
@@ -113,7 +157,7 @@ final class PushNotifier
             'body' => $posts->take(3)->pluck('title')->implode(' · ').($n > 3 ? ' …' : ''),
             'url' => ($n === 1 ? $posts->first()->url() : url('/').'/').'?utm_source=hatpakha-push&utm_medium=push&utm_campaign=daily',
             'tag' => 'daily', 'kind' => 'daily',
-        ];
+        ] + ($n === 1 ? self::extras($posts->first()) : []);
         $sent = 0;
         PushSubscription::whereJsonContains('topics', 'daily')->chunkById(500, function ($subs) use ($message, &$sent) {
             foreach ($subs as $sub) {

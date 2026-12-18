@@ -65,7 +65,7 @@ class FooterTest extends TestCase
         $this->assertStringContainsString('<span class="sr-only">হাতপাখা ফেসবুকে (নতুন ট্যাবে)</span>', $f);
         $this->assertStringContainsString('হাতপাখা ইনস্টাগ্রামে', $f);
         $this->assertStringContainsString('হোয়াটসঅ্যাপ চ্যানেল', $f);
-        $this->assertStringContainsString('© ২০১২–২০২৭ হাতপাখা', $f);
+        $this->assertStringContainsString('© ২০১২–২০২৭ হাতপাখা | Hatpakha | Operated by Sabyasachi Mondal', $f);
         $this->assertStringContainsString('data-app-badges', $f);
         // D375b: each install button is marked with its device so app.js can show only the reader's one
         foreach (['android', 'iphone', 'computer'] as $d) {

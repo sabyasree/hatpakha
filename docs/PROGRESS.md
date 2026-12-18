@@ -695,3 +695,14 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Security patches for nine libraries (composer audit clean, 2026-12-17)
 - [ ] Owner: look at the page after a week of numbers; the question wording in the box and the e-mail can change
 - [ ] Maybe later (owner asked for advice only): a short survey for readers (end of a piece or on a later visit, not on leaving)
+
+## Notices, the morning page, the editor's note, the family page (D440–D444), 2026-12-18
+- [x] D444: a refused database connection is tried again, then a 503 "back in a moment"; crawlers off /print/; the জাল game no longer stops on a missing word
+- [x] D440: phone notices with a picture and "পড়ুন / পরে পড়ব", timed announcements, groups, and the question asked while reading
+- [x] D441: /aaj/ আজকের হাতপাখা (in the "আরও" sheet, footer, sitemap)
+- [x] D442: সম্পাদকের টীকা: drafts in /desk, shown only after the owner approves; machine-like drafts refused
+- [x] D443: /poribar/ পরিবারের হাতপাখা
+- [ ] Owner: read the first note drafts in /desk → সম্পাদকের টীকা and rewrite them freely (the next drafts follow your words)
+- [ ] Owner to decide: move the evening phone notice to the morning and point it at /aaj/
+- [ ] Check on a real phone: the picture and the two buttons on a notice (cannot be seen from the build machine)
+- [ ] Watch /desk → সাইটের ত্রুটি for a week: the "Operation not permitted" bursts should stop or become rare
