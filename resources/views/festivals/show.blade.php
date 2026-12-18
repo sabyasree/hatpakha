@@ -12,6 +12,12 @@
         <h1 class="mt-2 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{{ $title }}: {{ $first ? (count($F::FESTIVALS[$key][2]) > 1 ? 'dates and times' : 'date and time').' in the USA and India' : 'date and time' }}</h1>
         <p class="mt-1 text-sm text-ink2">Last checked {{ \Carbon\Carbon::parse($rows->max('updated_at'))->format('j M Y') }} · <a href="{{ $F::pageUrl($key, $year) }}" lang="bn" class="underline">বাংলায় পড়ুন</a></p>
 
+        @if ($next)
+            {{-- 2026-12-19: this year's day is over; most readers now want next year's --}}
+            <p data-next-year class="mt-4 rounded-2xl border-2 border-navy bg-sky-tint p-4 font-serif text-lg leading-relaxed">{{ $title }} is over. Looking for next time?
+                <a href="{{ $E::url($key, $next) }}" class="font-bold underline">{{ $en }} {{ $next }}: date and time</a></p>
+        @endif
+
         @if ($day)
             <p class="mt-4 rounded-2xl bg-peach-light p-4 font-serif text-xl leading-relaxed">
                 In {{ $year }}, {{ $en }} falls on <b>{{ $E::show($day, false) }}</b>.
@@ -24,8 +30,8 @@
         @if ($us->isNotEmpty())
             {{-- US readers plan, item 2: the checked times in the four mainland US zones, each date with its own DST abbreviation --}}
             <section id="usa" class="mt-8 rounded-2xl border-2 border-navy p-4">
-                <h2 class="font-display text-2xl font-extrabold">{{ $title }} in the USA</h2>
-                <p class="mt-2 font-serif leading-relaxed">The same {{ count($us) > 1 ? 'tithis' : 'tithi' }} in US time: Eastern (New York, New Jersey), Central (Chicago, Houston), Mountain (Denver) and Pacific (Los Angeles, Bay Area). Each time shows that day's own clock, daylight saving or standard.</p>
+                <h2 class="font-display text-2xl font-extrabold">{{ $title }} in the USA and Canada</h2>
+                <p class="mt-2 font-serif leading-relaxed">The same {{ count($us) > 1 ? 'tithis' : 'tithi' }} in US time: Eastern (New York, New Jersey, Boston, Washington DC, Atlanta, Detroit; also Toronto), Central (Chicago, Houston, Dallas, Austin, Nashville), Mountain (Denver, Salt Lake City; also Calgary) and Pacific (Los Angeles, Bay Area, San Diego, Seattle). Each time shows that day's own clock, daylight saving or standard.</p>
                 <div class="mt-3 overflow-x-auto">
                     <table class="w-full min-w-[640px] text-left text-sm">
                         <thead><tr class="border-b-2 border-navy"><th class="py-2 pr-3">{{ count($us) > 1 ? 'Day' : 'Tithi' }}</th>@foreach ($E::USA as [$zoneName, $cities])<th class="py-2 pr-3">{{ $zoneName }}<span class="block font-normal text-ink2">{{ $cities }}</span></th>@endforeach</tr></thead>

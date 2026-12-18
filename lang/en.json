@@ -3893,5 +3893,7 @@
     "যেগুলো দেখানো হচ্ছে": "Notes being shown",
     "টীকাটি লেখার নিচ থেকে সরাবেন?": "Remove the note from under the piece?",
     "এখনও কোনো টীকা দেখানো হচ্ছে না।": "No note is shown yet.",
-    "ছবিসহ": "with picture"
+    "ছবিসহ": "with picture",
+    "অন্য ভাষায় এই লেখা": "This piece in the other language",
+    "একই বিষয়ে ইংরেজি (বা বাংলা) লেখাটি বেছে দিন। দুই পাতাতেই একে অন্যের লিংক দেখাবে। একটিতে দিলেই হয়।": "Choose the English (or Bengali) piece on the same subject. Each page will link to the other. Setting it on one is enough."
 }

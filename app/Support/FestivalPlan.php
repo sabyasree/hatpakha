@@ -120,4 +120,18 @@ final class FestivalPlan
             $hour < 4 => 'মধ্যরাতের পর', $hour < 6 => 'ভোর', $hour < 12 => 'সকাল', $hour >= 12 && $hour < 16 => 'দুপুর', $hour >= 16 && $hour < 18 => 'বিকেল', $hour >= 18 && $hour < 20 => 'সন্ধ্যা', default => 'রাত',
         };
     }
+
+    /**
+     * 2026-12-19 (owner's search report: last year's Saraswati Puja page was shown above next year's). The year a
+     * reader of a past year's page most likely wants: the next live year of the same festival, once this year's day is
+     * over in India; null while the day is still to come, or when no later page is live.
+     */
+    public static function nextYear(string $key, int $year, ?\Carbon\CarbonInterface $day): ?int
+    {
+        if (! $day || $day->toDateString() >= now('Asia/Kolkata')->toDateString()) {
+            return null;
+        }
+
+        return self::livePages()->filter(fn ($p) => $p[0] === $key && $p[1] > $year)->pluck(1)->min();
+    }
 }

@@ -65,7 +65,9 @@ class FestivalEnglishController extends Controller
         $us = $first ? collect(FestivalPlan::FESTIVALS[$key][2])->keys()->map(fn ($label) => [$label, $rows->firstWhere('label', $label)])->values() : collect();
         $usaHub = FestivalEnglish::usaPages()->isNotEmpty();
 
-        return view('festivals.show', compact('key', 'year', 'rows', 'timed', 'first', 'en', 'title', 'day', 'years', 'others', 'us', 'usaHub', 'seo'));
+        $next = FestivalPlan::nextYear($key, $year, $day);
+
+        return view('festivals.show', compact('key', 'year', 'rows', 'timed', 'first', 'en', 'title', 'day', 'years', 'others', 'us', 'usaHub', 'next', 'seo'));
     }
 
     /** US readers (docs/US-READERS-PLAN.md item 2): this year's and next year's festivals, dates in US Eastern time. No page per city. */
