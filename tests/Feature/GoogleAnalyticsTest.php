@@ -45,6 +45,30 @@ class GoogleAnalyticsTest extends TestCase
         $this->get('/')->assertDontSee('gtag/js', false);
     }
 
+    /** 2026-12-19 (owner: "don't count analytics for admin visits"). */
+    public function test_a_desk_account_is_not_counted_and_the_browser_remembers_it(): void
+    {
+        config(['services.google.measurement_id' => 'G-ABC123XYZ9']);
+        $this->asLiveSite();
+        $guest = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('window.hpStaff = false ||', $guest);
+        $this->assertStringContainsString("if (!window.hpStaff) hpLater('https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ9')", $guest);
+        $this->assertStringNotContainsString("localStorage.setItem('hp.staff'", $guest);
+
+        $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Enums\Role::Reader]));
+        $this->assertStringContainsString('gtag/js?id=G-ABC123XYZ9', $this->get('/')->getContent(), 'a signed-in reader is a reader');
+
+        $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Enums\Role::Admin]));
+        $desk = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('gtag/js', $desk);
+        $this->assertStringContainsString('window.hpStaff = true ||', $desk);
+        $this->assertStringContainsString("localStorage.setItem('hp.staff', '1')", $desk);
+        // the site's own counters (piece views, page visits, reading depth) are stopped by the same mark
+        $js = (string) file_get_contents(resource_path('js/app.js'));
+        $this->assertSame(2, substr_count($js, '!window.hpBot && !window.hpStaff'));
+        $this->assertStringContainsString('if (window.hpStaff) return;', $js);
+    }
+
     public function test_no_tag_on_childrens_pieces(): void
     {
         config(['services.google.measurement_id' => 'G-ABC123XYZ9']);

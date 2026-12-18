@@ -12,10 +12,16 @@ final class Analytics
     public const CONSENT_REGIONS = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
         'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
 
+    /** 2026-12-19 (owner: "don't count analytics for admin visits"): signed in with a desk account (editor or above). */
+    public static function staff(): bool
+    {
+        return auth()->user()?->hasRole(\App\Enums\Role::Editor) ?? false;
+    }
+
     public static function id(): ?string
     {
         $id = strtoupper(trim((string) config('services.google.measurement_id')));
-        if (! preg_match('/^G-[A-Z0-9]{4,14}$/', $id) || ! RelaunchLetters::onLiveSite() || request()->attributes->get('hp.no_ads')) {
+        if (! preg_match('/^G-[A-Z0-9]{4,14}$/', $id) || ! RelaunchLetters::onLiveSite() || request()->attributes->get('hp.no_ads') || self::staff()) {
             return null;
         }
 

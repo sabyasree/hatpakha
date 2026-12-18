@@ -7,7 +7,7 @@ const hpRef = (() => { try { return document.referrer ? new URL(document.referre
 const hpSrc = !hpRef ? '' : hpRef === location.hostname ? 'internal'
     : /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia)\./.test(hpRef) ? 'search'
     : /(^|\.)(facebook|fb|instagram|whatsapp|t|twitter|x|linkedin|reddit|youtube)\.(com|me|co)$/.test(hpRef) || /^l\.facebook\.com$/.test(hpRef) ? 'social' : '';
-if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driving a browser are not readers
+if (article && navigator.sendBeacon && !window.hpBot && !window.hpStaff) {   // D354: programs driving a browser are not readers; nor is the desk (2026-12-19)
     const src = hpSrc;
     let sent = false;
     const send = () => {
@@ -22,7 +22,7 @@ if (article && navigator.sendBeacon && !window.hpBot) {   // D354: programs driv
 
 // D438: how far readers get in a piece (the furthest quarter, sent once when they leave) and what happens at the
 // serials' sign-in box. Totals only: the piece id and a number; no cookie, nothing about the reader.
-if (article && navigator.sendBeacon && !window.hpBot) {
+if (article && navigator.sendBeacon && !window.hpBot && !window.hpStaff) {
     const signal = (fields, path = '/read') => {
         const data = new FormData();
         Object.entries(fields).forEach(([k, v]) => data.append(k, String(v)));
@@ -100,6 +100,7 @@ const hpPage = document.querySelector('[data-pv]');
 const hpMain = document.getElementById('main');
 if (hpPage && hpMain && !article && navigator.sendBeacon && !window.hpBot) {
     const pv = (fields, path = '/pv') => {
+        if (window.hpStaff) return;   // the desk's own visits and answers are not counted (2026-12-19)
         const data = new FormData();
         data.append('p', hpPage.dataset.pv);
         data.append('k', hpPage.dataset.pvK);

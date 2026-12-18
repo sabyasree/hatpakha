@@ -26,6 +26,11 @@
          1600×1600, 2000×2000 in Analytics) gets no Analytics, no ads and no read count. Real readers are never affected. --}}
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         window.hpBot = navigator.webdriver === true || /HeadlessChrome|PhantomJS|Puppeteer|Playwright/i.test(navigator.userAgent) || (screen.width === screen.height && screen.width >= 1000);
+        {{-- 2026-12-19 (owner: "don't count analytics for admin visits"): a desk account is not a reader. The browser remembers it,
+             so the same browser is not counted after signing out either (guest pages come from the shared cache and cannot know). --}}
+        @if (\App\Support\Analytics::staff())try { localStorage.setItem('hp.staff', '1'); } catch (e) {}@endif
+
+        window.hpStaff = @json(\App\Support\Analytics::staff()) || (() => { try { return localStorage.getItem('hp.staff') === '1'; } catch (e) { return false; } })();
     </script>
     @if ($gaId = \App\Support\Analytics::id())
         {{-- D119: Google Analytics 4. Only the page's path (plus utm_ campaign labels) is sent, never the rest of the query: signed links stay private; no Google signals or ad
@@ -34,7 +39,7 @@
             {{-- D246 (owner's PageSpeed, 2026-11-20): Google's scripts start after the page has drawn, never in its way. Calls made before are queued and sent then. --}}
             window.hpLater = window.hpLater || ((src, attrs) => { if (window.hpBot) return; const go = () => { const el = document.createElement('script'); el.src = src; el.async = true; el.nonce = @json(\Illuminate\Support\Facades\Vite::cspNonce()); Object.assign(el, attrs || {}); document.head.appendChild(el); };
                 const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500)); document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true }); });
-            hpLater('https://www.googletagmanager.com/gtag/js?id={{ $gaId }}');
+            if (!window.hpStaff) hpLater('https://www.googletagmanager.com/gtag/js?id={{ $gaId }}');   {{-- staff: the tag is never fetched, so nothing is sent --}}
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: @json(\App\Support\Analytics::CONSENT_REGIONS)});
