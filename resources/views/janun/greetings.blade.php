@@ -12,6 +12,9 @@
                     <span class="mt-1 block text-sm text-ink2">{{ \App\Support\Bn::num((string) count($o->lines())) }}টি বার্তা</span></a></li>
             @endforeach
         </ul>
+        <p data-card-tool="hub" class="mt-6 rounded-2xl border-2 border-navy p-4">অনুষ্ঠানের কার্ডও এখানে বানানো যায়:
+            <a href="{{ \App\Support\Tools::url('bangla-invitation-card') }}" class="font-bold underline">নিমন্ত্রণপত্র বানান</a> (বিয়ে, অন্নপ্রাশন, জন্মদিন, পুজো, গৃহপ্রবেশ) ·
+            <a href="{{ \App\Support\Tools::url('bangla-text-on-photo') }}" class="font-bold underline">ছবিতে বাংলা লিখুন</a>। বিনামূল্যে।</p>
         <x-ad-slot spot="reference" :height="250" />
     </article>
 </x-layouts.app>

@@ -115,6 +115,9 @@ export function init(root, h) {
     fill(); labels();
     press('occasion', st.occasion); press('design', st.design); press('size', st.size); press('paper', st.paper);
     for (const i of inputs) i.addEventListener('input', () => { fields[i.dataset.invField] = i.value; if (i.dataset.invField === 'date') sayDate(); redraw(); });
+    // D445: a greetings page sends the reader here with the occasion already chosen (?o=annaprashan)
+    const want = new URLSearchParams(location.search).get('o');
+    if (want && OCCASIONS[want] && want !== st.occasion) setTimeout(() => { const sel = $('[data-inv-occasion-select]'); sel.value = want; sel.dispatchEvent(new Event('change')); }, 0);
     $('[data-inv-occasion-select]').addEventListener('change', (e) => {
         const to = OCCASIONS[e.target.value] ? e.target.value : 'biye';
         fields = switchOccasion(fields, st.occasion, to);

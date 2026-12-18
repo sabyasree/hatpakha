@@ -706,3 +706,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner to decide: move the evening phone notice to the morning and point it at /aaj/
 - [ ] Check on a real phone: the picture and the two buttons on a notice (cannot be seen from the build machine)
 - [ ] Watch /desk → সাইটের ত্রুটি for a week: the "Operation not permitted" bursts should stop or become rare
+- [x] D445 (2026-12-19): greetings pages grow by themselves (two sets a day), have a group of longer messages, and point to the নিমন্ত্রণপত্র and ছবিতে লেখা tools
+- [ ] Owner: look at a greetings page in a week or two (e.g. অন্নপ্রাশন) to see the new lines and the "একটু বড় বার্তা" group

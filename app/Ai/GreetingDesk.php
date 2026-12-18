@@ -36,12 +36,12 @@ final class GreetingDesk
         }
         $done = (int) Setting::get('greeting.count.'.$now->toDateString(), 0);
         if ($done >= self::PER_DAY) {
-            return false;
+            return self::grow($now);
         }
         $order = array_flip(GreetingPlan::order($now));
         $next = GreetingSet::where('status', 'planned')->where('tries', '<', 3)->get()->sortBy(fn ($s) => $order[$s->slug] ?? 99)->first();
         if (! $next) {
-            return false;
+            return self::grow($now);
         }
         Setting::put('greeting.count.'.$now->toDateString(), $done + 1);
         self::draft($next);
@@ -64,6 +64,7 @@ final class GreetingDesk
         $system = 'You write festival and occasion greetings for the "জেনে রাখুন" section of হাতপাখা (Hatpakha), a Bengali literary web magazine read in West Bengal, Bangladesh and by Bengalis abroad, mostly on phones. '
             .'Every greeting is our own, newly written, in warm, simple প্রমিত বাংলা (Bangla Academy spelling); never copy a greeting, quotation or verse from a website, card or book. '
             .'groups: for each key (chhoto = one short line for a picture or a status, up to 90 characters; poribar = family and elders; bondhu = friends, light and playful allowed; office = colleagues, clients, polite) write 6 to 8 greetings of one to three sentences. '
+            .'For the key boro write 4 or 5 longer messages of three to five sentences each ('.GreetingPlan::LONG_MIN.' to 500 characters), like a short letter to someone dear: one small, true-to-life picture of the occasion, then the wish; no filler, no line that could fit any occasion. '
             .'en = a plain English rendering of the same greeting, for families abroad. No emoji, no hashtags, no links, no names of real people, no claims about dates. Respect every faith: nothing a believer would find careless. '
             .'poet = one to four lines from a poem or song by ONLY one of these poets ('.implode(', ', array_keys(JanunPlan::POETS)).'; never Kazi Nazrul Islam, Jibanananda Das or any later poet: their work is in copyright), from a work published in the poet\'s lifetime, that suit the occasion, exactly as in the standard edition; work = the poem or song\'s name. If you are not certain of every letter, give empty strings. '
             .'intro = two short paragraphs: what the occasion means and how Bengalis greet each other on it. description = 120-155 characters for Google, with the Bengali name and the word শুভেচ্ছা (or বার্তা / শ্রদ্ধা for a sad or solemn day). '
@@ -87,6 +88,116 @@ final class GreetingDesk
         return true;
     }
 
+    /** D445: live sets that get new lines a day. */
+    public const GROW_PER_DAY = 2;
+
+    /** A set is not added to again for this many days. */
+    public const GROW_REST_DAYS = 6;
+
+    /**
+     * D445 (owner, 2026-12-19: "is it increasing? … we need to increase continuously. Also we need some content a little
+     * more. Not only one line"). A set was written once and stayed at about 25 lines. Now, each day, two live sets get
+     * new lines: two for each group and three longer messages, written knowing what the page already has, and put
+     * through the same check as the first ones (form, no repeat, the proofreader). The occasions coming in the next 45
+     * days come first, then the set that has waited longest. A set stops at GreetingPlan::MAX_LINES.
+     */
+    public static function grow(CarbonImmutable $now): bool
+    {
+        $key = 'greeting.grow.'.$now->toDateString();
+        $done = (int) Setting::get($key, 0);
+        if ($done >= self::GROW_PER_DAY) {
+            return false;
+        }
+        $soon = $now->addDays(45)->timestamp;
+        $s = GreetingSet::where('status', 'live')->get()->filter->isLive()
+            ->filter(fn (GreetingSet $s) => count($s->lines()) < GreetingPlan::MAX_LINES
+                && self::lastTouched($s)->lte($now->subDays(self::GROW_REST_DAYS)))   // a set just written or just added to rests
+            ->sortBy(fn (GreetingSet $s) => [GreetingPlan::next($s->slug, $now)->timestamp <= $soon ? 0 : 1, self::lastTouched($s)->timestamp, $s->id])->first();
+        if (! $s) {
+            return false;
+        }
+        Setting::put($key, $done + 1);
+        $added = self::addTo($s);
+        $check = (array) $s->check;
+        $check['grown_at'] = $now->toIso8601String();   // also when nothing was kept: the set waits its turn again
+        $check['lines'] = count($s->lines());
+        $s->forceFill(['check' => $check] + ($added ? ['checked_at' => now()] : []))->save();
+        AuditLog::record('greeting.grown', null, ['slug' => $s->slug, 'added' => $added, 'lines' => $check['lines']]);
+        if ($added) {
+            \App\Support\IndexNow::ping([$s->url()]);
+        }
+
+        return true;
+    }
+
+    private static function lastTouched(GreetingSet $s): CarbonImmutable
+    {
+        return filled($s->check['grown_at'] ?? null) ? CarbonImmutable::parse($s->check['grown_at']) : CarbonImmutable::parse($s->published_at ?? '2026-01-01');
+    }
+
+    /** New lines for a live set; returns how many were kept. Nothing already on the page is changed or removed. */
+    public static function addTo(GreetingSet $s): int
+    {
+        [$bn, $en, , , $brief] = GreetingPlan::OCCASIONS[$s->slug];
+        $body = (array) $s->body;
+        $have = collect((array) ($body['groups'] ?? []))->keyBy('key')->map(fn ($g) => array_values((array) ($g['lines'] ?? [])))->all();
+        $str = ['type' => 'string'];
+        $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['groups'], 'properties' => ['groups' => ['type' => 'array', 'items' => ['type' => 'object',
+            'additionalProperties' => false, 'required' => ['key', 'lines'], 'properties' => ['key' => ['type' => 'string', 'enum' => array_keys(GreetingPlan::GROUPS)],
+                'lines' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['bn', 'en'], 'properties' => ['bn' => $str, 'en' => $str]]]]]]]];
+        $system = 'You add new greetings to a page of the "জেনে রাখুন" section of হাতপাখা (Hatpakha), a Bengali literary web magazine read in West Bengal, Bangladesh and by Bengalis abroad. '
+            .'Every greeting is our own, newly written, in warm, simple প্রমিত বাংলা (Bangla Academy spelling); never copy a greeting, quotation or verse from anywhere. '
+            .'You are given the greetings the page already has. Write NEW ones that say something different: another picture, another relation (a grandparent, a teacher, a neighbour, someone far away, a child), another mood. Do not reword an old one. '
+            .'For each of the keys chhoto (one short line for a picture or a status, up to 90 characters), poribar (family and elders), bondhu (friends; light and playful allowed), office (colleagues, clients; polite) write 2 greetings of one to three sentences. '
+            .'For the key boro write 3 longer messages of three to five sentences each ('.GreetingPlan::LONG_MIN.' to 500 characters), like a short letter to someone dear: one small, true-to-life picture of the occasion, then the wish; no filler, no line that could fit any occasion. '
+            .'en = a plain English rendering of the same greeting. No emoji, no hashtags, no links, no names of real people, no claims about dates. Respect every faith: nothing a believer would find careless. '
+            .match (GreetingPlan::tone($s->slug)) {
+                'condolence' => 'THIS IS NOT A HAPPY OCCASION: messages of condolence. Quiet, sincere; no word of celebration, no শুভেচ্ছা, no jokes even for friends.',
+                'tribute' => 'THIS IS A DAY OF REMEMBRANCE: শ্রদ্ধা, never শুভ or festive words; no jokes even for friends.',
+                'care' => 'Someone is unwell: gentle, hopeful and caring; no jokes about illness.',
+                default => '',
+            };
+        $old = collect($have)->map(fn ($ls, $k) => '<have key="'.e($k).'">'."\n".collect($ls)->map(fn ($l) => '- '.e((string) ($l['bn'] ?? '')))->implode("\n")."\n</have>")->implode("\n");
+        [$d] = Claude::json('janun', $system, '<occasion bn="'.e($bn).'" en="'.e($en).'">'.e($brief).'</occasion>'."\n".$old, $schema, (string) config('ai.anthropic.review_model'), 8000);
+        if (! is_array($d)) {
+            return 0;
+        }
+        $seen = collect($s->lines())->mapWithKeys(fn ($l) => [JanunDesk::letters((string) ($l['bn'] ?? '')) => true])->all();
+        $new = [];
+        foreach ((array) ($d['groups'] ?? []) as $g) {
+            $k = (string) ($g['key'] ?? '');
+            if (! isset(GreetingPlan::GROUPS[$k])) {
+                continue;
+            }
+            foreach ((array) ($g['lines'] ?? []) as $l) {
+                $line = trim((string) ($l['bn'] ?? ''));
+                $sig = JanunDesk::letters($line);
+                if (self::fine($line, $k) && ! isset($seen[$sig])) {
+                    $seen[$sig] = true;
+                    $new[] = [$k, ['bn' => $line, 'en' => trim((string) ($l['en'] ?? ''))]];
+                }
+            }
+        }
+        $bad = self::proofread($s, array_map(fn ($r) => $r[1]['bn'], $new));
+        if ($bad === null) {
+            return 0;   // the proofreader did not answer: nothing unread goes on the page
+        }
+        $room = GreetingPlan::MAX_LINES - count($s->lines());
+        $added = 0;
+        foreach ($new as $i => [$k, $l]) {
+            if (! isset($bad[$i]) && $added < $room) {
+                $have[$k][] = $l;
+                $added++;
+            }
+        }
+        if ($added) {
+            $body['groups'] = collect(GreetingPlan::GROUPS)->keys()->filter(fn ($k) => ! empty($have[$k]))->map(fn ($k) => ['key' => $k, 'lines' => array_values($have[$k])])->values()->all();
+            $s->forceFill(['body' => $body])->save();
+        }
+
+        return $added;
+    }
+
     /** The rules a line must pass before the proofreader even sees it. */
     public static function fine(string $bn, string $group): bool
     {
@@ -95,7 +206,13 @@ final class GreetingDesk
         $letters = mb_strlen(JanunDesk::letters($bn));
         $visible = mb_strlen(preg_replace('/[\s\p{P}।]+/u', '', $bn));
 
-        return $len >= ($group === 'chhoto' ? 8 : 20) && $len <= ($group === 'chhoto' ? GreetingPlan::CARD_MAX : 420)
+        [$min, $max] = match ($group) {
+            'chhoto' => [8, GreetingPlan::CARD_MAX],
+            'boro' => [GreetingPlan::LONG_MIN, GreetingPlan::LONG_MAX],
+            default => [20, 420],
+        };
+
+        return $len >= $min && $len <= $max
             && $visible > 0 && $letters / $visible >= 0.9
             && ! preg_match('~https?://|www\.|#|@|[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]~u', $bn);
     }
