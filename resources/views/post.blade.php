@@ -95,6 +95,10 @@
             <div class="min-w-0 flex-1">
                 <div class="text-lg"><x-byline :post="$post" /></div>
                 <div class="text-base text-ink2">{{ \App\Support\Bn::date($post->published_at) }}@if ($post->issue) · <a href="{{ $post->issue->url() }}" class="underline">{{ $post->issue->title }}</a>@endif</div>
+                @if (! empty($twin))
+                    {{-- D447: the same subject in the other language --}}
+                    <div data-twin class="text-base"><a href="{{ $twin->url() }}" hreflang="{{ $twin->language }}" lang="{{ $twin->language }}" class="font-bold underline">{{ $twin->language === 'en' ? 'Read in English: ' : 'বাংলায় পড়ুন: ' }}{{ $twin->title }}</a></div>
+                @endif
             </div>
             {{-- Share early: readers come from WhatsApp (mobile UX review). The phone's own share sheet when there is one. --}}
             @include('partials.reading-controls', ['where' => 'top'])

@@ -217,6 +217,11 @@ class PostForm
                 // D442: the owner may write or change the note by hand; saving it here is the approval
                 Textarea::make('why_note')->label(__('সম্পাদকের টীকা'))->rows(2)->maxLength(500)
                     ->helperText(__('লেখার নিচে দেখানো হয়: এক-দু লাইনে, লেখাটি কেন নিলেন। ফাঁকা রাখলে কিছু দেখানো হয় না।')),
+                // D447: the same subject's piece in the other language; each page then links to the other
+                Select::make('twin_post_id')->label(__('অন্য ভাষায় এই লেখা'))->searchable()
+                    ->getSearchResultsUsing(fn (string $search) => \App\Models\Post::published()->where('title', 'like', '%'.$search.'%')->limit(20)->pluck('title', 'id')->all())
+                    ->getOptionLabelUsing(fn ($value) => \App\Models\Post::find($value)?->title)
+                    ->helperText(__('একই বিষয়ে ইংরেজি (বা বাংলা) লেখাটি বেছে দিন। দুই পাতাতেই একে অন্যের লিংক দেখাবে। একটিতে দিলেই হয়।')),
                 // D111: no ads on a piece where they would feel wrong (grief, a death, a tragedy).
                 Toggle::make('no_ads')->label(__('এই লেখায় বিজ্ঞাপন নয়'))->helperText(__('শোক, মৃত্যু বা দুর্ঘটনার লেখায় বিজ্ঞাপন বেমানান লাগলে চালু করুন।')),
                 TextInput::make('seo_keyphrase')->label(__('মূল শব্দগুচ্ছ'))->maxLength(120),

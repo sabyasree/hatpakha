@@ -112,6 +112,7 @@ class PostController extends Controller
             jsonLd: [JsonLd::post($post, $gate !== null), JsonLd::breadcrumbs($crumbs)],
             publishedAt: $post->published_at?->toAtomString(),
             shareTitle: $post->shareTitle(),
+            alternates: ($twin = $preview ? null : $post->twin()) ? [$twin->language => $twin->url()] : [],   // D447
         );
 
         if ($post->isKids()) {
@@ -120,7 +121,7 @@ class PostController extends Controller
             \App\Support\Ads::allow();   // D111
         }
 
-        return view('post', compact('post', 'related', 'comments', 'seo', 'crumbs', 'preview', 'gate', 'moreSerials'));
+        return view('post', compact('post', 'related', 'comments', 'seo', 'crumbs', 'preview', 'gate', 'moreSerials') + ['twin' => $twin ?? null]);
     }
 
     /** Static pages share the /{slug}/ namespace with posts, exactly as on WordPress. */

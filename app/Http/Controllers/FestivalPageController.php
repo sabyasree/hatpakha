@@ -46,6 +46,7 @@ class FestivalPageController extends Controller
         Ads::allow();
 
         return view('janun.festival', compact('key', 'year', 'rows', 'name', 'nameY', 'en', 'day', 'wb', 'bd', 'guide', 'printable', 'years', 'seo') + [
+            'next' => FestivalPlan::nextYear($key, $year, $day),
             'festivals' => FestivalPlan::upcoming($key)->filter(fn ($f) => $f[2] === $year)->values()->whenEmpty(fn () => collect([[$key, $name, $year, $rows]])),
             'others' => FestivalPlan::livePages()->filter(fn ($p) => $p[1] === $year && $p[0] !== $key)->values(),
         ]);

@@ -12,6 +12,11 @@
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['পুজো-পার্বণ', $U('/janun/puja')], ['পুজো-পার্বণ '.$N($year), $U('/janun/puja/'.$year)], [$nameY, '']],
             'kicker' => 'পুজো-পার্বণ '.$N($year), 'title' => $nameY.': তারিখ, তিথি ও সময়', 'trust' => 'শেষ যাচাই: '.\App\Support\Bn::date(\Carbon\Carbon::parse($rows->max('updated_at')))])
         <p lang="en" class="mt-1 text-sm text-ink2">{{ $en }} {{ $year }}: date and tithi time · <a href="{{ \App\Support\FestivalEnglish::url($key, $year) }}" class="underline">Read in English</a></p>
+        @if ($next)
+            {{-- 2026-12-19: this year's day is over; most readers now want next year's --}}
+            <p data-next-year class="mt-4 rounded-2xl border-2 border-navy bg-sky-tint p-4 font-serif text-lg leading-relaxed">{{ $nameY }} হয়ে গেছে। পরের বারের খোঁজ করছেন?
+                <a href="{{ $F::pageUrl($key, $next) }}" class="font-bold underline">{{ $name }} {{ $N($next) }}: তারিখ ও সময়</a></p>
+        @endif
         @if ($day)
             <p class="mt-4 font-serif text-lg leading-relaxed">
                 {{ $N($year) }} সালে {{ $name }} <b>{{ $F::show($day, false) }}</b>@if ($wb) (পশ্চিমবঙ্গে <b>{{ $B::text($wb) }}</b>@if ($bd && $bd !== $wb), বাংলাদেশে {{ $B::text($bd) }}@endif)@endif।

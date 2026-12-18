@@ -708,3 +708,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Watch /desk → সাইটের ত্রুটি for a week: the "Operation not permitted" bursts should stop or become rare
 - [x] D445 (2026-12-19): greetings pages grow by themselves (two sets a day), have a group of longer messages, and point to the নিমন্ত্রণপত্র and ছবিতে লেখা tools
 - [ ] Owner: look at a greetings page in a week or two (e.g. অন্নপ্রাশন) to see the new lines and the "একটু বড় বার্তা" group
+- [x] D446 (2026-12-19): desk accounts are left out of Google Analytics and the site's own counters; the browser remembers it
+- [x] D447 (2026-12-19): twin pieces in two languages link to each other; a past festival page points to next year's and names more US cities; word-page titles reworded
+- [ ] Owner: after publishing the Bengali Vidyasagar piece, open it in /desk and choose the English piece under "অন্য ভাষায় এই লেখা"
+- [ ] Look at Search Console again in mid-January: Saraswati Puja 2027 pages, the word pages, and USA clicks

@@ -451,4 +451,16 @@ class Post extends Model
     {
         return $this->featured_image_path && ($this->featured_image_width ?? 0) >= 600;
     }
+
+    /**
+     * D447 (owner's search report, 2026-12-19: the English Vidyasagar piece is shown 44,000 times; the Bengali one should
+     * stand beside it): the live piece on the same subject in the other language, named on either of the two in /desk.
+     */
+    public function twin(): ?self
+    {
+        $t = $this->twin_post_id ? self::published()->find($this->twin_post_id) : null;
+        $t ??= $this->exists ? self::published()->where('twin_post_id', $this->id)->oldest('id')->first() : null;
+
+        return $t && $t->id !== $this->id && $t->language !== $this->language ? $t : null;
+    }
 }

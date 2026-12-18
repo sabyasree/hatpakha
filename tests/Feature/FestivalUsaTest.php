@@ -81,6 +81,19 @@ class FestivalUsaTest extends TestCase
         $this->assertGreaterThan(strpos($durga, 'id="usa"'), strpos($durga, 'data-ad-slot="6"'), 'never before the first table');
     }
 
+    /** 2026-12-19 (owner's search report): a past year's page says so and points to the next year; a coming one does not. */
+    public function test_a_past_years_page_points_to_the_next_year_in_both_languages(): void
+    {
+        $this->seedRows();
+        $this->get('/festivals/saraswati-puja-2025/')->assertOk()->assertSee('data-next-year', false)->assertSee('Saraswati Puja 2025 is over')
+            ->assertSee('href="'.url('/festivals/saraswati-puja-2027').'/"', false)->assertSee('Saraswati Puja 2027: date and time');
+        $this->get('/janun/puja/saraswati-puja-2025/')->assertOk()->assertSee('data-next-year', false)->assertSee('হয়ে গেছে')
+            ->assertSee('href="'.url('/janun/puja/saraswati-puja-2027').'/"', false);
+        $this->get('/festivals/saraswati-puja-2027/')->assertOk()->assertDontSee('data-next-year', false)->assertSee('Nashville')->assertSee('Toronto');
+        $this->get('/janun/puja/saraswati-puja-2027/')->assertOk()->assertDontSee('data-next-year', false);
+        $this->get('/festivals/kali-puja-2026/')->assertOk()->assertDontSee('data-next-year', false);   // over, but no later page is live
+    }
+
     public function test_titles_fit_and_say_usa(): void
     {
         foreach (array_keys(FestivalPlan::PAGES) as $key) {

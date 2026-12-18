@@ -15,7 +15,7 @@ final class BengaliWords
     public const TOPICS = [
         'days-of-the-week' => [
             'name' => 'Days of the week',
-            'title' => 'Days of the Week in Bengali, with Pronunciation',
+            'title' => 'Days of the Week in Bengali: Week Names & Pronunciation',
             'h1' => 'Days of the week in Bengali',
             'description' => 'The seven days of the week in Bengali, from রবিবার (Sunday) to শনিবার (Saturday), with how to say them and the words for week, weekend and every day.',
             'intro' => 'Every Bengali day name ends in বার (bar), "day", and each is named after the sun, the moon or a planet, much like the English ones: রবিবার is the sun\'s day, সোমবার the moon\'s, শনিবার Saturn\'s. Note that Sunday is the day off in India, but in Bangladesh the weekend is Friday and Saturday.',
@@ -49,7 +49,7 @@ final class BengaliWords
 
         'months' => [
             'name' => 'Months',
-            'title' => 'Months in Bengali: Bengali and English Month Names',
+            'title' => 'Bengali Month Names: 12 Months in Bengali and English',
             'h1' => 'Months in Bengali',
             'description' => 'The twelve months of the Bengali calendar, from বৈশাখ to চৈত্র, with the English months they fall in, and how to say January to December in Bengali.',
             'intro' => 'Bengalis live with two calendars. The Bengali calendar starts in mid-April with বৈশাখ (boishakh); its first day, পয়লা বৈশাখ, is the Bengali New Year. Festivals, weddings and harvests follow it. Offices, schools and birthdays follow the English calendar, whose months are simply said the English way in Bengali script.',
@@ -126,7 +126,7 @@ final class BengaliWords
 
         'colours' => [
             'name' => 'Colours',
-            'title' => 'Colours in Bengali: Names of Colors with Pronunciation',
+            'title' => 'Colour Names in Bengali: Colors with Pronunciation',
             'h1' => 'Colours in Bengali',
             'description' => 'The names of colours in Bengali: red লাল, blue নীল, green সবুজ, yellow হলুদ and more, with how to say them and how to say light and dark.',
             'intro' => 'Colour is রং (rong). Many Bengali colour names come from things: কমলা is the orange, বেগুনি the aubergine (begun), আকাশি the sky (akash), খয়েরি a brown dye. A colour word goes before the thing it describes, as in English: লাল জামা (lal jama), a red shirt.',
@@ -164,7 +164,7 @@ final class BengaliWords
 
         'family' => [
             'name' => 'Family members',
-            'title' => 'Bengali Words for Family Members and Relatives',
+            'title' => 'Family Members in Bengali: Words for Every Relative',
             'h1' => 'Family members in Bengali',
             'description' => 'Bengali words for mother, father, grandparents, aunts, uncles, cousins and in-laws, on the father\'s and the mother\'s side, and the Bangladesh forms.',
             'intro' => 'Mother is মা (ma) and father is বাবা (baba). After that, Bengali is far more exact than English: there is no single word for "uncle" or "aunt". Your mother\'s brother is মামা, your father\'s younger brother is কাকা, and so on, and many words differ between Hindu families in West Bengal and Muslim families in Bangladesh. Bengalis also call older friends and neighbours by these words, so a family friend is often কাকু or মাসি.',
@@ -662,7 +662,7 @@ final class BengaliWords
 
         'time-words' => [
             'name' => 'Time words',
-            'title' => 'Time Words in Bengali: Today, Tomorrow, Morning',
+            'title' => 'Today, Tomorrow, Morning in Bengali: Time Words',
             'h1' => 'Time words in Bengali',
             'description' => 'Bengali words for today, tomorrow, now, later, morning, evening and night, with how to say them, and why কাল means both tomorrow and yesterday.',
             'intro' => 'One surprise first: কাল (kal) means both tomorrow and yesterday, and so পরশু (poroshu) is both the day after tomorrow and the day before yesterday. The verb tells you which: কাল আসব (kal ashbo), I will come tomorrow; কাল এসেছিলাম (kal eshechhilam), I came yesterday. Bengali also splits the day more finely than English, with a word for late afternoon, বিকেল.',
