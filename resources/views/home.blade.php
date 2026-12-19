@@ -153,6 +153,31 @@
             <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">এক মিনিটে লিখুন →</span>
         </a>
     </section>
+    @else
+    {{-- D449: Saturday evening to Monday morning, when the week's theme is closed and no fresh picks are out, the slot
+         was empty (a computer: the rail held only the game). It now says when the next theme comes and, when an earlier
+         week has chosen entries, quotes the best one. Real entries only. --}}
+    @php
+        $kolomPast = \App\Models\ReaderPrompt::where('status', 'published')->latest('published_at')->first();
+        $kolomPastTop = $kolomPast?->picked()->first();
+    @endphp
+    <section class="border-b-2 border-navy bg-sky-tint {{ $kolomRail }}" data-home="kolom" data-kolom="between">
+        <a href="{{ $kolomPastTop ? $kolomPast->url() : \App\Support\Url::to('/kolom') }}" class="mx-auto block max-w-[1320px] px-5 py-5 hover:bg-white lg:max-w-none lg:px-4 lg:py-3.5">
+            <span class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-hand text-2xl text-red lg:font-sans lg:text-[13px] lg:font-extrabold">পাঠকের কলম</span>
+                <span class="rounded-full bg-navy px-3 py-1 text-sm font-bold text-white lg:px-2 lg:py-0.5 lg:text-xs">নতুন বিষয় সোমবার সকালে</span>
+            </span>
+            @if ($kolomPastTop)
+                <span class="mt-2 block font-serif text-xl leading-relaxed sm:text-2xl lg:mt-1 lg:line-clamp-3 lg:text-lg">“{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', $kolomPastTop->body), 70) }}”</span>
+                <span class="mt-1 block text-base font-bold lg:text-sm">— {{ $kolomPastTop->shownName() }} · “{{ $kolomPast->title }}”</span>
+                <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">পাঠকদের লেখা পড়ুন →</span>
+            @else
+                <span class="mt-1 block font-serif text-3xl font-extrabold leading-tight lg:text-xl">এ সপ্তাহের লেখা নেওয়া শেষ</span>
+                <span class="mt-1 block text-lg text-navy lg:text-sm">প্রতি সোমবার একটি নতুন বিষয়। এক মিনিটে লিখুন, লগ-ইন লাগে না।</span>
+                <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">পাঠকের কলম দেখুন →</span>
+            @endif
+        </a>
+    </section>
     @endif
 
     {{-- D368 (owner approved the phone mock-up, "build all of it", 2026-12-02): everything below পাঠকের কলম is built

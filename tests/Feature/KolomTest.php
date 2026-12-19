@@ -158,4 +158,19 @@ class KolomTest extends TestCase
         $this->post('/kolom/', $this->entry(['body' => "বাবলু,\n\nকতদিন তোর সাথে কথা হয় না।\n\nভালো থাকিস।\n\nইতি,\nতোর বন্ধু"]))->assertSessionHasNoErrors();
         $this->assertSame(2, ReaderEntry::count());
     }
+
+    /** D449: between Saturday evening and Monday morning the home page's slot is not left empty. */
+    public function test_the_home_page_slot_is_not_empty_between_two_themes(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-19 14:00:00');   // a Saturday, 7:30pm in India
+        $this->get('/')->assertOk()->assertSee('data-kolom="between"', false)->assertSee('নতুন বিষয় সোমবার সকালে')->assertSee('এ সপ্তাহের লেখা নেওয়া শেষ');
+
+        $old = ReaderPrompt::create(['slug' => 'purono', 'kind' => 'memory', 'title' => 'শীতের সকাল', 'ask' => 'এক-দু লাইনে।', 'max_chars' => 240, 'status' => 'published', 'opens_at' => '2026-12-07 01:00:00', 'closes_at' => '2026-12-12 12:30:00', 'published_at' => '2026-12-13 02:30:00']);
+        ReaderEntry::create(['reader_prompt_id' => $old->id, 'name' => 'ক', 'body' => 'কুয়াশায় ঢাকা মাঠ', 'sender_hash' => 'a', 'status' => 'picked']);
+        ReaderEntry::create(['reader_prompt_id' => $old->id, 'name' => 'খ', 'body' => 'বাদ পড়া লেখা', 'sender_hash' => 'b', 'status' => 'rejected']);
+        $this->get('/')->assertOk()->assertSee('data-kolom="between"', false)->assertSee('কুয়াশায় ঢাকা মাঠ')->assertSee($old->url(), false)->assertDontSee('বাদ পড়া লেখা');
+
+        ReaderPrompt::create(['slug' => 'notun', 'kind' => 'memory', 'title' => 'প্রথম বৃষ্টির দিন', 'ask' => 'এক-দু লাইনে।', 'max_chars' => 240, 'status' => 'open', 'opens_at' => '2026-12-19 13:00:00', 'closes_at' => '2026-12-24 12:30:00']);
+        $this->get('/')->assertOk()->assertDontSee('data-kolom="between"', false)->assertSee('প্রথম বৃষ্টির দিন');
+    }
 }
