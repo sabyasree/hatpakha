@@ -46,4 +46,16 @@ class WriterPageGuideTest extends TestCase
             $this->assertSame($slug.'-2', Post::create(['title' => 'x', 'slug' => $slug, 'status' => 'draft', 'body_html' => '<p>x</p>'])->slug);
         }
     }
+
+    /** D448: the sample addresses printed on the two guide pages open a sample page, not "not found". */
+    public function test_the_sample_address_shows_a_sample_page_and_real_writers_still_redirect(): void
+    {
+        $page = $this->get('/@'.rawurlencode('আপনার-নাম').'/')->assertOk()
+            ->assertSee('data-writer-demo', false)->assertSee('এই ঠিকানাটি আপনার হতে পারে')
+            ->assertSee(Url::to('/submit'), false)->assertSee(Url::to('/lekhoker-pata'), false);
+        $this->assertStringContainsString('noindex', $page->getContent().$page->headers->get('X-Robots-Tag'));
+        $this->get('/@your-name')->assertOk()->assertSee('This address can be yours')->assertSee(Url::to('/author-profile'), false);
+        $this->get('/@nobody-here')->assertNotFound();
+        $this->get('/sitemap-pages.xml')->assertOk()->assertDontSee('/@', false);
+    }
 }
