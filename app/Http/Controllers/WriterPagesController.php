@@ -78,13 +78,7 @@ class WriterPagesController extends Controller
     public function ghorGuide(string $lang)
     {
         $en = $lang === 'en';
-        // three real writers whose page is filled in (photo, their own line, 3+ pieces); ids only in the cache (D18)
-        $ids = \Illuminate\Support\Facades\Cache::remember('hp.ghor-guide.examples', 86400, fn () => Author::where('is_desk', false)
-            ->where('published_count', '>=', 3)->whereNotNull('avatar_path')->whereNotNull('home_line')->where('home_line', '!=', '')
-            ->orderByDesc('published_count')->limit(12)->pluck('id')->all());
-        $examples = Author::whereIn('id', $ids)->get()
-            ->filter(fn ($a) => $a->homeLinePost?->isLive() && $a->posts()->published()->exists())
-            ->sortByDesc('published_count')->take(3)->values();
+        $examples = $this->filledPages();
         $writers = \Illuminate\Support\Facades\Cache::remember('hp.write.writers', 86400, fn () => Author::where('published_count', '>', 0)->count());
         $bn = Url::to('/lekhoker-pata');
         $enUrl = Url::to('/author-profile');
@@ -150,9 +144,44 @@ class WriterPagesController extends Controller
     {
         // D344: asks for a live piece itself, not the kept count (which could lag behind a scheduled piece)
         $author = Author::where('slug', Slug::normalize(rawurldecode($slug)))->where('is_desk', false)->whereHas('posts', fn ($q) => $q->published())->first();
+        if (! $author && isset(self::DEMO[Slug::normalize(rawurldecode($slug))])) {
+            return $this->demo(self::DEMO[Slug::normalize(rawurldecode($slug))]);
+        }
         abort_unless($author, 404);
 
         return redirect()->to($author->url(), 301);
+    }
+
+    /** D448: the sample addresses printed on /lekhoker-pata/ and /author-profile/; people type them to see what happens. */
+    public const DEMO = ['আপনার-নাম' => 'bn', 'your-name' => 'en'];
+
+    /**
+     * D448 (owner: "create a page for hatpakha.com/@আপনার-নাম where it will show, writer will get a profile, show a demo
+     * also"): the sample address answers with a short page instead of "not found": this address becomes yours, a
+     * labelled drawing of the page (no writer shown, real or invented), and real writers' pages with their own short
+     * addresses. Not for search: /lekhoker-pata/ and /author-profile/ are the pages that should rank.
+     */
+    private function demo(string $lang)
+    {
+        $en = $lang === 'en';
+        $here = Url::to($en ? '/@your-name' : '/@আপনার-নাম');
+        $seo = $en
+            ? new Seo(title: 'hatpakha.com/@your-name: this address can be yours | Hatpakha', description: 'A sample of the free author page every Hatpakha writer gets, at a short address of their own.', canonical: $here, lang: 'en', noindex: true)
+            : new Seo(title: 'hatpakha.com/@আপনার-নাম: এই ঠিকানা আপনার হতে পারে', description: 'হাতপাখার প্রত্যেক লেখক নিজের নামে একটি পাতা পান, বিনামূল্যে। দেখতে কেমন, তার নমুনা।', canonical: $here, noindex: true);
+
+        return view('lekhok-demo', ['seo' => $seo, 'en' => $en, 'examples' => $this->filledPages()]);
+    }
+
+    /** Three real writers whose page is filled in (photo, their own line, 3+ pieces); ids only in the cache (D18). */
+    private function filledPages()
+    {
+        $ids = \Illuminate\Support\Facades\Cache::remember('hp.ghor-guide.examples', 86400, fn () => Author::where('is_desk', false)
+            ->where('published_count', '>=', 3)->whereNotNull('avatar_path')->whereNotNull('home_line')->where('home_line', '!=', '')
+            ->orderByDesc('published_count')->limit(12)->pluck('id')->all());
+
+        return Author::whereIn('id', $ids)->get()
+            ->filter(fn ($a) => $a->homeLinePost?->isLive() && $a->posts()->published()->exists())
+            ->sortByDesc('published_count')->take(3)->values();
     }
 
     /** The visiting card (D337): ten to an A4 sheet, fronts then backs, with crop marks. Public, not for search. */
