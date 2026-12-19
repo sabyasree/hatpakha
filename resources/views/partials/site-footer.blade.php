@@ -126,7 +126,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-x-6 border-t border-white/20 py-3 text-sm text-peach-light">
-            <p>© ২০১২–{{ $year }} {{ __('হাতপাখা') }} | Hatpakha | Operated by Sabyasachi Mondal</p>
+            <p>© ২০১২–{{ $year }} {{ __('হাতপাখা') }} | Hatpakha™ | Operated by Sabyasachi Mondal<br><span lang="en" data-tm>The Hatpakha logo is a trademark of Sabyasachi Mondal.</span></p>
             <ul class="flex flex-wrap gap-x-5">
                 @foreach ($legal as $l)
                     <li><a href="{{ $l[1] }}" @if (($l[2] ?? 'bn') === 'en') lang="en" @endif class="flex min-h-11 items-center hover:text-sky">{{ $l[0] }}</a></li>
