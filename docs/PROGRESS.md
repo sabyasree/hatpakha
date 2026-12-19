@@ -712,5 +712,6 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D447 (2026-12-19): twin pieces in two languages link to each other; a past festival page points to next year's and names more US cities; word-page titles reworded
 - [x] D448 (2026-12-19): hatpakha.com/@আপনার-নাম and /@your-name open a sample page instead of "not found"
 - [x] D449 (2026-12-19): the home page পাঠকের কলম slot is filled between Saturday evening and Monday morning
+- [x] D450 (2026-12-20): games: riddle under each piece, play counts for guests and members (desk), newcomers' list, share links credit the player, first-day account offer
 - [ ] Owner: after publishing the Bengali Vidyasagar piece, open it in /desk and choose the English piece under "অন্য ভাষায় এই লেখা"
 - [ ] Look at Search Console again in mid-January: Saraswati Puja 2027 pages, the word pages, and USA clicks

@@ -41,3 +41,5 @@
     {{-- D331: a festival's week --}}
     <p class="-mt-1 mb-4 rounded-2xl border-2 border-red bg-white px-4 py-2 font-bold text-red">{{ $hpFest['name'] }}-এর সপ্তাহ: {{ $hpFest['line'] }} · খেললেই {{ $hpFest['name'] }}-এর স্মারক</p>
 @endif
+{{-- D450: the game's steps as totals (opened, started, finished, shared); guests too --}}
+<script src="{{ asset('js/hp-count.js') }}?v=1" defer></script>

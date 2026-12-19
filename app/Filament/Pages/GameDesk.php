@@ -90,7 +90,7 @@ class GameDesk extends Page
         $duelCount = ['links' => DB::table('game_challenges')->where('week', $thisWeek)->count(),
             'plays' => DB::table('game_challenge_plays')->whereIn('game_challenge_id', DB::table('game_challenges')->where('week', $thisWeek)->select('id'))->count()];
 
-        return ['duels' => $duels, 'plays' => $plays, 'duelCount' => $duelCount, 'quizzes' => $this->quizzes(), 'pieces' => $pieces, 'teams' => $teams, 'counts' => $counts, 'ranks' => collect(\App\Support\GameSocial::teams())->keyBy('id')];
+        return ['gameCounts' => \App\Support\GameCounts::table(7), 'duels' => $duels, 'plays' => $plays, 'duelCount' => $duelCount, 'quizzes' => $this->quizzes(), 'pieces' => $pieces, 'teams' => $teams, 'counts' => $counts, 'ranks' => collect(\App\Support\GameSocial::teams())->keyBy('id')];
     }
 
     public function draft(string $week): void

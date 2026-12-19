@@ -166,6 +166,11 @@
                 <p class="mt-3 border-t-2 border-dashed border-navy pt-3 text-lg"><b>এ সপ্তাহে এগিয়ে:</b> {{ $wlead['name'] }} · {{ Bn::num(number_format($wlead['points'])) }}@if (($wk['mine']['rank'] ?? 0) > 1)। আপনি {{ Bn::num((string) $wk['mine']['rank']) }} নম্বরে@endif</p>
                 <p class="text-sm text-ink2">প্রতি রবিবার সপ্তাহের সেরা তিন জন খেতাব পান।</p>
             @endif
+            @php $hpNew = $me ? GameScores::newcomers($me) : null; @endphp
+            @if ($hpNew && $hpNew['mine'] && $hpNew['count'] >= 2)
+                {{-- D450: a newcomer's own race --}}
+                <p class="mt-2 rounded-xl bg-sky-tint px-3 py-2 text-lg font-bold" data-newcomer-line>নতুন খেলোয়াড়দের মধ্যে আপনি এ সপ্তাহে {{ Bn::num((string) $hpNew['mine']['rank']) }} নম্বরে ({{ Bn::num((string) $hpNew['count']) }} জনের মধ্যে)।</p>
+            @endif
             <a href="{{ Url::to('/khela/board') }}" class="mt-3 flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-6 font-bold">কারা এগিয়ে, পুরো তালিকা দেখুন</a>
         </div>
 

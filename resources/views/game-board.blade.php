@@ -111,6 +111,18 @@
                     @if ($b['count'] > count($b['rows']))<p class="mt-2 text-sm text-ink2">প্রথম {{ Bn::num((string) count($b['rows'])) }} জন দেখানো হল; মোট {{ Bn::num((string) $b['count']) }} জন খেলেছেন।</p>@endif
                 @endif
                 @if ($marks && ! empty($b['rows']))<p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-ink2"><span class="flex items-center gap-1">{!! GameTitles::mark('w') !!} গত সপ্তাহের সেরা</span><span class="flex items-center gap-1">{!! GameTitles::mark('m') !!} মাসের সেরা হয়েছেন</span><span class="flex items-center gap-1">{!! GameTitles::mark('y') !!} বছরের সেরা</span><span class="flex items-center gap-1">{!! GameTitles::mark('yy') !!} একাধিক বছর</span></p>@endif
+                @if ($key === 'sweek' && $newcomers['count'] >= 2)
+                    {{-- D450: new players have their own race this week --}}
+                    <div class="mt-4 rounded-2xl border-2 border-navy bg-sky-tint px-3 py-2.5" data-newcomers>
+                        <p class="text-sm font-extrabold">নতুন খেলোয়াড়দের সেরা (এ সপ্তাহ)</p>
+                        <p class="text-sm text-ink2">যাঁরা গত {{ Bn::num((string) GameScores::NEW_DAYS) }} দিনের মধ্যে প্রথম খেলেছেন।@if ($newcomers['mine']) আপনি {{ Bn::num((string) $newcomers['mine']['rank']) }} নম্বরে।@endif</p>
+                        <ol class="mt-1 grid gap-1">
+                            @foreach ($newcomers['rows'] as $w)
+                                <li class="flex items-center gap-2 font-serif text-lg font-semibold {{ $w['me'] ? 'text-red' : '' }}"><span class="w-6 flex-none font-sans text-base font-extrabold">{{ Bn::num((string) $w['rank']) }}</span><span class="min-w-0 flex-1 truncate">{{ $w['name'] }}</span><span class="font-sans text-base font-extrabold">{{ $n($w['points']) }}</span></li>
+                            @endforeach
+                        </ol>
+                    </div>
+                @endif
                 @if ($key === 'sweek' && $hall['lastWeek'])
                     <div class="mt-4 rounded-2xl border-2 border-navy bg-white px-3 py-2.5">
                         <p class="text-sm font-extrabold">গত সপ্তাহের সেরা তিন ({{ $hall['lastWeek'][0]['label'] }})</p>

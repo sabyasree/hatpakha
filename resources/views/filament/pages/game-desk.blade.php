@@ -88,6 +88,36 @@
         @endif
     </div>
 
+    {{-- D450: how many browsers opened, started, finished and shared each game; guests and members apart. Totals only. --}}
+    <div class="hp-g-box">
+        <h2 style="font-size:1.2rem;font-weight:700">{{ __('কত জন খেলছেন (গত ৭ দিন)') }}</h2>
+        <p style="margin-top:.3rem">{{ __('প্রতিটি খেলা কত জন খুলেছেন, শুরু করেছেন, শেষ করেছেন আর শেয়ার করেছেন। অতিথি আর সদস্য আলাদা। শুধু মোট সংখ্যা রাখা হয়, কারও নাম বা ঠিকানা নয়। ডেস্কের নিজের খেলা গোনা হয় না।') }}</p>
+        @if (! $gameCounts)
+            <p style="margin-top:.6rem">{{ __('এখনও কোনো হিসাব জমেনি।') }}</p>
+        @else
+            <div style="overflow-x:auto">
+                <table class="hp-g-table" style="margin-top:.6rem;width:100%;min-width:34rem">
+                    <thead><tr><th>{{ __('খেলা') }}</th><th>{{ __('কে') }}</th><th>{{ __('খুলেছেন') }}</th><th>{{ __('শুরু') }}</th><th>{{ __('শেষ') }}</th><th>{{ __('শেয়ার') }}</th></tr></thead>
+                    <tbody>
+                        @foreach ($gameCounts as $row)
+                            @foreach (['guest' => __('অতিথি'), 'member' => __('সদস্য')] as $who => $label)
+                                @if ($row[$who])
+                                    <tr><td>{{ $row['name'] }}</td><td>{{ $label }}</td>
+                                        @if ($row['game'] === 'piece')
+                                            <td colspan="4">{{ $n($row[$who]['tap'] ?? 0) }} {{ __('বার টেপা হয়েছে') }}</td>
+                                        @else
+                                            <td>{{ $n($row[$who]['open'] ?? 0) }}</td><td>{{ $n($row[$who]['start'] ?? 0) }}</td><td>{{ $n($row[$who]['finish'] ?? 0) }}</td><td>{{ $n($row[$who]['share'] ?? 0) }}</td>
+                                        @endif
+                                    </tr>
+                                @endif
+                            @endforeach
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+
     {{-- D419: সাপ্তাহিক লড়াই (/khela/lorai/): only reading; names are the players' own and are printed escaped --}}
     <div class="hp-g-box">
         <h2 style="font-size:1.2rem;font-weight:700">{{ __('সাপ্তাহিক লড়াই') }}</h2>
