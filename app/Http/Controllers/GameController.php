@@ -226,7 +226,11 @@ class GameController extends Controller
     {
         $lines = ['দাদু বনাম নাতি: আজ কে জিতবে?', 'পরিবারে আজ কে সেরা? খেলে দেখুন:', 'মা না মেয়ে, আজ কে এগিয়ে?', 'অফিসের গ্রুপে আজ কে পারবেন?', 'বন্ধুরা, আপনি কত পান?', 'ভাই-বোনের লড়াই: আজ কে জিতবে?'];
 
-        return ['dayUrl' => Url::to('/khela/purono/'.$slug.'/'.$date), 'familyLine' => $lines[crc32($date) % count($lines)]];
+        // D450: a signed-in player's shared link carries their invite code (D184), so a friend who comes by a shared
+        // result, joins and plays counts for the player's বন্ধু medal
+        $by = auth()->user() ? '?b='.\App\Support\Invites::code(auth()->user()) : '';
+
+        return ['dayUrl' => Url::to('/khela/purono/'.$slug.'/'.$date).$by, 'familyLine' => $lines[crc32($date) % count($lines)]];
     }
 
     public function practiceIndex()
@@ -251,6 +255,13 @@ class GameController extends Controller
     public function practice(Request $request, string $game, string $date)
     {
         [$name, $from] = self::PRACTICE[$game] ?? abort(404);
+        if ($request->has('b')) {
+            // D450: who shared this link (D184's cookie, 30 days). A redirect, as /bondhu/ does: a guest's page is kept
+            // by Cloudflare without cookies (D65), a redirect is not, and the address stays clean
+            $to = redirect(Url::to('/khela/purono/'.$game.'/'.$date));
+
+            return preg_match('/^[a-z0-9]{8}$/', (string) $request->query('b')) ? $to->withCookie(cookie(\App\Support\Invites::COOKIE, (string) $request->query('b'), 60 * 24 * 30)) : $to;
+        }
         $day = \Illuminate\Support\Carbon::parse($date, 'Asia/Kolkata');
         $today = now('Asia/Kolkata')->startOfDay();
         if ($day->isSameDay($today)) {   // a shared link opened the same day: the live game, with points
@@ -411,7 +422,7 @@ class GameController extends Controller
         $boards = ['today' => GameScores::board('today', $me), 'sweek' => GameScores::board('sweek', $me), 'month' => GameScores::board('month', $me), 'year' => GameScores::board('year', $me)];
         $ids = array_values(array_unique(array_merge(...array_map(fn ($b) => array_column($b['rows'], 'user_id'), array_values($boards)))));
 
-        return view('game-board', ['boards' => $boards, 'me' => $me, 'hall' => GameTitles::hall(), 'marks' => GameTitles::marks(), 'levels' => GameScores::levelNames($ids), 'seo' => new Seo(
+        return view('game-board', ['newcomers' => GameScores::newcomers($me), 'boards' => $boards, 'me' => $me, 'hall' => GameTitles::hall(), 'marks' => GameTitles::marks(), 'levels' => GameScores::levelNames($ids), 'seo' => new Seo(
             title: 'খেলার লিডারবোর্ড: মাসের সেরা, বছরের সেরা',
             description: 'হাতপাখার শব্দ-খেলা, ধাঁধা, শব্দজব্দ আর প্রবাদ পূরণে আজ, এ মাসে আর এ বছরে কারা এগিয়ে; আর আগের মাস ও বছরের সেরাদের নাম।',
             canonical: Url::to('/khela/board'),

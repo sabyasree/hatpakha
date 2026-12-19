@@ -3895,5 +3895,9 @@
     "এখনও কোনো টীকা দেখানো হচ্ছে না।": "No note is shown yet.",
     "ছবিসহ": "with picture",
     "অন্য ভাষায় এই লেখা": "This piece in the other language",
-    "একই বিষয়ে ইংরেজি (বা বাংলা) লেখাটি বেছে দিন। দুই পাতাতেই একে অন্যের লিংক দেখাবে। একটিতে দিলেই হয়।": "Choose the English (or Bengali) piece on the same subject. Each page will link to the other. Setting it on one is enough."
+    "একই বিষয়ে ইংরেজি (বা বাংলা) লেখাটি বেছে দিন। দুই পাতাতেই একে অন্যের লিংক দেখাবে। একটিতে দিলেই হয়।": "Choose the English (or Bengali) piece on the same subject. Each page will link to the other. Setting it on one is enough.",
+    "কত জন খেলছেন (গত ৭ দিন)": "How many are playing (last 7 days)",
+    "প্রতিটি খেলা কত জন খুলেছেন, শুরু করেছেন, শেষ করেছেন আর শেয়ার করেছেন। অতিথি আর সদস্য আলাদা। শুধু মোট সংখ্যা রাখা হয়, কারও নাম বা ঠিকানা নয়। ডেস্কের নিজের খেলা গোনা হয় না।": "How many opened, started, finished and shared each game. Guests and members apart. Only totals are kept, no name or address. The desk's own plays are not counted.",
+    "এখনও কোনো হিসাব জমেনি।": "No counts yet.",
+    "বার টেপা হয়েছে": "taps"
 }

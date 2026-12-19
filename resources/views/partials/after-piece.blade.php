@@ -77,6 +77,9 @@
 
 
 
+{{-- 4a. Today's riddle, one compact card (D450) --}}
+@include('partials.piece-riddle')
+
 {{-- 4b. The first ad (owner, 2026-12-02, D371: never between "পড়ে কেমন লাগল?" and the next piece to read): after the writer,
      "পরের লেখা" and the topic pages, before the comments; a rule and clear space above it. A children's piece keeps its one ad here. --}}
 <div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot :spot="$kids ? 'article_2' : 'article'" :height="250" /></div>

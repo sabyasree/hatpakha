@@ -395,6 +395,41 @@ final class GameScores
         return ['rows' => $rows, 'mine' => $mine, 'count' => $count, 'near' => $near];
     }
 
+    /** D450: a player is "new" for this many days after their first game. */
+    public const NEW_DAYS = 14;
+
+    /**
+     * D450: this week's board among new players only (first game within NEW_DAYS), so a newcomer has a race they can
+     * win while the top of the main board is held by players who score the full 300 every day. Hidden names are left
+     * out, as on every board. @return array{rows: list<array{rank: int, user_id: int, name: string, points: int, days: int, me: bool}>, mine: ?array, count: int}
+     */
+    public static function newcomers(?User $me = null, int $top = 5): array
+    {
+        $week = array_values(array_filter(self::ranking('sweek'), fn ($r) => ! $r['hidden'] && $r['points'] > 0));
+        if (! $week) {
+            return ['rows' => [], 'mine' => null, 'count' => 0];
+        }
+        $from = now('Asia/Kolkata')->subDays(self::NEW_DAYS - 1)->toDateString();
+        $first = DB::table('game_scores')->whereIn('user_id', array_column($week, 'user_id'))->groupBy('user_id')->selectRaw('user_id, min(day) as first_day')->pluck('first_day', 'user_id');
+        $rows = [];
+        $mine = null;
+        $rank = 0;
+        foreach ($week as $r) {
+            if (substr((string) ($first[$r['user_id']] ?? ''), 0, 10) < $from) {
+                continue;
+            }
+            $row = ['rank' => ++$rank, 'user_id' => $r['user_id'], 'name' => $r['name'], 'points' => $r['points'], 'days' => $r['days'], 'me' => $r['user_id'] === $me?->id];
+            if ($row['me']) {
+                $mine = $row;
+            }
+            if (count($rows) < $top) {
+                $rows[] = $row;
+            }
+        }
+
+        return ['rows' => $rows, 'mine' => $mine, 'count' => $rank];
+    }
+
     /** All the points a player ever earned (what the level and the শব্দ-শিকারি badge count). */
     public static function lifetime(User $user): int
     {

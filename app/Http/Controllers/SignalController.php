@@ -71,6 +71,19 @@ class SignalController extends Controller
         return response()->noContent();
     }
 
+    /** D450: a game's step (opened, started, finished, shared), once a day per browser, game and step. Totals only. */
+    public function game(Request $request): Response
+    {
+        $game = (string) $request->input('g');
+        $event = (string) $request->input('e');
+        if (isset(\App\Support\GameCounts::GAMES[$game]) && in_array($event, \App\Support\GameCounts::EVENTS, true)
+            && $this->counted($request, 'gc:'.$event, $game.'|'.now('Asia/Kolkata')->toDateString(), 86400)) {
+            \App\Support\GameCounts::add($game, $event, $request->input('m') === '1');
+        }
+
+        return response()->noContent();
+    }
+
     private function provenPath(Request $request): ?string
     {
         $path = ReaderSignals::path((string) $request->input('p'));
