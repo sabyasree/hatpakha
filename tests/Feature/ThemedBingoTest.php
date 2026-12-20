@@ -14,7 +14,7 @@ class ThemedBingoTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const THEMES = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo'];
+    private const THEMES = Printables::BINGO_THEMES;
 
     public function test_each_theme_is_its_own_page_with_its_words_and_questions(): void
     {

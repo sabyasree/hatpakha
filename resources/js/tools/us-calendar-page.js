@@ -46,9 +46,11 @@ const FAN = (() => {
 export function init(root, h) {
     const data = JSON.parse(root.querySelector('[data-uc-data]').textContent);
     const year = data.year;
+    // D452: a month page (/january-2027-calendar/) draws and prints that month alone; its choices are kept apart from the layout
+    const only = Number.isInteger(data.month) ? data.month - 1 : null;
     const saved = h.store.get(KEY, {}) || {};
     const st = {
-        layout: ['year', 'months', 'both'].includes(saved.layout) ? saved.layout : 'year',
+        layout: only !== null ? 'months' : ['year', 'months', 'both'].includes(saved.layout) ? saved.layout : 'year',
         week: saved.week === 1 ? 1 : 0,
         marks: ['federal', 'all', 'none'].includes(saved.marks) ? saved.marks : 'federal',
         paper: saved.paper === 'a4' ? 'a4' : 'letter',
@@ -167,6 +169,7 @@ export function init(root, h) {
     const land = () => st.layout !== 'year';
     const pagesFor = (layout = st.layout) => {
         const out = [];
+        if (only !== null) return [() => monthPage(only)];
         if (layout !== 'months') out.push(() => yearPage(layout !== 'year'));
         if (layout !== 'year') MONTHS.forEach((_, m) => out.push(() => monthPage(m)));
         return out;
@@ -211,7 +214,7 @@ export function init(root, h) {
         stack.classList.toggle('is-land', isLand);
         scalers = [fitInto(front, first)];
         first.setAttribute('role', 'img');
-        first.setAttribute('aria-label', st.layout === 'months' ? `January ${year}, the first of 12 monthly pages` : `The ${year} calendar on one page`);
+        first.setAttribute('aria-label', only !== null ? `${MONTHS[only]} ${year} on one page` : st.layout === 'months' ? `January ${year}, the first of 12 monthly pages` : `The ${year} calendar on one page`);
         behind.hidden = pages.length < 2;
         if (pages.length > 1) scalers.push(fitInto(behind, pages[1]()));
         for (const b of $$('[data-uc-thumb]')) {
@@ -229,14 +232,14 @@ export function init(root, h) {
         sheetEl.replaceChildren(...Array.from({ length: cells }, (_, i) => el('i', st.marks !== 'none' && (st.layout === 'year' ? i % 5 === 0 : [0, 18, 30].includes(i)) ? 'is-red' : '')));
         const pname = PAPER_NAME[st.paper];
         const counts = { year: `1 page: all of ${year}`, months: `12 pages, January to December ${year}`, both: `13 pages: ${year} on one page, then each month` };
-        $('[data-uc-count]').textContent = counts[st.layout];
+        $('[data-uc-count]').textContent = only !== null ? `1 page: ${MONTHS[only]} ${year}` : counts[st.layout];
         const marksLine = st.marks === 'none' ? 'A blank calendar, no days marked.'
             : st.ink ? 'Federal holidays are circled; a dotted ring marks the day off when a holiday falls on a weekend.'
                 : 'Federal holidays are filled in red; a red ring marks the day off when a holiday falls on a weekend.';
         $('[data-uc-count-sub]').textContent = `${pname}, ${isLand ? 'printed sideways' : 'portrait'}${st.layout !== 'year' ? ', with room to write in every day' : ''}. ${marksLine}`;
-        $('[data-uc-print-label]').textContent = { year: `Print the ${year} calendar`, months: 'Print 12 monthly pages', both: 'Print all 13 pages' }[st.layout];
+        $('[data-uc-print-label]').textContent = only !== null ? `Print ${MONTHS[only]} ${year}` : { year: `Print the ${year} calendar`, months: 'Print 12 monthly pages', both: 'Print all 13 pages' }[st.layout];
         $('[data-uc-mini-sub]').textContent = `${n} page${n > 1 ? 's' : ''}, ${st.paper === 'a4' ? 'A4' : 'Letter'}`;
-        h.store.set(KEY, st);
+        h.store.set(KEY, only !== null ? { ...st, layout: saved.layout } : st);
     }
 
     h.printOnly(printDoc, () => st.paper, () => (land() ? 'landscape' : 'portrait'));

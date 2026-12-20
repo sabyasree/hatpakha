@@ -8,7 +8,7 @@
         'printable-calendar' => 'calendar', 'federal-holidays' => 'holidays', 'bangla-calendar-pdf' => 'calendar-bn',
         'high-school-gpa-calculator' => 'gpa', 'college-gpa-calculator' => 'gpa', 'gpa-calculator' => 'gpa-bn', 'final-grade-calculator' => 'grade',
         'name-tracing-worksheet' => 'tracing', 'passport-photo-2x2' => 'passport', 'photo-signature-resizer' => 'resize',
-        'bingo-card-generator' => 'bingo', 'bridal-shower-bingo' => 'bingo-pink', 'baby-shower-bingo' => 'bingo-sky', 'christmas-bingo' => 'bingo-red', 'classroom-bingo' => 'bingo-class',
+        'bingo-card-generator' => 'bingo', 'bridal-shower-bingo' => 'bingo-pink', 'baby-shower-bingo' => 'bingo-sky', 'christmas-bingo' => 'bingo-red', 'classroom-bingo' => 'bingo-class', 'music-bingo' => 'bingo', 'diwali-bingo' => 'bingo-red', 'durga-puja-bingo' => 'bingo-pink',
         'word-search-maker' => 'wordsearch', 'raffle-ticket-generator' => 'raffle', 'seating-chart-maker' => 'seating', 'classic-poems-and-stories' => 'book',
         'bijoy-converter' => 'swap', 'unicode-to-bijoy' => 'swap', 'bangla-typing' => 'keyboard', 'bangla-typing-test' => 'stopwatch',
         'bangla-text-on-photo' => 'photo', 'bangla-text-fixer' => 'fix', 'bangla-number-to-words' => 'number', 'bangla-word-counter' => 'count',

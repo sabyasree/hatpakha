@@ -44,6 +44,64 @@ class PrintablesController extends Controller
             address: 'printable-calendar-'.$year, crumb: (string) $year, faq: fn (array $faq) => [...$faq, ...self::yearFacts($year)]);   // /printable-calendar/ names the year page as the original
     }
 
+    /**
+     * D452: one month to a page (/january-2027-calendar/): the calendar tool opened on that month, with the month's
+     * federal holidays and the checked Bengali festival days, and questions worked out from the calendar itself.
+     */
+    public function month(int $year, int $month)
+    {
+        abort_unless(in_array($year, Printables::YEARS, true) && $month >= 1 && $month <= 12, 404);
+        $first = \Carbon\CarbonImmutable::create($year, $month, 1);
+        $name = $first->format('F').' '.$year;
+        $in = fn (\Carbon\CarbonInterface $d) => $d->year === $year && $d->month === $month;
+        $federal = array_values(array_filter(UsHolidays::federal($year), fn ($h) => $in($h['date']) || $in($h['observed'])));
+        $other = array_values(array_filter(UsHolidays::other($year), fn ($h) => $in($h['date'])));
+        $festivals = Printables::festivalDays($year, $month);
+        $days = UsHolidays::byDay($year);
+        foreach ($festivals as [$day, $festival]) {
+            $days[$day->toDateString()][] = [$festival, 'festival'];
+        }
+        $at = array_search(Printables::monthSlug($year, $month), array_column(Printables::monthPages(), 2), true);
+        $pages = Printables::monthPages();
+
+        return $this->tool('printable-calendar', $name.' Calendar Printable with Holidays (Free PDF)',
+            'Free printable '.$name.' calendar: one page with room to write in every day, US federal holidays marked. Letter or A4, Sunday or Monday start. No sign-up.',
+            ['year' => $year, 'month' => $month, 'name' => $name, 'first' => $first, 'days' => $days, 'federal' => $federal, 'other' => $other, 'festivals' => $festivals,
+                'prev' => $pages[$at - 1] ?? null, 'next' => $pages[$at + 1] ?? null],
+            address: Printables::monthSlug($year, $month), crumb: $name, view: 'printables.month-calendar',
+            faq: fn (array $faq) => self::monthFacts($first, $federal, $other, $festivals));
+    }
+
+    /** A month page's questions, each answered from the calendar, the holiday rules and the checked festival days. */
+    private static function monthFacts(\Carbon\CarbonImmutable $first, array $federal, array $other, array $festivals): array
+    {
+        $name = $first->format('F Y');
+        $last = $first->endOfMonth();
+        $weekdays = 0;
+        for ($d = $first; $d->lte($last); $d = $d->addDay()) {
+            $weekdays += $d->isWeekday() ? 1 : 0;
+        }
+        $off = array_filter($federal, fn ($h) => $h['observed']->month === $first->month && $h['observed']->year === $first->year && $h['observed']->isWeekday());
+        $list = fn (array $hs) => implode('; ', array_map(fn ($h) => $h['name'].' on '.$h['date']->format('l, F j').($h['observed']->eq($h['date']) ? '' : ' (day off: '.$h['observed']->format('l, F j, Y').')'), $hs));
+        $faq = [
+            ['What day of the week does '.$name.' start on?', $first->format('F').' 1, '.$first->year.' is a '.$first->format('l').'. The month has '.$last->day.' days and ends on a '.$last->format('l').'.'],
+            ['What are the holidays in '.$name.'?', ($federal
+                ? 'Federal holiday'.(count($federal) > 1 ? 's' : '').' in '.$name.': '.$list($federal).'.'
+                : 'There is no US federal holiday in '.$name.'.')
+                .($other ? ' Other popular days: '.implode('; ', array_map(fn ($h) => $h['name'].' on '.$h['date']->format('l, F j'), $other)).'.' : '')],
+            ['How many working days are in '.$name.'?', $name.' has '.$weekdays.' weekdays (Monday to Friday)'.($off
+                ? '. With '.count($off).' federal holiday'.(count($off) > 1 ? 's' : '').' off, that leaves '.($weekdays - count($off)).' working days for federal offices.'
+                : ' and no federal day off, so '.$weekdays.' working days.')],
+        ];
+        if ($festivals) {
+            $faq[] = ['Which Bengali festivals are in '.$name.'?', implode('; ', array_map(fn ($f) => $f[1].' on '.$f[0]->format('l, F j'), $festivals))
+                .'. These are the days in Kolkata, India; in the USA the puja time can begin on the evening before, so check the festival\'s page for the time in your zone.'];
+        }
+        $faq[] = ['How do I print the '.$name.' calendar?', 'Choose the paper (US Letter or A4) and the first day of the week, then press Print '.$first->format('F').'. The page prints sideways (landscape) at 100% scale. To keep a PDF, choose "Save as PDF" as the printer.'];
+
+        return $faq;
+    }
+
     public function holidays(int $year)
     {
         abort_unless(in_array($year, Printables::YEARS, true), 404);
