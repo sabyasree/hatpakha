@@ -7,7 +7,7 @@
      lists first, its h1, lead and guide. D433: the page in the tool pages' new look ("quiet bench, loud paper"). --}}
 @php
     $lists = (require resource_path('printables/bingo-card-generator.php'))['lists'];
-    $themes = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo'];
+    $themes = \App\Support\Printables::BINGO_THEMES;
     $theme = in_array($slug, $themes, true) ? $words : null;
     if ($theme) {
         // the theme's own lists, then the generator's lists it names ('first'), then the rest; its start list leads

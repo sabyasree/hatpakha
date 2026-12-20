@@ -140,6 +140,9 @@ Route::controller(\App\Http\Controllers\PrintablesController::class)->group(func
     Route::get('/bingo-card-generator', 'bingo');
     Route::get('/word-search-maker', 'wordSearch');
     Route::get('/classic-poems-and-stories', 'classics');
+    foreach (\App\Support\Printables::monthPages() as [$y, $m, $monthSlug]) {   // D452: /january-2027-calendar/ and the rest
+        Route::get('/'.$monthSlug, 'month')->defaults('year', $y)->defaults('month', $m);
+    }
     foreach (\App\Support\Printables::OWN_WORDS as $own) {   // D432: one fixed address each, like the classics below
         Route::get('/'.$own, 'page')->defaults('slug', $own);
     }

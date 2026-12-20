@@ -714,5 +714,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D449 (2026-12-19): the home page পাঠকের কলম slot is filled between Saturday evening and Monday morning
 - [x] D450 (2026-12-20): games: riddle under each piece, play counts for guests and members (desk), newcomers' list, share links credit the player, first-day account offer
 - [x] D451 (2026-12-20): ™ beside the header logo and a trademark line in the footer (applied for, not registered: no ®)
+- [x] D452 (2026-12-20): music, Diwali and Durga Puja bingo; five bank letters (passbook, branch transfer, ATM card, KYC, loan NOC); a printable page for each month of 2026–2028
+- [ ] Owner: check in Google Keyword Planner (India): "wb da calculator", "ropa 2019 pay fixation calculator", "ডিএ ক্যালকুলেটর"; then decide between the DA calculator and the land-unit converter
+- [ ] Look at Search Console in a month for the new bingo, bank-letter and month pages
 - [ ] Owner: after publishing the Bengali Vidyasagar piece, open it in /desk and choose the English piece under "অন্য ভাষায় এই লেখা"
 - [ ] Look at Search Console again in mid-January: Saraswati Puja 2027 pages, the word pages, and USA clicks

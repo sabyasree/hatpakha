@@ -94,6 +94,14 @@
         </div>
         <p class="mt-3"><a href="{{ \App\Support\Printables::url('federal-holidays-'.$year) }}" class="tl-next">All {{ $year }} holidays, with Easter, Mother's Day and more →</a></p>
 
+        {{-- D452: a page for each month, for people who want one month only --}}
+        <h2 class="tl-h2" id="months">{{ $year }} calendar, month by month</h2>
+        <ul class="flex max-w-[46rem] flex-wrap gap-x-5 gap-y-2" data-month-list>
+            @for ($m = 1; $m <= 12; $m++)
+                <li><a href="{{ \App\Support\Printables::url(\App\Support\Printables::monthSlug($year, $m)) }}" class="underline decoration-rule underline-offset-4 hover:text-red-dark">{{ \Carbon\CarbonImmutable::create($year, $m, 1)->format('F') }}</a></li>
+            @endfor
+        </ul>
+
         @include('printables.partials.faq')
 
         <script type="application/json" data-uc-data>{!! json_encode(['year' => $year, 'days' => $days], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) !!}</script>

@@ -96,6 +96,25 @@ final class Printables
             'what' => 'Printable bingo for the classroom: sight words, math facts or your own vocabulary, one different card per student.',
             'group' => 'Games',
         ],
+        // D452: three more themes; the two festival ones are not offered by the big bingo sites
+        'music-bingo' => [
+            'name' => 'Music Bingo',
+            'short' => 'Music bingo',
+            'what' => 'Printable music bingo cards with 50 well-known song titles, or your own playlist, every card different.',
+            'group' => 'Games',
+        ],
+        'diwali-bingo' => [
+            'name' => 'Diwali Bingo',
+            'short' => 'Diwali bingo',
+            'what' => 'Printable Diwali bingo cards with festival words: diyas, rangoli, sweets and more, for a class, family or party.',
+            'group' => 'Games',
+        ],
+        'durga-puja-bingo' => [
+            'name' => 'Durga Puja Bingo',
+            'short' => 'Durga Puja bingo',
+            'what' => 'Printable Durga Puja bingo cards with the words of the festival, from dhak to bhog, for a puja association or family.',
+            'group' => 'Games',
+        ],
         'raffle-ticket-generator' => [
             'name' => 'Raffle Ticket Generator',
             'short' => 'Raffle tickets',
@@ -132,12 +151,18 @@ final class Printables
         'baby-shower-bingo' => ['bridal-shower-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
         'christmas-bingo' => ['classroom-bingo', 'bingo-card-generator', 'word-search-maker'],
         'classroom-bingo' => ['seating-chart-maker', 'word-search-maker', 'name-tracing-worksheet'],
+        'music-bingo' => ['christmas-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
+        'diwali-bingo' => ['durga-puja-bingo', 'bingo-card-generator', 'printable-calendar'],
+        'durga-puja-bingo' => ['diwali-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
         'raffle-ticket-generator' => ['bingo-card-generator', 'bridal-shower-bingo', 'baby-shower-bingo'],
         'seating-chart-maker' => ['classroom-bingo', 'word-search-maker', 'name-tracing-worksheet'],
     ];
 
     /** D432: the pages whose title and description live in their own words file (resources/printables/{slug}.php). */
-    public const OWN_WORDS = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo', 'raffle-ticket-generator', 'seating-chart-maker'];
+    public const OWN_WORDS = [...self::BINGO_THEMES, 'raffle-ticket-generator', 'seating-chart-maker'];
+
+    /** The themed bingo pages (D432; D452 adds music, Diwali and Durga Puja): the generator opened on the theme's own words. */
+    public const BINGO_THEMES = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo', 'music-bingo', 'diwali-bingo', 'durga-puja-bingo'];
 
     /** Every top-level address these pages own, so a piece can never take one (Post::saving). */
     public static function reservedSlugs(): array
@@ -145,6 +170,7 @@ final class Printables
         return [self::HUB, ...array_keys(self::LIST),
             ...array_map(fn ($y) => 'printable-calendar-'.$y, self::YEARS),
             ...array_map(fn ($y) => 'federal-holidays-'.$y, self::YEARS),
+            ...array_map(fn ($p) => $p[2], self::monthPages()),
             ...Classics::slugs()];
     }
 
@@ -200,9 +226,58 @@ final class Printables
      */
     public static function sitemapUrls(): array
     {
+        $now = now('America/New_York');
         return array_merge([self::url()], array_map(fn ($s) => self::url($s), array_diff(array_keys(self::LIST), ['federal-holidays', 'printable-calendar'])),
             array_map(fn ($y) => self::url('printable-calendar-'.$y), self::YEARS),
             array_map(fn ($y) => self::url('federal-holidays-'.$y), self::YEARS),
+            array_map(fn ($p) => self::url($p[2]), array_values(array_filter(self::monthPages(), fn ($p) => sprintf('%d-%02d', $p[0], $p[1]) >= $now->format('Y-m')))),
             array_map(fn ($s) => self::url($s), Classics::slugs()));
+    }
+
+    /**
+     * D452: a page for each month of each calendar year (/january-2027-calendar/): [year, month 1-12, slug]. The address
+     * of a past month stays; only the sitemap leaves it out.
+     */
+    public static function monthPages(): array
+    {
+        $out = [];
+        foreach (self::YEARS as $y) {
+            for ($m = 1; $m <= 12; $m++) {
+                $out[] = [$y, $m, self::monthSlug($y, $m)];
+            }
+        }
+
+        return $out;
+    }
+
+    public static function monthSlug(int $year, int $month): string
+    {
+        return strtolower(\Carbon\CarbonImmutable::create($year, $month, 1)->format('F')).'-'.$year.'-calendar';
+    }
+
+    /**
+     * The Bengali festival days of a month, from the checked times only (D302/D304): [[day, English name, the festival's
+     * English page], ...]. The day is the day in Kolkata, as on the festival pages; a festival whose year has no page yet
+     * is left out.
+     */
+    public static function festivalDays(int $year, int $month): array
+    {
+        $out = [];
+        $live = [];
+        $rows = \App\Models\FestivalTime::where('status', 'verified')->whereYear('day', $year)->whereMonth('day', $month)->orderBy('day')->orderBy('position')->get();
+        foreach ($rows as $t) {
+            if (! isset(FestivalPlan::PAGES[$t->festival])) {
+                continue;
+            }
+            $live[$t->festival.$t->cycle] ??= FestivalPlan::yearRows($t->festival, (int) $t->cycle) !== null;
+            $many = count(FestivalPlan::FESTIVALS[$t->festival][2]) > 1;
+            if (! $live[$t->festival.$t->cycle] || ($many && ! isset(FestivalEnglish::LABELS[$t->label]))) {
+                continue;
+            }
+            $name = $many ? FestivalEnglish::label($t->label) : FestivalPlan::PAGES[$t->festival][1];
+            $out[$t->day->toDateString().$name] = [\Carbon\CarbonImmutable::parse($t->day->toDateString()), $name, FestivalEnglish::url($t->festival, (int) $t->cycle)];
+        }
+
+        return array_values($out);
     }
 }
