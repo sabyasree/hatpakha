@@ -12,7 +12,7 @@
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
-    <article class="tl-page" data-tool="invitation">
+    <article class="tl-page" data-tool="invitation" @isset($preset['occasion']) data-inv-preset="{{ $preset['occasion'] }}" @endisset>   {{-- D455: a page for one occasion opens with it chosen --}}
         <x-side-ad :wide="true" />
         @include('tools.partials.head', ['h1More' => 'বিয়ে, অন্নপ্রাশন, জন্মদিনের কার্ড',
             'lead' => 'অনুষ্ঠান বেছে নাম, দিন আর ঠিকানা লিখুন, পছন্দের নকশা নিন: কার্ডের ছবি WhatsApp-এ পাঠান বা ছেপে নিন।',
@@ -54,7 +54,7 @@
             <x-tool.section n="১" title="অনুষ্ঠান আর নাম">
                 <x-tool.field for="inv-occasion" label="কোন অনুষ্ঠান">
                     <select id="inv-occasion" data-inv-occasion-select class="tl-input">
-                        @foreach ($occasions as $k => $label)<option value="{{ $k }}" data-inv-occasion="{{ $k }}" @selected($loop->first)>{{ $label }}</option>@endforeach
+                        @foreach ($occasions as $k => $label)<option value="{{ $k }}" data-inv-occasion="{{ $k }}" @selected(isset($preset['occasion']) ? $k === $preset['occasion'] : $loop->first)>{{ $label }}</option>@endforeach
                     </select>
                 </x-tool.field>
                 <x-tool.field for="inv-names" label="পাত্র ও পাত্রীর নাম" data-inv-names-field>

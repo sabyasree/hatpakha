@@ -15,7 +15,7 @@
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
-    <article class="tl-page" data-tool="gpa">
+    <article class="tl-page" data-tool="gpa" @isset($preset['mode']) data-gpa-preset="{{ $preset['mode'] }}" @endisset>   {{-- D455: the SSC, HSC or CGPA page opens on its own kind --}}
         <x-side-ad :wide="true" />
         @include('tools.partials.head', ['h1More' => 'এসএসসি, এইচএসসি ও সিজিপিএ',
             'lead' => 'প্রতিটি বিষয়ের নম্বর বা গ্রেড দিন: জিপিএ সঙ্গে সঙ্গে, চতুর্থ বিষয়ের বাড়তি পয়েন্টসহ। বিশ্ববিদ্যালয়ের সিজিপিএ ক্রেডিট ধরে।',
@@ -46,10 +46,10 @@
 
             <noscript><p class="font-bold text-red">এই হিসাব আপনার ব্রাউজারে হয়; জাভাস্ক্রিপ্ট চালু করুন। নিচের গ্রেডের তালিকা দেখে হাতেও হিসাব করা যায়।</p></noscript>
 
-            <x-tool.segmented name="gpa-mode" label="কোন হিসাব" :options="['ssc' => 'এসএসসি / এইচএসসি', 'uni' => 'বিশ্ববিদ্যালয়']" value="ssc" data-gpa-mode />
+            <x-tool.segmented name="gpa-mode" label="কোন হিসাব" :options="['ssc' => 'এসএসসি / এইচএসসি', 'uni' => 'বিশ্ববিদ্যালয়']" :value="$preset['mode'] ?? 'ssc'" data-gpa-mode />
 
             {{-- SSC / HSC --}}
-            <div data-gpa-panel="ssc">
+            <div data-gpa-panel="ssc" @if (($preset['mode'] ?? 'ssc') !== 'ssc') hidden @endif>
                 <x-tool.section n="১" title="আবশ্যিক বিষয়">
                     <p class="tl-hint mb-3">প্রতিটি বিষয়ে নম্বর (০–১০০) লিখুন, নয়তো গ্রেড বেছে নিন। নম্বর দিলে গ্রেড নিজে বসে যায়। বিষয় কম-বেশি হলে সারি যোগ করুন বা বাদ দিন।</p>
                     <div aria-hidden="true" class="gp-cols gp-ssc"><span>বিষয়</span><span>নম্বর</span><span>গ্রেড</span></div>
@@ -63,7 +63,7 @@
             </div>
 
             {{-- University --}}
-            <div data-gpa-panel="uni" hidden>
+            <div data-gpa-panel="uni" @if (($preset['mode'] ?? 'ssc') !== 'uni') hidden @endif>
                 <x-tool.section n="১" title="এই সেমিস্টারের কোর্স">
                     <p class="tl-hint mb-3">প্রতিটি কোর্সের ক্রেডিট আর নম্বর (শতকরা, ০–১০০) বা গ্রেড দিন। কোর্সের নাম না দিলেও চলে।</p>
                     <ol class="gp-rows" data-gpa-rows="uni"></ol>

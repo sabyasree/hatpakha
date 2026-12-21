@@ -5,7 +5,7 @@
     $P = \App\Support\Printables::class;
     $popular = ['bingo-card-generator' => 'Numbers or your own words', 'raffle-ticket-generator' => 'Numbered, with a stub', 'printable-calendar' => 'A year or a month a page', 'seating-chart-maker' => 'Rows or groups, mixed at random'];
     // the groups in the order people look for them (the Keyword Planner check of 15 Dec 2026: games and events lead)
-    $order = ['Games' => 'Bingo, word search', 'School' => 'Grades and classrooms', 'Calendars' => 'With US holidays', 'Events' => 'Raffles and parties', 'Kids' => 'Worksheets', 'Everyday' => 'Photos', 'Reading' => 'Study guides'];
+    $order = ['Games' => 'Bingo, word search', 'South Asian celebrations' => 'Bingo for weddings and festivals', 'Holidays and seasons' => 'Bingo for the year\'s occasions', 'School' => 'Grades and classrooms', 'Calendars' => 'With US holidays', 'Events' => 'Raffles and parties', 'Kids' => 'Worksheets', 'Everyday' => 'Photos', 'Reading' => 'Study guides'];
     $groups = collect($P::LIST)->groupBy('group', true)->sortBy(fn ($v, $g) => array_search($g, array_keys($order), true) === false ? 99 : array_search($g, array_keys($order), true));
     $id = fn ($g) => 'g-'.\Illuminate\Support\Str::slug($g);
 @endphp

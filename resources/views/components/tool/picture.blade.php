@@ -9,6 +9,8 @@
         'high-school-gpa-calculator' => 'gpa', 'college-gpa-calculator' => 'gpa', 'gpa-calculator' => 'gpa-bn', 'final-grade-calculator' => 'grade',
         'name-tracing-worksheet' => 'tracing', 'passport-photo-2x2' => 'passport', 'photo-signature-resizer' => 'resize',
         'bingo-card-generator' => 'bingo', 'bridal-shower-bingo' => 'bingo-pink', 'baby-shower-bingo' => 'bingo-sky', 'christmas-bingo' => 'bingo-red', 'classroom-bingo' => 'bingo-class', 'music-bingo' => 'bingo', 'diwali-bingo' => 'bingo-red', 'durga-puja-bingo' => 'bingo-pink',
+        'mehndi-bingo' => 'bingo-red', 'sangeet-bingo' => 'bingo-pink', 'indian-wedding-bingo' => 'bingo-red', 'holi-bingo' => 'bingo-pink', 'eid-bingo' => 'bingo-sky', 'desi-baby-shower-bingo' => 'bingo-sky',
+        'valentines-bingo' => 'bingo-pink', 'easter-bingo' => 'bingo-sky', 'st-patricks-day-bingo' => 'bingo', 'new-years-eve-bingo' => 'bingo', 'football-bingo' => 'bingo-red', 'road-trip-bingo' => 'bingo-sky',
         'word-search-maker' => 'wordsearch', 'raffle-ticket-generator' => 'raffle', 'seating-chart-maker' => 'seating', 'classic-poems-and-stories' => 'book',
         'bijoy-converter' => 'swap', 'unicode-to-bijoy' => 'swap', 'bangla-typing' => 'keyboard', 'bangla-typing-test' => 'stopwatch',
         'bangla-text-on-photo' => 'photo', 'bangla-text-fixer' => 'fix', 'bangla-number-to-words' => 'number', 'bangla-word-counter' => 'count',

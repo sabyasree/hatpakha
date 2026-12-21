@@ -309,6 +309,11 @@
                     <p class="border-t-2 border-rule px-4 py-3 text-sm font-semibold text-sky-night">জমা দিলে {{ \App\Support\Review::REPLY_TEXT }} ই-মেলে জানাই।@if ($replyLine = \App\Support\WriterJourney::replyLine()) <span data-reply-time>{{ $replyLine }}।</span>@endif লেখা নিজে থেকেই সেভ হতে থাকে; পরে এসে শেষ করতে পারেন।</p>
                 </div>
                 <p data-error="body" hidden class="mt-2 text-sm font-bold text-red" role="alert">লেখাটি এখনও ফাঁকা।</p>
+                {{-- D455: the tools a writer needs at this very point; each opens in a new tab so the form is not left --}}
+                <p data-writing-tools class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink2"><span>লেখা তৈরিতে কাজে লাগবে:</span>
+                    <a href="{{ \App\Support\Tools::url('bijoy-converter') }}" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">বিজয়ের লেখা ইউনিকোডে</a>
+                    <a href="{{ \App\Support\Tools::url('bangla-typing') }}" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">ইংরেজি অক্ষরে বাংলা টাইপ</a>
+                    <a href="{{ \App\Support\Tools::url('bangla-text-fixer') }}" target="_blank" rel="noopener" class="font-bold underline underline-offset-4">PDF থেকে কপি করা ভাঙা লেখা ঠিক করা</a></p>
 
                 {{-- 3. A picture, Instagram-style: one big tap area, the photo shows at once --}}
                 <div class="mt-6">

@@ -820,3 +820,15 @@ if (calRoot && !calWhere) {
     printOnly(printCopy, () => st.paper);
     press();
 }
+
+// D455: when the address holds the reader's own result (a date, a number, a birthday), "লিংক কপি" copies that address,
+// so the friend opens the same answer. Runs before app.js reads data-copy (capture phase). Nothing is sent anywhere.
+document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-tool-share] [data-copy]');
+    if (!b) return;
+    const q = new URLSearchParams(location.search);
+    if (['date', 'n', 'dob', 'sal', 'on'].some((k) => q.get(k))) {
+        ['utm_source', 'utm_medium', 'utm_campaign', 'fbclid'].forEach((k) => q.delete(k));
+        b.dataset.copy = location.origin + location.pathname + '?' + q.toString();
+    }
+}, true);
