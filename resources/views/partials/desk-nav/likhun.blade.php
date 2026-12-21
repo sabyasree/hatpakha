@@ -39,8 +39,11 @@
                 <li><a href="{{ Url::to('/account/writings') }}{{ $lkAcct['act'] > 0 ? '?status=action' : '' }}" class="{{ $lkRow }}">{{ __('আমার জমা দেওয়া লেখা') }}
                     @if ($lkAcct['act'] > 0)<span class="flex-none rounded-full bg-red px-2 text-sm font-extrabold text-white">{{ \App\Support\Bn::num((string) $lkAcct['act']) }}<span class="sr-only"> {{ __('টি লেখায় সম্পাদকের নতুন কথা') }}</span></span>@endif</a></li>
             @endif
+            @if ($lkAcct && $lkAcct['author'] && $lkAcct['author']->published_count > 0)
+                <li><a href="{{ Url::to('/adda/lekhok') }}" class="{{ $lkRow }}">{{ __('লেখকের আড্ডা') }}</a></li>
+            @endif
             <li><a href="{{ Url::to('/submissions') }}" class="{{ $lkRow }}">{{ __('লেখা পাঠানোর নিয়ম') }}</a></li>
-            <li><a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lkRow }}">{{ __('লেখকদের জন্য হাতপাখা') }}</a></li>
+            <li><a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lkRow }}">{{ __('হাতপাখায় কী কী আছে') }}</a></li>
             <li><a href="{{ Url::to('/bangla-typing') }}" class="{{ $lkRow }}">{{ __('বাংলা টাইপিং') }}</a></li>
             <li><a href="{{ \App\Support\Tools::url() }}" class="{{ $lkRow }}">{{ __('বাংলা টুলস') }}</a></li>
         </ul>

@@ -49,10 +49,10 @@
                 @endif
                 @if ($lAcct && $lAcct['author'] && $lAcct['author']->published_count > 0)
                     {{-- D420: the writers-only room --}}
-                    <a href="{{ Url::to('/adda') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 5h16v11H9l-5 4z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('লেখকের আড্ডা') }}<span class="block text-sm font-medium text-ink2">{{ __('অন্য লেখকদের সঙ্গে কথা বলুন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+                    <a href="{{ Url::to('/adda/lekhok') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 5h16v11H9l-5 4z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('লেখকের আড্ডা') }}<span class="block text-sm font-medium text-ink2">{{ __('অন্য লেখকদের সঙ্গে কথা বলুন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
                 @endif
                 <a href="{{ Url::to('/submissions') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('লেখা পাঠানোর নিয়ম') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lRow }} border-b-0">{!! $lIcon('<circle cx="12" cy="9" r="5"/><path d="M9 13l-1 8 4-2 4 2-1-8"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('লেখকদের জন্য হাতপাখা') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                <a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lRow }} border-b-0">{!! $lIcon('<circle cx="12" cy="9" r="5"/><path d="M9 13l-1 8 4-2 4 2-1-8"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('হাতপাখায় কী কী আছে') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
             </div>
         </div>
     </section>

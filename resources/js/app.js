@@ -558,10 +558,59 @@ window.addEventListener('appinstalled', () => {
     hpInstallButtons().forEach((b) => { if (b.tagName === 'BUTTON') b.hidden = true; });
 });
 
+// D453 (owner: "for new users, make a popup to let them know what is there in hatpakha"; UX review): a small welcome
+// card for a new browser. Never on the first page opened, never on a piece, a game being played or a form, never while
+// another card is up; shown once. Readers who were here before this was built are marked as having seen it.
+let hpWelcomeDue = false;
+(() => {
+    const card = document.querySelector('[data-welcome]');
+    if (!card || hpStore.get('hp.welcome')) return;
+    if (Number(hpStore.get('hp.views') || 0) >= 3 || hpStore.get('hp.lastRead') || hpStore.get('hp.read') || hpStandalone()) { hpStore.set('hp.welcome', '1'); return; }
+    const views = Number(hpStore.get('hp.w.views') || 0) + 1;
+    hpStore.set('hp.w.views', String(views));
+    const p = location.pathname;
+    if (views < 2 || Number(hpStore.get('hp.w.views') || 0) !== views) return;   // the first page, or a browser that keeps nothing (it would repeat)
+    if (document.querySelector('[data-reading]') || /^\/(submit|login|register|forgot-password|account|adda|boi|kolom|app)(\/|$)/.test(p) || (p.startsWith('/khela/') && !p.startsWith('/khela/aaj'))) return;
+    hpWelcomeDue = true;
+    const say = (name, item) => { try { window.gtag?.('event', name, item ? { item } : {}); } catch (e) { /* no analytics */ } };
+    const done = (name, item) => { card.hidden = true; hpStore.set('hp.welcome', '1'); say(name, item); };
+    setTimeout(() => {
+        if (document.querySelector('[data-install]:not([hidden]), [data-push-ask]:not([hidden]), [data-later]:not([hidden]), [data-sheet]:not([hidden]), [data-kolom-dialog]:not([hidden]), [data-badge-dialog]:not([hidden])')) { hpWelcomeDue = false; return; }
+        card.hidden = false;
+        hpStore.set('hp.welcome', '1');   // once: if ignored, it is gone on the next page
+        say('welcome_shown');
+    }, 6000);
+    card.querySelector('[data-welcome-close]').addEventListener('click', () => done('welcome_dismiss'));
+    card.querySelector('[data-welcome-ok]').addEventListener('click', () => done('welcome_dismiss'));
+    card.querySelectorAll('[data-welcome-item]').forEach((a) => a.addEventListener('click', () => done('welcome_click', a.dataset.welcomeItem)));
+})();
+
+// D453 (UX review): one new thing at a time is marked "নতুন" in the "আরও" sheet, with a dot on its tab, until the reader
+// opens the sheet (the dot) or visits the new page (the mark), or the date passes.
+(() => {
+    const item = document.querySelector('[data-news-item]');
+    if (!item) return;
+    const id = item.dataset.newsItem;
+    if (location.pathname.startsWith(item.dataset.newsPath)) hpStore.set('hp.news', id);
+    if (hpStore.get('hp.news') === id || Date.now() > Date.parse(item.dataset.newsUntil + 'T23:59:59+05:30')) return;
+    item.querySelector('[data-news-pill]').hidden = false;
+    item.addEventListener('click', () => { hpStore.set('hp.news', id); try { window.gtag?.('event', 'news_click', { item: id }); } catch (e) { /* no analytics */ } });
+    if (hpStore.get('hp.news.dot') === id) return;
+    document.querySelectorAll('[data-sheet-open="more"]').forEach((tab) => {
+        const dot = document.createElement('span');
+        dot.className = 'absolute left-1/2 top-2.5 ml-2 h-2.5 w-2.5 rounded-full border-2 border-paper bg-red';
+        dot.setAttribute('aria-hidden', 'true');
+        tab.classList.add('relative');
+        tab.appendChild(dot);
+        tab.addEventListener('click', () => { dot.remove(); hpStore.set('hp.news.dot', id); }, { once: true });
+    });
+})();
+
 // "Keep Hatpakha on your phone": phones only, from the third page a reader opens, and not again for 30 days after "পরে".
 (() => {
     const box = document.querySelector('[data-install]');
     if (!box || hpStandalone() || !window.matchMedia('(max-width: 767px)').matches || location.pathname.startsWith('/app')) return;
+    if (hpWelcomeDue) return;   // D453: never together with the welcome card
     // D328: never over a game being played (it covered the অক্ষরজাল grid); the games' hub page may still show it
     if (location.pathname.startsWith('/khela/') && !location.pathname.startsWith('/khela/aaj')) return;
     const views = Number(hpStore.get('hp.views') || 0) + 1;
@@ -1065,6 +1114,97 @@ document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('clic
     dialog.querySelector('[data-badge-download]').addEventListener('click', download);
     dialog.querySelector('[data-badge-send]').addEventListener('click', async () => {
         const f = await new Promise((ok) => canvas.toBlob((b) => ok(b ? new File([b], 'hatpakha-badge.png', { type: 'image/png' }) : null), 'image/png'));
+        if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text }); } catch (e) { /* closed */ } return; }
+        if (navigator.share) { try { await navigator.share({ text }); } catch (e) { /* closed */ } return; }
+        download();
+    });
+})();
+
+// D453 (owner: "more share options, which will share this as a card"): a picked entry of পাঠকের কলম as a picture card.
+// Drawn on a canvas in logo colours with our own fonts, then shared with the phone's share sheet, saved, or sent by link.
+(() => {
+    const dialog = document.querySelector('[data-kolom-dialog]');
+    if (!dialog) return;
+    const canvas = dialog.querySelector('[data-kolom-canvas]');
+    const msg = dialog.querySelector('[data-kolom-msg]');
+    let text = '';
+    let url = '';
+    let opener = null;
+    const close = () => { dialog.hidden = true; document.documentElement.style.overflow = ''; opener?.focus?.(); };
+    // lines that fit the width: by words, keeping the writer's own line breaks
+    const wrap = (g, body, max) => body.split(/\n/).flatMap((para) => {
+        const out = [];
+        let line = '';
+        para.split(/\s+/).filter(Boolean).forEach((w) => {
+            const next = line ? line + ' ' + w : w;
+            if (g.measureText(next).width > max && line) { out.push(line); line = w; } else line = next;
+        });
+        out.push(line);
+        return out;
+    });
+    const draw = async ({ theme, body, name }) => {
+        const g = canvas.getContext('2d');
+        const W = 1080;
+        try { await Promise.all([document.fonts.load("600 60px 'Noto Serif Bengali'", body), document.fonts.load("800 48px 'Anek Bangla'", theme + name), document.fonts.load("64px 'Galada'", 'হাতপাখা পাঠকের কলম')]); } catch (e) { /* the phone's own Bengali font */ }
+        g.fillStyle = '#13212C'; g.fillRect(0, 0, W, W);
+        g.fillStyle = '#CB1B32'; g.fillRect(64, 64, W - 96, W - 96);            // the red offset shadow
+        g.fillStyle = '#FFFBF4'; g.fillRect(40, 40, W - 96, W - 96);            // the paper
+        g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+        g.fillStyle = '#CB1B32'; g.font = "58px 'Galada', 'Anek Bangla', sans-serif"; g.fillText('পাঠকের কলম', 96, 150);
+        g.fillStyle = '#13212C'; g.font = "800 40px 'Anek Bangla', sans-serif";
+        let th = 'বিষয়: ' + theme;
+        while (g.measureText(th).width > W - 250 && th.length > 8) th = th.slice(0, -2).trimEnd() + '…';
+        g.fillText(th, 96, 214);
+        g.fillStyle = '#CB1B32'; g.font = "800 150px 'Noto Serif Bengali', serif"; g.fillText('“', 88, 370);
+        // the largest letters with which the whole entry fits; a very long letter is cut with "…" and the page has the rest
+        const top = 330, bottom = 800, width = W - 250;
+        let lines = [], size = 68, lh = 0;
+        for (const s of [68, 58, 50, 43, 37, 32, 28]) {
+            size = s; lh = Math.round(s * 1.62);
+            g.font = `600 ${s}px 'Noto Serif Bengali', 'Anek Bangla', serif`;
+            lines = wrap(g, body, width);
+            if (lines.length * lh <= bottom - top) break;
+        }
+        const fit = Math.floor((bottom - top) / lh);
+        if (lines.length > fit) { lines = lines.slice(0, fit); lines[fit - 1] = lines[fit - 1].replace(/.{0,3}$/u, '…'); }
+        g.fillStyle = '#13212C';
+        const y0 = top + Math.max(0, (bottom - top - lines.length * lh) / 2) + size;
+        lines.forEach((l, i) => g.fillText(l, 130, y0 + i * lh));
+        g.font = "800 46px 'Anek Bangla', sans-serif";
+        let who = '— ' + name;
+        while (g.measureText(who).width > W - 250 && who.length > 8) who = who.slice(0, -2).trimEnd() + '…';
+        g.fillText(who, 130, 880);
+        g.fillStyle = '#CB1B32'; g.font = "56px 'Galada', 'Anek Bangla', sans-serif"; g.fillText('হাতপাখা', 96, 968);
+        g.fillStyle = '#13212C'; g.font = "600 30px 'Anek Bangla', sans-serif"; g.textAlign = 'right'; g.fillText('hatpakha.com/kolom', W - 96, 962);
+        g.textAlign = 'left';
+    };
+    document.querySelectorAll('[data-kolom-share]').forEach((btn) => btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        opener = btn; msg.textContent = '';
+        const { theme, body, name } = btn.dataset;
+        url = btn.dataset.url;
+        const flat = body.replace(/\s+/g, ' ');
+        text = '“' + (flat.length > 300 ? flat.slice(0, 299) + '…' : flat) + '” — ' + name + '\nহাতপাখার পাঠকের কলম: ' + url;
+        dialog.querySelector('[data-kolom-wa]').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+        dialog.querySelector('[data-kolom-fb]').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+        dialog.hidden = false; document.documentElement.style.overflow = 'hidden';
+        await draw({ theme, body, name });
+        dialog.querySelector('[data-kolom-send]').focus();
+    }));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
+    dialog.querySelector('[data-kolom-close]').addEventListener('click', close);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dialog.hidden) close(); });
+    const download = () => {
+        const a = document.createElement('a');
+        a.download = 'hatpakha-kolom.png'; a.href = canvas.toDataURL('image/png'); a.click();
+        msg.textContent = msg.dataset.done;
+    };
+    dialog.querySelector('[data-kolom-download]').addEventListener('click', download);
+    dialog.querySelector('[data-kolom-copy]').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); msg.textContent = msg.dataset.copied; } catch (e) { prompt('', url); }
+    });
+    dialog.querySelector('[data-kolom-send]').addEventListener('click', async () => {
+        const f = await new Promise((ok) => canvas.toBlob((b) => ok(b ? new File([b], 'hatpakha-kolom.png', { type: 'image/png' }) : null), 'image/png'));
         if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text }); } catch (e) { /* closed */ } return; }
         if (navigator.share) { try { await navigator.share({ text }); } catch (e) { /* closed */ } return; }
         download();

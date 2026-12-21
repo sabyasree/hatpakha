@@ -194,7 +194,7 @@
         $tabs = [
             [__('হোম'), url('/').'/', request()->is('/'), 'home'],
             [__('পড়ুন'), '#porun-sheet', $hpReading, 'read'],
-            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*', 'golpo-kobita-likhun*', 'lekhar-dak*'), 'write'],
+            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*', 'golpo-kobita-likhun*', 'lekhar-dak*', 'kolom*'), 'write'],
             [__('খেলা'), \App\Support\Url::to('/khela/aaj'), request()->is('khela*'), 'game'],
             [__('আরও'), '#more-sheet', false, 'more'],   // D166: "আরও" opens one sheet with everything
         ];
@@ -252,6 +252,26 @@
             <button type="button" class="h-11 rounded-full bg-navy px-5 font-bold text-white" data-install-ok hidden>বুঝেছি</button>
         </div>
     </div>
+    {{-- D453 (owner: "for new users, make a popup to let them know what is there in hatpakha"; UX review): a small card,
+         never a covering window. Only for a new browser, never on the first page opened, never on a piece, a game or a
+         form; shown once. The same markup for every guest (pages are shared from the cache); the browser decides. --}}
+    @guest
+    <div data-welcome hidden role="dialog" aria-labelledby="hp-welcome-h" class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#CB1B32] md:inset-x-auto md:bottom-6 md:right-6 md:mx-0">
+        <div class="flex items-start justify-between gap-3">
+            <strong id="hp-welcome-h" class="block text-xl leading-snug">হাতপাখায় স্বাগত। এখানে যা পাবেন:</strong>
+            <button type="button" data-welcome-close class="-mr-1 -mt-1 flex h-11 w-11 flex-none items-center justify-center rounded-full text-xl font-bold" aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <ul class="mt-1 text-lg font-bold">
+            @foreach ([['/notun-lekha', 'গল্প, কবিতা, ধারাবাহিক পড়ুন'], ['/khela/aaj', 'রোজ নতুন বাংলা খেলা'], ['/submit', 'নিজের লেখা পাঠান, বিনামূল্যে'], ['/adda', 'আড্ডায় সবার সঙ্গে কথা বলুন'], ['/hatpakhay-ki-ache', 'বাংলা ক্যালেন্ডার, টুলস, ছোটদের বাংলা শেখা']] as [$wPath, $wLine])
+                <li class="border-b border-rule last:border-b-0"><a href="{{ \App\Support\Url::to($wPath) }}" data-welcome-item="{{ trim($wPath, '/') }}" class="flex min-h-11 items-center justify-between gap-2 py-1"><span>{{ $wLine }}</span><span aria-hidden="true">›</span></a></li>
+            @endforeach
+        </ul>
+        <div class="mt-3 flex justify-end gap-2">
+            <button type="button" class="h-11 rounded-full bg-navy px-5 font-bold text-white" data-welcome-ok>বুঝেছি</button>
+            <a href="{{ \App\Support\Url::to('/hatpakhay-ki-ache') }}" data-welcome-item="all" class="flex h-11 items-center rounded-full bg-red px-5 font-bold text-white">সব দেখুন →</a>
+        </div>
+    </div>
+    @endguest
     @if (\App\Support\WebPush::publicKey())
     {{-- D128: right after adding Hatpakha to the phone (or on its first opening from the home screen), ask once about notifications --}}
     <div data-push-ask @auth data-account @endauth hidden role="dialog" aria-labelledby="hp-push-ask-h" class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#CB1B32] md:bottom-6">

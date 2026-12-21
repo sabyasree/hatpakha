@@ -26,6 +26,7 @@ Route::get('/indexnow.txt', fn () => response(\App\Support\IndexNow::key())->hea
 Route::get('/kolom', [\App\Http\Controllers\KolomController::class, 'index'])->name('kolom');
 Route::post('/kolom', [\App\Http\Controllers\KolomController::class, 'store'])->middleware('throttle:6,1');
 Route::get('/kolom/{slug}', [\App\Http\Controllers\KolomController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('kolom.show');
+Route::get('/kolom/{slug}/{entry}', [\App\Http\Controllers\KolomController::class, 'entry'])->where('slug', '[a-z0-9-]+')->whereNumber('entry')->name('kolom.entry');   // D453: one picked entry, to share
 // D184: a member's invite link: remembers who invited (a cookie, 30 days) and goes to the home page
 Route::get('/bondhu/{code}', fn (string $code) => redirect(url('/').'/?utm_source=bondhu&utm_medium=referral&utm_campaign=invite')
     ->withCookie(cookie(\App\Support\Invites::COOKIE, preg_match('/^[a-z0-9]{8}$/', $code) ? $code : '', 60 * 24 * 30)))->middleware('throttle:60,1')->name('invite');
@@ -236,14 +237,20 @@ Route::get('/sitemap.html', fn () => redirect(url('/').'/', 301));
 Route::get('/pashe-thakun', [\App\Http\Controllers\FeelingsController::class, 'support']);   // D237
 // Writer features (2026-11-24): the calls page and a writer's printable portfolio (noindex)
 Route::get('/lekhar-dak', [\App\Http\Controllers\WriterPagesController::class, 'calls'])->name('calls');
-// D420: লেখকের আড্ডা, the writers-only room (members only; everyone else sees the door). Never indexed.
-Route::get('/adda', [\App\Http\Controllers\AddaController::class, 'index'])->name('adda');
+// D453: হাতপাখা আড্ডা, the open room (everyone reads, signed-in readers write). D420: লেখকের আড্ডা, the writers-only room,
+// is a door inside it (members only; everyone else sees the door; never indexed). A talk of either room is /adda/{id}/.
+Route::get('/adda', [\App\Http\Controllers\OpenAddaController::class, 'index'])->name('adda');
+Route::get('/adda/lekhok', [\App\Http\Controllers\AddaController::class, 'index'])->name('adda.writers');
+Route::get('/adda/niyom', [\App\Http\Controllers\OpenAddaController::class, 'rules'])->name('adda.rules');
 Route::get('/adda/{post}', [\App\Http\Controllers\AddaController::class, 'show'])->whereNumber('post')->name('adda.show');
 Route::middleware(['auth', \App\Http\Middleware\EnsureEmailVerified::class])->group(function () {
-    Route::post('/adda', [\App\Http\Controllers\AddaController::class, 'store'])->middleware('throttle:10,10')->name('adda.store');
+    Route::post('/adda', [\App\Http\Controllers\OpenAddaController::class, 'store'])->middleware('throttle:10,10')->name('adda.open.store');
+    Route::post('/adda/lekhok', [\App\Http\Controllers\AddaController::class, 'store'])->middleware('throttle:10,10')->name('adda.store');
     Route::post('/adda/{post}/uttor', [\App\Http\Controllers\AddaController::class, 'reply'])->whereNumber('post')->middleware('throttle:30,10')->name('adda.reply');
     Route::post('/adda/{post}/muchhun', [\App\Http\Controllers\AddaController::class, 'destroy'])->whereNumber('post')->middleware('throttle:20,10')->name('adda.destroy');
     Route::post('/adda/{post}/janan', [\App\Http\Controllers\AddaController::class, 'report'])->whereNumber('post')->middleware('throttle:10,10')->name('adda.report');
+    Route::post('/adda/{post}/bhalo', [\App\Http\Controllers\OpenAddaController::class, 'like'])->whereNumber('post')->middleware('throttle:60,10')->name('adda.like');
+    Route::post('/kolom/bhalo/{entry}', [\App\Http\Controllers\OpenAddaController::class, 'likeEntry'])->whereNumber('entry')->middleware('throttle:60,10')->name('kolom.like');
     Route::post('/account/adda-mail', [\App\Http\Controllers\AccountController::class, 'addaMail']);
 });
 Route::get('/hatpakhay-ki-ache', [\App\Http\Controllers\WriterPagesController::class, 'features'])->name('features');   // what Hatpakha offers (2026-11-29)

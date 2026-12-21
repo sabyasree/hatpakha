@@ -5,13 +5,15 @@
     $aoToday = rescue(fn () => \App\Http\Controllers\BanglaCalendarController::todayLine(), null, false);
     $aoGroups = [
         __('জেনে রাখুন ও শিখুন') => [
+            [Url::to('/aaj'), __('আজকের হাতপাখা'), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')],
             [\App\Support\BanglaDate::url(), __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), $aoToday ? $aoToday[0] : __('তারিখ, উৎসব, সময়')],
             [Url::to('/janun'), __('জেনে রাখুন'), implode(' · ', array_map(fn ($s) => __($s[0]), \App\Support\JanunPlan::SECTIONS))],
             [Url::to('/janun/learn-bengali'), __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')],
             [\App\Support\Tools::url(), __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, সংখ্যা কথায়, শব্দ গণনা')],   // D376
+            [Url::to('/poribar'), __('পরিবারের হাতপাখা'), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')],
         ],
         __('অংশ নিন') => array_merge(
-            [[Url::to('/kolom'), __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')], [Url::to('/khela/aaj'), __('আজকের খেলা'), __('শব্দ-খেলা, ধাঁধা, শব্দজব্দ')]],
+            [[Url::to('/adda'), __('হাতপাখা আড্ডা'), __('সবাই পড়তে পারেন, লিখতে সাইন ইন')], [Url::to('/kolom'), __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')], [Url::to('/khela/aaj'), __('আজকের খেলা'), __('শব্দ-খেলা, ধাঁধা, শব্দজব্দ')]],
             \Illuminate\Support\Facades\Route::has('game.practice') ? [[Url::to('/khela/purono'), __('পুরনো খেলা'), __('আগের দিনের খেলাগুলো')]] : [],
         ),
     ];

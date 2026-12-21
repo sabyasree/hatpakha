@@ -103,8 +103,8 @@ Schedule::call(fn () => \App\Support\PushNotifier::streakSaver())->name('streak 
 // week; Saturday evening it proposes the best ten. Readers' words go public only on the owner's click.
 Schedule::call(fn () => \App\Support\Kolom::openWeek())->name('reader theme opens')->weeklyOn(1, '06:10')->timezone('Asia/Kolkata');
 Schedule::call(fn () => \App\Support\Kolom::screen())->name('reader entries screened')->hourlyAt(25);
-Schedule::call(fn () => \App\Support\Kolom::pickWeek())->name('reader entries picked')->weeklyOn(6, '18:00')->timezone('Asia/Kolkata');
-Schedule::call(fn () => \App\Support\Kolom::autoPublish())->name('reader picks published')->weeklyOn(0, '08:00')->timezone('Asia/Kolkata');   // D176
+Schedule::call(fn () => \App\Support\Kolom::pickWeek())->name('reader entries picked')->weeklyOn(5, '21:00')->timezone('Asia/Kolkata');
+Schedule::call(fn () => \App\Support\Kolom::autoPublish())->name('reader picks published')->weeklyOn(6, '08:00')->timezone('Asia/Kolkata');   // D176; D453: Saturday morning, so people share and talk all weekend
 Schedule::call(fn () => \App\Support\WordReports::review())->name('reported game words reviewed')->hourlyAt(40);   // D179
 Schedule::call(fn () => \App\Support\TextPrints::backfill())->name('text fingerprints of older pieces')->everyFiveMinutes()->withoutOverlapping(10);   // D248
 Schedule::call(fn () => \App\Support\GameTitles::award())->name('game titles of the month and the year')->dailyAt('00:20')->timezone('Asia/Kolkata');   // D243
@@ -140,10 +140,10 @@ Schedule::call(function () {   // D271: one failing job never stops the others
     }
 })->name('comments told to writers')->everyTenMinutes()->withoutOverlapping(10);   // D217, D252: comments, replies, a piece going live
 
-// D420: লেখকের আড্ডা (the writers-only room). Posts the AI could not read at once are read; the writer of a thread is
+// D420: লেখকের আড্ডা (the writers-only room), and D453: হাতপাখা আড্ডা (the open room) with the desk's own jobs there. Posts the AI could not read at once are read; the writer of a thread is
 // told of new replies (one e-mail an hour at most); what waits for the owner is said in আজকের কাজ.
 Schedule::call(function () {
-    foreach ([[\App\Support\WritersRoom::class, 'screen'], [\App\Support\WritersRoom::class, 'tell'], [\App\Support\WritersRoom::class, 'watch']] as $job) {
+    foreach ([[\App\Support\WritersRoom::class, 'screen'], [\App\Support\OpenAdda::class, 'run'], [\App\Support\WritersRoom::class, 'tell'], [\App\Support\WritersRoom::class, 'watch']] as $job) {
         rescue(fn () => $job(), null, true);
     }
 })->name('writers room')->everyTenMinutes()->withoutOverlapping(10);

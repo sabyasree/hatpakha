@@ -145,7 +145,9 @@ class AccountRedesignTest extends TestCase
             $this->assertStringContainsString('/khela/aaj/', $bottom, 'Games are a tab in the phone bar');
             $sheet = substr($html, strpos($html, 'id="more-sheet"'));
             $top = substr($sheet, 0, strpos($sheet, 'পড়ুন ও খুঁজুন'));
-            $this->assertStringContainsString('/kolom/', $top, 'পাঠকের কলম sits at the top of the phone menu');
+            // D453: the adda (পাঠকের কলম is its weekly question) takes the tile at the top; পাঠকের কলম keeps its own row in the sheet
+            $this->assertStringContainsString('/adda/', $top, 'The adda sits at the top of the phone menu');
+            $this->assertStringContainsString('/kolom/', $sheet, 'পাঠকের কলম is in the phone menu');
             // the computer header (owner, 2026-12-02): খেলা is a top item, পাঠকের কলম in the লিখুন and আরও menus
             $bar = substr($html, strpos($html, 'aria-label="প্রধান মেনু"'));
             $bar = substr($bar, 0, strpos($bar, '</nav>'));

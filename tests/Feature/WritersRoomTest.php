@@ -59,21 +59,21 @@ class WritersRoomTest extends TestCase
 
     public function test_the_door_is_all_that_someone_who_is_not_a_published_writer_sees(): void
     {
-        $r = $this->get('/adda/')->assertOk()->assertSee('ভিতরে যেতে সাইন ইন করুন')->assertSee('noindex', false)->assertDontSee('কী বলতে চান?');
+        $r = $this->get('/adda/lekhok/')->assertOk()->assertSee('ভিতরে যেতে সাইন ইন করুন')->assertSee('noindex', false)->assertDontSee('কী বলতে চান?');
         $this->assertStringContainsString('noindex', (string) $r->headers->get('X-Robots-Tag'));
         $this->assertStringContainsString('no-store', (string) $r->headers->get('Cache-Control'));
 
         $reader = User::factory()->create();
-        $this->actingAs($reader)->get('/adda/')->assertOk()->assertSee('আপনার প্রথম লেখা প্রকাশিত হলেই দরজা খুলবে')->assertDontSee('কী বলতে চান?');
-        $this->post('/adda', ['body' => 'আমি ঢুকতে চাই', 'topic' => 'alap'])->assertForbidden();
+        $this->actingAs($reader)->get('/adda/lekhok/')->assertOk()->assertSee('আপনার প্রথম লেখা প্রকাশিত হলেই দরজা খুলবে')->assertDontSee('কী বলতে চান?');
+        $this->post('/adda/lekhok', ['body' => 'আমি ঢুকতে চাই', 'topic' => 'alap'])->assertForbidden();
         $this->assertSame(0, AddaPost::count());
 
         // a piece sent but not published is not the key
         $a = Author::create(['slug' => 'notun', 'display_name' => 'নতুন', 'user_id' => $reader->id]);
         $this->makePost(['slug' => 'wait', 'status' => 'pending', 'published_at' => null], $a);
-        $this->get('/adda/')->assertSee('দরজা খুলবে');
+        $this->get('/adda/lekhok/')->assertSee('দরজা খুলবে');
 
-        $this->assertStringNotContainsString('/adda', (string) $this->get('/sitemap-pages.xml')->getContent(), 'The room is never in the sitemap');
+        $this->assertStringNotContainsString('/adda/lekhok', (string) $this->get('/sitemap-pages.xml')->getContent(), 'The writers\' room is never in the sitemap');
     }
 
     public function test_a_writer_writes_and_a_clearly_fine_post_shows_at_once_to_the_other_writers(): void
@@ -82,22 +82,22 @@ class WritersRoomTest extends TestCase
         $rina = $this->writer('রিনা দাস', 'rina');
         $amal = $this->writer('অমল সেন', 'amal');
 
-        $this->actingAs($rina)->get('/adda/')->assertOk()->assertSee('কী বলতে চান?')->assertSee('স্বাগত! আড্ডায় আপনার প্রথম দিন')->assertSee('আড্ডা সবে খুলেছে');
-        $this->post('/adda', ['body' => "ছোটগল্পের শেষ লাইন কীভাবে ভাবেন?\n\n<b>জানতে</b> চাই।", 'topic' => 'proshno'])->assertRedirect()->assertSessionHas('adda', fn ($v) => $v[0] === 'ok');
+        $this->actingAs($rina)->get('/adda/lekhok/')->assertOk()->assertSee('কী বলতে চান?')->assertSee('স্বাগত! আড্ডায় আপনার প্রথম দিন')->assertSee('আড্ডা সবে খুলেছে');
+        $this->post('/adda/lekhok', ['body' => "ছোটগল্পের শেষ লাইন কীভাবে ভাবেন?\n\n<b>জানতে</b> চাই।", 'topic' => 'proshno'])->assertRedirect()->assertSessionHas('adda', fn ($v) => $v[0] === 'ok');
         $post = AddaPost::first();
         $this->assertSame('shown', $post->status);
         $this->assertSame("ছোটগল্পের শেষ লাইন কীভাবে ভাবেন?\n\nজানতে চাই।", $post->body, 'Plain text only');
 
-        $this->actingAs($amal)->get('/adda/')->assertSee('ছোটগল্পের শেষ লাইন কীভাবে ভাবেন?')->assertSee('রিনা দাস')->assertSee('লেখার প্রশ্ন')->assertSee('উত্তর দিন');
-        $this->get('/adda/?bishoy=khobor')->assertDontSee('ছোটগল্পের শেষ লাইন')->assertSee('এই বিষয়ে এখনও কেউ লেখেননি');
+        $this->actingAs($amal)->get('/adda/lekhok/')->assertSee('ছোটগল্পের শেষ লাইন কীভাবে ভাবেন?')->assertSee('রিনা দাস')->assertSee('লেখার প্রশ্ন')->assertSee('উত্তর দিন');
+        $this->get('/adda/lekhok/?bishoy=khobor')->assertDontSee('ছোটগল্পের শেষ লাইন')->assertSee('এই বিষয়ে এখনও কেউ লেখেননি');
         $this->assertNotNull($amal->fresh()->adda_seen_at);
-        $this->get('/adda/')->assertDontSee('স্বাগত! আড্ডায় আপনার প্রথম দিন');
+        $this->get('/adda/lekhok/')->assertDontSee('স্বাগত! আড্ডায় আপনার প্রথম দিন');
 
         // a reply, shown under the thread; the thread says how many
         $this->post('/adda/'.$post->id.'/uttor', ['body' => 'আমি শেষটা আগে লিখি।'])->assertRedirect();
         $this->assertSame(1, $post->replies()->where('status', 'shown')->count());
         $this->actingAs($rina)->get('/adda/'.$post->id.'/')->assertOk()->assertSee('আমি শেষটা আগে লিখি।')->assertSee('১টি উত্তর')->assertSee('অমল সেন');
-        $this->get('/adda/')->assertSee('১টি উত্তর পড়ুন');
+        $this->get('/adda/lekhok/')->assertSee('১টি উত্তর পড়ুন');
     }
 
     public function test_a_doubtful_post_or_one_with_a_link_or_phone_number_waits_for_the_owner_and_only_its_writer_sees_it(): void
@@ -106,14 +106,14 @@ class WritersRoomTest extends TestCase
         $rina = $this->writer('রিনা দাস', 'rina');
         $amal = $this->writer('অমল সেন', 'amal');
 
-        $this->actingAs($rina)->post('/adda', ['body' => 'এটা একটা বাজে কথা', 'topic' => 'alap'])->assertSessionHas('adda', fn ($v) => $v[0] === 'wait');
-        $this->post('/adda', ['body' => 'আমার বইয়ের খবর: https://example.com/boi', 'topic' => 'khobor']);
-        $this->post('/adda', ['body' => 'ফোন করুন ৯৮৩০০১২৩৪৫ নম্বরে', 'topic' => 'alap']);
+        $this->actingAs($rina)->post('/adda/lekhok', ['body' => 'এটা একটা বাজে কথা', 'topic' => 'alap'])->assertSessionHas('adda', fn ($v) => $v[0] === 'wait');
+        $this->post('/adda/lekhok', ['body' => 'আমার বইয়ের খবর: https://example.com/boi', 'topic' => 'khobor']);
+        $this->post('/adda/lekhok', ['body' => 'ফোন করুন ৯৮৩০০১২৩৪৫ নম্বরে', 'topic' => 'alap']);
         $this->assertSame(['held', 'held', 'held'], AddaPost::orderBy('id')->pluck('status')->all());
         $this->assertSame('লিংক, ফোন নম্বর বা ই-মেল আছে', AddaPost::find(2)->reason);
 
-        $this->get('/adda/')->assertSee('এটা একটা বাজে কথা')->assertSee('আপনার কথা জমা হয়েছে');
-        $this->actingAs($amal)->get('/adda/')->assertDontSee('এটা একটা বাজে কথা')->assertDontSee('example.com');
+        $this->get('/adda/lekhok/')->assertSee('এটা একটা বাজে কথা')->assertSee('আপনার কথা জমা হয়েছে');
+        $this->actingAs($amal)->get('/adda/lekhok/')->assertDontSee('এটা একটা বাজে কথা')->assertDontSee('example.com');
         $this->get('/adda/1/')->assertNotFound();
         $this->post('/adda/1/uttor', ['body' => 'উত্তর'])->assertNotFound();
 
@@ -129,7 +129,7 @@ class WritersRoomTest extends TestCase
     {
         $rina = $this->writer('রিনা দাস', 'rina');
         config(['ai.enabled' => false]);
-        $this->actingAs($rina)->post('/adda', ['body' => 'নমস্কার সবাইকে', 'topic' => 'alap'])->assertSessionHas('adda', fn ($v) => $v[0] === 'wait');
+        $this->actingAs($rina)->post('/adda/lekhok', ['body' => 'নমস্কার সবাইকে', 'topic' => 'alap'])->assertSessionHas('adda', fn ($v) => $v[0] === 'wait');
         $this->assertSame('new', AddaPost::first()->status);
 
         $this->ai();
@@ -147,17 +147,17 @@ class WritersRoomTest extends TestCase
 
         $this->actingAs($rina);
         foreach (range(1, WritersRoom::POSTS_PER_DAY) as $i) {
-            $this->post('/adda', ['body' => 'কথা নম্বর '.$i, 'topic' => 'alap']);
+            $this->post('/adda/lekhok', ['body' => 'কথা নম্বর '.$i, 'topic' => 'alap']);
         }
-        $this->post('/adda', ['body' => 'আরও একটা', 'topic' => 'alap'])->assertSessionHas('adda', fn ($v) => $v[0] === 'warn');
+        $this->post('/adda/lekhok', ['body' => 'আরও একটা', 'topic' => 'alap'])->assertSessionHas('adda', fn ($v) => $v[0] === 'warn');
         $this->assertSame(WritersRoom::POSTS_PER_DAY, AddaPost::count());
-        $this->get('/adda/')->assertSee('আজ পাঁচটা কথা শুরু করেছেন');
+        $this->get('/adda/lekhok/')->assertSee('আজ পাঁচটা কথা শুরু করেছেন');
 
         // her own words: she can take them back; another writer cannot
         $this->actingAs($amal)->post('/adda/1/muchhun')->assertNotFound();
         $this->actingAs($rina)->post('/adda/1/muchhun')->assertRedirect();
         $this->assertSame('removed', AddaPost::find(1)->status);
-        $this->get('/adda/')->assertDontSee('কথা নম্বর ১');
+        $this->get('/adda/lekhok/')->assertDontSee('কথা নম্বর ১');
 
         // one report: still there, the owner hears; a second member: out of sight until the owner looks
         $this->actingAs($amal)->post('/adda/2/janan')->assertRedirect();
@@ -226,9 +226,9 @@ class WritersRoomTest extends TestCase
         $this->assertNull(WritersRoomDesk::getNavigationBadge());
 
         // the desk may enter the room; the writer shut out sees the door and cannot write
-        $this->get('/adda/')->assertOk()->assertSee('কী বলতে চান?')->assertSee('এটা একটা বাজে কথা');
-        $this->actingAs($rina->fresh())->get('/adda/')->assertSee('আড্ডা আপনার জন্য আপাতত বন্ধ')->assertDontSee('কী বলতে চান?');
-        $this->post('/adda', ['body' => 'আবার লিখছি', 'topic' => 'alap'])->assertForbidden();
+        $this->get('/adda/lekhok/')->assertOk()->assertSee('কী বলতে চান?')->assertSee('এটা একটা বাজে কথা');
+        $this->actingAs($rina->fresh())->get('/adda/lekhok/')->assertSee('আড্ডা আপনার জন্য আপাতত বন্ধ')->assertDontSee('কী বলতে চান?');
+        $this->post('/adda/lekhok', ['body' => 'আবার লিখছি', 'topic' => 'alap'])->assertForbidden();
 
         $this->actingAs($admin);
         Livewire::test(WritersRoomDesk::class)->call('block', $rina->id, false)->call('toggleAuto');
@@ -247,7 +247,7 @@ class WritersRoomTest extends TestCase
         $a->refreshCount();
 
         $this->actingAs($rina)->get('/account/')->assertOk()->assertSee('data-adda-link', false);
-        $this->get('/adda/')->assertSee('এ মাসে নতুন লেখক')->assertSee('তিতাস নন্দী')->assertSee('লেখার ডাক');
+        $this->get('/adda/lekhok/')->assertSee('এ মাসে নতুন লেখক')->assertSee('তিতাস নন্দী')->assertSee('লেখার ডাক');
         $this->actingAs(User::factory()->create())->get('/account/reading/')->assertOk()->assertDontSee('data-adda-link', false);
     }
 }

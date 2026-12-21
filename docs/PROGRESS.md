@@ -715,6 +715,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D450 (2026-12-20): games: riddle under each piece, play counts for guests and members (desk), newcomers' list, share links credit the player, first-day account offer
 - [x] D451 (2026-12-20): ™ beside the header logo and a trademark line in the footer (applied for, not registered: no ®)
 - [x] D452 (2026-12-20): music, Diwali and Durga Puja bingo; five bank letters (passbook, branch transfer, ATM card, KYC, loan NOC); a printable page for each month of 2026–2028
+- [x] D453 (2026-12-21): হাতপাখা আড্ডা at /adda/ (open room, writers' room at /adda/lekhok/, পাঠকের কলম as its weekly question with Friday close and Saturday results, entry pages and share cards, desk jobs with switches, menus, welcome card and "নতুন" marks)
+- [ ] Adda, next: name the complaint contact; lawyer's reading of /adda/niyom/; after a month, look at how the writers' room and the open room are used; books and writing rooms only once the open room is busy
 - [ ] Owner: check in Google Keyword Planner (India): "wb da calculator", "ropa 2019 pay fixation calculator", "ডিএ ক্যালকুলেটর"; then decide between the DA calculator and the land-unit converter
 - [ ] Look at Search Console in a month for the new bingo, bank-letter and month pages
 - [ ] Owner: after publishing the Bengali Vidyasagar piece, open it in /desk and choose the English piece under "অন্য ভাষায় এই লেখা"

@@ -12,7 +12,10 @@
     $readingFirst = ! $prompt && $picks->isNotEmpty() && ! $judging && (! $open || $shown->published_at?->gt(now()->subHours(30)));
     $wa = fn (string $text) => 'https://wa.me/?text='.rawurlencode($text);
     $invite = ['open' => $open, 'readingFirst' => $readingFirst, 'hasPicks' => $picks->isNotEmpty(), 'wa' => $wa];
-    $fold = ! $prompt && $picks->count() > 3;   // A6: the main page folds the ten into three + the rest; a week's own page shows all
+    $fold = ! $prompt && $picks->count() > 3;
+    // D453: "ভালো লাগল" and the talk about the week in the adda
+    $likedIds = \App\Support\OpenAdda::liked(auth()->user(), 'reader_entry_id', $picks->pluck('id'));
+    $talk = $shown ? \App\Models\AddaPost::where('reader_prompt_id', $shown->id)->where('status', 'shown')->whereNull('parent_id')->withCount(['replies' => fn ($q) => $q->where('status', 'shown')])->first() : null;   // A6: the main page folds the ten into three + the rest; a week's own page shows all
 @endphp
 <x-layouts.app :seo="$seo">
     <div class="mx-auto max-w-[760px] px-4 pb-16 pt-5 sm:px-5">
@@ -52,7 +55,7 @@
                             $dark = $best && ! $letter;   // a long letter in white on navy is a tall dark block: the best letter stays on paper
                             $bg = $best ? ($letter ? 'bg-peach-light' : 'bg-navy text-white') : ['bg-white', 'bg-peach-light', 'bg-sky-tint'][$i % 3];
                             $mark = $dark ? 'text-white' : 'text-red';   // only white text on navy (DESIGN.md)
-                            $share = '“'.\Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', $e->body), 300).'” — '.$e->shownName()."\n".'হাতপাখার পাঠকের কলম: '.$shown->url().'#e'.$e->id;
+                            $e->setRelation('prompt', $shown);
                         @endphp
                         @if (! $fold && $i === 5 && $picks->count() >= 8)
                             {{-- a week's own page shows all ten: one ad between the 5th and 6th, never inside a card --}}
@@ -74,13 +77,21 @@
                             @endif
                             <div class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                                 <span class="text-lg font-bold">— {{ $e->shownName() }}</span>
-                                <a href="{{ $wa($share) }}" target="_blank" rel="noopener"
-                                    class="flex min-h-11 items-center rounded-full border-2 px-4 font-bold {{ $dark ? 'border-white bg-navy text-white' : 'border-navy bg-white text-navy' }}">WhatsApp-এ পাঠান</a>
+                                <span class="flex flex-wrap items-center gap-2">
+                                    @include('adda._like', ['action' => Url::to('/kolom/bhalo/'.$e->id), 'count' => (int) $e->likes, 'on' => in_array($e->id, $likedIds, true), 'own' => auth()->check() && $e->user_id === auth()->id(), 'next' => '/kolom/'.$shown->slug.'/'.$e->id.'/', 'dark' => $dark])
+                                    @include('partials.kolom-share-button', ['e' => $e, 'theme' => $shown->title, 'dark' => $dark])
+                                </span>
                             </div>
                         </li>
                     @endforeach
                 </ol>
                 @if ($fold && $picks->count() > 3)</details>@endif
+                @if ($talk)
+                    {{-- D453: the adda talks about the week's picks --}}
+                    <a href="{{ $talk->url() }}" class="mt-8 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-navy bg-sky-tint p-4 text-lg font-bold hover:bg-white" data-kolom-talk>
+                        <span>কোন লেখাটি সবচেয়ে ভালো লাগল? আড্ডায় বলুন{{ $talk->replies_count ? ' · '.Bn::num((string) $talk->replies_count).'টি জবাব' : '' }}</span><span aria-hidden="true">→</span>
+                    </a>
+                @endif
                 @if ($prompt && $open)
                     <a href="{{ Url::to('/kolom') }}#form" class="mt-8 flex min-h-12 items-center justify-center rounded-full bg-red px-6 text-center text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">এ সপ্তাহের বিষয় “{{ $current->title }}”: আপনিও লিখুন</a>
                 @endif
@@ -101,6 +112,8 @@
                 <p class="text-base">{{ ReaderPrompt::KINDS[$next[0]] }}: {{ $next[2] }}</p>
             </section>
         @endif
+
+        @if ($picks->isNotEmpty())@include('partials.kolom-share-dialog')@endif
 
         @if ($past->count() > 1)
             <x-ad-slot spot="list" :height="250" />

@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
 /**
  * D175 (owner: "build this category, promote it, use the agents to do all the stuff"): পাঠকের কলম.
  * Monday: the week's theme opens and a social post inviting readers is made ready (it goes out by itself when the
- * owner's automatic Facebook switch is on). Through the week the AI screens what comes in. Saturday evening it
- * proposes the best ten. Readers' words reach the site only when the owner presses "ফল প্রকাশ করুন" (D42).
+ * owner's automatic Facebook switch is on). Through the week the AI screens what comes in. Friday night it
+ * proposes the best ten (D453: results on Saturday morning, a day earlier, so people share and talk all weekend). Readers' words reach the site only when the owner presses "ফল প্রকাশ করুন" (D42).
  */
 final class Kolom
 {
@@ -32,7 +32,7 @@ final class Kolom
 
     /**
      * D176 (owner: "get rid of the admin click, I want it mostly automated"): on unless the owner switches it off in
-     * /desk → পাঠকের কলম. On: the AI's picks are published on Sunday morning and the two posts go to the Facebook Page
+     * /desk → পাঠকের কলম. On: the AI's picks are published on Saturday morning and the two posts go to the Facebook Page
      * by themselves. Only entries the AI has read and passed are ever published without a person.
      */
     public static function auto(): bool
@@ -46,7 +46,7 @@ final class Kolom
         MarketingPlan::dress($s);
     }
 
-    /** Sunday morning: publish the proposed picks by themselves, if every one of them was read and passed by the AI. */
+    /** Saturday morning: publish the proposed picks by themselves, if every one of them was read and passed by the AI. */
     public static function autoPublish(): bool
     {
         $p = ReaderPrompt::where('status', 'closed')->latest('id')->first();
@@ -83,7 +83,7 @@ final class Kolom
         [$kind, $title, $ask] = self::nextTheme();
         $prompt = ReaderPrompt::create([
             'slug' => 'w'.($n + 1).'-'.Str::lower(Str::random(4)), 'kind' => $kind, 'title' => $title, 'ask' => $ask,
-            'max_chars' => self::LIMITS[$kind], 'status' => 'open', 'opens_at' => now(), 'closes_at' => now()->addDays(5)->setTimezone('Asia/Kolkata')->setTime(18, 0)->utc(),   // Saturday 6pm, when pickWeek() really closes it
+            'max_chars' => self::LIMITS[$kind], 'status' => 'open', 'opens_at' => now(), 'closes_at' => now()->addDays(4)->setTimezone('Asia/Kolkata')->setTime(21, 0)->utc(),   // Friday 9pm, when pickWeek() really closes it
         ]);
         self::share(self::announce($prompt));
         AuditLog::record('kolom.opened', null, ['prompt' => $prompt->id]);
@@ -96,12 +96,12 @@ final class Kolom
     {
         $kind = ReaderPrompt::KINDS[$p->kind];
         $how = ['six' => 'মাত্র ছয়টি শব্দ। এক মিনিটের কাজ।', 'letter' => 'কয়েক লাইনের একটা চিঠি। নাম না দিলেও চলবে।', 'memory' => 'এক-দু লাইনই যথেষ্ট।'][$p->kind];
-        $fb = "এ সপ্তাহের পাঠকের কলম: “{$p->title}”\n\n{$p->ask}\n\n{$how} লগ-ইন লাগে না। সেরা দশটি লেখা রবিবার হাতপাখায় ছাপা হবে, লেখকের নামসহ।\n\nশনিবার সন্ধ্যা ৬টা পর্যন্ত পাঠান।";
+        $fb = "এ সপ্তাহের পাঠকের কলম: “{$p->title}”\n\n{$p->ask}\n\n{$how} লগ-ইন লাগে না। সেরা দশটি লেখা শনিবার সকালে হাতপাখায় ছাপা হবে, লেখকের নামসহ।\n\nশুক্রবার রাত ৯টা পর্যন্ত পাঠান।";
 
         return SocialPost::create(['kind' => 'kolom', 'title' => 'পাঠকের কলম: '.$p->title, 'texts' => [
             'facebook' => $fb."\n\n".$p->url(),
-            'whatsapp' => "এ সপ্তাহের পাঠকের কলম: “{$p->title}”। {$p->ask} {$how} সেরা দশটি রবিবার ছাপা হবে। ".$p->url(),
-            'instagram' => "এ সপ্তাহের পাঠকের কলম: “{$p->title}”\n\n{$p->ask}\n{$how} সেরা দশটি রবিবার হাতপাখায়।\n\nলিংক বায়োতে: hatpakha.com/kolom\n\n#হাতপাখা #পাঠকেরকলম #বাংলা #বাংলাসাহিত্য #".str_replace(' ', '', $kind),
+            'whatsapp' => "এ সপ্তাহের পাঠকের কলম: “{$p->title}”। {$p->ask} {$how} সেরা দশটি শনিবার ছাপা হবে। ".$p->url(),
+            'instagram' => "এ সপ্তাহের পাঠকের কলম: “{$p->title}”\n\n{$p->ask}\n{$how} সেরা দশটি শনিবার হাতপাখায়।\n\nলিংক বায়োতে: hatpakha.com/kolom\n\n#হাতপাখা #পাঠকেরকলম #বাংলা #বাংলাসাহিত্য #".str_replace(' ', '', $kind),
             'quote' => $p->ask, 'link' => $p->url(), 'kolom' => $p->id,
         ]]);
     }
@@ -135,7 +135,7 @@ final class Kolom
         return $done;
     }
 
-    /** Saturday evening: entries close and the best ten are proposed. The owner looks, changes if needed, and publishes. */
+    /** Friday night: entries close and the best ten are proposed. The owner looks, changes if needed, and publishes. */
     public static function pickWeek(): ?ReaderPrompt
     {
         $p = ReaderPrompt::current();
@@ -174,6 +174,7 @@ final class Kolom
         ]]);
         self::share($social);
         self::tellPicked($p, $picked);
+        rescue(fn () => OpenAdda::kolomTalk($p), null, true);   // D453: the adda talks about the week's picks
         EditorTask::open('kolom')->where('subject_id', $p->id)->get()->each->close('done');
         AuditLog::record('kolom.published', null, ['prompt' => $p->id, 'by' => $by, 'entries' => $picked->count()]);
 
@@ -183,7 +184,7 @@ final class Kolom
     /**
      * D265 (owner: "yes, build both"): a reader who wrote while signed in hears by e-mail that their words were chosen,
      * with the link to their entry and a WhatsApp link to share it. Sent once, when the week is published (by itself on
-     * Sunday, or the editor's click). Guests left no address and are not written to.
+     * Saturday, or the editor's click). Guests left no address and are not written to.
      */
     private static function tellPicked(ReaderPrompt $p, \Illuminate\Support\Collection $picked): void
     {
@@ -192,10 +193,10 @@ final class Kolom
             if (! $u || blank($u->email) || $u->mail_opt_out || $u->spam_reason || ! $u->hasVerifiedEmail()) {
                 continue;
             }
-            $link = $p->url().'#e'.$e->id;
+            $link = Url::to('/kolom/'.$p->slug.'/'.$e->id);   // D453: the entry's own page, with the card to share
             $wa = 'https://wa.me/?text='.rawurlencode('“'.Str::limit(preg_replace('/\s+/u', ' ', $e->body), 300).'” — '.$e->shownName()."\nহাতপাখার পাঠকের কলমে আমার লেখা: ".$link);
             rescue(fn () => $u->notify(new \App\Notifications\TemplateMail('kolom_picked', [
-                '{বিষয়}' => $p->title, '{লেখা}' => '“'.Str::limit(preg_replace('/\s+/u', ' ', $e->body), 400).'”', '{হোয়াটসঅ্যাপ}' => $wa,
+                '{বিষয়}' => $p->title, '{লেখা}' => '“'.Str::limit(preg_replace('/\s+/u', ' ', $e->body), 400).'”', '{হোয়াটসঅ্যাপ}' => $wa, '{ফেসবুক}' => 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($link),
             ], $link)), null, true);
         }
     }

@@ -133,7 +133,7 @@ class SitemapController extends Controller
                 ->reject->noindex
                 ->reject(fn (Post $p) => in_array($p->id, $textless, true))   // D348: kept out of Google, so out of the sitemap
                 ->map(fn (Post $p) => ['loc' => $p->url(), 'lastmod' => $p->contentDate(), 'image' => $p->featured_image_path && $p->featured_image_width >= 400 ? asset($p->featured_image_path) : null]),
-            $type === 'sections' => Section::where('is_active', true)->where('slug', '!=', 'dharabahik')->whereHas('posts', fn ($q) => $q->published())->get()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])
+            $type === 'sections' => Section::where('is_active', true)->where('slug', '!=', 'dharabahik')->whereHas('posts', fn ($q) => $q->published())->get()->toBase()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])   // toBase: with no section yet, merging plain rows into a model collection fails
                 ->push(['loc' => Url::to('/archive'), 'lastmod' => now(), 'image' => null])
                 ->push(['loc' => Url::to('/notun-lekha'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D382, D383
                 ->when(\App\Models\Serial::live()->exists(), fn ($c) => $c->push(['loc' => Url::to('/dharabahik'), 'lastmod' => ($at = Post::published()->whereNotNull('serial_id')->max('published_at')) ? \Illuminate\Support\Carbon::parse($at) : null, 'image' => null]))   // D383: all serials; D436: with the day of the newest episode
@@ -147,6 +147,9 @@ class SitemapController extends Controller
                 ->push(['loc' => Url::to('/khela/quiz'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])->push(['loc' => Url::to('/khela/lorai'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])
                 ->push(['loc' => Url::to('/khela/dol'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D328
                 ->push(['loc' => Url::to('/kolom'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D175: পাঠকের কলম
+                // D453: হাতপাখা আড্ডা, its rules, and the talks with enough replies (never the writers' room)
+                ->push(['loc' => Url::to('/adda'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/adda/niyom'), 'lastmod' => null, 'image' => null])
+                ->concat(\App\Support\OpenAdda::sitemap()->toBase()->map(fn ($t) => ['loc' => $t->url(), 'lastmod' => $t->last_at, 'image' => null]))
                 ->when(WritersController::index() !== [], fn ($c) => $c->push(['loc' => Url::to('/lekhok'), 'lastmod' => null, 'image' => null]))   // A2: all writers
                 ->when(\App\Support\Topics::live() !== [], fn ($c) => $c->push(['loc' => Url::to('/bishoy'), 'lastmod' => null, 'image' => null]))   // D293: topic pages
                 ->merge(collect(array_keys(\App\Support\Topics::live()))->map(fn ($slug) => ['loc' => \App\Support\Topics::url($slug), 'lastmod' => null, 'image' => null]))

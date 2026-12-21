@@ -42,7 +42,7 @@ class ListReaderEntries extends ListRecords
                 }),
             Action::make('pickNow')->label(__('এখনই বন্ধ করে এআই দিয়ে বাছাই'))->icon('heroicon-o-sparkles')->color('gray')
                 ->visible(fn () => $admin() && ReaderPrompt::current() !== null)->requiresConfirmation()
-                ->modalDescription(__('এ সপ্তাহের লেখা নেওয়া বন্ধ হবে, এআই সেরা দশটি প্রস্তাব করবে। সাধারণত শনিবার সন্ধ্যায় নিজে থেকেই হয়।'))
+                ->modalDescription(__('এ সপ্তাহের লেখা নেওয়া বন্ধ হবে, এআই সেরা দশটি প্রস্তাব করবে। সাধারণত শুক্রবার রাতে নিজে থেকেই হয়।'))
                 ->action(function () {
                     Kolom::pickWeek();
                     Notification::make()->title(__('বাছাই তৈরি। দেখে প্রকাশ করুন।'))->success()->send();
@@ -70,7 +70,7 @@ class ListReaderEntries extends ListRecords
                 ->label(fn () => Kolom::auto() ? __('নিজে থেকে প্রকাশ: চালু') : __('নিজে থেকে প্রকাশ: বন্ধ'))
                 ->visible($admin)->requiresConfirmation()
                 ->modalHeading(fn () => Kolom::auto() ? __('নিজে থেকে প্রকাশ বন্ধ করবেন?') : __('নিজে থেকে প্রকাশ চালু করবেন?'))
-                ->modalDescription(__('চালু থাকলে: সোমবার বিষয় খোলে ও ডাকার পোস্ট ফেসবুকে যায়; শনিবার এআই সেরা দশটি বাছে; রবিবার সকাল ৮টায় সেগুলো নিজে থেকে প্রকাশ হয় আর ফলের পোস্ট ফেসবুকে যায়। এআই যে লেখা পড়ে পাশ করেনি, তা কখনও নিজে থেকে প্রকাশ হয় না। বন্ধ থাকলে প্রতি সপ্তাহে আপনি "বাছাই প্রকাশ করুন" টিপবেন।'))
+                ->modalDescription(__('চালু থাকলে: সোমবার বিষয় খোলে ও ডাকার পোস্ট ফেসবুকে যায়; শুক্রবার রাতে এআই সেরা দশটি বাছে; শনিবার সকাল ৮টায় সেগুলো নিজে থেকে প্রকাশ হয় আর ফলের পোস্ট ফেসবুকে যায়। এআই যে লেখা পড়ে পাশ করেনি, তা কখনও নিজে থেকে প্রকাশ হয় না। বন্ধ থাকলে প্রতি সপ্তাহে আপনি "বাছাই প্রকাশ করুন" টিপবেন।'))
                 ->action(function () {
                     \App\Models\Setting::put(Kolom::AUTO, Kolom::auto() ? '0' : '1');
                     \App\Models\AuditLog::record('kolom.auto', null, ['on' => Kolom::auto()]);

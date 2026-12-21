@@ -82,7 +82,8 @@
                 </section>
             @endauth
             <div class="mt-2.5 grid grid-cols-3 gap-2">
-                <a href="{{ Url::to('/kolom') }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('এ সপ্তাহে') }}</span><span class="font-extrabold leading-tight">{{ __('পাঠকের কলম') }}</span></a>
+                {{-- D453 (UX review): the adda takes this tile; পাঠকের কলম keeps its row below (it was listed twice) --}}
+                <a href="{{ Url::to('/adda') }}" class="relative flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2" data-news-item="adda-2026-12" data-news-until="2027-01-31" data-news-path="/adda"><span class="text-xs font-bold text-ink2">{{ __('সবাই মিলে') }}</span><span class="font-extrabold leading-tight">{{ __('হাতপাখা আড্ডা') }}</span><span data-news-pill hidden class="absolute -top-2 right-2 rounded-full bg-red px-2 text-xs font-extrabold text-white">{{ __('নতুন') }}</span></a>
                 <a href="{{ \App\Support\BanglaDate::url() }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('আজ') }}</span><span class="font-extrabold leading-tight">{{ $bnToday ? preg_replace('/^আজ\s*/u', '', \Illuminate\Support\Str::before($bnToday[0], ' (')) : __('বাংলা ক্যালেন্ডার') }}</span></a>
                 @if ($issue)
                     <a href="{{ $issue->url() }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('এই মাসের') }}</span><span class="font-extrabold leading-tight">{{ \Illuminate\Support\Str::limit($issue->title, 18) }}</span></a>
@@ -112,9 +113,10 @@
             {!! $rowLink(Url::to('/archive'), 'archive', __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])) !!}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('লিখুন ও অংশ নিন') }}</p>
-            {!! $rowLink(Url::to('/kolom'), 'chat', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
+            {!! $rowLink(Url::to('/adda'), 'chat', __('হাতপাখা আড্ডা'), __('সবাই পড়তে পারেন, লিখতে সাইন ইন')) !!}
+            {!! $rowLink(Url::to('/kolom'), 'note', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
             {!! $rowLink(Url::to('/submissions'), 'help', __('লেখা পাঠানোর নিয়ম'), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
-            {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('লেখকদের জন্য হাতপাখা'), __('শংসাপত্র, লেখকের পাতা, পাঠকের সাড়া')) !!}
+            {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('হাতপাখায় কী কী আছে'), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('জেনে রাখুন ও শিখুন') }}</p>
             {!! $rowLink(Url::to('/aaj'), 'clock', __('আজকের হাতপাখা'), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')) !!}

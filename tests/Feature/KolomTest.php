@@ -102,7 +102,7 @@ class KolomTest extends TestCase
 
         auth()->logout();
         $this->get('/kolom/')->assertOk()->assertSee('লেখা নম্বর 12')->assertSee('নাম প্রকাশে অনিচ্ছুক')->assertDontSee('পাঠক 12')->assertDontSee('লেখা নম্বর 1”');
-        $this->get($p->url())->assertOk()->assertSee('লেখা নম্বর 5')->assertSee('wa.me', false);
+        $this->get($p->url())->assertOk()->assertSee('লেখা নম্বর 5')->assertSee('data-kolom-share', false)->assertSee('data-kolom-dialog', false);
         $this->get('/sitemap-sections.xml')->assertSee('/kolom/', false);
     }
 
@@ -131,7 +131,7 @@ class KolomTest extends TestCase
         $p = Kolom::openWeek();
         $this->get('/kolom/')->assertSee('বাছাই হওয়ার খবর ই-মেলে পাবেন', false)->assertSee('সাইন ইন করে লিখলে');
         $reader = User::factory()->create(['email_verified_at' => now()]);
-        $this->actingAs($reader)->get('/kolom/')->assertSee('বাছাই হলে রবিবার আপনাকে ই-মেলে জানিয়ে দেব');
+        $this->actingAs($reader)->get('/kolom/')->assertSee('বাছাই হলে শনিবার আপনাকে ই-মেলে জানিয়ে দেব');
         auth()->logout();
         $mine = ReaderEntry::create(['reader_prompt_id' => $p->id, 'user_id' => $reader->id, 'name' => 'ক', 'body' => 'আমার ছোট্ট লেখা', 'sender_hash' => 'a']);
         ReaderEntry::create(['reader_prompt_id' => $p->id, 'name' => 'খ', 'body' => 'অতিথির লেখা', 'sender_hash' => 'b']);
@@ -140,7 +140,7 @@ class KolomTest extends TestCase
         $this->assertFalse(Kolom::publish($p->fresh()), 'Published once');
         \Illuminate\Support\Facades\Notification::assertSentToTimes($reader, \App\Notifications\TemplateMail::class, 1);
         \Illuminate\Support\Facades\Notification::assertSentTo($reader, \App\Notifications\TemplateMail::class,
-            fn ($n) => $n->key === 'kolom_picked' && $n->url === $p->url().'#e'.$mine->id && str_contains($n->values['{লেখা}'], 'আমার ছোট্ট লেখা'));
+            fn ($n) => $n->key === 'kolom_picked' && $n->url === $mine->fresh()->url() && str_contains($n->values['{ফেসবুক}'], 'facebook.com/sharer') && str_contains($n->values['{লেখা}'], 'আমার ছোট্ট লেখা'));
     }
 
     /** D266 (owner: "why can people write so big?"): a one-line memory stays a line or two, 160 characters. */

@@ -5,17 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\AddaPost;
 use App\Seo\Seo;
 use App\Support\Calls;
+use App\Support\OpenAdda;
 use App\Support\Url;
 use App\Support\WritersRoom;
 use Illuminate\Http\Request;
 
 /**
- * D420: লেখকের আড্ডা, the writers-only room. Members (writers with a published piece, and the desk) read and write;
+ * D420: লেখকের আড্ডা, the writers-only room (D453: at /adda/lekhok/, a door inside the open room; a talk of either room is at /adda/{id}/). Members (writers with a published piece, and the desk) read and write;
  * everyone else sees the door, which says how to get in. Never indexed, never cached by anyone but the reader.
  */
 class AddaController extends Controller
 {
-    private function seo(string $title = 'লেখকের আড্ডা', string $path = '/adda'): Seo
+    private function seo(string $title = 'লেখকের আড্ডা', string $path = '/adda/lekhok'): Seo
     {
         return new Seo(title: $title, description: 'হাতপাখার লেখকদের নিজেদের ঘর: আলাপ, লেখা নিয়ে প্রশ্ন, খবর আর অভিনন্দন। শুধু যাঁদের লেখা হাতপাখায় প্রকাশিত হয়েছে, তাঁদের জন্য।',
             canonical: Url::to($path), noindex: true);
@@ -41,11 +42,11 @@ class AddaController extends Controller
             return $this->door($request);
         }
         $topic = isset(WritersRoom::TOPICS[$request->query('bishoy')]) ? (string) $request->query('bishoy') : null;
-        $threads = AddaPost::whereNull('parent_id')->when($topic, fn ($q) => $q->where('topic', $topic))
+        $threads = AddaPost::where('room', 'lekhok')->whereNull('parent_id')->when($topic, fn ($q) => $q->where('topic', $topic))
             ->where(fn ($q) => $q->where('status', 'shown')->orWhere(fn ($w) => $w->where('user_id', $me->id)->whereIn('status', ['new', 'held'])))
             ->withCount(['replies' => fn ($q) => $q->where('status', 'shown')])
             ->orderByDesc('last_at')->orderByDesc('id')->paginate(WritersRoom::PER_PAGE)->withQueryString();
-        $threads->withPath(Url::to('/adda'));
+        $threads->withPath(Url::to('/adda/lekhok'));
         $seenAt = $me->adda_seen_at;
         if (! $request->query('page')) {
             $me->forceFill(['adda_seen_at' => now()])->saveQuietly();
@@ -64,6 +65,9 @@ class AddaController extends Controller
     public function show(Request $request, int $post)
     {
         $me = $request->user();
+        if ($open = AddaPost::whereKey($post)->whereNull('parent_id')->where('room', OpenAdda::ROOM)->first()) {
+            return app(OpenAddaController::class)->show($request, $open);   // D453: a talk of the open room
+        }
         if (! WritersRoom::member($me)) {
             return $this->door($request);
         }
@@ -88,16 +92,19 @@ class AddaController extends Controller
             'topic' => ['required', 'string', 'in:'.implode(',', array_keys(WritersRoom::TOPICS))],
         ], ['body.required' => 'কিছু একটা লিখুন, তারপর বোতাম টিপুন।', 'body.min' => 'আর একটু লিখুন।', 'body.max' => 'কথাটা বড় হয়ে গেছে। একটু ছোট করুন।', 'topic.*' => 'উপরের চারটের একটা বিষয় বেছে নিন।']);
         if (WritersRoom::left($me, false) < 1) {
-            return redirect(Url::to('/adda'))->withInput()->with('adda', ['warn', 'আজ পাঁচটা কথা শুরু করেছেন। কাল আবার লিখুন; অন্যদের কথায় উত্তর আজও দিতে পারেন।']);
+            return redirect(Url::to('/adda/lekhok'))->withInput()->with('adda', ['warn', 'আজ পাঁচটা কথা শুরু করেছেন। কাল আবার লিখুন; অন্যদের কথায় উত্তর আজও দিতে পারেন।']);
         }
         $post = WritersRoom::write($me, $data['body'], $data['topic']);
 
-        return redirect(Url::to('/adda'))->with('adda', self::said($post->status));
+        return redirect(Url::to('/adda/lekhok'))->with('adda', self::said($post->status));
     }
 
     public function reply(Request $request, int $post)
     {
         $me = $request->user();
+        if ($open = AddaPost::whereKey($post)->where('room', OpenAdda::ROOM)->first()) {
+            return app(OpenAddaController::class)->reply($request, $open);
+        }
         abort_unless(WritersRoom::member($me), 403);
         $thread = AddaPost::whereKey($post)->whereNull('parent_id')->where('status', 'shown')->first();
         abort_unless($thread, 404);
@@ -119,12 +126,15 @@ class AddaController extends Controller
         abort_unless($row, 404);
         WritersRoom::remove($row, $me);
 
-        return redirect($row->parent_id ? Url::to('/adda/'.$row->parent_id) : Url::to('/adda'))->with('adda', ['ok', 'কথাটা মুছে দেওয়া হয়েছে।']);
+        return redirect($row->parent_id ? Url::to('/adda/'.$row->parent_id) : Url::to($row->room === OpenAdda::ROOM ? '/adda' : '/adda/lekhok'))->with('adda', ['ok', 'কথাটা মুছে দেওয়া হয়েছে।']);
     }
 
     public function report(Request $request, int $post)
     {
         $me = $request->user();
+        if ($open = AddaPost::whereKey($post)->where('room', OpenAdda::ROOM)->first()) {
+            return app(OpenAddaController::class)->report($request, $open);
+        }
         abort_unless(WritersRoom::member($me), 403);
         $row = AddaPost::whereKey($post)->where('status', 'shown')->first();
         abort_unless($row, 404);

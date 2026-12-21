@@ -75,7 +75,8 @@ class NavigationRedesignTest extends TestCase
         $this->assertStringContainsString('নমস্কার, মিতা', $more);
         $this->assertStringContainsString('/account/reading/#saved', $more);
         $this->assertStringContainsString('/account/reading/#history', $more);
-        $this->assertStringContainsString('লেখকদের জন্য হাতপাখা', $more);
+        $this->assertStringContainsString('হাতপাখায় কী কী আছে', $more);
+        $this->assertStringContainsString('হাতপাখা আড্ডা', $more);   // D453
         $this->assertStringContainsString('লেখা পাঠানোর নিয়ম', $more);
     }
 

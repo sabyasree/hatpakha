@@ -14,6 +14,7 @@
 @endphp
 <x-layouts.app :seo="$seo">
     <section class="mx-auto max-w-[760px] px-5 pb-16 pt-6">
+        <nav aria-label="অবস্থান"><a href="{{ Url::to('/adda') }}" class="inline-flex min-h-11 items-center text-lg font-bold text-sky-night hover:text-red">← হাতপাখা আড্ডা (সবার খোলা ঘর)</a></nav>
         <div class="font-hand text-2xl text-red">শুধু হাতপাখার লেখকদের জন্য</div>
         <h1 class="font-display text-4xl font-extrabold leading-tight sm:text-5xl" style="font-stretch: 80%">লেখকের আড্ডা</h1>
         <p class="mt-2 text-lg text-ink2">লেখকেরা এখানে একে অন্যের সঙ্গে কথা বলেন। যা লিখবেন, শুধু হাতপাখার লেখকেরা দেখবেন।</p>
@@ -33,7 +34,7 @@
                 {{-- UX review: the talk comes first. The box is open on a first visit, in an empty room and after a mistake; otherwise one big button opens it. --}}
                 <details class="group/write" @if ($first || $threads->isEmpty() || $errors->any() || old('body')) open @endif>
                 <summary class="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 rounded-full bg-red px-8 text-xl font-bold text-white group-open/write:hidden [&::-webkit-details-marker]:hidden"><span aria-hidden="true">✎</span><span>নতুন কথা লিখুন</span></summary>
-                <form method="POST" action="{{ Url::to('/adda') }}">@csrf
+                <form method="POST" action="{{ Url::to('/adda/lekhok') }}">@csrf
                     <label for="adda-body" class="block font-display text-2xl font-extrabold">কী বলতে চান?</label>
                     <textarea id="adda-body" name="body" rows="4" maxlength="{{ WritersRoom::MAX }}" required class="mt-2 block w-full rounded-2xl border-2 border-navy bg-paper p-3 text-lg leading-relaxed" placeholder="এখানে লিখুন…">{{ old('body') }}</textarea>
                     <p class="mt-1 text-ink2">ছোট করে লিখুন: ৬০০ অক্ষর পর্যন্ত, মোটামুটি একশো শব্দ।</p>
@@ -65,9 +66,9 @@
         <h2 id="kotha" class="mt-9 scroll-mt-24 font-display text-3xl font-extrabold">আড্ডার কথা</h2>
         <nav aria-label="বিষয় বেছে দেখুন" class="mt-3 flex flex-wrap items-center gap-2">
             <span class="w-full text-lg font-bold text-ink2 sm:w-auto">বেছে দেখুন:</span>
-            <a href="{{ Url::to('/adda') }}#kotha" @if (! $topic) aria-current="true" @endif class="{{ $chip }} {{ $topic ? 'bg-white' : 'bg-navy text-white' }}">সব</a>
+            <a href="{{ Url::to('/adda/lekhok') }}#kotha" @if (! $topic) aria-current="true" @endif class="{{ $chip }} {{ $topic ? 'bg-white' : 'bg-navy text-white' }}">সব</a>
             @foreach (WritersRoom::TOPICS as $key => $name)
-                <a href="{{ Url::to('/adda') }}?bishoy={{ $key }}#kotha" @if ($topic === $key) aria-current="true" @endif class="{{ $chip }} {{ $topic === $key ? 'bg-navy text-white' : 'bg-white' }}">{{ $name }}</a>
+                <a href="{{ Url::to('/adda/lekhok') }}?bishoy={{ $key }}#kotha" @if ($topic === $key) aria-current="true" @endif class="{{ $chip }} {{ $topic === $key ? 'bg-navy text-white' : 'bg-white' }}">{{ $name }}</a>
             @endforeach
         </nav>
 

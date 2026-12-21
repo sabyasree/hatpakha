@@ -29,7 +29,7 @@
                     {!! $switch(! $user->mail_opt_out) !!}
                 </button>
             </form>
-            @if (\App\Support\WritersRoom::member($user))
+            @if (\App\Support\WritersRoom::member($user) || \App\Models\AddaPost::where('user_id', $user->id)->exists())
                 {{-- D420: লেখকের আড্ডা --}}
                 <form method="POST" action="{{ Url::to('/account/adda-mail') }}">@csrf
                     <input type="hidden" name="on" value="{{ $user->adda_mail_off ? 1 : 0 }}">
