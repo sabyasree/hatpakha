@@ -41,5 +41,8 @@ class ReaderEntry extends Model
         return [$body, null];
     }
 
+    /** D453: the entry's own page, made to be shared. */
+    public function url(): string { return \App\Support\Url::to('/kolom/'.$this->prompt->slug.'/'.$this->id); }
+
     public function shownName(): string { return $this->anonymous ? 'নাম প্রকাশে অনিচ্ছুক' : $this->name; }
 }

@@ -9,7 +9,7 @@
 @endphp
 <x-layouts.app :seo="$seo">
     <section class="mx-auto max-w-[760px] px-5 pb-16 pt-5">
-        <nav aria-label="অবস্থান"><a href="{{ Url::to('/adda') }}#kotha" class="inline-flex min-h-12 items-center text-lg font-bold text-sky-night hover:text-red">← লেখকের আড্ডা</a></nav>
+        <nav aria-label="অবস্থান"><a href="{{ Url::to('/adda/lekhok') }}#kotha" class="inline-flex min-h-12 items-center text-lg font-bold text-sky-night hover:text-red">← লেখকের আড্ডা</a></nav>
 
         @include('adda._flash')
 
@@ -55,6 +55,6 @@
             @endif
         </div>
 
-        <a href="{{ Url::to('/adda') }}#kotha" class="mt-6 flex min-h-12 w-fit items-center rounded-full border-2 border-navy px-5 text-lg font-bold hover:bg-peach-light">← আড্ডায় ফিরে যান</a>
+        <a href="{{ Url::to('/adda/lekhok') }}#kotha" class="mt-6 flex min-h-12 w-fit items-center rounded-full border-2 border-navy px-5 text-lg font-bold hover:bg-peach-light">← আড্ডায় ফিরে যান</a>
     </section>
 </x-layouts.app>

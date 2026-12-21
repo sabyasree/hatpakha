@@ -22,7 +22,7 @@ class KolomController extends Controller
 
         return view('kolom', self::extras($current) + ['current' => $current, 'past' => $past, 'latest' => $latest, 'prompt' => null, 'seo' => new Seo(
             title: 'পাঠকের কলম: এ সপ্তাহের বিষয়ে আপনিও লিখুন',
-            description: 'প্রতি সপ্তাহে একটি বিষয়: ছয় শব্দের গল্প, না-পাঠানো চিঠি বা এক লাইনের স্মৃতি। এক মিনিটে লিখে পাঠান; সেরা দশটি রবিবার হাতপাখায় ছাপা হয়।',
+            description: 'প্রতি সপ্তাহে একটি বিষয়: ছয় শব্দের গল্প, না-পাঠানো চিঠি বা এক লাইনের স্মৃতি। এক মিনিটে লিখে পাঠান; সেরা দশটি শনিবার হাতপাখায় ছাপা হয়।',
             canonical: Url::to('/kolom'),
         )]);
     }
@@ -46,6 +46,30 @@ class KolomController extends Controller
     }
 
     /**
+     * D453 (owner: "more share options, which will share this as a card"): one picked entry on its own page, so that a
+     * shared link opens on that reader's words. The page draws the picture card and gives every way to share it. Not
+     * offered to search engines: the week's page carries the same words.
+     */
+    public function entry(Request $request, string $slug, int $entry)
+    {
+        $prompt = ReaderPrompt::where('slug', $slug)->where('status', 'published')->firstOrFail();
+        $e = $prompt->picked()->whereKey($entry)->firstOrFail();
+        $e->setRelation('prompt', $prompt);
+        \App\Support\Ads::allow();
+        $flat = trim((string) preg_replace('/\s+/u', ' ', $e->body));
+        $talk = \App\Models\AddaPost::where('reader_prompt_id', $prompt->id)->where('status', 'shown')->whereNull('parent_id')->first();
+
+        return view('kolom-entry', ['prompt' => $prompt, 'e' => $e, 'current' => ReaderPrompt::current(), 'talk' => $talk,
+            'liked' => \App\Support\OpenAdda::liked($request->user(), 'reader_entry_id', [$e->id]),
+            'seo' => new Seo(
+                title: '“'.\Illuminate\Support\Str::limit($flat, 48).'” · পাঠকের কলম',
+                shareTitle: '“'.\Illuminate\Support\Str::limit($flat, 90).'” — '.$e->shownName(),
+                description: 'হাতপাখার পাঠকের কলমে “'.$prompt->title.'” বিষয়ে '.$e->shownName().'-এর লেখা, এ সপ্তাহের বাছাইয়ে।',
+                canonical: $e->url(), noindex: true,
+            )]);
+    }
+
+    /**
      * D266 (owner: "make this section interesting"; two UX reviews): what the page shows around the form, all from real
      * records: how long is left, how many people wrote (only from ten up), and next Monday's theme from the fixed list.
      */
@@ -58,7 +82,7 @@ class KolomController extends Controller
             'leftText' => $left ? ($left->days ? \App\Support\Bn::num((string) $left->days).' দিন '.\App\Support\Bn::num((string) $left->h).' ঘণ্টা' : ($left->h ? \App\Support\Bn::num((string) $left->h).' ঘণ্টা' : \App\Support\Bn::num((string) max(1, $left->i)).' মিনিট')) : null,
             'writers' => $writers >= 20 ? $writers : null,   // a small number on Monday looks sad (UX review)
             'next' => Kolom::nextTheme(),
-            'judging' => ReaderPrompt::where('status', 'closed')->exists(),   // Saturday evening to Sunday morning
+            'judging' => ReaderPrompt::where('status', 'closed')->exists(),   // Friday night to Saturday morning
         ];
     }
 

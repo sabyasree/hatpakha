@@ -334,6 +334,36 @@ final class JsonLd
         ]);
     }
 
+    /**
+     * D453: a talk in the open room (হাতপাখা আড্ডা): the first post, and each shown reply as a comment. Only screened,
+     * shown posts are passed in. A post by the desk is written by the magazine. @param array<int, array{name: string, url: ?string}> $people
+     */
+    public static function discussion(\App\Models\AddaPost $thread, \Illuminate\Support\Collection $replies, array $people): array
+    {
+        $who = fn (\App\Models\AddaPost $p) => $p->user_id
+            ? array_filter(['@type' => 'Person', 'name' => $people[$p->user_id]['name'] ?? 'পাঠক', 'url' => $people[$p->user_id]['url'] ?? null])
+            : ['@type' => 'Organization', '@id' => Url::to('/').'#org', 'name' => 'হাতপাখা'];
+
+        return array_filter([
+            '@type' => 'DiscussionForumPosting',
+            '@id' => $thread->url().'#talk',
+            'headline' => mb_substr(trim((string) preg_replace('/\s+/u', ' ', $thread->body)), 0, 110),
+            'text' => $thread->body,
+            'url' => $thread->url(),
+            'mainEntityOfPage' => $thread->url(),
+            'inLanguage' => 'bn',
+            'datePublished' => $thread->created_at?->toAtomString(),
+            'author' => $who($thread),
+            'isPartOf' => ['@type' => 'WebPage', 'url' => Url::to('/adda'), 'name' => 'হাতপাখা আড্ডা'],
+            'interactionStatistic' => array_values(array_filter([
+                ['@type' => 'InteractionCounter', 'interactionType' => 'https://schema.org/CommentAction', 'userInteractionCount' => $replies->count()],
+                $thread->likes ? ['@type' => 'InteractionCounter', 'interactionType' => 'https://schema.org/LikeAction', 'userInteractionCount' => (int) $thread->likes] : null,
+            ])),
+            'comment' => $replies->map(fn (\App\Models\AddaPost $r) => ['@type' => 'Comment', 'text' => $r->body, 'url' => $r->url(),
+                'datePublished' => $r->created_at?->toAtomString(), 'author' => $who($r)])->values()->all(),
+        ], fn ($v) => $v !== null && $v !== []);
+    }
+
     /** D376: the questions shown on a tool page, word for word. @param list<array{0:string,1:string}> $qa */
     public static function faq(array $qa): array
     {

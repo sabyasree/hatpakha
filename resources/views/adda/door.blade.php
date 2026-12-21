@@ -6,7 +6,7 @@
 @endphp
 <x-layouts.app :seo="$seo">
     <section class="mx-auto max-w-[680px] px-5 pb-16 pt-8">
-        <nav aria-label="অবস্থান" class="text-base font-bold text-sky-night"><a href="{{ Url::to('/') }}" class="inline-flex min-h-11 items-center hover:text-red">← প্রথম পাতা</a></nav>
+        <nav aria-label="অবস্থান" class="text-base font-bold text-sky-night"><a href="{{ Url::to('/adda') }}" class="inline-flex min-h-11 items-center hover:text-red">← হাতপাখা আড্ডা (সবার খোলা ঘর)</a></nav>
         <div class="font-hand text-2xl text-red">শুধু হাতপাখার লেখকদের জন্য</div>
         <h1 class="font-display text-5xl font-extrabold leading-tight" style="font-stretch: 80%">লেখকের আড্ডা</h1>
         <p class="mt-3 font-serif text-xl leading-relaxed">হাতপাখার লেখকদের নিজেদের ঘর। এখানে লেখকেরা একে অন্যের সঙ্গে কথা বলেন: কী লিখছেন, লেখা নিয়ে প্রশ্ন, বইয়ের খবর, ভালো লাগা লেখার জন্য অভিনন্দন।</p>
@@ -31,7 +31,7 @@
             @else
                 <h2 class="font-display text-2xl font-extrabold">ভিতরে যেতে সাইন ইন করুন</h2>
                 <p class="mt-2 text-lg">হাতপাখায় আপনার লেখা প্রকাশিত হয়ে থাকলে, সাইন ইন করলেই আড্ডা খুলে যাবে।</p>
-                <a href="{{ Url::to('/login') }}?next=/adda/" class="{{ $btn }} mt-5 w-full bg-red text-white sm:w-auto">সাইন ইন করুন</a>
+                <a href="{{ Url::to('/login') }}?next=/adda/lekhok/" class="{{ $btn }} mt-5 w-full bg-red text-white sm:w-auto">সাইন ইন করুন</a>
                 <p class="mt-6 border-t border-rule pt-4 text-lg">এখনও হাতপাখায় লেখেননি? লেখা পাঠান। প্রথম লেখা বেরোলেই আড্ডা আপনার জন্য খুলে যাবে।</p>
                 <a href="{{ Url::to('/submit') }}" class="mt-1 inline-flex min-h-11 items-center text-lg font-bold text-sky-night underline">লেখা পাঠানোর পাতা ›</a>
             @endif

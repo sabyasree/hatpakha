@@ -27,6 +27,7 @@
         // D375b: named for what it holds (the header's menu is still "আরও", which holds more than this)
         'প্রতিদিন' => [
             ['আজকের হাতপাখা', $U('/aaj')],   // D441
+            ['হাতপাখা আড্ডা', $U('/adda')],   // D453
             ['বাংলা ক্যালেন্ডার', \App\Support\BanglaDate::url()],   // D303
             ['জেনে রাখুন', $U('/janun')],   // D301
             ['বাংলা শিখি', $U('/janun/learn-bengali')],

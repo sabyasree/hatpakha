@@ -13,10 +13,15 @@ class AddaPost extends Model
 
     protected function casts(): array
     {
-        return ['reply_told_at' => 'datetime', 'last_at' => 'datetime'];
+        return ['reply_told_at' => 'datetime', 'last_at' => 'datetime', 'pinned_until' => 'datetime'];
     }
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
+
+    /** D453: the piece a desk post is about, and the week of পাঠকের কলম a talk is about. */
+    public function piece(): BelongsTo { return $this->belongsTo(Post::class, 'post_id'); }
+
+    public function prompt(): BelongsTo { return $this->belongsTo(ReaderPrompt::class, 'reader_prompt_id'); }
 
     public function parent(): BelongsTo { return $this->belongsTo(self::class, 'parent_id'); }
 
