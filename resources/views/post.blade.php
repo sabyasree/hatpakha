@@ -277,6 +277,7 @@
 
         {{-- D293: the topic pages now follow "পরের লেখা" (partials/after-piece) --}}
         @include('partials.after-piece')
+        @include('partials.support-nudge')   {{-- D454 --}}
     </article>
     {{-- "শুধু লেখা" on (computers): the one control left on screen, top right --}}
     <button type="button" data-read-focus-set="0" data-read-focus-exit class="fixed right-6 top-5 z-50 hidden h-10 items-center gap-2 rounded-full border-2 border-navy bg-white px-4 font-bold text-navy hover:bg-peach-light">

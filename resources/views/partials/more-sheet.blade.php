@@ -117,6 +117,7 @@
             {!! $rowLink(Url::to('/kolom'), 'note', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
             {!! $rowLink(Url::to('/submissions'), 'help', __('লেখা পাঠানোর নিয়ম'), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
             {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('হাতপাখায় কী কী আছে'), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
+            @if (filled(config('services.support.upi'))){!! $rowLink(Url::to('/pashe-thakun'), 'heart', __('পাশে থাকুন'), __('ভালো লাগলে, নিজের ইচ্ছেমতো')) !!}@endif   {{-- D454 --}}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('জেনে রাখুন ও শিখুন') }}</p>
             {!! $rowLink(Url::to('/aaj'), 'clock', __('আজকের হাতপাখা'), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')) !!}

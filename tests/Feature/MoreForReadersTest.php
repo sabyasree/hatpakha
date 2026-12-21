@@ -109,6 +109,20 @@ class MoreForReadersTest extends TestCase
         $this->get('/pashe-thakun/')->assertNotFound();
     }
 
+    /** D454: one calm line where a piece ends and a row in the phone menu; only with a UPI address, never on a children's piece. */
+    public function test_a_piece_ends_with_a_quiet_way_to_support_the_magazine(): void
+    {
+        $post = $this->makePost(['status' => 'published', 'slug' => 'megh', 'published_at' => '2026-11-01 00:00:00']);
+        $this->get('/megh/')->assertOk()->assertDontSee('data-support-nudge', false);
+        config(['services.support.upi' => 'hatpakha@okbank']);
+        $html = $this->get('/megh/')->assertOk()->assertSee('data-support-nudge', false)->assertSee('পুরোটাই আপনার ইচ্ছে')->getContent();
+        $sheet = substr($html, strpos($html, 'id="more-sheet"'));
+        $this->assertStringContainsString('/pashe-thakun/', substr($sheet, 0, strpos($sheet, '</nav>') ?: 20000), 'In the phone menu');
+        $kids = \App\Models\Section::firstOrCreate(['slug' => \App\Models\Section::KIDS], ['name_bn' => 'ছোটদের হাতপাখা', 'name_en' => 'Kids', 'format' => 'prose']);
+        $post->forceFill(['section_id' => $kids->id])->saveQuietly();
+        $this->get($post->fresh()->url())->assertOk()->assertDontSee('data-support-nudge', false);
+    }
+
     public function test_the_game_pages_carry_one_ad_below_the_game(): void
     {
         config(['services.adsense.slots' => ['list' => '6'], 'services.adsense.force' => true]);

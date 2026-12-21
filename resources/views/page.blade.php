@@ -13,6 +13,7 @@
             {{-- D336 (SEO review): the about page leads to the page with everything Hatpakha offers; in code, so the owner need not edit the page --}}
             <p class="mt-6"><a href="{{ \App\Support\Url::to('/hatpakhay-ki-ache') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-peach-light px-5 font-bold hover:bg-peach">হাতপাখায় কী কী আছে, এক পাতায় দেখুন →</a></p>
         @endif
+        @includeWhen($page->slug === 'advertise', 'partials.advertise-offer')   {{-- D454 --}}
         @if (in_array($page->slug, ['contact-us', 'advertise'], true))
             {{-- D89: a form instead of an e-mail address --}}
             @include('partials.contact-form', ['kind' => $page->slug === 'advertise' ? 'advertise' : 'contact'])

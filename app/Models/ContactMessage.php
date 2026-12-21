@@ -22,8 +22,10 @@ class ContactMessage extends Model
             'piece' => 'লেখায় বদল চাওয়া',
         ],
         'advertise' => [
+            'sponsor_kolom' => 'পাঠকের কলমের স্পনসর',
+            'sponsor_serial' => 'ধারাবাহিকের স্পনসর',
             'sponsor_issue' => 'উৎসব বা মাসিক সংখ্যার স্পনসর',
-            'sponsor_contest' => 'লেখা প্রতিযোগিতার স্পনসর',
+            'sponsor_contest' => 'খেলা, কুইজ বা প্রতিযোগিতার স্পনসর',
             'book_event' => 'বইপ্রকাশ বা অনুষ্ঠানের খবর',
             'other' => 'অন্য ধরনের সহযোগিতা',
         ],
