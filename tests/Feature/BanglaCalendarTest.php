@@ -298,4 +298,13 @@ class BanglaCalendarTest extends TestCase
         BanglaCalendarDesk::check(1433);
         $this->assertNotSame('held', BanglaMonth::where(['year' => 1434, 'month' => 1])->value('status'), 'not compared with last April');
     }
+
+    /** D456: the month page answers "ফাল্গুন মাস কত দিনে" in its title and its first line. */
+    public function test_a_month_page_says_how_many_days(): void
+    {
+        $html = $this->get('/janun/bangla-calendar/1433/srabon/')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~<title>শ্রাবণ মাস কত দিনে\? ১৪৩৩ সালে [^<]*৩১[^<]*দিন~u', $html);
+        $this->assertStringContainsString('data-month-answer', $html);
+        $this->assertStringContainsString('১৬ জুলাই–১৫ আগস্ট (৩১ দিন)', $html);
+    }
 }

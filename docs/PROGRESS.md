@@ -718,6 +718,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D453 (2026-12-21): হাতপাখা আড্ডা at /adda/ (open room, writers' room at /adda/lekhok/, পাঠকের কলম as its weekly question with Friday close and Saturday results, entry pages and share cards, desk jobs with switches, menus, welcome card and "নতুন" marks)
 - [x] D454 (2026-12-22): /advertise/ shows the offer (live counts, five sponsor places, steps, rules); "পাশে থাকুন" at the end of a piece and in the phone menu
 - [x] D455 (2026-12-22): tools get English pages (16), pages for one need (28: invitation cards, land units, GPA) and 12 more bingo themes; all in the sitemap
+- [x] D456 (2026-12-22): month pages answer "কত দিনে" in the title and first line; typing test and land titles follow the searches
 - [ ] Tools, next: read Search Console for the new pages after four weeks; make /bangla-typing/en/ fully English; `inLanguage` on English tool pages; native copy-edit of the new Bengali text; owner's read of the Eid, Holi and desi baby shower bingo pages
 - [ ] Owner: decide the sponsor prices; when a first sponsor agrees, build the "সৌজন্যে" slot for that place
 - [ ] Adda, next: name the complaint contact; lawyer's reading of /adda/niyom/; after a month, look at how the writers' room and the open room are used; books and writing rooms only once the open room is busy
