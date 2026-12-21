@@ -17,7 +17,7 @@
 <div class="mt-8" data-advertise-offer>
     <h2 class="font-display text-2xl font-extrabold">হাতপাখা এক নজরে</h2>
     <dl class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-2xl bg-peach-light p-4"><dt class="text-sm font-bold text-ink2">প্রকাশ হচ্ছে</dt><dd class="font-display text-2xl font-extrabold">{{ \App\Support\Bn::num(2012) }} থেকে</dd></div>
+        <div class="rounded-2xl bg-peach-light p-4"><dt class="text-sm font-bold text-ink2">প্রকাশ হচ্ছে</dt><dd class="font-display text-2xl font-extrabold">{{ \App\Support\Bn::year(2012) }} থেকে</dd></div>
         <div class="rounded-2xl bg-peach-light p-4"><dt class="text-sm font-bold text-ink2">প্রকাশিত লেখা</dt><dd class="font-display text-2xl font-extrabold">{{ \App\Support\Bn::num($adPieces) }}</dd></div>
         <div class="rounded-2xl bg-peach-light p-4"><dt class="text-sm font-bold text-ink2">লেখক</dt><dd class="font-display text-2xl font-extrabold">{{ \App\Support\Bn::num($adWriters) }}</dd></div>
         <div class="rounded-2xl bg-peach-light p-4"><dt class="text-sm font-bold text-ink2">ISSN</dt><dd class="font-display text-2xl font-extrabold">2321-3035</dd></div>

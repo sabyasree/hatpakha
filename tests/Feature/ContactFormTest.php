@@ -52,7 +52,7 @@ class ContactFormTest extends TestCase
     {
         $this->makePost(['status' => 'published', 'slug' => 'megh', 'published_at' => '2026-11-01 00:00:00']);
         \Illuminate\Support\Facades\Cache::forget('hp.features.counts');
-        $this->get('/advertise/')->assertOk()->assertSee('data-advertise-offer', false)->assertSee('হাতপাখা এক নজরে')->assertSee('পাঠকের কলম')
+        $this->get('/advertise/')->assertOk()->assertSee('data-advertise-offer', false)->assertSee('হাতপাখা এক নজরে')->assertSee('২০১২ থেকে')->assertSee('পাঠকের কলম')
             ->assertSee('সৌজন্যে')->assertSee('value="sponsor_kolom"', false)->assertSee('data-ad-topic="sponsor_serial"', false)->assertDontSee('₹');
         $this->get('/contact-us/')->assertOk()->assertDontSee('data-advertise-offer', false);
         $this->post('/contact/advertise/', ['started' => $this->started(), 'name' => 'রিয়া', 'email' => 'riya@example.com', 'topic' => 'sponsor_kolom', 'organisation' => 'মেঘ প্রকাশনী', 'body' => 'এক সপ্তাহের পাঠকের কলমে আমাদের নাম রাখতে চাই।'])
