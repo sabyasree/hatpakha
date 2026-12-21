@@ -47,6 +47,24 @@ class ContactFormTest extends TestCase
         $this->get('/advertise/')->assertOk()->assertSee('প্রস্তাব পাঠান')->assertSee('name="organisation"', false);
     }
 
+    /** D454: the offer on /advertise/: counts from the database, the places, the rules, and a topic for each place. */
+    public function test_the_advertise_page_shows_the_offer_and_takes_the_new_topics(): void
+    {
+        $this->makePost(['status' => 'published', 'slug' => 'megh', 'published_at' => '2026-11-01 00:00:00']);
+        \Illuminate\Support\Facades\Cache::forget('hp.features.counts');
+        $this->get('/advertise/')->assertOk()->assertSee('data-advertise-offer', false)->assertSee('হাতপাখা এক নজরে')->assertSee('২০১২ থেকে')->assertSee('পাঠকের কলম')
+            ->assertSee('সৌজন্যে')->assertSee('value="sponsor_kolom"', false)->assertSee('data-ad-topic="sponsor_serial"', false)->assertDontSee('₹');
+        $this->get('/contact-us/')->assertOk()->assertDontSee('data-advertise-offer', false);
+        $this->post('/contact/advertise/', ['started' => $this->started(), 'name' => 'রিয়া', 'email' => 'riya@example.com', 'topic' => 'sponsor_kolom', 'organisation' => 'মেঘ প্রকাশনী', 'body' => 'এক সপ্তাহের পাঠকের কলমে আমাদের নাম রাখতে চাই।'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('sponsor_kolom', \App\Models\ContactMessage::latest('id')->value('topic'));
+
+        // the page's own text loses the old short list (it is drawn by the page now); a page without it is left alone
+        Page::where('slug', 'advertise')->update(['body_html' => '<p>ভূমিকা।</p><h2>যেভাবে সঙ্গে থাকতে পারেন</h2><ul><li>ক</li></ul><h2>আমাদের নীতি</h2>']);
+        (require database_path('migrations/2026_12_22_000100_advertise_page_offer.php'))->up();
+        $this->assertSame('<p>ভূমিকা।</p>', Page::where('slug', 'advertise')->value('body_html'));
+    }
+
     public function test_a_message_is_saved_plain_and_the_admin_gets_a_notice_without_the_text(): void
     {
         $this->freezeTime();
