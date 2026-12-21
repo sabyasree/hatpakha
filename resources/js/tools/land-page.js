@@ -10,6 +10,7 @@ export function init(root, h) {
     const msg = root.querySelector('[data-msg]');
     const name = (k) => units[k][0].replace(/ \(.*\)$/, '');
     let last = h.store.get('hp.land', { from: 'shatak', value: '' });
+    const want = { from: root.dataset.landFrom, to: root.dataset.landTo, value: root.dataset.landValue || '1' };
     let shown = false;
     let summary = '';   // the answer as one line, for copying
     const rules = root.querySelector('[data-land-rules]');
@@ -40,6 +41,8 @@ export function init(root, h) {
         if (f.kani) lines.push(say(breakdown(sqft, f, ['kani', 'gonda', 'kora'])));
         // D433: on the slip, also the plain sizes people compare with (বর্গফুট, বর্গমিটার), once each
         for (const k of ['sqft', 'sqm']) if (from !== k && all[k] !== null) lines.push(`${fmt(all[k], 2)} ${name(k)}`);
+        // D455: on a page for one pair of units, the unit asked for comes first on the slip
+        if (want.to && want.to !== from && all[want.to] !== null) lines.unshift(`${fmt(all[want.to])} ${name(want.to)}`);
         const head = `${fmt(value)} ${name(from)}`;
         write(head, [...new Set(lines.filter((l) => l && l !== head))]);
         if (!shown) { shown = true; h.used('finish'); }
@@ -57,7 +60,9 @@ export function init(root, h) {
     });
     root.querySelectorAll('[data-land-clear]').forEach((b) => b.addEventListener('click', () => { inputs.forEach((i) => { i.value = ''; }); save(last.from); render(last.from); inputs[0].focus(); }));
 
-    const start = inputs.find((i) => i.dataset.land === last.from) || inputs[0];
-    start.value = last.value;
+    // D455: a page for one pair opens with its sum done (১ কাঠা → বিঘা); nothing is saved until the reader types
+    const preset = inputs.find((i) => i.dataset.land === want.from);
+    const start = preset || inputs.find((i) => i.dataset.land === last.from) || inputs[0];
+    start.value = preset ? want.value : last.value;
     render(start.dataset.land);
 }

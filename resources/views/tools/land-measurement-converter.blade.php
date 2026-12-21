@@ -8,11 +8,14 @@
     $fixed = array_filter(LandUnits::UNITS, fn ($u) => $u[2] !== null);
     $U = LandUnits::UNITS;
     $first = ['shatak', 'katha', 'bigha', 'acre'];   // the four people ask about most come first
+    if (isset($preset['from'], $preset['to'])) {   // D455: a page for one pair of units puts those two first
+        $first = array_values(array_unique([$preset['from'], $preset['to'], ...$first]));
+    }
     $order = array_merge($first, array_values(array_diff(array_keys($U), $first)));
 @endphp
 <x-layouts.app :seo="$seo">
     @vite('resources/js/tools.js')
-    <article class="tl-page" data-tool="land">
+    <article class="tl-page" data-tool="land" @isset($preset['from']) data-land-from="{{ $preset['from'] }}" data-land-to="{{ $preset['to'] }}" data-land-value="{{ $preset['value'] }}" @endisset>
         <x-side-ad :wide="true" />
         @include('tools.partials.head', ['h1More' => 'বর্গফুট, বর্গমিটার আর কানি-গণ্ডাও',
             'lead' => 'যে মাপটা জানেন সেটা লিখুন: শতক, কাঠা, বিঘা, একর, বর্গফুট বা বর্গমিটার। বাকি সব মাপ সঙ্গে সঙ্গে দেখাবে।',

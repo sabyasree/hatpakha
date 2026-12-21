@@ -332,17 +332,29 @@ class ToolsController extends Controller
     private function tool(string $slug, string $title, string $description, array $data = [], bool $noindex = false, ?string $view = null)
     {
         $t = Tools::LIST[$slug];
-        $url = Tools::url($slug);
-        $faq = Tools::faq($slug);
+        $v = \App\Support\ToolPage::$now;   // D455: another page of the same tool (English, or one occasion, unit pair, exam)
+        $en = ($v['lang'] ?? 'bn') === 'en';
+        $url = $v['url'] ?? Tools::url($slug);
+        $faq = $v['faq'] ?? Tools::faq($slug);
+        $steps = $v['steps'] ?? Tools::steps($slug);
+        $crumbs = $en
+            ? [['Hatpakha', Url::to('/')], ['Bangla tools', Tools::url()], [$t['en'], $url]]
+            : [['হাতপাখা', Url::to('/')], ['বাংলা টুলস', Tools::url()], [$t['short'], Tools::url($slug)]];   // as the visible breadcrumb
+        if (! $en && isset($v['crumb'])) {
+            $crumbs[] = [$v['crumb'], $url];
+        }
+        $alternates = $v ? ($v['alternates'] ?? []) : (\App\Support\ToolsEnglish::has($slug) ? ['en' => \App\Support\ToolsEnglish::url($slug)] : []);
         $card = 'images/og/tool-'.$slug.'.jpg';   // D377: each tool's own share picture (scripts/make-tool-og.cjs)
-        $seo = new Seo(title: $title, description: $description, canonical: $url, noindex: $noindex, image: asset(is_file(public_path($card)) ? $card : 'images/og/card-learn.jpg'),
+        $seo = new Seo(title: $en ? $v['title'].' | Hatpakha' : ($v['title'] ?? $title), description: $v['description'] ?? $description, canonical: $url, noindex: $noindex,
+            image: asset(is_file(public_path($card)) ? $card : 'images/og/card-learn.jpg'), lang: $en ? 'en' : 'bn', alternates: $alternates,
             jsonLd: array_values(array_filter([
-                JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['বাংলা টুলস', Tools::url()], [$t['short'], $url]]),   // as the visible breadcrumb
-                JsonLd::webApp($t['name'], $url, $t['what'], $t['en']),
+                JsonLd::breadcrumbs($crumbs),
+                JsonLd::webApp($v['h1'] ?? $t['name'], $url, $v['lead'] ?? $t['what'], $en ? $t['name'] : $t['en']),
                 $faq ? JsonLd::faq($faq) : null,
             ])));
         Ads::allow();
 
-        return view($view ?? 'tools.'.$slug, $data + ['seo' => $seo, 'slug' => $slug, 'tool' => $t, 'steps' => Tools::steps($slug), 'faq' => $faq]);
+        return view($view ?? 'tools.'.$slug, $data + ['seo' => $seo, 'slug' => $slug, 'tool' => $t, 'steps' => $steps, 'faq' => $faq,
+            'variant' => $v, 'crumbs' => $crumbs, 'preset' => $v['preset'] ?? []]);
     }
 }

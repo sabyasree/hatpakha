@@ -205,6 +205,12 @@ class SitemapController extends Controller
         foreach (array_merge([null], array_diff(array_keys(\App\Support\Tools::LIST), ['bangla-typing'])) as $tool) {   // D376
             $other[] = ['loc' => \App\Support\Tools::url($tool), 'lastmod' => null, 'image' => null];
         }
+        foreach (\App\Support\ToolsEnglish::SLUGS as $tool) {   // D455: the tools' English pages
+            $other[] = ['loc' => \App\Support\ToolsEnglish::url($tool), 'lastmod' => null, 'image' => null];
+        }
+        foreach (\App\Support\ToolLandings::sitemapUrls() as $loc) {   // D455: a page per occasion, unit pair and exam
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+        }
         foreach (\App\Support\Dorkhasto::sitemapUrls() as $loc) {   // D432: one page per kind of letter
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }

@@ -88,7 +88,7 @@ final class Printables
             'name' => 'Christmas Bingo',
             'short' => 'Christmas bingo',
             'what' => 'Printable Christmas bingo cards with holiday words for a class, family or office party, every card different.',
-            'group' => 'Games',
+            'group' => 'Holidays and seasons',
         ],
         'classroom-bingo' => [
             'name' => 'Classroom Bingo',
@@ -107,13 +107,86 @@ final class Printables
             'name' => 'Diwali Bingo',
             'short' => 'Diwali bingo',
             'what' => 'Printable Diwali bingo cards with festival words: diyas, rangoli, sweets and more, for a class, family or party.',
-            'group' => 'Games',
+            'group' => 'South Asian celebrations',
         ],
         'durga-puja-bingo' => [
             'name' => 'Durga Puja Bingo',
             'short' => 'Durga Puja bingo',
             'what' => 'Printable Durga Puja bingo cards with the words of the festival, from dhak to bhog, for a puja association or family.',
-            'group' => 'Games',
+            'group' => 'South Asian celebrations',
+        ],
+        // More ready-made themes: South Asian occasions, then the holidays and seasons of the year (own words each, D432)
+        'mehndi-bingo' => [
+            'name' => 'Mehndi Bingo',
+            'short' => 'Mehndi bingo',
+            'what' => 'Printable mehndi bingo cards for a henna night: henna cone, paisley, dholki and bangles, every card different.',
+            'group' => 'South Asian celebrations',
+        ],
+        'sangeet-bingo' => [
+            'name' => 'Sangeet Bingo',
+            'short' => 'Sangeet bingo',
+            'what' => 'Printable sangeet bingo cards: family dances, dhol, speeches and other moments for guests to spot through the night.',
+            'group' => 'South Asian celebrations',
+        ],
+        'indian-wedding-bingo' => [
+            'name' => 'Indian Wedding Bingo',
+            'short' => 'Indian wedding bingo',
+            'what' => 'Printable Indian wedding bingo cards for guests: baraat, mandap, varmala, pheras and vidaai, or your own ceremony\'s words.',
+            'group' => 'South Asian celebrations',
+        ],
+        'holi-bingo' => [
+            'name' => 'Holi Bingo',
+            'short' => 'Holi bingo',
+            'what' => 'Printable Holi bingo cards with words of the festival of colors: gulal, pichkari, thandai and gujiya.',
+            'group' => 'South Asian celebrations',
+        ],
+        'eid-bingo' => [
+            'name' => 'Eid Bingo',
+            'short' => 'Eid bingo',
+            'what' => 'Printable Eid bingo cards with words of the day: crescent moon, Eid prayer, eidi, new clothes and sheer khurma.',
+            'group' => 'South Asian celebrations',
+        ],
+        'desi-baby-shower-bingo' => [
+            'name' => 'Desi Baby Shower Bingo',
+            'short' => 'Desi baby shower bingo',
+            'what' => 'Printable bingo for a godh bharai, seemantham or shaad: bangles, blessings, sweets and baby gifts on every card.',
+            'group' => 'South Asian celebrations',
+        ],
+        'valentines-bingo' => [
+            'name' => 'Valentine\'s Day Bingo',
+            'short' => 'Valentine\'s bingo',
+            'what' => 'Printable Valentine\'s Day bingo cards with hearts, roses, cupid and candy, one different card per student.',
+            'group' => 'Holidays and seasons',
+        ],
+        'easter-bingo' => [
+            'name' => 'Easter Bingo',
+            'short' => 'Easter bingo',
+            'what' => 'Printable Easter bingo cards with eggs, bunny, basket and lilies, plus a spring list for the classroom.',
+            'group' => 'Holidays and seasons',
+        ],
+        'st-patricks-day-bingo' => [
+            'name' => 'St. Patrick\'s Day Bingo',
+            'short' => 'St. Patrick\'s Day bingo',
+            'what' => 'Printable St. Patrick\'s Day bingo cards with shamrock, leprechaun, pot of gold and rainbow for March 17.',
+            'group' => 'Holidays and seasons',
+        ],
+        'new-years-eve-bingo' => [
+            'name' => 'New Year\'s Eve Bingo',
+            'short' => 'New Year\'s Eve bingo',
+            'what' => 'Printable New Year\'s Eve bingo cards with countdown, confetti and fireworks, plus resolution bingo.',
+            'group' => 'Holidays and seasons',
+        ],
+        'football-bingo' => [
+            'name' => 'Football Bingo',
+            'short' => 'Football bingo',
+            'what' => 'Printable football bingo cards for a watch party: touchdown, fumble, penalty flag, and a list for the commercials.',
+            'group' => 'Holidays and seasons',
+        ],
+        'road-trip-bingo' => [
+            'name' => 'Road Trip Bingo',
+            'short' => 'Road trip bingo',
+            'what' => 'Printable car bingo for a long drive: things to spot from the window, plus license plate bingo with all 50 states.',
+            'group' => 'Holidays and seasons',
         ],
         'raffle-ticket-generator' => [
             'name' => 'Raffle Ticket Generator',
@@ -152,8 +225,20 @@ final class Printables
         'christmas-bingo' => ['classroom-bingo', 'bingo-card-generator', 'word-search-maker'],
         'classroom-bingo' => ['seating-chart-maker', 'word-search-maker', 'name-tracing-worksheet'],
         'music-bingo' => ['christmas-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
-        'diwali-bingo' => ['durga-puja-bingo', 'bingo-card-generator', 'printable-calendar'],
-        'durga-puja-bingo' => ['diwali-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
+        'diwali-bingo' => ['durga-puja-bingo', 'holi-bingo', 'eid-bingo', 'indian-wedding-bingo', 'bingo-card-generator', 'printable-calendar'],
+        'durga-puja-bingo' => ['diwali-bingo', 'holi-bingo', 'indian-wedding-bingo', 'bingo-card-generator', 'raffle-ticket-generator'],
+        'mehndi-bingo' => ['sangeet-bingo', 'indian-wedding-bingo', 'desi-baby-shower-bingo', 'diwali-bingo', 'durga-puja-bingo', 'bridal-shower-bingo'],
+        'sangeet-bingo' => ['mehndi-bingo', 'indian-wedding-bingo', 'music-bingo', 'diwali-bingo', 'durga-puja-bingo', 'holi-bingo'],
+        'indian-wedding-bingo' => ['mehndi-bingo', 'sangeet-bingo', 'desi-baby-shower-bingo', 'diwali-bingo', 'durga-puja-bingo', 'bridal-shower-bingo'],
+        'holi-bingo' => ['diwali-bingo', 'durga-puja-bingo', 'eid-bingo', 'indian-wedding-bingo', 'easter-bingo'],
+        'eid-bingo' => ['holi-bingo', 'diwali-bingo', 'durga-puja-bingo', 'mehndi-bingo', 'desi-baby-shower-bingo'],
+        'desi-baby-shower-bingo' => ['baby-shower-bingo', 'mehndi-bingo', 'indian-wedding-bingo', 'diwali-bingo', 'durga-puja-bingo', 'eid-bingo'],
+        'valentines-bingo' => ['classroom-bingo', 'st-patricks-day-bingo', 'easter-bingo', 'word-search-maker'],
+        'easter-bingo' => ['st-patricks-day-bingo', 'classroom-bingo', 'holi-bingo', 'word-search-maker'],
+        'st-patricks-day-bingo' => ['easter-bingo', 'valentines-bingo', 'classroom-bingo', 'word-search-maker'],
+        'new-years-eve-bingo' => ['christmas-bingo', 'music-bingo', 'football-bingo', 'printable-calendar'],
+        'football-bingo' => ['music-bingo', 'new-years-eve-bingo', 'raffle-ticket-generator', 'bingo-card-generator'],
+        'road-trip-bingo' => ['word-search-maker', 'classroom-bingo', 'music-bingo', 'printable-calendar'],
         'raffle-ticket-generator' => ['bingo-card-generator', 'bridal-shower-bingo', 'baby-shower-bingo'],
         'seating-chart-maker' => ['classroom-bingo', 'word-search-maker', 'name-tracing-worksheet'],
     ];
@@ -161,8 +246,10 @@ final class Printables
     /** D432: the pages whose title and description live in their own words file (resources/printables/{slug}.php). */
     public const OWN_WORDS = [...self::BINGO_THEMES, 'raffle-ticket-generator', 'seating-chart-maker'];
 
-    /** The themed bingo pages (D432; D452 adds music, Diwali and Durga Puja): the generator opened on the theme's own words. */
-    public const BINGO_THEMES = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo', 'music-bingo', 'diwali-bingo', 'durga-puja-bingo'];
+    /** The themed bingo pages (D432; D452 adds music, Diwali and Durga Puja; then the South Asian occasions and the seasons): the generator opened on the theme's own words. */
+    public const BINGO_THEMES = ['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo', 'music-bingo', 'diwali-bingo', 'durga-puja-bingo',
+        'mehndi-bingo', 'sangeet-bingo', 'indian-wedding-bingo', 'holi-bingo', 'eid-bingo', 'desi-baby-shower-bingo',
+        'valentines-bingo', 'easter-bingo', 'st-patricks-day-bingo', 'new-years-eve-bingo', 'football-bingo', 'road-trip-bingo'];
 
     /** Every top-level address these pages own, so a piece can never take one (Post::saving). */
     public static function reservedSlugs(): array

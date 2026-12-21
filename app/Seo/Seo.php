@@ -56,6 +56,10 @@ final class Seo
             return str_contains($this->title, 'Hatpakha') ? $this->title : $this->title.' | Hatpakha';
         }
 
+        if ($this->lang === 'en' && str_ends_with($this->title, ' | Hatpakha')) {   // D455: a page that names the site in English itself
+            return $this->title;
+        }
+
         return str_contains($this->title, 'হাতপাখা') ? $this->title : $this->title.' | হাতপাখা';
     }
 

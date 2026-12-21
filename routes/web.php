@@ -223,6 +223,14 @@ Route::get('/{slug}/amp', [LegacyController::class, 'amp'])->where('slug', '[^/]
 
 // Other old WordPress URL shapes (Phase 2 URL audit, docs/SEO.md §1) → 301 to the closest page
 Route::get('/english', fn () => redirect(\App\Support\Url::to('/category/english'), 301));   // the footer linked /english/ (D375b) while the section lives at /category/english/
+// D455: the English page of a Bengali tool (App\Support\ToolsEnglish): the same tool, the words in English
+Route::get('/{tool}/en', fn (string $tool) => \App\Support\ToolPage::draw(\App\Support\ToolsEnglish::method($tool), \App\Support\ToolsEnglish::variant($tool)))
+    ->whereIn('tool', \App\Support\ToolsEnglish::SLUGS ?: ['-']);
+// D455: a page under a tool for one occasion, unit pair or exam (App\Support\ToolLandings)
+foreach (\App\Support\ToolLandings::families() as $landingTool => $landingFamily) {
+    Route::get('/'.$landingTool.'/{page}', fn (string $page) => \App\Support\ToolPage::draw($landingFamily['method'], \App\Support\ToolLandings::variant($landingTool, $page)))
+        ->whereIn('page', array_keys($landingFamily['pages']));
+}
 Route::get('/bangla-biodata', fn () => redirect(\App\Support\Url::to('/tools'), 301));   // D381: the biodata maker was removed by the owner
 Route::get('/comments/feed', fn () => redirect(\App\Support\Url::to('/feed'), 301));
 Route::get('/page/{n}', fn () => redirect(url('/').'/', 301))->where('n', '\d+');

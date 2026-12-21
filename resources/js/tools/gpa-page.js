@@ -20,7 +20,8 @@ export function init(root, h) {
         return v && Array.isArray(v.rows) ? { ...blank(), ...v } : blank();
     };
     const data = { ssc: load(KEY.ssc, sscBlank), uni: load(KEY.uni, uniBlank) };
-    let mode = h.store.get(KEY.mode, 'ssc') === 'uni' ? 'uni' : 'ssc';
+    // D455: the SSC, HSC or CGPA page says which kind it opens on; the tool's own page keeps the last one used
+    let mode = (root.dataset.gpaPreset || h.store.get(KEY.mode, 'ssc')) === 'uni' ? 'uni' : 'ssc';
     const save = () => h.store.set(KEY[mode], data[mode]);
 
     /** one row from its template; `row` is the live object in data, so typing writes straight into it */
