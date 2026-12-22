@@ -35,7 +35,7 @@ final class WhyNote
     {
         return $post->isLive() && ($post->language ?? 'bn') === 'bn' && ! $post->serial_id
             && $post->authors->isNotEmpty() && $post->authors->every(fn ($a) => ! $a->is_desk)
-            && ! in_array((string) $post->section?->slug, ['editorial', 'english'], true)
+            && ! in_array((string) $post->section?->slug, ['editorial', ...\App\Support\EnglishMenu::ENGLISH_SECTIONS], true)
             && mb_strlen(self::plain($post)) >= 120;
     }
 

@@ -38,7 +38,7 @@ class WriterPagesController extends Controller
             'babyNames' => rescue(fn () => \App\Support\NameEnglish::pages()->isNotEmpty(), false, false),
             'festivals' => rescue(fn () => \App\Support\FestivalPlan::livePages()->isNotEmpty(), false, false),
             'pujaTimes' => rescue(fn () => \App\Support\FestivalPlan::pageLive(), false, false),
-            'english' => rescue(fn () => Post::published()->whereHas('section', fn ($query) => $query->where('slug', 'english'))->exists(), false, false),
+            'english' => \App\Support\EnglishHome::any(),
         ]);
         $seo = new Seo(
             // SEO review: the brand query and the four uses; "বাংলা সাহিত্য পত্রিকা" stays with home/about, writing with /golpo-kobita-likhun/

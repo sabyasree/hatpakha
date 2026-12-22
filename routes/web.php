@@ -270,7 +270,8 @@ Route::any('/wp-json/{rest?}', [LegacyController::class, 'wpJson'])->where('rest
 Route::get('/{slug}/amp', [LegacyController::class, 'amp'])->where('slug', '[^/]+');
 
 // Other old WordPress URL shapes (Phase 2 URL audit, docs/SEO.md §1) → 301 to the closest page
-Route::get('/english', fn () => redirect(\App\Support\Url::to('/category/english'), 301));   // the footer linked /english/ (D375b) while the section lives at /category/english/
+// The English home page (App\Support\EnglishHome; owner 2026-12-22). Until then /english/ led to /category/english/ (D375b); 'english' is reserved from pieces (Post).
+Route::get('/english', [\App\Http\Controllers\EnglishHomeController::class, 'show'])->name('english.home');
 // D455: the English page of a Bengali tool (App\Support\ToolsEnglish): the same tool, the words in English
 Route::get('/{tool}/en', fn (string $tool) => \App\Support\ToolPage::draw(\App\Support\ToolsEnglish::method($tool), \App\Support\ToolsEnglish::variant($tool)))
     ->whereIn('tool', \App\Support\ToolsEnglish::SLUGS ?: ['-']);

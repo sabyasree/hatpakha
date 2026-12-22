@@ -8,7 +8,7 @@
         $choiceId = \App\Support\Feelings::latest()?->id;
         $latest = \App\Models\Post::published()->where('noindex', false)
             ->whereNotIn('id', array_filter([$pickId, $choiceId]))
-            ->whereDoesntHave('section', fn ($q) => $q->whereIn('slug', ['editorial', 'english']))
+            ->whereDoesntHave('section', fn ($q) => $q->whereIn('slug', ['editorial', ...\App\Support\EnglishMenu::ENGLISH_SECTIONS]))
             ->latest('published_at')->limit(3)->pluck('id')->all();
 
         return ['pick' => $pickId, 'choice' => $choiceId, 'latest' => $latest];

@@ -25,13 +25,28 @@ class ArchiveController extends Controller
         }
         // D101: the children's section can be narrowed by age (?age=6-8); filtered lists stay out of Google.
         $age = $section->slug === Section::KIDS && array_key_exists((string) $request->query('age'), \App\Ai\KidsTeacher::AGES) ? (string) $request->query('age') : null;
-        $posts = $section->posts()->published()->with('authors')->when($age, fn ($q) => $q->where('age_band', $age))
+        $posts = $section->listed()->with(['authors', 'section'])->when($age, fn ($q) => $q->where('age_band', $age))
             ->latest('published_at')->paginate(24)->withQueryString();
 
         // D96: an empty new section still has a page: its introduction and an invitation to write (kept out of Google until it has a piece).
         return $this->list($request, $section->heading(), $section->searchDescription(), $posts, [
-            JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], [$section->name_bn, $section->url()]]),
+            JsonLd::breadcrumbs(self::sectionCrumbs($section)),
         ], noindex: $posts->total() === 0 || $age, kicker: 'বিভাগ', section: $section, age: $age, seoTitle: $section->searchTitle());
+    }
+
+    /**
+     * [name, address] from the home page to a section. An English section sits under the English home page, and a kind
+     * of English writing under "All English writing" too (App\Support\EnglishHome).
+     */
+    public static function sectionCrumbs(Section $section): array
+    {
+        if (! \App\Support\EnglishMenu::isEnglishSection($section->slug)) {
+            return [['হাতপাখা', url('/').'/'], [$section->name_bn, $section->url()]];
+        }
+        $all = $section->slug === \App\Support\EnglishHome::ALL ? null : Section::where('slug', \App\Support\EnglishHome::ALL)->where('is_active', true)->first();
+
+        return array_values(array_filter([['Hatpakha', url('/').'/'], ['Hatpakha in English', \App\Support\EnglishHome::url()],
+            $all ? [$all->heading(), $all->url()] : null, [$section->heading(), $section->url()]]));
     }
 
     public function tag(Request $request, string $slug)
@@ -120,7 +135,7 @@ class ArchiveController extends Controller
         $issues = self::liveIssues();
         $latestIssue = $issues->first();
         $olderIssues = $issues->slice(1, 5)->values();
-        $sections = \App\Models\Section::where('is_active', true)->orderBy('sort')->get();
+        $sections = \App\Models\Section::ownEntry()->orderBy('sort')->get();   // the kinds of English writing sit under the one English entry
         $seo = new Seo(
             title: 'বাংলা সাহিত্য পত্রিকার আর্কাইভ: ২০১২ থেকে সব লেখা',   // D406
             description: 'হাতপাখার '.\App\Support\Bn::num($total).'টি লেখা, ২০১২ থেকে আজ পর্যন্ত — সংখ্যা, সংকলন, বছর আর বিভাগ ধরে খুঁজুন।',
@@ -320,7 +335,7 @@ class ArchiveController extends Controller
         $firstOfSerial = $posts->whereNotNull('serial_id')->sortBy('published_at')->unique('serial_id')->pluck('id')->all();
 
         return $posts->filter(fn (Post $p) => $p->featured_image_path
-            && ! in_array($p->section?->slug, ['english', 'editorial'], true)
+            && ! in_array($p->section?->slug, [...\App\Support\EnglishMenu::ENGLISH_SECTIONS, 'editorial'], true)
             && ! in_array($p->audit_label, ['noindex', 'remove', 'merge'], true)
             && (! $p->serial_id || in_array($p->id, $firstOfSerial, true))
             && ! self::laterEpisode($p->title))->values();
@@ -368,15 +383,16 @@ class ArchiveController extends Controller
     private function list(Request $request, string $title, string $description, $posts, array $jsonLd, bool $noindex = false, string $kicker = '', ?Section $section = null, ?string $age = null, ?string $seoTitle = null)
     {
         abort_if($posts->currentPage() > max(1, $posts->lastPage()), 404);   // SEO audit: past the last page is not a page
+        $english = \App\Support\EnglishMenu::isEnglishSection($section?->slug);
         $seo = new Seo(
-            title: ($seoTitle ?? $title).($posts->currentPage() > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $posts->currentPage()) : ''),
+            title: ($seoTitle ?? $title).($posts->currentPage() > 1 ? ($english ? ' — page '.$posts->currentPage() : ' — পাতা '.\App\Support\Bn::num((string) $posts->currentPage())) : ''),
             description: $description,
             canonical: $age ? $section?->url() : ($posts->currentPage() > 1 ? \App\Support\Url::page($request, $posts->currentPage()) : null),
             noindex: $noindex || $posts->currentPage() > 1,
             jsonLd: $jsonLd,
         );
 
-        if (\App\Support\EnglishMenu::isEnglishSection($section?->slug)) {
+        if ($english) {
             $seo->lang = 'en';   // UX review 2026-12-22: the page is drawn with the English menu and footer, so its <html lang> says so too
         }
         // D111: lists with pieces carry ads; never the children's section or an empty page

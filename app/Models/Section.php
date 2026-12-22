@@ -35,10 +35,14 @@ class Section extends Model
         'kitchen' => ['রান্নাঘরের গল্প: বাংলা রান্না ও স্মৃতি', null],
         'sher-o-shayari' => ['শের-ও-শায়েরি (Bangla Shayari)', null],
         'english' => ['English poems, stories and essays', 'Poems, stories and essays in English from Hatpakha (হাতপাখা), an online Bengali literary magazine. ISSN 2321-3035.'],
+        // the kinds of English writing (App\Support\EnglishHome, 2026-12-22)
+        'english-poems' => ['English poems', 'Poems written in English, from Hatpakha (হাতপাখা), an online Bengali literary magazine published since 2012. ISSN 2321-3035. Free to read.'],
+        'english-stories' => ['English short stories', 'Short stories written in English, from Hatpakha (হাতপাখা), an online Bengali literary magazine published since 2012. ISSN 2321-3035. Free to read.'],
+        'english-essays' => ['English essays', 'Essays written in English, from Hatpakha (হাতপাখা), an online Bengali literary magazine published since 2012. ISSN 2321-3035. Free to read.'],
     ];
 
     /** D346: the visible heading of a section page; the two big sections say what they are in full. */
-    public const HEADINGS = ['poetry' => 'বাংলা কবিতা', 'short-stories' => 'বাংলা গল্প', 'chhotoder' => 'ছোটদের গল্প ও ছড়া'];
+    public const HEADINGS = ['poetry' => 'বাংলা কবিতা', 'short-stories' => 'বাংলা গল্প', 'chhotoder' => 'ছোটদের গল্প ও ছড়া', 'english' => 'All English writing'];
 
     public function heading(): string
     {
@@ -56,6 +60,33 @@ class Section extends Model
         return $this->about ?: (self::SEARCH[$this->slug][1] ?? "হাতপাখার {$this->name_bn} — সব লেখা।");
     }
 
+    /**
+     * The published pieces this section's page lists. "english" lists every English piece, whichever English section
+     * it is filed in (App\Support\EnglishHome), so filing a piece under English poems takes nothing away from it.
+     */
+    public function listed(): \Illuminate\Database\Eloquent\Builder
+    {
+        return $this->slug === \App\Support\EnglishHome::ALL ? \App\Support\EnglishHome::pieces() : Post::published()->where('section_id', $this->id);
+    }
+
+    /**
+     * Active sections that are listed by themselves in the Bengali menus and lists: not the kinds of English writing,
+     * which sit under the one English entry.
+     */
+    public function scopeOwnEntry(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where('is_active', true)->whereNotIn('slug', \App\Support\EnglishHome::kindSlugs());
+    }
+
+    /** Sections whose page has something to list (see listed()). */
+    public function scopeWithPieces(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        $english = \App\Support\EnglishHome::any();
+
+        return $query->where(fn ($q) => $q->whereHas('posts', fn ($p) => $p->published())
+            ->when($english, fn ($e) => $e->orWhere('slug', \App\Support\EnglishHome::ALL)));
+    }
+
     public function posts(): HasMany { return $this->hasMany(Post::class); }
 
     public function url(): string { return \App\Support\Url::to('/category/'.rawurlencode($this->slug)); }
@@ -70,20 +101,20 @@ class Section extends Model
     /** Every active section, for the "বিভাগ" menu on phones (mobile UX review). */
     public static function allLinks(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('sections.all', 600, fn () => self::where('is_active', true)->whereHas('posts', fn ($q) => $q->published())
+        return \Illuminate\Support\Facades\Cache::remember('sections.all', 600, fn () => self::ownEntry()->withPieces()
             ->orderBy('sort')->get()->map(fn (self $s) => [$s->name_bn, $s->url()])->all());
     }
 
     /** C5: the sections a search can be narrowed to, slug => name (scalars only, D18). */
     public static function searchChoices(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('sections.choices', 600, fn () => self::where('is_active', true)->where('slug', '!=', 'dharabahik')
-            ->whereHas('posts', fn ($q) => $q->published())->orderBy('sort')->pluck('name_bn', 'slug')->all());
+        return \Illuminate\Support\Facades\Cache::remember('sections.choices', 600, fn () => self::ownEntry()->where('slug', '!=', 'dharabahik')
+            ->withPieces()->orderBy('sort')->pluck('name_bn', 'slug')->all());
     }
 
     public static function navLinks(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('sections.nav', 600, fn () => self::where('is_active', true)->orderBy('sort')->limit(6)->get()
+        return \Illuminate\Support\Facades\Cache::remember('sections.nav', 600, fn () => self::ownEntry()->orderBy('sort')->limit(6)->get()
             ->map(fn (self $s) => [$s->name_bn, $s->url()])->all());
     }
 
@@ -98,8 +129,8 @@ class Section extends Model
     public static function menu(): array
     {
         return \Illuminate\Support\Facades\Cache::remember('sections.menu.v2', 600, function () {
-            $live = self::where('is_active', true)->orderBy('sort')->get();
-            $link = fn (self $s) => [$s->name_bn, $s->slug === 'dharabahik' ? \App\Support\Url::to('/dharabahik') : $s->url(), $s->slug === 'english' ? 'en' : 'bn'];   // D108
+            $live = self::ownEntry()->orderBy('sort')->get();   // the kinds of English writing sit under the one English entry
+            $link = fn (self $s) => [$s->name_bn, $s->slug === 'dharabahik' ? \App\Support\Url::to('/dharabahik') : $s->url(), \App\Support\EnglishMenu::isEnglishSection($s->slug) ? 'en' : 'bn'];   // D108
             $groups = [];
             foreach (self::GROUPS as $key => $label) {
                 $links = $live->where('nav_group', $key)->map($link)->values()->all();

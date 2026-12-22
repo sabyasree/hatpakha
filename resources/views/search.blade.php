@@ -84,7 +84,7 @@
                 <p class="mt-2 text-sm text-ink2" lang="bn">বানান একটু আলাদা হলেও কাছাকাছি বানানের লেখাগুলোও দেখানো হচ্ছে।</p>
             @endif
             @forelse ($posts as $p)
-                <a href="{{ $p->url() }}" @if ($sEn && $p->section?->slug !== 'english') lang="bn" @endif class="mt-3 flex gap-4 rounded-2xl border-2 border-rule bg-white p-3 hover:border-navy">
+                <a href="{{ $p->url() }}" @if ($sEn && ! \App\Support\EnglishMenu::isEnglishSection($p->section?->slug)) lang="bn" @endif class="mt-3 flex gap-4 rounded-2xl border-2 border-rule bg-white p-3 hover:border-navy">
                     @if ($p->featured_image_path)
                         @php $v = \App\Support\Images::variants($p->featured_image_path); @endphp
                         <img src="{{ $v ? reset($v) : asset(ltrim($p->featured_image_path, '/')) }}" alt="{{ $p->title }}" loading="lazy" width="112" height="80" class="h-20 w-28 flex-none rounded-xl object-cover">

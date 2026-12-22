@@ -139,7 +139,8 @@ class SitemapController extends Controller
                 ->reject->noindex
                 ->reject(fn (Post $p) => in_array($p->id, $textless, true))   // D348: kept out of Google, so out of the sitemap
                 ->map(fn (Post $p) => ['loc' => $p->url(), 'lastmod' => $p->contentDate(), 'image' => $p->featured_image_path && $p->featured_image_width >= 400 ? asset($p->featured_image_path) : null]),
-            $type === 'sections' => Section::where('is_active', true)->where('slug', '!=', 'dharabahik')->whereHas('posts', fn ($q) => $q->published())->get()->toBase()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])   // toBase: with no section yet, merging plain rows into a model collection fails
+            $type === 'sections' => Section::where('is_active', true)->where('slug', '!=', 'dharabahik')->withPieces()->get()->toBase()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->updated_at, 'image' => null])   // toBase: with no section yet, merging plain rows into a model collection fails
+                ->when(\App\Support\EnglishHome::any(), fn ($c) => $c->push(['loc' => \App\Support\EnglishHome::url(), 'lastmod' => ($at = \App\Support\EnglishHome::pieces()->max('published_at')) ? \Illuminate\Support\Carbon::parse($at) : null, 'image' => null]))   // the English home page, once there is a piece in English
                 ->push(['loc' => Url::to('/archive'), 'lastmod' => now(), 'image' => null])
                 ->push(['loc' => Url::to('/notun-lekha'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D382, D383
                 ->when(\App\Models\Serial::live()->exists(), fn ($c) => $c->push(['loc' => Url::to('/dharabahik'), 'lastmod' => ($at = Post::published()->whereNotNull('serial_id')->max('published_at')) ? \Illuminate\Support\Carbon::parse($at) : null, 'image' => null]))   // D383: all serials; D436: with the day of the newest episode

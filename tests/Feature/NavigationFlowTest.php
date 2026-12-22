@@ -42,7 +42,7 @@ class NavigationFlowTest extends TestCase
     public function test_a_guest_on_a_bengali_page_gets_a_link_to_the_english_pages_not_a_switch_that_does_nothing(): void
     {
         $home = $this->get('/')->assertOk()->getContent();
-        $this->assertSame(url('/category/english').'/', EnglishMenu::englishHome(), 'one place says where the English pages are');
+        $this->assertSame(url('/english').'/', EnglishMenu::englishHome(), 'one place says where the English pages are: the English home page (EnglishHomeTest)');
         $this->assertStringNotContainsString('/language/en', $home, 'guests\' public pages stay Bengali, so the switch is not offered there');
         $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(EnglishMenu::englishHome(), '~').'" lang="en" data-lang-link[^>]*>\s*<svg.*?</svg>\s*English pages\s*</a>~s', $home), 'in the phone sheet and in the computer\'s panel');
 

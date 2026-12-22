@@ -97,7 +97,7 @@
         ['print', 'Free printables and calculators', 'Printable calendars, US federal holidays, GPA and grade calculators, name tracing, passport photo 2x2, bingo for showers and classrooms, raffle tickets, seating charts and word search.', '/free-printables', 'See all printables', null],
         $live['festivals'] ? ['cal', 'Bengali festival dates and times', 'Puja dates and tithi times in India and the USA, in your own time zone.', '/festivals', 'Festival dates', null] : null,
         $live['babyNames'] ? ['heart', 'Bengali baby names', 'Boys\' and girls\' names A to Z, with Bengali spelling, meaning and origin.', '/bengali-baby-names', 'Browse names', null] : null,
-        $live['english'] ? ['pen', 'Hatpakha in English', 'Poems, stories and essays written in English by Hatpakha\'s writers.', '/category/english', 'Read in English', null] : null,
+        $live['english'] ? ['pen', 'Hatpakha in English', 'Poems, stories and essays written in English by Hatpakha\'s writers.', \App\Support\EnglishMenu::ENGLISH_HOME, 'Read in English', null] : null,
     ]));
     $games = [['শব্দ-খেলা', '/khela'], ['ধাঁধা', '/khela/dhadha'], ['শব্দজব্দ', '/khela/shobdojobdo'], ['অক্ষরজাল', '/khela/akshorjal'],
         ['প্রবাদ পূরণ', '/khela/probad'], ['বানান-যাচাই', '/khela/banan'], ['এক শব্দে প্রকাশ', '/khela/ek-shobde'], ['পত্রিকা-কুইজ', '/khela/quiz']];

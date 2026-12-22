@@ -50,13 +50,16 @@ final class EnglishMenu
     public const KIDS_FOOT_MAX = 9;
 
     /**
-     * Where English writing lives. Today it is one section; the owner plans more English sections (2026-12-22), so every
-     * link to "the English pages" and every "is this an English section?" question goes through here: add a slug to
-     * ENGLISH_SECTIONS, and point ENGLISH_HOME at a landing page when there is one.
+     * Where English writing lives. The front door is the English home page /english/ (App\Support\EnglishHome, owner
+     * 2026-12-22: "Build the English home page with poems, stories, essays… I am planning to put more sections for
+     * English"). "english" is the section every English piece is listed in (/category/english/, "All English writing");
+     * the others are its kinds, each with its own page. Every link to "the English pages" and every "is this an English
+     * section?" question goes through here: a new English section is a slug added to ENGLISH_SECTIONS (and to
+     * EnglishHome::KINDS when the home page gets a block for it).
      */
-    public const ENGLISH_SECTIONS = ['english'];
+    public const ENGLISH_SECTIONS = ['english', 'english-poems', 'english-stories', 'english-essays'];
 
-    public const ENGLISH_HOME = '/category/english';
+    public const ENGLISH_HOME = '/english';
 
     /** The address of the English pages' front door (see ENGLISH_HOME). */
     public static function englishHome(): string
@@ -222,7 +225,7 @@ final class EnglishMenu
         $short = fn (string $name) => trim((string) preg_split('/[,(]/', $name)[0]);
 
         return [
-            'english' => ['label' => 'Hatpakha in English', 'href' => self::englishHome(), 'on' => array_map(fn ($s) => 'category/'.$s.'*', self::ENGLISH_SECTIONS)],
+            'english' => ['label' => 'Hatpakha in English', 'href' => self::englishHome(), 'on' => [trim(self::ENGLISH_HOME, '/'), ...array_map(fn ($s) => 'category/'.$s, self::ENGLISH_SECTIONS), ...array_map(fn ($s) => 'category/'.$s.'/*', self::ENGLISH_SECTIONS)]],
             'gitanjali' => ['label' => 'Gitanjali', 'href' => Gitanjali::url(), 'on' => ['tagore/*']],
             'classics' => ['label' => 'Classic poems and stories', 'href' => Printables::url('classic-poems-and-stories'), 'on' => []],
             'learn' => ['label' => 'Learn Bengali', 'href' => $U('/janun/learn-bengali/english'), 'on' => ['janun/learn-bengali*']],

@@ -76,7 +76,8 @@ class SearchController extends Controller
                         $q2->orWhereHas('authors', fn ($a) => $a->whereIn('authors.id', $writerIds));
                     }
                 })
-                ->when($filters['section'], fn ($x, $slug) => $x->whereHas('section', fn ($s) => $s->where('slug', $slug)))
+                ->when($filters['section'], fn ($x, $slug) => $x->whereHas('section', fn ($s) => $slug === \App\Support\EnglishHome::ALL
+                    ? $s->whereIn('slug', \App\Support\EnglishMenu::ENGLISH_SECTIONS) : $s->where('slug', $slug)))   // "English" is every English section
                 ->when($filters['length'] === 'short', fn ($x) => $x->where('reading_minutes', '<=', 5))
                 ->when($filters['length'] === 'long', fn ($x) => $x->where('reading_minutes', '>', 15))
                 ->when($filters['sort'] === 'new', fn ($x) => $x->latest('published_at'))
