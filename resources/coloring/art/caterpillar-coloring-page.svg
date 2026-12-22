@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Caterpillar Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="690" cy="170" r="65"/>
+<path fill="none" d="M690 70V55M775 110L788 100M605 110L592 100M600 215L588 225M780 215L792 225"/>
+<path d="M55 790C200 640 620 620 795 740C740 830 690 880 610 915A42 42 0 0 0 530 935A42 42 0 0 0 448 945C300 945 150 900 55 790Z"/>
+<path fill="none" d="M55 790C300 800 550 785 795 740M250 795L200 850M400 795L360 880M560 782L600 850M700 760L730 800"/>
+<circle cx="690" cy="590" r="90"/><circle cx="580" cy="620" r="95"/><circle cx="455" cy="570" r="95"/><circle cx="330" cy="620" r="95"/>
+<path fill="none" d="M150 410C140 350 120 320 90 310M230 405C240 350 260 320 290 310"/>
+<circle cx="86" cy="308" r="14"/><circle cx="294" cy="308" r="14"/>
+<circle cx="190" cy="520" r="122"/>
+<circle cx="150" cy="495" r="17" fill="#000"/><circle cx="144.9" cy="489.1" r="5.1" stroke="none"/><circle cx="232" cy="495" r="17" fill="#000"/><circle cx="226.9" cy="489.1" r="5.1" stroke="none"/>
+<path fill="none" d="M145 560Q190 600 235 560"/>
+</g>
+</svg>

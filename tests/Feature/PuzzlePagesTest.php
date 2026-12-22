@@ -87,9 +87,11 @@ class PuzzlePagesTest extends TestCase
             foreach ([ActivityPacks::HUB, Printables::HUB, ...array_diff(PuzzlePages::SLUGS, [$slug])] as $to) {
                 $this->assertStringContainsString('href="'.url('/'.$to).'/"', $html, $slug.' → '.$to);
             }
-            // the English menu bar lights "Activity packs" and offers the daily game
-            $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/printable-activities').'/', '/').'"\s+aria-current="page"\s*>Activity packs<\/a>/', $html, $slug);
-            $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/first-lines').'/', '/').'"\s*>First Lines<\/a>/', $html, $slug);
+            // the English menu bar lights "Kids" (its menu leads with the children's section, where these pages are listed;
+            // the footer of every English page keeps a link to both) and offers the daily game
+            $this->assertMatchesRegularExpression('/<button[^>]*aria-controls="en-nav-kids"[^>]*aria-current="true"/', $html, $slug);
+            $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/kids').'/', '/').'"[^>]*>Everything for kids<\/a>/', $html, $slug);
+            $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/first-lines').'/', '/').'"[^>]*>First Lines<\/a>/', $html, $slug);
         }
         $this->assertSame(3, count(array_unique($titles)));
         $this->assertSame(3, count(array_unique($heads)));
@@ -171,14 +173,21 @@ class PuzzlePagesTest extends TestCase
             $this->assertStringContainsString('>Activity packs</a>', $bar[0], $path);
             $this->assertStringContainsString('>First Lines</a>', $bar[0], $path);
             $this->assertSame(1, preg_match('/<footer lang="en".*?<\/footer>/s', $html, $foot), $path);
-            foreach (['printable-activities', 'first-lines', ...PuzzlePages::SLUGS] as $slug) {
+            // the footer's Kids column leads with the children's section (which lists every puzzle page) and keeps two of them
+            foreach (['printable-activities', 'first-lines', 'kids', 'printable-mazes', 'color-by-number'] as $slug) {
                 $this->assertStringContainsString('href="'.url('/'.$slug).'/"', $foot[0], $path.' footer → '.$slug);
             }
         }
-        // the page's own item is the one underlined
+        // the page's own item is the one underlined: a plain link says "page"; a menu's button says "true" and the page's
+        // own link inside the menu says "page" (a pack lights Kids → Activity packs, which is its hub, not the page itself)
         $this->assertMatchesRegularExpression('/aria-current="page"\s*>First Lines</', $this->get('/first-lines/')->getContent());
-        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Activity packs</', $this->get('/halloween-activities/')->getContent());
-        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Bingo</', $this->get('/human-bingo/')->getContent());
+        $pack = $this->get('/halloween-activities/')->getContent();
+        $this->assertMatchesRegularExpression('/<button[^>]*aria-controls="en-nav-kids"[^>]*aria-current="true"/', $pack);
+        $this->assertMatchesRegularExpression('/aria-current="true"\s*>Activity packs</', $pack);
+        $bingo = $this->get('/human-bingo/')->getContent();
+        $this->assertMatchesRegularExpression('/<button[^>]*aria-controls="en-nav-bingo"[^>]*aria-current="true"/', $bingo);
+        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Human bingo</', $bingo);
+        $this->assertMatchesRegularExpression('/<button[^>]*aria-controls="en-nav-bingo"[^>]*aria-current="true"/', $this->get('/diwali-bingo/')->getContent(), 'a theme that is not in the menu still lights Bingo');
         // a Bengali page has neither the English bar nor the English footer
         $bn = $this->get('/tools/')->assertOk()->getContent();
         $this->assertStringNotContainsString('aria-label="Free printables"', $bn);

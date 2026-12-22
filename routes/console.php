@@ -49,6 +49,11 @@ Schedule::call(fn () => \App\Support\RelaunchLetters::send())->name('relaunch le
 Schedule::call(fn () => \App\Support\NewsletterSender::batch())->name('newsletter batch')->everyMinute()->withoutOverlapping(10);
 // Covers the owner asked for from /desk (D60): two a minute, inside this process.
 Schedule::call(fn () => \App\Ai\Illustrator::drawRequested())->name('draw covers')->everyMinute()->withoutOverlapping(10);
+// Coloring pictures by the image model, asked for from /desk → রং করার ছবি (proposals only, D42). Off unless COLORING_AI_DRAW is on:
+// the pictures are our own line art, and nothing runs here for them.
+if (config('ai.coloring_draw')) {
+    Schedule::call(fn () => \App\Ai\ColoringArtist::drawQueued())->name('draw coloring pages')->everyMinute()->withoutOverlapping(10);
+}
 // Work the owner gives the team by hand (D72), and the strategist's "new plan now" (D63): AI work takes longer
 // than a web request may, so it is done here, a couple of requests a minute.
 Schedule::call(function () {
@@ -158,3 +163,5 @@ Schedule::call(fn () => \App\Support\WeeklyQuiz::draft(\App\Support\WeeklyQuiz::
 Schedule::call(fn () => \App\Support\Akshorjal::learn())->name('akshorjal learns words')->dailyAt('03:30')->timezone('Asia/Kolkata')->withoutOverlapping(60);
 // D331: anything the AI could not read at once (আড্ডা messages, readers' riddles) is read within the hour
 Schedule::call(function () { \App\Support\GameCommunity::screen(); \App\Support\GameCommunity::screenRiddles(); })->name('game talk and riddles screened')->hourlyAt(12)->withoutOverlapping(30);
+// D464: copies of guest pages kept for a database outage are removed after a week
+Schedule::call(fn () => \App\Http\Middleware\StaleCopy::prune())->name('old page copies removed')->dailyAt('04:40')->timezone('Asia/Kolkata');

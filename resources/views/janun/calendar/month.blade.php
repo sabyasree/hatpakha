@@ -7,7 +7,7 @@
     $C = \App\Http\Controllers\BanglaCalendarController::class;
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="mx-auto max-w-[760px] px-5 py-8">
+    <article data-cal-page class="mx-auto max-w-[760px] px-5 py-8">
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['বাংলা ক্যালেন্ডার', $B::url()], ['বঙ্গাব্দ '.\App\Support\Bn::num((string) $year), $B::url($year)], [$B::MONTHS[$month - 1], '']],
             'kicker' => 'বাংলা ক্যালেন্ডার', 'title' => $B::MONTHS[$month - 1].' '.\App\Support\Bn::num((string) $year).' ('.$span.')'])
         <p lang="en" class="mt-1 text-sm text-ink2">{{ $latin }}</p>

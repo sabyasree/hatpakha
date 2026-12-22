@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Ladybug Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M70 1010C55 600 300 190 790 150C800 600 560 970 70 1010Z"/>
+<path fill="none" d="M70 1010C300 820 600 420 790 150"/>
+<path fill="none" d="M240 480L130 420M205 630H95M240 780L140 860M610 480L720 420M645 630H755M610 780L710 860"/>
+<path fill="none" d="M380 300C370 250 340 220 300 215M470 300C480 250 510 220 550 215"/>
+<circle cx="295" cy="215" r="16"/><circle cx="555" cy="215" r="16"/>
+<ellipse cx="425" cy="385" rx="125" ry="95"/>
+<circle cx="375" cy="355" r="34"/><circle cx="375" cy="355" r="20" fill="#000"/><circle cx="369" cy="348" r="6" stroke="none"/><circle cx="475" cy="355" r="34"/><circle cx="475" cy="355" r="20" fill="#000"/><circle cx="469" cy="348" r="6" stroke="none"/>
+<ellipse cx="425" cy="640" rx="235" ry="250"/>
+<path fill="none" d="M425 390V890"/>
+<circle cx="320" cy="520" r="46"/><circle cx="530" cy="520" r="46"/><circle cx="285" cy="670" r="46"/><circle cx="565" cy="670" r="46"/><circle cx="345" cy="800" r="42"/><circle cx="505" cy="800" r="42"/>
+</g>
+</svg>

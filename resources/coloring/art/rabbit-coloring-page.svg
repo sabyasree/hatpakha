@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Rabbit Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" d="M55 985H795"/>
+<path fill="none" d="M120 985V900M730 985V900"/>
+<circle cx="120" cy="834" r="24"/><circle cx="151.2" cy="852" r="24"/><circle cx="151.2" cy="888" r="24"/><circle cx="120" cy="906" r="24"/><circle cx="88.8" cy="888" r="24"/><circle cx="88.8" cy="852" r="24"/><circle cx="120" cy="870" r="20"/><circle cx="730" cy="834" r="24"/><circle cx="761.2" cy="852" r="24"/><circle cx="761.2" cy="888" r="24"/><circle cx="730" cy="906" r="24"/><circle cx="698.8" cy="888" r="24"/><circle cx="698.8" cy="852" r="24"/><circle cx="730" cy="870" r="20"/>
+<path d="M345 330C290 250 270 130 310 70C365 75 410 190 415 310ZM505 330C560 250 580 130 540 70C485 75 440 190 435 310Z"/>
+<path fill="none" d="M345 270C320 210 310 150 325 110M505 270C530 210 540 150 525 110"/>
+<ellipse cx="425" cy="770" rx="195" ry="215"/>
+<ellipse cx="310" cy="975" rx="85" ry="48"/><ellipse cx="540" cy="975" rx="85" ry="48"/>
+<circle cx="425" cy="450" r="165"/>
+<circle cx="360" cy="420" r="18" fill="#000"/><circle cx="354.6" cy="413.7" r="5.4" stroke="none"/><circle cx="490" cy="420" r="18" fill="#000"/><circle cx="484.6" cy="413.7" r="5.4" stroke="none"/>
+<path d="M407 478H443L425 500Z"/>
+<path fill="none" d="M425 500V515M395 515Q410 540 425 515Q440 540 455 515M330 480L270 470M330 505L275 520M520 480L580 470M520 505L575 520"/>
+<path d="M425 745C400 715 385 680 395 650C425 665 430 710 425 745ZM425 745C420 700 425 660 440 635C462 660 450 710 425 745ZM425 745C430 705 455 675 480 665C485 700 460 730 425 745Z"/>
+<path d="M378 760C378 735 472 735 472 760C472 840 445 900 425 935C405 900 378 840 378 760Z"/>
+<path fill="none" d="M400 790H425M430 840H452M405 870H422"/>
+<ellipse cx="350" cy="800" rx="58" ry="40" transform="rotate(-20 350 800)"/>
+<ellipse cx="500" cy="800" rx="58" ry="40" transform="rotate(20 500 800)"/>
+</g>
+</svg>

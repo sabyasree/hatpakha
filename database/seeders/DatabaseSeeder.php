@@ -34,6 +34,10 @@ class DatabaseSeeder extends Seeder
             Mood::updateOrCreate(['slug' => $slug], ['name_bn' => $name, 'sort' => ($i + 1) * 10]);
         }
 
+        // The coloring pages: every planned page has its row, and each picture in resources/coloring/art is published
+        // (runs on every deploy with the seeder; safe to repeat).
+        rescue(fn () => \App\Support\ColoringPages::sync());   // a problem here never stops a release: the pages match the folder themselves (ensureSynced)
+
         // Collective byline for archive pieces whose writer is unknown (PLAN.md §5, DB-AUDIT.md).
         Author::updateOrCreate(['slug' => 'hatpakha-desk'], ['display_name' => 'Hatpakha Desk', 'display_name_bn' => 'হাতপাখা ডেস্ক', 'is_desk' => true, 'is_guest' => true]);
     }

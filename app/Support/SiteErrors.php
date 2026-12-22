@@ -50,6 +50,14 @@ final class SiteErrors
             $message = preg_replace('/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/', '…@…', (string) $e->getMessage());
             $message = preg_replace('/\(Connection: .*$/s', '', (string) $message);   // SQL and its values are not kept
             $hash = sha1($e::class.'|'.$place.'|'.$area);
+            // D464: a database with no room fails every page at once; in the list that is one line, not one a page
+            for ($x = $e; $x; $x = $x->getPrevious()) {
+                if (\App\Database\PatientMySqlConnector::busy($x)) {
+                    $hash = sha1('busy-database|'.$area);
+                    $place = 'the host\'s database (no room for a new connection)';
+                    break;
+                }
+            }
             $now = now();
             $updated = DB::table('site_errors')->where('hash', $hash)->update(['count' => DB::raw('count + 1'), 'last_at' => $now, 'path' => $path ? mb_substr($path, 0, 200) : null]);
             if (! $updated) {

@@ -1,4 +1,5 @@
 import './desk-nav';
+import './en-nav';   // the English pages' menu and footer (does nothing on any other page)
 import './read-desktop';
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.

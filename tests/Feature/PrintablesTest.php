@@ -80,6 +80,77 @@ class PrintablesTest extends TestCase
         $this->get('/federal-holidays-2019/')->assertNotFound();
     }
 
+    /**
+     * Owner, 2026-12-22: the year calendar printed from an iPhone had an empty band above the sheet and ran on to a
+     * second page. Safari and phones ignore the paper, direction and margins a page asks for with @page, so the print
+     * must not lean on them: the copy stands first in the page, nothing else keeps any room, and a calendar page takes
+     * its size from the room it really has on the paper (checked on paper with Playwright; these are the rules that
+     * must stay).
+     */
+    public function test_a_printed_sheet_does_not_lean_on_the_paper_the_page_asked_for(): void
+    {
+        $js = file_get_contents(resource_path('js/tools.js'));
+        // the copy is the first thing in <body>: whatever fails to hide can no longer stand above it
+        $this->assertStringContainsString('document.body.prepend(copyNode)', $js);
+        $this->assertStringNotContainsString('document.body.append(copyNode)', $js);
+        preg_match('/const PRINT_ALONE = `(.*?)`;/s', $js, $m);
+        $this->assertNotEmpty($m, 'printOnly keeps its print rules in PRINT_ALONE');
+        foreach (['display: none !important', 'position: absolute !important', 'max-height: 0 !important', 'overflow: hidden !important'] as $rule) {
+            $this->assertStringContainsString($rule, $m[1], 'the rest of the page keeps no room on paper: '.$rule);
+        }
+        $this->assertMatchesRegularExpression('/html\.hp-printing, html\.hp-printing body \{[^}]*margin: 0 !important; padding: 0 !important;[^}]*min-height: 0 !important/', $m[1]);
+
+        // the calendar: a sheet per page, sized by the room the sheet really has (container units), never taller than
+        // Letter or A4 can carry at that width; a sideways page stands up on upright paper
+        $page = file_get_contents(resource_path('js/tools/us-calendar-page.js'));
+        $this->assertStringContainsString("el('div', 'ucp-sheet')", $page);
+        $css = file_get_contents(resource_path('css/tools/us-calendar.css'));
+        $print = substr($css, strpos($css, '@media print {'));
+        $this->assertStringContainsString('.ucp-sheet { container: ucp / inline-size; break-inside: avoid; }', $print);
+        $this->assertStringContainsString('.ucp-sheet + .ucp-sheet { break-before: page; }', $print);
+        $this->assertStringContainsString('.ucp-sheet > .ucp-page { width: 100% !important; max-width: 192mm; height: min(254mm, 100cqw + 61mm) !important;', $print);
+        $this->assertStringContainsString('.ucp-sheet > .ucp-page.is-land { max-width: 254mm; height: min(186mm, 100cqw - 88mm) !important; }', $print);
+        $this->assertStringContainsString('@container ucp (max-width: 222mm)', $print);
+        $this->assertStringContainsString('@container ucp (min-width: 222.1mm)', $print);
+        // upright: width + 61 mm fits Letter (width + 63.5) and A4 (width + 87); sideways: width - 88 mm fits both
+        preg_match_all('/100cqw ([+-]) (\d+)mm/', $print, $all, PREG_SET_ORDER);
+        $this->assertNotEmpty($all);
+        foreach ($all as [, $sign, $mm]) {
+            $this->assertTrue($sign === '+' ? (int) $mm <= 86 : (int) $mm >= 65, 'a page height no paper can carry: 100cqw '.$sign.' '.$mm.'mm');
+        }
+
+        // the Bengali calendar PDF tool: the same, a sheet per page, no taller than the paper it really got
+        $this->assertStringContainsString("sheet.className = 'pc-sheet'", $js);
+        $bn = $this->get('/bangla-calendar-pdf/')->assertOk()->getContent();
+        $this->assertStringContainsString('.pc-sheet { container: pcsheet / inline-size; break-inside: avoid; break-after: page;', $bn);
+        $this->assertStringContainsString('.pc-sheet > .pc-page { height: min(256mm, 100cqw + 61mm); }', str_replace(', .pc-doc[data-paper="letter"] .pc-sheet > .pc-page', '', $bn));
+        $this->assertStringContainsString('.pc-doc[data-paper="a4"] .pc-sheet > .pc-page { height: min(274mm, 100cqw + 86mm); }', $bn);
+
+        // what floats over the screen is never printed, on any page of the site; the Bengali calendar pages print the
+        // calendar without the site around it, a month's grid in one piece, its colour marks kept
+        $app = file_get_contents(resource_path('css/app.css'));
+        foreach (['[data-dnav-compact]', '[data-bottom-nav]', '[data-install]', '[data-welcome]', '[data-push-ask]', '[data-later]'] as $floating) {
+            $this->assertMatchesRegularExpression('/@media print \{[^}]*'.preg_quote($floating, '/').'[^}]*display: none !important/', $app, $floating.' is hidden on paper');
+        }
+        // a tool page printed before its script has loaded: the site around it is hidden by a rule that needs no script
+        $this->assertStringContainsString('body:has(.tl-page) > header, body:has(.tl-page) > footer, body:has(.tl-page) .tl-bar { display: none !important; }', $app);
+        $this->get('/printable-calendar-2027/')->assertOk()->assertSee('<article class="tl-page"', false);
+        $this->assertStringContainsString('body:has([data-cal-page]) > header, body:has([data-cal-page]) > footer', $app);
+        $this->assertStringContainsString('[data-cal] [role="table"] { break-inside: avoid; }', $app);
+        $this->assertStringContainsString('[data-cal-page] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }', $app);
+        foreach (['index', 'year', 'month'] as $view) {
+            $this->assertStringContainsString('<article data-cal-page ', file_get_contents(resource_path('views/janun/calendar/'.$view.'.blade.php')), $view);
+        }
+        $grid = file_get_contents(resource_path('views/janun/calendar/grids.blade.php'));
+        foreach (['<div data-cal ', 'data-cal-tabs', 'data-cal-panel=', 'role="table"'] as $hook) {
+            $this->assertStringContainsString($hook, $grid, 'the print rules hang on '.$hook);
+        }
+        $layout = file_get_contents(resource_path('views/components/layouts/app.blade.php')).file_get_contents(resource_path('views/partials/desk-nav/header.blade.php'));
+        foreach (['data-dnav-compact', 'data-bottom-nav', 'data-install', 'data-welcome', 'data-push-ask', 'data-later'] as $hook) {
+            $this->assertStringContainsString($hook, $layout);
+        }
+    }
+
     public function test_the_calendar_pages_show_the_year_with_its_holidays(): void
     {
         config(['services.adsense.slots' => ['list' => '6'], 'services.adsense.force' => true]);
@@ -97,7 +168,8 @@ class PrintablesTest extends TestCase
         }
         $this->assertStringContainsString('"@type":"FAQPage"', $html);
         // the site's own labels and footer are in English here
-        $this->assertStringContainsString('Free printables and calculators from Hatpakha', $html);
+        $this->assertStringContainsString('<footer lang="en"', $html);
+        $this->assertStringContainsString('Free printables and calculators. What you type stays in your browser.', $html);
         $this->assertStringNotContainsString('লেখা প্রকাশ সবসময় বিনামূল্যে', $html);
         // the address that stays the same every year opens on next year from November and names the year page as the original
         $evergreen = $this->get('/printable-calendar/')->assertOk()->getContent();

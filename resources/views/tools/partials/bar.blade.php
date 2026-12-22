@@ -8,6 +8,8 @@
         'bangla-invitation-card' => 'নিমন্ত্রণপত্র', 'gpa-calculator' => 'জিপিএ', 'bangla-date-converter' => 'বাংলা তারিখ',
         'photo-signature-resizer' => 'ছবি রিসাইজ', 'bangla-number-to-words' => 'সংখ্যা কথায়', 'bangla-handwriting-sheet' => 'হাতের লেখা'];
 @endphp
+{{-- 2026-12-22: a tool's English page has the English menu under the header instead (partials/english-strip, drawn by the layout) --}}
+@if ((($variant ?? null)['lang'] ?? 'bn') !== 'en')
 <nav aria-label="বাংলা টুলস" class="tl-bar tl-bar-in print:hidden">
     <div>
         <a href="{{ $T::url() }}" class="tl-bar-home"{!! $here === null ? ' aria-current="page"' : '' !!}>বাংলা টুলস</a>
@@ -16,3 +18,4 @@
         @endforeach
     </div>
 </nav>
+@endif

@@ -5,7 +5,7 @@
     $C = \App\Http\Controllers\BanglaCalendarController::class;
 @endphp
 <x-layouts.app :seo="$seo">
-    <article class="mx-auto max-w-[760px] px-5 py-8">
+    <article data-cal-page class="mx-auto max-w-[760px] px-5 py-8">
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['বাংলা ক্যালেন্ডার', '']], 'kicker' => 'বাংলা ক্যালেন্ডার '.\App\Support\Bn::num((string) $bd[0]), 'title' => 'আজ বাংলা কত তারিখ?'])
         {{-- the answer in one plain sentence, in the page as sent (SEO review: what Google shows as the answer) --}}
         <p class="mt-3 font-serif text-lg leading-relaxed">আজ {{ $B::WEEKDAYS[$d->dayOfWeek] }}, {{ $C::short($d) }} {{ \App\Support\Bn::num((string) $d->year) }}: @if ($wb)পশ্চিমবঙ্গে <b>{{ $B::text($wb) }}</b>, বাংলাদেশে <b>{{ $B::text($bd) }}</b>@else বাংলাদেশে <b>{{ $B::text($bd) }}</b>@endif বঙ্গাব্দ।@if ($tithi) আজকের তিথি: {{ $tithi->text() }} (ভারতের সময়)।@endif</p>

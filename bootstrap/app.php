@@ -51,7 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // RFC 8058 one-click unsubscribe: mail apps POST to the signed link without a form token (the signature is the proof).
         $middleware->validateCsrfTokens(except: ['newsletter/unsubscribe/*']);
         // docs/SEO.md §1 and docs/SECURITY.md §1
-        $middleware->web(prepend: [\App\Http\Middleware\GuestPageCache::class, \App\Http\Middleware\CanonicalHost::class, \App\Http\Middleware\EnforceTrailingSlash::class]);   // D65: outermost; D125: one host
+        $middleware->web(prepend: [\App\Http\Middleware\StaleCopy::class, \App\Http\Middleware\GuestPageCache::class, \App\Http\Middleware\CanonicalHost::class, \App\Http\Middleware\EnforceTrailingSlash::class]);   // D65: outermost; D125: one host
         $middleware->web(append: [\App\Http\Middleware\ViewAs::class, \App\Http\Middleware\SiteLocale::class, \App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\AgentFormats::class]);   // D85: view as a writer (look only); D126: Markdown for agents
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -67,7 +67,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 if (($x instanceof \PDOException || $x instanceof \Illuminate\Database\QueryException) && \App\Database\PatientMySqlConnector::busy($x)) {
                     return $request->expectsJson()
                         ? response()->json(['message' => 'busy'], 503, ['Retry-After' => '30'])
-                        : response()->view('errors.503', [], 503, ['Retry-After' => '30', 'Cache-Control' => 'no-store']);
+                        : response()->view('errors.503', [], 503, ['Retry-After' => '30', 'Cache-Control' => 'no-store', 'X-HP-Busy' => '1']);   // D464: StaleCopy shows the last copy of the page when it has one
                 }
             }
 

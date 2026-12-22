@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Penguin Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M605 885L650 610L700 500L735 585L765 545L795 650V885Z"/>
+<path fill="none" d="M700 500L690 700L725 885"/>
+<path d="M60 885H795L765 960L640 995H200L85 955Z"/><g transform="translate(-55 0)">
+<ellipse cx="345" cy="895" rx="75" ry="30"/><ellipse cx="505" cy="895" rx="75" ry="30"/>
+<path d="M225 480C165 560 140 660 145 745C195 730 232 685 245 620ZM625 480C685 560 710 660 705 745C655 730 618 685 605 620Z"/>
+<path d="M425 250C290 250 215 380 215 580C215 780 290 890 425 890C560 890 635 780 635 580C635 380 560 250 425 250Z"/>
+<path fill="none" d="M425 420C385 345 285 350 280 455C262 610 280 800 425 835C570 800 588 610 570 455C565 350 465 345 425 420Z"/>
+<circle cx="360" cy="430" r="18" fill="#000"/><circle cx="354.6" cy="423.7" r="5.4" stroke="none"/><circle cx="490" cy="430" r="18" fill="#000"/><circle cx="484.6" cy="423.7" r="5.4" stroke="none"/>
+<path d="M392 475H458L425 520Z"/></g>
+</g>
+</svg>

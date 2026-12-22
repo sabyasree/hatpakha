@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Rainbow Coloring Page</title>
+<g fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M85 800 A340 442 0 0 1 765 800"/>
+<path d="M140 800 A285 370.5 0 0 1 710 800"/>
+<path d="M195 800 A230 299 0 0 1 655 800"/>
+<path d="M250 800 A175 227.5 0 0 1 600 800"/>
+<path d="M305 800 A120 156 0 0 1 545 800"/>
+<path fill="#fff" d="M97 856 A50.4 50.4 0 0 1 85.8 769.2 A53.2 53.2 0 0 1 164.2 741.2 A64.4 64.4 0 0 1 276.2 758 A47.6 47.6 0 0 1 298.6 856 Z"/>
+<path fill="#fff" d="M552 856 A50.4 50.4 0 0 1 540.8 769.2 A53.2 53.2 0 0 1 619.2 741.2 A64.4 64.4 0 0 1 731.2 758 A47.6 47.6 0 0 1 753.6 856 Z"/>
+<circle cx="425" cy="190" r="70"/>
+<line x1="517" y1="190" x2="550" y2="190"/>
+<line x1="490.1" y1="255.1" x2="513.4" y2="278.4"/>
+<line x1="425" y1="282" x2="425" y2="315"/>
+<line x1="359.9" y1="255.1" x2="336.6" y2="278.4"/>
+<line x1="333" y1="190" x2="300" y2="190"/>
+<line x1="359.9" y1="124.9" x2="336.6" y2="101.6"/>
+<line x1="425" y1="98" x2="425" y2="65"/>
+<line x1="490.1" y1="124.9" x2="513.4" y2="101.6"/>
+<line x1="330" y1="960" x2="330" y2="1025"/>
+<circle cx="330" cy="904" r="18" fill="#fff"/>
+<circle cx="354.7" cy="922" r="18" fill="#fff"/>
+<circle cx="345.3" cy="951" r="18" fill="#fff"/>
+<circle cx="314.7" cy="951" r="18" fill="#fff"/>
+<circle cx="305.3" cy="922" r="18" fill="#fff"/>
+<circle cx="330" cy="930" r="14" fill="#fff"/>
+<line x1="425" y1="980" x2="425" y2="1045"/>
+<circle cx="425" cy="924" r="18" fill="#fff"/>
+<circle cx="449.7" cy="942" r="18" fill="#fff"/>
+<circle cx="440.3" cy="971" r="18" fill="#fff"/>
+<circle cx="409.7" cy="971" r="18" fill="#fff"/>
+<circle cx="400.3" cy="942" r="18" fill="#fff"/>
+<circle cx="425" cy="950" r="14" fill="#fff"/>
+<line x1="520" y1="960" x2="520" y2="1025"/>
+<circle cx="520" cy="904" r="18" fill="#fff"/>
+<circle cx="544.7" cy="922" r="18" fill="#fff"/>
+<circle cx="535.3" cy="951" r="18" fill="#fff"/>
+<circle cx="504.7" cy="951" r="18" fill="#fff"/>
+<circle cx="495.3" cy="922" r="18" fill="#fff"/>
+<circle cx="520" cy="930" r="14" fill="#fff"/>
+<path d="M60 1040 H790"/>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Pig Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M95 250a30 30 0 0 1 60 0V860H95ZM695 250a30 30 0 0 1 60 0V860H695Z"/>
+<path d="M60 300H790V345H60ZM60 440H790V485H60Z"/>
+<ellipse cx="450" cy="905" rx="340" ry="48"/>
+<path d="M370 740V880a32 22 0 0 0 64 0V740M585 740V880a32 22 0 0 0 64 0V740"/>
+<path fill="none" d="M745 560C795 540 812 595 780 603C752 607 750 577 772 575"/>
+<ellipse cx="490" cy="615" rx="262" ry="195"/>
+<path d="M445 760V890a34 22 0 0 0 68 0V760M655 740V890a34 22 0 0 0 68 0V740"/>
+<path d="M135 440C100 370 125 320 170 305C215 325 235 370 240 400ZM305 385C325 335 380 310 425 320C435 375 410 420 385 435Z"/>
+<circle cx="270" cy="545" r="178"/>
+<ellipse cx="262" cy="595" rx="80" ry="56"/>
+<ellipse cx="236" cy="595" rx="10" ry="17" fill="#000"/><ellipse cx="288" cy="595" rx="10" ry="17" fill="#000"/>
+<circle cx="190" cy="500" r="16" fill="#000"/><circle cx="185.2" cy="494.4" r="4.8" stroke="none"/><circle cx="338" cy="500" r="16" fill="#000"/><circle cx="333.2" cy="494.4" r="4.8" stroke="none"/>
+<path fill="none" d="M215 672Q262 705 310 672"/>
+</g>
+</svg>

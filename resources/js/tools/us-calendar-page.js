@@ -70,7 +70,7 @@ export function init(root, h) {
     // ---- the pages (mm) ----
     const page = (land) => {
         const [w, hh] = AREA[st.paper];
-        const p = el('div', 'ucp-page' + (land ? ' is-land' : '') + (st.ink ? ' is-ink' : ''));
+        const p = el('div', 'ucp-page' + (land ? ' is-land' : '') + (st.paper === 'a4' ? ' is-a4' : '') + (st.ink ? ' is-ink' : ''));
         p.style.width = `${land ? hh : w}mm`;
         p.style.height = `${land ? w : hh}mm`;
         return p;
@@ -174,9 +174,16 @@ export function init(root, h) {
         if (layout !== 'year') MONTHS.forEach((_, m) => out.push(() => monthPage(m)));
         return out;
     };
+    // each printed page sits in its own "ucp-sheet": in print the page takes its size from the room that sheet really has
+    // on the paper (us-calendar.css), so a browser that prints on another paper, upright instead of sideways or with its
+    // own margins (Safari, a phone) still gets one whole page per sheet
     const printDoc = () => {
         const doc = el('div', 'ucp');
-        doc.append(...pagesFor().map((f) => f()));
+        doc.append(...pagesFor().map((f) => {
+            const sheet = el('div', 'ucp-sheet');
+            sheet.append(f());
+            return sheet;
+        }));
         return doc;
     };
 

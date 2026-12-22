@@ -12,7 +12,8 @@ use Illuminate\Http\Request;
 /**
  * Site search (D64; spelling-forgiving 2026-11-12): every word folded (App\Support\BnSearch) and looked for in titles,
  * writers, tags and the text; title and writer matches first; the matching line shown; a "did you mean" when nothing fits.
- * Published pieces only; results are noindex. Writers are matched in the database (A4); filters by section, length
+ * Published pieces only; results are noindex. The pages that are not pieces (children's section, printables, coloring
+ * pages, tools) are found through App\Support\PageSearch and shown above the pieces. Writers are matched in the database (A4); filters by section, length
  * and date order (C5).
  */
 class SearchController extends Controller
@@ -25,6 +26,7 @@ class SearchController extends Controller
         $posts = null;
         $authors = collect();
         $janun = collect();
+        $pages = [];
         $suggest = null;
         $words = array_values(array_filter(explode(' ', BnSearch::key($q)), fn ($w) => mb_strlen($w) >= 1));
         if (mb_strlen($q) >= 2 && $words) {
@@ -50,6 +52,10 @@ class SearchController extends Controller
                     ->filter(fn ($r) => collect($words)->every(fn ($w) => str_contains($r[2], $w)))
                     ->sortByDesc(fn ($r) => collect($words)->every(fn ($w) => str_contains($r[1], $w)))->take(6)->map(fn ($r) => $r[0])->values();
             }
+            // The pages that are not pieces: the children's section, printables, coloring pages, tools (owner, 2026-12-22)
+            if ((int) $request->query('page', 1) === 1 && ! array_filter($filters)) {
+                $pages = \App\Support\PageSearch::find($q);
+            }
             $writerIds = $writers->pluck('id')->all();
             // Every word must be somewhere (title, writer, tag, excerpt or text); title and writer matches come first,
             // then a phrase in the text, then the newest.
@@ -74,7 +80,7 @@ class SearchController extends Controller
                 ->paginate(20)->withQueryString();
             // A line of the piece where the words appear (finds a poem by a line you remember).
             $posts->getCollection()->each(fn (Post $p) => $p->setAttribute('search_snippet', BnSearch::snippet($p, $q)));
-            if ($posts->total() === 0 && $authors->isEmpty() && $janun->isEmpty() && ! array_filter($filters)) {
+            if ($posts->total() === 0 && $authors->isEmpty() && $janun->isEmpty() && $pages === [] && ! array_filter($filters)) {
                 $suggest = self::suggest(implode(' ', $words));
                 // D438: what readers looked for and did not find (the words and a count; never who). Programs are not readers.
                 if ((int) $request->query('page', 1) === 1 && ! preg_match('/bot|crawl|spider|slurp|headless|lighthouse/i', (string) $request->userAgent())) {
@@ -89,7 +95,7 @@ class SearchController extends Controller
             \App\Support\Ads::allow();   // D111: only a real results page
         }
 
-        return view('search', compact('q', 'posts', 'authors', 'janun', 'seo', 'suggest', 'filters', 'sections'));
+        return view('search', compact('q', 'posts', 'authors', 'janun', 'pages', 'seo', 'suggest', 'filters', 'sections'));
     }
 
     /** C5: the search filters from the query string; anything unknown is ignored. */

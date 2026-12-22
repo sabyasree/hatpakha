@@ -1,0 +1,105 @@
+/* The English side's own chrome (owner, 2026-12-22): the menu under the site header on the English printable pages
+   (resources/views/printables/partials/bar.blade.php, behaviour in resources/js/en-nav.js). The footer is drawn with the
+   same utility classes as the main footer. Logo palette only (docs/DESIGN.md); the items speak the header's language:
+   a pill, navy with white text while its menu is open, a red underline for where the reader is. */
+@layer components {
+    .en-nav { position: relative; z-index: 30; border-bottom: 1px solid var(--color-rule); background: var(--color-peach-light); font-family: var(--font-display); }
+    .en-nav-row { position: relative; max-width: 1320px; margin-inline: auto; }
+    .en-nav-items { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 16px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap; scrollbar-width: none; scroll-padding-inline: 16px 56px; }
+    .en-nav-items::-webkit-scrollbar { display: none; }
+    .en-nav-items > li { flex: none; display: flex; }
+    .en-nav-item { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--color-rule); border-radius: 999px; background: #fff;
+        font: 700 1rem/1 var(--font-display); color: var(--color-navy); text-decoration: none; cursor: pointer; }
+    .en-nav-item:hover { border-color: var(--color-navy); }
+    .en-nav-item[aria-current] { border-color: var(--color-navy); background: var(--color-peach); }   /* a phone's chip: filled; a computer's item: a red underline (below) */
+    .en-nav-item[aria-expanded="true"] { border-color: var(--color-navy); background: var(--color-navy); color: #fff; box-shadow: none; }
+    .en-nav-home { font-weight: 800; }
+    .en-nav-caret { flex: none; width: 12px; height: 12px; transition: transform .15s; }
+    [aria-expanded="true"] > .en-nav-caret { transform: rotate(180deg); }
+    /* a button only works with JavaScript; without it the item is a plain link */
+    .en-nav-js { display: none; }
+    .hp-js .en-nav-js { display: inline-flex; }
+    .hp-js .en-nav-nojs { display: none; }
+    /* while the row has more to the right: a fade and an arrow (a phone, or a narrow window) */
+    .en-nav-more { position: absolute; inset-block: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; width: 64px; padding: 0 10px 0 0; border: 0; color: var(--color-navy); cursor: pointer;
+        background: linear-gradient(to right, rgb(251 235 216 / 0), var(--color-peach-light) 55%); }
+    .en-nav-more[hidden] { display: none; }
+    .en-nav-more svg { width: 28px; height: 28px; padding: 5px; border: 1px solid var(--color-navy); border-radius: 999px; background: #fff; }
+
+    /* a menu: on a phone a sheet as wide as the screen under the row; from 768px a card under its own button */
+    .en-nav-panel { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 12rem); max-height: calc(100dvh - 12rem); overflow-y: auto; overscroll-behavior: contain;
+        padding: 6px 16px 12px; border-bottom: 2px solid var(--color-navy); background: var(--color-paper); box-shadow: 0 6px 0 rgb(19 33 44 / .12); }
+    .en-nav-panel[hidden] { display: none; }
+    .en-nav-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+    .en-nav-links a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--color-rule); font: 600 1.0625rem/1.3 var(--font-display); color: var(--color-navy); text-decoration: none; }
+    .en-nav-links a:hover { color: var(--color-red-deep); }
+    .en-nav-links a[aria-current] { font-weight: 800; box-shadow: inset 3px 0 0 var(--color-red); padding-left: 10px; }
+    @media (min-width: 480px) { .en-nav-links-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 768px) {
+        .en-nav-items { gap: 2px; padding: 4px 20px; }
+        .en-nav-item { border-color: transparent; background: none; }
+        .en-nav-item:not([aria-expanded="true"]):hover { border-color: transparent; background: #fff; }
+        .en-nav-item[aria-current] { border-color: transparent; border-radius: 0; background: none; box-shadow: inset 0 -3px 0 var(--color-red); }
+        .en-nav-item[aria-current]:not([aria-expanded="true"]):hover { background: none; }
+        .en-nav-item[aria-expanded="true"] { border-radius: 999px; background: var(--color-navy); box-shadow: none; }
+        .en-nav-home { color: var(--color-red-dark); }
+        @media (max-width: 1023px) { .en-nav-items { gap: 0; } .en-nav-item { padding-inline: 10px; font-size: .9375rem; } }   /* all seven fit a 768px screen */
+        .en-nav-panel { left: var(--en-nav-x, 20px); right: auto; width: max-content; min-width: 260px; max-width: min(560px, calc(100vw - 40px)); margin-top: 4px; padding: 8px 18px 12px;
+            border: 2px solid var(--color-navy); border-radius: 14px; box-shadow: 4px 4px 0 var(--color-navy); }
+        .en-nav-links li:last-child a, .en-nav-links-2 li:nth-last-child(2):nth-child(odd) a { border-bottom: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .en-nav-caret { transition: none; } }
+
+    /* ---------- the English hubs (/free-printables/, /printable-activities/) ---------- */
+    /* the filter box: the first thing on the hub, so it is drawn as the main control */
+    .tl-search-big { max-width: 560px; }
+    .tl-search-big .tl-input { min-height: 52px; padding-left: 48px; border: 2px solid var(--color-navy); border-radius: 999px; }
+    .tl-search-big svg { left: 18px; color: var(--color-navy); }
+    /* ways into the groups, and short lists of pages: chips (one shape for all of them) */
+    .tl-chips { gap: 8px; }
+    .tl-chips a { min-height: 44px; padding: 0 16px; border: 1px solid var(--color-rule); border-radius: 999px; background: #fff; font: 700 .9375rem/1.2 var(--font-display); color: var(--color-navy); text-decoration: none; white-space: nowrap; }
+    .tl-chips a:hover { border-color: var(--color-navy); color: var(--color-navy); }
+    .tl-chips-nav { margin-top: var(--tl-s4); }
+    @media (max-width: 1023px) { [lang="en"] .tl-intro { grid-template-columns: minmax(0, 1fr); } }   /* a row that scrolls must not widen the page */
+    .tl-chips-nav .tl-chips { margin-top: 0; }
+    @media (max-width: 639px) {
+        /* a phone: the ways in are one row that scrolls sideways (the page's own gutters are the row's ends) */
+        .tl-chips-nav { margin-inline: calc(-1 * var(--tl-s4)); }
+        .tl-chips-nav .tl-chips { flex-wrap: nowrap; overflow-x: auto; padding-inline: var(--tl-s4); scrollbar-width: none; }
+        .tl-chips-nav .tl-chips::-webkit-scrollbar { display: none; }
+        .tl-chips-nav .tl-chips li { flex: none; }
+    }
+    @media (max-width: 639px) {
+        /* a phone: the Kids group's hubs are one row that scrolls sideways; the fading right edge says there is more */
+        .tl-chips-row { flex-wrap: nowrap; overflow-x: auto; margin-right: calc(-1 * var(--tl-s4)); padding-right: 40px; scrollbar-width: none;
+            -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+        .tl-chips-row::-webkit-scrollbar { display: none; }
+        .tl-chips-row li { flex: none; }
+    }
+    /* a group's heading: its short note goes under the name when the two do not fit in a line */
+    [lang="en"] .tl-group-h { flex-wrap: wrap; gap: 2px var(--tl-s3); }
+    /* a long group (the bingo themes): the name beside a small drawing, four to a row */
+    .tl-tiles-tight { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--tl-s4); }
+    @media (min-width: 640px) { .tl-tiles-tight { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--tl-s5); } }
+    @media (min-width: 1024px) { .tl-tiles-tight { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .tl-tiles-tight .tl-tile { grid-template-columns: 44px minmax(0, 1fr); gap: var(--tl-s3); align-items: center; min-height: 60px; padding: 10px 0; }
+    .tl-tiles-tight .tl-tile .tl-pic { width: 44px; height: 33px; }
+    .tl-tiles-tight .tl-tile b { font: 700 1rem/1.25 var(--font-display); }
+    /* the Kids group: the way into the children's section, and a family's own small drawing on a sheet of paper */
+    .en-kids-lead { margin: var(--tl-s2) 0 var(--tl-s2); }
+    .en-kids-lead a { display: inline-block; padding: 11px var(--tl-s4); border: 2px solid var(--color-navy); border-radius: 12px; background: var(--color-peach-light);
+        font: 600 1rem/1.3 var(--font-display); color: var(--color-navy); text-decoration: none; }
+    .en-kids-lead a b { font-weight: 800; }
+    .en-kids-lead a:hover { background: var(--color-peach); }
+    .en-kids-lead a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+    .tl-tile .en-art { position: relative; background: #fff; border: 1px solid var(--color-navy); border-radius: 2px; color: var(--color-navy); overflow: hidden; }
+    .tl-tile .en-art svg { position: absolute; inset: 10%; width: 80%; height: 80%; }
+    .tl-tile .en-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    /* "popular now": eight on a computer, the first four on a phone (all of them are in the groups below) */
+    @media (max-width: 639px) { .tl-shelf-8 > li:nth-child(n+5) { display: none; } }
+    @media (min-width: 640px) { .tl-shelf-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+}
+
+/* One heading scale on the English magazine pages (the pages that carry the small English menu): the tool pages' h1.
+   Not in a layer, so it wins over the size classes those pages were written with. */
+.en-mag ~ main h1:not(.tl-h1) { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.5rem); line-height: 1.12; }

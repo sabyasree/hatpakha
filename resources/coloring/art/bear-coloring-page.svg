@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Bear Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M107 880V960H143V880"/><path d="M125 620L197 890H53Z"/><path d="M125 530L185 750H65Z"/><path d="M125 440L171 610H79Z"/><path d="M697 690V770H733V690"/><path d="M715 430L787 700H643Z"/><path d="M715 340L775 560H655Z"/><path d="M715 250L761 420H669Z"/>
+<path fill="none" d="M55 960H795"/>
+<circle cx="225" cy="290" r="62"/><circle cx="495" cy="290" r="62"/>
+<circle cx="225" cy="290" r="28" fill="none"/><circle cx="495" cy="290" r="28" fill="none"/>
+<ellipse cx="360" cy="760" rx="205" ry="225"/>
+<ellipse cx="360" cy="790" rx="115" ry="140" fill="none"/>
+<ellipse cx="235" cy="945" rx="78" ry="60"/><ellipse cx="485" cy="945" rx="78" ry="60"/>
+<circle cx="235" cy="955" r="24" fill="none"/><circle cx="485" cy="955" r="24" fill="none"/>
+<path d="M190 640C130 680 120 770 160 810C200 820 230 780 235 720M530 640C590 680 600 770 560 810C520 820 490 780 485 720"/>
+<circle cx="360" cy="430" r="172"/>
+<ellipse cx="360" cy="485" rx="78" ry="62"/>
+<ellipse cx="360" cy="455" rx="24" ry="17" fill="#000"/>
+<path fill="none" d="M360 472V495M330 500Q360 525 390 500"/>
+<circle cx="290" cy="400" r="16" fill="#000"/><circle cx="285.2" cy="394.4" r="4.8" stroke="none"/><circle cx="430" cy="400" r="16" fill="#000"/><circle cx="425.2" cy="394.4" r="4.8" stroke="none"/>
+<path d="M600 800C570 850 575 930 620 960H740C785 930 790 850 760 800Z"/>
+<path d="M590 760H770A20 20 0 0 1 770 800H590A20 20 0 0 1 590 760Z"/>
+<path fill="none" d="M640 800C640 850 660 850 665 880C670 905 700 905 700 875C700 850 725 845 725 800"/>
+</g>
+</svg>

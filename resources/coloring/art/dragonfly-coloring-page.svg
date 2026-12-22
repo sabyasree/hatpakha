@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Dragonfly Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M390 315C300 230 150 180 75 215C55 260 110 310 200 330C280 345 350 345 390 340Z"/><path fill="none" d="M385 325C290 290 180 250 80 225M150 215L165 320M230 235L240 335M310 270L315 342"/><path d="M390 350C300 370 160 420 100 490C110 540 200 520 280 470C340 430 380 390 395 365Z"/><path fill="none" d="M388 358C300 400 200 450 105 495M180 425L215 505M260 395L290 462"/><circle cx="388" cy="225" r="26"/><g transform="translate(850 0) scale(-1 1)"><path d="M390 315C300 230 150 180 75 215C55 260 110 310 200 330C280 345 350 345 390 340Z"/><path fill="none" d="M385 325C290 290 180 250 80 225M150 215L165 320M230 235L240 335M310 270L315 342"/><path d="M390 350C300 370 160 420 100 490C110 540 200 520 280 470C340 430 380 390 395 365Z"/><path fill="none" d="M388 358C300 400 200 450 105 495M180 425L215 505M260 395L290 462"/><circle cx="388" cy="225" r="26"/></g>
+<path d="M390 400C390 380 460 380 460 400L438 830C435 850 415 850 412 830Z"/>
+<path fill="none" d="M392 450H458M394 510H456M397 570H453M400 630H450M403 690H447M406 750H444"/>
+<ellipse cx="425" cy="335" rx="48" ry="75"/>
+<circle cx="425" cy="235" r="42"/>
+<circle cx="388" cy="225" r="26"/><circle cx="462" cy="225" r="26"/>
+<circle cx="388" cy="225" r="9" fill="#000"/><circle cx="462" cy="225" r="9" fill="#000"/>
+<path fill="none" d="M410 252q15 12 30 0"/>
+<path fill="none" d="M110 1045V800"/><ellipse cx="110" cy="750" rx="16" ry="52"/><path fill="none" d="M165 1045V890"/><ellipse cx="165" cy="840" rx="16" ry="52"/><path fill="none" d="M740 1045V820"/><ellipse cx="740" cy="770" rx="16" ry="52"/><path fill="none" d="M685 1045V910"/><ellipse cx="685" cy="860" rx="16" ry="52"/>
+<path fill="none" d="M110 1045C80 980 70 930 60 880M740 1045C770 980 780 930 790 880"/>
+<ellipse cx="425" cy="985" rx="210" ry="50"/>
+<path fill="none" d="M330 980q40 -20 80 0M440 1000q35 -18 70 0"/>
+</g>
+</svg>

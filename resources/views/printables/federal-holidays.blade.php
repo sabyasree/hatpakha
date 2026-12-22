@@ -28,11 +28,15 @@
         .fh-off { color: #7A1022; font-weight: 700; }
         .fh-credit { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 400 .66rem/1 var(--font-display); color: #4D5A63; }
         @media (max-width: 639px) { .fh-col-off { display: none; } }
+        /* a phone: the date may break after the weekday instead of running off the sheet (2026-12-22) */
+        @media (max-width: 639px) { .fh-sheet tbody th { width: 44%; } .fh-date { display: flex; align-items: flex-start; white-space: normal; line-height: 1.3; } .fh-date i { flex: none; margin-top: -.15em; } }
         @media (min-width: 640px) { .fh-off-inline { display: none; } }
         @media print {
             @page { margin: 11mm; }
-            html.fh-printing body > *:not([data-print-copy]) { display: none !important; }
-            html.fh-printing, html.fh-printing body { background: #fff !important; }
+            /* 2026-12-22 (the year calendar printed with an empty band on top): the copy stands first in the page, and what
+               will not hide (an ad that sets its own "display") keeps no room either; as printOnly in tools.js */
+            html.fh-printing body > *:not([data-print-copy]) { display: none !important; visibility: hidden !important; position: absolute !important; height: 0 !important; min-height: 0 !important; max-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; }
+            html.fh-printing, html.fh-printing body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
             [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             [data-print-copy] .fh-sheet { filter: none; transform: none; padding: 0 0 12mm; font-size: 10.5pt; }
             [data-print-copy] .fh-col-off { display: table-cell !important; }
@@ -82,7 +86,7 @@
                     copy = document.createElement('div');
                     copy.setAttribute('data-print-copy', '');
                     copy.append(sheet.cloneNode(true));
-                    document.body.append(copy);
+                    document.body.prepend(copy);
                     document.documentElement.classList.add('fh-printing');
                 });
                 addEventListener('afterprint', () => { copy?.remove(); copy = null; document.documentElement.classList.remove('fh-printing'); });

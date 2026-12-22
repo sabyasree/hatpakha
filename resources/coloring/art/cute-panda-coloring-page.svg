@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Cute Panda Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" d="M55 965H795"/>
+<path d="M610 150H660V965H610Z"/>
+<path fill="none" d="M610 330H660M610 520H660M610 720H660"/>
+<path d="M660 330C700 280 750 270 795 285C770 330 720 350 660 330ZM660 200C690 160 730 150 765 160C745 195 705 212 660 200Z"/>
+<circle cx="225" cy="270" r="62"/><circle cx="495" cy="270" r="62"/>
+<ellipse cx="360" cy="745" rx="200" ry="215"/>
+<ellipse cx="240" cy="935" rx="82" ry="60"/><ellipse cx="480" cy="935" rx="82" ry="60"/>
+<path d="M195 620C125 665 115 770 160 810C205 825 240 780 245 715Z"/>
+<ellipse cx="590" cy="655" rx="108" ry="52" transform="rotate(-8 590 655)"/>
+<circle cx="360" cy="420" r="175"/>
+<ellipse cx="285" cy="405" rx="46" ry="58" transform="rotate(20 285 405)"/><ellipse cx="435" cy="405" rx="46" ry="58" transform="rotate(-20 435 405)"/>
+<circle cx="290" cy="400" r="17" fill="#000"/><circle cx="284.9" cy="394.1" r="5.1" stroke="none"/><circle cx="430" cy="400" r="17" fill="#000"/><circle cx="424.9" cy="394.1" r="5.1" stroke="none"/>
+<ellipse cx="360" cy="478" rx="24" ry="16" fill="#000"/>
+<path fill="none" d="M360 494V508M332 512Q360 536 388 512"/>
+</g>
+</svg>

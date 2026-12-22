@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Snowman Coloring Page</title>
+<g fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 1000 Q425 960 790 1000"/>
+<circle cx="425" cy="810" r="185" fill="#fff"/>
+<path d="M300 560 L170 470 M215 500 L195 440 M215 500 L150 520"/>
+<path d="M550 560 L680 470 M635 500 L655 440 M635 500 L700 520"/>
+<circle cx="425" cy="545" r="138" fill="#fff"/>
+<circle cx="425" cy="335" r="105" fill="#fff"/>
+<circle cx="425" cy="500" r="13" fill="#000"/>
+<circle cx="425" cy="560" r="13" fill="#000"/>
+<circle cx="425" cy="620" r="13" fill="#000"/>
+<path fill="#fff" d="M330 405 Q425 455 520 405 L530 445 Q425 500 320 445 Z"/>
+<path fill="#fff" d="M470 462 L490 570 L545 560 L515 445"/>
+<circle cx="385" cy="310" r="12" fill="#000"/>
+<circle cx="465" cy="310" r="12" fill="#000"/>
+<path fill="#fff" d="M425 335 L520 355 L425 365 Z"/>
+<path d="M375 385 Q425 415 475 385"/>
+<path fill="#fff" d="M350 245 V120 H500 V245 Z"/>
+<path fill="#fff" d="M300 245 H550 V275 H300 Z"/>
+<path d="M350 205 H500"/>
+<path d="M100 150 L160 150 M115 124 L145 176 M145 124 L115 176"/>
+<path d="M670 140 L730 140 M685 114 L715 166 M715 114 L685 166"/>
+<path d="M150 330 L210 330 M165 304 L195 356 M195 304 L165 356"/>
+<path d="M650 330 L710 330 M665 304 L695 356 M695 304 L665 356"/>
+<path d="M80 700 L140 700 M95 674 L125 726 M125 674 L95 726"/>
+<path d="M710 720 L770 720 M725 694 L755 746 M755 694 L725 746"/>
+<path d="M210 90 L270 90 M225 64 L255 116 M255 64 L225 116"/>
+<path d="M560 170 L620 170 M575 144 L605 196 M605 144 L575 196"/>
+<path d="M90 860 L150 860 M105 834 L135 886 M135 834 L105 886"/>
+</g>
+</svg>

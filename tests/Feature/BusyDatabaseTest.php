@@ -65,4 +65,58 @@ class BusyDatabaseTest extends TestCase
     {
         $this->get('/robots.txt')->assertSee('Disallow: /print/');
     }
+
+    /** D464: a guest gets the last copy of the page while the database has no room; nobody else's page is ever kept. */
+    public function test_a_guest_gets_the_last_copy_of_a_page_when_the_database_has_no_room(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-22 10:00:00');
+        $dir = sys_get_temp_dir().'/hp-stale-'.bin2hex(random_bytes(4));
+        \App\Http\Middleware\StaleCopy::$folder = $dir;
+        try {
+            $down = false;
+            \Illuminate\Support\Facades\Route::middleware('web')->get('/hp-test/purono/pata/', function () use (&$down) {
+                if ($down) {
+                    throw new \Illuminate\Database\QueryException('mysql', 'select 1', [], new \PDOException('SQLSTATE[HY000] [2002] Operation not permitted'));
+                }
+
+                return response('<html><body><script nonce="'.\Illuminate\Support\Facades\Vite::cspNonce().'">1</script>পুরোনো পাতা</body></html>');
+            });
+
+            // nothing kept yet: "back in a moment", and the marker is not shown to the world
+            $down = true;
+            $this->get('/hp-test/purono/pata/')->assertStatus(503)->assertHeaderMissing('X-HP-Busy')->assertHeader('Retry-After', '30');
+
+            $down = false;
+            $first = $this->get('/hp-test/purono/pata/')->assertOk();
+            $csp = $first->headers->get('Content-Security-Policy');
+            $this->assertNotEmpty($csp);
+            $this->get('/hp-test/purono/pata/?page=2')->assertOk();                               // an address with its own query is not kept
+            $this->assertCount(1, glob($dir.'/*/*.gz'));
+
+            $down = true;
+            $copy = $this->get('/hp-test/purono/pata/?utm_source=fb')->assertOk()->assertSee('পুরোনো পাতা')->assertHeader('X-HP-Stale', '1');
+            $this->assertSame($csp, $copy->headers->get('Content-Security-Policy'), 'The copy keeps the policy its scripts were signed for');
+            $this->assertStringContainsString('no-store', (string) $copy->headers->get('Cache-Control'));
+            $this->get('/hp-test/purono/pata/?page=2')->assertStatus(503);
+            // someone with a session (signed in, or mid-form) is never given the shared copy
+            $this->withUnencryptedCookie(config('session.cookie'), 'x')->get('/hp-test/purono/pata/')->assertStatus(503);
+
+            // a page that is not shared with every guest is never kept
+            $down = false;
+            $this->flushHeaders();
+            $this->withUnencryptedCookie(config('session.cookie'), 'x')->get('/hp-test/purono/pata/')->assertOk();
+            $this->get('/login/');
+            $this->assertCount(1, glob($dir.'/*/*.gz'));
+
+            // after a week the copy is not shown and the clean-up removes it
+            touch(glob($dir.'/*/*.gz')[0], time() - \App\Http\Middleware\StaleCopy::MAX_AGE - 60);
+            $down = true;
+            $this->withUnencryptedCookies([])->get('/hp-test/purono/pata/');
+            $this->assertSame(1, \App\Http\Middleware\StaleCopy::prune());
+            $this->assertCount(0, glob($dir.'/*/*.gz'));
+        } finally {
+            \App\Http\Middleware\StaleCopy::$folder = null;
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
+    }
 }

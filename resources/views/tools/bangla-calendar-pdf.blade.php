@@ -122,6 +122,34 @@
         .pc-page { display: flex; flex-direction: column; height: 274mm; overflow: hidden; break-after: page; page-break-after: always; position: relative; }
         .pc-doc[data-paper="letter"] .pc-page { height: 256mm; }
         .pc-page:last-child { break-after: auto; page-break-after: auto; }
+        /* On paper (owner, 2026-12-22: a calendar printed from an iPhone ran on to a second sheet). The print asks for its
+           paper with @page, but Safari, every browser on an iPhone and some print dialogs use the paper and margins they
+           like: a page 274 mm tall then left a second, nearly empty sheet (26 sheets for 13). So each printed page lies
+           in its own "pc-sheet" (tools.js) and is no taller than a sheet that wide can carry on Letter or on A4 with
+           the same margin all round (width + 61 mm); only when the room is exactly what A4 with our margins gives
+           (188 mm) does it take A4's full height. On sideways paper it lies down. A browser too old for container
+           units keeps the millimetres above. PrintablesTest guards these rules. */
+        @media print {
+            .pc-sheet { container: pcsheet / inline-size; break-inside: avoid; break-after: page; page-break-after: always; }
+            .pc-sheet:last-child { break-after: auto; page-break-after: auto; }
+            .pc-sheet > .pc-page { break-after: auto; page-break-after: auto; }
+            @supports (height: 1cqw) {
+                .pc-sheet > .pc-page, .pc-doc[data-paper="letter"] .pc-sheet > .pc-page { height: min(256mm, 100cqw + 61mm); }
+                @container pcsheet (min-width: 187.5mm) and (max-width: 188.5mm) {
+                    .pc-doc[data-paper="a4"] .pc-sheet > .pc-page { height: min(274mm, 100cqw + 86mm); }
+                }
+                @container pcsheet (min-width: 222.1mm) {
+                    .pc-sheet > .pc-page, .pc-doc[data-paper="letter"] .pc-sheet > .pc-page { height: min(186mm, 100cqw - 88mm); }
+                    .pc-six { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+                    .pc-cover .pc-big-logo { margin-top: 3mm; height: 11mm; }
+                    .pc-cover .pc-big-medal { width: 30mm; height: 30mm; margin-top: 3mm; }
+                    .pc-cover .pc-k { margin-top: 2mm; font-size: 22pt; }
+                    .pc-cover .pc-yr { font-size: 60pt; }
+                    .pc-cover .pc-gy { margin-top: 1mm; font-size: 12pt; }
+                    .pc-index { grid-template-columns: repeat(6, 1fr); }
+                }
+            }
+        }
         .pc-hand { font-family: 'Galada', 'Anek Bangla', cursive; font-weight: 400; }
         .pc-strip { display: block; width: 100%; height: 3mm; }
 
