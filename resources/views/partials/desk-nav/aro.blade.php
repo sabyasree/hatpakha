@@ -10,6 +10,9 @@
             [Url::to('/janun'), __('জেনে রাখুন'), implode(' · ', array_map(fn ($s) => __($s[0]), \App\Support\JanunPlan::SECTIONS))],
             [Url::to('/janun/learn-bengali'), __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')],
             [\App\Support\Tools::url(), __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, সংখ্যা কথায়, শব্দ গণনা')],   // D376
+            // UX review 2026-12-22: the phone sheet's printables tile was never carried over to the computer
+            [\App\Support\KidsHub::url(), __('ছোটদের ছাপার পাতা'), __('রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে')],
+            [\App\Support\Printables::url(), 'Free printables', 'Bingo, calendars, raffle tickets · in English'],
             [Url::to('/poribar'), __('পরিবারের হাতপাখা'), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')],
         ],
         __('অংশ নিন') => array_merge(

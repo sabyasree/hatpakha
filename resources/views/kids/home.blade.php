@@ -29,6 +29,14 @@
                 <input id="kd-find" type="search" class="tl-input" placeholder="Find: tracing, tables, reward chart…" autocomplete="off" data-tl-filter aria-describedby="kd-find-n">
             </div>
             <p id="kd-find-n" class="tl-hint kd-find-n" role="status" data-tl-filter-note></p>
+            {{-- UX review 2026-12-22: the page is long; one row of ways down to its sections (only the ones drawn today) --}}
+            <nav aria-label="On this page" class="tl-chips-nav"><ul class="tl-jump tl-chips">
+                @if ($ages)<li><a href="#ages">By age</a></li>@endif
+                @if ($skills)<li><a href="#skills">By skill</a></li>@endif
+                @if ($activities)<li><a href="#activities">By activity</a></li>@endif
+                @if ($makers)<li><a href="#makers">Make your own</a></li>@endif
+                @if ($teachers)<li><a href="#teachers">For teachers</a></li>@endif
+            </ul></nav>
         </x-tool.head>
 
         {{-- (a) by age or class: one card a band, with both countries' names; each link is a hub that exists --}}

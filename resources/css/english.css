@@ -24,6 +24,8 @@
     .en-nav-more { position: absolute; inset-block: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; width: 64px; padding: 0 10px 0 0; border: 0; color: var(--color-navy); cursor: pointer;
         background: linear-gradient(to right, rgb(251 235 216 / 0), var(--color-peach-light) 55%); }
     .en-nav-more[hidden] { display: none; }
+    /* the same on the left, once the row has been scrolled */
+    .en-nav-back { right: auto; left: 0; z-index: 1; justify-content: flex-start; padding: 0 0 0 10px; background: linear-gradient(to left, rgb(251 235 216 / 0), var(--color-peach-light) 55%); }
     .en-nav-more svg { width: 28px; height: 28px; padding: 5px; border: 1px solid var(--color-navy); border-radius: 999px; background: #fff; }
 
     /* a menu: on a phone a sheet as wide as the screen under the row; from 768px a card under its own button */

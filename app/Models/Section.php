@@ -62,8 +62,8 @@ class Section extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => \Illuminate\Support\Facades\Cache::deleteMultiple(['sections.nav', 'sections.all', 'sections.menu', 'sections.choices']));
-        static::deleted(fn () => \Illuminate\Support\Facades\Cache::deleteMultiple(['sections.nav', 'sections.all', 'sections.menu', 'sections.choices']));
+        static::saved(fn () => \Illuminate\Support\Facades\Cache::deleteMultiple(['sections.nav', 'sections.all', 'sections.menu.v2', 'sections.choices']));
+        static::deleted(fn () => \Illuminate\Support\Facades\Cache::deleteMultiple(['sections.nav', 'sections.all', 'sections.menu.v2', 'sections.choices']));
     }
 
     /** Header menu (D65): cached 10 minutes as plain arrays (models are never cached, D18). */
@@ -97,7 +97,7 @@ class Section extends Model
      */
     public static function menu(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('sections.menu', 600, function () {
+        return \Illuminate\Support\Facades\Cache::remember('sections.menu.v2', 600, function () {
             $live = self::where('is_active', true)->orderBy('sort')->get();
             $link = fn (self $s) => [$s->name_bn, $s->slug === 'dharabahik' ? \App\Support\Url::to('/dharabahik') : $s->url(), $s->slug === 'english' ? 'en' : 'bn'];   // D108
             $groups = [];
@@ -105,7 +105,7 @@ class Section extends Model
                 $links = $live->where('nav_group', $key)->map($link)->values()->all();
                 if ($key === 'kids' && $links) {
                     $links[] = ['বর্ণমালা', \App\Support\Url::to('/bornomala'), 'bn'];   // D101
-                    $links[] = ['Kids printables (English)', \App\Support\KidsHub::url(), 'en'];   // the English children's section
+                    $links[] = ['ছোটদের ছাপার পাতা (ইংরেজিতে)', \App\Support\KidsHub::url(), 'bn'];   // the English children's section, named in Bengali (UX review 2026-12-22)
                 }
                 if ($links) {
                     $groups[] = ['label' => $label, 'links' => $links];

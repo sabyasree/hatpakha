@@ -284,7 +284,9 @@ class PrintablesController extends Controller
             $c['faq'] = $faq($c['faq']);   // a year page's own questions (shown and in the FAQPage data alike)
         }
         $card = 'images/og/printable-'.$slug.'.jpg';   // the tool's own share picture, when one is drawn
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], [$t['short'], Printables::url($slug)]];
+        // a page of the children's section (the bar lights Kids on it) says so in its trail too
+        $kids = in_array($slug, ['word-search-maker', 'name-tracing-worksheet'], true) ? [['Kids', \App\Support\KidsHub::url()]] : [];
+        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ...$kids, [$t['short'], Printables::url($slug)]];
         if ($crumb !== null) {
             $crumbs[] = [$crumb, $url];
         }

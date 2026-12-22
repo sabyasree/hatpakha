@@ -376,6 +376,9 @@ class ArchiveController extends Controller
             jsonLd: $jsonLd,
         );
 
+        if (\App\Support\EnglishMenu::isEnglishSection($section?->slug)) {
+            $seo->lang = 'en';   // UX review 2026-12-22: the page is drawn with the English menu and footer, so its <html lang> says so too
+        }
         // D111: lists with pieces carry ads; never the children's section or an empty page
         if ($posts->total() > 0 && $section?->slug !== Section::KIDS) {
             \App\Support\Ads::allow();

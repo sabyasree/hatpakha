@@ -8,7 +8,7 @@
         ['bangla-typing', 'ইংরেজি অক্ষরে বাংলা লিখুন'],
         ['bangla-invitation-card', 'বিয়ে, অন্নপ্রাশন, জন্মদিন'],
     ])->filter(fn ($t) => isset($T::LIST[$t[0]]))->map(fn ($t) => ['slug' => $t[0], 'href' => $T::url($t[0]), 'name' => $T::LIST[$t[0]]['short'], 'line' => $t[1], 'lang' => null])
-        ->push(['slug' => 'bingo-card-generator', 'href' => \App\Support\Printables::url(), 'name' => 'Free printables', 'line' => 'Bingo, raffle tickets, calendars', 'lang' => 'en']);
+        ->push(['slug' => 'bingo-card-generator', 'href' => \App\Support\Printables::url(), 'name' => 'Free printables', 'line' => 'Kids worksheets, bingo, calendars', 'lang' => 'en']);
 @endphp
 <section class="mx-auto max-w-[1320px] py-6 pl-4 sm:px-5 lg:order-4 lg:col-span-12 lg:mx-0 lg:max-w-none lg:p-0" aria-labelledby="tools-h" data-home="tools">
     <div class="flex items-baseline justify-between gap-3 pr-4 sm:pr-0 lg:border-t-2 lg:border-navy lg:pt-3">

@@ -1,6 +1,6 @@
 @php
     // the English section reads English (its name, the phone notice, the empty card); every other section is unchanged
-    $arEn = ($section ?? null)?->slug === 'english';
+    $arEn = \App\Support\EnglishMenu::isEnglishSection(($section ?? null)?->slug);
 @endphp
 <x-layouts.app :seo="$seo">
     <section class="mx-auto max-w-[1320px] px-5 py-12">
@@ -30,6 +30,11 @@
                 @endforeach
                 <a href="{{ \App\Support\Url::to('/bornomala') }}" class="flex min-h-11 items-center rounded-full bg-sky px-4 font-bold text-navy hover:bg-sky-light">অ আ ক খ — বর্ণমালা →</a>
             </nav>
+            {{-- UX review 2026-12-22: the way from the children's reading to the pages to print --}}
+            <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-base">
+                <a href="{{ \App\Support\KidsHub::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">ছাপার পাতা: রং করা, অক্ষর লেখা, অঙ্ক (ইংরেজিতে) →</a>
+                <a href="{{ \App\Support\TracingSheets::url(\App\Support\TracingSheets::BENGALI_BN) }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বর্ণমালা লেখার পাতা →</a>
+            </p>
             @if (($age ?? null) && $posts->total() === 0)
                 <p class="mt-6 font-serif text-lg text-ink2">এই বয়সের লেখা এখনও নেই। <a href="{{ $section->url() }}" class="font-bold text-sky-night underline">সব বয়সের লেখা দেখুন</a></p>
             @endif

@@ -17,7 +17,10 @@
     @include('printables.partials.bar', ['slug' => $slug])
     <article class="tl-page" data-tool="chart" data-chart="{{ $p['kind'] }}" lang="en">
         <x-side-ad :wide="true" />
-        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up.' : '')" />
+        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up.' : '')">
+            {{-- UX review 2026-12-22: the way to the next maker, seen before the tool (the same link is repeated after it) --}}
+            <p class="tl-step"><a href="{{ $C::url($p['next']) }}">Next: {{ $C::PAGES[$p['next']]['title'] }} →</a></p>
+        </x-tool.head>
         <script type="application/json" data-chart-data>@json($C::forScript($p), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)</script>
 
         <x-tool.bench>
