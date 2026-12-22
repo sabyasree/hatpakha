@@ -727,6 +727,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D461 (2026-12-22): children's section: `/kids/` and 12 hubs, tracing and script sheets (43), makers (13), maths sheets and staff forms (23), dot to dot and the two India day kits
 - [x] D462 (2026-12-22): coloring pages as our own line art (`resources/coloring/art`), published by the release; image-service path kept but off
 - [x] D463 (2026-12-22): print fits the browser's paper (the Safari calendar fault), print check of all children's sheets, site search finds printables, preview pictures for image search, pins for the new pages; 274 coloring pictures drawn
+- [x] D464 (2026-12-22): a guest gets the last saved copy of a page when the host's database refuses connections; an outage is one line in the desk's error list
+- [ ] Owner: if database outages keep coming, ask Hostinger for the connection limits of the plan (the server log of the outage hour would show who opened the connections)
 - [ ] Owner: print the 2027 calendar once from the same iPhone/Mac Safari after release to confirm the fix
 - [ ] Children's section, next: India holiday homework packs (by mid-April 2027); Valentine's and Holi refresh of the packs; saved picture copies of sheets for Google Images and Pinterest; US back-to-school set (by June 2027); more coloring art; a native read of the Hindi and Bengali sheet text; a cursive font and a Devanagari font if the owner agrees
 - [ ] Waiting for the owner's word: the children's daily page and any e-mail to parents (not built)
