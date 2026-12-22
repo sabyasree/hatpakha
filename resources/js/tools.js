@@ -768,6 +768,7 @@ const ownTools = {
     bingo: () => import('./tools/bingo-page.js'),
     'word-search': () => import('./tools/word-search-page.js'),
     pack: () => import('./tools/pack-page.js'),   // the activity packs (/valentines-day-activities/ and the rest)
+    puzzle: () => import('./tools/puzzle-page.js'),   // the puzzle pages (/printable-mazes/, /color-by-number/, /word-scramble-maker/)
     'classic-quiz': () => import('./tools/classic-quiz.js'),
     'first-lines': () => import('./tools/first-lines-page.js'),   // the English daily game /first-lines/
     // D432

@@ -99,7 +99,7 @@
 
             <x-tool.section n="3" title="Look and paper">
                 <x-tool.picker name="bg-style" label="Design">
-                    @foreach (['color' => 'Colour', 'ink' => 'Ink saver'] as $k => $l)
+                    @foreach (['color' => 'Color', 'ink' => 'Ink saver'] as $k => $l)
                         <x-tool.pick :value="$k" :label="$l" :checked="$k === 'color'"><div class="bc-w" data-bg-thumb="{{ $k }}" style="aspect-ratio: 0.8"></div></x-tool.pick>
                     @endforeach
                 </x-tool.picker>
@@ -113,7 +113,7 @@
                     <x-tool.switch id="bg-large" label="Large print" hint="Bigger, bolder words and numbers, one card to a page. Easier to read for seniors and players with low vision." data-bg-large>
                         <p data-bg-large-note class="tl-hint" hidden>Large print always prints 1 card to a page. For the biggest words, choose a 3 × 3 or 4 × 4 card.</p>
                     </x-tool.switch>
-                    <x-tool.switch id="bg-free" label="FREE square in the middle" hint="The centre square counts for every player." data-bg-free :checked="true">
+                    <x-tool.switch id="bg-free" label="FREE square in the middle" hint="The center square counts for every player." data-bg-free :checked="true">
                         <p data-bg-free-note class="tl-hint" hidden>A 4 × 4 card has no middle square, so it has no FREE square.</p>
                     </x-tool.switch>
                     <x-tool.switch id="bg-caller" label="Caller's sheet after the cards" hint="Every number or word with a box to tick, in slips you can cut apart." data-bg-caller :checked="true" />

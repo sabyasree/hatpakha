@@ -38,6 +38,9 @@
 
         <h2 class="tl-h2" id="goes-with">Make your own</h2>
         <ul class="pk-links">
+            <li><a href="{{ $P::url('printable-mazes') }}"><b>Printable mazes</b><span>One to six different mazes, easy, medium or hard, with solutions.</span></a></li>
+            <li><a href="{{ $P::url('color-by-number') }}"><b>Color by number</b><span>Every pack's picture and twelve more, or a blank grid.</span></a></li>
+            <li><a href="{{ $P::url('word-scramble-maker') }}"><b>Word scramble maker</b><span>Your own words mixed up, with an answer key.</span></a></li>
             <li><a href="{{ $P::url('word-search-maker') }}"><b>Word search maker</b><span>Your own words in a puzzle with an answer key.</span></a></li>
             <li><a href="{{ $P::url('bingo-card-generator') }}"><b>Bingo card generator</b><span>A different card for every player, for a class or a party.</span></a></li>
             <li><a href="{{ $P::url('name-tracing-worksheet') }}"><b>Name tracing worksheet</b><span>A child's name in dotted letters on handwriting lines.</span></a></li>

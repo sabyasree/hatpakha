@@ -35,7 +35,7 @@ return [
     'steps' => [
         ['Make the class set', [
             'The first grade sight words are already in the box. Choose another list (pre-primer to second grade, or multiplication answers), or paste your own words, one per line.',
-            'Set the number of cards to your class size. Every card is different, so neighbours cannot copy.',
+            'Set the number of cards to your class size. Every card is different, so neighbors cannot copy.',
             'Choose 1 card to a page for kindergarten and first grade, 2 or 4 for older students. Write the set number down to print the same set again.',
         ]],
         ['Play in class', [
@@ -60,7 +60,7 @@ return [
     ],
     'guide' => [
         ['Sight word bingo', [
-            'The four Dolch lists on this page run from pre-primer to second grade. For early readers, hold up the word card as you say it, so they match the letters; once they are reading, only say the word, so they have to recognise it on their own. Cut the caller\'s sheet into word cards and draw them from a cup.',
+            'The four Dolch lists on this page run from pre-primer to second grade. For early readers, hold up the word card as you say it, so they match the letters; once they are reading, only say the word, so they have to recognize it on their own. Cut the caller\'s sheet into word cards and draw them from a cup.',
             'For a class that is ready to move on, paste two lists together. The cards then mix words they know with new ones.',
         ], []],
         ['Math facts bingo', [

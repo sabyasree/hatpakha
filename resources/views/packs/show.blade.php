@@ -119,6 +119,9 @@
         <h2 class="tl-h2" id="goes-with">Goes well with</h2>
         <ul class="pk-links">
             <li><a href="{{ $P::url($p['bingo']) }}"><b>{{ $P::LIST[$p['bingo']]['name'] }}</b><span>{{ $P::LIST[$p['bingo']]['what'] }}</span></a></li>
+            <li><a href="{{ $P::url('printable-mazes') }}"><b>More mazes</b><span>Up to six different mazes in one print, easy to hard, each with its solution.</span></a></li>
+            <li><a href="{{ $P::url('color-by-number') }}"><b>More pictures to color by number</b><span>A butterfly, a rocket, a sailboat and the pictures of every other pack.</span></a></li>
+            <li><a href="{{ $P::url('word-scramble-maker') }}"><b>Word scramble with your own words</b><span>The week's spelling list mixed up, with a word box and an answer key.</span></a></li>
             <li><a href="{{ $P::url('word-search-maker') }}"><b>Word search with your own words</b><span>Type the class's names or this week's spelling list and print a puzzle with its answer key.</span></a></li>
             <li><a href="{{ $P::url('name-tracing-worksheet') }}"><b>Name tracing worksheet</b><span>A child's name in dotted letters on handwriting lines, one page per child.</span></a></li>
         </ul>

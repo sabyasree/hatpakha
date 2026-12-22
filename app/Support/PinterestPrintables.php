@@ -34,6 +34,15 @@ final class PinterestPrintables
         'diwali-bingo' => [9, 10, 11], 'thanksgiving-bingo' => [9, 10, 11],
     ];
 
+    /** The months an activity pack is pinned first (two months ahead of its occasion, through the occasion itself). */
+    public const PACK_SEASON = [
+        'winter-activities' => [11, 12, 1], '100th-day-of-school-activities' => [12, 1, 2], 'valentines-day-activities' => [12, 1, 2],
+        'st-patricks-day-activities' => [1, 2, 3], 'spring-activities' => [2, 3, 4], 'easter-activities' => [2, 3, 4], 'earth-day-activities' => [2, 3, 4],
+        'mothers-day-activities' => [3, 4, 5], 'end-of-school-year-activities' => [4, 5, 6],
+        'summer-activities' => [5, 6, 7], 'fourth-of-july-activities' => [5, 6, 7], 'back-to-school-activities' => [6, 7, 8],
+        'fall-activities' => [8, 9, 10], 'halloween-activities' => [8, 9, 10], 'thanksgiving-activities' => [9, 10, 11], 'christmas-activities' => [10, 11, 12],
+    ];
+
     /** key (the page's address without slashes) => [pin title, description, months in season] */
     public static function pages(?\DateTimeInterface $now = null): array
     {
@@ -56,6 +65,12 @@ final class PinterestPrintables
         foreach (Printables::BINGO_THEMES as $slug) {
             $t = Printables::LIST[$slug];
             $all[$slug] = ['Free Printable '.$t['name'].' Cards', $t['what'].' Change the words, print as many different cards as you need, with a caller\'s sheet. Free, no sign-up.', self::BINGO_SEASON[$slug] ?? []];
+        }
+        // The activity packs (App\Support\ActivityPacks), each with a picture of its own sheets, pinned from two months
+        // before its occasion. The job itself is not widened: still one pin a day, from the live site, behind the same switch.
+        foreach (ActivityPacks::slugs() as $slug) {
+            $p = ActivityPacks::load($slug);
+            $all[$slug] = ['Free Printable '.$p['h1'], $p['description'].' Easy, medium and hard, with answer pages. Free, no sign-up.', self::PACK_SEASON[$slug] ?? []];
         }
         foreach (Classics::slugs() as $slug) {
             $c = Classics::load($slug);

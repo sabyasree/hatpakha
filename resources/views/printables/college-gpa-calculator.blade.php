@@ -103,7 +103,7 @@
                 <p class="tl-hint -mt-2 mb-4">Left empty, the report has lines to write them on.</p>
                 <x-tool.segmented name="col-paper" label="Paper" :options="['letter' => 'Letter', 'a4' => 'A4']" value="letter" data-gpa-meta="paper" />
                 <div>
-                    <x-tool.switch id="col-ink" label="Ink saver" hint="No coloured fills: black lines on white paper." data-gpa-meta="ink" />
+                    <x-tool.switch id="col-ink" label="Ink saver" hint="No colored fills: black lines on white paper." data-gpa-meta="ink" />
                 </div>
                 <x-tool.privacy>Your grades are not sent to us: the sums are done in your browser, and what you type stays in this browser only.</x-tool.privacy>
                 <x-tool.more-actions>
