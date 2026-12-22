@@ -80,7 +80,7 @@ return [
         'lead' => 'The tools, vehicles and buildings of the people who help a town: a fire station, a doctor\'s bag, a mailbox, an ambulance and a library.',
         'idea' => 'For a community helpers unit, ask who uses each thing and what they do with it; the sheets show the work, not a face.'],
     'alphabet' => ['name' => 'Alphabet', 'title' => 'Alphabet Coloring Pages', 'group' => 'Play and learn', 'months' => [],
-        'lead' => 'Letter sheets, one letter to a sheet: a large hollow capital letter and its small letter above one thing that starts with it, from an apple for A to a zipper for Z.',
+        'lead' => 'Letter sheets, one letter to a sheet: a large hollow capital letter and its small letter above one thing that starts with it, from an apple for A to a zebra for Z.',
         'idea' => 'Print the letters of the child\'s own name first; tape them in a row and the name is on the wall.'],
     'numbers' => ['name' => 'Numbers', 'title' => 'Number Coloring Pages', 'group' => 'Play and learn', 'months' => [],
         'lead' => 'Number sheets, one number to a sheet: a large hollow numeral with that many things to count and color.',
