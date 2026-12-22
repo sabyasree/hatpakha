@@ -214,6 +214,9 @@ class SitemapController extends Controller
         foreach (\App\Support\Dorkhasto::sitemapUrls() as $loc) {   // D432: one page per kind of letter
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
+        foreach (\App\Support\ActivityPacks::sitemapUrls() as $loc) {   // the English activity packs and their hub
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+        }
         foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }

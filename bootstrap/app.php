@@ -27,6 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // D450: a game opened, started, finished or shared: totals only, same rules as the read counter.
             \Illuminate\Support\Facades\Route::post('/khela/count', [\App\Http\Controllers\SignalController::class, 'game'])
                 ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':60,1');
+            // First Lines (/first-lines/): a finished game is added to its puzzle's totals. No session, no cookie, no person.
+            \Illuminate\Support\Facades\Route::post('/first-lines/tally', [\App\Http\Controllers\FirstLinesController::class, 'tally'])
+                ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':20,1');
             // D127: the service worker, outside the web group: no session or cookie; browsers never keep it, Cloudflare ten minutes (D263).
             \Illuminate\Support\Facades\Route::get('/sw.js', [\App\Http\Controllers\AppController::class, 'serviceWorker']);
             // D132: a tapped notification is counted (kind only; no session, no person).

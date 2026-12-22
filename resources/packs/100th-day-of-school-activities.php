@@ -1,0 +1,63 @@
+<?php
+
+// 100th day of school activity pack: this pack's own words (the keys are explained in valentines-day-activities.php).
+// The day moves with each district's calendar, so no date is given.
+
+return [
+    'title' => '100th Day of School Activities: Free Printables',
+    'description' => 'Free printable 100th day of school activity sheets: word search, maze, the number 100 to color by number, secret code and coloring page. Black and white.',
+    'name' => '100th Day of School',
+    'h1' => '100th Day of School Activity Sheets',
+    'h1More' => 'Free Printable Word Search, Maze & Color by Number',
+    'lead' => 'Seven black-and-white sheets for the hundredth day: a word search, a maze, the number 100 to color by number, a secret message about counting, a word scramble and "100 Days Smarter" in big letters to color.',
+    'what' => 'The number 100 to color, counting words and "100 Days Smarter" in big letters.',
+    'when' => 'The 100th day of school has no fixed date: it depends on your district\'s first day and its days off. Check your school calendar, or the count on the classroom wall.',
+    'shape' => 'star',
+    'bingo' => '100-days-of-school-bingo',
+    'words' => ['HUNDRED', 'COUNT', 'NUMBER', 'SCHOOL', 'LEARN', 'TENS', 'ONES', 'MATH', 'CLASS', 'TEACHER', 'SMARTER', 'CELEBRATE', 'DAYS', 'READ', 'FRIENDS', 'CALENDAR'],
+    'scramble' => ['COUNT', 'NUMBER', 'SCHOOL', 'HUNDRED', 'TEACHER', 'SMARTER', 'PENCIL', 'FRIENDS'],
+    'make' => 'ONE HUNDRED DAYS',
+    'messages' => ['WE CAME TO SCHOOL FOR ONE HUNDRED DAYS', 'TEN GROUPS OF TEN MAKE ONE HUNDRED'],
+    'greeting' => ['100 Days', 'Smarter'],
+    'picture' => [
+        'name' => 'the number 100',
+        'key' => ['1' => 'orange', '2' => 'yellow', '3' => 'blue', '4' => 'red', '5' => 'green'],
+        'rows' => [
+            '11111111111111111111',
+            '12222222222222222221',
+            '12222222222222222221',
+            '12233224444222555521',
+            '12333244444425555551',
+            '12233244224425522551',
+            '12233244224425522551',
+            '12233244224425522551',
+            '12233244224425522551',
+            '12233244224425522551',
+            '12233244224425522551',
+            '12233244444425555551',
+            '12333224444222555521',
+            '12222222222222222221',
+            '12222222222222222221',
+            '11111111111111111111',
+        ],
+    ],
+    'ideas' => [
+        ['Count before you color', 'The color-by-number grid is 20 squares wide. Before the crayons come out, ask the class how many squares are in one row, then how many rows it takes to make 100. Five rows of 20: let them draw a line under the fifth row and check by counting in tens.'],
+        ['One hundred words between us', 'Turn the "How many words?" sheet into a class goal. Each table writes its words from ONE HUNDRED DAYS, then the lists are pooled on the board with repeats crossed out. A class that reaches 100 different words has earned its party.'],
+        ['A sheet for the collection table', 'Many classes ask each child to bring in 100 small things: paper clips, dry beans, buttons. While the collections are being counted out in tens, the maze and the coloring page keep the children who are waiting for their turn busy at their desks.'],
+    ],
+    'faq' => [
+        ['What is in the 100th day of school pack?',
+            'Seven sheets: a word search with counting and school words, a maze, the number 100 to color by number in blue, red and green on a yellow ground, a secret message about tens and hundreds, a word scramble, a sheet for making small words out of ONE HUNDRED DAYS, and "100 Days Smarter" in big hollow letters. Answer pages print last.'],
+        ['When is the 100th day of school?',
+            'It is different for every school. Count the days school has been in session since the first day, leaving out weekends, holidays and days the building was closed. Most teachers keep a running count on the wall, so the class itself can tell you when day 100 is near.'],
+        ['What grades celebrate the 100th day?',
+            'Mostly kindergarten, first and second grade, where counting to 100 and grouping in tens are part of the year\'s math. Choose Easy for those grades. Older classes that still mark the day can use Hard, where the word search hides 16 words in every direction.'],
+        ['How do these sheets fit a math lesson?',
+            'The color by number shows the numeral itself, the code message states a fact the class can check with blocks (ten groups of ten make one hundred), and the grid can be used for counting rows and columns. The word search and scramble practise the vocabulary: tens, ones, count, number.'],
+        ['Can I change the puzzles for a second class?',
+            'Yes. Press New puzzles and the word search, maze, scramble and code key are all made again. The picture and the words stay the same, so two classes get the same lesson but cannot share answers.'],
+        ['Is there a 100th day game on this site?',
+            'Yes, the 100 days of school bingo page prints a different card for each student with a caller\'s sheet. Play it after the sheets, when the counting collections have been put away.'],
+    ],
+];
