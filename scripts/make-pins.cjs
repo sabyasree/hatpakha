@@ -18,6 +18,8 @@ for (const y of years) {
 }
 const firsts = php(`echo json_encode(collect(App\\Support\\Classics::slugs())->mapWithKeys(fn ($s) => [$s => (function ($c) { $b = App\\Support\\Classics::blocks($c['text'])[0]; $l = explode("\\n", $b); return [$c['title'], $c['author'], $c['year'], $c['kind'], $c['kind'] === 'poem' ? implode("\\n", array_slice($l, 0, 2)) : mb_substr($b, 0, 150).'…']; })(App\\Support\\Classics::load($s))])->all());`);
 
+// D457: the first 24 words of each themed bingo page's own list, for its picture
+const themes = php(`echo json_encode(collect(App\\Support\\Printables::BINGO_THEMES)->mapWithKeys(fn ($s) => [$s => array_slice(array_values(collect(App\\Support\\Printables::content($s)['words']['lists'])->first()[1]), 0, 24)]));`);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const card = (inner, extra = '') => `<div style="margin:0 70px;background:#fff;border:5px solid #13212C;border-radius:36px;box-shadow:14px 14px 0 #13212C;padding:40px;${extra}">${inner}</div>`;
 
@@ -54,6 +56,11 @@ function motif(key) {
     return card(`<div style="display:flex;gap:40px;align-items:center"><div style="width:360px;height:360px;border:5px solid #13212C;position:relative;background:#fff;flex:none"><div style="position:absolute;left:90px;right:90px;top:30px;bottom:70px;border:5px dashed #CB1B32;border-radius:50%"></div><b style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:28px">2 x 2 in</b></div>
       <div style="font-size:38px;font-weight:700;line-height:1.35">Head 1 to 1⅜ in<br>Six on one 4 x 6<br><span style="color:#4D5A63;font-size:32px">Photo stays on your phone</span></div></div>`);
   }
+  if (themes[key]) {
+    const w = themes[key].slice(0, 12).concat(['FREE'], themes[key].slice(12, 24));
+    return card(`<div style="display:grid;grid-template-columns:repeat(5,1fr);text-align:center">${'BINGO'.split('').map((c) => `<b style="background:#13212C;color:#fff;font-size:58px;padding:6px 0">${c}</b>`).join('')}
+      ${w.map((x) => `<span style="border:2px solid #13212C;height:118px;padding:0 6px;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:1.15;font-size:${x === 'FREE' ? 34 : x.length > 16 ? 19 : x.length > 9 ? 23 : 28}px;font-weight:${x === 'FREE' ? 800 : 600};${x === 'FREE' ? 'color:#CB1B32' : ''}">${esc(x)}</span>`).join('')}</div>`, 'padding:28px;');
+  }
   if (key === 'bingo-card-generator') {
     const words = ['Bottle', 'Rattle', 'Crib', 'Bib', 'Onesie', 'Diaper', 'Teddy', 'Blanket', 'Stroller', 'Socks', 'Pacifier', 'Bath', 'FREE', 'Lullaby', 'Mittens', 'Booties', 'Wipes', 'Crayon', 'Bonnet', 'Toys', 'Book', 'Hug', 'Smile', 'Nap', 'Burp'];
     return card(`<div style="display:grid;grid-template-columns:repeat(5,1fr);text-align:center">${'BINGO'.split('').map((c) => `<b style="background:#13212C;color:#fff;font-size:58px;padding:6px 0">${c}</b>`).join('')}
@@ -83,6 +90,7 @@ const html = (key, title) => `<link rel="stylesheet" href="${base}/fonts/fonts.c
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1000, height: 1500 } });
   for (const [key, [title]] of Object.entries(pages)) {
+    if (process.env.ONLY === 'bingo' && !themes[key]) continue;   // draw only the themed bingo pictures
     await p.setContent(html(key, title), { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: out + key + '.jpg', type: 'jpeg', quality: 84 });

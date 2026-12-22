@@ -19,14 +19,17 @@ class BingoThemesTest extends TestCase
 
     private const SEASONS = ['valentines-bingo', 'easter-bingo', 'st-patricks-day-bingo', 'new-years-eve-bingo', 'football-bingo', 'road-trip-bingo'];
 
-    private const ADDED = [...self::SOUTH_ASIAN, ...self::SEASONS];
+    /** D457: the year's seasons, parties and gatherings, classroom bingo. */
+    private const LIBRARY = ['winter-bingo', '100-days-of-school-bingo', 'lunar-new-year-bingo', 'mardi-gras-bingo', 'spring-bingo', 'earth-day-bingo', 'mothers-day-bingo', 'cinco-de-mayo-bingo', 'graduation-bingo', 'fathers-day-bingo', 'fourth-of-july-bingo', 'summer-bingo', 'fall-bingo', 'halloween-bingo', 'thanksgiving-bingo', 'ramadan-bingo', 'navratri-bingo', 'haldi-bingo', 'human-bingo', 'office-party-bingo', 'birthday-bingo', 'family-reunion-bingo', 'retirement-party-bingo', 'bachelorette-bingo', 'gender-reveal-bingo', 'wedding-bingo', 'housewarming-bingo', 'anniversary-bingo', 'bible-bingo', 'senior-bingo', 'fundraiser-bingo', 'camping-bingo', 'movie-night-bingo', 'conference-call-bingo', 'travel-bingo', 'nature-walk-bingo', 'back-to-school-bingo', 'reading-bingo', 'sight-word-bingo', 'alphabet-bingo', 'multiplication-bingo', 'addition-bingo', 'vocabulary-bingo', 'kindness-bingo', 'animal-bingo', 'science-bingo', 'us-states-bingo', 'music-class-bingo', 'esl-bingo', 'spanish-bingo', 'end-of-year-bingo', 'summer-reading-bingo'];
+
+    private const ADDED = [...self::SOUTH_ASIAN, ...self::SEASONS, ...self::LIBRARY];
 
     /** Trademarked names that must not appear on any themed page. */
     private const FORBIDDEN = ['Super Bowl', 'Superbowl', 'NFL', 'National Football League', 'Lombardi', 'Peeps', 'Gatorade'];
 
     public function test_the_themes_are_all_there(): void
     {
-        $this->assertCount(19, Printables::BINGO_THEMES);
+        $this->assertCount(71, Printables::BINGO_THEMES);
         $this->assertSame(count(Printables::BINGO_THEMES), count(array_unique(Printables::BINGO_THEMES)));
         foreach (self::ADDED as $slug) {
             $this->assertContains($slug, Printables::BINGO_THEMES);
@@ -116,7 +119,7 @@ class BingoThemesTest extends TestCase
             $file = (string) file_get_contents(resource_path('printables/'.$slug.'.php'));
             $html = $this->get('/'.$slug.'/')->getContent();
             foreach (self::FORBIDDEN as $word) {
-                $this->assertFalse(stripos($file, $word), $slug.' has "'.$word.'" in its words file');
+                $this->assertDoesNotMatchRegularExpression('/\b'.preg_quote($word, '/').'\b/i', $file, $slug.' has "'.$word.'" in its words file');   // whole words: "Sunflower" is not "NFL"
                 $this->assertDoesNotMatchRegularExpression('/\b'.preg_quote($word, '/').'\b/i', $html, $slug.' shows "'.$word.'"');
             }
         }
@@ -156,7 +159,7 @@ class BingoThemesTest extends TestCase
             $this->assertStringContainsString('href="'.url('/'.$slug).'/"', $hub, $slug);
             $this->assertSame(1, substr_count($xml, '<loc>'.url('/'.$slug).'/</loc>'), $slug);
         }
-        foreach (['South Asian celebrations' => 8, 'Holidays and seasons' => 7] as $group => $n) {
+        foreach (['South Asian celebrations' => 11, 'Holidays and seasons' => 22, 'Parties and gatherings' => 18, 'Classroom bingo' => 16] as $group => $n) {
             $id = 'g-'.\Illuminate\Support\Str::slug($group);
             $this->assertSame($n, collect(Printables::LIST)->where('group', $group)->count(), $group);
             $this->assertStringContainsString('<a href="#'.$id.'">'.$group.'</a>', $hub);
