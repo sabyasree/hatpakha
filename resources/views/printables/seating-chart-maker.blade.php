@@ -132,7 +132,7 @@
                     <input id="st-teacher-name" data-st-teacher-name type="text" maxlength="40" autocomplete="off" aria-describedby="st-teacher-name-hint" class="tl-input">
                 </x-tool.field>
                 <div>
-                    <x-tool.switch id="st-ink" label="Ink saver" hint="Lines only: no colour on the teacher's desk and the tables." data-st-ink />
+                    <x-tool.switch id="st-ink" label="Ink saver" hint="Lines only: no color on the teacher's desk and the tables." data-st-ink />
                 </div>
                 <x-tool.privacy>Your class lists stay in this browser on this device. Nothing you type is sent to us or anyone else.</x-tool.privacy>
             </x-tool.section>

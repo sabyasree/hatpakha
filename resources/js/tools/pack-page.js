@@ -4,15 +4,10 @@
 // sheet, scaled. The pack's words come from the page (a JSON block written by the server); the reader types nothing.
 import '../../css/tools/packs.css';
 import { makePuzzle, parseWords, cells, rng, newSeed } from './word-search.js';
-import { MAZE_SIZES, makeMaze, solveMaze, mazeWalls, scramble, makeKey, encode } from './pack.js';
+import { MAZE_SIZES, makeMaze, solveMaze, scramble, makeKey, encode } from './pack.js';
+import { PAPER, FONT, INK, el, svg, mm, r2, shapeAt as shapeOf, sheetFrame, say, mazeBody, colorBody, scrambleBody, scrambleAnswers, fitInto } from './pack-sheets.js';
 
 const KEY = 'hp.pack';
-// the printable area inside the 11 mm margins that h.printOnly sets, less a little so a sheet never spills onto a blank page
-const PAPER = { letter: [192, 254], a4: [186, 272] };
-const PX = 96 / 25.4;
-const FONT = "'Anek Bangla', system-ui, sans-serif";
-const SVG = 'http://www.w3.org/2000/svg';
-const INK = '#13212C';
 const SHEETS = ['wordsearch', 'maze', 'color', 'code', 'scramble', 'makewords', 'letters'];
 /** what a level means on each sheet: the word search's grid, directions and number of words */
 const LEVELS = {
@@ -39,21 +34,6 @@ const SIGNS = [
     [[CIRCLE], ['M6 5 A1 1 0 1 1 4 5 A1 1 0 1 1 6 5 Z', true]], [[SQUARE], ['M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5']],
     [[DIAMOND, true]], [[CIRCLE], ['M5 1 V9 M1 5 H9']], [[HEART, true]],
 ];
-
-const el = (tag, cls = '', text = null) => {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== null) e.textContent = text;
-    return e;
-};
-const svg = (tag, attrs = {}, text = null) => {
-    const e = document.createElementNS(SVG, tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-    if (text !== null) e.textContent = text;
-    return e;
-};
-const mm = (n) => `${n}mm`;
-const r2 = (n) => Math.round(n * 100) / 100;
 
 export function init(root, h) {
     const $ = (s) => root.querySelector(s);
@@ -94,36 +74,10 @@ export function init(root, h) {
         return { puz, maze, path: solveMaze(maze), mixed, key, message, coded: encode(message, key) };
     }
 
-    /** a small themed shape, `s` mm across, as an outline to color */
-    const shapeAt = (x, y, s, w = 0.5) => svg('path', { d: D.shape, transform: `translate(${r2(x)} ${r2(y)}) scale(${r2(s / 100)})`, fill: '#fff', stroke: INK,
-        'stroke-width': r2(w * 100 / s), 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
-    const shapeSvg = (s, cls = '') => {
-        const g = svg('svg', { viewBox: `0 0 ${s} ${s}`, width: mm(s), height: mm(s), class: cls, 'aria-hidden': 'true' });
-        g.append(shapeAt(0, 0, s));
-        return g;
-    };
-
-    /** a sheet's frame: what it is, its title, a name line, and the room left for its body (in mm) */
-    function sheet(kick, title, name = true) {
-        const [W, H] = PAPER[st.paper];
-        const p = el('div', 'pkp-page');
-        p.style.width = mm(W);
-        p.style.height = mm(H);
-        const head = el('header', 'pkp-head');
-        const left = el('div', 'pkp-head-l');
-        left.append(el('span', 'pkp-kick', kick), el('div', 'pkp-title', title));
-        head.append(left, shapeSvg(13, 'pkp-mark'));
-        p.append(head);
-        if (name) {
-            const line = el('div', 'pkp-name');
-            line.append(el('span', '', 'Name'), el('span', '', 'Date'));
-            p.append(line);
-        }
-        const body = el('div', 'pkp-body');
-        p.append(body, el('footer', 'pkp-credit', 'hatpakha.com'));
-        return { p, body, W, bh: H - 18 - (name ? 10 : 0) - 8 };
-    }
-    const say = (body, text) => { body.append(el('p', 'pkp-say', text)); return 9; };
+    /** the pack's own shape, `s` mm across, as an outline to color */
+    const shapeAt = (x, y, s, w = 0.5) => shapeOf(D.shape, x, y, s, w);
+    /** a sheet's frame (./pack-sheets.js) on the chosen paper, with the pack's shape at the top */
+    const sheet = (kick, title, name = true) => sheetFrame(st.paper, kick, title, { name, shape: D.shape });
 
     // ---------- 1. word search ----------
     function wordSearch(answers) {
@@ -173,30 +127,8 @@ export function init(root, h) {
     function mazePage(solution) {
         const { maze, path } = made;
         const { p, body, W, bh } = sheet(solution ? 'Solution' : 'Maze', `${D.name} Maze`, !solution);
-        const top = say(body, solution ? 'The way through is marked in grey.' : `Start at the ${D.shapeName} at the top. Find the way to the ${D.shapeName} at the bottom without crossing a line.`);
-        const mark = 13;   // room above and below the maze for the start and finish shapes
-        const U = Math.min((W - 2) / maze.cols, (bh - top - 2 * mark - 4) / maze.rows);
-        const sw = { easy: 1.1, medium: 0.8, hard: 0.6 }[st.level];
-        const w = maze.cols * U + 2;
-        const hgt = maze.rows * U + 2 * mark;
-        const s = svg('svg', { viewBox: `0 0 ${r2(w)} ${r2(hgt)}`, width: mm(r2(w)), height: mm(r2(hgt)), class: 'pkp-center' });
-        const X = (c) => r2(1 + c * U);
-        const Y = (r) => r2(mark + r * U);
-        if (solution) {
-            const pts = [[X(maze.entry[1] + 0.5), Y(0) - 2], ...path.map(([r, c]) => [X(c + 0.5), Y(r + 0.5)]), [X(maze.exit[1] + 0.5), Y(maze.rows) + 2]];
-            s.append(svg('polyline', { points: pts.map((q) => q.join(',')).join(' '), fill: 'none', stroke: '#8a9299', 'stroke-width': r2(Math.max(U * 0.3, 1.2)), 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-        }
-        s.append(svg('path', { d: mazeWalls(maze).map(([x1, y1, x2, y2]) => `M${X(x1)} ${Y(y1)}L${X(x2)} ${Y(y2)}`).join(''), fill: 'none', stroke: INK, 'stroke-width': sw, 'stroke-linecap': 'square' }));
-        const size = mark - 3;
-        const text = (x, y, anchor, t) => svg('text', { x: r2(x), y: r2(y), 'text-anchor': anchor, 'font-size': 4.2, 'font-weight': 800, 'font-family': FONT, 'letter-spacing': 0.3, fill: INK }, t);
-        const sx = X(maze.entry[1] + 0.5);
-        const fx = X(maze.exit[1] + 0.5);
-        const half = size / 2;
-        // the shapes stay inside the drawing, whatever the size of a square
-        const inX = (x) => Math.min(Math.max(x - half, 0.5), w - size - 0.5);
-        s.append(shapeAt(inX(sx), 1, size), text(inX(sx) + size + 2.5, 1 + half + 1.5, 'start', 'START'));
-        s.append(shapeAt(inX(fx), hgt - size - 1, size), text(inX(fx) - 2.5, hgt - half + 0.5, 'end', 'FINISH'));
-        body.append(s);
+        const top = say(body, solution ? 'The way through is marked in gray.' : `Start at the ${D.shapeName} at the top. Find the way to the ${D.shapeName} at the bottom without crossing a line.`);
+        mazeBody(body, W, bh - top, { maze, path: solution ? path : null, stroke: { easy: 1.1, medium: 0.8, hard: 0.6 }[st.level], shape: D.shape });
         return p;
     }
 
@@ -205,36 +137,7 @@ export function init(root, h) {
         const pic = D.picture;
         const { p, body, W, bh } = sheet('Color by number', `${D.name} Color by Number`);
         const top = say(body, 'Color each square with the color of its number. What do you see?');
-        const rows = pic.rows;
-        const n = rows.length;
-        const cols = rows[0].length;
-        const white = Object.keys(pic.key).filter((k) => pic.key[k] === 'white');
-        const keyH = 24;
-        const U = Math.min((W - 2) / cols, (bh - top - keyH - 6) / n, 9.6);
-        const s = svg('svg', { viewBox: `-1 -1 ${cols * 10 + 2} ${n * 10 + 2}`, width: mm(r2(cols * U + 0.2 * U)), height: mm(r2(n * U + 0.2 * U)), class: 'pkp-center' });
-        let thin = '';
-        let thick = '';
-        for (let r = 0; r < n; r++) {
-            for (let c = 0; c < cols; c++) {
-                const d = rows[r][c];
-                if (!white.includes(d)) s.append(svg('text', { x: c * 10 + 5, y: r * 10 + 5, dy: '0.36em', 'text-anchor': 'middle', 'font-size': 5.2, 'font-family': FONT, 'font-weight': 600, fill: '#3b4750' }, d));
-                // a heavier line where two colors meet, so the picture's parts are easy to follow with a crayon
-                if (c < cols - 1) { if (rows[r][c + 1] !== d) thick += `M${c * 10 + 10} ${r * 10}v10`; else thin += `M${c * 10 + 10} ${r * 10}v10`; }
-                if (r < n - 1) { if (rows[r + 1][c] !== d) thick += `M${c * 10} ${r * 10 + 10}h10`; else thin += `M${c * 10} ${r * 10 + 10}h10`; }
-            }
-        }
-        s.prepend(svg('path', { d: thin, fill: 'none', stroke: '#9aa3a9', 'stroke-width': 0.3 }));
-        s.append(svg('path', { d: thick, fill: 'none', stroke: INK, 'stroke-width': 0.8, 'stroke-linecap': 'square' }),
-            svg('rect', { x: 0, y: 0, width: cols * 10, height: n * 10, fill: 'none', stroke: INK, 'stroke-width': 1.1 }));
-        const key = el('ul', 'pkp-key');
-        for (const [d, name] of Object.entries(pic.key)) {
-            if (name === 'white') continue;
-            const li = el('li');
-            li.append(el('b', '', d), el('span', '', name));
-            key.append(li);
-        }
-        body.append(s, key);
-        if (white.length) body.append(el('p', 'pkp-small', 'Leave the empty squares white.'));
+        colorBody(body, W, bh - top, pic);
         return p;
     }
 
@@ -278,21 +181,7 @@ export function init(root, h) {
         const { mixed } = made;
         const { p, body, bh } = sheet('Word scramble', `${D.name} Word Scramble`);
         const top = say(body, 'The letters of each word are mixed up. Write the word on the line.');
-        const bank = st.level === 'easy';
-        const rowH = Math.min(21, (bh - top - (bank ? 30 : 4)) / mixed.length);
-        const list = el('ol', 'pkp-mix');
-        list.style.setProperty('--row', mm(r2(rowH)));
-        for (const [, s] of mixed) {
-            const li = el('li');
-            li.append(el('b', '', [...s].join(' ')), el('i'));
-            list.append(li);
-        }
-        body.append(list);
-        if (bank) {
-            const b = el('div', 'pkp-box');
-            b.append(el('p', 'pkp-h', 'Word box'), el('p', 'pkp-boxwords', mixed.map(([w]) => w).sort().join('   ')));
-            body.append(b);
-        }
+        scrambleBody(body, bh - top, mixed, st.level === 'easy');
         return p;
     }
 
@@ -365,13 +254,7 @@ export function init(root, h) {
         const { p, body } = sheet('Answers', `${D.name} Answers`, false);
         if (parts.includes('scramble')) {
             body.append(el('p', 'pkp-h', 'Word scramble'));
-            const list = el('ol', 'pkp-answers');
-            for (const [w, s] of mixed) {
-                const li = el('li');
-                li.append(el('span', '', [...s].join(' ')), el('b', '', w));
-                list.append(li);
-            }
-            body.append(list);
+            scrambleAnswers(body, mixed);
         }
         if (parts.includes('code')) body.append(el('p', 'pkp-h', 'Secret message'), el('p', 'pkp-message', message));
         return p;
@@ -403,19 +286,6 @@ export function init(root, h) {
         for (const [, build] of pages()) doc.append(build());
         return doc;
     };
-
-    function fitInto(box, pg) {
-        const wrap = el('div', 'pk-fit');
-        wrap.append(pg);
-        box.replaceChildren(wrap);
-        const scale = () => {
-            const k = (box.clientWidth || 1) / (parseFloat(pg.style.width) * PX);
-            pg.style.transform = `scale(${k})`;
-            wrap.style.height = `${parseFloat(pg.style.height) * PX * k}px`;
-        };
-        scale();
-        return scale;
-    }
 
     function draw() {
         made ??= make();

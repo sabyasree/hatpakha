@@ -70,7 +70,7 @@
 
             <x-tool.section n="3" title="Paper">
                 <x-tool.segmented name="uc-paper" label="Paper size" :options="['letter' => 'US Letter', 'a4' => 'A4']" value="letter" />
-                <x-tool.switch id="uc-ink" label="Ink saver" hint="No coloured fills: holidays are circled in outline, for a black-and-white printer." data-uc-ink />
+                <x-tool.switch id="uc-ink" label="Ink saver" hint="No colored fills: holidays are circled in outline, for a black-and-white printer." data-uc-ink />
             </x-tool.section>
         </x-tool.bench>
 

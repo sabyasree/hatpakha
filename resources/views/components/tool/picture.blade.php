@@ -12,6 +12,7 @@
         'mehndi-bingo' => 'bingo-red', 'sangeet-bingo' => 'bingo-pink', 'indian-wedding-bingo' => 'bingo-red', 'holi-bingo' => 'bingo-pink', 'eid-bingo' => 'bingo-sky', 'desi-baby-shower-bingo' => 'bingo-sky',
         'valentines-bingo' => 'bingo-pink', 'easter-bingo' => 'bingo-sky', 'st-patricks-day-bingo' => 'bingo', 'new-years-eve-bingo' => 'bingo', 'football-bingo' => 'bingo-red', 'road-trip-bingo' => 'bingo-sky',
         'word-search-maker' => 'wordsearch', 'raffle-ticket-generator' => 'raffle', 'seating-chart-maker' => 'seating', 'classic-poems-and-stories' => 'book', 'first-lines' => 'book',
+        'printable-mazes' => 'maze', 'color-by-number' => 'colorgrid', 'word-scramble-maker' => 'scramble',
         'bijoy-converter' => 'swap', 'unicode-to-bijoy' => 'swap', 'bangla-typing' => 'keyboard', 'bangla-typing-test' => 'stopwatch',
         'bangla-text-on-photo' => 'photo', 'bangla-text-fixer' => 'fix', 'bangla-number-to-words' => 'number', 'bangla-word-counter' => 'count',
         'bangla-date-converter' => 'date', 'bangla-handwriting-sheet' => 'handwriting', 'bangla-age-calculator' => 'age', 'land-measurement-converter' => 'land',
@@ -96,6 +97,18 @@
             .$text(48, 42, 'শুভ বিবাহ', 7.5, $N, 700, 'middle', "'Noto Serif Bengali', serif").$lines(32, 47, 32, 2, 5, $PE).$end,
         'letter' => $sheet(22, 5, 48, 62, '#fff', 2).$text(28, 15, 'বরাবর', 6, $N, 700, 'start').$lines(28, 19, 20, 2, 5)
             ."<rect x=\"28\" y=\"32\" width=\"30\" height=\"2.4\" rx=\"1\" fill=\"$N\"/>".$lines(28, 39, 36, 4, 5)."<path d=\"M50 62c3-4 6 1 9-2s4 0 6-1\" fill=\"none\" stroke=\"$S\" stroke-width=\"1.2\"/>".$end,
+        // the puzzle pages (App\Support\PuzzlePages): a small maze with its way through, a numbered grid half colored, mixed-up letters
+        'maze' => $sheet(22, 6, 52, 60, '#fff', -2)
+            ."<path d=\"M34 14H68V58H28V14M40 14v8M28 30h12M40 30v8M52 14v16h8M46 38h14v-8M34 38v12h12M52 46v12M60 46h8\" fill=\"none\" stroke=\"$N\" stroke-width=\"1.6\" stroke-linecap=\"square\"/>"
+            ."<path d=\"M31 12v14h6v-8h9v16h-9v8h9v8h14\" fill=\"none\" stroke=\"$R\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"2.4 2.4\"/>".$end,
+        'colorgrid' => $sheet(22, 6, 52, 60, '#fff', 3).$grid(28, 12, 5, 5, 8.2, 8.2, $PL)
+            ."<rect x=\"36.2\" y=\"20.2\" width=\"6.8\" height=\"6.8\" fill=\"$R\"/><rect x=\"52.6\" y=\"20.2\" width=\"6.8\" height=\"6.8\" fill=\"$R\"/><rect x=\"36.2\" y=\"28.4\" width=\"23.2\" height=\"6.8\" fill=\"$R\"/><rect x=\"44.4\" y=\"36.6\" width=\"6.8\" height=\"6.8\" fill=\"$R\"/><rect x=\"44.4\" y=\"20.2\" width=\"6.8\" height=\"6.8\" fill=\"$P\"/>"
+            .$text(31.5, 18, '1', 5, $I, 700).$text(64.2, 18, '1', 5, $I, 700).$text(31.5, 42.6, '2', 5, $I, 700).$text(64.2, 42.6, '2', 5, $I, 700).$text(39.6, 50.8, '1', 5, $I, 700).$text(56, 50.8, '1', 5, $I, 700)
+            ."<rect x=\"30\" y=\"57\" width=\"5\" height=\"5\" fill=\"$R\"/><rect x=\"38\" y=\"58.5\" width=\"10\" height=\"2\" rx=\"1\" fill=\"$RU\"/><rect x=\"52\" y=\"57\" width=\"5\" height=\"5\" fill=\"$P\"/><rect x=\"60\" y=\"58.5\" width=\"8\" height=\"2\" rx=\"1\" fill=\"$RU\"/>".$end,
+        'scramble' => $sheet(20, 8, 56, 56, '#fff', -2)
+            .$text(26, 22, 'T A C', 7.5, $N, 800, 'start')."<rect x=\"50\" y=\"21\" width=\"20\" height=\"1.2\" fill=\"$N\"/>"
+            .$text(26, 35, 'G O D', 7.5, $N, 800, 'start').$text(60, 34, 'DOG', 7, $R, 700)."<rect x=\"50\" y=\"36\" width=\"20\" height=\"1.2\" fill=\"$N\"/>"
+            .$text(26, 48, 'N U S', 7.5, $N, 800, 'start')."<rect x=\"50\" y=\"49\" width=\"20\" height=\"1.2\" fill=\"$N\"/>".$lines(26, 56, 30, 1, 5).$end,
         default => $sheet(24, 6, 48, 60, '#fff', -3).$lines(30, 16, 36, 7, 6).$end,
     };
 @endphp

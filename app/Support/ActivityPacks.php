@@ -77,6 +77,14 @@ final class ActivityPacks
         return ['slug' => $slug] + require resource_path('packs/'.$slug.'.php');
     }
 
+    /** A pack's share picture (1200 x 630, public/images/og/pack-{slug}.jpg, drawn by scripts/make-pins.cjs), or the English card. */
+    public static function shareImage(string $slug): string
+    {
+        $file = 'images/og/pack-'.$slug.'.jpg';
+
+        return asset(is_file(public_path($file)) ? $file : 'images/og/card-english.jpg');
+    }
+
     /** For the sitemap: the hub and every pack. */
     public static function sitemapUrls(): array
     {

@@ -721,6 +721,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D456 (2026-12-22): month pages answer "কত দিনে" in the title and first line; typing test and land titles follow the searches
 - [x] D457 (2026-12-22): 52 more bingo themes (71), large print, on-screen caller, 22 more letter pages (44), themed bingo pins
 - [x] D458 (2026-12-22): First Lines, a daily English book game (129 checked puzzles); 16 printable activity packs and their hub
+- [x] D459 (2026-12-22): printable mazes, color by number (28 pictures), word scramble maker; pins and share pictures for the 16 packs; menu links; US spelling
 - [ ] First Lines, next: owner posts it by hand (drafts given); append puzzles before day 129; pins and share pictures for the packs; an "Activity packs" item in the English menu bar; ready puzzle PDFs and reading passages
 - [ ] Waiting for the owner's word: the children's daily page and any e-mail to parents (not built)
 - [ ] US growth, next: read Search Console weekly (US filter); owner confirms Bing Webmaster Tools is verified; festival dates for US cities (needs per-zone calculation and a check); name tracing and back-to-school set by April; notices (শোক সংবাদ, হারানো বিজ্ঞপ্তি) need the letter view's print label first; owner's read of the Ramadan, Navratri, haldi, Bible and Lunar New Year bingo pages

@@ -1,9 +1,9 @@
-// Activity packs: the rules in resources/js/tools/pack.js. Run: node tests/js/pack.check.mjs <packs.json> → prints "ok".
+// Activity packs: the rules in resources/js/tools/pack.js. Run: node tests/js/pack.check.mjs <packs.json> <pictures.json> → prints "ok".
 // The promises: every maze has one way in, one way out and a way through, at every size; a scrambled word is the same
 // letters in another order; the code reads back to the message; every color-by-number picture is a sound grid.
 // <packs.json> (optional) is the packs' own data as the server sends it: [{ slug, words, scramble, messages, picture }, ...].
 import fs from 'node:fs';
-import { MAZE_SIZES, makeMaze, solveMaze, mazeWalls, open, scramble, makeKey, encode, decode, pictureFaults, SIGNS } from '../../resources/js/tools/pack.js';
+import { MAZE_SIZES, makeMaze, makeMazes, solveMaze, mazeWalls, open, scramble, makeKey, encode, decode, pictureFaults, SIGNS } from '../../resources/js/tools/pack.js';
 import { rng, makePuzzle, parseWords } from '../../resources/js/tools/word-search.js';
 
 const bad = [];
@@ -53,6 +53,28 @@ for (const [level, [cols, rows]] of Object.entries(MAZE_SIZES)) {
 // the same seed gives the same maze; another seed another one
 eq(makeMaze(8, 10, rng(5)), makeMaze(8, 10, rng(5)), 'same seed');
 ok(JSON.stringify(makeMaze(8, 10, rng(5))) !== JSON.stringify(makeMaze(8, 10, rng(6))), 'another seed, another maze');
+
+// ---------- several mazes in one print (/printable-mazes/): N mazes are all different, each sound ----------
+for (const [level, [cols, rows]] of Object.entries(MAZE_SIZES)) {
+    for (let seed = 1; seed <= 40; seed++) {
+        for (let n = 1; n <= 6; n++) {
+            const list = makeMazes(n, cols, rows, seed * 104729, rng);
+            const label = `${n} ${level} mazes, seed ${seed}:`;
+            eq(list.length, n, label + ' as many as asked for');
+            eq(new Set(list.map((m) => JSON.stringify([m.east, m.south]))).size, n, label + ' no two alike');
+            ok(list.every((m) => m.cols === cols && m.rows === rows && solveMaze(m).length >= cols + rows - 1), label + ' each has its size and a way through');
+            // and their ways through differ too, so two children cannot share an answer
+            if (level !== 'easy') eq(new Set(list.map((m) => JSON.stringify(solveMaze(m)))).size, n, label + ' no two ways through alike');
+        }
+    }
+}
+eq(makeMazes(3, 8, 10, 77, rng), makeMazes(3, 8, 10, 77, rng), 'the same seed gives the same mazes');
+// even from a generator that repeats itself, no maze comes twice
+{
+    let calls = 0;
+    const stuck = (seed) => rng(calls++ < 3 ? 1 : seed);
+    eq(new Set(makeMazes(4, 8, 10, 5, stuck).map((m) => JSON.stringify([m.east, m.south]))).size, 4, 'a repeated maze is made again');
+}
 
 // ---------- the scramble ----------
 const sorted = (w) => [...w].sort().join('');
@@ -109,6 +131,23 @@ if (process.argv[2]) {
                 eq(puz.missing.length, 0, `${p.slug} ${level} seed ${seed}: every word placed`);
             }
         }
+    }
+}
+
+// ---------- every color-by-number picture of /color-by-number/ (the packs' and the page's own) ----------
+// <pictures.json> (optional, after <packs.json>): [{ id, title, key, rows }, ...]
+if (process.argv[3]) {
+    const pics = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+    ok(pics.length >= 24, 'all the pictures were sent');
+    eq(new Set(pics.map((p) => p.id)).size, pics.length, 'every picture has its own id');
+    for (const p of pics) {
+        eq(pictureFaults(p.rows, p.key), [], `${p.id} picture`);
+        ok(p.rows.length >= 12 && p.rows.length <= 26 && p.rows[0].length >= 16 && p.rows[0].length <= 26, `${p.id} picture size`);
+        ok(Object.keys(p.key).length >= 2 && Object.keys(p.key).length <= 8, `${p.id}: 2 to 8 colors`);
+        ok(Object.values(p.key).filter((c) => c === 'white').length <= 1, `${p.id}: white at most once`);
+        // a picture, not a blank page: no single color fills more than nine squares in ten
+        const all = p.rows.join('');
+        ok(Object.keys(p.key).every((d) => all.split(d).length - 1 <= all.length * 0.9), `${p.id}: one color fills the sheet`);
     }
 }
 

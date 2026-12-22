@@ -37,7 +37,7 @@ class ActivityPacksController extends Controller
         $url = ActivityPacks::url($slug);
         $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Activity packs', ActivityPacks::url()], [$p['name'], $url]];
         $seo = new Seo(title: $p['title'], description: $p['description'], canonical: $url, usa: true,
-            image: asset('images/og/card-english.jpg'),
+            image: ActivityPacks::shareImage($slug),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::webApp($p['h1'], $url, $p['description'], '', 'en'), JsonLd::faq($p['faq'])]);
         $this->english();
 

@@ -108,3 +108,47 @@
 .pkp-message { margin: 0; font-size: 18pt; font-weight: 800; letter-spacing: .04em; }
 .pkp-page > .pkp-body > .pkp-h { margin-top: 6mm; }
 .pkp-letters { margin-top: 4mm; }
+
+/* ---------- the stand-alone puzzle pages (resources/js/tools/puzzle-page.js): mazes, color by number, word scramble ---------- */
+@media (max-width: 1023px) {
+    [data-tool="puzzle"] .tl-bench { padding-bottom: 72px; }
+    [data-tool="puzzle"] .tl-bench + .tl-after { margin-top: 0; }
+}
+@media (max-width: 479px) { [data-tool="puzzle"] .tl-share > span { flex-basis: 100%; } }
+/* the shape at a maze's start and finish: a row of small buttons, each the shape itself */
+.pz-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
+.pz-shapes label { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: 48px; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; cursor: pointer; }
+.pz-shapes label:hover { border-color: var(--color-ink2); }
+.pz-shapes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pz-shapes svg { width: 30px; height: 30px; fill: none; stroke: var(--color-navy); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.pz-shapes label:has(input:checked) { border-color: var(--color-navy); box-shadow: inset 0 0 0 2px var(--color-navy); background: var(--color-peach-light); }
+.pz-shapes label:has(input:focus-visible) { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+/* the pictures to color: each button shows the picture's outline, navy on white */
+.pz-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 420px; overflow-y: auto; padding: 3px; margin: -3px; }
+.pz-gallery label { position: relative; display: grid; gap: 2px; justify-items: center; align-content: start; padding: 8px 4px 6px; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; text-align: center; cursor: pointer; }
+.pz-gallery label:hover { border-color: var(--color-ink2); }
+.pz-gallery input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pz-thumb { display: grid; place-items: center; width: 100%; height: 64px; pointer-events: none; }
+.pz-thumb svg { max-width: 100%; height: 64px; }
+.pz-name { font: 700 .9rem/1.2 var(--font-display); color: var(--color-navy); }
+.pz-gallery small { font-size: .8rem; line-height: 1.2; color: var(--color-ink2); }
+.pz-gallery label:has(input:checked) { border-color: var(--color-navy); box-shadow: inset 0 0 0 2px var(--color-navy); background: var(--color-peach-light); }
+.pz-gallery label:has(input:checked) .pz-name::before { content: "✓ "; color: var(--color-red); }
+.pz-gallery label:has(input:focus-visible) { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+.pz-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0 var(--tl-s6); line-height: 1.5; }
+@media (min-width: 768px) { .pz-list { grid-template-columns: 1fr 1fr; } }
+.pz-list li { padding: 8px 0; border-top: 1px solid var(--color-rule); }
+.pz-list b { font-weight: 800; }
+.pz-list b::after { content: ":"; }
+.pz-listrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.pz-listrow select { flex: 1 1 14rem; width: auto; min-width: 0; }
+.pz-words { text-transform: uppercase; }
+.pz-warn { margin-top: 6px; font-weight: 700; color: var(--color-red); }
+.pz-warn[hidden] { display: none; }
+/* on the sheet: a long scramble list (up to 15 to a page), and the blank grid's key as lines to write on */
+.pkp-mix.is-tight li { padding-bottom: 2.5mm; }
+.pkp-mix.is-tight b { font-size: 15pt; min-width: 70mm; }
+.pkp-mix.is-tight li::before { font-size: 11pt; }
+.pkp-key-blank { gap: 4mm 8mm; }
+.pkp-key-blank span { width: 34mm; height: 8mm; border-bottom: .6pt solid #13212C; box-sizing: border-box; }
+.pz-clear { margin-top: 6px; }

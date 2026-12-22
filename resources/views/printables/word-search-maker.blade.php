@@ -82,7 +82,7 @@
                     <x-tool.switch id="ws-key" label="Answer key on page 2" hint="Every hidden word marked in the grid, to keep for yourself." data-ws-key :checked="true" />
                     <x-tool.switch id="ws-name" label="Name and date lines" hint="Lines at the top for a class or a group." data-ws-name :checked="true" />
                     <x-tool.switch id="ws-show" label="Show the answers in the preview" data-ws-show />
-                    <x-tool.switch id="ws-ink" label="Ink saver" hint="Black and grey only: no red title line or coloured answer bands." data-ws-ink />
+                    <x-tool.switch id="ws-ink" label="Ink saver" hint="Black and gray only: no red title line or colored answer bands." data-ws-ink />
                 </div>
                 <x-tool.privacy>Your words stay in this browser for your next visit. Nothing is sent to us.</x-tool.privacy>
                 <x-tool.more-actions>

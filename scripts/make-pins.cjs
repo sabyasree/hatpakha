@@ -2,6 +2,7 @@
 // App\Support\PinterestPrintables pins. Drawn once in a browser with the site's fonts; the facts on them (dates,
 // holidays, first lines) come from the site itself. Run with the dev server up (php artisan serve --port=8123):
 //   node scripts/make-pins.cjs            (YEARS=2027,2028 by default: the calendar years with their own pictures)
+//   ONLY=packs node scripts/make-pins.cjs (only the activity packs: their pins and their 1200 x 630 share pictures in images/og/)
 // Uses the Playwright preinstalled in the dev container (not a project dependency).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -20,6 +21,64 @@ const firsts = php(`echo json_encode(collect(App\\Support\\Classics::slugs())->m
 
 // D457: the first 24 words of each themed bingo page's own list, for its picture
 const themes = php(`echo json_encode(collect(App\\Support\\Printables::BINGO_THEMES)->mapWithKeys(fn ($s) => [$s => array_slice(array_values(collect(App\\Support\\Printables::content($s)['words']['lists'])->first()[1]), 0, 24)]));`);
+// The activity packs: each pack's own shape and color-by-number picture, for a collage of its real sheets
+const packs = php(`echo json_encode(collect(App\\Support\\ActivityPacks::slugs())->mapWithKeys(fn ($s) => [$s => (function ($p) { return ['name' => $p['name'], 'h1' => $p['h1'], 'shape' => App\\Support\\ActivityPacks::SHAPES[$p['shape']], 'picture' => $p['picture'], 'words' => array_slice($p['words'], 0, 6)]; })(App\\Support\\ActivityPacks::load($s))]));`);
+// the crayon colors a picture's key names (the printable itself is black and white; the pin shows it colored in)
+const CRAYON = { red: '#E0312F', pink: '#F58FB0', white: '#FFFFFF', orange: '#F58A1F', yellow: '#FFD23F', blue: '#2E6FD9', green: '#3BA846', brown: '#8B5A2B', purple: '#8E55C7',
+  'light blue': '#A8D8F5', black: '#262626', 'light green': '#9BD770', 'dark green': '#1E7A3C', gray: '#9AA3A9' };
+let puzzle = null;   // resources/js/tools/pack.js and word-search.js (ES modules), loaded in main()
+/** the pack's picture colored in, `w` px wide, as a sheet of squared paper */
+function colored(pic, w) {
+  const cols = pic.rows[0].length; const n = pic.rows.length;
+  let cells = '';
+  pic.rows.forEach((row, r) => [...row].forEach((d, c) => {
+    const hex = CRAYON[pic.key[d]];
+    if (!hex) throw new Error('no crayon for ' + pic.key[d]);
+    cells += `<rect x="${c}" y="${r}" width="1.02" height="1.02" fill="${hex}"/>`;
+  }));
+  let grid = '';
+  for (let c = 1; c < cols; c++) grid += `M${c} 0V${n}`;
+  for (let r = 1; r < n; r++) grid += `M0 ${r}H${cols}`;
+  return `<svg viewBox="-0.15 -0.15 ${cols + 0.3} ${n + 0.3}" width="${w}" height="${Math.round(w * (n + 0.3) / (cols + 0.3))}" style="display:block">${cells}<path d="${grid}" stroke="#13212C" stroke-opacity=".28" stroke-width=".04" fill="none"/><rect x="0" y="0" width="${cols}" height="${n}" fill="none" stroke="#13212C" stroke-width=".14"/></svg>`;
+}
+/** a real maze from the packs' own code (the easy size), `w` px wide, with the pack's shape at the start and the finish */
+function mazeArt(shape, seed, w) {
+  const [cols, rows] = puzzle.MAZE_SIZES.easy;
+  const m = puzzle.makeMaze(cols, rows, puzzle.rng(seed));
+  const d = puzzle.mazeWalls(m).map(([x1, y1, x2, y2]) => `M${x1} ${y1 + 1.6}L${x2} ${y2 + 1.6}`).join('');
+  const mark = (x, y) => `<path d="${shape}" transform="translate(${x} ${y}) scale(.013)" fill="#fff" stroke="#13212C" stroke-width="6" stroke-linejoin="round"/>`;
+  return `<svg viewBox="-0.2 0 ${cols + 0.4} ${rows + 3.2}" width="${w}" height="${Math.round(w * (rows + 3.2) / (cols + 0.4))}" style="display:block"><path d="${d}" fill="none" stroke="#13212C" stroke-width=".16" stroke-linecap="square"/>${mark(-0.15, 0.1)}${mark(cols - 1.15, rows + 1.8)}</svg>`;
+}
+const paper = (inner, style) => `<div style="position:absolute;background:#fff;border:4px solid #13212C;border-radius:10px;box-shadow:10px 10px 0 #13212C;${style}">${inner}</div>`;
+const sheetHead = (kick, size = 22) => `<div style="font-weight:800;font-size:${size}px;letter-spacing:3px;text-transform:uppercase;border-bottom:3px solid #13212C;padding-bottom:8px;margin-bottom:14px">${kick}</div>`;
+const CHIPS = ['Word search', 'Maze', 'Color by number', 'Secret code', 'Word scramble'].map((c) => `<span style="background:#fff;border:4px solid #13212C;border-radius:999px;padding:6px 22px;font-size:30px;font-weight:700">${c}</span>`).join('');
+/** the collage for a pack's pin: its picture colored in on one sheet, its maze on another */
+function packMotif(key) {
+  const p = packs[key];
+  const tall = p.picture.rows.length / p.picture.rows[0].length;
+  const pw = tall > 1.1 ? 400 : tall < 0.8 ? 560 : 440;
+  const ph = Math.round(pw * (p.picture.rows.length + 0.3) / (p.picture.rows[0].length + 0.3)) + 110;   // the colored sheet's height
+  const flat = tall < 0.8;   // a wide picture (the flag, the rainbow): the maze sits under it, not beside it
+  const h = flat ? ph + 400 : Math.max(ph + 40, 640);
+  return `<div style="position:relative;height:${h}px;margin:0 60px">
+    ${paper(sheetHead('Maze') + mazeArt(p.shape, key.length * 97 + 5, flat ? 220 : 290), flat ? `right:40px;top:${ph - 110}px;padding:22px 24px 20px;transform:rotate(4deg)` : `right:0;top:${Math.max(h - 600, 60)}px;padding:22px 24px 20px;transform:rotate(4deg)`)}
+    ${paper(sheetHead('Color by number') + colored(p.picture, pw), 'left:0;top:0;padding:24px 26px 26px;transform:rotate(-2.5deg)')}
+    ${flat ? `<div style="position:absolute;left:0;top:${ph + 60}px;width:480px;display:flex;flex-wrap:wrap;gap:12px">${CHIPS}</div>` : ''}
+  </div>${flat ? '' : `<div style="margin:36px 60px 0;display:flex;flex-wrap:wrap;gap:12px">${CHIPS}</div>`}`;
+}
+/** the 1200 x 630 share picture of a pack (og:image, public/images/og/pack-{slug}.jpg) */
+const ogHtml = (key) => { const p = packs[key]; const tall = p.picture.rows.length / p.picture.rows[0].length; const pw = tall > 1.1 ? 250 : tall < 0.8 ? 400 : 300; return `<link rel="stylesheet" href="${base}/fonts/fonts.css"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;font-family:'Anek Bangla',sans-serif;color:#13212C;background:#FFFBF4;position:relative;overflow:hidden}</style>
+<body>
+  <div style="position:absolute;left:0;top:0;bottom:0;width:22px;background:#CB1B32"></div>
+  <div style="position:absolute;left:70px;top:60px;width:520px">
+    <div style="display:inline-block;background:#CB1B32;color:#fff;font-weight:800;font-size:24px;letter-spacing:3px;padding:8px 18px 4px;border-radius:6px">FREE PRINTABLE</div>
+    <h1 style="margin-top:26px;font-size:${p.h1.length > 30 ? 62 : 72}px;line-height:1.06;font-weight:800">${esc(p.h1)}</h1>
+    <p style="margin-top:22px;font-size:30px;font-weight:600;color:#4D5A63;line-height:1.3">Word search, maze, color by number, secret code</p>
+  </div>
+  <div style="position:absolute;left:70px;bottom:50px;display:flex;align-items:center;gap:24px"><img src="${base}/images/logo-wordmark.png" style="height:60px"><b style="font-size:30px;color:#12304A">hatpakha.com</b></div>
+  ${paper(sheetHead('Maze', 16) + mazeArt(p.shape, key.length * 97 + 5, tall < 0.8 ? 150 : 190), `right:60px;top:${tall < 0.8 ? 225 : 170}px;padding:16px 18px;transform:rotate(4deg)`)}
+  ${paper(sheetHead('Color by number', 16) + colored(p.picture, pw), `right:${tall < 0.8 ? 150 : 270}px;top:${tall < 0.8 ? 60 : 70}px;padding:16px 18px 18px;transform:rotate(-2.5deg)`)}
+</body>`; };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const card = (inner, extra = '') => `<div style="margin:0 70px;background:#fff;border:5px solid #13212C;border-radius:36px;box-shadow:14px 14px 0 #13212C;padding:40px;${extra}">${inner}</div>`;
 
@@ -56,6 +115,7 @@ function motif(key) {
     return card(`<div style="display:flex;gap:40px;align-items:center"><div style="width:360px;height:360px;border:5px solid #13212C;position:relative;background:#fff;flex:none"><div style="position:absolute;left:90px;right:90px;top:30px;bottom:70px;border:5px dashed #CB1B32;border-radius:50%"></div><b style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:28px">2 x 2 in</b></div>
       <div style="font-size:38px;font-weight:700;line-height:1.35">Head 1 to 1⅜ in<br>Six on one 4 x 6<br><span style="color:#4D5A63;font-size:32px">Photo stays on your phone</span></div></div>`);
   }
+  if (packs[key]) return packMotif(key);
   if (themes[key]) {
     const w = themes[key].slice(0, 12).concat(['FREE'], themes[key].slice(12, 24));
     return card(`<div style="display:grid;grid-template-columns:repeat(5,1fr);text-align:center">${'BINGO'.split('').map((c) => `<b style="background:#13212C;color:#fff;font-size:58px;padding:6px 0">${c}</b>`).join('')}
@@ -82,19 +142,30 @@ function motif(key) {
 const html = (key, title) => `<link rel="stylesheet" href="${base}/fonts/fonts.css"><style>*{margin:0;box-sizing:border-box}body{width:1000px;height:1500px;font-family:'Anek Bangla',sans-serif;color:#13212C;background:#FFFBF4;position:relative;overflow:hidden;display:flex;flex-direction:column}</style>
 <body>
   <div style="background:#CB1B32;color:#fff;font-weight:800;font-size:40px;letter-spacing:4px;text-align:center;padding:26px 0 20px">FREE · PRINTABLE · NO SIGN-UP</div>
-  <h1 style="margin:60px 70px 50px;font-size:${title.length > 44 ? 76 : 88}px;line-height:1.08;font-weight:800">${esc(title)}</h1>
+  <h1 style="margin:${packs[key] ? '50px 70px 44px' : '60px 70px 50px'};font-size:${title.length > 44 ? 76 : 88}px;line-height:1.08;font-weight:800">${esc(title)}</h1>
   ${motif(key)}
   <div style="margin-top:auto;padding:0 70px 60px;display:flex;align-items:center;justify-content:space-between"><img src="${base}/images/logo-wordmark.png" style="height:84px"><b style="font-size:40px;color:#12304A">hatpakha.com</b></div>
   <div style="height:22px;background:#2DAAE2"></div></body>`;
 
 (async () => {
+  puzzle = { ...(await import('../resources/js/tools/pack.js')), ...(await import('../resources/js/tools/word-search.js')) };
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1000, height: 1500 } });
   for (const [key, [title]] of Object.entries(pages)) {
     if (process.env.ONLY === 'bingo' && !themes[key]) continue;   // draw only the themed bingo pictures
+    if (process.env.ONLY === 'packs' && !packs[key]) continue;    // draw only the activity packs' pictures
     await p.setContent(html(key, title), { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: out + key + '.jpg', type: 'jpeg', quality: 84 });
+    await p.screenshot({ path: out + key + '.jpg', type: 'jpeg', quality: packs[key] ? 74 : 84 });   // a pack's picture has many small colored squares: a little more compression keeps it near 150 KB
     console.log(key);
+  }
+  // the packs' share pictures (og:image), 1200 x 630
+  if (!process.env.ONLY || process.env.ONLY === 'packs') {
+    await p.setViewportSize({ width: 1200, height: 630 });
+    for (const key of Object.keys(packs)) {
+      await p.setContent(ogHtml(key), { waitUntil: 'networkidle' });
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: out + '../og/pack-' + key + '.jpg', type: 'jpeg', quality: 82 });
+    }
   }
   await b.close();
 })();

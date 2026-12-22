@@ -71,6 +71,25 @@ final class Printables
             'what' => 'Type your words and print a word search puzzle, easy to hard, with its answer key.',
             'group' => 'Games',
         ],
+        // The stand-alone puzzle pages (App\Support\PuzzlePages): their own controller and views, drawn with the activity packs' code
+        'printable-mazes' => [
+            'name' => 'Printable Mazes for Kids',
+            'short' => 'Printable mazes',
+            'what' => 'Easy, medium and hard mazes to print, up to six different ones at a time, each with its solution page.',
+            'group' => 'Kids',
+        ],
+        'color-by-number' => [
+            'name' => 'Color by Number Printables',
+            'short' => 'Color by number',
+            'what' => 'Twenty-eight black-and-white pictures to color square by square, from a butterfly to a rocket, and a blank grid for a child\'s own.',
+            'group' => 'Kids',
+        ],
+        'word-scramble-maker' => [
+            'name' => 'Word Scramble Maker',
+            'short' => 'Word scramble',
+            'what' => 'Type your own words and print a word scramble worksheet, with a word box if you like and an answer key.',
+            'group' => 'Kids',
+        ],
         // The daily game of opening lines (App\Support\FirstLines): its own controller and view, listed here so the hub, the sitemap and the reserved addresses know it
         'first-lines' => [
             'name' => 'First Lines: the Daily Opening-Line Game',
@@ -612,6 +631,9 @@ final class Printables
         'end-of-year-bingo' => ['summer-reading-bingo', 'back-to-school-bingo', 'kindness-bingo', 'road-trip-bingo', 'classroom-bingo'],
         'summer-reading-bingo' => ['reading-bingo', 'end-of-year-bingo', 'road-trip-bingo', 'kindness-bingo', 'classroom-bingo', 'printable-calendar'],
         'raffle-ticket-generator' => ['bingo-card-generator', 'bridal-shower-bingo', 'baby-shower-bingo'],
+        'printable-mazes' => ['color-by-number', 'word-scramble-maker', 'word-search-maker', 'name-tracing-worksheet'],
+        'color-by-number' => ['printable-mazes', 'word-scramble-maker', 'name-tracing-worksheet', 'word-search-maker'],
+        'word-scramble-maker' => ['word-search-maker', 'printable-mazes', 'color-by-number', 'bingo-card-generator'],
         'seating-chart-maker' => ['classroom-bingo', 'word-search-maker', 'name-tracing-worksheet'],
     ];
 

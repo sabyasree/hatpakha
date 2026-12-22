@@ -1,4 +1,5 @@
-// Activity packs (/valentines-day-activities/ and the rest): the rules, kept apart from the page (./pack-page.js) so they can
+// Activity packs (/valentines-day-activities/ and the rest) and the puzzle pages (/printable-mazes/ and the rest): the rules,
+// kept apart from the pages (./pack-page.js, ./puzzle-page.js; the drawing is in ./pack-sheets.js) so they can
 // be checked in node (tests/js/pack.check.mjs). Everything is made from a seeded random number generator (rng in
 // ./word-search.js): the same seed gives the same maze, the same scrambles and the same code key.
 
@@ -36,6 +37,24 @@ export function makeMaze(cols, rows, rand) {
         stack.push(next);
     }
     return { cols, rows, east, south, entry: [0, 0], exit: [rows - 1, cols - 1] };
+}
+
+/**
+ * n mazes of one size for one print (/printable-mazes/), no two alike: each is made from its own seed (`rngOf` is rng of
+ * ./word-search.js), and a maze that came out the same as an earlier one is made again from the next seed.
+ */
+export function makeMazes(n, cols, rows, seed, rngOf) {
+    const out = [];
+    const seen = new Set();
+    for (let i = 0, k = 0; i < n; k++) {
+        const m = makeMaze(cols, rows, rngOf(seed + 11 + k * 7919));
+        const id = JSON.stringify([m.east, m.south]);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        out.push(m);
+        i++;
+    }
+    return out;
 }
 
 /** Can you step from square a to the square next to it, b? */

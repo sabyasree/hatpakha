@@ -162,6 +162,10 @@ Route::get('/'.\App\Support\ActivityPacks::HUB, [\App\Http\Controllers\ActivityP
 foreach (\App\Support\ActivityPacks::slugs() as $pack) {   // one fixed address each: a '/{slug}' here would replace the pieces' own route
     Route::get('/'.$pack, [\App\Http\Controllers\ActivityPacksController::class, 'show'])->defaults('slug', $pack);
 }
+// The stand-alone puzzle pages in English (App\Support\PuzzlePages): mazes, color by number, the word scramble maker
+foreach (\App\Support\PuzzlePages::SLUGS as $puzzle) {
+    Route::get('/'.$puzzle, [\App\Http\Controllers\PuzzlePagesController::class, 'show'])->defaults('slug', $puzzle);
+}
 // Gitanjali study pages, in English: Tagore's own 1912 text (App\Support\Gitanjali). '/tagore' is reserved from pieces.
 Route::get('/tagore/gitanjali', [\App\Http\Controllers\TagoreController::class, 'index'])->name('gitanjali');
 Route::get('/tagore/gitanjali/{slug}', [\App\Http\Controllers\TagoreController::class, 'show'])->whereIn('slug', \App\Support\Gitanjali::slugs())->name('gitanjali.poem');

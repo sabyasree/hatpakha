@@ -71,7 +71,7 @@
                 <x-tool.segmented name="nt-paper" label="Paper" :options="['letter' => 'US Letter', 'a4' => 'A4']" value="letter" data-nt-paper />
                 <div>
                     <x-tool.switch id="nt-header" label="Name and date line" hint="A line at the top for the child to write their name and the date." data-nt-header :checked="true" />
-                    <x-tool.switch id="nt-ink" label="Ink saver" hint="Grey lines instead of the coloured top line and red baseline." data-nt-ink />
+                    <x-tool.switch id="nt-ink" label="Ink saver" hint="Gray lines instead of the colored top line and red baseline." data-nt-ink />
                 </div>
                 <x-tool.privacy>The names stay in this browser for your next visit. They are never sent to us.</x-tool.privacy>
             </x-tool.section>
