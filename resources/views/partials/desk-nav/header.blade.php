@@ -3,13 +3,15 @@
      the red "লেখা পাঠান" on the right. The menus are disclosure buttons (aria-expanded), opened by a click or a key, never by
      hovering; their links are in the page (hidden until opened) so search engines see them. Without JavaScript each button is a
      plain link instead (the .hp-js class on <html> swaps them). Behaviour: resources/js/desk-nav.js.
-     Needs from the layout: $menu (Section::menu()), $hpReading, $hpGameDot, $hpIssue. --}}
+     Needs from the layout: $menu (Section::menu()), $hpReading, $hpGameDot, $hpIssue.
+     2026-12-22: between 768px and 1024px the items, the gaps and the two buttons take a little less side room: with the English
+     labels ("More", "Sign in", "Send writing") the last menu item ran under the search icon up to about 790px. --}}
 @php
     use App\Support\Url;
     $dnMe = auth()->user();
     $dnAcct = $dnMe ? \App\Support\AccountMenu::for($dnMe) : null;
     // one top item: a pill; open = navy with white text; the reading pages underline পড়ুন in red
-    $dnItem = 'group flex h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-lg font-bold hover:bg-peach-light lg:px-3.5 aria-expanded:bg-navy aria-expanded:text-white aria-[current]:rounded-none aria-[current]:shadow-[inset_0_-3px_0_#CB1B32] aria-expanded:aria-[current]:rounded-full aria-expanded:aria-[current]:shadow-none';
+    $dnItem = 'group flex h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-lg font-bold hover:bg-peach-light lg:px-3.5 aria-expanded:bg-navy aria-expanded:text-white aria-[current]:rounded-none aria-[current]:shadow-[inset_0_-3px_0_#CB1B32] aria-expanded:aria-[current]:rounded-full aria-expanded:aria-[current]:shadow-none';
     $dnJsOnly = 'hidden [.hp-js_&]:flex';   // a button that only works with JavaScript
     $dnNoJs = '[.hp-js_&]:hidden';           // its plain link for a browser without
     $dnCaret = '<svg class="h-3 w-3 flex-none transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -33,7 +35,7 @@
         .($k === 'porun' && $hpReading ? ' aria-current="true"' : '').' class="'.$dnItem.' '.$dnJsOnly.'">'.e($dnLabels[$k]).$dnCaret.'</button>';
 @endphp
 {{-- the full header: stays where it is at the top of the page --}}
-<div data-dnav-full class="mx-auto hidden h-[5.25rem] max-w-[1320px] items-center gap-3 px-5 md:flex lg:gap-6">
+<div data-dnav-full class="mx-auto hidden h-[5.25rem] max-w-[1320px] items-center gap-2 px-5 md:flex lg:gap-6">
     <button type="button" data-back data-app-back hidden aria-label="{{ __('ফিরে যান') }}" class="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy bg-paper">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
@@ -50,7 +52,7 @@
         {!! $dnTrigger('aro', false) !!}
         @include('partials.desk-nav.aro')
     </nav>
-    <div class="ml-auto flex flex-none items-center gap-2 lg:gap-3">
+    <div class="ml-auto flex flex-none items-center gap-1.5 lg:gap-3">
         <button type="button" data-app-share hidden class="flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-peach-light" aria-label="{{ __('শেয়ার') }}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
         </button>
@@ -77,9 +79,9 @@
             </button>
             @include('partials.desk-nav.account')
         @else
-            <a href="{{ Url::to('/login') }}" class="flex h-11 flex-none items-center whitespace-nowrap rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">{{ __('সাইন ইন') }}</a>
+            <a href="{{ Url::to('/login') }}" class="flex h-11 flex-none items-center whitespace-nowrap rounded-full border-2 border-navy bg-white px-3 font-bold hover:bg-peach-light lg:px-4">{{ __('সাইন ইন') }}</a>
         @endif
-        <a href="{{ Url::to('/submit') }}" class="flex h-11 flex-none items-center whitespace-nowrap rounded-full border-2 border-navy bg-red px-4 font-bold text-white shadow-[4px_4px_0_#13212C] lg:px-5">{{ __('লেখা পাঠান') }}</a>
+        <a href="{{ Url::to('/submit') }}" class="flex h-11 flex-none items-center whitespace-nowrap rounded-full border-2 border-navy bg-red px-3 font-bold text-white shadow-[4px_4px_0_#13212C] lg:px-5">{{ __('লেখা পাঠান') }}</a>
     </div>
 </div>
 

@@ -94,6 +94,15 @@
     // room for the phone's bottom bar; with the full footer the room is inside the footer, so its navy reaches the bar (D375)
     $hpBottomPad = ! (request()->is('sonkha/*/boi*') || request()->attributes->get('hp.no-bottom-nav'));
     $hpCompactFoot = (bool) request()->attributes->get('hp.compact-footer');
+    // 2026-12-22 (owner: "whole English sections… need to look"): a page written in English (the English section and its
+    // pieces, Gitanjali, Learn Bengali in English, a tool's English page…) gets the site's own labels in English and the
+    // English footer, as the printables have had since D393; a page that brings no English menu of its own gets the small
+    // one under the header. The sign-in and account pages keep each person's own choice (D169). A Bengali page: nothing changes.
+    $hpEnglish = \App\Support\EnglishMenu::isEnglishPage(request(), $seo);
+    if ($hpEnglish) {
+        app()->setLocale('en');
+        request()->attributes->set('hp.usa-footer', true);
+    }
 @endphp
 <body class="min-h-screen bg-paper text-navy antialiased {{ $hpBottomPad && $hpCompactFoot ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : '' }} md:pb-0" @auth data-member @endauth>
     @if ($va = request()->attributes->get('view_as'))
@@ -158,6 +167,9 @@
         </div>
         @include('partials.desk-nav.header')
     </header>
+    @if ($hpEnglish && ! str_contains((string) $slot, 'data-en-nav'))
+        @include('partials.english-strip')
+    @endif
 
     {{-- D439: a page that is not a piece carries what its visit counter needs (address, proof, what to measure) in a hidden
          marker; reference pages and tools end with one yes/no question. Totals only; nothing about the reader. The

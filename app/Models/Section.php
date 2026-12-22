@@ -105,6 +105,7 @@ class Section extends Model
                 $links = $live->where('nav_group', $key)->map($link)->values()->all();
                 if ($key === 'kids' && $links) {
                     $links[] = ['বর্ণমালা', \App\Support\Url::to('/bornomala'), 'bn'];   // D101
+                    $links[] = ['Kids printables (English)', \App\Support\KidsHub::url(), 'en'];   // the English children's section
                 }
                 if ($links) {
                     $groups[] = ['label' => $label, 'links' => $links];

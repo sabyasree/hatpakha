@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Parrot Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(640 750) rotate(22) scale(1)"><path d="M0 0C-90 -60 -110 -200 0 -300C110 -200 90 -60 0 0Z"/><path fill="none" d="M0 0V-290M0 -70L-55 -110M0 -70L55 -110M0 -150L-60 -190M0 -150L60 -190M0 -225L-40 -255M0 -225L40 -255"/></g><g transform="translate(190 750) rotate(-22) scale(1)"><path d="M0 0C-90 -60 -110 -200 0 -300C110 -200 90 -60 0 0Z"/><path fill="none" d="M0 0V-290M0 -70L-55 -110M0 -70L55 -110M0 -150L-60 -190M0 -150L60 -190M0 -225L-40 -255M0 -225L40 -255"/></g>
+<path d="M400 690C420 820 465 940 515 1030C565 985 570 900 535 690Z"/>
+<path fill="none" d="M470 720C480 830 500 930 515 1025"/>
+<path d="M88 745H762A27 27 0 0 1 762 800H88A27 27 0 0 1 88 745Z"/>
+<ellipse cx="435" cy="530" rx="135" ry="220" transform="rotate(-12 435 530)"/>
+<path fill="none" d="M395 440C480 430 545 530 530 700C445 660 385 560 395 440ZM425 520C460 540 490 590 500 640"/>
+<path d="M262 245C200 240 165 295 188 362C210 350 245 335 275 335Z"/>
+<path d="M255 335C238 362 250 385 272 385C288 375 293 352 288 338Z"/>
+<circle cx="360" cy="285" r="108"/>
+<circle cx="335" cy="262" r="28"/><circle cx="335" cy="262" r="13" fill="#000"/><circle cx="331.1" cy="257.5" r="3.9" stroke="none"/>
+<path fill="none" d="M385 180C400 150 430 140 455 150M400 190C425 165 455 165 475 180"/>
+<path d="M370 745a20 28 0 1 0 40 0a20 28 0 1 0 40 0M455 745a20 28 0 1 0 40 0a20 28 0 1 0 40 0"/>
+</g>
+</svg>

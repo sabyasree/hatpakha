@@ -365,6 +365,83 @@ final class JsonLd
         ], fn ($v) => $v !== null && $v !== []);
     }
 
+    /** An illustrated coloring page (App\Support\ColoringPages): the picture itself, with only what is stored about it. */
+    public static function coloringPicture(\App\Models\ColoringPage $p): array
+    {
+        return array_filter([
+            '@type' => 'ImageObject',
+            '@id' => $p->url().'#picture',
+            'name' => $p->title,
+            'caption' => $p->alt(),
+            'description' => ucfirst(rtrim($p->subject, '. ')).'. A black-and-white outline drawing to print and color.',
+            'contentUrl' => $p->png(),
+            'thumbnailUrl' => $p->shareImage('pin') ?? $p->webp(400),
+            'url' => $p->url(),
+            'width' => $p->width,
+            'height' => $p->height,
+            'encodingFormat' => $p->isArt() ? 'image/svg+xml' : 'image/png',
+            'inLanguage' => 'en',
+            'isAccessibleForFree' => true,
+            'isFamilyFriendly' => true,
+            'datePublished' => $p->approved_at?->toAtomString(),
+            'creditText' => 'Hatpakha',
+            'creator' => self::org(),
+            'copyrightNotice' => 'Hatpakha. Free to print for home and classroom use.',
+        ], fn ($v) => $v !== null);
+    }
+
+    /**
+     * A page of coloring pictures (the hub or a category): the page and the pictures or categories it shows, in order.
+     *
+     * @param  list<array{name:string,url:string,image?:?string}>  $items
+     */
+    public static function coloringCollection(string $name, string $url, string $description, array $items, ?string $modified = null): array
+    {
+        return array_filter([
+            '@type' => 'CollectionPage',
+            '@id' => $url.'#collection',
+            'name' => $name,
+            'description' => $description,
+            'url' => $url,
+            'inLanguage' => 'en',
+            'isAccessibleForFree' => true,
+            'dateModified' => $modified,
+            'isPartOf' => ['@id' => Url::to('/').'#website'],
+            'publisher' => self::org(),
+            'mainEntity' => $items === [] ? null : [
+                '@type' => 'ItemList',
+                'numberOfItems' => count($items),
+                'itemListElement' => array_map(fn ($it, $i) => array_filter(['@type' => 'ListItem', 'position' => $i + 1, 'url' => $it['url'], 'name' => $it['name'], 'image' => $it['image'] ?? null]), $items, array_keys($items)),
+            ],
+        ], fn ($v) => $v !== null);
+    }
+
+    /**
+     * The children's section (App\Support\KidsHub): a catalogue page (the landing page /kids/ or a hub) and the pages
+     * it lists, in the order shown. A page with nothing to list has no ItemList.
+     *
+     * @param  list<array{name:string,url:string}>  $items
+     */
+    public static function listPage(string $name, string $url, string $description, array $items, string $lang = 'en'): array
+    {
+        return array_filter([
+            '@type' => 'CollectionPage',
+            '@id' => $url.'#collection',
+            'name' => $name,
+            'description' => $description,
+            'url' => $url,
+            'inLanguage' => $lang,
+            'isAccessibleForFree' => true,
+            'isPartOf' => ['@id' => Url::to('/').'#website'],
+            'publisher' => self::org(),
+            'mainEntity' => $items === [] ? null : [
+                '@type' => 'ItemList',
+                'numberOfItems' => count($items),
+                'itemListElement' => array_map(fn ($it, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $it['url'], 'name' => $it['name']], array_values($items), array_keys(array_values($items))),
+            ],
+        ], fn ($v) => $v !== null);
+    }
+
     /** D376: the questions shown on a tool page, word for word. @param list<array{0:string,1:string}> $qa */
     public static function faq(array $qa): array
     {

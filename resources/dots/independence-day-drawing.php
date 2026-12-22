@@ -1,0 +1,77 @@
+<?php
+
+// /independence-day-drawing/ (App\Support\DotsAndDays): the page's own words, in British and Indian spelling. Facts
+// stated here: India became independent on 15 August 1947; the Prime Minister hoists the flag at the Red Fort in Delhi on
+// the day; the flag was adopted on 22 July 1947; its colours, order, ratio (3:2) and the wheel's 24 spokes.
+return [
+    'seoTitle' => 'Independence Day Drawing: Easy Ideas, Free Colouring Sheets',
+    'description' => 'Independence Day drawing for 15 August: free sheets of the tricolour, kites, badges, the Ashoka Chakra, a poster and bunting. Print or save as PDF.',
+    'h1' => 'Independence Day Drawing',
+    'h1More' => 'easy drawing and colouring sheets for 15 August',
+    'lead' => 'Eight sheets for 15 August: the tricolour with a colour guide, kites in the sky, badges to cut out and pin on, the flag step by step, a poster in hollow letters and strings of bunting. Choose your sheets and print.',
+    'kick' => 'Independence Day · 15 August',
+    'preview' => 'Preview of the sheet',
+    'print' => 'Print the sheets',
+    'privacy' => 'There is nothing to fill in. The sheets are made on your own device and nothing is sent to us.',
+    'sheets' => ['flag', 'kites', 'badge', 'steps', 'chakra', 'dotflag', 'poster', 'bunting'],
+    'poster' => ['Happy', 'Independence', 'Day'],
+    'captions' => ['Jai Hind', 'Mera Bharat Mahan', 'Freedom is our pride', 'I love my India', 'Vande Mataram', 'Salute to our freedom fighters'],
+    'hindi' => ['स्वतंत्रता दिवस की शुभकामनाएँ', 'जय हिंद'],
+    'steps' => [
+        'Untick any sheet you do not need; the count on the Print button follows.',
+        'Pick the line for the bottom of the poster from the list.',
+        'A4 is set for India. Letter is there for readers abroad.',
+        'Press Print, or choose “Save as PDF” in the print window and share the file with the class group.',
+    ],
+    'aboutTitle' => 'What Independence Day marks',
+    'about' => [
+        'India became independent on 15 August 1947, and the day has been kept as Independence Day ever since. Each year the Prime Minister hoists the national flag at the Red Fort in Delhi and speaks to the country from there.',
+        'Schools hold a flag hoisting in the morning, followed by songs, speeches and often a drawing or poster competition. In many towns, families spend the afternoon flying kites from rooftops, which is why kites appear in so many 15 August drawings.',
+    ],
+    'factsTitle' => 'The tricolour: what to get right',
+    'facts' => [
+        ['Three to two', 'Make the flag half as long again as it is high: 12 cm by 8 cm, or 18 cm by 12 cm on a bigger page.'],
+        ['Order of colours', 'From the top: saffron, then white, then green. The three stripes are the same height.'],
+        ['The chakra', 'A navy blue wheel with 24 spokes sits in the middle of the white stripe and does not touch the saffron or the green.'],
+        ['Adopted in 1947', 'The flag in its present form was adopted on 22 July 1947, a few weeks before independence.'],
+        ['Keep it clear', 'Leave the flag free of writing and drawings. Slogans, names and the date go around it.'],
+        ['Flying high', 'Show the flag at the top of its pole. In a scene with people, it is the highest thing in the picture.'],
+    ],
+    'ideasTitle' => 'Independence Day drawing ideas for school competitions',
+    'ideas' => [
+        'Children on a rooftop flying kites in saffron, white and green.',
+        'The flag being hoisted in a school ground, with the students standing in lines.',
+        'The Red Fort in the background with the tricolour flying above it.',
+        'A dove carrying a ribbon of three colours across the sky.',
+        'Broken chains at the bottom of the page and the flag rising above them.',
+        'Portraits of freedom fighters in small frames around a large flag.',
+        'The number 15 and the word August in block letters filled with the three colours.',
+        'A child painting a tricolour stripe across a map outline of India.',
+        'A row of tricolour balloons and bunting over a school gate.',
+        'An open hand releasing birds, with “Freedom” written beneath in bold letters.',
+    ],
+    'linesTitle' => 'Short lines children write on an Independence Day drawing',
+    'linesNote' => 'Keep the line short enough to read from across the room, and place it outside the flag:',
+    'guideTitle' => 'Ideas for parents and teachers',
+    'guide' => [
+        ['The youngest children', 'The kites sheet is the gentlest start: each kite has four parts and a number in each. When the colouring is done, the child draws a string from every kite down to the bottom of the page, and a small figure holding it if they like.'],
+        ['Badges for the function', 'Print the badge sheet on thicker paper if you have it. After colouring, the child writes “15 August” or their own name in the centre circle, cuts round the outer edge and the ribbons in one piece, and fixes the badge with a safety pin or double-sided tape.'],
+        ['Learning the flag by heart', 'Children remember the order of the colours more easily with a sentence of their own, built on the first letters S, W, G. Let them invent one, then test it by colouring the flag sheet with the colour guide folded under.'],
+        ['A whole-class display', 'Give each child one pennant strip from the bunting sheet. Joined end to end, thirty strips cross a classroom several times. Add the posters underneath at the children\'s eye level.'],
+        ['Older students', 'Ask for a poster with one clear idea instead of many small ones: a single kite, a single flag, one line of text. The poster sheet\'s box is left empty for this; the hollow letters above it can be filled with patterns instead of flat colour.'],
+        ['After the day', 'Collect drawings that show the flag and keep them in a folder or on the wall. They should not end up underfoot when the decorations come down.'],
+    ],
+    'with' => [
+        ['republic-day-drawing', 'Republic Day drawing', 'The matching kit for 26 January, with India Gate and the Constitution.'],
+        ['color-by-number', 'Colour by number', 'Pictures on a grid: each square takes the colour of its number.'],
+        ['dot-to-dot-printables', 'Dot to dot pictures', 'A star, a kite, a rocket, a castle: join the dots, then colour.'],
+    ],
+    'faq' => [
+        ['What can I draw for Independence Day?', 'The simplest good drawing is the national flag on a pole with a short line such as “Jai Hind” beneath it. Other favourites are kites in the three colours, the Red Fort with the flag above it, a dove with a tricolour ribbon, and children saluting the flag. The list of ideas on this page has ten to choose from.'],
+        ['When did India become independent?', 'On 15 August 1947. Independence Day is kept on 15 August every year.'],
+        ['Why do people fly kites on 15 August?', 'Kite flying on Independence Day is a long-standing custom in Delhi and in many towns of north India: families gather on rooftops and the sky fills with kites, many in saffron, white and green. That is why kites are such a common subject for a 15 August drawing.'],
+        ['What are the colours of the Indian flag for colouring?', 'Use a deep orange for saffron in the top stripe, leave the middle stripe white, and use a dark green for the bottom stripe. Colour the wheel navy blue with a sharp pencil or a fine sketch pen so that the 24 spokes stay clear.'],
+        ['How do I make a tricolour badge from paper?', 'Print the badge sheet, colour the outer ring saffron and the inner ring green with the ring between them left white, write in the centre, and cut out the badge with its two ribbons attached. A safety pin through the top, or tape on the back, holds it on a shirt.'],
+        ['Can I print these sheets for the whole school?', 'Yes, free of charge and without signing up. Choose “Save as PDF” in the print window if the school office prints from a file, and A4 as the paper size.'],
+    ],
+];

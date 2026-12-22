@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Duck Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" d="M700 800V330M750 800V250"/>
+<ellipse cx="700" cy="300" rx="16" ry="52"/><ellipse cx="750" cy="215" rx="16" ry="52"/>
+<path d="M205 415C150 410 100 430 92 452C100 480 150 492 210 480Z"/>
+<path fill="none" d="M100 452C140 458 175 455 205 448"/>
+<path d="M215 690C215 800 380 840 520 840C680 840 775 730 785 570C725 640 640 650 560 630C480 610 425 570 400 500L235 500C250 580 215 630 215 690Z"/>
+<circle cx="315" cy="430" r="128"/>
+<circle cx="270" cy="400" r="17" fill="#000"/><circle cx="264.9" cy="394.1" r="5.1" stroke="none"/>
+<path fill="none" d="M410 690C470 630 610 650 680 690C620 780 460 790 410 690Z"/>
+<rect x="55" y="792" width="745" height="70" stroke="none"/>
+<path fill="none" d="M60 800Q97 765 134 800T208 800T282 800T356 800T430 800T504 800T578 800T652 800T726 800T790 800"/>
+<path d="M200 930L290 912A92 34 0 1 0 290 948Z"/>
+<path d="M600 965L690 947A92 34 0 1 0 690 983Z"/>
+<path fill="none" d="M400 890q25 -20 50 0M380 1000q25 -20 50 0"/>
+</g>
+</svg>

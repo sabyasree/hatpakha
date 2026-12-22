@@ -158,4 +158,49 @@ class AdsTest extends TestCase
         $this->assertStringNotContainsString('!my-6', $page);
         \Illuminate\Support\Carbon::setTestNow();
     }
+
+    /**
+     * The children's section (/kids/ and its hubs, App\Support\KidsHub): pages for adults, so normal ads, between
+     * sections only: none above the first grid, none inside a list of tiles, at most three, each with its height kept.
+     */
+    public function test_the_childrens_landing_page_and_hubs_have_ads_between_sections_only(): void
+    {
+        config(['services.adsense.slots' => ['english' => '21', 'tool' => '22', 'tool_faq' => '23']]);
+        \App\Support\KidsHub::reset();
+        $this->assertStringNotContainsString('data-ad-slot', $this->get('/kids/')->assertOk()->getContent(), 'none off the live site');
+        $this->asLiveSite();
+        \App\Support\KidsHub::reset();
+        $hubs = \App\Support\KidsHub::liveHubs();
+        $this->assertNotEmpty($hubs);
+        foreach (['kids', ...$hubs] as $slug) {
+            $html = $this->get('/'.$slug.'/')->assertOk()->getContent();
+            $page = substr($html, strpos($html, '<article'), strpos($html, '</article>') - strpos($html, '<article'));
+            $parts = explode('class="hp-ad ', $page);
+            $this->assertGreaterThanOrEqual(2, count($parts), $slug.' has an ad');
+            $this->assertLessThanOrEqual(4, count($parts), $slug.': at most three');
+            foreach (['21', '22', '23'] as $slot) {
+                $this->assertLessThanOrEqual(1, substr_count($page, 'data-ad-slot="'.$slot.'"'), $slug.': each unit once');
+            }
+            $this->assertSame(count($parts) - 1, substr_count($page, 'aria-label="Advertisement"'), $slug.': labelled in English');
+            $this->assertSame(count($parts) - 1, substr_count($page, 'style="min-height: 250px"'), $slug.': the height is kept, so nothing jumps');
+            // none above the first grid: the first list of tiles (or the age row) is complete before the first ad
+            $this->assertMatchesRegularExpression('/class="kd-(ages|grid)[^"]*".*?class="kd-tile"|class="kd-ages"/s', $parts[0], $slug);
+            $this->assertGreaterThanOrEqual(6, substr_count($parts[0], 'class="kd-tile"') + substr_count($parts[0], 'class="kd-age"'), $slug.': at least six tiles before the first ad');
+            // never inside a list: every list opened before an ad is closed before it
+            $before = '';
+            foreach (array_slice($parts, 0, -1) as $part) {
+                $before .= $part;
+                $this->assertSame(substr_count($before, '<ul'), substr_count($before, '</ul>'), $slug.': no ad inside a list of tiles');
+                $this->assertSame(substr_count($before, '<section'), substr_count($before, '</section>') + ($slug === 'kids' && substr_count($before, 'id="skills"') && ! substr_count($before, 'id="activities"') ? 1 : 0), $slug.': between sections');
+            }
+            // the filter box is far above the first ad: a whole section lies between them
+            if ($slug === 'kids') {
+                $this->assertLessThan(strpos($page, 'id="season"'), strpos($page, 'data-tl-filter'));
+                $this->assertLessThan(strpos($page, 'class="hp-ad '), strpos($page, 'id="skill-numbers"'));
+            }
+            // and the questions (things to tap) never touch an ad: a heading stands between
+            $this->assertDoesNotMatchRegularExpression('#</aside>\s*</div>\s*<details#', $page, $slug);
+        }
+        \App\Support\KidsHub::reset();
+    }
 }

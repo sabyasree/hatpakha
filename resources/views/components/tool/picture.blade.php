@@ -18,7 +18,8 @@
         'bangla-date-converter' => 'date', 'bangla-handwriting-sheet' => 'handwriting', 'bangla-age-calculator' => 'age', 'land-measurement-converter' => 'land',
         'bangla-invitation-card' => 'invitation', 'bangla-application-letter' => 'letter', 'bengali-alphabet' => 'handwriting',
     ];
-    $k = $kind ?? ($bySlug[$slug] ?? 'paper');
+    // a themed bingo page without a drawing of its own gets a bingo card, in one of the four colours (the same one every time)
+    $k = $kind ?? ($bySlug[$slug] ?? (str_ends_with((string) $slug, '-bingo') ? ['bingo', 'bingo-pink', 'bingo-sky', 'bingo-red'][crc32((string) $slug) % 4] : 'paper'));
     // a sheet of paper lying a little crooked, with a soft shadow
     $sheet = fn ($x, $y, $w, $h, $fill = '#fff', $rot = -3) => "<g transform=\"rotate($rot ".($x + $w / 2).' '.($y + $h / 2).")\"><rect x=\"".($x + 1.5)."\" y=\"".($y + 2.5)."\" width=\"$w\" height=\"$h\" rx=\"2\" fill=\"$N\" opacity=\".16\"/><rect x=\"$x\" y=\"$y\" width=\"$w\" height=\"$h\" rx=\"2\" fill=\"$fill\" stroke=\"$N\" stroke-width=\"1\"/>";
     $end = '</g>';

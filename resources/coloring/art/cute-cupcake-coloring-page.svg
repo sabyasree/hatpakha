@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Cute Cupcake Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(130 250) rotate(-15) scale(1.3)" d="M0 30C-60 -10 -45 -55 -18 -45C-8 -42 -2 -33 0 -25C2 -33 8 -42 18 -45C45 -55 60 -10 0 30Z"/><path transform="translate(720 300) rotate(15) scale(1.3)" d="M0 30C-60 -10 -45 -55 -18 -45C-8 -42 -2 -33 0 -25C2 -33 8 -42 18 -45C45 -55 60 -10 0 30Z"/><path transform="translate(112 430) rotate(10) scale(1)" d="M0 30C-60 -10 -45 -55 -18 -45C-8 -42 -2 -33 0 -25C2 -33 8 -42 18 -45C45 -55 60 -10 0 30Z"/><path transform="translate(742 445) rotate(-10) scale(1)" d="M0 30C-60 -10 -45 -55 -18 -45C-8 -42 -2 -33 0 -25C2 -33 8 -42 18 -45C45 -55 60 -10 0 30Z"/><path transform="translate(640 130) rotate(10) scale(0.9)" d="M0 30C-60 -10 -45 -55 -18 -45C-8 -42 -2 -33 0 -25C2 -33 8 -42 18 -45C45 -55 60 -10 0 30Z"/>
+<circle cx="425" cy="165" r="55"/>
+<path fill="none" d="M425 110C430 85 450 70 475 68"/>
+<path d="M300 330C290 250 360 200 425 200C490 200 560 250 550 330Z"/>
+<path d="M215 480C190 400 250 320 330 320H520C600 320 660 400 635 480Z"/>
+<path d="M150 640C110 560 160 460 250 460H600C690 460 740 560 700 640Z"/>
+<path d="M165 630H685L630 960C628 975 615 985 600 985H250C235 985 222 975 220 960Z"/>
+<path d="M140 630C140 600 165 590 185 605C215 580 245 580 270 605C300 580 330 580 355 605C385 580 415 580 440 605C470 580 500 580 525 605C555 580 585 580 610 605C640 580 670 580 690 605C715 595 720 640 700 660H150C135 655 140 640 140 630Z"/>
+<circle cx="350" cy="790" r="20" fill="#000"/><circle cx="344" cy="783" r="6" stroke="none"/><circle cx="500" cy="790" r="20" fill="#000"/><circle cx="494" cy="783" r="6" stroke="none"/>
+<path fill="none" d="M385 850Q425 890 465 850"/>
+<path fill="none" d="M270 700L290 940M580 700L560 940"/>
+</g>
+</svg>

@@ -10,7 +10,8 @@ use App\Models\Setting;
  * "Can all printables auto post to Pinterest?", then "Do everything"). Each page has its own tall picture
  * (public/images/pins/{key}.jpg, 1000 x 1500, drawn by scripts/make-pins.cjs). The page in season comes first (calendars
  * from October, GPA near exams, classics in the school year), then the one pinned longest ago; a page is pinned again
- * only after 45 days, as a fresh pin. Only from the live site; the switch is in /desk → মার্কেটিং.
+ * only after 45 days, as a fresh pin. Only from the live site; the switch is in /desk → মার্কেটিং. The children's
+ * printables (D461) and the coloring pictures (D462) wait in the same queue: still one pin a day.
  */
 final class PinterestPrintables
 {
@@ -41,6 +42,22 @@ final class PinterestPrintables
         'mothers-day-activities' => [3, 4, 5], 'end-of-school-year-activities' => [4, 5, 6],
         'summer-activities' => [5, 6, 7], 'fourth-of-july-activities' => [5, 6, 7], 'back-to-school-activities' => [6, 7, 8],
         'fall-activities' => [8, 9, 10], 'halloween-activities' => [8, 9, 10], 'thanksgiving-activities' => [9, 10, 11], 'christmas-activities' => [10, 11, 12],
+    ];
+
+    /**
+     * The months a children's page is pinned first (owner's research, 2026-12-22: tracing and school sheets peak at back
+     * to school, routine and reward charts in January, the two national-day kits before their days). No season: its turn.
+     */
+    public const KIDS_SEASON = [
+        'alphabet-tracing-worksheets' => [7, 8, 9, 1], 'number-tracing-worksheets' => [7, 8, 9, 1], 'pre-writing-worksheets' => [7, 8, 9], 'cutting-practice-worksheets' => [7, 8, 9],
+        'reward-chart-printable' => [12, 1, 2], 'potty-training-chart-printable' => [12, 1, 2], 'daily-routine-chart-for-kids' => [12, 1, 8, 9], 'chore-chart-printable' => [12, 1, 5, 6],
+        'behavior-chart-printable' => [12, 1, 8, 9], 'weekly-planner-for-kids' => [12, 1, 8], 'study-timetable-printable' => [12, 1, 8],
+        'certificate-maker-for-kids' => [4, 5, 6], 'first-day-of-school-sign' => [6, 7, 8, 9], 'name-tags-printable' => [7, 8, 9], 'classroom-labels-printable' => [7, 8, 9], 'book-labels-for-school' => [7, 8, 9],
+        'kindergarten-math-worksheets' => [8, 9, 10, 1], 'multiplication-chart' => [8, 9, 10, 1], 'addition-worksheets' => [8, 9, 10], 'subtraction-worksheets' => [8, 9, 10],
+        'daycare-daily-report-template' => [7, 8, 9], 'daycare-sign-in-sheet' => [7, 8, 9], 'attendance-sheet-printable' => [7, 8, 9], 'preschool-lesson-plan-template' => [7, 8, 9],
+        'circle-time-calendar-printable' => [7, 8, 9], 'classroom-job-chart' => [7, 8, 9], 'visual-schedule-cards' => [7, 8, 9], 'weekly-newsletter-template-for-teachers' => [7, 8, 9],
+        'republic-day-drawing' => [12, 1], 'independence-day-drawing' => [6, 7, 8],
+        'preschool-worksheets' => [7, 8, 9], 'pre-k-worksheets' => [7, 8, 9], 'kindergarten-worksheets' => [7, 8, 9], 'first-grade-worksheets' => [7, 8, 9], 'teacher-printables' => [7, 8, 9],
     ];
 
     /** key (the page's address without slashes) => [pin title, description, months in season] */
@@ -79,14 +96,55 @@ final class PinterestPrintables
                 [9, 10, 11, 1, 2, 3, 4]];
         }
 
+        // The children's section (D461): the sets, makers, maths sheets, forms and hubs, each with a pin of its own
+        // sheet (scripts/make-kids-previews.cjs). Single letters and numbers are not pinned (KidsPreviews::catalogue).
+        foreach (KidsPreviews::catalogue() as $slug => $p) {
+            if ($p['pin'] && ! isset($all[$slug])) {
+                $all[$slug] = [preg_match('/\bprintables?\b|^free\b/i', $p['name']) ? $p['name'] : $p['name'].' (Free Printable)',
+                    rtrim($p['line'], '. ').'. '.($p['family'] === 'hub' ? 'Pick a sheet and print it.' : 'Print it or save it as a PDF.').' Free, no sign-up.', self::KIDS_SEASON[$slug] ?? []];
+            }
+        }
+
         return $all;
+    }
+
+    /**
+     * The coloring pictures (D462), each with the pin made by scripts/make-coloring-share.cjs: key "coloring-pages/
+     * {category}/{slug}". A seasonal set is pinned from two months before its months. Kept apart from pages(), whose
+     * pictures are all in git: how many coloring pictures there are changes with every batch of art.
+     *
+     * @return array<string, array{0:string,1:string,2:list<int>}>
+     */
+    public static function coloring(): array
+    {
+        return rescue(function () {
+            $cats = ColoringPages::categories();
+            $out = [];
+            foreach (\App\Models\ColoringPage::approved()->whereIn('category', array_keys(ColoringPages::listed()))->get(['slug', 'title', 'category', 'subject']) as $p) {
+                $months = $cats[$p->category]['months'] ?? [];
+                $early = $months ? array_values(array_unique(array_merge(array_map(fn ($m) => ($m + 9) % 12 + 1, $months), array_map(fn ($m) => ($m + 10) % 12 + 1, $months), $months))) : [];
+                $out[ColoringPages::HUB.'/'.$p->category.'/'.$p->slug] = [$p->title.': Free Printable',
+                    'Free printable '.$p->name().' coloring page: '.rtrim((string) $p->subject, '. ').'. A black-and-white outline to print or download, from our '.($cats[$p->category]['title'] ?? 'coloring pages').'. Free, no sign-up.', $early];
+            }
+            uksort($out, fn ($a, $b) => md5($a) <=> md5($b));   // the sets mixed, in an order that does not change
+
+            return $out;
+        }, [], false);
+    }
+
+    /** Everything that can be pinned: the printables first, then the coloring pictures. */
+    public static function all(?\DateTimeInterface $now = null): array
+    {
+        return self::pages($now) + self::coloring();
     }
 
     public static function picture(string $key): ?string
     {
-        $file = 'images/pins/'.$key.'.jpg';
+        $file = str_starts_with($key, ColoringPages::HUB.'/')
+            ? ColoringPages::$shareDir.'/'.basename($key).'-pin.jpg'
+            : 'images/pins/'.$key.'.jpg';
 
-        return is_file(public_path($file)) ? asset($file) : null;
+        return preg_match('~^[a-z0-9/-]+$~', $key) && is_file(public_path($file)) ? asset($file) : null;
     }
 
     public static function auto(): bool
@@ -114,7 +172,7 @@ final class PinterestPrintables
         $now = \Carbon\CarbonImmutable::instance($now ?? now('America/New_York'));
         $log = self::log();
         $best = null;
-        foreach (self::pages($now) as $key => [$title, $desc, $months]) {
+        foreach (self::all($now) as $key => [$title, $desc, $months]) {
             if (! self::picture($key)) {
                 continue;
             }
@@ -145,7 +203,7 @@ final class PinterestPrintables
     /** @return array{0: bool, 1: string} [pinned, Buffer's post id or the reason] */
     public static function publish(string $key, ?int $by = null): array
     {
-        $page = self::pages()[$key] ?? null;
+        $page = self::all()[$key] ?? null;
         if (! $page) {
             return [false, 'Unknown page'];
         }

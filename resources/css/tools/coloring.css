@@ -1,0 +1,95 @@
+/* Illustrated coloring pages (/coloring-pages/, App\Support\ColoringPages): the hub's category tiles, a category's grid,
+   one picture with its Print and Download buttons, and the print rules that send the picture alone to the printer.
+   On screen: the logo palette only (the pictures themselves are black on white). Loaded as its own stylesheet by the
+   three views, so the grids never show unstyled. */
+
+/* ---------- a picture on its paper ---------- */
+.cl-paper { display: block; background: #fff; border: 1px solid var(--color-rule); border-radius: 6px; overflow: hidden; transition: transform .15s; }
+.cl-paper img { display: block; width: 100%; height: auto; aspect-ratio: 850 / 1100; }
+@media (prefers-reduced-motion: reduce) { .cl-paper { transition: none; } }
+
+/* ---------- grids ---------- */
+.cl-grid, .cl-cats, .cl-strip { margin: 0; padding: 0; list-style: none; display: grid; gap: 20px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .cl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; } .cl-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; } }
+@media (min-width: 1024px) { .cl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cl-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cl-grid + .tl-ad, .cl-grid + .cl-pager { margin-top: 28px; }
+.tl-ad + .cl-grid { margin-top: 28px; }
+.cl-tile, .cl-cat { display: block; color: var(--color-navy); text-decoration: none; }
+.cl-tile b, .cl-cat b { display: block; margin-top: 10px; font: 800 1.0625rem/1.3 var(--font-display); }
+.cl-cat b { font-size: 1.125rem; }
+.cl-tile small, .cl-cat small { display: block; margin-top: 2px; font-size: var(--tl-hint); line-height: 1.4; color: var(--color-ink2); }
+.cl-tile:hover b, .cl-cat:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.cl-tile:hover .cl-paper, .cl-cat:hover .cl-paper { transform: rotate(-1.2deg) translateY(-2px); border-color: var(--color-peach-deep); }
+.cl-tile:focus-visible, .cl-cat:focus-visible, .cl-strip a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 4px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .cl-tile:hover .cl-paper, .cl-cat:hover .cl-paper { transform: none; } }
+
+/* ---------- the hub's seasonal strip: a sky band with small sheets ---------- */
+.cl-season { margin-top: var(--tl-s5); padding: var(--tl-s4) var(--tl-s4) var(--tl-s5); border-radius: 12px; background: var(--color-sky-tint); }
+.cl-season-h { margin: 0 0 var(--tl-s3); font: 800 1.625rem/1.2 var(--font-display); color: var(--color-sky-night); }   /* the page's first section heading: 26px, as on the other hubs */
+.tl-intro + .tl-group .tl-group-h { font-size: 1.625rem; }   /* no season strip today: the first group's heading is the first one */
+.cl-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (min-width: 640px) { .cl-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .cl-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.cl-strip a { display: block; color: var(--color-sky-night); text-decoration: none; }
+.cl-strip img { display: block; width: 100%; height: auto; aspect-ratio: 850 / 1100; background: #fff; border: 1px solid var(--color-sky-light); border-radius: 6px; }
+.cl-strip b { display: block; margin-top: 8px; min-height: 24px; font: 800 1rem/1.3 var(--font-display); }
+.cl-strip a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- pages of a category ---------- */
+.cl-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; font: 700 1rem/1.2 var(--font-display); }
+.cl-pager ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cl-pager a, .cl-pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--color-sky-night); text-decoration: none; }
+.cl-pager a { border: 1.5px solid var(--color-rule); }
+.cl-pager a:hover { border-color: var(--color-navy); }
+.cl-pager span[aria-current] { background: var(--color-navy); color: #fff; }
+.cl-idea { max-width: 68ch; }
+.cl-idea + .cl-idea { margin-top: var(--tl-s3); }
+
+/* ---------- one picture ---------- */
+.cl-show { display: grid; gap: var(--tl-s4); justify-items: center; padding: var(--tl-s5) var(--tl-s3); border-radius: 12px; background: var(--color-navy); }
+.cl-sheet { margin: 0; width: min(100%, 560px); background: #fff; border-radius: 4px; transform: rotate(-.6deg); }
+.cl-sheet { position: relative; }
+.cl-sheet img { display: block; width: 100%; height: auto; aspect-ratio: 850 / 1100; }
+.cl-foot { display: none; }
+.cl-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+.cl-download { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 1.5px solid var(--color-sky-light); border-radius: 999px;
+    color: #fff; font: 800 1.0625rem/1 var(--font-display); text-decoration: none; }
+.cl-download:hover { background: var(--color-sky-night); }
+.cl-download:focus-visible, .cl-actions .tl-print:focus-visible { outline: 3px solid var(--color-sky-light); outline-offset: 3px; }
+@media (max-width: 479px) { .cl-actions > * { flex: 1 1 100%; } }
+.cl-about { max-width: 68ch; }
+.cl-about p { margin: 0 0 var(--tl-s3); line-height: 1.65; }
+.cl-about .cl-credit { font-size: var(--tl-hint); color: var(--color-ink2); }
+.cl-back { display: flex; flex-wrap: wrap; gap: 0 var(--tl-s5); margin: var(--tl-s5) 0 0; }
+@media (prefers-reduced-motion: reduce) { .cl-sheet { transform: none; } }
+
+/* ---------- print: the picture alone, filling the page ---------- */
+@media print {
+    @page { margin: 0; }
+    /* everything goes except the sheet, what holds it and what is in it */
+    body:has([data-cl-sheet]) *:not(:has([data-cl-sheet])):not([data-cl-sheet]):not([data-cl-sheet] *) { display: none !important; }
+    body:has([data-cl-sheet]), body:has([data-cl-sheet]) *:has([data-cl-sheet]) { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+        max-width: none !important; width: auto !important; min-height: 0 !important; background: #fff !important; transform: none !important; position: static !important; }
+    /* the page inside whatever margins the dialog gives (none where @page is obeyed, the browser's own in Safari); a hair
+       under its full height, so a rounded-up page never sends an empty second sheet */
+    [data-cl-sheet] { display: block !important; margin: 0 !important; width: 100% !important; height: 99.6vh; transform: none !important; border-radius: 0; break-inside: avoid; page-break-inside: avoid; }
+    [data-cl-sheet] { position: relative !important; }
+    [data-cl-sheet] img { width: 100% !important; height: 100% !important; aspect-ratio: auto; object-fit: contain; }
+    /* the small credit, inside the picture's own bottom margin (4.5% of the sheet) and more than 8 mm from the paper's
+       edge, where a home printer can still print */
+    [data-cl-sheet] .cl-foot { display: block !important; position: absolute !important; left: 0; right: 0; bottom: 4%; text-align: center; font: 400 7pt/1 var(--font-display); color: #000; }
+}
+
+/* ---------- reading parts (the same look as the activity packs' lists, under this page's own names) ---------- */
+.cl-links { margin: 0; padding: 0; list-style: none; display: grid; gap: 0 var(--tl-s6); }
+@media (min-width: 768px) { .cl-links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cl-links a { display: block; height: 100%; padding: 14px 0; border-top: 1px solid var(--color-rule); color: var(--color-navy); text-decoration: none; }
+.cl-links b { display: block; font: 800 1.1rem/1.3 var(--font-display); }
+.cl-links a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.cl-links span { display: block; margin-top: 2px; font-size: var(--tl-hint); line-height: 1.45; color: var(--color-ink2); }
+.cl-ideas { display: grid; gap: var(--tl-s5) var(--tl-s6); }
+@media (min-width: 768px) { .cl-ideas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cl-ideas h3 { margin: 0 0 6px; font: 800 1.1rem/1.3 var(--font-display); }
+.cl-ideas p { margin: 0; line-height: 1.6; }
+.cl-pic { display: grid; place-items: center; width: 84px; height: 63px; border: 1px solid var(--color-rule); border-radius: 6px; background: #fff; }
+.cl-pic svg { width: 46px; height: 46px; fill: none; stroke: var(--color-navy); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }

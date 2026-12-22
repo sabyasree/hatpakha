@@ -1,0 +1,17 @@
+/* The printed copy of the children's sheets (resources/js/tools/sheet-fit.js). Each sheet is drawn in millimetres for one
+   paper (Letter or A4, upright or sideways) and sits in a box of that size: --pf-w and --pf-h. In print the box takes the
+   smaller of its own size and the page the dialog really gives (100vw x 100vh is the page inside its margins), and the
+   sheet is scaled to the box. So one sheet is always one page, whole, whatever paper or direction the dialog is on.
+   The ratio of two lengths is tan(atan2(a, b)); a browser without it keeps the sheet at its own size, as before.
+   Never smaller than 0.6: a sideways sheet on upright paper needs about 0.74. */
+.pf { width: var(--pf-w); height: var(--pf-h); margin: 0 auto; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+.pf + .pf { break-before: page; page-break-before: always; }
+.pf > .pkp-page { transform-origin: 0 0; }
+@media print {
+    @supports (width: calc(1mm * tan(atan2(1mm, 2mm)))) {
+        .pf { --pf-k: max(.6, min(1, tan(atan2(100vw, var(--pf-w))), tan(atan2(99.4vh, var(--pf-h))))); width: calc(var(--pf-w) * var(--pf-k)); height: calc(var(--pf-h) * var(--pf-k)); }
+        .pf > .pkp-page { transform: scale(var(--pf-k)); }
+    }
+}
+/* a print copy while its typed words are measured (settleCopy): laid out, never seen */
+.pf-measure { position: absolute; left: -10000mm; top: 0; visibility: hidden; pointer-events: none; }

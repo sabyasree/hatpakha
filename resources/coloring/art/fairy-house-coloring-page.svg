@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Fairy House Coloring Page</title>
+<g fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 960 H790"/>
+<path fill="#fff" d="M285 560 Q255 800 225 960 H625 Q595 800 565 560 Z"/>
+<path d="M365 960 V820 a60 60 0 0 1 120 0 V960 Z"/>
+<circle cx="462" cy="880" r="9"/>
+<circle cx="300" cy="760" r="36"/>
+<path d="M300 724 V796 M264 760 H336"/>
+<circle cx="550" cy="760" r="36"/>
+<path d="M550 724 V796 M514 760 H586"/>
+<path fill="#fff" d="M100 560 Q110 210 425 190 Q740 210 750 560 Q425 640 100 560 Z"/>
+<circle cx="425" cy="330" r="62"/>
+<circle cx="240" cy="430" r="48"/>
+<circle cx="610" cy="430" r="48"/>
+<circle cx="330" cy="520" r="30"/>
+<circle cx="520" cy="520" r="30"/>
+<circle cx="300" cy="280" r="26"/>
+<circle cx="560" cy="280" r="28"/>
+<line x1="130" y1="855.2" x2="130" y2="960"/>
+<circle cx="130" cy="791.4" r="22" fill="#fff"/>
+<circle cx="157.2" cy="811.2" r="22" fill="#fff"/>
+<circle cx="146.8" cy="843.1" r="22" fill="#fff"/>
+<circle cx="113.2" cy="843.1" r="22" fill="#fff"/>
+<circle cx="102.8" cy="811.2" r="22" fill="#fff"/>
+<circle cx="130" cy="820" r="16.5" fill="#fff"/>
+<line x1="720" y1="875.2" x2="720" y2="960"/>
+<circle cx="720" cy="811.4" r="22" fill="#fff"/>
+<circle cx="747.2" cy="831.2" r="22" fill="#fff"/>
+<circle cx="736.8" cy="863.1" r="22" fill="#fff"/>
+<circle cx="703.2" cy="863.1" r="22" fill="#fff"/>
+<circle cx="692.8" cy="831.2" r="22" fill="#fff"/>
+<circle cx="720" cy="840" r="16.5" fill="#fff"/>
+<line x1="190" y1="915.6" x2="190" y2="960"/>
+<circle cx="190" cy="869.2" r="16" fill="#fff"/>
+<circle cx="209.8" cy="883.6" r="16" fill="#fff"/>
+<circle cx="202.2" cy="906.8" r="16" fill="#fff"/>
+<circle cx="177.8" cy="906.8" r="16" fill="#fff"/>
+<circle cx="170.2" cy="883.6" r="16" fill="#fff"/>
+<circle cx="190" cy="890" r="12" fill="#fff"/>
+<line x1="670" y1="925.6" x2="670" y2="960"/>
+<circle cx="670" cy="879.2" r="16" fill="#fff"/>
+<circle cx="689.8" cy="893.6" r="16" fill="#fff"/>
+<circle cx="682.2" cy="916.8" r="16" fill="#fff"/>
+<circle cx="657.8" cy="916.8" r="16" fill="#fff"/>
+<circle cx="650.2" cy="893.6" r="16" fill="#fff"/>
+<circle cx="670" cy="900" r="12" fill="#fff"/>
+<path d="M80 960 l12 -34 l12 34 l14 -40 l12 40"/>
+<path d="M740 960 l12 -34 l12 34 l14 -40 l12 40"/>
+<path d="M330 1010 q20 -14 40 0 M480 1020 q20 -14 40 0"/>
+</g>
+</svg>

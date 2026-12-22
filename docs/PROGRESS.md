@@ -723,6 +723,12 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D458 (2026-12-22): First Lines, a daily English book game (129 checked puzzles); 16 printable activity packs and their hub
 - [x] D459 (2026-12-22): printable mazes, color by number (28 pictures), word scramble maker; pins and share pictures for the 16 packs; menu links; US spelling
 - [ ] First Lines, next: owner posts it by hand (drafts given); append puzzles before day 129; pins and share pictures for the packs; an "Activity packs" item in the English menu bar; ready puzzle PDFs and reading passages
+- [x] D460 (2026-12-22): one English look: 7-item English menu, footer on the main footer's structure, English chrome on every English page (changes D169, D455), "More" overlap fix, hub filter
+- [x] D461 (2026-12-22): children's section: `/kids/` and 12 hubs, tracing and script sheets (43), makers (13), maths sheets and staff forms (23), dot to dot and the two India day kits
+- [x] D462 (2026-12-22): coloring pages as our own line art (`resources/coloring/art`), published by the release; image-service path kept but off
+- [x] D463 (2026-12-22): print fits the browser's paper (the Safari calendar fault), print check of all children's sheets, site search finds printables, preview pictures for image search, pins for the new pages; 274 coloring pictures drawn
+- [ ] Owner: print the 2027 calendar once from the same iPhone/Mac Safari after release to confirm the fix
+- [ ] Children's section, next: India holiday homework packs (by mid-April 2027); Valentine's and Holi refresh of the packs; saved picture copies of sheets for Google Images and Pinterest; US back-to-school set (by June 2027); more coloring art; a native read of the Hindi and Bengali sheet text; a cursive font and a Devanagari font if the owner agrees
 - [ ] Waiting for the owner's word: the children's daily page and any e-mail to parents (not built)
 - [ ] US growth, next: read Search Console weekly (US filter); owner confirms Bing Webmaster Tools is verified; festival dates for US cities (needs per-zone calculation and a check); name tracing and back-to-school set by April; notices (শোক সংবাদ, হারানো বিজ্ঞপ্তি) need the letter view's print label first; owner's read of the Ramadan, Navratri, haldi, Bible and Lunar New Year bingo pages
 - [ ] Tools, next: read Search Console for the new pages after four weeks; make /bangla-typing/en/ fully English; `inLanguage` on English tool pages; native copy-edit of the new Bengali text; owner's read of the Eid, Holi and desi baby shower bingo pages

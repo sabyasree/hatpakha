@@ -162,9 +162,42 @@ Route::get('/'.\App\Support\ActivityPacks::HUB, [\App\Http\Controllers\ActivityP
 foreach (\App\Support\ActivityPacks::slugs() as $pack) {   // one fixed address each: a '/{slug}' here would replace the pieces' own route
     Route::get('/'.$pack, [\App\Http\Controllers\ActivityPacksController::class, 'show'])->defaults('slug', $pack);
 }
+// Printable maths worksheets and teachers' forms in English (App\Support\KidsLearning): one fixed address each
+foreach (\App\Support\KidsLearning::slugs() as $learnSheet) {
+    Route::get('/'.$learnSheet, [\App\Http\Controllers\KidsLearningController::class, 'show'])->defaults('slug', $learnSheet);
+}
+// Dot-to-dot printables and India's two national-day drawing kits (App\Support\DotsAndDays): one fixed address each
+foreach (\App\Support\DotsAndDays::slugs() as $dotsPage) {
+    Route::get('/'.$dotsPage, [\App\Http\Controllers\DotsAndDaysController::class, 'show'])->defaults('slug', $dotsPage);
+}
 // The stand-alone puzzle pages in English (App\Support\PuzzlePages): mazes, color by number, the word scramble maker
 foreach (\App\Support\PuzzlePages::SLUGS as $puzzle) {
     Route::get('/'.$puzzle, [\App\Http\Controllers\PuzzlePagesController::class, 'show'])->defaults('slug', $puzzle);
+}
+// The printable makers for parents and teachers (App\Support\ChartMakers): charts, certificates, signs, name tags, labels
+foreach (\App\Support\ChartMakers::slugs() as $chart) {   // one fixed address each, before the pieces' own '/{slug}'
+    Route::get('/'.$chart, [\App\Http\Controllers\ChartMakersController::class, 'show'])->defaults('slug', $chart);
+}
+// Illustrated coloring pages in English (App\Support\ColoringPages): the hub, a category, a picture. Approved pictures only.
+Route::controller(\App\Http\Controllers\ColoringPagesController::class)->prefix('/'.\App\Support\ColoringPages::HUB)->group(function () {
+    Route::get('/', 'hub')->name('coloring');
+    Route::get('/{category}', 'category')->where('category', '[a-z0-9-]+')->name('coloring.category');
+    Route::get('/{category}/{slug}', 'show')->where(['category' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])->name('coloring.picture');
+});
+// Tracing and script practice sheets (App\Support\TracingSheets): alphabet, numbers, pre-writing, cutting, Hindi, Bengali; a page per letter and per number 1-10
+foreach (array_keys(\App\Support\TracingSheets::KIND) as $traceSet) {   // one fixed address each: a '/{slug}' here would replace the pieces' own route
+    Route::get('/'.$traceSet, [\App\Http\Controllers\TracingSheetsController::class, 'show'])->defaults('slug', $traceSet);
+}
+foreach (\App\Support\TracingSheets::letters() as $traceLetter) {
+    Route::get('/'.\App\Support\TracingSheets::letterSlug($traceLetter), [\App\Http\Controllers\TracingSheetsController::class, 'letter'])->defaults('letter', $traceLetter);
+}
+foreach (range(1, 10) as $traceNumber) {
+    Route::get('/'.\App\Support\TracingSheets::numberSlug($traceNumber), [\App\Http\Controllers\TracingSheetsController::class, 'number'])->defaults('number', $traceNumber);
+}
+// The children's section (App\Support\KidsHub): the landing page /kids/ and its hubs by age, class and kind. A hub with too few real items answers 404.
+Route::get('/'.\App\Support\KidsHub::HOME, [\App\Http\Controllers\KidsHubController::class, 'home'])->name('kids');
+foreach (array_keys(\App\Support\KidsHub::HUBS) as $kidsHub) {   // one fixed address each, before the pieces' own '/{slug}'
+    Route::get('/'.$kidsHub, [\App\Http\Controllers\KidsHubController::class, 'hub'])->defaults('slug', $kidsHub);
 }
 // Gitanjali study pages, in English: Tagore's own 1912 text (App\Support\Gitanjali). '/tagore' is reserved from pieces.
 Route::get('/tagore/gitanjali', [\App\Http\Controllers\TagoreController::class, 'index'])->name('gitanjali');

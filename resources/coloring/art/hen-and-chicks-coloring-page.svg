@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Hen and Chicks Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" d="M55 695H795M55 1022H795"/>
+<path fill="none" d="M400 590V690M480 595V690M370 695L400 688L430 695M450 695L480 688L510 695"/>
+<path d="M205 190C195 150 230 130 250 160C255 120 300 120 300 160C320 135 350 155 335 195Z"/>
+<path d="M170 245L115 268L172 290Z"/>
+<path d="M185 300C165 330 170 365 195 370C215 360 215 330 205 300Z"/>
+<path d="M190 300C170 400 230 570 420 600C590 625 700 540 705 420C760 380 795 300 765 210C700 235 650 300 620 350C540 320 420 320 340 330L320 270Z"/>
+<path fill="none" d="M700 420C720 370 735 320 735 265M660 380C680 340 700 300 720 245"/>
+<path fill="none" d="M380 430C450 380 580 400 620 440C580 530 430 530 380 430Z"/>
+<path fill="none" d="M440 470q20 20 40 0M500 470q20 20 40 0"/>
+<circle cx="255" cy="255" r="88"/>
+<circle cx="225" cy="240" r="12" fill="#000"/><circle cx="221.4" cy="235.8" r="3.6" stroke="none"/>
+<path fill="none" d="M215 985V1015M250 985V1015M197 1020L215 1015L233 1020M232 1020L250 1015L268 1020"/><ellipse cx="230" cy="925" rx="82" ry="64"/><path d="M117 832L85 846L119 860Z"/><circle cx="173" cy="845" r="55"/><circle cx="157" cy="835" r="8" fill="#000"/><path fill="none" d="M220 915C255 900 285 915 290 935C265 955 235 945 220 915Z"/><path fill="none" d="M450 985V1015M485 985V1015M432 1020L450 1015L468 1020M467 1020L485 1015L503 1020"/><ellipse cx="465" cy="925" rx="82" ry="64"/><path d="M352 832L320 846L354 860Z"/><circle cx="408" cy="845" r="55"/><circle cx="392" cy="835" r="8" fill="#000"/><path fill="none" d="M455 915C490 900 520 915 525 935C500 955 470 945 455 915Z"/><path fill="none" d="M685 985V1015M720 985V1015M667 1020L685 1015L703 1020M702 1020L720 1015L738 1020"/><ellipse cx="700" cy="925" rx="82" ry="64"/><path d="M587 832L555 846L589 860Z"/><circle cx="643" cy="845" r="55"/><circle cx="627" cy="835" r="8" fill="#000"/><path fill="none" d="M690 915C725 900 755 915 760 935C735 955 705 945 690 915Z"/>
+<ellipse cx="90" cy="1005" rx="9" ry="6"/><ellipse cx="330" cy="1008" rx="9" ry="6"/><ellipse cx="565" cy="1006" rx="9" ry="6"/><ellipse cx="120" cy="672" rx="9" ry="6"/><ellipse cx="80" cy="655" rx="9" ry="6"/>
+</g>
+</svg>

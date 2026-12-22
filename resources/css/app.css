@@ -3,6 +3,7 @@
 @import './tools/text.css';   /* D433: the Bengali text tools (Bijoy, typing, counter, fixer, number, date, age) */
 @import './tools/application.css';   /* D433: দরখাস্ত ও চিঠি, the letter as an A4 sheet */
 @import './tools/bn-pages.css';   /* D433: text on photo, handwriting sheet, calendar PDF (their scripts are in tools.js) */
+@import './english.css';   /* the English pages' menu under the header (2026-12-22) */
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -298,6 +299,39 @@ html[data-read-night] .hp-ring-bar { stroke: var(--color-peach); }
 @media print { .ghor-noprint { display: none !important; } }
 /* D379: no ad on any printed page (an age or date answer printed with the browser's own print) */
 @media print { .hp-ad, ins.adsbygoogle { display: none !important; } }
+/* Owner, 2026-12-22: Google's privacy line for US visitors ("Do Not Sell or Share My Personal Information") printed above
+   the calendar and pushed it to a second sheet. Google's own messages are never printed, on any page (D463). */
+@media print {
+    [class^="fc-"], [class*=" fc-"], .google-revocation-link-placeholder, .google-auto-placed, [id^="google_ads_"], [id^="aswift_"], iframe[src*="google"] {
+        display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
+    }
+}
+/* Owner, 2026-12-22 ("make sure everything is print friendly"): with the browser's own Print the bars and cards that
+   float over the screen (the phone's bottom bar, the small header that slides in, the install, welcome and notice cards)
+   were printed on EVERY sheet, over the text. They are not part of a page: never on paper. */
+@media print {
+    [data-dnav-compact], [data-bottom-nav], [data-sheet], [data-install], [data-welcome], [data-push-ask], [data-later], [data-view-as] { display: none !important; }
+}
+/* A tool or printable page (its article is "tl-page") printed with the browser's own Print BEFORE its script has loaded,
+   or without JavaScript: tools.js (printOnly) is what leaves the sheet alone on paper, so until it runs the site's menu
+   and footer went on paper too. This rule needs no script: the site around a tool page is never printed. Articles and
+   other pages are not touched. */
+@media print {
+    body:has(.tl-page) > header, body:has(.tl-page) > footer, body:has(.tl-page) .tl-bar { display: none !important; }
+}
+/* The Bengali calendar pages (/janun/bangla-calendar/…, views janun/calendar/*, marked data-cal-page): people print them
+   with Ctrl+P or the phone's Print. On paper: the calendar and its lists, not the site around them (menu, footer, the
+   buttons to another month or the other Bengal); a month's grid is never cut across two sheets; and what is told by a
+   colour (the white-on-navy card of today's date, the red dot of a festival day) is printed even when the print dialog
+   leaves "background graphics" off. */
+@media print {
+    body:has([data-cal-page]) > header, body:has([data-cal-page]) > footer, [data-cal-tabs], [data-cal-panel] > nav > a { display: none !important; }
+    [data-cal-panel] > nav { justify-content: center; }
+    [data-cal-page] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    [data-cal] [role="table"] { break-inside: avoid; }
+    [data-cal-panel] h3 { break-after: avoid; }
+    [data-cal-panel] li, [data-cal-page] tr { break-inside: avoid; }
+}
 
 /* D354/D361: an ad spot AdSense could not fill is hidden (label and reserved space), never left as an empty "বিজ্ঞাপন" box.
    The layout's ad script hides it only once it is off the screen, so nothing the reader is looking at jumps. */

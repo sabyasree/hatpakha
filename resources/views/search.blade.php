@@ -59,6 +59,16 @@
                     @endforeach
                 </ul>
             @endif
+            @if ($pages !== [])
+                {{-- the pages that are not pieces: kids' printables, coloring pages, tools; each under its own name, in its own language --}}
+                <h2 class="mt-8 text-sm font-extrabold uppercase tracking-wide text-ink2">{{ __('প্রিন্ট করার পাতা ও টুল') }}</h2>
+                <ul data-search-pages class="mt-3 divide-y divide-rule rounded-2xl border-2 border-rule bg-white px-4">
+                    @foreach ($pages as $pg)
+                        <li @if ($pg['en']) lang="en" @endif><a href="{{ $pg['url'] }}" class="flex min-h-12 flex-col justify-center py-2 hover:text-red"><span class="text-lg font-bold leading-snug">{{ $pg['title'] }}</span>@if ($pg['line'] !== '')<span class="text-base text-ink2">{{ $pg['line'] }}</span>@endif</a></li>
+                    @endforeach
+                </ul>
+            @endif
+            @if ($pages === [] || $posts->total() > 0)
             <h2 class="mt-8 text-sm font-extrabold uppercase tracking-wide text-ink2">লেখা · {{ \App\Support\Bn::num((string) $posts->total()) }}টি</h2>
             {{-- UX review: say so when the spelling was forgiven, so readers trust the results --}}
             @if ($posts->total() > 0 && $authors->isEmpty() && $posts->getCollection()->every(fn ($p) => mb_stripos($p->title.' '.$p->search_snippet, $q) === false))
@@ -89,6 +99,7 @@
                 </div>
                 @if ($authors->isEmpty())@include('partials.read-next', ['heading' => 'এগুলো পড়ে দেখতে পারেন'])@endif
             @endforelse
+            @endif
             @if ($posts->count() >= 5)<x-ad-slot spot="list" :height="250" />@endif
             <div class="mt-8">{{ $posts->links('pagination.hatpakha') }}</div>
         @else

@@ -40,6 +40,46 @@
 .ucp-page { position: relative; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #13212C;
     font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; line-height: 1.2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ucp .ucp-page + .ucp-page { break-before: page; }
+/* On paper (owner, 2026-12-22: the year printed from an iPhone ran on to a second sheet). The print asks for its paper
+   and direction with @page (tools.js printOnly), but Safari, every browser on an iPhone and some print dialogs print on
+   the paper and direction they like, with their own margins: a sheet drawn 254 mm tall then ran over, a sideways month
+   was cut off at the right edge of upright paper, and A4 pages on Letter each left a nearly empty second sheet. So a
+   printed page does not trust @page. Each lies in its own "ucp-sheet" and takes its size from the room that sheet
+   really has: as wide as the paper allows (never wider than drawn), and no taller than a sheet that wide can carry on
+   Letter or on A4 with the same margin all round (upright: width + 61 mm; sideways: width - 88 mm). Only when the room
+   is exactly what the paper asked for gives (A4 upright 188 mm, Letter sideways 257.4 mm) does the page take that
+   paper's full height. A sideways page that finds itself on upright paper stands up, and the other way round; the
+   year's months then go three or four across to suit. A browser too old for container units keeps the millimetres the
+   script wrote. PrintablesTest guards these rules. */
+@media print {
+    .ucp-sheet { container: ucp / inline-size; break-inside: avoid; }
+    .ucp-sheet + .ucp-sheet { break-before: page; }
+    @supports (height: 1cqw) {
+        .ucp-sheet > .ucp-page { width: 100% !important; max-width: 192mm; height: min(254mm, 100cqw + 61mm) !important; margin-inline: auto; }
+        .ucp-sheet > .ucp-page.is-a4 { max-width: 186mm; }
+        .ucp-sheet > .ucp-page.is-land { max-width: 254mm; height: min(186mm, 100cqw - 88mm) !important; }
+        .ucp-sheet > .ucp-page.is-land.is-a4 { max-width: 272mm; }
+        /* the paper is what the page asked for: its full height */
+        @container ucp (min-width: 187.5mm) and (max-width: 188.5mm) {
+            .ucp-sheet > .ucp-page.is-a4:not(.is-land) { height: min(272mm, 100cqw + 84mm) !important; }
+        }
+        @container ucp (min-width: 256.9mm) and (max-width: 257.9mm) {
+            .ucp-sheet > .ucp-page.is-land:not(.is-a4) { height: min(186mm, 100cqw - 66mm) !important; }
+        }
+        /* upright paper (at most 216 mm across, less its margins): a sideways page stands up */
+        @container ucp (max-width: 222mm) {
+            .ucp-sheet > .ucp-page.is-land, .ucp-sheet > .ucp-page.is-land.is-a4 { max-width: 192mm; height: min(254mm, 100cqw + 61mm) !important; }
+            .ucp-sheet .is-land .ucp-yg { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 3mm 7mm; margin-top: 4mm; }
+            .ucp-sheet .is-land .ucp-hl { columns: 3; font-size: 7.6pt; line-height: 1.5; margin-top: 3mm; padding-top: 2.4mm; }
+        }
+        /* sideways paper: an upright page lies down */
+        @container ucp (min-width: 222.1mm) {
+            .ucp-sheet > .ucp-page:not(.is-land), .ucp-sheet > .ucp-page.is-a4:not(.is-land) { max-width: 272mm; height: min(186mm, 100cqw - 88mm) !important; }
+            .ucp-page:not(.is-land) .ucp-yg { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 2mm 7mm; margin-top: 3mm; }
+            .ucp-page:not(.is-land) .ucp-hl { columns: 4; font-size: 7pt; line-height: 1.4; margin-top: 2mm; padding-top: 1.6mm; }
+        }
+    }
+}
 .ucp-page h3 { margin: 0; }
 .ucp-credit { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7pt/1 var(--font-display); color: #4D5A63; }
 

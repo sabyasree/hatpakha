@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Umbrella Coloring Page</title>
+<g fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#fff" d="M264 234 A82.8 57.6 0 0 1 245.6 134.8 A87.4 60.8 0 0 1 374.4 102.8 A105.8 73.6 0 0 1 558.4 122 A78.2 54.4 0 0 1 595.2 234 Z"/>
+<path fill="#fff" d="M150 300 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M260 270 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M590 270 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M700 300 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M110 470 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M740 470 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M140 640 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M710 640 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<path fill="#fff" d="M250 760 q-42.5 57.5 0 77.5 q42.5 -20 0 -77.5 Z"/>
+<ellipse cx="425" cy="985" rx="330" ry="50"/>
+<path fill="#fff" d="M441 590 V830 a56 56 0 0 1 -112 0 a16 16 0 0 1 32 0 a24 24 0 0 0 48 0 V590 Z"/>
+<path fill="#fff" d="M125 600 C125 420 260 330 425 330 C590 330 725 420 725 600 Q650 540 575 600 Q500 540 425 600 Q350 540 275 600 Q200 540 125 600 Z"/>
+<path d="M425 330 Q300 420 275 600 M425 330 Q550 420 575 600 M425 330 V600"/>
+<path d="M425 330 V300"/>
+<path fill="#fff" d="M640 760 v125 h-75 a38 38 0 0 0 0 76 h160 v-201 Z M640 792 h85"/>
+<path fill="#fff" d="M545 795 v125 h-75 a38 38 0 0 0 0 76 h160 v-201 Z M545 827 h85"/>
+</g>
+</svg>

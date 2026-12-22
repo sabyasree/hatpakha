@@ -1,0 +1,104 @@
+/* The children's section (/kids/ and its hubs, App\Support\KidsHub): a calm catalogue for adults. Large picture tiles
+   with word labels, in the logo palette only (docs/DESIGN.md): navy text, peach and sky tints, red for small marks.
+   The page frame, headings, filter box, questions and chip links are the tool pages' own (resources/css/tools.css);
+   this file adds the age cards, the tile grids and the seasonal band. Loaded as its own stylesheet by the two views. */
+
+/* ---------- sections and headings ---------- */
+.kd .tl-intro { padding-bottom: var(--tl-s2); }
+.kd-sec { margin-top: var(--tl-s7); scroll-margin-top: 80px; }
+.kd-sec-first { margin-top: var(--tl-s4); }
+.kd-sub { margin-top: var(--tl-s6); scroll-margin-top: 80px; }
+.kd-h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--tl-s3); margin: 0 0 var(--tl-s4); font: 800 1.625rem/1.2 var(--font-display); letter-spacing: var(--tl-track); color: var(--color-navy); }
+.kd-h2 small, .kd-h3 small { font: 400 var(--tl-hint)/1.35 var(--font-display); letter-spacing: 0; color: var(--color-ink2); }
+.kd-h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--tl-s3); margin: 0 0 var(--tl-s3); padding-top: var(--tl-s3); border-top: 2px solid var(--color-navy); font: 800 1.25rem/1.25 var(--font-display); color: var(--color-navy); }
+.kd-guide-h { margin-top: var(--tl-s5); padding-top: 0; border: 0; font-size: 1.1875rem; }
+.kd-note { max-width: 68ch; margin: calc(-1 * var(--tl-s2)) 0 var(--tl-s4); font-size: var(--tl-body); line-height: 1.55; color: var(--color-ink2); }
+.kd-jump { margin-top: 0; }
+html:not(.hp-js) .kd-find, html:not(.hp-js) .kd-find-n { display: none; }   /* the box only filters with JavaScript; without it the page is the plain list */
+.kd-find { margin-top: var(--tl-s2); }
+.kd-none { margin-top: var(--tl-s6); }
+
+/* ---------- (a) the age row ---------- */
+.kd-ages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tl-s3); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .kd-ages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tl-s4); } }
+@media (min-width: 1180px) { .kd-ages { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.kd-age { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; overflow: hidden; }
+.kd-age-n { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 10px var(--tl-s3) 8px; background: var(--color-peach-light); border-bottom: 1px solid var(--color-rule);
+    font: 800 1.75rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-navy); }
+.kd-age-n small { font: 600 var(--tl-micro)/1 var(--font-display); color: var(--color-ink2); }
+.kd-age-h span { display: block; white-space: nowrap; }
+.kd-age-h span + span { font-weight: 600; color: var(--color-ink2); }
+.kd-age-h { margin: 0; padding: 10px var(--tl-s3) 2px; font: 800 1.0625rem/1.25 var(--font-display); color: var(--color-navy); text-wrap: balance; }
+.kd-age ul { margin: auto 0 0; padding: 4px 0 0; list-style: none; }
+.kd-age li + li { border-top: 1px solid var(--color-rule); }
+.kd-age a { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 6px var(--tl-s3); font: 700 1rem/1.25 var(--font-display); color: var(--color-sky-night); text-decoration: none; }
+.kd-age a span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.kd-age a small { margin-top: 2px; font: 400 var(--tl-micro)/1.2 var(--font-display); color: var(--color-ink2); text-decoration: none; display: inline-block; }
+.kd-age a:hover { background: var(--color-sky-tint); color: var(--color-navy); }
+.kd-age a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: -3px; }
+
+/* ---------- the tile grids ---------- */
+.kd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tl-s5) var(--tl-s3); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .kd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tl-s6) var(--tl-s5); } }
+@media (min-width: 1024px) { .kd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kd-grid > li { min-width: 0; }
+.kd-tile { display: flex; flex-direction: column; height: 100%; color: var(--color-navy); text-decoration: none; border-radius: 10px; }
+.kd-tile:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 4px; }
+.kd-art { display: grid; place-items: center; aspect-ratio: 16 / 10; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-peach-light); overflow: hidden; transition: border-color .15s; }
+.kd-tile:hover .kd-art { border-color: var(--color-peach-deep); }
+.kd-paper { position: relative; display: block; height: 76%; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--color-navy); border-radius: 2px; color: var(--color-navy);
+    box-shadow: 2px 3px 0 rgba(19, 33, 44, .14); rotate: -2deg; transition: rotate .15s, translate .15s; }
+.kd-grid > li:nth-child(even) .kd-paper { rotate: 1.5deg; }
+.kd-paper svg { position: absolute; inset: 12%; width: 76%; height: 76%; }
+.kd-paper-img { height: 88%; aspect-ratio: 400 / 518; padding: 0; overflow: hidden; }
+.kd-paper-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kd-art .tl-pic { width: auto; height: 86%; aspect-ratio: 96 / 72; transition: rotate .15s, translate .15s; }
+.kd-tile:hover .kd-paper, .kd-tile:hover .tl-pic { rotate: -3.5deg; translate: 0 -2px; }
+@media (prefers-reduced-motion: reduce) { .kd-paper, .kd-art .tl-pic, .kd-art { transition: none; } .kd-tile:hover .kd-paper, .kd-tile:hover .tl-pic { rotate: -2deg; translate: none; } }
+.kd-tile-text { display: block; padding: 10px 2px 0; }
+.kd-tile-text b { display: block; font: 800 1.0625rem/1.25 var(--font-display); text-wrap: balance; }
+.kd-tile:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.kd-tile-text span { display: block; margin-top: 3px; font-size: var(--tl-hint); line-height: 1.4; color: var(--color-ink2); }
+.kd-tile-text small { display: block; margin-top: 6px; font: 700 var(--tl-micro)/1.2 var(--font-display); color: var(--color-navy); }
+.kd-tile-text small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--color-red); vertical-align: 1px; }
+@media (max-width: 699px) {   /* a phone: two tiles to a row, so the line under the name stays short */
+    .kd-tile-text span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+}
+@media (min-width: 1024px) { .kd-tile-text b { font-size: 1.125rem; } }
+
+/* ---------- (b) the seasonal band ---------- */
+.kd-season { padding: var(--tl-s4) var(--tl-s4) var(--tl-s5); border-radius: 14px; background: var(--color-sky-tint); }
+.kd-season .kd-h2 { font-size: 1.375rem; color: var(--color-sky-night); margin-bottom: var(--tl-s3); }
+.kd-season .kd-art { background: #fff; border-color: var(--color-sky-light); }
+@media (min-width: 700px) { .kd-season { padding: var(--tl-s5); } .kd-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- single pages of a set (A to Z, 1 to 10) and the packs' links ---------- */
+.kd-chips-h { margin: var(--tl-s5) 0 var(--tl-s2); font: 700 var(--tl-hint)/1.3 var(--font-display); color: var(--color-ink2); }
+.kd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--tl-s4) 0 0; padding: 0; list-style: none; }
+.kd-chips-h + .kd-chips { margin-top: 0; }
+.kd-chips a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--color-rule); border-radius: 8px; background: #fff;
+    font: 800 1.0625rem/1 var(--font-display); color: var(--color-navy); text-decoration: none; }
+.kd-chips a:hover { border-color: var(--color-navy); background: var(--color-peach-light); }
+.kd-chips a:focus-visible, .kd-pages a:focus-visible, .kd-packs a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+.kd-packs-h { margin-top: var(--tl-s6); padding-top: var(--tl-s4); border-top: 1px solid var(--color-rule); }
+.kd-packs { margin-top: 0; }
+.kd-pages { margin-top: 0; }
+
+/* ---------- (f) the teachers' block: set apart by a navy rule and a peach ground ---------- */
+.kd-teach { padding: var(--tl-s5) var(--tl-s4); border-top: 3px solid var(--color-navy); border-radius: 0 0 14px 14px; background: var(--color-peach-light); }
+.kd-teach .kd-art { background: #fff; }
+@media (min-width: 700px) { .kd-teach { padding: var(--tl-s6) var(--tl-s5); } }
+
+/* ---------- the page's own words ---------- */
+.kd-words .tl-h2:first-child { margin-top: 0; }
+.kd-print { max-width: 68ch; margin: var(--tl-s5) 0 0; padding: var(--tl-s3) var(--tl-s4); border-left: 3px solid var(--color-red); background: var(--color-peach-light); font-size: var(--tl-body); line-height: 1.55; color: var(--color-navy); }
+.kd .tl-ad .hp-ad { margin-block: 120px 100px; }   /* an ad stands 150px clear of anything to tap above and below it (the label takes 30px of the top) */
+
+@media print { .kd-find, .kd-jump { display: none !important; } }
+
+/* a hub's "on this page" links on a phone: one row that scrolls sideways, so the first tiles stay near the top */
+@media (max-width: 699px) {
+    .kd-hub .kd-jump { flex-wrap: nowrap; gap: 0 var(--tl-s4); margin-inline: calc(-1 * var(--tl-s4)); padding-inline: var(--tl-s4); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+    .kd-hub .kd-jump::-webkit-scrollbar { display: none; }
+    .kd-hub .kd-jump li { flex: none; }
+}

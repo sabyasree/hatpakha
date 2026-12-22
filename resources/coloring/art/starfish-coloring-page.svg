@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100">
+<title>Starfish Coloring Page</title>
+<g fill="#fff" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M513.2 348.6Q957.6 297 567.7 516.4Q754.2 923 425 620Q95.8 923 282.3 516.4Q-107.6 297 336.8 348.6Q425 -90 513.2 348.6Z"/>
+<circle cx="425" cy="320" r="20"/><circle cx="425" cy="235" r="15"/><circle cx="568" cy="424" r="20"/><circle cx="648" cy="397" r="15"/><circle cx="513" cy="591" r="20"/><circle cx="563" cy="660" r="15"/><circle cx="337" cy="591" r="20"/><circle cx="287" cy="660" r="15"/><circle cx="282" cy="424" r="20"/><circle cx="202" cy="397" r="15"/>
+<circle cx="385" cy="450" r="16" fill="#000"/><circle cx="380.2" cy="444.4" r="4.8" stroke="none"/><circle cx="465" cy="450" r="16" fill="#000"/><circle cx="460.2" cy="444.4" r="4.8" stroke="none"/>
+<path fill="none" d="M390 500Q425 530 460 500"/>
+<g transform="translate(170 960) scale(1.3)"><path d="M-55 40C-62 -15 -30 -40 0 -40C30 -40 62 -15 55 40Z"/><path fill="none" d="M0 40V-38M-12 40L-28 -28M12 40L28 -28"/></g><g transform="translate(430 985) scale(0.9)"><path d="M-55 40C-62 -15 -30 -40 0 -40C30 -40 62 -15 55 40Z"/><path fill="none" d="M0 40V-38M-12 40L-28 -28M12 40L28 -28"/></g>
+<path  d="M730.2 1027.8Q728 1003.6 730.5 995.1Q733.1 986.6 737 979.3Q740.9 972 745.4 963.4Q749.9 954.9 754.7 944.1Q759.5 933.4 763.5 920.2Q767.5 907.1 769.1 891.9Q770.7 876.6 768.2 860.4Q765.7 844.1 758 828.8Q750.3 813.4 737.7 799.9Q725.1 786.4 720 790Q714.9 793.6 717.7 808.9Q720.5 824.3 718.5 835.8Q716.6 847.3 712.5 856.3Q708.4 865.3 703.4 874Q698.5 882.8 693.2 892.9Q688 902.9 683.3 914.9Q678.5 926.8 675.6 940.9Q672.7 955 673.5 970.7Q674.3 986.3 680.5 1001.6Q686.7 1016.8 698.2 1029.5L709.8 1042.2Z"/>
+<path fill="none" d="M720 1030C670 950 780 890 722 800"/>
+<circle cx="90" cy="820" r="6" fill="#000"/><circle cx="300" cy="900" r="6" fill="#000"/><circle cx="560" cy="930" r="6" fill="#000"/><circle cx="640" cy="840" r="6" fill="#000"/><circle cx="110" cy="640" r="6" fill="#000"/><circle cx="750" cy="620" r="6" fill="#000"/>
+</g>
+</svg>

@@ -198,7 +198,7 @@
                     <div style="max-width:46rem">
                         <b>{{ __('Pinterest: ছাপার পাতা (ইংরেজি)') }} · {{ $pOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
                         <p class="hp-muted" style="margin-top:.2rem">{{ __('রোজ একটি পিন (আমেরিকার সকাল ১১টা ৪০): ক্যালেন্ডার, জিপিএ, ওয়ার্কশিট, বিঙ্গো, ক্লাসিক। যে পাতার সময় এখন (যেমন নভেম্বর-ডিসেম্বরে ক্যালেন্ডার), সেটা আগে; একই পাতা ৪৫ দিনের আগে আবার নয়।') }}</p>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পিন') }}: <span lang="en">{{ $pNext ? \App\Support\PinterestPrintables::pages()[$pNext][0] : '–' }}</span></p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পিন') }}: <span lang="en">{{ $pNext ? (\App\Support\PinterestPrintables::all()[$pNext][0] ?? $pNext) : '–' }}</span></p>
                         @if ($pLog)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পিন') }}: <span lang="en">{{ array_key_first($pLog) }}</span> ({{ reset($pLog) }})</p>@endif
                     </div>
                     @if ($isAdmin)

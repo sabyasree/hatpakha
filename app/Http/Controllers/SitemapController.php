@@ -91,6 +91,12 @@ class SitemapController extends Controller
             ...(JanunController::anyLive() ? [$md('জেনে রাখুন (reference: Bengali proverbs, spelling, puja rules and mantras with meaning, school essays, writing guides and literary terms)', Url::to('/janun'))] : []),   // D301
             $md('বাংলা ক্যালেন্ডার (today\'s Bengali date in West Bengal and Bangladesh, months and festivals)', \App\Support\BanglaDate::url()),   // D303
             '',
+            '## Free printables and tools (in English, for parents and teachers; free, no sign-up, made in the browser)',
+            $md('Free printables', \App\Support\Printables::url(), 'calendars, bingo cards, word searches, activity packs'),
+            ...(\App\Support\KidsHub::live(\App\Support\KidsHub::url()) ? [$md('Free printables for kids', \App\Support\KidsHub::url(), 'tracing, alphabet and number worksheets, math sheets with answer keys, reward and chore charts, teacher and daycare forms; USA and India (Nursery, LKG, UKG, Class 1)')] : []),
+            ...(\App\Support\ColoringPages::listed() !== [] ? [$md('Coloring pages', \App\Support\ColoringPages::url(), 'original black-and-white line art, one picture to a page, to print or download')] : []),
+            $md('বাংলা টুলস (Bengali tools)', \App\Support\Tools::url(), 'Bijoy to Unicode, typing, date and number converters'),
+            '',
             '## Recent pieces',
             ...$recent->all(),
             '',
@@ -215,6 +221,24 @@ class SitemapController extends Controller
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
         foreach (\App\Support\ActivityPacks::sitemapUrls() as $loc) {   // the English activity packs and their hub
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+        }
+        foreach (\App\Support\KidsPreviews::sitemap(\App\Support\DotsAndDays::sitemapUrls()) as $entry) {   // dot-to-dot printables and India's two national-day drawing kits; each with the picture of its sheet
+            $other[] = $entry;
+        }
+        foreach (\App\Support\KidsPreviews::sitemap(\App\Support\ChartMakers::sitemapUrls()) as $entry) {   // the printable makers: charts, certificates, signs, name tags, labels; each with the picture of its sheet
+            $other[] = $entry;
+        }
+        foreach (\App\Support\ColoringPages::sitemap() as $entry) {   // illustrated coloring pages: listed categories and their approved pictures, with the picture
+            $other[] = $entry;
+        }
+        foreach (\App\Support\KidsPreviews::sitemap(\App\Support\TracingSheets::sitemapUrls()) as $entry) {   // tracing and script practice sheets (alphabet, letters, numbers, Hindi, Bengali); each with the picture of its sheet
+            $other[] = $entry;
+        }
+        foreach (\App\Support\KidsPreviews::sitemap(\App\Support\KidsLearning::sitemapUrls()) as $entry) {   // the maths worksheets and teachers' forms; each with the picture of its sheet
+            $other[] = $entry;
+        }
+        foreach (\App\Support\KidsHub::sitemapUrls() as $loc) {   // the children's section: /kids/ and the hubs that have enough real items today
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
         foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA

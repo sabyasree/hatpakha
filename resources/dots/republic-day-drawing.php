@@ -1,0 +1,77 @@
+<?php
+
+// /republic-day-drawing/ (App\Support\DotsAndDays): the page's own words, in British and Indian spelling. Facts stated
+// here: the Constitution of India came into effect on 26 January 1950; it was adopted on 26 November 1949; the flag's
+// colours, order, ratio (3:2) and the Ashoka Chakra's 24 spokes; the parade on Kartavya Path in New Delhi.
+return [
+    'seoTitle' => 'Republic Day Drawing: Easy Ideas, Free Colouring Sheets',
+    'description' => 'Republic Day drawing made easy: free sheets of the national flag, the 24-spoke Ashoka Chakra, India Gate, a poster and bunting. Print or save as PDF.',
+    'h1' => 'Republic Day Drawing',
+    'h1More' => 'easy drawing and colouring sheets for 26 January',
+    'lead' => 'Eight sheets for school and home: the tricolour to colour with a colour guide, the flag in six easy steps, the Ashoka Chakra, India Gate, a poster in hollow letters and more. Tick the sheets you want and print.',
+    'kick' => 'Republic Day · 26 January',
+    'preview' => 'Preview of the sheet',
+    'print' => 'Print the sheets',
+    'privacy' => 'Nothing to type and nothing is sent to us: the sheets are drawn in this browser.',
+    'sheets' => ['flag', 'steps', 'chakra', 'gate', 'book', 'dotflag', 'poster', 'bunting'],
+    'poster' => ['Happy', 'Republic', 'Day'],
+    'captions' => ['Jai Hind', 'Proud to be Indian', 'Unity in diversity', 'My India, my pride', 'Vande Mataram', 'Saare Jahan Se Achha'],
+    'hindi' => ['गणतंत्र दिवस की शुभकामनाएँ', 'जय हिंद'],
+    'steps' => [
+        'Tick the sheets you want; the preview shows each one as you tick it.',
+        'For the poster, choose the line that goes under the picture box.',
+        'Keep A4 for printers in India, or switch to Letter.',
+        'Press Print. To keep a file, choose “Save as PDF” as the printer.',
+    ],
+    'aboutTitle' => 'What Republic Day marks',
+    'about' => [
+        'Republic Day is kept on 26 January every year. On that day in 1950 the Constitution of India came into effect, and India became a republic: a country that is run by the rules of its own Constitution, with a head of state chosen under those rules.',
+        'The Constitution had been adopted a little earlier, on 26 November 1949, and it opens with the words “We, the people of India”. In New Delhi the day is marked with a parade along Kartavya Path, and in schools across the country with flag hoisting, songs and drawing competitions.',
+    ],
+    'factsTitle' => 'Drawing the national flag correctly',
+    'facts' => [
+        ['Shape', 'The flag is a rectangle three parts wide and two parts high. On a sheet, a box 15 cm wide and 10 cm high is right.'],
+        ['Bands', 'Three bands of equal height: saffron (kesari) at the top, white in the middle, green at the bottom.'],
+        ['Wheel', 'The Ashoka Chakra stands in the centre of the white band. It is navy blue and has 24 spokes, evenly spaced.'],
+        ['Size of the wheel', 'The wheel is about three quarters as tall as the white band, so it touches neither the saffron nor the green.'],
+        ['Nothing on the flag', 'No words, names or pictures are written on the flag itself. Put a slogan above or below it.'],
+        ['Right way up', 'Saffron is always on top. Draw the flag flying on its pole, never lying on the ground.'],
+    ],
+    'ideasTitle' => 'Republic Day drawing ideas for school competitions',
+    'ideas' => [
+        'The national flag flying on a pole against a blue sky, with children saluting below.',
+        'India Gate with the tricolour bunting in front and the sun rising behind.',
+        'A map outline of India filled with the three colours, with the Ashoka Chakra beside it.',
+        'An open book for the Constitution, with “We, the people of India” written above it.',
+        'The parade: a marching band with drums, seen from the side, under a row of flags.',
+        'Hands of many colours holding one flagpole: a picture for “unity in diversity”.',
+        'A peacock, the lotus and the tiger together, each labelled as a national symbol.',
+        'A soldier, a farmer, a doctor and a teacher standing in a row under the flag.',
+        'A large Ashoka Chakra in the centre, with small scenes of India drawn between its spokes.',
+        'A poster with “Happy Republic Day” in block letters and a border of saffron, white and green.',
+    ],
+    'linesTitle' => 'Short lines children write on a Republic Day drawing',
+    'linesNote' => 'A line goes above or below the flag, never across it. These are the ones seen most often on school posters:',
+    'guideTitle' => 'Using the sheets at home and in class',
+    'guide' => [
+        ['Nursery to Class 2', 'Give the flag sheet and the bunting first: large areas, three colours, and a number beside each part. Ask the child to say the colours from top to bottom before picking up a crayon. Saffron crayons vary from box to box; a deep orange is the nearest.'],
+        ['Class 3 to Class 5', 'The six-step sheet teaches the flag with a ruler: a box of 15 by 10 cm, bands of equal height, and the wheel built up from 4 spokes to 8 to 24. Children who finish it can draw the flag without help in a competition, where a printed outline is not allowed.'],
+        ['Class 6 and above', 'Use the Ashoka Chakra sheet as a geometry exercise: 24 spokes mean 15 degrees between neighbours, which can be marked with a protractor on the lower ring. The poster sheet then gives room for an original picture under hand-coloured lettering.'],
+        ['For a competition', 'Most school competitions ask for an A4 or A3 sheet done by hand. Print the sheets for practice the week before, then draw on plain paper on the day. Outline in pencil, colour, and go over the lines in a dark sketch pen at the end.'],
+        ['Decorating a classroom', 'One print of the bunting sheet gives three strips of six pennants. Colour them in the order saffron, white, green, cut along the dashed lines, fold the top edge over a string and tape it down.'],
+        ['Respect for the flag', 'A coloured sheet with the flag on it should be displayed or kept, not thrown on the floor after the function. Tell children this when you hand out the sheets; it is part of what the day teaches.'],
+    ],
+    'with' => [
+        ['independence-day-drawing', 'Independence Day drawing', 'The matching kit for 15 August, with kites and tricolour badges.'],
+        ['dot-to-dot-printables', 'Dot to dot printables', '24 join-the-dots pictures from 8 dots to 72.'],
+        ['printable-mazes', 'Printable mazes', 'A fresh maze each time, in three sizes, for the children who finish early.'],
+    ],
+    'faq' => [
+        ['How do I draw the national flag for Republic Day step by step?', 'Draw a rectangle three parts wide and two parts high, for example 15 cm by 10 cm. Divide it into three equal bands. In the centre of the middle band draw a circle about three quarters of the band\'s height, put a dot in its centre, and draw 24 evenly spaced spokes. Colour the top band saffron and the bottom band green, leave the middle white, and colour the wheel navy blue. The “How to draw the flag” sheet shows the same steps as pictures.'],
+        ['How many spokes does the Ashoka Chakra have?', 'Twenty-four. They are evenly spaced, so the angle between two neighbouring spokes is 15 degrees. An easy way to draw them: first 4 spokes like a plus sign, then 4 more between them to make 8, then 2 more in each of the 8 gaps.'],
+        ['What is the difference between Republic Day and Independence Day?', 'Independence Day, 15 August, marks the day in 1947 when India became independent. Republic Day, 26 January, marks the day in 1950 when the Constitution of India came into effect. A drawing for 26 January often shows the Constitution, the parade or India Gate; one for 15 August often shows the flag being hoisted and kites.'],
+        ['Which colour is on top of the Indian flag?', 'Saffron is on top, white is in the middle and green is at the bottom. The wheel in the middle of the white band is navy blue.'],
+        ['Can I write “Happy Republic Day” on the flag?', 'No. Nothing is written or drawn on the flag itself. Write the greeting above or below the flag, as on the poster sheet here.'],
+        ['Are the Republic Day colouring sheets free to print?', 'Yes. Tick the sheets you want and press Print; choose “Save as PDF” in the print window to keep a file. Schools may print as many copies as they need. There is no sign-up and no download link to wait for.'],
+    ],
+];

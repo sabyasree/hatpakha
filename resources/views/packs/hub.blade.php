@@ -11,7 +11,7 @@
     <article class="tl-page" lang="en" data-tool="pack">
         <x-tool.head :crumbs="$crumbs" h1="Printable Activity Sheets for Kids" h1-more="Free Packs for Every Season and Holiday"
             lead="A pack for each occasion in the school year: a word search, a maze, a picture to color by number, a secret message, a word scramble and big letters to color. All black and white, drawn fresh each time you press New puzzles. Free, no sign-up.">
-            <nav aria-label="Seasons"><ul class="tl-jump">@foreach ($A::SEASONS as $g => $list)<li><a href="#s-{{ strtolower($g) }}">{{ $g }}</a></li>@endforeach</ul></nav>
+            <nav aria-label="Seasons" class="tl-chips-nav"><ul class="tl-jump tl-chips">@foreach ($A::SEASONS as $g => $list)<li><a href="#s-{{ strtolower($g) }}">{{ $g }}</a></li>@endforeach</ul></nav>
         </x-tool.head>
 
         @foreach ($A::SEASONS as $g => $list)

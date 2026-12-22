@@ -298,6 +298,12 @@ function wrapLines(g, text, width) {
     return lines;
 }
 
+/** The print rules of printOnly: the copy alone, at the very top of the first sheet. PrintablesTest reads them. */
+const PRINT_ALONE = `html.hp-printing body > *:not([data-print-copy]) { display: none !important; visibility: hidden !important; position: absolute !important;
+        height: 0 !important; min-height: 0 !important; max-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; }
+    html.hp-printing, html.hp-printing body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
+    [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }`;
+
 /**
  * Print one part of the page alone (a worksheet, a CV): a copy of it becomes the only thing in <body> while the
  * print dialog is open, on the paper asked for. Works for the browser's own Print too (beforeprint).
@@ -306,20 +312,38 @@ function printOnly(getEl, getPaper, getOrient = () => 'portrait') {
     const style = document.createElement('style');
     document.head.append(style);
     let copyNode = null;
+    let undo = [];
     addEventListener('beforeprint', () => {
         used('print');
         // D433: a sheet may print sideways (raffle tickets 8 to a sheet): getOrient() returns 'landscape' or 'portrait'
+        // Owner, 2026-12-22 (the year calendar from an iPhone: an empty band above the sheet, so it ran to a second page):
+        // the copy is the FIRST thing in <body>, so nothing can stand above it; the rest of the page is hidden, and what
+        // refuses to hide (an ad that wrote "display: block !important" on itself) is also given no height and taken out
+        // of the flow; <html> and <body> lose their own margins, padding and screen-high minimum (PRINT_ALONE).
         style.textContent = `@page { size: ${getPaper() === 'letter' ? 'letter' : 'A4'}${getOrient() === 'landscape' ? ' landscape' : ''}; margin: 11mm; }
-            @media print { html.hp-printing body > *:not([data-print-copy]) { display: none !important; } html.hp-printing, html.hp-printing body { background: #fff !important; }
-            [data-print-copy] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`;
+            @media print { ${PRINT_ALONE} }`;
         copyNode?.remove();   // never two copies, whatever fires the event
         copyNode = getEl().cloneNode(true);
         copyNode.setAttribute('data-print-copy', '');
         copyNode.removeAttribute('role');
-        document.body.append(copyNode);
+        document.body.prepend(copyNode);
         document.documentElement.classList.add('hp-printing');
+        // room that a script wrote on <html> or <body> themselves (an ad bar's "padding-top") with !important: no style
+        // sheet can undo that, so it is set aside for the print and put back after it
+        undo = [];
+        for (const box of [document.documentElement, document.body]) {
+            for (const prop of ['padding-top', 'margin-top']) {
+                if (box.style.getPropertyPriority(prop) !== 'important') continue;
+                undo.push([box, prop, box.style.getPropertyValue(prop)]);
+                box.style.removeProperty(prop);
+            }
+        }
     });
-    addEventListener('afterprint', () => { copyNode?.remove(); copyNode = null; document.documentElement.classList.remove('hp-printing'); });
+    addEventListener('afterprint', () => {
+        copyNode?.remove(); copyNode = null; document.documentElement.classList.remove('hp-printing');
+        undo.forEach(([box, prop, value]) => box.style.setProperty(prop, value, 'important'));
+        undo = [];
+    });
 }
 
 // ---------- টাইপিং স্পিড টেস্ট (D377) ----------
@@ -768,9 +792,14 @@ const ownTools = {
     bingo: () => import('./tools/bingo-page.js'),
     'word-search': () => import('./tools/word-search-page.js'),
     pack: () => import('./tools/pack-page.js'),   // the activity packs (/valentines-day-activities/ and the rest)
+    chart: () => import('./tools/chart-page.js'),   // the printable makers (/reward-chart-printable/, /certificate-maker-for-kids/ and the rest)
+    'learn-sheet': () => import('./tools/learn-page.js'),   // the maths worksheets and teachers' forms (App\Support\KidsLearning)
     puzzle: () => import('./tools/puzzle-page.js'),   // the puzzle pages (/printable-mazes/, /color-by-number/, /word-scramble-maker/)
+    dots: () => import('./tools/dots-page.js'),   // dot to dot and India's national-day drawing kits (/dot-to-dot-printables/, /republic-day-drawing/, /independence-day-drawing/)
+    trace: () => import('./tools/trace-page.js'),   // tracing sheets: alphabet, letters, numbers, pre-writing, cutting, Hindi, Bengali (App\Support\TracingSheets)
     'classic-quiz': () => import('./tools/classic-quiz.js'),
     'first-lines': () => import('./tools/first-lines-page.js'),   // the English daily game /first-lines/
+    coloring: () => import('./tools/coloring-page.js'),   // one illustrated coloring picture (/coloring-pages/{category}/{slug}/): its Print button
     // D432
     raffle: () => import('./tools/raffle-page.js'),
     seating: () => import('./tools/seating-page.js'),
@@ -816,6 +845,14 @@ if (calRoot && !calWhere) {
     const printCopy = () => {
         const out = calRoot.querySelector(`[data-cal-print="${st.layout}"]`).content.firstElementChild.cloneNode(true);
         out.dataset.paper = st.paper;
+        // each page in its own "pc-sheet": on paper the page takes its height from the room that sheet really has, so
+        // a browser that prints on another paper or with its own margins still gets one page per sheet (the view's styles)
+        [...out.children].forEach((pg) => {
+            const sheet = document.createElement('div');
+            sheet.className = 'pc-sheet';
+            pg.replaceWith(sheet);
+            sheet.append(pg);
+        });
         return out;
     };
     document.fonts?.load?.('400 1em Galada', 'বৈশাখ').catch(() => {});
