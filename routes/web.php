@@ -151,6 +151,17 @@ Route::controller(\App\Http\Controllers\PrintablesController::class)->group(func
         Route::get('/'.$classic, 'classic')->defaults('slug', $classic);
     }
 });
+// First Lines: the English daily game of opening lines (App\Support\FirstLines). Its small POST is in bootstrap/app.php (no session).
+Route::controller(\App\Http\Controllers\FirstLinesController::class)->group(function () {
+    Route::get('/first-lines', 'today')->name('first-lines');
+    Route::get('/first-lines/{number}', 'past')->where('number', '[0-9]+');
+    Route::get('/first-lines/{number}/data', 'data')->where('number', '[0-9]+');
+});
+// Free printable activity packs in English (App\Support\ActivityPacks): one fixed address per occasion and a hub
+Route::get('/'.\App\Support\ActivityPacks::HUB, [\App\Http\Controllers\ActivityPacksController::class, 'hub'])->name('packs');
+foreach (\App\Support\ActivityPacks::slugs() as $pack) {   // one fixed address each: a '/{slug}' here would replace the pieces' own route
+    Route::get('/'.$pack, [\App\Http\Controllers\ActivityPacksController::class, 'show'])->defaults('slug', $pack);
+}
 // Gitanjali study pages, in English: Tagore's own 1912 text (App\Support\Gitanjali). '/tagore' is reserved from pieces.
 Route::get('/tagore/gitanjali', [\App\Http\Controllers\TagoreController::class, 'index'])->name('gitanjali');
 Route::get('/tagore/gitanjali/{slug}', [\App\Http\Controllers\TagoreController::class, 'show'])->whereIn('slug', \App\Support\Gitanjali::slugs())->name('gitanjali.poem');

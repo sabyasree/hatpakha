@@ -71,6 +71,13 @@ final class Printables
             'what' => 'Type your words and print a word search puzzle, easy to hard, with its answer key.',
             'group' => 'Games',
         ],
+        // The daily game of opening lines (App\Support\FirstLines): its own controller and view, listed here so the hub, the sitemap and the reserved addresses know it
+        'first-lines' => [
+            'name' => 'First Lines: the Daily Opening-Line Game',
+            'short' => 'First Lines',
+            'what' => 'A new puzzle every day: read the opening line of a classic book and name the book in five guesses, with a clue after each miss.',
+            'group' => 'Games',
+        ],
         // D432 (owner, after the Keyword Planner check of 15 Dec 2026): themed bingo pages, raffle tickets, seating charts
         'bridal-shower-bingo' => [
             'name' => 'Bridal Shower Bingo',
@@ -692,7 +699,8 @@ final class Printables
             array_map(fn ($y) => self::url('printable-calendar-'.$y), self::YEARS),
             array_map(fn ($y) => self::url('federal-holidays-'.$y), self::YEARS),
             array_map(fn ($p) => self::url($p[2]), array_values(array_filter(self::monthPages(), fn ($p) => sprintf('%d-%02d', $p[0], $p[1]) >= $now->format('Y-m')))),
-            array_map(fn ($s) => self::url($s), Classics::slugs()));
+            array_map(fn ($s) => self::url($s), Classics::slugs()),
+            FirstLines::sitemapUrls());   // the game's past puzzles (/first-lines/12/); today's page is in LIST
     }
 
     /**

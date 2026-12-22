@@ -5,7 +5,7 @@
     $P = \App\Support\Printables::class;
     $popular = ['bingo-card-generator' => 'Numbers or your own words', 'raffle-ticket-generator' => 'Numbered, with a stub', 'printable-calendar' => 'A year or a month a page', 'seating-chart-maker' => 'Rows or groups, mixed at random'];
     // the groups in the order people look for them (the Keyword Planner check of 15 Dec 2026: games and events lead)
-    $order = ['Games' => 'Bingo, word search', 'South Asian celebrations' => 'Bingo for weddings and festivals', 'Holidays and seasons' => 'Bingo for the year\'s occasions', 'Parties and gatherings' => 'Bingo for showers, reunions and groups', 'Classroom bingo' => 'Reading, math and first words', 'School' => 'Grades and classrooms', 'Calendars' => 'With US holidays', 'Events' => 'Raffles and parties', 'Kids' => 'Worksheets', 'Everyday' => 'Photos', 'Reading' => 'Study guides'];
+    $order = ['Games' => 'A daily book game, bingo, word search', 'South Asian celebrations' => 'Bingo for weddings and festivals', 'Holidays and seasons' => 'Bingo for the year\'s occasions', 'Parties and gatherings' => 'Bingo for showers, reunions and groups', 'Classroom bingo' => 'Reading, math and first words', 'School' => 'Grades and classrooms', 'Calendars' => 'With US holidays', 'Events' => 'Raffles and parties', 'Kids' => 'Worksheets', 'Everyday' => 'Photos', 'Reading' => 'Study guides'];
     $groups = collect($P::LIST)->groupBy('group', true)->sortBy(fn ($v, $g) => array_search($g, array_keys($order), true) === false ? 99 : array_search($g, array_keys($order), true));
     $id = fn ($g) => 'g-'.\Illuminate\Support\Str::slug($g);
 @endphp
@@ -32,6 +32,18 @@
                 @foreach ($popular as $s => $line)
                     @php($t = $P::LIST[$s])
                     <li data-tl-item data-words="{{ strtolower($t['name'].' '.$t['short'].' '.$t['what']) }}"><a href="{{ $P::link($s) }}"><x-tool.picture :slug="$s" /><b>{{ $t['short'] }}</b><span>{{ $line }}</span></a></li>
+                @endforeach
+            </ul>
+        </section>
+
+        {{-- the activity packs (App\Support\ActivityPacks): sheets to do with a pencil and crayons, one pack per occasion --}}
+        <section class="tl-group" id="g-activity-packs" aria-labelledby="g-activity-packs-h" data-tl-group>
+            <h2 class="tl-group-h" id="g-activity-packs-h">Activity packs <small>Word search, maze and coloring sheets for each occasion</small></h2>
+            <ul class="tl-chiplinks" aria-label="Activity packs by occasion">
+                <li data-tl-item data-words="activity packs sheets kids word search maze color by number coloring"><a href="{{ \App\Support\ActivityPacks::url() }}">All activity packs</a></li>
+                @foreach (\App\Support\ActivityPacks::slugs() as $packSlug)
+                    @php($pack = \App\Support\ActivityPacks::load($packSlug))
+                    <li data-tl-item data-words="{{ strtolower($pack['name'].' activity sheets pack word search maze coloring') }}"><a href="{{ \App\Support\ActivityPacks::url($packSlug) }}">{{ $pack['name'] }}</a></li>
                 @endforeach
             </ul>
         </section>

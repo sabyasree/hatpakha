@@ -767,7 +767,9 @@ const ownTools = {
     passport: () => import('./tools/passport-page.js'),
     bingo: () => import('./tools/bingo-page.js'),
     'word-search': () => import('./tools/word-search-page.js'),
+    pack: () => import('./tools/pack-page.js'),   // the activity packs (/valentines-day-activities/ and the rest)
     'classic-quiz': () => import('./tools/classic-quiz.js'),
+    'first-lines': () => import('./tools/first-lines-page.js'),   // the English daily game /first-lines/
     // D432
     raffle: () => import('./tools/raffle-page.js'),
     seating: () => import('./tools/seating-page.js'),

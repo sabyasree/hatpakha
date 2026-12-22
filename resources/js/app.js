@@ -570,7 +570,7 @@ let hpWelcomeDue = false;
     hpStore.set('hp.w.views', String(views));
     const p = location.pathname;
     if (views < 2 || Number(hpStore.get('hp.w.views') || 0) !== views) return;   // the first page, or a browser that keeps nothing (it would repeat)
-    if (document.querySelector('[data-reading]') || /^\/(submit|login|register|forgot-password|account|adda|boi|kolom|app)(\/|$)/.test(p) || (p.startsWith('/khela/') && !p.startsWith('/khela/aaj'))) return;
+    if (document.querySelector('[data-reading]') || /^\/(submit|login|register|forgot-password|account|adda|boi|kolom|app|first-lines)(\/|$)/.test(p) || (p.startsWith('/khela/') && !p.startsWith('/khela/aaj'))) return;
     hpWelcomeDue = true;
     const say = (name, item) => { try { window.gtag?.('event', name, item ? { item } : {}); } catch (e) { /* no analytics */ } };
     const done = (name, item) => { card.hidden = true; hpStore.set('hp.welcome', '1'); say(name, item); };
