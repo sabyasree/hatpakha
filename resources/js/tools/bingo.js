@@ -156,6 +156,10 @@ const SHEETS = {
     2: { cols: 2, rows: 1, land: true, margin: 8, titleH: 10, titlePt: 20, metaPt: 8 },
     4: { cols: 2, rows: 2, land: false, margin: 6, titleH: 8, titlePt: 15, metaPt: 8 },   // nothing printed under 8 pt but the credit
 };
+// Large print (for seniors and low-vision players): always one card to a page, the card as wide as the paper allows,
+// a bigger title and card number, and (in the page script) each word as big and bold as its own square takes.
+const LARGE = { cols: 1, rows: 1, land: false, margin: 4, titleH: 16, titlePt: 34, metaPt: 14 };
+export const LARGE_MIN_PT = 14;   // large print: no word smaller than this
 export const PER = [1, 2, 4];
 export const orientation = (per) => (SHEETS[per] ?? SHEETS[2]).land ? 'landscape' : 'portrait';
 
@@ -163,8 +167,8 @@ export const orientation = (per) => (SHEETS[per] ?? SHEETS[2]).land ? 'landscape
  * Where everything goes, in mm: the page, its slots (one card each, cut apart), and the card inside a slot:
  * a small meta line (set and card number), the title row, the B-I-N-G-O row and a grid of square cells.
  */
-export function cardLayout(paper, per, size = 5) {
-    const s = SHEETS[per] ?? SHEETS[2];
+export function cardLayout(paper, per, size = 5, large = false) {
+    const s = large ? LARGE : (SHEETS[per] ?? SHEETS[2]);
     let [W, H] = PAPER[paper] ?? PAPER.letter;
     if (s.land) [W, H] = [H, W];
     const slot = [W / s.cols, (H - FOOT) / s.rows];
@@ -176,7 +180,7 @@ export function cardLayout(paper, per, size = 5) {
     return {
         page: [W, H], cols: s.cols, rows: s.rows, land: s.land, per: s.cols * s.rows, slot, margin: s.margin,
         titleH: s.titleH, titlePt: s.titlePt, metaPt: s.metaPt, meta, head, grid, band: grid * BAND, cell: grid / size,
-        cardH: head + grid * (1 + BAND),
+        cardH: head + grid * (1 + BAND), large: Boolean(large),
     };
 }
 
@@ -207,12 +211,28 @@ export function fitSize(phrases, cell, measure, max = cell * 0.26) {
 }
 
 /** The phrases that cannot fit a cell even at 9 pt (the page warns about them; it never shrinks one cell on its own). */
-export function tooLong(phrases, cell, measure) {
+export function tooLong(phrases, cell, measure, minPt = MIN_PT) {
     const room = cell * 0.86;
-    const min = MIN_PT * PT;
+    const min = minPt * PT;
     return phrases.filter((p) => String(p).split(' ').some((w) => measure(w) * min > room)
         || lineCount(p, min, room, measure) > MAX_LINES);
 }
 
 /** "07" in "Card 07 of 20": the card number with as many digits as the number of cards. */
 export const cardNo = (n, total) => String(n).padStart(String(total).length, '0');
+
+// ---------- the online caller ("Call the game" on the page) ----------
+
+/** What the caller reads out, in the order of the caller's sheet: "B 1" … "O 75" (classic), or the words A to Z. */
+export function callItems(mode, words = []) {
+    if (mode !== 'words') return callerList('classic').flatMap(([l, nums]) => nums.map((n) => `${l} ${n}`));
+    return callerList('words', words)[0][1];
+}
+
+/** A game kept in the browser, read back safely: {sig, order, pos} with every item a short string, or null. */
+export function readGame(x) {
+    if (!x || typeof x !== 'object' || typeof x.sig !== 'string' || !Array.isArray(x.order)) return null;
+    if (!x.order.length || x.order.length > MAX_WORDS || !x.order.every((w) => typeof w === 'string' && w.length <= MAX_WORD + 2)) return null;
+    const pos = Number.isInteger(x.pos) ? Math.min(x.order.length, Math.max(0, x.pos)) : 0;
+    return { sig: x.sig, order: x.order.slice(), pos };
+}

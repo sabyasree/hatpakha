@@ -1,7 +1,7 @@
 // D393: the bingo card rules (resources/js/tools/bingo.js). Run: node tests/js/bingo.check.mjs → prints "ok".
 import {
     makeCards, parseWords, wordsNeeded, callerList, letterFor, signature, squares, rng, cardLayout, orientation, fitSize, tooLong, lineCount,
-    cardNo, PAPER, FOOT, PT, MIN_PT, BAND,
+    cardNo, PAPER, FOOT, PT, MIN_PT, BAND, LARGE_MIN_PT, callItems, readGame, shuffle,
 } from '../../resources/js/tools/bingo.js';
 
 const bad = [];
@@ -122,6 +122,40 @@ eq(fitSize(['x'.repeat(40)], 16.8, fake), MIN_PT * PT, 'never under 9 pt');
 eq(tooLong(['x'.repeat(40), 'Bib'], 16.8, fake), ['x'.repeat(40)], 'the long one is reported');
 eq(tooLong(phrases, cell, fake), [], 'the usual words fit 2 to a page');
 eq([cardNo(7, 20), cardNo(7, 100), cardNo(3, 9)], ['07', '007', '3'], 'card numbers');
+
+// large print: one card to a page whatever "cards per page" says, upright, on the page, with bigger squares, title and
+// card number than the ordinary 1-to-a-page card, for every card size and both papers
+for (const paper of ['letter', 'a4']) {
+    for (const size of [3, 4, 5]) {
+        const plain = cardLayout(paper, 1, size);
+        for (const per of [1, 2, 4]) {
+            const L = cardLayout(paper, per, size, true);
+            eq([L.per, L.land, L.large], [1, false, true], `${paper} large print: one upright card`);
+            eq(L.page, PAPER[paper], `${paper} large print page`);
+            ok(L.grid <= L.slot[0] - 2 * L.margin + 1e-9 && L.cardH <= L.slot[1] - 2 * L.margin + 1e-9, `${paper} ${size} large print card fits its page`);
+            ok(L.cell > plain.cell && L.titlePt > plain.titlePt && L.metaPt >= 12, `${paper} ${size} large print is bigger`);
+        }
+        eq(plain.large, false, 'not large unless asked');
+    }
+}
+ok(LARGE_MIN_PT > MIN_PT, 'large print has its own smallest size');
+eq(tooLong(['Grandmother'], 22, fake), [], 'fits at 9 pt');
+eq(tooLong(['Grandmother'], 22, fake, LARGE_MIN_PT), ['Grandmother'], 'but is too long to print large in that square');
+
+// the online caller: every number once with its letter, or every word once; a saved game is read back safely
+const nums = callItems('classic');
+eq(nums.length, 75, '75 numbers to call');
+eq([nums[0], nums[15], nums[74]], ['B 1', 'I 16', 'O 75'], 'with their letters');
+eq(new Set(nums).size, 75, 'each once');
+eq(callItems('words', ['Rattle', 'Bib', 'crib']), ['Bib', 'crib', 'Rattle'], 'the words of the list');
+const order = shuffle(nums, rng(5));
+eq(order.slice().sort(), nums.slice().sort(), 'a shuffle keeps every one, once');
+ok(order.join() !== nums.join(), 'and mixes them');
+eq(readGame({ sig: 'a', order: ['x', 'y'], pos: 1 }), { sig: 'a', order: ['x', 'y'], pos: 1 }, 'a saved game');
+eq(readGame({ sig: 'a', order: ['x', 'y'], pos: 9 }).pos, 2, 'never past the end');
+eq(readGame({ sig: 'a', order: ['x', 'y'], pos: -3 }).pos, 0, 'never before the start');
+for (const junk of [null, 'x', 7, {}, { sig: 'a', order: [] }, { sig: 'a', order: 'xy' }, { sig: 1, order: ['x'] }, { sig: 'a', order: ['x', 5] },
+    { sig: 'a', order: ['x'.repeat(99)] }, { sig: 'a', order: Array(301).fill('x') }]) eq(readGame(junk), null, 'junk in storage is dropped');
 
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('ok');

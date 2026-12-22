@@ -20,6 +20,20 @@ final class PinterestPrintables
 
     public const GAP_DAYS = 45;
 
+    /** The months a themed bingo page is pinned first (two months ahead of its day, through the day itself). */
+    public const BINGO_SEASON = [
+        'christmas-bingo' => [10, 11, 12], 'winter-bingo' => [11, 12, 1], 'new-years-eve-bingo' => [11, 12],
+        'valentines-bingo' => [12, 1, 2], '100-days-of-school-bingo' => [12, 1, 2], 'lunar-new-year-bingo' => [12, 1, 2], 'mardi-gras-bingo' => [12, 1, 2],
+        'football-bingo' => [12, 1, 2, 9, 10], 'kindness-bingo' => [12, 1, 2], 'ramadan-bingo' => [12, 1, 2],
+        'st-patricks-day-bingo' => [1, 2, 3], 'holi-bingo' => [1, 2, 3], 'eid-bingo' => [1, 2, 3],
+        'easter-bingo' => [2, 3, 4], 'spring-bingo' => [2, 3, 4], 'earth-day-bingo' => [2, 3, 4],
+        'mothers-day-bingo' => [3, 4, 5], 'cinco-de-mayo-bingo' => [3, 4, 5], 'bridal-shower-bingo' => [3, 4, 5],
+        'graduation-bingo' => [4, 5, 6], 'fathers-day-bingo' => [4, 5, 6], 'end-of-year-bingo' => [4, 5, 6], 'summer-reading-bingo' => [4, 5, 6],
+        'fourth-of-july-bingo' => [5, 6, 7], 'summer-bingo' => [5, 6, 7], 'road-trip-bingo' => [5, 6, 7], 'camping-bingo' => [5, 6, 7], 'family-reunion-bingo' => [5, 6, 7],
+        'back-to-school-bingo' => [6, 7, 8], 'fall-bingo' => [8, 9, 10], 'halloween-bingo' => [8, 9, 10], 'durga-puja-bingo' => [8, 9, 10], 'navratri-bingo' => [8, 9, 10],
+        'diwali-bingo' => [9, 10, 11], 'thanksgiving-bingo' => [9, 10, 11],
+    ];
+
     /** key (the page's address without slashes) => [pin title, description, months in season] */
     public static function pages(?\DateTimeInterface $now = null): array
     {
@@ -37,6 +51,12 @@ final class PinterestPrintables
             'classic-poems-and-stories' => ['Classic Poems & Short Stories: Free Study Guides', 'Full text of Frost, Poe, Chopin, O. Henry and Jack London, with summaries, line-by-line meaning, questions and answers, quizzes and printable worksheets.', [9, 10, 11, 1, 2, 3, 4]],
             'free-printables' => ['Free Printables for Home & School', 'Printable calendars with US holidays, GPA calculators, name tracing worksheets, bingo cards, word searches, a passport photo maker and study guides.', []],
         ];
+        // D457: every themed bingo page, pinned from about two months before its season (Pinterest's own advice); a theme
+        // with no season waits its turn with the rest. Eid, Ramadan and Holi move each year: revisit their months yearly.
+        foreach (Printables::BINGO_THEMES as $slug) {
+            $t = Printables::LIST[$slug];
+            $all[$slug] = ['Free Printable '.$t['name'].' Cards', $t['what'].' Change the words, print as many different cards as you need, with a caller\'s sheet. Free, no sign-up.', self::BINGO_SEASON[$slug] ?? []];
+        }
         foreach (Classics::slugs() as $slug) {
             $c = Classics::load($slug);
             $all[$slug] = [$c['title'].' by '.$c['author'].': Summary, Analysis & Quiz',

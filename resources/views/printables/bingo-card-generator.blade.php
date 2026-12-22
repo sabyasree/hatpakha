@@ -109,6 +109,10 @@
                 </div>
                 <p class="tl-hint -mt-2 mb-2">2 to a page prints sideways, one card on each half. 1 to a page gives big squares for young children.</p>
                 <div>
+                    {{-- large print: one card to a page, bigger and bolder; the caller's sheet too (bingo-page.js) --}}
+                    <x-tool.switch id="bg-large" label="Large print" hint="Bigger, bolder words and numbers, one card to a page. Easier to read for seniors and players with low vision." data-bg-large>
+                        <p data-bg-large-note class="tl-hint" hidden>Large print always prints 1 card to a page. For the biggest words, choose a 3 × 3 or 4 × 4 card.</p>
+                    </x-tool.switch>
                     <x-tool.switch id="bg-free" label="FREE square in the middle" hint="The centre square counts for every player." data-bg-free :checked="true">
                         <p data-bg-free-note class="tl-hint" hidden>A 4 × 4 card has no middle square, so it has no FREE square.</p>
                     </x-tool.switch>
@@ -121,11 +125,47 @@
             </x-tool.section>
         </x-tool.bench>
 
-        {{-- D432: the ready-made themes, so readers of any bingo page find them --}}
+        {{-- The caller on screen (bingo-page.js): the list above, shuffled once, one word at a time, for a TV or projector.
+             Under the print controls and before the reading part, so no ad stands beside its buttons. Nothing is sent anywhere. --}}
+        <section class="bc-caller print:hidden" aria-labelledby="bg-call-h">
+            <h2 class="tl-h2" id="bg-call-h">Call the game</h2>
+            <p class="bc-caller-lede">No slips to cut: this page calls the {{ $theme ? 'words' : 'numbers or words' }} above in a mixed-up order, one at a time. Press “Full screen” to show it on a TV or projector.</p>
+            <div class="bc-call-stage" data-bg-call-stage>
+                <p class="bc-call-count"><span class="sr-only">Called: </span><b data-bg-call-count>0 of 0</b></p>
+                <p class="bc-call-now" data-bg-call-now aria-live="polite" aria-atomic="true"></p>
+                <p class="bc-call-hint" data-bg-call-hint></p>
+                <div class="bc-call-btns">
+                    <button type="button" class="bc-call-next" data-bg-call-next>{{ $theme ? 'Next word' : 'Next number' }}</button>
+                    <button type="button" class="tl-textbtn" data-bg-call-reset>Start over</button>
+                    <button type="button" class="tl-textbtn" data-bg-call-full aria-pressed="false">Full screen</button>
+                </div>
+                <p class="bc-call-note" data-bg-call-note role="status"></p>
+                <div class="bc-call-called" data-bg-call-called hidden>
+                    <h3 id="bg-call-list-h">Already called</h3>
+                    <ul data-bg-call-list aria-labelledby="bg-call-list-h"></ul>
+                </div>
+            </div>
+            <p class="tl-hint bc-caller-foot">In full screen, the space bar or the right arrow key calls the next one. The game stays in this browser, so it is still here if the page reloads. Nothing is sent to us.</p>
+        </section>
+
+        {{-- D432: the ready-made themes, so readers of any bingo page find them. D457: with 71 themes, the tiles are the ones
+             nearest this page (its own group, or the most used on the generator); every theme is then a link, by group. --}}
+        @php
+            $PL = \App\Support\Printables::LIST;
+            $near = $theme
+                ? collect($themes)->filter(fn ($t) => $t !== $slug && $PL[$t]['group'] === $PL[$slug]['group'])->take(8)
+                : collect(['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo', 'human-bingo', 'music-bingo', 'birthday-bingo', 'senior-bingo'])->intersect($themes);
+            $byGroup = collect($themes)->reject(fn ($t) => $t === $slug)->groupBy(fn ($t) => in_array($PL[$t]['group'], ['Games', 'Events', 'School'], true) ? 'Popular' : $PL[$t]['group']);
+        @endphp
         <nav aria-labelledby="bg-themes" class="bc-themes print:hidden">
             <x-tool.related :heading="$theme ? 'More bingo themes' : 'Ready-made themes'" heading-id="bg-themes"
-                :items="collect($themes)->reject(fn ($t) => $t === $slug)->map(fn ($t) => ['slug' => $t, 'href' => \App\Support\Printables::url($t), 'name' => \App\Support\Printables::LIST[$t]['name'], 'what' => \App\Support\Printables::LIST[$t]['what']])
+                :items="$near->map(fn ($t) => ['slug' => $t, 'href' => \App\Support\Printables::url($t), 'name' => $PL[$t]['name'], 'what' => $PL[$t]['what']])
                     ->when($theme, fn ($c) => $c->push(['slug' => 'bingo-card-generator', 'href' => \App\Support\Printables::url('bingo-card-generator'), 'name' => 'Any words or numbers 1–75', 'what' => 'The bingo card generator: classic number bingo, or any word list of your own.']))->values()->all()" />
+            <h3 class="tl-h3 mt-6">All bingo themes</h3>
+            @foreach ($byGroup as $g => $ts)
+                <p class="tl-hint mt-3 font-bold">{{ $g }}</p>
+                <ul class="tl-jump" data-all-themes>@foreach ($ts as $t)<li><a href="{{ \App\Support\Printables::url($t) }}">{{ $PL[$t]['short'] }}</a></li>@endforeach</ul>
+            @endforeach
         </nav>
 
         @include('printables.partials.guide', ['h1' => $theme['h1'] ?? 'Bingo Card Generator'])
