@@ -17,14 +17,20 @@ use Illuminate\Support\Facades\Cache;
  */
 final class PageSearch
 {
-    public const CACHE = 'search.pages.v2';
+    public const CACHE = 'search.pages.v3';
 
     public const SHOWN = 8;
 
-    /** Words people type that a page's own name and line do not carry. */
+    /**
+     * Words people type that a page's own name and line do not carry. The Bengali words are for a reader who searches
+     * the English pages in Bengali (UX review 2026-12-22: "ছোটদের" and "রং করা" found none of them).
+     */
     private const ALSO = [
-        'kids' => 'kids children child toddler preschool kindergarten printables worksheets coloring tracing',
-        'coloring-pages' => 'colouring color colour sheets pictures to color kids',
+        'kids' => 'kids children child toddler preschool kindergarten printables worksheets coloring tracing ছোটদের শিশু বাচ্চা ছাপার পাতা প্রিন্ট ওয়ার্কশিট',
+        'coloring-pages' => 'colouring color colour sheets pictures to color kids রং করা রং রঙ কালারিং ছবি আঁকা',
+        'bingo-card-generator' => 'বিঙ্গো',
+        'free-printables' => 'প্রিন্ট ছাপার পাতা',
+        'tracing-worksheets' => 'হাতের লেখা বোলানো অক্ষর লেখা',
         'multiplication-chart' => 'times table tables multiplication table',
         'tables-2-to-20' => 'multiplication tables times table pahada',
         'dot-to-dot-printables' => 'connect the dots join the dots',

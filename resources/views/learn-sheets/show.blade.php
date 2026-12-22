@@ -20,7 +20,10 @@
     @include('printables.partials.bar', ['slug' => $slug])
     <article class="tl-page" data-tool="learn-sheet" data-ln-family="{{ $family }}" data-ln-kind="{{ $K::kind($slug) }}" data-ln-slug="{{ $slug }}" data-ln-paper="{{ $p['country'] === 'in' ? 'a4' : 'letter' }}" lang="en">
         <x-side-ad :wide="true" />
-        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up.' : '')" />
+        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up.' : '')">
+            {{-- UX review 2026-12-22: the way to the next sheet, seen before the tool (the same link is repeated after it) --}}
+            <p class="tl-step"><a href="{{ $K::url($p['related'][0]) }}">Next: {{ $related[0]['short'] }} →</a></p>
+        </x-tool.head>
         <script type="application/json" data-ln-data>@json($K::forScript($p), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)</script>
 
         <x-tool.bench id="tool">

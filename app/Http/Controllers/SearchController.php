@@ -23,6 +23,12 @@ class SearchController extends Controller
         $q = trim(preg_replace('/\s+/u', ' ', mb_substr(strip_tags((string) $request->query('q', '')), 0, 80)));
         // C5: narrow by section and length, sort by newest or oldest (default: the best match first). GET only; results stay noindex.
         $filters = self::filters($request);
+        // UX review 2026-12-22: a search started from an English page stays English (the header's box sends en=1): English
+        // labels, menu and footer, and no magazine-only filters. The results are the same.
+        $english = $request->query('en') === '1';
+        if ($english) {
+            $filters = ['section' => null, 'length' => null, 'sort' => null];
+        }
         $posts = null;
         $authors = collect();
         $janun = collect();
@@ -70,7 +76,8 @@ class SearchController extends Controller
                         $q2->orWhereHas('authors', fn ($a) => $a->whereIn('authors.id', $writerIds));
                     }
                 })
-                ->when($filters['section'], fn ($x, $slug) => $x->whereHas('section', fn ($s) => $s->where('slug', $slug)))
+                ->when($filters['section'], fn ($x, $slug) => $x->whereHas('section', fn ($s) => $slug === \App\Support\EnglishHome::ALL
+                    ? $s->whereIn('slug', \App\Support\EnglishMenu::ENGLISH_SECTIONS) : $s->where('slug', $slug)))   // "English" is every English section
                 ->when($filters['length'] === 'short', fn ($x) => $x->where('reading_minutes', '<=', 5))
                 ->when($filters['length'] === 'long', fn ($x) => $x->where('reading_minutes', '>', 15))
                 ->when($filters['sort'] === 'new', fn ($x) => $x->latest('published_at'))
@@ -88,14 +95,16 @@ class SearchController extends Controller
                 }
             }
         }
-        $seo = new Seo(title: $q !== '' ? 'খুঁজুন: '.$q : 'খুঁজুন', canonical: Url::to('/search'), noindex: true);
+        $seo = $english
+            ? new Seo(title: ($q !== '' ? 'Search: '.$q : 'Search').' | Hatpakha', canonical: Url::to('/search'), noindex: true, lang: 'en')
+            : new Seo(title: $q !== '' ? 'খুঁজুন: '.$q : 'খুঁজুন', canonical: Url::to('/search'), noindex: true);
         $sections = \App\Models\Section::searchChoices();
 
         if ($posts instanceof \Illuminate\Contracts\Pagination\Paginator && $posts->count() >= 5) {
             \App\Support\Ads::allow();   // D111: only a real results page
         }
 
-        return view('search', compact('q', 'posts', 'authors', 'janun', 'pages', 'seo', 'suggest', 'filters', 'sections'));
+        return view('search', compact('q', 'posts', 'authors', 'janun', 'pages', 'seo', 'suggest', 'filters', 'sections', 'english'));
     }
 
     /** C5: the search filters from the query string; anything unknown is ignored. */

@@ -23,7 +23,7 @@ class PuzzlePagesController extends Controller
         $c = Printables::content($slug);
         $w = $c['words'];
         $url = PuzzlePages::url($slug);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], [$t['short'], $url]];
+        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', \App\Support\KidsHub::url()], [$t['short'], $url]];   // the bar lights Kids here, so the trail says so too
         $seo = new Seo(title: $w['title'], description: $w['description'], canonical: $url, usa: true,
             image: asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::webApp($t['name'], $url, $t['what'], '', 'en'), JsonLd::faq($c['faq'])]);

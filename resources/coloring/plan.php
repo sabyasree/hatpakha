@@ -235,7 +235,7 @@ return [
         ['Letter W', 'the capital and small letter W above a toy wagon carrying a ball and a block', '2-4'],
         ['Letter X', 'the capital and small letter X above a toy xylophone with two mallets', '2-4'],
         ['Letter Y', 'the capital and small letter Y above a ball of yarn with a loose thread', '2-4'],
-        ['Letter Z', 'the capital and small letter Z above a zipper half open on a piece of cloth', '2-4'],
+        ['Letter Z', 'the capital and small letter Z above a sitting zebra with stripes and a tail', '2-4'],
     ],
     'numbers' => [
         ['Number 1', 'the numeral 1 above exactly one balloon', '2-4'],

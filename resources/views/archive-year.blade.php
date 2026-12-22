@@ -5,7 +5,7 @@
 @php
     use App\Support\Bn;
     use App\Support\Url;
-    $tag = fn (?string $slug) => match ($slug) {
+    $tag = fn (?string $slug) => match (\App\Support\EnglishMenu::isEnglishSection($slug) ? 'english' : $slug) {
         'poetry' => 'bg-sky-tint text-sky-night',
         'short-stories' => 'bg-peach-light text-red-dark',
         'social' => 'bg-peach text-navy',

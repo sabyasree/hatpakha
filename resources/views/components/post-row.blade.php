@@ -11,7 +11,7 @@
         <x-title-card :post="$p" size="sm" class="h-[88px] w-[88px] flex-none !aspect-square !rounded-xl border-2 border-navy" />
     @endif
     <span class="min-w-0">
-        @if (\App\Support\Debut::is($p))<span class="mb-0.5 inline-block rounded-full border border-red bg-peach-light px-2 text-xs font-bold text-red-dark" data-debut>নতুন কলম</span>@endif
+        @if (\App\Support\Debut::is($p))<span class="mb-0.5 inline-block rounded-full border border-red bg-peach-light px-2 text-xs font-bold text-red-dark" data-debut>{{ \App\Support\EnglishMenu::isEnglishSection($p->section?->slug) ? 'New writer' : 'নতুন কলম' }}</span>@endif
         <span class="block font-serif text-[19px] font-bold leading-snug">{{ $p->title }}</span>
         @if ($first && $first !== $p->title)<span class="mt-0.5 line-clamp-2 font-serif text-[15px] leading-snug text-ink2">{{ $first }}</span>@endif
         <span class="mt-0.5 block text-base text-ink2">{{ $meta ?? (($p->authors->first()?->publicName() ?? '').($p->published_at ? ' · '.\App\Support\Bn::num((string) $p->published_at->year) : '')) }}</span>

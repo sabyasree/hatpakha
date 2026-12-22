@@ -27,7 +27,7 @@ class HomeController extends Controller
             // English or a serial episode out of order.
             $kind = ['poem', 'story', 'prose'][(int) now('Asia/Kolkata')->dayOfYear % 3];
             $pool = fn (string $kind) => $base()->where('language', 'bn')->whereNull('serial_id')
-                ->whereHas('section', fn ($q) => $q->whereNotIn('slug', ['chhotoder', 'editorial', 'english']))
+                ->whereHas('section', fn ($q) => $q->whereNotIn('slug', ['chhotoder', 'editorial', ...\App\Support\EnglishMenu::ENGLISH_SECTIONS]))
                 ->when($kind === 'poem', fn ($q) => $q->where('format', 'poem'))
                 ->when($kind === 'story', fn ($q) => $q->where('format', '!=', 'poem')->whereHas('section', fn ($s) => $s->where('slug', 'short-stories')))
                 ->when($kind === 'prose', fn ($q) => $q->where('format', '!=', 'poem')->whereHas('section', fn ($s) => $s->where('slug', '!=', 'short-stories')))

@@ -10,5 +10,6 @@
     :items="collect(array_slice(\App\Support\Tools::others($slug), 0, 4, true))->map(fn ($t, $s) => ['slug' => $s, 'href' => \App\Support\ToolsEnglish::has($s) ? \App\Support\ToolsEnglish::url($s) : \App\Support\Tools::url($s), 'name' => ucfirst($t['en']), 'what' => $t['name']])->values()->all()" />
 @else
 <x-tool.related heading="আরও বাংলা টুল" :all="\App\Support\Tools::url()" all-label="সব বাংলা টুল দেখুন →"
-    :items="collect(array_slice(\App\Support\Tools::others($slug), 0, 4, true))->map(fn ($t, $s) => ['slug' => $s, 'href' => \App\Support\Tools::url($s), 'name' => $t['name'], 'what' => $t['what']])->values()->all()" />
+    :items="collect(array_slice(\App\Support\Tools::others($slug), 0, 4, true))->map(fn ($t, $s) => ['slug' => $s, 'href' => \App\Support\Tools::url($s), 'name' => $t['name'], 'what' => $t['what']])->values()
+        ->when($slug === 'bangla-handwriting-sheet', fn ($c) => $c->prepend(['slug' => 'bengali-alphabet', 'href' => \App\Support\TracingSheets::url(\App\Support\TracingSheets::BENGALI_BN), 'name' => 'বাংলা বর্ণমালা লেখার পাতা', 'what' => 'স্বরবর্ণ, ব্যঞ্জনবর্ণ, সংখ্যা: ফুটকি ধরে লেখা'])->take(4))->all()" />
 @endif

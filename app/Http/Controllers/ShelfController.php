@@ -62,7 +62,7 @@ class ShelfController extends Controller
     public static function shortQuery()
     {
         return Post::published()->where('noindex', false)->where('reading_minutes', '<=', 5)->where('format', '!=', 'poem')
-            ->whereDoesntHave('section', fn ($q) => $q->whereIn('slug', ['editorial', 'english']));
+            ->whereDoesntHave('section', fn ($q) => $q->whereIn('slug', ['editorial', ...\App\Support\EnglishMenu::ENGLISH_SECTIONS]));
     }
 
     /**

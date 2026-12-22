@@ -57,6 +57,12 @@
 .cl-download:hover { background: var(--color-sky-night); }
 .cl-download:focus-visible, .cl-actions .tl-print:focus-visible { outline: 3px solid var(--color-sky-light); outline-offset: 3px; }
 @media (max-width: 479px) { .cl-actions > * { flex: 1 1 100%; } }
+/* the picture before and after this one in its set */
+.cl-step { display: flex; justify-content: space-between; gap: 12px; width: min(100%, 560px); }
+.cl-step a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font: 700 1rem/1.2 var(--font-display); text-decoration: underline; text-decoration-color: var(--color-sky-light); text-underline-offset: 5px; }
+.cl-step a:hover { text-decoration-color: #fff; }
+.cl-step a:focus-visible { outline: 3px solid var(--color-sky-light); outline-offset: 3px; }
+.cl-step-next { margin-left: auto; text-align: right; }
 .cl-about { max-width: 68ch; }
 .cl-about p { margin: 0 0 var(--tl-s3); line-height: 1.65; }
 .cl-about .cl-credit { font-size: var(--tl-hint); color: var(--color-ink2); }

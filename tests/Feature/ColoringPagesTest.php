@@ -630,6 +630,40 @@ class ColoringPagesTest extends TestCase
         $this->get('/coloring-pages/alphabet/?page=abc')->assertNotFound();
     }
 
+    /** UX review 2026-12-22: Number 10 came second (after 1) and a picture had no way to the next one. */
+    public function test_numbers_are_in_counting_order_and_a_picture_leads_to_the_one_before_and_after(): void
+    {
+        $this->approved('numbers', 10);
+        $html = $this->get('/coloring-pages/numbers/')->assertOk()->getContent();
+        preg_match_all('~<a href="[^"]*/coloring-pages/numbers/number-(\d+)-coloring-page/" class="cl-tile"~', $html, $m);
+        $this->assertSame(array_map('strval', range(1, 10)), $m[1]);
+        $this->assertSame('number-1-coloring-page', ColoringPages::covers(['numbers'])['numbers']->slug);
+        $locs = array_values(array_filter(array_column(ColoringPages::sitemap(), 'loc'), fn ($l) => str_contains($l, '/numbers/number-')));
+        $this->assertStringContainsString('number-2-', $locs[1]);
+        $this->assertStringContainsString('number-10-', $locs[9]);
+
+        $step = fn (string $slug) => (preg_match('~<nav class="cl-step".*?</nav>~s', $this->get('/coloring-pages/numbers/'.$slug.'/')->assertOk()->getContent(), $n) ? $n[0] : '');
+        $two = $step('number-2-coloring-page');
+        $this->assertMatchesRegularExpression('~<a href="[^"]*/number-1-coloring-page/" class="cl-step-prev"><span aria-hidden="true">← </span><span class="tl-sr">Previous: </span>Number 1</a>~', $two);
+        $this->assertMatchesRegularExpression('~<a href="[^"]*/number-3-coloring-page/" class="cl-step-next"><span class="tl-sr">Next: </span>Number 3<span aria-hidden="true"> →</span></a>~', $two);
+        $this->assertStringContainsString('/number-10-coloring-page/', $step('number-9-coloring-page'));
+        $one = $step('number-1-coloring-page');
+        $this->assertStringNotContainsString('cl-step-prev', $one, 'the first has no Previous');
+        $this->assertStringContainsString('/number-2-coloring-page/', $one);
+        $ten = $step('number-10-coloring-page');
+        $this->assertStringContainsString('/number-9-coloring-page/', $ten);
+        $this->assertStringNotContainsString('cl-step-next', $ten, 'the last has no Next');
+        // under the buttons, inside the picture's box, and before the first ad
+        $page = $this->get('/coloring-pages/numbers/number-2-coloring-page/')->getContent();
+        $this->assertLessThan(strpos($page, 'data-cl-step'), strpos($page, 'data-cl-download'));
+        $this->assertLessThan(strpos($page, 'class="cl-about"'), strpos($page, 'data-cl-step'));
+
+        // the letters keep the plan's order, A to Z
+        $this->approved('alphabet', 26);
+        preg_match_all('~/coloring-pages/alphabet/letter-([a-z])-coloring-page/" class="cl-tile"~', $this->get('/coloring-pages/alphabet/')->getContent(), $a);
+        $this->assertSame(range('a', 'x'), $a[1]);
+    }
+
     public function test_the_sitemap_has_listed_categories_and_their_pictures_with_the_image(): void
     {
         $animals = $this->approved('animals', 4);

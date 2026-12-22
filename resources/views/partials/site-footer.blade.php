@@ -42,9 +42,10 @@
     ];
     // D375b: the English page in the bottom line, unless পড়ুন already has the English section
     if (! collect($groups['পড়ুন'])->contains(fn ($l) => ($l[2] ?? 'bn') === 'en')) {
-        $legal[] = ['English', $U('/category/english'), 'en'];
+        $legal[] = ['English', \App\Support\EnglishMenu::englishHome(), 'en'];
     }
     $legal[] = ['Free printables', \App\Support\Printables::url(), 'en'];   // D393: the English printables, for the USA
+    $legal[] = ['Kids printables', \App\Support\KidsHub::url(), 'en'];   // UX review 2026-12-22: the two English doors together
     $icons = [
         'facebook' => ['ফেসবুকে', '<path fill="currentColor" stroke="none" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/>'],
         'instagram' => ['ইনস্টাগ্রামে', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>'],

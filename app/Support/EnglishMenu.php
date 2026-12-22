@@ -34,14 +34,44 @@ final class EnglishMenu
     private const KIDS_MAX = 10;
 
     /**
-     * The footer's "Kids and classroom" column after "Everything for kids": the first five that open today. The mazes and
-     * color by number keep the place they had on every English page (PuzzlePagesTest); the ones after them are stand-ins.
+     * The footer's "Kids and classroom" column after "Everything for kids" (UX review 2026-12-22: the families a parent
+     * looks for by name, in the order of the Kids menu; before this the column had five and left out tracing, maths and
+     * charts). The column holds KIDS_FOOT_MAX links at most; a page that does not open today is left out, so the last
+     * ones are stand-ins.
      */
     private const KIDS_FOOT = [
-        ['Coloring pages', '/coloring-pages'], ['Preschool worksheets', '/preschool-worksheets'], ['Kindergarten worksheets', '/kindergarten-worksheets'],
-        ['Printable mazes', '/printable-mazes'], ['Color by number', '/color-by-number'],
-        ['Tracing worksheets', '/tracing-worksheets'], ['Teacher printables', '/teacher-printables'], ['Activity packs', '/printable-activities'], ['Name tracing worksheets', '/name-tracing-worksheet'],
+        ['Coloring pages', '/coloring-pages'], ['Tracing worksheets', '/tracing-worksheets'], ['Math worksheets', '/math-worksheets-for-kids'],
+        ['Reward charts', '/reward-chart-printable'], ['Activity packs', '/printable-activities'], ['Preschool worksheets', '/preschool-worksheets'],
+        ['Printable mazes', '/printable-mazes'], ['Color by number', '/color-by-number'],   // these two keep their place on every English page (PuzzlePagesTest)
+        ['Kindergarten worksheets', '/kindergarten-worksheets'], ['Teacher printables', '/teacher-printables'], ['Name tracing worksheets', '/name-tracing-worksheet'],
     ];
+
+    /** The most links the footer's Kids column may hold, "Everything for kids" counted. */
+    public const KIDS_FOOT_MAX = 9;
+
+    /**
+     * Where English writing lives. The front door is the English home page /english/ (App\Support\EnglishHome, owner
+     * 2026-12-22: "Build the English home page with poems, stories, essays… I am planning to put more sections for
+     * English"). "english" is the section every English piece is listed in (/category/english/, "All English writing");
+     * the others are its kinds, each with its own page. Every link to "the English pages" and every "is this an English
+     * section?" question goes through here: a new English section is a slug added to ENGLISH_SECTIONS (and to
+     * EnglishHome::KINDS when the home page gets a block for it).
+     */
+    public const ENGLISH_SECTIONS = ['english', 'english-poems', 'english-stories', 'english-essays'];
+
+    public const ENGLISH_HOME = '/english';
+
+    /** The address of the English pages' front door (see ENGLISH_HOME). */
+    public static function englishHome(): string
+    {
+        return Url::to(self::ENGLISH_HOME);
+    }
+
+    /** Is this section's writing English? */
+    public static function isEnglishSection(?string $slug): bool
+    {
+        return $slug !== null && in_array($slug, self::ENGLISH_SECTIONS, true);
+    }
 
     /** Does this path open a page of its own today? A hub of the children's section is a page only once it has enough in it. */
     public static function live(string $path): bool
@@ -173,7 +203,16 @@ final class EnglishMenu
             return false;
         }
 
-        return str_starts_with((string) $seo->lang, 'en') || $request->is('category/english', 'category/english/*');
+        if (str_starts_with((string) $seo->lang, 'en')) {
+            return true;
+        }
+        foreach (self::ENGLISH_SECTIONS as $slug) {
+            if ($request->is('category/'.$slug, 'category/'.$slug.'/*')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -186,14 +225,22 @@ final class EnglishMenu
         $short = fn (string $name) => trim((string) preg_split('/[,(]/', $name)[0]);
 
         return [
-            'english' => ['label' => 'Hatpakha in English', 'href' => $U('/category/english'), 'on' => ['category/english*']],
+            'english' => ['label' => 'Hatpakha in English', 'href' => self::englishHome(), 'on' => [trim(self::ENGLISH_HOME, '/'), ...array_map(fn ($s) => 'category/'.$s, self::ENGLISH_SECTIONS), ...array_map(fn ($s) => 'category/'.$s.'/*', self::ENGLISH_SECTIONS)]],
             'gitanjali' => ['label' => 'Gitanjali', 'href' => Gitanjali::url(), 'on' => ['tagore/*']],
             'classics' => ['label' => 'Classic poems and stories', 'href' => Printables::url('classic-poems-and-stories'), 'on' => []],
             'learn' => ['label' => 'Learn Bengali', 'href' => $U('/janun/learn-bengali/english'), 'on' => ['janun/learn-bengali*']],
             'name' => ['label' => 'Your name in Bengali', 'href' => $U('/your-name-in-bengali'), 'on' => ['your-name-in-bengali']],
             'tools' => ['label' => 'Bengali tools', 'href' => ToolsEnglish::url(ToolsEnglish::SLUGS[0]), 'on' => ['*/en'],
                 'links' => array_map(fn ($s) => [ucfirst($short(Tools::LIST[$s]['en'])), ToolsEnglish::url($s), $s], ToolsEnglish::SLUGS)],
-            'printables' => ['label' => 'Free printables', 'href' => Printables::url(), 'on' => []],
+            // UX review 2026-12-22: the children's section had no door from the English magazine pages. An eighth top
+            // item does not fit (BAR_MAX), so "Free printables" opens a short list that names it.
+            'printables' => ['label' => 'Free printables', 'href' => Printables::url(), 'on' => [], 'links' => [
+                ['All free printables', Printables::url(), null],
+                ...(self::KIDS_HOME && self::live(self::KIDS_HOME) ? [['Kids printables', Url::to(self::KIDS_HOME), trim(self::KIDS_HOME, '/')]] : []),
+                ...self::open([['Coloring pages', '/coloring-pages']], 1),
+                ['Bingo cards', Printables::url('bingo-card-generator'), 'bingo-card-generator'],
+                ['Printable calendar', Printables::url('printable-calendar'), 'printable-calendar'],
+            ]],
         ];
     }
 
@@ -229,18 +276,18 @@ final class EnglishMenu
         $U = fn (string $p) => Url::to($p);
 
         return [
-            'Printables' => [['All free printables', $P::url()], ['Activity packs', ActivityPacks::url()], ['Raffle tickets', $P::url('raffle-ticket-generator')],
+            'Printables' => [['All free printables', $P::url()], ['Raffle tickets', $P::url('raffle-ticket-generator')],
                 ['Seating chart maker', $P::url('seating-chart-maker')], ['Passport photo 2x2', $P::url('passport-photo-2x2')], ['First Lines: daily book game', $P::url('first-lines')]],
             'Bingo and party' => [['Bingo cards', $P::url('bingo-card-generator')], ['Bridal shower bingo', $P::url('bridal-shower-bingo')], ['Baby shower bingo', $P::url('baby-shower-bingo')],
                 ['Christmas bingo', $P::url('christmas-bingo')], ['Classroom bingo', $P::url('classroom-bingo')], ['Music bingo', $P::url('music-bingo')]],
             'Kids and classroom' => (function () {
                 $home = self::KIDS_HOME && self::live(self::KIDS_HOME) ? [['Everything for kids', Url::to(self::KIDS_HOME)]] : [];
 
-                return [...$home, ...array_map(fn ($l) => [$l[0], $l[1]], self::open(self::KIDS_FOOT, 6 - count($home)))];
+                return [...$home, ...array_map(fn ($l) => [$l[0], $l[1]], self::open(self::KIDS_FOOT, self::KIDS_FOOT_MAX - count($home)))];
             })(),
             'Calendars and school' => [['Printable calendar', $P::url('printable-calendar')], ['Federal holidays', $P::link('federal-holidays')], ['High school GPA', $P::url('high-school-gpa-calculator')],
                 ['College GPA', $P::url('college-gpa-calculator')], ['Final grade calculator', $P::url('final-grade-calculator')], ['Classic poems and stories', $P::url('classic-poems-and-stories')]],
-            'Hatpakha' => [['Hatpakha in English', $U('/category/english')], ['Tagore\'s Gitanjali', Gitanjali::url()], ['Learn Bengali', $U('/janun/learn-bengali/english')],
+            'Hatpakha' => [['Hatpakha in English', self::englishHome()], ['Tagore\'s Gitanjali', Gitanjali::url()], ['Learn Bengali', $U('/janun/learn-bengali/english')],
                 ['Your name in Bengali', $U('/your-name-in-bengali')], ['Bengali writing tools', Tools::url()], ['Contact us', $U('/contact-us')]],
         ];
     }

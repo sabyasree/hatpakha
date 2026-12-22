@@ -314,7 +314,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    <p class="mt-3 text-base text-ink2">বইয়ের তথ্য লেখকের দেওয়া; সম্পাদক লিংক মিলিয়ে দেখেছেন।</p>
+                    <p class="mt-3 text-base text-ink2">বইয়ের তথ্য লেখকের দেওয়া।</p>
                 @endif
 
                 @if ($elsewhere->isNotEmpty())
@@ -327,7 +327,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    <p class="mt-3 text-base text-ink2">লেখকের দেওয়া তথ্য; সম্পাদক লিংক মিলিয়ে দেখেছেন।</p>
+                    <p class="mt-3 text-base text-ink2">লেখকের দেওয়া তথ্য।</p>
                 @endif
                 @if ($books->isEmpty() && ! $citations && $elsewhere->isEmpty())
                     <p class="mt-3 text-ink2">এখনও কিছু যোগ হয়নি।</p>

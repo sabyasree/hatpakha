@@ -234,10 +234,26 @@ final class ColoringPages
         return array_merge(...$out);
     }
 
+    /**
+     * Pictures in the order a reader expects: by address, with numbers counted as numbers (Number 1, 2, … 10, not
+     * 1, 10, 2; UX review 2026-12-22). The letters A to Z come out in the plan's order by the same rule. Done in PHP,
+     * so MySQL and SQLite cannot disagree.
+     */
+    public static function inOrder(Collection $pictures): Collection
+    {
+        return $pictures->sort(fn (ColoringPage $a, ColoringPage $b) => strnatcmp($a->slug, $b->slug))->values();
+    }
+
+    /** Every published picture of a category, in the reader's order (inOrder). */
+    public static function ordered(string $category): Collection
+    {
+        return self::inOrder(ColoringPage::approved()->inCategory($category)->get());
+    }
+
     /** The picture a category's tile shows: its first approved one (by address, so it does not change from day to day). */
     public static function covers(array $categories): Collection
     {
-        return ColoringPage::approved()->whereIn('category', $categories)->orderBy('slug')->get()->groupBy('category')->map->first();
+        return ColoringPage::approved()->whereIn('category', $categories)->get()->groupBy('category')->map(fn (Collection $set) => self::inOrder($set)->first());
     }
 
     /** The categories the hub groups under each heading: group => [slug, ...], only listed ones. */
@@ -264,7 +280,8 @@ final class ColoringPages
         if ($listed === []) {
             return [];
         }
-        $pics = ColoringPage::approved()->whereIn('category', array_keys($listed))->orderBy('category')->orderBy('slug')->get();
+        $pics = ColoringPage::approved()->whereIn('category', array_keys($listed))->get()
+            ->sort(fn (ColoringPage $a, ColoringPage $b) => strcmp($a->category, $b->category) ?: strnatcmp($a->slug, $b->slug))->values();
         $out = [['loc' => self::url(), 'lastmod' => $pics->max('approved_at'), 'image' => null]];
         foreach (array_keys($listed) as $slug) {
             $out[] = ['loc' => self::url($slug), 'lastmod' => $pics->where('category', $slug)->max('approved_at'), 'image' => null];

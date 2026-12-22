@@ -89,6 +89,13 @@ class KidsFindabilityTest extends TestCase
             $this->assertSame([], array_filter($row, fn ($v) => ! is_scalar($v)));
         }
         $this->assertSame('/bijoy-converter/', parse_url(PageSearch::find('বিজয়')[0]['url'], PHP_URL_PATH), 'The Bengali tools are found too, in Bengali');
+        // UX review 2026-12-22: a reader who searches the English pages in Bengali finds them
+        foreach (['ছোটদের' => '/kids/', 'বাচ্চা' => '/kids/', 'রং করা' => '/coloring-pages/', 'রঙ' => '/coloring-pages/', 'কালারিং' => '/coloring-pages/', 'বিঙ্গো' => '/bingo-card-generator/',
+            'ছাপার পাতা' => '/free-printables/', 'প্রিন্ট' => '/kids/', 'অক্ষর লেখা' => '/tracing-worksheets/', 'হাতের লেখা' => '/tracing-worksheets/'] as $q => $path) {
+            $this->assertContains($path, array_map(fn ($r) => parse_url($r['url'], PHP_URL_PATH), PageSearch::find($q)), '"'.$q.'" should find '.$path);
+        }
+        $this->assertSame('/kids/', parse_url(PageSearch::find('ছোটদের')[0]['url'], PHP_URL_PATH));
+        $this->assertSame('search.pages.v3', PageSearch::CACHE, 'new words need a new key, or the old list is served for ten minutes');
     }
 
     public function test_the_results_page_shows_them_in_english_under_both_menus(): void

@@ -21,6 +21,7 @@
         </section>
         {{-- D379: own words, names or letters: the sheet maker --}}
         <p class="mt-3 text-lg"><a href="{{ \App\Support\Tools::url('bangla-handwriting-sheet') }}" class="inline-flex min-h-11 items-center font-bold underline">নিজের পছন্দের অক্ষর, শব্দ বা নাম দিয়ে শিট বানান →</a></p>
+        <p class="text-lg"><a href="{{ \App\Support\TracingSheets::url(\App\Support\TracingSheets::BENGALI_BN) }}" class="inline-flex min-h-11 items-center font-bold underline">বাংলা বর্ণমালা লেখার পাতা: স্বরবর্ণ, ব্যঞ্জনবর্ণ, সংখ্যা →</a></p>
         <section id="schools" lang="en" class="mt-6 scroll-mt-20 rounded-2xl border-2 border-sky-deep bg-sky-tint p-4">
             <h2 class="font-display text-2xl font-extrabold">For Bengali schools and teachers</h2>
             <p class="mt-1 text-lg">Every unit has a teacher's set: a page on how to use it in class, every worksheet of the unit, and an answer page. Free to print and hand out. Lessons can also be played on a phone at home, with English instructions for families who don't read Bengali.</p>

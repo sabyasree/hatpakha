@@ -31,7 +31,7 @@
                 <input id="hub-find" type="search" class="tl-input" placeholder="খুঁজুন: বিজয়, জিপিএ, দরখাস্ত, bijoy…" autocomplete="off" data-tl-filter aria-describedby="hub-find-n">
             </div>
             <p id="hub-find-n" class="tl-hint" role="status" data-tl-filter-note></p>
-            <nav aria-label="টুলের ভাগ"><ul class="tl-jump">@foreach ($groups as $g => $s)<li><a href="#{{ $ids[$g] }}">{{ $g }}</a></li>@endforeach<li><a href="#dorkhasto">সব দরখাস্ত ও চিঠি</a></li></ul></nav>
+            <nav aria-label="টুলের ভাগ"><ul class="tl-jump">@foreach ($groups as $g => $s)<li><a href="#{{ $ids[$g] }}">{{ $g }}</a></li>@endforeach<li><a href="#dorkhasto">সব দরখাস্ত ও চিঠি</a></li><li><a href="#english" lang="en">English printables</a></li></ul></nav>
         </x-tool.head>
 
         {{-- UX review: the navy mat is kept for a tool's product preview; the most used ones are paper cards on the page --}}
@@ -54,6 +54,11 @@
                         <li data-tl-item data-words="{{ mb_strtolower($t['name'].' '.$t['short'].' '.$t['what'].' '.$t['en'].' '.$g) }}"><a href="{{ $T::url($s) }}" class="tl-tile"><x-tool.picture :slug="$s" />
                             <span><b>{{ $t['name'] }}</b><span>{{ $t['what'] }}</span><span class="tl-tile-sub" lang="en">{{ $t['en'] }}</span></span></a></li>
                     @endforeach
+                    @if ($ids[$g] === 'chhapa')
+                        {{-- UX review 2026-12-22: the alphabet tracing sheet is a TracingSheets page, not in Tools::LIST; listed here so the Bengali side finds it --}}
+                        <li data-tl-item data-words="বাংলা বর্ণমালা লেখার পাতা স্বরবর্ণ ব্যঞ্জনবর্ণ সংখ্যা অক্ষর হাতের লেখা bengali alphabet tracing worksheet bornomala {{ $g }}"><a href="{{ \App\Support\TracingSheets::url(\App\Support\TracingSheets::BENGALI_BN) }}" class="tl-tile"><x-tool.picture kind="handwriting" />
+                            <span><b>বাংলা বর্ণমালা লেখার পাতা</b><span>স্বরবর্ণ, ব্যঞ্জনবর্ণ, সংখ্যা: ফুটকি ধরে লেখা</span><span class="tl-tile-sub" lang="en">Bengali alphabet tracing worksheet</span></span></a></li>
+                    @endif
                 </ul>
             </section>
             @if ($loop->index === 1)<x-tool.ad spot="tool" />@endif
@@ -80,12 +85,13 @@
         </section>
 
         {{-- D432/D433: the English tools are a hub of their own; readers here look for them too --}}
-        <section class="tl-group" lang="en" aria-labelledby="en-h">
+        <section class="tl-group" id="english" lang="en" aria-labelledby="en-h">
             <h2 class="tl-group-h" id="en-h">Free printables in English <small>Bingo, raffle tickets, seating charts, calendars</small></h2>
             <ul class="tl-tiles">
                 @foreach (['bingo-card-generator', 'raffle-ticket-generator', 'seating-chart-maker'] as $s)
                     <li><a href="{{ \App\Support\Printables::link($s) }}" class="tl-tile"><x-tool.picture :slug="$s" /><span><b>{{ \App\Support\Printables::LIST[$s]['name'] }}</b><span>{{ \App\Support\Printables::LIST[$s]['what'] }}</span></span></a></li>
                 @endforeach
+                <li><a href="{{ \App\Support\KidsHub::url() }}" class="tl-tile"><x-tool.picture kind="tracing" /><span><b lang="bn">ছোটদের ছাপার পাতা (ইংরেজিতে)</b><span>Coloring, tracing, worksheets</span></span></a></li>
             </ul>
             <a href="{{ \App\Support\Printables::url() }}" class="tl-all">All free printables in English →</a>
         </section>

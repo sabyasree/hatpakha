@@ -61,6 +61,8 @@
                 <a href="{{ L::url('alphabet-chart') }}" class="{{ $go }}"><span><span class="block font-bold" lang="en">Bengali alphabet chart</span><span lang="en" class="block text-ink2">Print for the wall</span></span><span aria-hidden="true" class="font-bold text-red">→</span></a>
                 <a href="{{ L::url('flashcards') }}" class="{{ $go }}"><span><span class="block font-bold" lang="en">Flashcards</span><span lang="en" class="block text-ink2">Print and cut</span></span><span aria-hidden="true" class="font-bold text-red">→</span></a>
                 @if ($kidsUrl)<a href="{{ $kidsUrl }}" class="{{ $go }}"><span><span class="block font-bold">ছোটদের পাতা</span><span lang="en" class="block text-ink2">Rhymes and stories for children</span></span><span aria-hidden="true" class="font-bold text-red">→</span></a>@endif
+                {{-- UX review 2026-12-22: the English pages to print --}}
+                <a href="{{ \App\Support\KidsHub::url() }}" class="{{ $go }}"><span><span class="block font-bold">ছোটদের ছাপার পাতা: রং করা আর লেখার পাতা ছেপে নিন (ইংরেজিতে)</span><span lang="en" class="block text-ink2">Kids printables: coloring and tracing</span></span><span aria-hidden="true" class="font-bold text-red">→</span></a>
             </div>
         </section>
 

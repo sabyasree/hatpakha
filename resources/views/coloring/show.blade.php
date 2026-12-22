@@ -29,6 +29,13 @@
                     <span>Download{{ $p->isArt() ? '' : ' (PNG)' }}</span>
                 </a>
             </div>
+            @if (($previous ?? null) || ($next ?? null))
+                {{-- UX review 2026-12-22: the picture before and after this one in its set, without going back to the list --}}
+                <nav class="cl-step" aria-label="More {{ $c['name'] }} pictures" data-cl-step>
+                    @if ($previous ?? null)<a href="{{ $previous->url() }}" class="cl-step-prev"><span aria-hidden="true">← </span><span class="tl-sr">Previous: </span>{{ $previous->name() }}</a>@else<span></span>@endif
+                    @if ($next ?? null)<a href="{{ $next->url() }}" class="cl-step-next"><span class="tl-sr">Next: </span>{{ $next->name() }}<span aria-hidden="true"> →</span></a>@endif
+                </nav>
+            @endif
         </div>
 
         <div class="cl-about">

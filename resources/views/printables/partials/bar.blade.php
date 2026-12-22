@@ -13,6 +13,10 @@
 @endphp
 <nav aria-label="Free printables" lang="en" class="en-nav print:hidden" data-en-nav>
     <div class="en-nav-row">
+        {{-- the row was opened scrolled to the reader's own item: the same cue on the left says there is more before it --}}
+        <button type="button" class="en-nav-more en-nav-back" data-en-nav-back tabindex="-1" aria-hidden="true" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
         <ul class="en-nav-items" data-en-nav-scroll>
             @foreach ($enItems as $enKey => $enItem)
                 <li>

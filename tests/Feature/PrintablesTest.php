@@ -233,11 +233,12 @@ class PrintablesTest extends TestCase
         $this->assertStringNotContainsString('data-home="us-calendar"', $this->get('/')->getContent());
     }
 
-    public function test_the_footer_english_link_reaches_the_english_section(): void
+    public function test_the_footer_english_link_reaches_the_english_home_page(): void
     {
-        $this->get('/english/')->assertStatus(301)->assertRedirect(url('/category/english').'/');
-        $this->assertStringContainsString('href="'.url('/category/english').'/"', $this->get('/free-printables/')->getContent());
-        $this->assertStringNotContainsString('href="'.url('/english').'/"', $this->get('/tools/')->getContent());
+        // /english/ led to /category/english/ until it became the English home page (2026-12-22, EnglishHomeTest)
+        $this->get('/english/')->assertOk();
+        $this->assertStringContainsString('href="'.url('/english').'/"', $this->get('/free-printables/')->getContent());
+        $this->assertStringContainsString('href="'.url('/english').'/"', $this->get('/tools/')->getContent());
     }
 
     public function test_ads_on_the_english_pages_are_labelled_in_english(): void

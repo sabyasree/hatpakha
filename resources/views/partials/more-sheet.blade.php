@@ -50,6 +50,7 @@
                 <svg class="h-5 w-5 flex-none text-ink2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
                 <label for="more-q" class="sr-only">{{ __('খুঁজুন') }}</label>
                 <input id="more-q" name="q" type="search" enterkeyhint="search" placeholder="{{ __('লেখা, লেখক বা বিষয় খুঁজুন') }}" class="min-w-0 flex-1 border-0 bg-transparent py-2 text-base outline-none focus:ring-0">
+                @if ($hpEnglish ?? false)<input type="hidden" name="en" value="1">@endif
             </form>
             @if ($topicsLive)
                 <div class="mt-2 flex flex-wrap gap-1.5">
@@ -95,7 +96,7 @@
             {{-- D433 (UX review): the free tools on the first screen of the sheet, not twelve rows down --}}
             <div class="mt-2.5 grid grid-cols-2 gap-2" data-more-tools>
                 <a href="{{ \App\Support\Tools::url() }}" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['grid']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">{{ __('বাংলা টুলস') }}</span><span class="block text-xs font-bold text-ink2">{{ __('বিজয়, দরখাস্ত, টাইপিং') }}</span></span></a>
-                <a href="{{ \App\Support\Printables::url() }}" lang="en" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['print']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">Free printables</span><span class="block text-xs font-bold text-ink2">Bingo, raffle, calendars</span></span></a>
+                <a href="{{ \App\Support\Printables::url() }}" lang="en" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['print']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">Free printables</span><span class="block text-xs font-bold text-ink2">Kids worksheets, bingo, calendars</span></span></a>
             </div>
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>

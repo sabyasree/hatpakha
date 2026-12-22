@@ -19,7 +19,7 @@ class ActivityPacksController extends Controller
     {
         $url = ActivityPacks::url();
         $packs = array_map(fn ($s) => ActivityPacks::load($s), ActivityPacks::slugs());
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Activity packs', $url]];
+        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', \App\Support\KidsHub::url()], ['Activity packs', $url]];   // the bar lights Kids here, so the trail says so too
         $seo = new Seo(title: 'Printable Activity Sheets for Kids: Free Packs', usa: true,
             description: 'Free printable activity packs for every season and holiday: word search, maze, color by number, secret code and coloring page. Black and white, no sign-up.',
             canonical: $url, image: asset('images/og/card-english.jpg'),
@@ -35,7 +35,7 @@ class ActivityPacksController extends Controller
         abort_unless(in_array($slug, ActivityPacks::slugs(), true), 404);
         $p = ActivityPacks::load($slug);
         $url = ActivityPacks::url($slug);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Activity packs', ActivityPacks::url()], [$p['name'], $url]];
+        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', \App\Support\KidsHub::url()], ['Activity packs', ActivityPacks::url()], [$p['name'], $url]];
         $seo = new Seo(title: $p['title'], description: $p['description'], canonical: $url, usa: true,
             image: ActivityPacks::shareImage($slug),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::webApp($p['h1'], $url, $p['description'], '', 'en'), JsonLd::faq($p['faq'])]);

@@ -61,13 +61,15 @@
             {!! $dnSearchIcon !!}
             <label for="dnav-q" class="sr-only">{{ __('খুঁজুন') }}</label>
             <input id="dnav-q" name="q" type="search" data-dnav-q placeholder="{{ __('লেখা, লেখক বা বিষয় খুঁজুন') }}" class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm outline-none placeholder:text-ink2 focus:ring-0">
+            @if ($hpEnglish ?? false)<input type="hidden" name="en" value="1">@endif
             <kbd class="flex-none rounded-md border-[1.5px] border-rule px-1.5 text-xs text-ink2" aria-hidden="true">/</kbd>
         </form>
-        <a href="{{ Url::to('/search') }}" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-search" class="flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-peach-light aria-expanded:bg-navy aria-expanded:text-white xl:hidden" aria-label="{{ __('খুঁজুন') }}" title="{{ __('খুঁজুন') }}">{!! $dnSearchIcon !!}</a>
+        <a href="{{ Url::to('/search') }}{{ ($hpEnglish ?? false) ? '?en=1' : '' }}" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-search" class="flex h-11 w-11 flex-none items-center justify-center rounded-full hover:bg-peach-light aria-expanded:bg-navy aria-expanded:text-white xl:hidden" aria-label="{{ __('খুঁজুন') }}" title="{{ __('খুঁজুন') }}">{!! $dnSearchIcon !!}</a>
         <div id="dnav-search" data-dnav-panel hidden class="absolute inset-x-0 top-full z-10 mt-0.5 border-b-2 border-navy bg-paper shadow-[0_6px_0_rgb(19_33_44/0.12)]">
             <form method="GET" action="{{ Url::to('/search') }}" role="search" class="mx-auto flex max-w-[1320px] items-center gap-3 px-5 py-4">
                 <label for="dnav-q2" class="sr-only">{{ __('খুঁজুন') }}</label>
                 <input id="dnav-q2" name="q" type="search" placeholder="{{ __('লেখা, লেখক বা বিষয় খুঁজুন') }}" class="h-12 min-w-0 flex-1 rounded-full border-2 border-navy bg-white px-5 text-lg outline-none focus:ring-0">
+                @if ($hpEnglish ?? false)<input type="hidden" name="en" value="1">@endif
                 <button class="h-12 flex-none rounded-full bg-navy px-6 font-bold text-white">{{ __('খুঁজুন') }}</button>
             </form>
         </div>
@@ -97,7 +99,7 @@
             {!! $dnTrigger('aro', true) !!}
         </nav>
         <div class="ml-auto flex flex-none items-center gap-2">
-            <a href="{{ Url::to('/search') }}" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-search" class="flex h-10 w-10 flex-none items-center justify-center rounded-full hover:bg-peach-light aria-expanded:bg-navy aria-expanded:text-white" aria-label="{{ __('খুঁজুন') }}">{!! $dnSearchIcon !!}</a>
+            <a href="{{ Url::to('/search') }}{{ ($hpEnglish ?? false) ? '?en=1' : '' }}" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-search" class="flex h-10 w-10 flex-none items-center justify-center rounded-full hover:bg-peach-light aria-expanded:bg-navy aria-expanded:text-white" aria-label="{{ __('খুঁজুন') }}">{!! $dnSearchIcon !!}</a>
             @if ($dnAcct)
                 <a href="{{ Url::to('/account') }}" class="{{ $dnNoJs }} flex-none" aria-label="{{ __('আমার হাতপাখা') }}">{!! $dnAvatar('h-9 w-9') !!}</a>
                 <button type="button" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-account" aria-label="{{ __('আমার হাতপাখা') }}" class="{{ $dnJsOnly }} h-10 w-10 flex-none items-center justify-center rounded-full aria-expanded:bg-navy">{!! $dnAvatar('h-9 w-9') !!}</button>

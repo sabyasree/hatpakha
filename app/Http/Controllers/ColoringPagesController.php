@@ -71,11 +71,12 @@ class ColoringPagesController extends Controller
             return redirect(ColoringPages::url($category), 301);   // one address for the first page
         }
         $page = (int) ($raw ?? 1);
-        $total = ColoringPage::approved()->inCategory($category)->count();
+        $all = ColoringPages::ordered($category);                  // numbers as numbers: 1, 2, … 10
+        $total = $all->count();
         abort_if($total === 0, 404);                                 // nothing approved: there is no page
         $pages = (int) ceil($total / ColoringPages::PER_PAGE);
         abort_if($page > $pages, 404);
-        $pics = ColoringPage::approved()->inCategory($category)->orderBy('slug')->forPage($page, ColoringPages::PER_PAGE)->get();
+        $pics = $all->forPage($page, ColoringPages::PER_PAGE)->values();
 
         $listed = ColoringPages::listed();
         $url = ColoringPages::url($category, null, $page);
@@ -110,12 +111,15 @@ class ColoringPagesController extends Controller
             noindex: ! ColoringPages::isListed($category),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::coloringPicture($p)]);
         $this->english();
-        // the same category's other pictures, starting after this one (so every picture is somebody's neighbor)
-        $all = ColoringPage::approved()->inCategory($category)->where('id', '!=', $p->id)->orderBy('slug')->get();
-        $after = $all->filter(fn ($o) => strcmp($o->slug, $p->slug) > 0);
-        $related = $after->concat($all->diff($after))->take(8)->values();
+        // the same category's other pictures, starting after this one (so every picture is somebody's neighbor), and the
+        // one before and after it in the set's order, for the Previous and Next links under the buttons
+        $all = ColoringPages::ordered($category);
+        $at = (int) $all->search(fn ($o) => $o->id === $p->id);
+        $related = $all->slice($at + 1)->concat($all->slice(0, $at))->take(8)->values();
+        $previous = $at > 0 ? $all[$at - 1] : null;
+        $next = $all[$at + 1] ?? null;
 
-        return view('coloring.show', ['seo' => $seo, 'crumbs' => $crumbs, 'p' => $p, 'c' => $c, 'category' => $category, 'related' => $related,
+        return view('coloring.show', ['seo' => $seo, 'crumbs' => $crumbs, 'p' => $p, 'c' => $c, 'category' => $category, 'related' => $related, 'previous' => $previous, 'next' => $next,
             'about' => ColoringPages::about($p), 'listed' => ColoringPages::isListed($category)]);
     }
 

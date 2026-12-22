@@ -107,7 +107,7 @@ final class DeskWriter
     public static function piece(string $request): array
     {
         $desk = Author::where('slug', 'hatpakha-desk')->first();
-        $sections = Section::where('is_active', true)->where('slug', '!=', Section::KIDS)->orderBy('sort')->get();
+        $sections = Section::ownEntry()->where('slug', '!=', Section::KIDS)->orderBy('sort')->get();   // the desk writes in Bengali: the kinds of English writing are not offered
         if (! $desk || $sections->isEmpty() || trim($request) === '') {
             return [null, 'বিভাগ বা বিষয় পাওয়া যায়নি।'];
         }

@@ -135,7 +135,8 @@ class EnglishChromeTest extends TestCase
         $this->assertSame(substr_count($main, '<details data-foot-sec open'), substr_count($foot, '<details data-en-foot-sec open'));
         foreach ($groups as $head => $links) {
             $this->assertStringContainsString('<h2 class="font-display text-xl font-extrabold text-sky">'.e($head).'</h2>', $foot);
-            $this->assertLessThanOrEqual(7, count($links), $head.': a short list');
+            // the Kids column names each family of the children's section (UX review 2026-12-22), so it may be longer
+            $this->assertLessThanOrEqual($head === 'Kids and classroom' ? EnglishMenu::KIDS_FOOT_MAX : 7, count($links), $head.': a short list');
         }
         // the same classes on the outer box, the columns and a link, so the two cannot drift apart unseen
         foreach (['mt-16 bg-navy text-paper', 'mt-8 grid border-t border-white/20', 'font-hand text-5xl leading-none text-sky', 'flex min-h-11 items-center hover:text-sky'] as $classes) {
@@ -255,7 +256,11 @@ class EnglishChromeTest extends TestCase
 
         $foot = EnglishMenu::footer()['Kids and classroom'];
         $this->assertSame('Everything for kids', $foot[0][0]);
-        $this->assertCount(6, $foot, 'the column is as long as its neighbours');
+        $this->assertLessThanOrEqual(EnglishMenu::KIDS_FOOT_MAX, count($foot), 'the column stays short');
+        foreach (['Coloring pages', 'Tracing worksheets', 'Math worksheets', 'Reward charts', 'Activity packs', 'Preschool worksheets'] as $name) {
+            $this->assertContains($name, array_column($foot, 0), 'the footer names the families of the children\'s section');
+        }
+        $this->assertNotContains('Activity packs', array_column(EnglishMenu::footer()['Printables'], 0), 'the packs are listed once, under Kids');
         foreach ($foot as [$name, $href]) {
             $this->get($href)->assertOk();
         }
@@ -301,8 +306,8 @@ class EnglishChromeTest extends TestCase
 
         $links = collect(\App\Models\Section::menu()['groups'])->firstWhere('label', 'ছোটদের')['links'];
         $this->assertSame(['বর্ণমালা', \App\Support\Url::to('/bornomala'), 'bn'], $links[1]);
-        $this->assertSame(['Kids printables (English)', url('/kids').'/', 'en'], $links[2]);
-        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/kids').'/', '/').'"\s+lang="en"[^>]*>Kids printables \(English\)</', $this->get('/')->assertOk()->getContent());
+        $this->assertSame(['ছোটদের ছাপার পাতা (ইংরেজিতে)', url('/kids').'/', 'bn'], $links[2]);
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/kids').'/', '/').'"\s+class="[^"]*">ছোটদের ছাপার পাতা \(ইংরেজিতে\)</u', $this->get('/')->assertOk()->getContent());
 
         // the English section's own words are English; another section keeps its Bengali
         $html = $this->get('/category/english/')->assertOk()->getContent();

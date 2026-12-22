@@ -3978,5 +3978,7 @@
     "ছবির তালিকা আর আমাদের আঁকা ছবির ফাইল মিলিয়ে দেখা হবে: নতুন ছবি প্রকাশ হবে, যে ছবির ফাইল নেই তা সরে যাবে। আপনি যে ছবি \"বাদ\" দিয়েছেন তা বাদই থাকবে। প্রতি রিলিজে এটা নিজে থেকেই হয়; কোনো খরচ নেই।": "The list of pictures is matched to our drawing files: new pictures are published, and a picture whose file is gone is removed. A picture you rejected stays rejected. Every release does this by itself; it costs nothing.",
     "টি নতুন ছবি প্রকাশিত হল": " new pictures published",
     "নিয়ম না মানায় বাদ পড়া ফাইল: ": "Files left out for breaking the rules: ",
-    "প্রিন্ট করার পাতা ও টুল": "Printables and tools"
+    "প্রিন্ট করার পাতা ও টুল": "Printables and tools",
+    "ছোটদের ছাপার পাতা": "Kids printables",
+    "রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে": "Coloring, tracing, maths"
 }

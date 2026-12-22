@@ -1,9 +1,19 @@
 @php
     // the English section reads English (its name, the phone notice, the empty card); every other section is unchanged
-    $arEn = ($section ?? null)?->slug === 'english';
+    $arEn = \App\Support\EnglishMenu::isEnglishSection(($section ?? null)?->slug);
+    // an English section sits under the English home page; "All English writing" also names its kinds that have pieces
+    $arKinds = $arEn && $section->slug === \App\Support\EnglishHome::ALL
+        ? \App\Models\Section::where('is_active', true)->whereIn('slug', array_keys(\App\Support\EnglishHome::KINDS))->whereHas('posts', fn ($q) => $q->published())->orderBy('sort')->get() : collect();
+    $arUp = $arEn ? array_slice(\App\Http\Controllers\ArchiveController::sectionCrumbs($section), 1, -1) : [];
+    $arDate = fn ($p) => $arEn ? (string) $p->published_at?->copy()->timezone('Asia/Kolkata')->format('j F Y') : \App\Support\Bn::date($p->published_at);
 @endphp
 <x-layouts.app :seo="$seo">
     <section class="mx-auto max-w-[1320px] px-5 py-12">
+        @if ($arUp)
+            <nav aria-label="Breadcrumb" lang="en" class="mb-2 flex flex-wrap items-center gap-x-2 text-base text-ink2">
+                @foreach ($arUp as [$arName, $arHref])<a href="{{ $arHref }}" class="inline-flex min-h-11 items-center font-bold underline underline-offset-4">{{ $arName }}</a><span aria-hidden="true">›</span>@endforeach
+            </nav>
+        @endif
         @if ($kicker)<div class="font-hand text-2xl text-red">{{ $arEn ? 'Section' : $kicker }}</div>@endif
         <h1 class="font-display text-6xl font-extrabold leading-none" style="font-stretch: 78%">{{ $title }}</h1>
         @if (($section ?? null)?->about)<p class="mt-4 max-w-[720px] font-serif text-lg leading-relaxed text-ink2">{{ $section->about }}</p>@endif
@@ -19,7 +29,14 @@
         @endif
         @if ($section ?? null)
             {{-- D132: every new piece of this section, on the phone (no account needed) --}}
-            <div class="mt-4"><x-push-button :topic="'section:'.$section->id" :off="$arEn ? '🔔 English: tell me on my phone when a new piece comes' : '🔔 '.$section->name_bn.': নতুন লেখা এলে ফোনে জানান'" :on="$arEn ? '✓ English: we will tell you on your phone' : '✓ '.$section->name_bn.': নতুন লেখা এলে ফোনে জানাব'" /></div>
+            <div class="mt-4"><x-push-button :topic="'section:'.$section->id" :off="$arEn ? '🔔 '.$section->name_bn.': tell me on my phone when a new piece comes' : '🔔 '.$section->name_bn.': নতুন লেখা এলে ফোনে জানান'" :on="$arEn ? '✓ '.$section->name_bn.': we will tell you on your phone' : '✓ '.$section->name_bn.': নতুন লেখা এলে ফোনে জানাব'" /></div>
+        @endif
+        @if ($arKinds->isNotEmpty())
+            <nav aria-label="Kinds of writing" lang="en" class="mt-4 flex flex-wrap gap-2" data-en-kinds>
+                @foreach ($arKinds as $arKind)
+                    <a href="{{ $arKind->url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">{{ \App\Support\EnglishHome::KINDS[$arKind->slug][0] }}</a>
+                @endforeach
+            </nav>
         @endif
         @if (($section ?? null)?->slug === \App\Models\Section::KIDS)
             {{-- D101: by age, and the alphabet --}}
@@ -30,6 +47,11 @@
                 @endforeach
                 <a href="{{ \App\Support\Url::to('/bornomala') }}" class="flex min-h-11 items-center rounded-full bg-sky px-4 font-bold text-navy hover:bg-sky-light">অ আ ক খ — বর্ণমালা →</a>
             </nav>
+            {{-- UX review 2026-12-22: the way from the children's reading to the pages to print --}}
+            <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-base">
+                <a href="{{ \App\Support\KidsHub::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">ছাপার পাতা: রং করা, অক্ষর লেখা, অঙ্ক (ইংরেজিতে) →</a>
+                <a href="{{ \App\Support\TracingSheets::url(\App\Support\TracingSheets::BENGALI_BN) }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">বর্ণমালা লেখার পাতা →</a>
+            </p>
             @if (($age ?? null) && $posts->total() === 0)
                 <p class="mt-6 font-serif text-lg text-ink2">এই বয়সের লেখা এখনও নেই। <a href="{{ $section->url() }}" class="font-bold text-sky-night underline">সব বয়সের লেখা দেখুন</a></p>
             @endif
@@ -62,13 +84,13 @@
         {{-- Phones: one readable list (mobile UX review); wider screens: the card grid. --}}
         <ul class="mt-6 divide-y divide-rule border-y border-rule sm:hidden">
             @foreach ($posts as $p)
-                <li><x-post-row :post="$p" /></li>
+                <li>@if ($arEn)<x-post-row :post="$p" :meta="implode(' · ', array_filter([$p->authors->first()?->publicName(), $arDate($p)]))" />@else<x-post-row :post="$p" />@endif</li>
                 @if ($loop->iteration % 10 === 0 && $loop->remaining > 2)<li class="list-none"><x-ad-slot spot="list" :height="250" /></li>@endif
             @endforeach
         </ul>
         <div class="mt-8 hidden gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($posts as $p)
-                <a href="{{ $p->url() }}" class="block"><x-title-card :post="$p" />@if ($p->hasCardImage())<span class="mt-2 block font-serif text-base font-bold leading-snug sm:text-lg">{{ $p->title }}</span>@endif<span class="mt-1 block text-base font-semibold text-ink2">{{ $p->authors->first()?->publicName() }} · {{ \App\Support\Bn::date($p->published_at) }}</span></a>
+                <a href="{{ $p->url() }}" class="block"><x-title-card :post="$p" />@if ($p->hasCardImage())<span class="mt-2 block font-serif text-base font-bold leading-snug sm:text-lg">{{ $p->title }}</span>@endif<span class="mt-1 block text-base font-semibold text-ink2">{{ $p->authors->first()?->publicName() }} · {{ $arDate($p) }}</span></a>
                 @if ($loop->iteration % 8 === 0 && $loop->remaining > 2)<div class="col-span-full"><x-ad-slot spot="list" :height="250" /></div>@endif
             @endforeach
         </div>

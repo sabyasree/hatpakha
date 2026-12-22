@@ -7,7 +7,7 @@
         in_array($slug, ['poetry', 'sher-o-shayari']) => ['linear-gradient(135deg,#CB1B32,#B0162B 60%,#7A1022)', '#FFFFFF'],
         $slug === 'short-stories' => ['linear-gradient(135deg,#13212C,#12304A 70%,#1A86C2)', '#FFFFFF'],
         $slug === 'travel' => ['linear-gradient(135deg,#7CCBEE,#2DAAE2 50%,#1A86C2)', '#13212C'],
-        $slug === 'english' => ['linear-gradient(135deg,#12304A,#1A86C2 60%,#F08D90 130%)', '#FFFFFF'],
+        \App\Support\EnglishMenu::isEnglishSection($slug) => ['linear-gradient(135deg,#12304A,#1A86C2 60%,#F08D90 130%)', '#FFFFFF'],
         default => ['linear-gradient(135deg,#FBEBD8,#EFC08D 55%,#E39A6A)', '#13212C'],
     };
     $len = mb_strlen($post->title);
