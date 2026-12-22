@@ -171,8 +171,8 @@ class ToolsController extends Controller
     /** D377 টাইপিং স্পিড টেস্ট: the test runs in the browser (resources/js/tools.js); passages from App\Support\TypingPassages. */
     public function typingTest()
     {
-        return $this->tool('bangla-typing-test', 'বাংলা টাইপিং স্পিড টেস্ট · Bangla Typing Speed Test',
-            'মিনিটে কটা বাংলা শব্দ টাইপ করেন দেখুন: অভ্র, বিজয় বা ফোনের কিবোর্ডে। নির্ভুলতা, ভুল শব্দ আর সরকারি চাকরির টাইপিং পরীক্ষার অনুশীলন।',
+        return $this->tool('bangla-typing-test', 'বাংলা টাইপিং টেস্ট অনলাইন: ১, ৫, ১০ মিনিট · Bangla Typing Test',
+            'অনলাইনে বাংলা টাইপিং টেস্ট, ১ থেকে ১০ মিনিটের: মিনিটে কটা শব্দ টাইপ করেন দেখুন, অভ্র, বিজয় বা ফোনের কিবোর্ডে। নির্ভুলতা, ভুল শব্দ আর সরকারি চাকরির টাইপিং পরীক্ষার অনুশীলন।',
             ['passages' => \App\Support\TypingPassages::LIST, 'passagesJson' => json_encode(
                 collect(\App\Support\TypingPassages::LIST)->map(fn ($p, $k) => ['key' => $k, 'title' => $p[0], 'level' => $p[1], 'text' => $p[2]])->values(),
                 JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)]);
@@ -273,8 +273,8 @@ class ToolsController extends Controller
     /** D380 জমির মাপ: worked out in the browser from App\Support\LandUnits (the units and their sources). */
     public function land()
     {
-        return $this->tool('land-measurement-converter', 'জমির মাপ: শতক, কাঠা, বিঘা, একর হিসাব · Land Converter',
-            'শতক থেকে কাঠা, বিঘা, একর, বর্গফুট, বর্গমিটার, হেক্টর: যেকোনো একটা মাপ দিন, বাকি সব সঙ্গে সঙ্গে। এলাকাভেদে বিঘা ও কানির মাপ নিজে বসান।',
+        return $this->tool('land-measurement-converter', 'জমির হিসাব: শতক, কাঠা, বিঘা, ছটাক, একর · Land Converter',
+            'কত শতকে এক কাঠা, কত ছটাকে এক কাঠা, কত কাঠায় এক বিঘা: শতক, কাঠা, বিঘা, একর, বর্গফুট, যেকোনো একটা মাপ দিন, বাকি সব সঙ্গে সঙ্গে। এলাকাভেদে বিঘা ও কানির মাপ নিজে বসান।',
             ['units' => \App\Support\LandUnits::UNITS]);
     }
 

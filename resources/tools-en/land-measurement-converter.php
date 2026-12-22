@@ -19,6 +19,7 @@ return [
     'faq' => [
         ['How many square feet is 1 shatak?', '1 shatak (decimal) = 435.6 square feet. 100 shatak make 1 acre, so 1 acre = 43,560 square feet.'],
         ['How many shatak is 1 katha?', '1 katha = 720 square feet, about 1.65 shatak. 16 chhatak make 1 katha, and 20 katha make 1 bigha. But in some areas a different katha and bigha are in use.'],
+        ['How many chhatak make 1 katha?', '16 chhatak make 1 katha. With a katha of 720 square feet, 1 chhatak is 45 square feet. Type a number in the chhatak box above and the same land is shown at once in katha, shatak and square feet.'],
         ['How many shatak is 1 bigha?', 'By the usual reckoning 1 bigha = 20 katha = 14,400 square feet, about 33 shatak. The size of a bigha differs from area to area; if you know the measure of your area, write it in the “আপনার এলাকার বিঘা” (Your area’s bigha) box.'],
         ['Why are kani and ganda not given?', 'How many shatak make one kani differs a great deal from place to place. So we have not put in a guess. If you know how many shatak the kani of your area is, write it: then kani, ganda (one 20th of a kani) and kara (one 4th of a ganda) are shown.'],
         ['How many bigha is 1 acre?', '1 acre = 43,560 square feet and the usual bigha is 14,400 square feet, so 1 acre is about 3.025 bigha.'],

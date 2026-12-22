@@ -96,14 +96,19 @@ class BanglaCalendarController extends Controller
         $range = fn ($g) => self::short($g['days'][0]['g']).'–'.self::short(end($g['days'])['g']).' ('.Bn::num((string) count($g['days'])).' দিন)';
         $first = collect($grids['wb']['days'] ?? [])->concat($grids['bd']['days'])->filter(fn ($d) => $d['events'])->sortBy(fn ($d) => $d['g']->toDateString())->first();
         $latin = BanglaDate::EN[$m - 1].' '.$year.' Bengali calendar';
-        $desc = $name.' '.Bn::num((string) $year).': '.($grids['wb'] ? 'পশ্চিমবঙ্গে '.$range($grids['wb']).', ' : '').'বাংলাদেশে '.$range($grids['bd']).', ঋতু '.BanglaDate::SEASONS[$m - 1].'।'
+        $desc = $name.' '.Bn::num((string) $year).' বাংলা ক্যালেন্ডার: '.($grids['wb'] ? 'পশ্চিমবঙ্গে '.$range($grids['wb']).', ' : '').'বাংলাদেশে '.$range($grids['bd']).', ঋতু '.BanglaDate::SEASONS[$m - 1].'।'
             .($first ? ' '.$first['events'][0][0].'।' : '').' '.$latin.'.';
-        $seo = new Seo(image: asset('images/og/card-calendar.jpg'), title: $name.' '.Bn::num((string) $year).': বাংলা ক্যালেন্ডার ('.strtr($span, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']).')',   // D383: people type the year as 2027
+        // D456: people ask "ফাল্গুন মাস কত দিনে"; the title and the page's first line answer it, per region when they differ
+        $nBd = count($grids['bd']['days']);
+        $nWb = $grids['wb'] ? count($grids['wb']['days']) : null;
+        $days = $nWb !== null && $nWb !== $nBd ? 'বাংলাদেশে '.Bn::num((string) $nBd).', পশ্চিমবঙ্গে '.Bn::num((string) $nWb).' দিন' : Bn::num((string) $nBd).' দিন';
+        $answer = $name.' '.Bn::num((string) $year).' '.($grids['wb'] ? 'পশ্চিমবঙ্গে '.$range($grids['wb']).', ' : '').'বাংলাদেশে '.$range($grids['bd']).'।';
+        $seo = new Seo(image: asset('images/og/card-calendar.jpg'), title: $name.' মাস কত দিনে? '.Bn::num((string) $year).' সালে '.$days.' ('.strtr($span, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']).')',   // D383: people type the year as 2027
             description: \App\Support\JanunPlan::clip($desc, 160),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], ['বাংলা ক্যালেন্ডার', BanglaDate::url()], ['বঙ্গাব্দ '.Bn::num((string) $year), BanglaDate::url($year)], [$name, BanglaDate::url($year, $m)]])]);
         Ads::allow();
 
-        return view('janun.calendar.month', ['nextFestival' => self::nextFestival(), 'span' => $span, 'latin' => $latin, 'year' => $year, 'month' => $m, 'grids' => $grids, 'seo' => $seo]);
+        return view('janun.calendar.month', ['nextFestival' => self::nextFestival(), 'span' => $span, 'latin' => $latin, 'year' => $year, 'month' => $m, 'grids' => $grids, 'answer' => $answer, 'seo' => $seo]);
     }
 
     /** The next festival with a checked day: [name, day (Carbon), link to its page or the times page], or null. */
