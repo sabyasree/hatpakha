@@ -731,6 +731,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: if database outages keep coming, ask Hostinger for the connection limits of the plan (the server log of the outage hour would show who opened the connections)
 - [x] D465 (2026-12-22): doors between the Bengali magazine, English pages and kids section (three UX reviews); English home at /english/ with Poems, Stories, Essays; Z is a zebra
 - [ ] Owner: file the existing English pieces into Poems, Stories or Essays in /desk (until then the three blocks stay hidden and "Latest" shows them)
+- [x] D466 (2026-12-23): editor's notes no longer share one pattern; desk button to rewrite the worn ones
+- [ ] Owner: in /desk → সম্পাদকের টীকা press "একই ছাঁচের টীকা নতুন করে লিখুন", read the new drafts and approve them
 - [ ] Owner: print the 2027 calendar once from the same iPhone/Mac Safari after release to confirm the fix
 - [ ] Children's section, next: India holiday homework packs (by mid-April 2027); Valentine's and Holi refresh of the packs; saved picture copies of sheets for Google Images and Pinterest; US back-to-school set (by June 2027); more coloring art; a native read of the Hindi and Bengali sheet text; a cursive font and a Devanagari font if the owner agrees
 - [ ] Waiting for the owner's word: the children's daily page and any e-mail to parents (not built)

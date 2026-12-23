@@ -3980,5 +3980,10 @@
     "নিয়ম না মানায় বাদ পড়া ফাইল: ": "Files left out for breaking the rules: ",
     "প্রিন্ট করার পাতা ও টুল": "Printables and tools",
     "ছোটদের ছাপার পাতা": "Kids printables",
-    "রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে": "Coloring, tracing, maths"
+    "রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে": "Coloring, tracing, maths",
+    "টি টীকা নতুন করে লেখা হল, নিচে দেখে নিন": "notes were written again; read them below",
+    "নতুন করে লেখার মতো টীকা নেই, বা এআই বন্ধ আছে": "No note to write again, or the AI is off",
+    "একই ছাঁচের টীকাগুলো লেখার নিচ থেকে সরে যাবে, নতুন খসড়া আপনার দেখার জন্য আসবে। করবেন?": "The notes written to one pattern will be taken off their pieces and new drafts will come for you to read. Go ahead?",
+    "একই ছাঁচের টীকা নতুন করে লিখুন": "Write the same-pattern notes again",
+    "অনেক টীকা একই ভাবে লেখা (\"…পড়ে থেমে গেলাম\")। বোতামটি এক বারে বারোটি পর্যন্ত নতুন করে লেখে; নতুনগুলো আপনি দেখে তবেই পাঠক দেখবেন।": "Many notes are written the same way (\"…I stopped on reading it\"). The button rewrites up to twelve at a time; readers see the new ones only after you have read them."
 }
