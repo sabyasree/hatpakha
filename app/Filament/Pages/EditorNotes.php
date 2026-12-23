@@ -68,6 +68,7 @@ class EditorNotes extends Page
             'waiting' => $this->waiting(),
             'done' => Post::published()->with('authors')->whereNotNull('why_note')->latest('why_note_at')->limit(15)->get(),
             'blocked' => Claude::blocked(),
+            'worn' => $this->wornCount(),
         ];
     }
 
@@ -96,6 +97,20 @@ class EditorNotes extends Page
     {
         WhyNote::approve(Post::published()->findOrFail($id), null);
         Notification::make()->title(__('টীকাটি সরানো হল'))->success()->send();
+    }
+
+    /** D466: the notes that all say the same thing ("…পড়ে থেমে গেলাম") are taken down and drafted again, another way. */
+    public function redoWorn(): void
+    {
+        $n = WhyNote::redoWorn();
+        $this->mount();
+        Notification::make()->title($n ? \App\Support\Bn::num((string) $n).' '.__('টি টীকা নতুন করে লেখা হল, নিচে দেখে নিন') : __('নতুন করে লেখার মতো টীকা নেই, বা এআই বন্ধ আছে'))->success()->send();
+    }
+
+    public function wornCount(): int
+    {
+        return Post::published()->where(fn ($query) => $query->whereNotNull('why_note')->orWhere(fn ($query) => $query->whereNotNull('why_draft')->where('why_draft', '!=', '')))
+            ->limit(200)->get(['id', 'why_note', 'why_draft'])->filter(fn (Post $p) => WhyNote::worn((string) ($p->why_note ?: $p->why_draft)))->count();
     }
 
     /** More drafts now (the morning job makes a few each day by itself). */

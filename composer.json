@@ -87,6 +87,11 @@
         },
         "platform": {
             "php": "8.3.6"
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "D467: openspout comes with Filament (import/export actions), which the site does not use; no fixed version yet (2026-12-23). Remove when Filament allows a fixed openspout."
+            }
         }
     },
     "minimum-stability": "stable",

@@ -185,4 +185,59 @@ class EditorNoteTest extends TestCase
         Livewire::test(EditorNotes::class)->set('text.'.$a->id, '   ')->call('remove', $a->id);
         $this->assertNull($a->fresh()->why_note);
     }
+
+    /** D466 (owner: "All places have থেমে গেলাম. All notes look AI written"). */
+    public function test_a_note_may_not_make_the_move_the_last_notes_made(): void
+    {
+        $stopped = ['“জলমাপ চুম্বন” পড়ে থেমে গেলাম।', '“ওষুধের পাতার মধ্যে বন্দি” পড়ে আমি থামলাম।', '“আপনি তাদের কণ্ঠ খুঁজে দেন” শুনে আরহানের সঙ্গে আমিও থমকে গেলাম।'];
+        foreach ($stopped as $n) {
+            $this->assertContains('stopped', WhyNote::moves($n), $n);
+            $this->assertTrue(WhyNote::worn($n));
+        }
+        $this->assertNotNull(WhyNote::repeats('জানালার কথায় এসে থমকে যাই।', [$stopped[0]]));
+        $this->assertNotNull(WhyNote::repeats('“ভিজে হাওয়াটা” দিয়ে শুরু, আর কিছু লাগে না।', [$stopped[0], $stopped[1]]), 'A third note that opens with a quotation');
+        $this->assertNull(WhyNote::repeats('জানালাটা কেউ বন্ধ করে না কেন?', $stopped));
+        $this->assertFalse(WhyNote::worn('জানালাটা কেউ বন্ধ করে না কেন?'));
+
+        // a draft that repeats the page is asked for again with the reason, and the second, different one is kept
+        $first = $this->piece(['slug' => 'ek']);
+        WhyNote::approve($first, 'ভিজে চিঠির কথায় এসে থেমে গেলাম।');
+        $asked = [];
+        Claude::$fake = function (...$args) use (&$asked) {
+            $asked[] = (string) ($args[1] ?? "");
+
+            return ['note' => count($asked) === 1 ? 'জানালার কথায় আমিও থেমে গেলাম।' : 'জানালাটা কেউ বন্ধ করে না কেন?'];
+        };
+        $second = $this->piece(['slug' => 'dui']);
+        $this->assertSame('জানালাটা কেউ বন্ধ করে না কেন?', WhyNote::draft($second));
+        $this->assertCount(2, $asked);
+        $this->assertStringContainsString('The way in for this note: ', $asked[0]);
+        $this->assertStringContainsString('ভিজে চিঠির কথায় এসে থেমে গেলাম।', $asked[0], 'The page so far is shown, so it is not repeated');
+        $this->assertStringContainsString('the same move as a recent note (stopped)', $asked[1]);
+
+        // two drafts in a row get two different ways in
+        $a = WhyNote::angle(1);
+        $this->assertNotSame($a, WhyNote::angle(1));
+    }
+
+    public function test_the_owner_can_have_the_worn_notes_written_again_and_reads_the_new_ones_first(): void
+    {
+        $a = $this->piece(['slug' => 'ek']);
+        $b = $this->piece(['slug' => 'dui']);
+        $c = $this->piece(['slug' => 'tin']);
+        WhyNote::approve($a, '“ভিজে হাওয়াটা ঘরে ঢুকুক” পড়ে থেমে গেলাম।');
+        WhyNote::approve($b, 'মায়ের কথাটা শেষে এসে অন্য মানে পায়।');
+        $c->forceFill(['why_draft' => 'জানালার কথায় থমকে গেলাম।'])->saveQuietly();
+        Claude::$fake = fn () => ['note' => 'জানালাটা কেউ বন্ধ করে না কেন?'];
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+
+        Livewire::test(EditorNotes::class)->assertSee('একই ছাঁচের টীকা নতুন করে লিখুন')->call('redoWorn');
+
+        $this->assertNull($a->fresh()->why_note, 'The worn note is off the piece until the owner approves the new one');
+        $this->assertNotSame('', (string) $a->fresh()->why_draft);
+        $this->assertFalse(WhyNote::worn((string) $a->fresh()->why_draft));
+        $this->assertSame('মায়ের কথাটা শেষে এসে অন্য মানে পায়।', $b->fresh()->why_note, 'A note that is not worn is left alone');
+        $this->assertFalse(WhyNote::worn((string) $c->fresh()->why_draft));
+        Livewire::test(EditorNotes::class)->assertDontSee('একই ছাঁচের টীকা নতুন করে লিখুন');
+    }
 }

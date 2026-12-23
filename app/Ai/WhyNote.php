@@ -83,12 +83,131 @@ final class WhyNote
         return null;
     }
 
+    /**
+     * The moves a run of notes falls into (owner, 2026-12-23: "All places have থেমে গেলাম. All notes look AI written":
+     * every note was “a quoted line” পড়ে থেমে গেলাম). One note may make such a move; the next ones may not.
+     */
+    public const MOVES = [
+        'stopped' => '/থেমে|থামল|থামি|থামত|থামছ|থামা |থমকে|থমকা|আটকে গে|আটকে যা|আটকে রই|আটকে থা/u',
+        'read-then' => '/[”"’\']\s*(লাইনটা |কথাটা |শব্দটা |বাক্যটা )?(পড়ে|শুনে|পড়তে গিয়ে|পড়ার পর)/u',
+        'stays' => '/মনে থাক|মনে রই|মনে রয়ে|মাথায় ঘুর|মাথা থেকে|ভুলতে পার|রয়ে গেল|রয়ে যায়|থেকে গেল|থেকে যায়/u',
+        'again' => '/আবার পড়|ফিরে পড়|দু.?বার পড়|আরেকবার পড়|বারবার পড়/u',
+        'eyes' => '/চোখ আটক|চোখে পড়|চোখ সর|চোখে লেগে|চোখ ভিজ|গলা ধরে|বুকে লাগ|বুকের ভেতর|গায়ে কাঁটা/u',
+        'kept' => '/তাই রাখ|তাই নিলাম|তাই নেওয়া|জন্যই নিলাম|জন্যই রাখ|জন্যই নেওয়া|বলেই নিলাম|বলেই রাখ/u',
+    ];
+
+    /** How many of the last notes are looked at, and how many of them may open with a quoted line. */
+    public const LOOK_BACK = 8;
+
+    public const QUOTE_OPENINGS = 2;
+
+    /**
+     * Ways into a note. Each draft is handed one, a different one from the last drafts, so that a page of notes does
+     * not read as one sentence written many times.
+     */
+    public const ANGLES = [
+        'Name one small thing in the piece (an object, a gesture, a place) in your own words, WITHOUT quoting, and say what it is doing there.',
+        'Say what you expected the piece to do at some point, and what it did instead.',
+        'Say something dry and factual about how the piece is built (where it begins, what it leaves out, where it ends), and why that was reason enough.',
+        'Ask one short question that the piece left you with. A question only, or a question and a few words.',
+        'Quote a few words from the MIDDLE of your sentence, not the start, and say what that choice of word does. Do not say that you stopped, paused or read it again.',
+        'Say what the piece does NOT do (it does not explain, does not weep, does not hurry) and that this is why it was kept.',
+        'Say which moment of an ordinary day this piece came back to you in. One plain sentence. No quotation.',
+        'Speak of one character or the speaker of the poem as of a person you met: one thing they do. No quotation, no feeling words.',
+        'Say plainly what you are unsure about in the piece, and that you took it anyway.',
+        'Write a single short sentence of under twelve words about the one line you would keep if the rest were lost. You may quote it or only point at it.',
+    ];
+
+    /** The moves a note makes (keys of MOVES). */
+    public static function moves(string $note): array
+    {
+        return array_values(array_filter(array_keys(self::MOVES), fn (string $k) => (bool) preg_match(self::MOVES[$k], $note)));
+    }
+
+    public static function opensWithQuote(string $note): bool
+    {
+        return (bool) preg_match('/^\s*[“"‘\']/u', $note);
+    }
+
+    /** The last notes readers or the owner have in front of them: approved ones and drafts still waiting, newest first. */
+    public static function recent(?int $except = null, int $n = self::LOOK_BACK): array
+    {
+        return Post::query()->when($except, fn ($query) => $query->whereKeyNot($except))
+            ->where(fn ($query) => $query->whereNotNull('why_note')->orWhere(fn ($query) => $query->whereNotNull('why_draft')->where('why_draft', '!=', '')))
+            ->orderByRaw('coalesce(why_note_at, published_at) desc')->limit($n)->get(['id', 'why_note', 'why_draft'])
+            ->map(fn (Post $p) => (string) ($p->why_note ?: $p->why_draft))->filter()->values()->all();
+    }
+
+    /** Why this note would make the page read like one sentence repeated, or null. */
+    public static function repeats(string $note, array $recent): ?string
+    {
+        $used = array_unique(array_merge(...array_map(fn (string $r) => self::moves($r), $recent), ...[[]]));
+        foreach (self::moves($note) as $move) {
+            if (in_array($move, $used, true)) {
+                return 'the same move as a recent note ('.$move.'): say it another way, without that verb or turn';
+            }
+        }
+        if (self::opensWithQuote($note) && count(array_filter($recent, fn (string $r) => self::opensWithQuote($r))) >= self::QUOTE_OPENINGS) {
+            return 'too many recent notes open with a quoted line: do not begin with a quotation';
+        }
+
+        return null;
+    }
+
+    /** The way in for this piece: the first angle the last drafts did not use (kept in the cache as a number). */
+    public static function angle(int $postId): string
+    {
+        $last = (array) \Illuminate\Support\Facades\Cache::get('why.angles', []);
+        $free = array_values(array_diff(array_keys(self::ANGLES), array_slice($last, 0, count(self::ANGLES) - 3)));
+        $pick = $free[$postId % max(1, count($free))] ?? 0;
+        \Illuminate\Support\Facades\Cache::put('why.angles', array_slice([$pick, ...$last], 0, count(self::ANGLES)), now()->addDays(60));
+
+        return self::ANGLES[$pick];
+    }
+
     /** The owner's own approved notes, newest first: those the owner changed come before those taken as drafted. */
     public static function examples(int $n = 8): array
     {
         return Post::whereNotNull('why_note')->latest('why_note_at')->limit(40)->get(['id', 'title', 'why_note', 'why_draft'])
             ->sortBy(fn (Post $p) => $p->why_note === $p->why_draft ? 1 : 0)->take($n)
             ->map(fn (Post $p) => (string) $p->why_note)->values()->all();
+    }
+
+    /** Only the notes the owner rewrote: a draft taken as it came is the desk's voice, not the owner's. */
+    public static function ownWords(int $n = 6): array
+    {
+        return Post::whereNotNull('why_note')->whereColumn('why_note', '!=', 'why_draft')->latest('why_note_at')->limit($n)->pluck('why_note')->map(fn ($t) => (string) $t)->all();
+    }
+
+    /**
+     * The owner's click in /desk: notes that make a worn move (MOVES) are taken down and drafted again, at most $limit a
+     * click; waiting drafts of that kind are drafted again too. A piece whose new draft does not come keeps no note.
+     */
+    public static function redoWorn(int $limit = 12): int
+    {
+        if (Claude::blocked()) {
+            return 0;
+        }
+        $made = 0;
+        $posts = Post::published()->with(['authors', 'section'])
+            ->where(fn ($query) => $query->whereNotNull('why_note')->orWhere(fn ($query) => $query->whereNotNull('why_draft')->where('why_draft', '!=', '')))
+            ->orderByRaw('coalesce(why_note_at, published_at) desc')->limit(200)->get()
+            ->filter(fn (Post $p) => self::worn((string) ($p->why_note ?: $p->why_draft)))->take($limit);
+        foreach ($posts as $post) {
+            if ($post->why_note !== null) {
+                self::approve($post, null);
+            }
+            $post->forceFill(['why_draft' => null])->saveQuietly();
+            $made += self::draft($post) !== null ? 1 : 0;
+        }
+
+        return $made;
+    }
+
+    /** A note built on the worn pattern the owner named: it stops, or it is a quotation followed by পড়ে / শুনে. */
+    public static function worn(string $note): bool
+    {
+        return (bool) array_intersect(self::moves($note), ['stopped', 'read-then']);
     }
 
     public const SYSTEM = <<<'TXT'
@@ -103,7 +222,13 @@ Write it the way an editor scribbles a note in the margin, in everyday চলি
 - It may be dry, or a little unsure ("কেন জানি না"), or stop short. A real note is uneven; do not polish it into a slogan.
 - Do not give away an ending.
 
-If earlier notes by this editor are given, write in that voice: the same length, the same plainness, the same kind of sentence. Do not copy their words.
+You will be given ONE way in for this note. Use it. It is there because a page of notes that all make the same move (a quoted line, then "পড়ে থেমে গেলাম") reads like a machine wrote them.
+- Never write that you stopped, paused, froze, were held, read it twice, or that something stayed with you, unless the way in asks for it. Those are the moves every note makes.
+- Do not begin with a quotation unless the way in says so. Most notes should have no quotation at all.
+- Vary the grammar: a note can be a question, a fragment with no verb, a remark with no "আমি" in it.
+
+If the editor's own notes are given, take their plainness and length from them. Do not copy their words, their opening, their closing verb or the shape of their sentence.
+If recent notes are given, they are what the page already says: yours must not share an opening, a closing verb or a sentence shape with any of them.
 
 If nothing in the piece gives you an honest note, answer with an empty note. An empty note is better than a made-up one.
 TXT;
@@ -116,18 +241,21 @@ TXT;
             return null;
         }
         $piece = self::plain($post);
-        $examples = self::examples();
-        $user = ($examples ? "Earlier notes by this editor (the voice to keep):\n- ".implode("\n- ", $examples)."\n\n" : '')
+        $examples = self::ownWords();
+        $recent = self::recent($post->id);
+        $user = ($examples ? "The editor's own notes (plainness and length only):\n- ".implode("\n- ", $examples)."\n\n" : '')
+            .($recent ? "Recent notes already on the page (do NOT repeat their opening, closing verb or shape):\n- ".implode("\n- ", $recent)."\n\n" : '')
+            .'The way in for this note: '.self::angle($post->id)."\n\n"
             .'<piece><title>'.e($post->title).'</title><kind>'.e($post->format === 'poem' ? 'poem' : 'prose').'</kind><text>'.e(mb_substr($piece, 0, 6000)).'</text></piece>';
         $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['note'], 'properties' => ['note' => ['type' => 'string']]];
         $refused = null;
         foreach ([1, 2] as $try) {
-            [$d, $err] = Claude::json('editor', self::SYSTEM, $user.($refused ? "\n\nYour last note was not usable (".$refused.'). Write another, plainer one.' : ''), $schema, null, 2000, $post->id);
+            [$d, $err] = Claude::json('editor', self::SYSTEM, $user.($refused ? "\n\nYour last note was not usable (".$refused.'). Write another, plainer one, built differently.' : ''), $schema, null, 2000, $post->id);
             $note = trim((string) ($d['note'] ?? ''));
             if ($err || $note === '') {
                 return null;
             }
-            $refused = self::machineLike($note, $piece);
+            $refused = self::machineLike($note, $piece) ?? self::repeats($note, $recent);
             if ($refused === null) {
                 $post->forceFill(['why_draft' => $note])->saveQuietly();
 
