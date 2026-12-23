@@ -306,6 +306,8 @@ html[data-read-night] .hp-ring-bar { stroke: var(--color-peach); }
         display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
     }
 }
+/* D468: nothing that was put beside <body> (not our own) is printed */
+@media print { html > *:not(head):not(body) { display: none !important; visibility: hidden !important; position: absolute !important; height: 0 !important; overflow: hidden !important; } }
 /* Owner, 2026-12-22 ("make sure everything is print friendly"): with the browser's own Print the bars and cards that
    float over the screen (the phone's bottom bar, the small header that slides in, the install, welcome and notice cards)
    were printed on EVERY sheet, over the text. They are not part of a page: never on paper. */
