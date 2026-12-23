@@ -83,3 +83,6 @@
         @endif
     </section>
 @endif
+@if (! $prompt)
+    @include('partials.kolom-mine')
+@endif

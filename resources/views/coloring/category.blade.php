@@ -39,7 +39,7 @@
             </nav>
         @endif
 
-        @include('printables.partials.pack-ask')
+        @include('printables.partials.pack-ask', ['plPack' => ['count' => $total] + \App\Support\PrintablesList::pack($category)])
 
         <x-tool.ad spot="english" />
 

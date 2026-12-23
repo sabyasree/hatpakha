@@ -502,6 +502,8 @@ Route::get('/amontron/{invite}/{answer}', [\App\Http\Controllers\WriterInviteCon
 Route::post('/amontron/{invite}/{answer}', [\App\Http\Controllers\WriterInviteController::class, 'store'])->where('answer', 'yes|later|no')->middleware(['signed', 'throttle:10,1']);
 // D469: the parents-and-teachers list for free printables (App\Support\PrintablesList): the form, the library, the unsubscribe link.
 Route::post('/printables/list', [\App\Http\Controllers\PrintablesListController::class, 'ask'])->middleware('throttle:6,1')->name('printables.list');
+// D471: a tracing or worksheet pack for a subscriber (?k= from the mail): drawn in the browser, printed in one go.
+Route::get('/printables/pack/{pack}', [\App\Http\Controllers\PrintablesListController::class, 'sheets'])->where('pack', '[a-z0-9-]+')->middleware('throttle:60,1')->name('printables.pack');
 Route::get('/printables/library', [\App\Http\Controllers\PrintablesListController::class, 'library'])->middleware('throttle:60,1')->name('printables.library');
 Route::match(['get', 'post'], '/newsletter/unsubscribe/p/{subscriber}', [\App\Http\Controllers\PrintablesListController::class, 'unsubscribe'])
     ->whereNumber('subscriber')->middleware(['signed', 'throttle:20,1'])->name('printables.unsubscribe');

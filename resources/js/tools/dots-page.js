@@ -17,7 +17,8 @@ export function init(root, h) {
     const $$ = (s) => [...root.querySelectorAll(s)];
     const kind = root.dataset.dots;
     const data = JSON.parse($('[data-dt-data]').textContent);
-    const KEY = `hp.dots.${data.slug}`;
+    const pack = data.pack === true;   // D471: the full pack (/printables/pack/dot-to-dot-printables/): every picture and the finished pictures; only the paper is chosen
+    const KEY = pack ? 'hp.dots.pack' : `hp.dots.${data.slug}`;
     const saved = h.store.get(KEY, {});
     const stack = $('[data-dt-box]');
     const front = $('[data-dt-preview]');
@@ -35,10 +36,10 @@ export function init(root, h) {
         const boxes = $$('input[data-dt-pic]');
         const picked = Array.isArray(saved.picks) ? saved.picks.filter((id) => id in byId) : [];
         Object.assign(st, {
-            picks: picked.length ? picked : [data.pictures[0].id],
-            mode: saved.mode in MODES ? saved.mode : '1',
-            guide: saved.guide === true,
-            answers: saved.answers === true,
+            picks: pack ? data.pictures.map((p) => p.id) : picked.length ? picked : [data.pictures[0].id],
+            mode: !pack && saved.mode in MODES ? saved.mode : '1',
+            guide: !pack && saved.guide === true,
+            answers: pack || saved.answers === true,
             level: 'all',
         });
         nothing = 'Pick at least one picture.';
@@ -58,7 +59,8 @@ export function init(root, h) {
             const tooLong = st.mode === 'abc' ? pics.filter((p) => p.points.length > 26).length : 0;
             return `${pics.length === 1 ? `${pics[0].title}: ${pics[0].points.length} dots` : plural(pics.length, 'picture')}. ${MODES[st.mode]}${tooLong ? ` (${plural(tooLong, 'picture')} with more than 26 dots ${tooLong === 1 ? 'keeps' : 'keep'} numbers)` : ''}${st.guide ? ', with faint lines to trace' : ''}${st.answers ? ', and the finished pictures' : ''}.`;
         };
-        keep = () => ({ picks: st.picks, mode: st.mode, guide: st.guide, answers: st.answers });
+        keep = () => (pack ? {} : { picks: st.picks, mode: st.mode, guide: st.guide, answers: st.answers });
+        if (!pack) {
         const count = $('[data-dt-count]');
         const tell = () => { count.textContent = st.picks.length ? `${plural(st.picks.length, 'picture')} picked: one to a page.` : nothing; };
         const sync = () => { boxes.forEach((b) => { b.checked = st.picks.includes(b.value); }); tell(); };
@@ -93,6 +95,7 @@ export function init(root, h) {
             c.addEventListener('change', () => { st[key] = c.checked; draw(); });
         }
         sync();
+        }
     }
 
     // ---------- a national day's sheets ----------
@@ -157,7 +160,7 @@ export function init(root, h) {
             $('[data-dt-info-sub]').textContent = info();
             $('[data-dt-where]').textContent = n > 1 ? `Page ${st.view + 1} of ${n}: ${label}` : label;
         }
-        $('[data-dt-print-label]').textContent = n ? `Print ${plural(n, 'page')}` : 'Print';
+        $('[data-dt-print-label]').textContent = n ? (pack ? `Print all (${plural(n, 'sheet')})` : `Print ${plural(n, 'page')}`) : 'Print';
         $('[data-dt-mini-b]').textContent = n ? plural(n, 'page') : 'Nothing picked';
         $('[data-dt-mini-sub]').textContent = paper;
         h.store.set(KEY, { paper: st.paper, ...keep() });

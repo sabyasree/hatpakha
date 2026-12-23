@@ -20,6 +20,7 @@ const T = {
     en: {
         name: 'Name', date: 'Date', page: (i, n) => `Page ${i} of ${n}`, pages: (n) => `${n} ${n === '1' ? 'page' : 'pages'}`, print: (n) => `Print ${n} ${n === '1' ? 'page' : 'pages'}`,
         paper: { letter: 'US Letter', a4: 'A4' }, none: 'Choose at least one to print.', nothing: 'Nothing chosen',
+        printAll: (n) => `Print all (${n} ${n === '1' ? 'sheet' : 'sheets'})`, infoPack: 'The whole set, one sheet each. Black and white.',
         preview: (i, label) => `Preview of page ${i}: ${label}`,
         sayLatin: 'Start at the big dot. Trace the dotted letters, then write your own on the empty lines.',
         sayLatinRows: 'Look at the dark letter, trace the dotted ones, then write it yourself to the end of the line.',
@@ -42,6 +43,7 @@ const T = {
     bn: {
         name: 'নাম', date: 'তারিখ', page: (i, n) => `পাতা ${i} / ${n}`, pages: (n) => `${n}টি পাতা`, print: (n) => `${n}টি পাতা ছাপুন`,
         paper: { letter: 'US Letter', a4: 'A4' }, none: 'ছাপার জন্য অন্তত একটা বেছে নিন।', nothing: 'কিছু বাছা হয়নি',
+        printAll: (n) => `সব ছাপুন (${n}টি পাতা)`, infoPack: 'পুরো সেট, প্রতিটির একটি করে পাতা। সাদা-কালো।',
         preview: (i, label) => `${i} নম্বর পাতার নমুনা: ${label}`,
         sayFont: 'গাঢ় অক্ষরটা দেখো। ফুটকি-অক্ষরের ওপর পেনসিল বোলাও, তারপর ফাঁকা লাইনে নিজে লেখো।',
         sayFontRows: 'গাঢ় অক্ষরটা দেখো, ফুটকি-অক্ষরে পেনসিল বোলাও, তারপর লাইনের শেষ পর্যন্ত নিজে লেখো।',
@@ -60,8 +62,11 @@ export function init(root, h) {
     const data = JSON.parse($('[data-tr-data]').textContent);
     const t = T[data.lang] ?? T.en;
     const num = (n) => (data.lang === 'bn' ? h.bn(n) : String(n));
-    const KEY = `hp.trace.${data.key}`;
-    const saved = h.store.get(KEY, {}) || {};
+    // D471: the full pack (/printables/pack/…): every item of every set once, with the page's starting options; only
+    // the paper is chosen there, and only the paper is remembered
+    const pack = data.pack === true;
+    const KEY = pack ? 'hp.trace.pack' : `hp.trace.${data.key}`;
+    const saved = pack ? { paper: (h.store.get(KEY, {}) || {}).paper } : (h.store.get(KEY, {}) || {});
     const kind = data.kind;
     const band = kind === 'numbers' ? 'latin' : kind;       // how a row is built (trace.js BANDS)
     const sets = data.sets ?? [];
@@ -75,8 +80,8 @@ export function init(root, h) {
         off: saved.off && typeof saved.off === 'object' ? saved.off : {},   // set key => the items left out
         cas: pick('tr-case', saved.cas, first('tr-case') ?? 'both'),
         layout: pick('tr-layout', saved.layout, first('tr-layout') ?? 'single'),
-        lines: Math.min(LINES.max, Math.max(LINES.min, Math.round(+saved.lines) || +($('[data-tr-lines]')?.value ?? 6))),
-        blank: [0, 1, 2, 3].includes(saved.blank) ? saved.blank : +(first('tr-blank') ?? 2),
+        lines: Math.min(LINES.max, Math.max(LINES.min, Math.round(+saved.lines) || +($('[data-tr-lines]')?.value ?? data.packLines ?? 6))),
+        blank: [0, 1, 2, 3].includes(saved.blank) ? saved.blank : +(first('tr-blank') ?? (pack && kind === 'pattern' ? 0 : 2)),
         guide: pick('tr-guide', saved.guide, first('tr-guide') ?? 'lines'),
         style: pick('tr-style', saved.style, first('tr-style') ?? 'outline'),
         words: saved.words !== false,
@@ -189,7 +194,11 @@ export function init(root, h) {
     // ---------- what is chosen ----------
     const currentSet = () => sets.find((s) => s.key === st.set) ?? sets[0];
     const offKey = () => (kind === 'pattern' ? 'p' : currentSet().key);
-    const chosen = () => { const s = currentSet(); const off = new Set(st.off[s.key] ?? []); return s.items.filter((it) => !off.has(it.t)); };
+    const chosen = (seen = null) => {
+        const s = currentSet();
+        const off = new Set(st.off[s.key] ?? []);
+        return s.items.filter((it) => !off.has(it.t) && !(seen && !s.table && (seen.has(it.t) || !seen.add(it.t))));   // in a pack an item met in an earlier set is not drawn twice
+    };
     const isTable = () => Boolean(currentSet()?.table);
     const layout = () => (data.only ? 'single' : isTable() ? 'rows' : st.layout);
 
@@ -396,7 +405,17 @@ export function init(root, h) {
                 return [title, () => patternSheet(pg, lay.W, lay.H, title)];
             });
         }
-        const items = chosen().map(shaped);
+        if (!pack) return setPages();
+        // the pack: every set in turn (numbers 1 to 10 and 11 to 20 are in "1 to 20" too: each number once)
+        const keep = st.set;
+        const seen = new Set();
+        const all = [];
+        for (const s of sets) { st.set = s.key; all.push(...setPages(seen)); }
+        st.set = keep;
+        return all;
+    }
+    function setPages(seen = null) {
+        const items = chosen(seen).map(shaped);
         if (!items.length) return [];
         if (data.only) {
             const it = items[0];
@@ -422,6 +441,7 @@ export function init(root, h) {
     }
 
     function info(list0 = []) {
+        if (pack) return t.infoPack;
         if (data.only) return t.infoOne(list0.map(([name]) => name));
         if (data.cut) return t.infoCut(Object.keys(data.patterns).length - (st.off.p ?? []).length, st.lines);
         if (kind === 'pattern') return t.infoPattern(Object.keys(data.patterns).length - (st.off.p ?? []).length, st.lines);
@@ -463,11 +483,11 @@ export function init(root, h) {
             $('[data-tr-info-sub]').textContent = info(list);
             $('[data-tr-where]').textContent = n > 1 ? `${t.page(num(st.view + 1), num(n))}: ${name}` : name;
         }
-        $('[data-tr-print-label]').textContent = t.print(num(n));
+        $('[data-tr-print-label]').textContent = pack ? t.printAll(num(n)) : t.print(num(n));
         $('[data-tr-mini-b]').textContent = n ? t.pages(num(n)) : t.nothing;
         $('[data-tr-mini-sub]').textContent = t.paper[st.paper];
         const { view, ...keep } = st;
-        h.store.set(KEY, keep);
+        h.store.set(KEY, pack ? { paper: st.paper } : keep);
     }
 
     // the script's font must be there before a letter is measured or drawn

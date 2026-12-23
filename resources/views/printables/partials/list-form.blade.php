@@ -1,7 +1,8 @@
 {{-- D469: the e-mail form of the parents-and-teachers list (App\Support\PrintablesList). Posts to /printables/list/:
      hidden spam trap and the invisible Turnstile check exactly as the magazine's form; the token of a cached guest page
      is replaced when the visitor touches the form (resources/js/app.js). No name is asked, and nothing about a child.
-     Needs $plKind ('pack' | 'card'), $plLang; optional $plCategory, $plButton, $plId, $plToken. --}}
+     Needs $plKind ('pack' | 'card'), $plLang; optional $plCategory (a coloring pack) or $plPackId (a tracing or
+     worksheet pack, D471), $plButton, $plId, $plToken. --}}
 @php
     $plBn = $plLang === 'bn';
     $plId = $plId ?? 'pl-'.$plKind;
@@ -17,6 +18,7 @@
     <input type="hidden" name="lang" value="{{ $plLang }}">
     <input type="hidden" name="path" value="{{ $plPath }}">
     @if ($plCategory ?? null)<input type="hidden" name="category" value="{{ $plCategory }}">@endif
+    @if ($plPackId ?? null)<input type="hidden" name="pack" value="{{ $plPackId }}">@endif
     <label class="pl-label" for="{{ $plId }}-email">{{ $plBn ? 'আপনার ই-মেল' : 'Your e-mail' }} <span>{{ $plBn ? 'অভিভাবক ও শিক্ষকদের জন্য (১৮+)' : 'For parents and teachers (18+)' }}</span></label>
     <div class="pl-row">
         <input id="{{ $plId }}-email" name="email" type="email" required maxlength="190" autocomplete="email" value="{{ old('email') }}" placeholder="name@example.com"

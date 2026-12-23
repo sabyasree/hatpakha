@@ -323,6 +323,72 @@ final class TracingSheets
             'sets' => [$set('swar', 'Vowels', 'স্বরবর্ণ'), $set('byanjan', 'Consonants', 'ব্যঞ্জনবর্ণ'), $set('number', 'Numbers', 'সংখ্যা'), $set('jukta', 'Conjuncts', 'যুক্তাক্ষর')]];
     }
 
+    /** D471: the lines to a page in a full pack (the page's own starting value). */
+    public const PACK_LINES = 6;
+
+    /** D471: the set page whose full pack a tracing page offers: its own, or the alphabet's or the numbers' for a letter or number page. */
+    public static function packFor(string $slug): ?string
+    {
+        if (isset(self::KIND[$slug])) {
+            return $slug;
+        }
+        if (preg_match('/^letter-[a-z]-tracing-worksheet$/', $slug)) {
+            return self::ALPHABET;
+        }
+
+        return preg_match('/^number-(?:[1-9]|10)-worksheet$/', $slug) ? self::NUMBERS : null;
+    }
+
+    /**
+     * D471: the full pack of a set page (for a subscriber of the printables list): everything the page's own chooser
+     * offers, one sheet each, in one print job. Nothing is added to what the page can draw: the script gets the same
+     * letters (forScript) with 'pack' set, and draws each once with the page's starting options.
+     *
+     * @return array{name: string, title: string, what: string, count: int, lang: string}|null
+     */
+    public static function pack(string $slug): ?array
+    {
+        if (! isset(self::KIND[$slug])) {
+            return null;
+        }
+        $n = self::packCount($slug);
+        $b = self::bengali();
+        [$name, $what] = match ($slug) {
+            self::ALPHABET => ['Alphabet tracing', 'Every letter from A to Z, capital and small, each on a tracing sheet of its own.'],
+            self::NUMBERS => ['Number tracing', 'Every number from 1 to 20, each on a tracing sheet of its own with its counting dots and its name.'],
+            self::PREWRITING => ['Pre-writing lines', 'All '.count(self::PATTERNS).' patterns, from standing lines to circles, each on a sheet of its own.'],
+            self::CUTTING => ['Cutting practice', 'All '.count(self::CUTS).' kinds of line to cut along, each on a sheet of its own.'],
+            self::HINDI => ['Hindi varnamala', 'Every swar, vyanjan and matra on a tracing sheet of its own, then the barakhadi rows.'],
+            self::BENGALI_EN => ['Bengali alphabet', 'All '.count($b['swar']).' vowels, '.count($b['byanjan']).' consonants, the numbers ০ to ৯ and '.count($b['jukta']).' first conjuncts, each on a tracing sheet of its own.'],
+            self::BENGALI_BN => ['বাংলা বর্ণমালা', 'সব স্বরবর্ণ, ব্যঞ্জনবর্ণ, সংখ্যা আর যুক্তাক্ষর: প্রতিটির জন্য আলাদা একটি বোলানোর পাতা।'],
+        };
+
+        return ['name' => $name, 'title' => self::load($slug)['h1'], 'what' => $what, 'count' => $n, 'lang' => $slug === self::BENGALI_BN ? 'bn' : 'en'];
+    }
+
+    /** D471: how many sheets the pack holds: one for each different item of the page's sets, and a table set (barakhadi) as rows, PACK_LINES to a page. */
+    public static function packCount(string $slug): int
+    {
+        $d = self::forScript($slug);
+        if ($d['kind'] === 'pattern') {
+            return count($d['patterns']);
+        }
+        $seen = [];
+        $n = 0;
+        foreach ($d['sets'] as $set) {
+            if (! empty($set['table'])) {
+                $n += (int) ceil(count($set['items']) / self::PACK_LINES);
+
+                continue;
+            }
+            foreach ($set['items'] as $it) {
+                $seen[$it['t']] = true;
+            }
+        }
+
+        return $n + count($seen);
+    }
+
     /** The cutting lines, easiest first: key => [name on the sheet, null, what the child does]. Keys are patterns of trace.js. */
     public const CUTS = [
         'snips' => ['Snips', null, 'Snip each short line: one squeeze of the scissors for each.'],

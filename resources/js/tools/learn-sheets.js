@@ -83,15 +83,19 @@ const COUNTERS = [
  */
 function series(st, ctx, { kick, title, say, sayKey = 'The answers are written in.', make, draw, key = true, label = 'Sheet' }) {
     const n = clamp(st.pages ?? 1, 1, 10);
+    // D471: in a full pack the sheets of every kind are numbered in one run (ctx.from sheets came before these), so
+    // "Answer key 7" is the key of sheet 7 whatever kind of sheet it is
+    const from = Number.isInteger(ctx.from) ? ctx.from : null;
+    const no = (i) => (from !== null ? ` ${from + i + 1}` : n > 1 ? ` ${i + 1}` : '');
     const one = (i, isKey) => () => {
-        const f = frame(ctx.paper, isKey ? 'Answer key' : kick, title + (n > 1 ? ` ${i + 1}` : ''), { name: !isKey, say: isKey ? sayKey : say });
+        const f = frame(ctx.paper, isKey ? 'Answer key' : kick, title + no(i), { name: !isKey, say: isKey ? sayKey : say });
         draw(f, make(rng(ctx.seed + i * 7919)), isKey);
         return f.p;
     };
     const pages = [];
-    for (let i = 0; i < n; i++) pages.push([n > 1 ? `${label} ${i + 1}` : label, one(i, false)]);
+    for (let i = 0; i < n; i++) pages.push([`${label}${no(i)}`, one(i, false)]);
     const keys = key && st.answers !== false;
-    if (keys) for (let i = 0; i < n; i++) pages.push([n > 1 ? `Answer key ${i + 1}` : 'Answer key', one(i, true)]);
+    if (keys) for (let i = 0; i < n; i++) pages.push([`Answer key${no(i)}`, one(i, true)]);
     return { pages, sheets: n, keys };
 }
 const tell = (r, what) => ({ ...r, info: `${r.sheets} ${r.sheets === 1 ? 'sheet' : 'different sheets'} of ${what}${r.keys ? `, and ${r.sheets === 1 ? 'its answer key' : 'their answer keys'}` : ''}. Black and white.` });

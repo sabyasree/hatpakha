@@ -53,6 +53,18 @@
             <div class="hp-pl-card"><b>{{ $n($packs['open7']) }} · {{ $n($packs['open30']) }}</b>{{ __('প্যাক খোলা হয়েছে (৭ দিন · ৩০ দিন)') }}</div>
             <div class="hp-pl-card"><b>{{ $n($packs['join7']) }} · {{ $n($packs['join30']) }}</b>{{ __('কার্ড থেকে ই-মেল দেওয়া (৭ দিন · ৩০ দিন)') }}</div>
         </div>
+        {{-- D471: the packs by family (the counter files a pack under its page's address) --}}
+        <div class="hp-pl-scroll" style="margin-bottom:.75rem">
+            <table class="hp-pl-table">
+                <caption style="text-align:start;font-weight:700;padding-bottom:.4rem">{{ __('প্যাক, ধরন অনুযায়ী (গত ৩০ দিন)') }}</caption>
+                <thead><tr><th>{{ __('ধরন') }}</th><th class="num">{{ __('চাওয়া হয়েছে') }}</th><th class="num">{{ __('খোলা হয়েছে') }}</th></tr></thead>
+                <tbody>
+                    @foreach ($families as $key => $f)
+                        <tr><td>{{ __(['coloring' => 'রং করার পাতা', 'tracing' => 'লেখা বোলানোর পাতা', 'worksheets' => 'অঙ্কের পাতা ও শিক্ষকের ফর্ম', 'puzzles' => 'ধাঁধা ও বিন্দু জোড়া'][$key]) }}</td><td class="num">{{ $n($f['asked']) }}</td><td class="num">{{ $n($f['opened']) }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
         <div class="hp-pl-two">
             @foreach ([[__('গত ৭ দিন'), $top7], [__('গত ৩০ দিন'), $top30]] as [$head, $rows])
                 <div class="hp-pl-scroll">

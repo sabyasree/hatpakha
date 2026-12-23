@@ -77,6 +77,160 @@ final class KidsLearning
         'news' => '<rect x="12" y="10" width="76" height="80"/><path d="M12 28h76M12 56h76M50 56v34M22 40h56"/>',
     ];
 
+    /** D471: the one pack of the teachers' forms (every form page offers it); its id is not a page address. */
+    public const FORMS_PACK = 'teacher-forms';
+
+    /**
+     * D471: a maths page's full pack, for a subscriber of the printables list: page => the sheets, as settings of the
+     * page's own controls (each line is drawn by the page's own builder; 'pages' is how many different sheets of that
+     * kind). Answer keys follow the sheets where the builder has them. Nothing here is a problem: the numbers come from
+     * the generator, from the day's seed.
+     */
+    public const PACKS = [
+        'kindergarten-math-worksheets' => [
+            ['type' => 'count10'], ['type' => 'count20'], ['type' => 'frames'], ['type' => 'bonds'], ['type' => 'more'], ['type' => 'fewer'],
+            ['type' => 'add', 'pages' => 2], ['type' => 'sub', 'pages' => 2],
+        ],
+        'counting-worksheets' => [
+            ['type' => 'shapes', 'range' => '10', 'pages' => 2], ['type' => 'shapes', 'range' => '20', 'pages' => 2],
+            ['type' => 'frames', 'range' => '10', 'pages' => 2], ['type' => 'frames', 'range' => '20', 'pages' => 2],
+            ['type' => 'fill', 'range' => '10'], ['type' => 'fill', 'range' => '20'],
+        ],
+        'addition-worksheets' => [
+            ['range' => '5'], ['range' => '10', 'pages' => 3], ['range' => '20', 'pages' => 3],
+            ['range' => '100', 'regroup' => 'no', 'layout' => 'vertical', 'pages' => 2], ['range' => '100', 'regroup' => 'yes', 'layout' => 'vertical', 'pages' => 2],
+            ['range' => '100', 'regroup' => 'mixed', 'layout' => 'vertical'],
+        ],
+        'subtraction-worksheets' => [
+            ['range' => '5'], ['range' => '10', 'pages' => 3], ['range' => '20', 'pages' => 3],
+            ['range' => '100', 'regroup' => 'no', 'layout' => 'vertical', 'pages' => 2], ['range' => '100', 'regroup' => 'yes', 'layout' => 'vertical', 'pages' => 2],
+            ['range' => '100', 'regroup' => 'mixed', 'layout' => 'vertical'],
+        ],
+        'multiplication-chart' => [
+            ['style' => 'grid', 'size' => '10', 'version' => 'filled'], ['style' => 'grid', 'size' => '12', 'version' => 'filled'], ['style' => 'grid', 'size' => '20', 'version' => 'filled'],
+            ['style' => 'grid', 'size' => '10', 'version' => 'half'], ['style' => 'grid', 'size' => '12', 'version' => 'half'], ['style' => 'grid', 'size' => '12', 'version' => 'blank'],
+            ['style' => 'lists', 'range' => '1-10', 'version' => 'filled'], ['style' => 'lists', 'range' => '1-12', 'version' => 'filled'],
+            ['style' => 'lists', 'range' => '1-12', 'version' => 'half'], ['style' => 'lists', 'range' => '1-12', 'version' => 'blank'],
+        ],
+        'tables-2-to-20' => [
+            ['range' => '2-10', 'version' => 'filled'], ['range' => '2-10', 'version' => 'half'], ['range' => '2-10', 'version' => 'half'], ['range' => '2-10', 'version' => 'blank'],
+            ['range' => '11-20', 'version' => 'filled'], ['range' => '11-20', 'version' => 'half'], ['range' => '11-20', 'version' => 'half'], ['range' => '11-20', 'version' => 'blank'],
+            ['range' => '21-30', 'version' => 'filled'], ['range' => '21-30', 'version' => 'half'],
+        ],
+        'number-names-worksheets' => [
+            ['type' => 'chart', 'range' => '1-20'], ['type' => 'write', 'range' => '1-10'], ['type' => 'write', 'range' => '1-20'], ['type' => 'write', 'range' => '21-50'],
+            ['type' => 'write', 'range' => '51-100'], ['type' => 'numeral', 'range' => '1-20'], ['type' => 'numeral', 'range' => '21-50'], ['type' => 'numeral', 'range' => '1-100'],
+            ['type' => 'match', 'range' => '1-10'], ['type' => 'match', 'range' => '1-20'],
+        ],
+        'before-after-between-worksheets' => [
+            ['type' => 'after', 'range' => '10'], ['type' => 'before', 'range' => '10'], ['type' => 'between', 'range' => '10'],
+            ['type' => 'after', 'range' => '20'], ['type' => 'before', 'range' => '20'], ['type' => 'between', 'range' => '20'],
+            ['type' => 'both', 'range' => '50'], ['type' => 'mixed', 'range' => '50'], ['type' => 'both', 'range' => '100'], ['type' => 'mixed', 'range' => '100'],
+        ],
+        'hundred-chart-printable' => [
+            ['type' => 'full', 'to' => '100'], ['type' => 'blank', 'to' => '100'], ['type' => 'missing', 'to' => '100', 'pages' => 3],
+            ['type' => 'skip2', 'to' => '100'], ['type' => 'skip5', 'to' => '100'], ['type' => 'skip10', 'to' => '100'],
+            ['type' => 'full', 'to' => '120'], ['type' => 'blank', 'to' => '120'], ['type' => 'missing', 'to' => '120', 'pages' => 2],
+        ],
+        'telling-time-worksheets' => [
+            ['type' => 'read', 'level' => 'hour'], ['type' => 'read', 'level' => 'half'], ['type' => 'read', 'level' => 'quarter', 'pages' => 2], ['type' => 'read', 'level' => 'five', 'pages' => 2],
+            ['type' => 'draw', 'level' => 'hour'], ['type' => 'draw', 'level' => 'half'], ['type' => 'draw', 'level' => 'quarter'], ['type' => 'draw', 'level' => 'five'],
+        ],
+        'skip-counting-worksheets' => [
+            ['by' => '2', 'blanks' => 'some'], ['by' => '2', 'blanks' => 'most'], ['by' => '5', 'blanks' => 'some'], ['by' => '5', 'blanks' => 'most'],
+            ['by' => '10', 'blanks' => 'some'], ['by' => '10', 'blanks' => 'most'], ['by' => 'mixed', 'blanks' => 'some', 'pages' => 2], ['by' => 'mixed', 'blanks' => 'most', 'pages' => 2],
+        ],
+        'shapes-worksheets' => [
+            ['shape' => 'all', 'type' => 'chart', 'set' => 'all'], ['shape' => 'all', 'type' => 'name', 'set' => 'pre'], ['shape' => 'all', 'type' => 'trace', 'set' => 'pre'], ['shape' => 'all', 'type' => 'sides', 'set' => 'all'],
+            ['shape' => 'circle'], ['shape' => 'square'], ['shape' => 'rectangle'], ['shape' => 'triangle'], ['shape' => 'oval'], ['shape' => 'star'], ['shape' => 'heart'], ['shape' => 'diamond'],
+        ],
+    ];
+
+    /** D471: the teachers' forms pack: every form once as it first opens, and its other version where the page has one: [page, settings]. */
+    public const FORMS_PACK_SHEETS = [
+        ['daycare-daily-report-template', ['age' => 'infant']], ['daycare-daily-report-template', ['age' => 'toddler']], ['daycare-daily-report-template', ['age' => 'preschool']],
+        ['daycare-sign-in-sheet', ['layout' => 'day']], ['daycare-sign-in-sheet', ['layout' => 'week']],
+        ['attendance-sheet-printable', []],
+        ['preschool-lesson-plan-template', ['version' => 'week']], ['preschool-lesson-plan-template', ['version' => 'month']],
+        ['circle-time-calendar-printable', []],
+        ['classroom-job-chart', ['style' => 'list']], ['classroom-job-chart', ['style' => 'week']],
+        ['visual-schedule-cards', []],
+        ['parent-teacher-meeting-form', ['version' => 'record']], ['parent-teacher-meeting-form', ['version' => 'register']],
+        ['school-daily-diary-format', ['version' => 'day']], ['school-daily-diary-format', ['version' => 'week']],
+        ['report-card-remarks', []],
+        ['weekly-newsletter-template-for-teachers', []],
+    ];
+
+    /**
+     * D471: what each pack prints, counted from the drawn pack in a browser on Letter and on A4 (the same on both):
+     * pack => [sheets, answer keys]. PrintablesListTest checks the maths sheets against PACKS.
+     */
+    public const PACK_PAGES = [
+        'kindergarten-math-worksheets' => [10, 10], 'counting-worksheets' => [10, 10], 'addition-worksheets' => [12, 12], 'subtraction-worksheets' => [12, 12],
+        'multiplication-chart' => [10, 5], 'tables-2-to-20' => [10, 7], 'number-names-worksheets' => [10, 9], 'before-after-between-worksheets' => [10, 10],
+        'hundred-chart-printable' => [12, 8], 'telling-time-worksheets' => [10, 10], 'skip-counting-worksheets' => [10, 10], 'shapes-worksheets' => [12, 10],
+        self::FORMS_PACK => [27, 0],
+    ];
+
+    /** D471: the pack a page offers: its own for a maths page, the forms pack for a form. */
+    public static function packFor(string $slug): ?string
+    {
+        return isset(self::PACKS[$slug]) ? $slug : (isset(self::FORMS[$slug]) ? self::FORMS_PACK : null);
+    }
+
+    /** A page's settings as it first opens: control => value, as the page script reads them. */
+    public static function defaults(array $p): array
+    {
+        $out = [];
+        foreach ($p['sections'] as [, $controls]) {
+            foreach ($controls as $c) {
+                $out[$c['k']] = match ($c['t']) {
+                    'step' => (int) $c['value'],
+                    'switch' => (bool) $c['value'],
+                    'checks' => array_values($c['value']),
+                    default => (string) ($c['value'] ?? ''),
+                };
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * D471: a pack for the page script: the sheets in order, each with its builder, its page's fixed data and its
+     * settings. Null for an id that is no pack.
+     *
+     * @return array{name: string, title: string, what: string, count: int, keys: int, sheets: list<array>}|null
+     */
+    public static function pack(string $id): ?array
+    {
+        if ($id === self::FORMS_PACK) {
+            $list = self::FORMS_PACK_SHEETS;
+            $name = 'Teacher and daycare forms';
+            $title = 'Teacher and Daycare Forms';
+            $what = 'All '.count(self::FORMS).' forms in one print job, ready to copy: daily reports, sign-in and attendance sheets, lesson plans, the circle time board, job chart, schedule cards, meeting forms, diary pages, report card remarks and a class newsletter.';
+        } elseif (isset(self::PACKS[$id])) {
+            $list = array_map(fn ($st) => [$id, $st], self::PACKS[$id]);
+            $p = self::load($id);
+            $name = $p['short'];
+            $title = $p['h1'];
+            $what = null;
+        } else {
+            return null;
+        }
+        $pages = [];
+        $sheets = array_map(function ($row) use (&$pages) {
+            [$slug, $st] = $row;
+            $p = $pages[$slug] ??= self::load($slug);
+
+            return ['slug' => $slug, 'family' => self::family($slug), 'kind' => self::kind($slug), 'cfg' => self::forScript($p), 'st' => $st + (self::family($slug) === 'math' ? ['pages' => 1] : []) + self::defaults($p)];
+        }, $list);
+        [$count, $keys] = self::PACK_PAGES[$id] ?? [array_sum(array_map(fn ($s) => is_int($s['st']['pages'] ?? null) ? $s['st']['pages'] : 1, $sheets)), 0];
+        $what ??= $count.' different sheets across the levels of this page'.($keys ? ', followed by '.($keys === $count ? 'their' : $keys).' answer keys' : '').'. The numbers are new every day.';
+
+        return ['name' => $name, 'title' => $title, 'what' => $what, 'count' => $count, 'keys' => $keys, 'sheets' => $sheets];
+    }
+
     /** Every address, the maths pages first. */
     public static function slugs(): array
     {

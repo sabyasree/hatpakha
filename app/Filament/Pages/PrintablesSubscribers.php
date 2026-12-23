@@ -52,6 +52,7 @@ class PrintablesSubscribers extends Page
                 'ask7' => PrintablesList::sum('pack_ask', 7), 'open7' => PrintablesList::sum('pack_open', 7), 'join7' => PrintablesList::sum('join', 7),
                 'ask30' => PrintablesList::sum('pack_ask', 30), 'open30' => PrintablesList::sum('pack_open', 30), 'join30' => PrintablesList::sum('join', 30),
             ],
+            'families' => PrintablesList::byFamily(30),   // D471
             'postal' => filled(config('mail.postal_address')),
         ];
     }

@@ -1,4 +1,5 @@
-{{-- D469: the printables library (/printables/library/?k=…): every coloring pack for a subscriber of the list, each
+{{-- D469: the printables library (/printables/library/?k=…): every coloring pack and (D471) every tracing
+     and worksheet pack, grouped by family, for a subscriber of the list, each
      link carrying their key. Without a key: the form that sends the link. Never indexed, never in a shared cache. --}}
 @php
     $C = \App\Support\ColoringPages::class;
@@ -11,22 +12,57 @@
         <header class="tl-intro pl-library-head">
             <h1 class="tl-h1">{{ $bn ? 'আপনার ছাপার পাতার তালিকা' : 'Your free printables library' }}</h1>
             @if ($subscriber)
-                <p class="tl-lede">{{ $bn ? 'রং করার পাতার প্রতিটি প্যাক: একটি খুলে সব ছবি একসঙ্গে ছাপুন বা নামিয়ে নিন। নতুন ছবি আঁকা হলে তালিকা বাড়ে।' : 'Every coloring pack: open one to print all its pictures in one go, or download them together. The list grows as new pictures are drawn.' }}</p>
+                <p class="tl-lede">{{ $bn ? 'রং করা, লেখা বোলানো আর অঙ্কের পাতার প্রতিটি প্যাক: একটি খুলে সব পাতা একসঙ্গে ছাপুন। নতুন ছবি আঁকা হলে তালিকা বাড়ে।' : 'Every coloring, tracing and worksheet pack: open one to print the whole set in one go. The list grows as new pictures are drawn.' }}</p>
             @else
-                <p class="tl-lede">{{ $badKey ? 'That link no longer opens the library. Enter your e-mail and we will send you a new one.' : 'Enter your e-mail to get your link. It opens every coloring pack: all the pictures of a theme to print in one go.' }}</p>
+                <p class="tl-lede">{{ $badKey ? 'That link no longer opens the library. Enter your e-mail and we will send you a new one.' : 'Enter your e-mail to get your link. It opens every pack: all the coloring pictures of a theme, a whole set of tracing sheets, or worksheets with their answer keys, to print in one go.' }}</p>
             @endif
         </header>
 
         @if ($subscriber)
-            <ul class="cl-cats">
-                @foreach ($packs as $slug => $pack)
-                    <li><a href="{{ $L::packUrl($slug, $subscriber) }}" class="cl-cat">
-                        <span class="cl-paper">@if ($covers[$slug] ?? null)<img src="{{ $covers[$slug]->webp(400) }}" alt="" width="425" height="550" loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}" decoding="async">@endif</span>
-                        <b lang="en">{{ $pack['title'] }}</b>
-                        <small>{{ $bn ? \App\Support\Bn::num((string) $pack['count']).'টি ছবি' : $pack['count'].' pictures' }}</small>
-                    </a></li>
+            @php
+                $groups = ['coloring' => [$bn ? 'রং করার পাতা' : 'Coloring pages', count($packs)], 'tracing' => [$bn ? 'লেখা বোলানোর পাতা' : 'Tracing sheets', count($sheets['tracing'])], 'worksheets' => [$bn ? 'অঙ্কের পাতা ও শিক্ষকের ফর্ম' : 'Worksheets and forms', count($sheets['worksheets'])], 'puzzles' => [$bn ? 'ধাঁধা ও বিন্দু জোড়া' : 'Puzzles and dot to dot', count($sheets['puzzles'])]];
+                $num = fn (int $n) => $bn ? \App\Support\Bn::num((string) $n) : (string) $n;
+            @endphp
+            {{-- D471: three families and some sixty packs: the links jump to a family, the box narrows the list, a family folds away --}}
+            <nav class="pl-lib-nav" aria-label="{{ $bn ? 'প্যাকের ধরন' : 'Kinds of pack' }}">
+                @foreach ($groups as $key => [$label, $n])
+                    @if ($n)<a href="#{{ $key }}">{{ $label }} <span>{{ $num($n) }}</span></a>@endif
                 @endforeach
-            </ul>
+            </nav>
+            <p class="pl-lib-filter">
+                <label for="pl-filter">{{ $bn ? 'প্যাক খুঁজুন' : 'Find a pack' }}</label>
+                <input id="pl-filter" type="search" class="pl-input" autocomplete="off" placeholder="{{ $bn ? 'যেমন: animals, addition' : 'For example: animals, addition' }}" data-pl-filter>
+            </p>
+            <p class="pl-lib-none" role="status" data-pl-filter-none hidden>{{ $bn ? 'এই নামে কোনো প্যাক নেই।' : 'No pack has that word in its name.' }}</p>
+
+            @if ($packs)
+                <details class="pl-lib-group" id="coloring" open data-pl-group>
+                    <summary><h2>{{ $groups['coloring'][0] }}</h2><span>{{ $bn ? $num(count($packs)).'টি প্যাক' : count($packs).' packs' }}</span></summary>
+                    <ul class="cl-cats">
+                        @foreach ($packs as $slug => $pack)
+                            <li data-pl-name="{{ mb_strtolower($pack['title'].' '.$pack['name']) }}"><a href="{{ $L::packUrl($slug, $subscriber) }}" class="cl-cat">
+                                <span class="cl-paper">@if ($covers[$slug] ?? null)<img src="{{ $covers[$slug]->webp(400) }}" alt="" width="425" height="550" loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}" decoding="async">@endif</span>
+                                <b lang="en">{{ $pack['title'] }}</b>
+                                <small>{{ $bn ? $num($pack['count']).'টি ছবি' : $pack['count'].' pictures' }}</small>
+                            </a></li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endif
+            @foreach (['tracing', 'worksheets', 'puzzles'] as $family)
+                <details class="pl-lib-group" id="{{ $family }}" open data-pl-group>
+                    <summary><h2>{{ $groups[$family][0] }}</h2><span>{{ $bn ? $num(count($sheets[$family])).'টি প্যাক' : count($sheets[$family]).' packs' }}</span></summary>
+                    <ul class="pl-lib-list">
+                        @foreach ($sheets[$family] as $id => $pack)
+                            <li data-pl-name="{{ mb_strtolower($pack['name'].' '.$pack['title']) }}"><a href="{{ $L::packUrl($id, $subscriber) }}" lang="{{ $pack['lang'] }}">
+                                <span class="pl-lib-pic" aria-hidden="true">{!! $pack['svg'] !!}</span>
+                                <span><b>{{ $pack['name'] }}</b>
+                                    <small>{{ $pack['lang'] === 'bn' ? \App\Support\Bn::num((string) $pack['count']).'টি পাতা' : $pack['count'].' sheets'.($pack['keys'] ? ' + '.($pack['keysWord'] ?? 'answer keys') : '') }}</small></span>
+                            </a></li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endforeach
             <h2 class="tl-h2">{{ $bn ? 'আরও ছাপার পাতা' : 'More free printables' }}</h2>
             <p class="cl-back">
                 @if ($bn)
@@ -41,7 +77,7 @@
             <section id="pl-join" class="pl-pack" aria-label="Get your link">
                 <div class="pl-pack-say">
                     <h2>Get your link by e-mail</h2>
-                    <p>One e-mail with your own link to the library. Single pictures stay free to print with no sign-up.</p>
+                    <p>One e-mail with your own link to the library. Single pictures and sheets stay free to print with no sign-up.</p>
                 </div>
                 <div class="pl-pack-do">
                     @if (session('printables_list'))<p class="pl-done" role="status">✓ {{ session('printables_list') }}</p>@endif

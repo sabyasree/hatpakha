@@ -179,6 +179,10 @@
     @endphp
     <main id="main">{{ $slot }}
         {{-- D469: the printables list's small e-mail card, on pages that asked for it (printables.partials.join); hidden until a print or download --}}
+        {{-- D471: the full-pack block of a tracing or worksheet page (printables.partials.pack-teaser asks for it): under the page, outside the tool's article --}}
+        @if ($hpPlPack = \App\Support\PrintablesList::pack(request()->attributes->get('hp.pl-pack')))
+            <div class="pl-join-wrap">@include('printables.partials.pack-ask', ['plPack' => $hpPlPack, 'plToken' => false])</div>
+        @endif
         @if (request()->attributes->get('hp.pl-join'))
             @include('printables.partials.join-card', ['plLang' => request()->attributes->get('hp.pl-join')])
         @endif
