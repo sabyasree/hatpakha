@@ -1,6 +1,7 @@
 import './desk-nav';
 import './en-nav';   // the English pages' menu and footer (does nothing on any other page)
 import './read-desktop';
+import './print-guard';   // D468: nothing Google adds to a page is ever printed
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.
 const article = document.querySelector('[data-view]');

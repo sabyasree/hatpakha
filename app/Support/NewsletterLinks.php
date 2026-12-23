@@ -31,6 +31,8 @@ final class NewsletterLinks
     {
         $home = url('/').'/';
         $url = match (true) {
+            // D469: a letter to the printables list with no place chosen for its button opens the printables, not the magazine
+            $link === 'cta' && $n->printables() && in_array($n->cta_target, [null, '', 'home'], true) => $n->englishChrome() ? Printables::url() : Tools::url(),
             $link === 'cta' => Copywriter::ctaUrl($n),
             (bool) preg_match('/^x(\d)$/', $link, $x) => (string) (((array) $n->extras)[(int) $x[1]]['url'] ?? $home),   // D184: the come-back blocks
             ctype_digit($link) => (string) (((array) $n->items)[(int) $link]['url'] ?? $home),

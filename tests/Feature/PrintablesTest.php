@@ -268,4 +268,17 @@ class PrintablesTest extends TestCase
         $this->assertLessThan(strpos($more, 'পড়ুন ও খুঁজুন'), strpos($more, 'data-more-tools'), 'before the long lists');
         $this->assertStringContainsString(url('/tools').'/', substr($more, strpos($more, 'data-more-tools'), 1500));
     }
+
+    /** D468 (owner: the bear coloring sheet printed Google's "Do Not Sell…" line and ran to a second page). */
+    public function test_nothing_google_adds_to_a_page_is_printed_on_any_page(): void
+    {
+        $guard = file_get_contents(resource_path('js/print-guard.js'));
+        $this->assertStringContainsString("import './print-guard';", file_get_contents(resource_path('js/app.js')), 'The guard is on every page, not only the tools');
+        $this->assertStringContainsString("addEventListener('beforeprint', before)", $guard);
+        $this->assertStringContainsString("addEventListener('afterprint', after)", $guard);
+        $this->assertStringContainsString("setProperty(prop, value, 'important')", $guard, "An inline !important is the only thing that beats Google's own inline !important");
+        $this->assertStringContainsString('Do Not Sell or Share', $guard);
+        $this->assertStringContainsString('!OWN.has(el)', $guard, 'Whatever was not in the page when it arrived is not printed');
+        $this->assertStringContainsString('html > *:not(head):not(body)', file_get_contents(resource_path('css/app.css')));
+    }
 }

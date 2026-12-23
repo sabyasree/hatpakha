@@ -1,12 +1,18 @@
 // D376 হাতপাখার টুলস: each tool page's behaviour. Nothing the reader types or opens is sent anywhere.
 import { wire as wireBench, fontsReady } from './tools/bench.js';   // D433: the shared tool-page controls and the hubs' filter
+import { count as plCount, after as plAfter, wire as wirePrintablesList } from './tools/printables-list.js';   // D469
 const bn = (n) => new Intl.NumberFormat('bn-BD').format(n);
 const store = {
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } },
 };
 /** D379: which tool was used, and how (copy, download, print, share, finish, answer), for the owner's reports. Never the text. */
-const used = (action) => { try { window.gtag?.('event', 'tool_use', { tool: location.pathname.replace(/\//g, '') || 'tools', action }); } catch (e) { /* no analytics */ } };
+const used = (action) => {
+    try { window.gtag?.('event', 'tool_use', { tool: location.pathname.replace(/\//g, '') || 'tools', action }); } catch (e) { /* no analytics */ }
+    // D469: prints and downloads are also added to the page's own daily total (no cookie, nothing about the visitor),
+    // and a download brings out the small e-mail card of the printables list
+    try { if (action === 'print' || action === 'download') { plCount(action); plAfter(action); } } catch (e) { /* never in the way of the tool */ }
+};
 const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
 /** Copy, or (old browsers) select the text so the reader can copy it. */
@@ -800,6 +806,7 @@ const ownTools = {
     'classic-quiz': () => import('./tools/classic-quiz.js'),
     'first-lines': () => import('./tools/first-lines-page.js'),   // the English daily game /first-lines/
     coloring: () => import('./tools/coloring-page.js'),   // one illustrated coloring picture (/coloring-pages/{category}/{slug}/): its Print button
+    'coloring-pack': () => import('./tools/coloring-pack-page.js'),   // D469: a whole category for a subscriber (/coloring-pages/{category}/all/)
     // D432
     raffle: () => import('./tools/raffle-page.js'),
     seating: () => import('./tools/seating-page.js'),
@@ -810,6 +817,7 @@ if (ownRoot && ownTools[ownRoot.dataset.tool]) {
     ownTools[ownRoot.dataset.tool]().then((m) => m.init(ownRoot, { bn, store, used, copy, download, shareCanvas, printOnly, fontsReady }));
 }
 wireBench();
+wirePrintablesList();   // D469
 
 // D380 বাংলা ক্যালেন্ডার PDF: the layout and paper choice, and printing only the year's sheet
 const calRoot = document.querySelector('[data-tool="calendar-pdf"]');

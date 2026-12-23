@@ -36,6 +36,11 @@
                     @if ($next ?? null)<a href="{{ $next->url() }}" class="cl-step-next"><span class="tl-sr">Next: </span>{{ $next->name() }}<span aria-hidden="true"> →</span></a>@endif
                 </nav>
             @endif
+            {{-- D469 (UX review): the usual landing page from a search or a pin: one line to the whole set. To the category's
+                 e-mail block, or straight to the pack when this browser holds a key (resources/js/tools/printables-list.js). --}}
+            @if (($total ?? 0) > 1)
+                <a href="{{ $C::url($category) }}#pack" class="cl-all-link" data-pl-pack-link data-pl-url="{{ \App\Support\PrintablesList::packUrl($category) }}">Get all {{ $total }} pictures in one go: {{ $c['title'] }} →</a>
+            @endif
         </div>
 
         <div class="cl-about">

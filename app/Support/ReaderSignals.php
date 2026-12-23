@@ -40,6 +40,22 @@ final class ReaderSignals
     /** Kinds of page (App\Support\Analytics::group) that end with the question, and those whose reading depth is measured. */
     private const ASK = ['reference', 'tool'];
 
+    /**
+     * D470 (owner, 2026-12-23: "add the helpful question to all these pages"): the printable and children's pages, which
+     * no address pattern names. Their hub pages (lists of links) are not asked, like /tools/ and /janun/.
+     */
+    private const ASK_CONTROLLERS = ['PrintablesController', 'TracingSheetsController', 'KidsLearningController', 'ActivityPacksController',
+        'ChartMakersController', 'ColoringPagesController', 'DotsAndDaysController', 'PuzzlePagesController'];
+
+    private const ASK_NOT = ['/kids/', '/free-printables/', '/coloring-pages/'];
+
+    private static function printable(\Illuminate\Http\Request $request, string $path): bool
+    {
+        $controller = class_basename(explode('@', (string) $request->route()?->getActionName())[0]);
+
+        return in_array($controller, self::ASK_CONTROLLERS, true) && ! in_array($path, self::ASK_NOT, true);
+    }
+
     private const DEPTH = ['reference', 'english'];
 
     /** Kinds never counted here: pieces have their own counter (D54); account and writing pages are private. */
@@ -70,7 +86,7 @@ final class ReaderSignals
 
         return ['path' => $path, 'key' => self::pageKey($path), 'kind' => $kind,
             'depth' => ! $kids && in_array($kind, self::DEPTH, true),
-            'ask' => ! $kids && ! $index && in_array($kind, self::ASK, true)];
+            'ask' => ! $kids && ! $index && (in_array($kind, self::ASK, true) || self::printable($request, $path))];
     }
 
     /** An address as it is kept: decoded, one trailing slash, no query; null when it is not a plain page address. */

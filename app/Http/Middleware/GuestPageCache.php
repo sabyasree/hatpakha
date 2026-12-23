@@ -18,7 +18,8 @@ class GuestPageCache
     /** Never shared: the desk, accounts, sign-in, writing, search, newsletter links, chat, beacons. */
     public const PRIVATE = ['desk', 'desk/*', 'certificate/*', 'livewire*', 'filament/*', 'account*', 'login*', 'logout', 'register*', 'forgot-password*',
         'reset-password*', 'email/*', 'submit*', 'search*', 'newsletter/*', 'csrf-token', 'chat', 'v/*', 'like/*', 'save/*', 'follow/*', 'up', 'issue-print/*', 'issue-preview/*', 'collection-preview/*',
-        'khela/lorai*', 'lekhok-mot/*'];   // D328: each player sees their own scores on a challenge link
+        'khela/lorai*', 'lekhok-mot/*',
+        'printables/*', 'coloring-pages/*/all'];   // D469: a subscriber's own pack and library   // D328: each player sees their own scores on a challenge link
 
     public function handle(Request $request, Closure $next): Response
     {

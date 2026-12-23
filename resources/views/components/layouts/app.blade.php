@@ -178,6 +178,10 @@
         $hpPage = rescue(fn () => \App\Support\ReaderSignals::page(request(), $seo), null, false);
     @endphp
     <main id="main">{{ $slot }}
+        {{-- D469: the printables list's small e-mail card, on pages that asked for it (printables.partials.join); hidden until a print or download --}}
+        @if (request()->attributes->get('hp.pl-join'))
+            @include('printables.partials.join-card', ['plLang' => request()->attributes->get('hp.pl-join')])
+        @endif
         @if ($hpPage)
             @if ($hpPage['ask'])
                 @include('partials.page-helpful', ['en' => str_starts_with((string) $seo->lang, 'en')])

@@ -23,7 +23,7 @@ class ColoringPagesController extends Controller
 {
     /** The hub's questions; the same words feed its FAQPage data. */
     public const FAQ = [
-        ['Are these coloring pages free?', 'Yes. Every picture is free to print or download, as many copies as you need, for home, a classroom, a day care, a library or a party. There is no sign-up and no watermark across the picture; a small hatpakha.com line sits at the foot of the sheet.'],
+        ['Are these coloring pages free?', 'Yes. Every picture is free to print or download, as many copies as you need, for home, a classroom, a day care, a library or a party. There is no sign-up and no watermark across the picture; a small hatpakha.com line sits at the foot of the sheet. To get a whole theme at once, the link to its full pack is sent to your e-mail.'],
         ['How do I print a coloring page?', 'Open the picture and press Print. Only the picture is sent to the printer, without the menu or the rest of the page, sized to fill a US Letter or an A4 sheet. In the print window choose "Fit to page" if your printer cuts the edges, and black and white to save colored ink.'],
         ['Can I save a picture as a PDF or an image?', 'Download gives you the picture as a PNG image, made in your browser and large enough for a full page. For a PDF, press Print and choose "Save as PDF" as the printer.'],
         ['Which pictures suit which age?', 'Each picture is marked with an age band. The sheets for ages 2 to 4 have very thick outlines and a few big shapes; those for ages 8 to 10 have finer lines and smaller spaces, and a set for ages 10 and up is made for teenagers and adults. The band is a guide for choosing, not a rule.'],
@@ -120,7 +120,7 @@ class ColoringPagesController extends Controller
         $next = $all[$at + 1] ?? null;
 
         return view('coloring.show', ['seo' => $seo, 'crumbs' => $crumbs, 'p' => $p, 'c' => $c, 'category' => $category, 'related' => $related, 'previous' => $previous, 'next' => $next,
-            'about' => ColoringPages::about($p), 'listed' => ColoringPages::isListed($category)]);
+            'about' => ColoringPages::about($p), 'listed' => ColoringPages::isListed($category), 'total' => $all->count()]);
     }
 
     /** These pages are in English, for parents and teachers: English labels, the English footer, ads allowed. */

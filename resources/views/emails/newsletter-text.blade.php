@@ -16,7 +16,9 @@
   {!! $link((string) $lay['lead']) !!}
 
 @endif
-@if ($lay['serials'])
+@php($pl = $newsletter->printables())
+@php($en = $newsletter->englishChrome())
+@if ($lay['serials'] && ! $en)
 ধারাবাহিক: গল্প এখন যেখানে
 
 @endif
@@ -35,8 +37,15 @@
 @endforeach
 {!! $newsletter->closing !!}
 
-{{ $newsletter->cta_label ?: 'হাতপাখা খুলুন' }}: {!! $link('cta') !!}
+{{ $newsletter->cta_label ?: ($en ? 'See the free printables' : ($pl ? 'ছাপার পাতা দেখুন' : 'হাতপাখা খুলুন')) }}: {!! $link('cta') !!}
 
+@if ($pl)
+{!! $en ? 'You are getting this e-mail because you asked for free printables at hatpakha.com.' : 'এই ই-মেল আপনি পাচ্ছেন কারণ hatpakha.com-এর ছাপার পাতায় আপনি ই-মেল দিয়েছিলেন।' !!}
+{!! $en ? 'Your printables library' : 'ছাপার পাতার তালিকা' !!}: {!! ($libraryUrl ?? null) ?: \App\Support\PrintablesList::libraryUrl() !!}
+@endif
 @if (str_contains($unsubscribeUrl, 'unsubscribe'))
-আর চিঠি চান না? {!! $unsubscribeUrl !!}
+{!! $en ? 'Unsubscribe' : 'আর চিঠি চান না?' !!} {!! $unsubscribeUrl !!}
+@endif
+@if ($pl && filled(config('mail.postal_address')))
+{!! trim((string) config('mail.postal_address')) !!}
 @endif

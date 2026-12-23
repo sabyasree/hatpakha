@@ -182,6 +182,9 @@ foreach (\App\Support\ChartMakers::slugs() as $chart) {   // one fixed address e
 Route::controller(\App\Http\Controllers\ColoringPagesController::class)->prefix('/'.\App\Support\ColoringPages::HUB)->group(function () {
     Route::get('/', 'hub')->name('coloring');
     Route::get('/{category}', 'category')->where('category', '[a-z0-9-]+')->name('coloring.category');
+    // D469: the whole category at once, for a subscriber of the printables list (?k= from the mail). Before the picture's
+    // own address, so no picture can ever be called "all".
+    Route::get('/{category}/all', [\App\Http\Controllers\PrintablesListController::class, 'pack'])->where('category', '[a-z0-9-]+')->middleware('throttle:60,1')->name('coloring.pack');
     Route::get('/{category}/{slug}', 'show')->where(['category' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])->name('coloring.picture');
 });
 // Tracing and script practice sheets (App\Support\TracingSheets): alphabet, numbers, pre-writing, cutting, Hindi, Bengali; a page per letter and per number 1-10
@@ -497,6 +500,11 @@ Route::post('/lekha-uttor/{author}', [\App\Http\Controllers\RelaunchReplyControl
 // D188: a regular writer answers the invitation to the ফিরে আসা সংখ্যা (signed link, no sign-in; the answer is kept on the button press)
 Route::get('/amontron/{invite}/{answer}', [\App\Http\Controllers\WriterInviteController::class, 'show'])->where('answer', 'yes|later|no')->middleware(['signed', 'throttle:30,1'])->name('invite.answer');
 Route::post('/amontron/{invite}/{answer}', [\App\Http\Controllers\WriterInviteController::class, 'store'])->where('answer', 'yes|later|no')->middleware(['signed', 'throttle:10,1']);
+// D469: the parents-and-teachers list for free printables (App\Support\PrintablesList): the form, the library, the unsubscribe link.
+Route::post('/printables/list', [\App\Http\Controllers\PrintablesListController::class, 'ask'])->middleware('throttle:6,1')->name('printables.list');
+Route::get('/printables/library', [\App\Http\Controllers\PrintablesListController::class, 'library'])->middleware('throttle:60,1')->name('printables.library');
+Route::match(['get', 'post'], '/newsletter/unsubscribe/p/{subscriber}', [\App\Http\Controllers\PrintablesListController::class, 'unsubscribe'])
+    ->whereNumber('subscriber')->middleware(['signed', 'throttle:20,1'])->name('printables.unsubscribe');
 // D117: counted links in sent letters (the target comes from the letter, never from the URL).
 Route::get('/chithi/{newsletter}/{delivery}/{link}/{sig}', \App\Http\Controllers\NewsletterClickController::class)
     ->whereNumber(['newsletter', 'delivery'])->where(['link' => 'home|cta|x[0-9]|[0-9]{1,2}', 'sig' => '[a-f0-9]{16}'])->middleware('throttle:60,1');

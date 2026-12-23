@@ -33,6 +33,12 @@ final class NewsletterSender
     public static function recipients(string $audience): Collection
     {
         $out = collect();
+        // D469: the printables list (parents and teachers) is a list of its own: never mixed with readers or writers.
+        if (array_key_exists($audience, PrintablesList::AUDIENCES)) {
+            return PrintablesList::recipients($audience)
+                ->map(fn ($s) => ['email' => mb_strtolower(trim($s->email)), 'kind' => 'printable', 'id' => $s->id])
+                ->filter(fn ($r) => filter_var($r['email'], FILTER_VALIDATE_EMAIL))->unique('email')->values();
+        }
         if (in_array($audience, ['readers', 'both'], true)) {
             NewsletterSubscriber::mailable()->get(['id', 'email'])
                 ->each(fn ($s) => $out->push(['email' => mb_strtolower(trim($s->email)), 'kind' => 'subscriber', 'id' => $s->id]));
@@ -114,7 +120,17 @@ final class NewsletterSender
         $lastError = null;
         foreach ($n->deliveries()->whereNull('sent_at')->whereNull('error')->limit($size)->get() as $d) {
             try {
-                Mail::mailer($mailer)->to($d->email)->send(new NewsletterMail($n, self::unsubscribeUrl($d->kind, $d->recipient_id), $d->id));
+                $library = null;
+                if ($d->kind === 'printable') {   // D469: a subscriber's own library link; one who left after the owner's click gets nothing
+                    $sub = \App\Models\PrintableSubscriber::mailable()->find($d->recipient_id);
+                    if (! $sub) {
+                        $d->forceFill(['error' => 'left the list before sending'])->save();
+
+                        continue;
+                    }
+                    $library = PrintablesList::libraryUrl($sub);
+                }
+                Mail::mailer($mailer)->to($d->email)->send(new NewsletterMail($n, self::unsubscribeUrl($d->kind, $d->recipient_id), $d->id, $library));
                 $d->forceFill(['sent_at' => now(), 'via' => $via])->save();
                 $done++;
             } catch (\Throwable $e) {
@@ -185,8 +201,10 @@ final class NewsletterSender
 
     public static function unsubscribeUrl(string $kind, int $id): string
     {
-        return $kind === 'writer'
-            ? URL::signedRoute('newsletter.unsubscribe.writer', ['user' => $id])
-            : URL::signedRoute('newsletter.unsubscribe', ['subscriber' => $id]);
+        return match ($kind) {
+            'writer' => URL::signedRoute('newsletter.unsubscribe.writer', ['user' => $id]),
+            'printable' => PrintablesList::unsubscribeUrl($id),   // D469
+            default => URL::signedRoute('newsletter.unsubscribe', ['subscriber' => $id]),
+        };
     }
 }

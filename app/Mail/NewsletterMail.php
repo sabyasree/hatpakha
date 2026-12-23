@@ -12,7 +12,8 @@ use Illuminate\Mail\Mailables\Headers;
 class NewsletterMail extends Mailable
 {
     /** $deliveryId: set for real sends, so the links can be counted (D117); null for previews and test mails. */
-    public function __construct(public Newsletter $newsletter, public string $unsubscribeUrl, public ?int $deliveryId = null) {}
+    /** $libraryUrl (D469): a printables subscriber's own library link; null in previews, tests and every other letter. */
+    public function __construct(public Newsletter $newsletter, public string $unsubscribeUrl, public ?int $deliveryId = null, public ?string $libraryUrl = null) {}
 
     public function envelope(): Envelope
     {

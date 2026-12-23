@@ -733,6 +733,12 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: file the existing English pieces into Poems, Stories or Essays in /desk (until then the three blocks stay hidden and "Latest" shows them)
 - [x] D466 (2026-12-23): editor's notes no longer share one pattern; desk button to rewrite the worn ones
 - [ ] Owner: in /desk → সম্পাদকের টীকা press "একই ছাঁচের টীকা নতুন করে লিখুন", read the new drafts and approve them
+- [x] D468 (2026-12-23): site-wide print guard against lines Google adds
+- [ ] Owner: print the bear coloring sheet once more after release (US ad line must be gone)
+- [x] D469 (2026-12-23): printables e-mail list for parents and teachers (apart from the magazine's), full coloring packs by e-mail link (print all / ZIP), printables library, the card after a print, first-party print/download counter, /desk → ছাপার পাতার তালিকা, letter audiences pl_all / pl_en / pl_bn
+- [ ] Owner: add `MAIL_POSTAL_ADDRESS="…"` to ENV_FILE (double quotes, it has spaces) before the first marketing letter to US readers; until then the address line is left out
+- [ ] Owner: after release, ask for one pack with your own address, open the link, press "Print all" and "Download all (ZIP)"; then look at /desk → ছাপার পাতার তালিকা
+- [ ] D469 next: UX review of the pack block, the pack page, the library and the card; a native reading of the Bengali wording; first letter to the list is written and sent by the owner in চিঠি
 - [ ] Owner: print the 2027 calendar once from the same iPhone/Mac Safari after release to confirm the fix
 - [ ] Children's section, next: India holiday homework packs (by mid-April 2027); Valentine's and Holi refresh of the packs; saved picture copies of sheets for Google Images and Pinterest; US back-to-school set (by June 2027); more coloring art; a native read of the Hindi and Bengali sheet text; a cursive font and a Devanagari font if the owner agrees
 - [ ] Waiting for the owner's word: the children's daily page and any e-mail to parents (not built)
