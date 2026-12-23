@@ -4,6 +4,7 @@
 @import './tools/application.css';   /* D433: দরখাস্ত ও চিঠি, the letter as an A4 sheet */
 @import './tools/bn-pages.css';   /* D433: text on photo, handwriting sheet, calendar PDF (their scripts are in tools.js) */
 @import './english.css';   /* the English pages' menu under the header (2026-12-22) */
+@import './tools/printables-list.css';   /* D469: the printables e-mail list: the pack block, the card after a print, their form */
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

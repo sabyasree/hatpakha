@@ -229,6 +229,19 @@ class ReaderSignalsTest extends TestCase
         $this->assertStringNotContainsString('data-pv-depth', $this->get('/bangla-word-counter/')->getContent());   // a tool is used, not read
     }
 
+    /** D470 (owner: "add the helpful question to all these pages"). */
+    public function test_the_printable_and_childrens_pages_end_with_the_question_in_english(): void
+    {
+        foreach (['/reward-chart-printable/', '/addition-worksheets/', '/alphabet-tracing-worksheets/', '/printable-calendar-2027/', '/dot-to-dot-printables/'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertStringContainsString('Did this page help?', $html, $url);
+            $this->assertStringContainsString('<section data-helpful hidden', $html, $url);
+        }
+        foreach (['/kids/', '/free-printables/', '/coloring-pages/'] as $url) {
+            $this->assertStringNotContainsString('data-helpful', $this->get($url)->assertOk()->getContent(), $url);   // lists of links
+        }
+    }
+
     public function test_the_home_page_and_lists_are_counted_but_get_no_question(): void
     {
         foreach (['/', '/janun/', '/tools/'] as $url) {

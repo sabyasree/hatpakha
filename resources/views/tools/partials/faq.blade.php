@@ -13,3 +13,7 @@
     :items="collect(array_slice(\App\Support\Tools::others($slug), 0, 4, true))->map(fn ($t, $s) => ['slug' => $s, 'href' => \App\Support\Tools::url($s), 'name' => $t['name'], 'what' => $t['what']])->values()
         ->when($slug === 'bangla-handwriting-sheet', fn ($c) => $c->prepend(['slug' => 'bengali-alphabet', 'href' => \App\Support\TracingSheets::url(\App\Support\TracingSheets::BENGALI_BN), 'name' => 'বাংলা বর্ণমালা লেখার পাতা', 'what' => 'স্বরবর্ণ, ব্যঞ্জনবর্ণ, সংখ্যা: ফুটকি ধরে লেখা'])->take(4))->all()" />
 @endif
+{{-- D469: the Bengali tools that end in a printed sheet get the small e-mail card of the printables list (shown after a print or download) --}}
+@if (! $tpEn && in_array($slug ?? '', ['bangla-handwriting-sheet', 'bangla-calendar-pdf', 'bangla-invitation-card', 'bangla-application-letter'], true))
+    @include('printables.partials.join', ['plLang' => 'bn'])
+@endif

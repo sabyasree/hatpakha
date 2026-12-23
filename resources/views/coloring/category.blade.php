@@ -11,6 +11,8 @@
     <article class="tl-page cl-page" lang="en">
         <x-tool.head :crumbs="$crumbs" :h1="$c['title']" :h1-more="'Free Printable'.($page > 1 ? ', page '.$page : '')"
             :lead="$c['lead'].' '.$total.' '.\Illuminate\Support\Str::plural('picture', $total).', each on its own full page. Free to print or download.'" />
+        {{-- D469: the whole set at once is sent by e-mail; the block is under the pictures --}}
+        <p class="pl-jump"><a href="#pack">Want all {{ $total }} at once? Get the full pack ↓</a></p>
 
         @foreach ($pics->chunk(12) as $chunk)
             <ul class="cl-grid">
@@ -37,6 +39,8 @@
             </nav>
         @endif
 
+        @include('printables.partials.pack-ask')
+
         <x-tool.ad spot="english" />
 
         <h2 class="tl-h2" id="guide">For parents and teachers</h2>
@@ -52,6 +56,6 @@
             </ul>
         @endif
         <a href="{{ $C::url() }}" class="tl-all">All coloring pages →</a>
-        @include('printables.partials.about')
+        @include('printables.partials.about', ['plNoJoin' => true])
     </article>
 </x-layouts.app>

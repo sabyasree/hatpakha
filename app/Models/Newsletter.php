@@ -10,7 +10,21 @@ class Newsletter extends Model
 {
     protected $guarded = ['id'];
 
-    public const AUDIENCES = ['readers' => 'পাঠক (যাঁরা চিঠি চেয়েছেন)', 'writers' => 'লেখক (নিবন্ধিত)', 'both' => 'পাঠক ও লেখক'];
+    /** D469: the pl_ audiences are the printables list (parents and teachers), a list apart from readers and writers. */
+    public const AUDIENCES = ['readers' => 'পাঠক (যাঁরা চিঠি চেয়েছেন)', 'writers' => 'লেখক (নিবন্ধিত)', 'both' => 'পাঠক ও লেখক',
+        'pl_all' => 'ছাপার পাতার তালিকা: সবাই', 'pl_en' => 'ছাপার পাতার তালিকা: ইংরেজি', 'pl_bn' => 'ছাপার পাতার তালিকা: বাংলা'];
+
+    /** D469: a letter to the printables list. */
+    public function printables(): bool
+    {
+        return array_key_exists((string) $this->audience, \App\Support\PrintablesList::AUDIENCES);
+    }
+
+    /** D469: English around the letter (header, footer) for the printables list, unless it is the Bengali part of it. */
+    public function englishChrome(): bool
+    {
+        return in_array($this->audience, ['pl_all', 'pl_en'], true);
+    }
 
     public const STATUS = ['draft' => 'খসড়া', 'queued' => 'পাঠানোর অপেক্ষায়', 'sending' => 'পাঠানো হচ্ছে', 'sent' => 'পাঠানো হয়েছে', 'cancelled' => 'বাতিল'];
 

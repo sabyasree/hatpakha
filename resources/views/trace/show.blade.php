@@ -259,6 +259,7 @@
         </ul>
         @if ($bn)
             <a href="{{ \App\Support\Tools::url() }}" class="tl-all">সব বাংলা টুল দেখুন →</a>
+            @include('printables.partials.join', ['plLang' => 'bn'])
         @else
             <a href="{{ \App\Support\Printables::url() }}" class="tl-all">See all free printables →</a>
             @include('printables.partials.about')

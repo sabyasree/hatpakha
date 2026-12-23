@@ -63,6 +63,7 @@ class SesWebhookController extends Controller
             return;
         }
         NewsletterSubscriber::whereRaw('LOWER(email) = ?', [$email])->update(['suppressed' => true, 'status' => $why === 'complaint' ? 'unsubscribed' : 'bounced']);
+        \App\Support\PrintablesList::suppress($email, $why);   // D469: the printables list too
         User::whereRaw('LOWER(email) = ?', [$email])->update(['mail_opt_out' => true]);
         NewsletterDelivery::whereRaw('LOWER(email) = ?', [$email])->whereNull('bounce')->latest('id')->limit(1)->update(['bounce' => $why]);
         AuditLog::record($source.'.'.$why, null, ['email_hash' => substr(hash('sha256', $email), 0, 16)]);
