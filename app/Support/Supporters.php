@@ -63,7 +63,7 @@ final class Supporters
         $email = mb_strtolower(trim($email));
         $name = $adFree ? null : self::cleanName($name);
         $checkout = fn (string $subscriptionId) => ['key' => Razorpay::keyId(), 'subscription_id' => $subscriptionId, 'name' => 'Hatpakha',
-            'description' => $adFree ? 'বিজ্ঞাপন ছাড়া হাতপাখা, প্রতি মাসে ₹'.$rupees : 'হাতপাখার পাশে, প্রতি মাসে ₹'.$rupees, 'prefill' => ['email' => $email], 'theme' => ['color' => '#CB1B32']];
+            'description' => ($adFree ? 'বিজ্ঞাপন ছাড়া হাতপাখা, প্রতি মাসে ' : 'হাতপাখার পাশে, প্রতি মাসে ').Payments::rupees($paise, true), 'prefill' => ['email' => $email], 'theme' => ['color' => '#CB1B32']];
         // the same person, the same amount, not yet paid, a moment ago: the subscription they already have (a button pressed again makes nothing new at Razorpay)
         $old = Supporter::where('status', 'created')->where('kind', $adFree ? 'adfree' : 'support')->where('amount_paise', $paise)->where('created_at', '>=', now()->subMinutes(self::REUSE_MINUTES))
             ->when($user, fn ($q) => $q->where('user_id', $user->id), fn ($q) => $q->whereNull('user_id')->where('email', $email))->latest('id')->first();
@@ -251,6 +251,19 @@ final class Supporters
         AuditLog::record('supporter.cancelled', null, ['supporter' => $s->id]);
 
         return [true, null];
+    }
+
+    /**
+     * The monthly payments of an account that still run (support of any amount, and monthly ad-free): those tied to
+     * the account, and those started signed out with the account's own VERIFIED address. Newest first.
+     */
+    public static function forUser(\App\Models\User $user)
+    {
+        $email = $user->email_verified_at ? mb_strtolower((string) $user->email) : null;
+
+        return Supporter::whereIn('status', ['active', 'halted'])->whereNotNull('last_charged_at')
+            ->where(fn ($q) => $q->where('user_id', $user->id)->when($email, fn ($q) => $q->orWhere(fn ($q) => $q->whereNull('user_id')->where('email', $email))))
+            ->latest('id')->limit(10)->get();
     }
 
     /** The thank-you list: only those who ticked the box, are giving now, and gave a name fit to show. Oldest first. */

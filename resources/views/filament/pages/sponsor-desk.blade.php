@@ -48,7 +48,17 @@
                 <strong>{{ $b->sponsor }}</strong>: {{ $b->text }}<br>
                 <a href="{{ $b->url }}" target="_blank" rel="noopener nofollow" style="text-decoration:underline; word-break: break-all">{{ $b->url }}</a>
             </div>
-            @if ($b->screen_reason)<p><strong>{{ $b->screen === 'ok' ? __('এআই বলছে ঠিক আছে:') : __('কেন অপেক্ষায়:') }}</strong> {{ $b->screen_reason }}</p>@endif
+            @php
+                [$why, $detail] = \App\Support\Sponsors::waits($b);
+                $plan = $b->status === 'paid_waiting' ? \App\Support\Sponsors::plan($b) : null;
+                $whyText = ['late' => __('টাকা দেরিতে এসেছে: বেছে নেওয়া দিনগুলো আর ধরে রাখা ছিল না।'), 'clash' => __('এই দিনগুলোতে একই জায়গায় অন্য একটি বুকিং আছে।'),
+                    'picture' => __('ছবি আছে: ছবি এআই দেখে না, একজন মানুষের চোখ দরকার।'), 'flagged' => __('পড়ে সন্দেহ হয়েছে:'), 'ai_off' => __('এআই বন্ধ বা পড়তে পারেনি, তাই কেউ পড়েনি: নিজে পড়ে নিন।'),
+                    'unread' => __('এআই এখনও পড়েনি; দশ মিনিটের মধ্যে পড়বে।')][$why] ?? null;
+            @endphp
+            @if ($whyText)<p data-sp-why="{{ $why }}"><strong>{{ __('কেন অপেক্ষায়:') }}</strong> {{ $whyText }} @if ($why === 'flagged'){{ $detail }}@endif</p>
+            @elseif ($b->screen_reason)<p><strong>{{ $b->screen === 'ok' ? __('এআই বলছে ঠিক আছে:') : __('কেন অপেক্ষায়:') }}</strong> {{ $b->screen_reason }}</p>@endif
+            @if ($plan && $plan['clash'])<p data-sp-clash><strong>{{ __('অনুমোদন করা যাবে না:') }}</strong> {{ $plan['next'] ? __('পরের ফাঁকা দিন:').' '.\App\Support\Bn::date($plan['next']).' '.__('থেকে').' '.\App\Support\Bn::date($plan['next']->copy()->addDays((int) $b->days - 1)) : __('সামনের তিন মাসে ফাঁকা দিন নেই; ফিরিয়ে দিলে টাকা ফেরত যাবে।') }}</p>
+            @elseif ($plan && $plan['moved'])<p data-sp-moved><strong>{{ __('শুরুর দিন পেরিয়ে গেছে:') }}</strong> {{ __('এখন অনুমোদন দিলে পুরো সময়টাই চলবে:') }} {{ \App\Support\Bn::date($plan['from']) }} {{ __('থেকে') }} {{ \App\Support\Bn::date($plan['to']) }}</p>@endif
             <div class="hp-s-grid">
                 <div><span class="hp-s-muted">{{ __('কবে') }}:</span> {{ $b->placement === 'letter' ? ($b->newsletter_id ? __('চিঠিতে গেছে') : __('পরের ফাঁকা সাপ্তাহিক চিঠিতে')) : \App\Support\Sponsors::dates($b) }}</div>
                 <div><span class="hp-s-muted">{{ __('টাকা') }}:</span> {{ $b->payment ? $n($b->payment->rupees()).' · '.$b->payment->receipt() : '—' }}</div>
@@ -57,8 +67,8 @@
             </div>
             @if (in_array($b->status, ['paid_waiting', 'paid_late', 'scheduled', 'live'], true))
                 <div class="hp-s-acts">
-                    @if ($b->status === 'paid_waiting')<x-filament::button size="sm" wire:click="approve({{ $b->id }})">{{ __('অনুমোদন দিন') }}</x-filament::button>@endif
-                    @if ($b->status === 'paid_late')<x-filament::button size="sm" wire:click="nextFree({{ $b->id }})" wire:confirm="{{ __('বুকিংটি পরের ফাঁকা দিনগুলো পাবে, অনুমোদিত হবে, আর স্পনসর ই-মেলে নতুন দিন জানবেন। দেবেন?') }}">{{ __('পরের ফাঁকা দিন দিন ও অনুমোদন করুন') }}</x-filament::button>@endif
+                    @if ($b->status === 'paid_waiting' && ! $plan['clash'])<x-filament::button size="sm" wire:click="approve({{ $b->id }})">{{ __('অনুমোদন দিন') }}</x-filament::button>@endif
+                    @if ($b->status === 'paid_late' || ($plan && $plan['clash'] && $plan['next']))<x-filament::button size="sm" wire:click="nextFree({{ $b->id }})" wire:confirm="{{ __('বুকিংটি পরের ফাঁকা দিনগুলো পাবে, অনুমোদিত হবে, আর স্পনসর ই-মেলে নতুন দিন জানবেন। দেবেন?') }}">{{ __('পরের ফাঁকা দিন দিন ও অনুমোদন করুন') }}</x-filament::button>@endif
                     <x-filament::button size="sm" color="danger" outlined wire:click="decline({{ $b->id }})" wire:confirm="{{ __('বুকিংটি বাতিল হবে, পুরো টাকা ফেরত যাবে আর স্পনসর ই-মেল পাবেন। ফিরিয়ে দেবেন?') }}">{{ in_array($b->status, ['paid_waiting', 'paid_late'], true) ? __('ফিরিয়ে দিন ও টাকা ফেরত দিন') : __('বন্ধ করুন ও টাকা ফেরত দিন') }}</x-filament::button>
                 </div>
             @endif

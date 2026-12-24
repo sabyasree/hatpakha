@@ -22,10 +22,10 @@ class Payment extends Model
             'refunded_paise' => 'integer', 'fulfilled_at' => 'datetime', 'fulfil_tries' => 'integer'];
     }
 
-    /** "₹149" or "₹49.50". */
-    public function rupees(): string
+    /** "₹149" or "₹49.50", in the payer's numerals: Bengali for the magazine's supporters and sponsors, Latin for the English bundles. */
+    public function rupees(?bool $bn = null): string
     {
-        return \App\Support\Payments::rupees($this->amount_paise);
+        return \App\Support\Payments::rupees($this->amount_paise, $bn ?? \App\Support\Payments::bengali($this));
     }
 
     /** The number printed on the receipt: HP-000012. */

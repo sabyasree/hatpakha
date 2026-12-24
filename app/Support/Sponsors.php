@@ -96,11 +96,11 @@ final class Sponsors
     }
 
     /** The first day from tomorrow on which the place is free for this many days, or null inside the booking window. */
-    public static function firstFree(string $place, int $days): ?Carbon
+    public static function firstFree(string $place, int $days, ?int $except = null, ?CarbonInterface $from = null): ?Carbon
     {
-        $day = self::today()->addDay();
+        $day = Carbon::parse(($from ?? self::today()->addDay())->toDateString());
         $last = self::today()->addDays(self::AHEAD_DAYS);
-        $taken = self::taken($place);
+        $taken = self::taken($place, $except);
         while ($day->lte($last)) {
             $end = $day->copy()->addDays($days - 1);
             $inTheWay = null;
@@ -120,9 +120,9 @@ final class Sponsors
     }
 
     /** Days already taken in a place, from today on: [[first, last], …] */
-    public static function taken(string $place): array
+    public static function taken(string $place, ?int $except = null): array
     {
-        return self::holders($place)->whereDate('ends_on', '>=', self::today()->toDateString())->orderBy('starts_on')->get(['starts_on', 'ends_on'])
+        return self::holders($place)->when($except, fn ($q) => $q->where('id', '!=', $except))->whereDate('ends_on', '>=', self::today()->toDateString())->orderBy('starts_on')->get(['starts_on', 'ends_on'])
             ->map(fn ($b) => [Carbon::parse($b->starts_on->toDateString()), Carbon::parse($b->ends_on->toDateString())])->all();
     }
 
@@ -316,6 +316,7 @@ final class Sponsors
                 'bn' => true, 'subject' => 'হাতপাখা: টাকা পেয়েছি, দিন ঠিক করে জানাব', 'title' => 'টাকা পেয়েছি, ধন্যবাদ',
                 'lines' => [
                     'জায়গা: '.$place['name'].'। টাকা এসেছে জায়গা ধরে রাখার সময় পেরিয়ে যাওয়ার পরে, তাই আপনার বেছে নেওয়া দিনগুলো আর ধরে রাখা ছিল না।',
+                    ...self::booked($b),
                     'আমরা নিজে দেখে পরের ফাঁকা দিনগুলো দেব আর ই-মেলে জানাব। তা না হলে পুরো টাকা ফেরত যাবে।',
                 ],
                 'receipt' => Payments::receiptRows($p),
@@ -327,10 +328,37 @@ final class Sponsors
             'bn' => true, 'subject' => 'হাতপাখা: টাকা পেয়েছি, আপনার জায়গা রাখা হয়েছে', 'title' => 'টাকা পেয়েছি, ধন্যবাদ',
             'lines' => [
                 'জায়গা: '.$place['name'].'। '.($b->placement === 'letter' ? 'পরের যে সাপ্তাহিক চিঠিতে এখনও কারও নাম নেই, তাতে আপনার লাইন যাবে।' : 'দিন: '.self::dates($b).'।'),
+                ...self::booked($b),
                 'আপনার লেখা আমাদের নিয়মের সঙ্গে মিলিয়ে দেখা হচ্ছে। ঠিক থাকলে ঠিক করা দিনে নিজে থেকেই বসবে, আর চালু হলে আপনাকে ই-মেলে জানাব। নিয়মের সঙ্গে না মিললে জায়গাটি দেওয়া হবে না, আর পুরো টাকা ফেরত যাবে।',
             ],
             'receipt' => Payments::receiptRows($p),
         ]);
+    }
+
+    /** What the sponsor booked, said back to them: the name and words readers will see, and where the link goes. */
+    private static function booked(SponsorBooking $b): array
+    {
+        return ['পাঠক যা দেখবেন: "'.$b->sponsor.': '.$b->text.'"', 'লিংক: '.$b->url];
+    }
+
+    /** Where a running booking can be seen: the newest piece that carries the line, or the home page for the card. Null for a letter line. */
+    public static function seenAt(SponsorBooking $b): ?string
+    {
+        if ($b->placement === 'home') {
+            return Url::to('/');
+        }
+        if ($b->placement !== 'line') {
+            return null;
+        }
+        $post = rescue(fn () => \App\Models\Post::published()->whereDoesntHave('section', fn ($q) => $q->whereIn('slug', [\App\Models\Section::KIDS, 'editorial']))->latest('published_at')->first(), null, false);
+
+        return $post ? $post->url().'#sponsor' : Url::to('/');
+    }
+
+    /** Is the sponsor's line shown under this piece now? Never on a children's piece or the editorial, never to a reader who pays for no ads. */
+    public static function lineUnder(\App\Models\Post $post): bool
+    {
+        return $post->isLive() && ! $post->isKids() && $post->section?->slug !== 'editorial' && ! Ads::free() && self::active('line') !== null;
     }
 
     /** "৩ জানুয়ারি ২০২৭ থেকে ৯ জানুয়ারি ২০২৭" */
@@ -367,17 +395,74 @@ final class Sponsors
         return $done;
     }
 
+    /**
+     * What approving a waiting booking now would do. A sponsor always gets every day that was paid for: the run starts
+     * on the later of the booked first day and today, and its last day moves with it ('moved'). 'clash': those days
+     * meet another booking of the same place, so it cannot be approved as it is; 'next' is then the first free start
+     * (null: none in the booking window). A letter line has no days.
+     *
+     * @return array{from: ?Carbon, to: ?Carbon, moved: bool, clash: bool, next: ?Carbon}
+     */
+    public static function plan(SponsorBooking $b): array
+    {
+        if ($b->placement === 'letter' || ! $b->starts_on) {
+            $full = $b->status === 'paid_late' && ! self::free('letter', self::today(), self::today());
+
+            return ['from' => null, 'to' => null, 'moved' => false, 'clash' => $full, 'next' => null];
+        }
+        $days = max(1, (int) $b->days);
+        $booked = Carbon::parse($b->starts_on->toDateString());
+        $from = $booked->lt(self::today()) ? self::today() : $booked;
+        $to = $from->copy()->addDays($days - 1);
+        $clash = ! self::free($b->placement, $from, $to, $b->id);
+
+        return ['from' => $from, 'to' => $to, 'moved' => ! $from->equalTo($booked), 'clash' => $clash, 'next' => $clash ? self::firstFree($b->placement, $days, $b->id, $from) : null];
+    }
+
+    /**
+     * Why a booking waits for the owner, as a code the desk puts into words, and the detail that goes with it:
+     * late (paid after its hold) | picture (a person must look at it) |
+     * flagged (the word list or the AI reading: detail says what) | ai_off (nobody read it: the AI or its job is off) |
+     * unread (the AI reads it within ten minutes) | clash (read and fine, but its days meet another booking) | null (it does not wait).
+     *
+     * @return array{0: ?string, 1: string}
+     */
+    public static function waits(SponsorBooking $b): array
+    {
+        if ($b->status === 'paid_late') {
+            return ['late', (string) $b->screen_reason];
+        }
+        if ($b->status !== 'paid_waiting') {
+            return [null, ''];
+        }
+        if (self::PLACES[$b->placement]['image'] || $b->image_path) {
+            return ['picture', ''];
+        }
+        if ($b->screen === 'check') {
+            return str_starts_with((string) $b->screen_reason, 'এআই পড়তে পারেনি') ? ['ai_off', (string) $b->screen_reason] : ['flagged', (string) $b->screen_reason];
+        }
+        if ($b->screen === null) {
+            return ! Handover::on('sponsors') || rescue(fn () => \App\Ai\Claude::blocked(), null, false) ? ['ai_off', ''] : ['unread', ''];
+        }
+
+        // read and found fine, yet still here: only its days stand in the way (the desk shows the clash and the next free days beside any reason above)
+        return self::plan($b)['clash'] ? ['clash', ''] : [null, ''];
+    }
+
     /** The booking may run: by the job for a clearly fine one, or by the owner's click. False when its days are no longer free. */
     public static function approve(SponsorBooking $b, ?\App\Models\User $by): bool
     {
         if ($b->status !== 'paid_waiting') {
             return false;
         }
-        if ($b->placement !== 'letter' && ! self::free($b->placement, $b->starts_on, $b->ends_on, $b->id)) {
+        $plan = self::plan($b);
+        if ($plan['clash']) {
             return false;
         }
+        // approved after its first day: the run starts today and still lasts every day that was paid for
+        $plan['moved'] && $b->forceFill(['starts_on' => $plan['from']->toDateString(), 'ends_on' => $plan['to']->toDateString()]);
         $b->forceFill(['status' => 'scheduled'])->save();
-        AuditLog::record('sponsor.approved', null, ['booking' => $b->id, 'by' => $by?->id ?? 'auto']);
+        AuditLog::record('sponsor.approved', null, ['booking' => $b->id, 'by' => $by?->id ?? 'auto'] + ($plan['moved'] ? ['starts_on' => $plan['from']->toDateString()] : []));
         self::forget();
         self::tick();
 
@@ -390,18 +475,19 @@ final class Sponsors
      */
     public static function moveToNextFree(SponsorBooking $b, \App\Models\User $by): bool
     {
-        if ($b->status !== 'paid_late') {
+        if (! in_array($b->status, ['paid_late', 'paid_waiting'], true)) {
             return false;
         }
         $lock = Cache::lock('sponsor.book', 20);
         try {
             $lock->block(8);
             if ($b->placement === 'letter') {
-                if (! self::free('letter', self::today(), self::today())) {
+                if ($b->status === 'paid_late' && ! self::free('letter', self::today(), self::today())) {
                     return false;
                 }
             } else {
-                $from = self::firstFree($b->placement, (int) $b->days);
+                $booked = Carbon::parse($b->starts_on->toDateString());
+                $from = self::firstFree($b->placement, (int) $b->days, $b->id, $booked->lt(self::today()) ? self::today() : $booked);
                 if (! $from) {
                     return false;
                 }
@@ -499,8 +585,13 @@ final class Sponsors
     {
         Payments::mail($b->email, [
             'bn' => true, 'subject' => 'হাতপাখা: আপনার "সৌজন্যে" চালু হয়েছে', 'title' => 'আপনার "সৌজন্যে" এখন পাঠকের সামনে',
-            'lines' => [self::PLACES[$b->placement]['name'].($b->placement === 'letter' ? ': এ সপ্তাহের চিঠিতে আপনার লাইন যাচ্ছে।' : ': '.self::dates($b).' পর্যন্ত চলবে।'), 'শেষ হলে কতবার দেখা আর কতবার চাপা হয়েছে, ই-মেলে জানাব।'],
-            'button' => $b->placement === 'letter' ? null : 'হাতপাখায় দেখুন', 'url' => $b->placement === 'letter' ? null : Url::to('/'),
+            'lines' => [
+                self::PLACES[$b->placement]['name'].($b->placement === 'letter'
+                    ? ': আপনার লাইন যাচ্ছে পাঠকদের এই সাপ্তাহিক চিঠিতে: "'.(string) (Newsletter::find($b->newsletter_id)?->subject ?? 'এ সপ্তাহের চিঠি').'"।'
+                    : ': '.self::dates($b).' পর্যন্ত চলবে।'),
+                ...($b->placement === 'line' ? ['লাইনটি প্রতিটি লেখার শেষে দেখা যায়; নিচের বোতামে সবচেয়ে নতুন লেখাটি খুলবে।'] : []),
+                'শেষ হলে কতবার দেখা আর কতবার চাপা হয়েছে, ই-মেলে জানাব।'],
+            'button' => $b->placement === 'letter' ? null : 'হাতপাখায় দেখুন', 'url' => self::seenAt($b),
         ]);
     }
 

@@ -29,7 +29,7 @@
             </a>
         </aside>
     @else
-        <aside data-md-skip data-sponsor="line" @if ($spBooking) data-sp-id="{{ $spBooking->id }}" data-sp-until="{{ \App\Support\Sponsors::until($spBooking) }}" @endif aria-label="সৌজন্যে"
+        <aside data-md-skip data-sponsor="line" @if ($spBooking) id="sponsor" data-sp-id="{{ $spBooking->id }}" data-sp-until="{{ \App\Support\Sponsors::until($spBooking) }}" @endif aria-label="সৌজন্যে"
             class="{{ $spClass ?? 'mt-8' }} rounded-2xl border-2 border-rule bg-white px-4 py-3">
             <span class="block text-sm font-bold text-ink2">সৌজন্যে · বিজ্ঞাপন</span>
             <a @if ($spBooking) href="{{ \App\Http\Controllers\SponsorController::goUrl($spBooking) }}" target="_blank" rel="sponsored nofollow noopener" data-sp-link @endif class="flex min-h-11 flex-wrap items-center gap-x-2 break-words text-navy hover:text-red-dark">

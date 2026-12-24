@@ -286,7 +286,10 @@
     @endif
 
     {{-- D361 (B1): the third ad, about three phone screens down, between two whole sections (a computer: its own row after the first band) --}}
-    <x-ad-slot spot="home_3" :height="250" class="mx-auto max-w-[1100px] px-5 lg:order-3 lg:col-span-12 lg:my-0 lg:w-full lg:max-w-[970px] lg:px-0" />
+    {{-- D474 (UX review): while a sponsor's card runs it takes this ad's place: one advert here, never two stacked on a phone --}}
+    @unless (! \App\Support\Ads::free() && \App\Support\Sponsors::active('home'))
+        <x-ad-slot spot="home_3" :height="250" class="mx-auto max-w-[1100px] px-5 lg:order-3 lg:col-span-12 lg:my-0 lg:w-full lg:max-w-[970px] lg:px-0" />
+    @endunless
     {{-- D474: the sponsor's card, between two whole sections, labelled "সৌজন্যে" --}}
     @include('partials.sponsor-slot', ['spPlace' => 'home', 'spClass' => 'mx-auto my-6 w-full max-w-[1100px] px-5 lg:order-3 lg:col-span-12 lg:my-0 lg:max-w-[970px] lg:px-0'])
 

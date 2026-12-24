@@ -1070,4 +1070,139 @@ class PaymentsTest extends TestCase
         $this->assertContains('/subscriptions/'.$s->razorpay_subscription_id.'/cancel', array_column($this->calls, 0));
         $this->assertFalse(AdFree::free($user->fresh()));
     }
+
+    // ── UX review (2026-12-24) ──────────────────────────────────────────────────────────────────────────────────────
+
+    public function test_a_running_sponsor_card_takes_the_place_of_the_third_home_ad_and_the_ad_free_line_never_sits_by_a_sponsor(): void
+    {
+        config(['services.adsense.slots' => ['home' => '1', 'home_2' => '2', 'home_3' => '8', 'article' => '3', 'article_2' => '4']]);
+        $this->asLiveSite();
+        $post = $this->makePost(['slug' => 'a-story', 'format' => 'prose', 'body_html' => '<p>'.str_repeat('গল্পের লাইন। ', 50).'</p>']);
+        $home = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-ad-slot="8"', $home);
+        $this->assertStringNotContainsString('data-sponsor="home"', $home);
+        $this->assertStringContainsString('data-ad-free-nudge', $this->get($post->url())->assertOk()->getContent());
+
+        $make = fn (string $place) => SponsorBooking::create(['placement' => $place, 'days' => 7, 'starts_on' => '2027-01-12', 'ends_on' => '2027-01-18', 'sponsor' => 'Boipara Books', 'text' => 'নতুন বইয়ের খোঁজ',
+            'url' => 'https://example.com/books', 'contact_name' => 'A Sponsor', 'email' => 'sponsor@example.com', 'status' => 'live']);
+        $make('home');
+        $make('line');
+        Sponsors::forget();
+        $home = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-sponsor="home"', $home);
+        $this->assertStringNotContainsString('data-ad-slot="8"', $home, 'One advert there, not two');
+        $this->assertStringContainsString('data-ad-slot="1"', $home, 'The other ads stay');
+        $piece = $this->get($post->url())->assertOk()->getContent();
+        $this->assertStringContainsString('data-sponsor="line"', $piece);
+        $this->assertStringContainsString('data-support-nudge', $piece);
+        $this->assertStringNotContainsString('data-ad-free-nudge', $piece, 'Never beside an advert');
+        $this->assertStringContainsString('id="sponsor"', $piece);
+    }
+
+    public function test_a_late_approval_still_gives_every_paid_day_and_the_desk_says_why_a_booking_waits(): void
+    {
+        config(['ai.enabled' => true, 'ai.anthropic.key' => 'k']);
+        Claude::$fake = fn (string $purpose, string $user) => ['verdict' => str_contains($user, 'দারুণ') ? 'check' : 'ok', 'reason' => 'দাবিটা যাচাই করা যায় না।'];
+        Setting::put('handover.sponsors', '0');   // nothing is read by itself here
+        $make = function (array $over, string $pay) {
+            [$b, $p] = Sponsors::book(['placement' => 'line', 'days' => 7] + $this->booking($over));
+            Payments::paid($p, $pay);
+
+            return $b->fresh();
+        };
+        $slow = $make(['starts_on' => '2027-01-13', 'email' => 'slow@example.com'], 'pay_1');      // 13 to 19 January
+        $next = $make(['starts_on' => '2027-01-22', 'email' => 'next@example.com'], 'pay_2');      // 22 to 28 January
+        $this->assertSame(['ai_off', ''], Sponsors::waits($slow));
+        Setting::put('handover.sponsors', '1');
+        $this->assertSame('unread', Sponsors::waits($slow)[0]);
+
+        // the paid mail says back what was booked
+        Notification::assertSentOnDemand(PaymentNote::class, function (PaymentNote $note, array $channels, object $to) {
+            $html = html_entity_decode((string) $note->toMail($to)->render());
+
+            return $to->routes['mail'] === 'slow@example.com' && str_contains($html, 'Boipara Books: নতুন বইয়ের খোঁজ, ঘরে বসে।') && str_contains($html, 'https://example.com/books')
+                && str_contains($html, 'লেখার নিচে এক লাইন') && str_contains($html, '১৩ জানুয়ারি ২০২৭') && str_contains($html, '₹১৯৯') && ! str_contains($html, '₹199');
+        });
+
+        // approved two days after its first day: the run starts that day and still lasts seven days, and the mail says so
+        Carbon::setTestNow(Carbon::parse('2027-01-15 09:00:00', 'Asia/Kolkata'));
+        $plan = Sponsors::plan($slow);
+        $this->assertSame(['2027-01-15', '2027-01-21', true, false], [$plan['from']->toDateString(), $plan['to']->toDateString(), $plan['moved'], $plan['clash']]);
+        $post = $this->makePost(['slug' => 'newest-story', 'format' => 'prose', 'published_at' => now()->subHour()]);
+        $admin = User::factory()->create(['role' => Role::Admin]);
+        $this->actingAs($admin);
+        $desk = \Livewire\Livewire::test(\App\Filament\Pages\SponsorDesk::class)->assertSeeHtml('data-sp-moved')->assertSeeHtml('data-sp-why="unread"');
+        $desk->call('approve', $slow->id);
+        $slow->refresh();
+        $this->assertSame(['live', '2027-01-15', '2027-01-21'], [$slow->status, $slow->starts_on->toDateString(), $slow->ends_on->toDateString()]);
+        Notification::assertSentOnDemand(PaymentNote::class, function (PaymentNote $note, array $channels, object $to) use ($post) {
+            $html = html_entity_decode((string) $note->toMail($to)->render());
+
+            return $to->routes['mail'] === 'slow@example.com' && str_contains($html, '১৫ জানুয়ারি ২০২৭ থেকে ২১ জানুয়ারি ২০২৭') && str_contains($html, $post->url().'#sponsor');
+        });
+        $this->assertSame($post->url().'#sponsor', Sponsors::seenAt($slow));
+        $this->assertSame(\App\Support\Url::to('/'), Sponsors::seenAt(new SponsorBooking(['placement' => 'home'])));
+        $this->assertNull(Sponsors::seenAt(new SponsorBooking(['placement' => 'letter'])));
+
+        // a third one, booked 29 January to 4 February, is still waiting on 31 January: its seven days would now run into nothing, so it moves
+        $third = $make(['starts_on' => '2027-01-29', 'email' => 'third@example.com', 'text' => 'দারুণ সুযোগ, সবার জন্য।'], 'pay_3');
+        Handover::run();
+        $this->assertSame(['flagged', 'দাবিটা যাচাই করা যায় না।'], Sponsors::waits($third->fresh()));
+        $this->assertSame('scheduled', $next->fresh()->status, 'The clear one was approved by the job, on its own days');
+        $this->assertSame('2027-01-22', $next->fresh()->starts_on->toDateString());
+
+        // one that waited past its start and would now run into the next booking: the desk shows the clash and offers the next free days
+        $fourth = $make(['starts_on' => '2027-02-05', 'email' => 'fourth@example.com', 'text' => 'দারুণ বই, সবার জন্য।'], 'pay_4');   // 5 to 11 February
+        Carbon::setTestNow(Carbon::parse('2027-01-31 09:00:00', 'Asia/Kolkata'));
+        $plan = Sponsors::plan($third->fresh());
+        $this->assertSame([true, true, '2027-02-12'], [$plan['moved'], $plan['clash'], $plan['next']->toDateString()], '31 January to 6 February meets the fourth; free again after it');
+        $this->assertSame('flagged', Sponsors::waits($third->fresh())[0], 'The reading\'s reason stays; the clash is shown beside it');
+        $this->assertFalse(Sponsors::approve($third->fresh(), $admin));
+        $desk = \Livewire\Livewire::test(\App\Filament\Pages\SponsorDesk::class)->assertSeeHtml('data-sp-clash')->assertSeeHtml('data-sp-why="flagged"')->assertSee('দাবিটা যাচাই করা যায় না।');
+        $desk->call('approve', $third->id);
+        $this->assertSame('paid_waiting', $third->fresh()->status);
+        $desk->call('nextFree', $third->id);
+        $third->refresh();
+        $this->assertSame(['scheduled', '2027-02-12', '2027-02-18'], [$third->status, $third->starts_on->toDateString(), $third->ends_on->toDateString()]);
+        $this->assertSame('paid_waiting', $fourth->fresh()->status);
+
+        // a picture always says so
+        $this->assertSame('picture', Sponsors::waits(new SponsorBooking(['placement' => 'home', 'days' => 7, 'starts_on' => '2027-03-01', 'ends_on' => '2027-03-07', 'status' => 'paid_waiting', 'image_path' => 'sponsors/x.jpg']))[0]);
+    }
+
+    public function test_every_supporter_sees_their_monthly_payment_in_the_account_and_the_month_is_ticked_first(): void
+    {
+        $this->assertSame('₹১৯', Payments::rupees(1900, true));
+        $this->assertSame('₹19', Payments::rupees(1900));
+        $this->assertSame('₹৪৯.৫০', Payments::rupees(4950, true));
+
+        // ₹19, started signed out with the address of a verified account: no ad-free, but it is theirs to see and stop
+        $user = User::factory()->create(['email' => 'small@example.com']);
+        $this->postJson('/pay/supporter/', ['tier' => 'a', 'email' => 'Small@example.com'])->assertOk();
+        $s = Supporter::sole();
+        $this->hook($this->charged($s, 'pay_s1'), 'evt_s1')->assertOk();
+        $this->assertFalse(AdFree::free($user->fresh()));
+        Notification::assertSentOnDemand(PaymentNote::class, fn (PaymentNote $note, array $channels, object $to) => str_contains($html = (string) $note->toMail($to)->render(), '₹১৯') && ! str_contains($html, '₹19'));
+        $html = $this->actingAs($user)->get('/account/settings/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-account-monthly="'.$s->id.'"', $html);
+        $this->assertStringContainsString('₹১৯', $html);
+        $this->assertStringContainsString('১২ জানুয়ারি ২০২৭', $html);
+        $this->assertStringContainsString('/pay/supporter/stop/'.$s->id, $html);
+        $this->assertStringContainsString('এই সাহায্যের সঙ্গে বিজ্ঞাপন বন্ধ হয় না।', $html);
+
+        // someone else's, an unpaid one, and a stopped one are not shown; an unverified account sees none by address
+        $other = User::factory()->create(['email' => 'other@example.com']);
+        $this->assertStringNotContainsString('data-account-monthly', $this->actingAs($other)->get('/account/settings/')->assertOk()->getContent());
+        $user->forceFill(['email_verified_at' => null])->save();
+        $this->assertCount(0, Supporters::forUser($user->fresh()));
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $this->post(Supporters::stopUrl($s))->assertOk();
+        $this->assertCount(0, Supporters::forUser($user->fresh()));
+
+        // the offer: the month is ticked to begin with, the year keeps its saving line
+        $offer = $this->actingAs($other)->get('/pashe-thakun/')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/name="plan" value="month"[^>]*\bchecked\b/', $offer);
+        $this->assertDoesNotMatchRegularExpression('/name="plan" value="year"[^>]*\bchecked\b/', $offer);
+        $this->assertStringContainsString('data-ad-free-saving', $offer);
+    }
 }

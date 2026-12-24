@@ -28,9 +28,21 @@ final class Payments
     /** How often handing over what was paid for is tried before it waits for the owner in /desk → টাকা-পয়সা. */
     public const FULFIL_TRIES = 5;
 
-    public static function rupees(int $paise): string
+    /**
+     * An amount as people read it: "₹149" or "₹49.50". $bn: in Bengali numerals ("₹১৪৯"), for every Bengali page and
+     * mail; English ones (the printable bundles) keep Latin numerals. The one place amounts are written.
+     */
+    public static function rupees(int $paise, bool $bn = false): string
     {
-        return '₹'.($paise % 100 === 0 ? (string) intdiv($paise, 100) : number_format($paise / 100, 2, '.', ''));
+        $s = '₹'.($paise % 100 === 0 ? (string) intdiv($paise, 100) : number_format($paise / 100, 2, '.', ''));
+
+        return $bn ? Bn::num($s) : $s;
+    }
+
+    /** Is this payment's payer written to in Bengali? Everything but the printable bundles, which are sold in English. */
+    public static function bengali(Payment $p): bool
+    {
+        return $p->kind !== 'bundle';
     }
 
     public static function webhookUrl(): string
@@ -280,7 +292,7 @@ final class Payments
     /** The receipt, as rows for the mail. No GST number: none is claimed. */
     public static function receiptRows(Payment $p): array
     {
-        $bn = $p->kind !== 'bundle';
+        $bn = self::bengali($p);
         $date = $p->paid_at?->timezone('Asia/Kolkata');
 
         return [

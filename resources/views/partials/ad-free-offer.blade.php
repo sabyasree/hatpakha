@@ -33,13 +33,13 @@
                         <div class="mt-2 grid gap-2 sm:grid-cols-2">
                             @if ($afMonthly)
                                 <label class="{{ $afPill }}">
-                                    <input type="radio" name="plan" value="month" class="sr-only" @disabled(! $afUser) required>
+                                    <input type="radio" name="plan" value="month" class="sr-only" checked @disabled(! $afUser) required>
                                     <span class="font-display text-xl font-extrabold">মাসে ₹{{ $afN(\App\Support\AdFree::PRICES['month']) }}</span>
                                     <span class="text-sm">প্রতি মাসে নিজে থেকে কাটে; যে দিন খুশি বন্ধ</span>
                                 </label>
                             @endif
                             <label class="{{ $afPill }}">
-                                <input type="radio" name="plan" value="year" class="sr-only" checked @disabled(! $afUser) required>
+                                <input type="radio" name="plan" value="year" class="sr-only" @checked(! $afMonthly) @disabled(! $afUser) required>
                                 <span class="font-display text-xl font-extrabold">এক বছর
                                     @if ($afSave)
                                         <s aria-hidden="true" class="font-sans text-base font-semibold opacity-80">₹{{ $afN($afSave['full']) }}</s>
