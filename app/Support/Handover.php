@@ -314,6 +314,9 @@ final class Handover
         if (str_starts_with((string) $post->review_note, \App\Ai\EditorPackage::OBJECTED)) {
             return __('লেখক বদলে আপত্তি করেছেন: আপনি দেখবেন');   // D256
         }
+        if (Reselect::waiting($post)) {
+            return __('আগে মনোনীত লেখা, লেখক ফিরিয়ে নিয়ে আবার পাঠিয়েছেন: আপনি দেখবেন');   // D478: never selected a second time by itself
+        }
         $r = EditorPackage::report($post);
         if (! $r) {
             return __('এআই রিপোর্ট এখনও নেই');

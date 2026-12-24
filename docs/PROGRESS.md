@@ -738,7 +738,10 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D469 (2026-12-23): printables e-mail list for parents and teachers (apart from the magazine's), full coloring packs by e-mail link (print all / ZIP), printables library, the card after a print, first-party print/download counter, /desk → ছাপার পাতার তালিকা, letter audiences pl_all / pl_en / pl_bn
 - [ ] Owner: add `MAIL_POSTAL_ADDRESS="…"` to ENV_FILE (double quotes, it has spaces) before the first marketing letter to US readers; until then the address line is left out
 - [ ] Owner: after release, ask for one pack with your own address, open the link, press "Print all" and "Download all (ZIP)"; then look at /desk → ছাপার পাতার তালিকা
+- [x] D471 (2026-12-23): full packs by e-mail for tracing (7), worksheets and teachers' forms (13) and puzzles (dot to dot, mazes, color by number: 3), on the D469 list and gate; `/printables/pack/{pack}/`; the library grouped by family with a filter; "Did this page help?" on every pack page and the library; packs by family in /desk. Pages that make one sheet from the visitor's own words, or already print their whole set, keep the join card only.
 - [ ] D469 next: UX review of the pack block, the pack page, the library and the card; a native reading of the Bengali wording; first letter to the list is written and sent by the owner in চিঠি
+- [ ] D471 next: UX review of the pack pages, the line under the tools and the grouped library on a phone; a native reading of the Bengali pack wording; sideways teachers' forms print smaller on upright paper inside the pack (whole, not cut).
+- [x] D472 (2026-12-23): a signed-in sender sees their own পাঠকের কলম entries
 - [ ] Owner: print the 2027 calendar once from the same iPhone/Mac Safari after release to confirm the fix
 - [ ] Children's section, next: India holiday homework packs (by mid-April 2027); Valentine's and Holi refresh of the packs; saved picture copies of sheets for Google Images and Pinterest; US back-to-school set (by June 2027); more coloring art; a native read of the Hindi and Bengali sheet text; a cursive font and a Devanagari font if the owner agrees
 - [ ] Waiting for the owner's word: the children's daily page and any e-mail to parents (not built)
@@ -750,3 +753,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Look at Search Console in a month for the new bingo, bank-letter and month pages
 - [ ] Owner: after publishing the Bengali Vidyasagar piece, open it in /desk and choose the English piece under "অন্য ভাষায় এই লেখা"
 - [ ] Look at Search Console again in mid-January: Saraswati Puja 2027 pages, the word pages, and USA clicks
+- [x] D478 (2026-12-24): a selected piece taken back by its writer and sent again is known as such: first on আজকের কাজ with the earlier day and the word count, one button to keep the earlier decision (the owner's click), its own letter to the writer, the account's words, and a tick before a selected piece is taken back; pieces sent again before this are recognised from their history
+- [ ] Owner: after release, open the piece that was sent again on 16 December from আজকের কাজ (first line) and press "আগের সিদ্ধান্ত বহাল রাখুন" (its day has passed, so the next free time is offered), or "মনোনীত" to choose another day; read the new letter in /desk → ই-মেলের নমুনা ("বাছাই হওয়া লেখা আবার জমা পড়ার প্রাপ্তি")
+- [ ] D478 next: a native reading of the new Bengali wording (the letter, the take-back box, the desk line); UX look at the take-back box on a phone
+- [x] Editor's notes: "আবার লিখুন" on each note, waiting or shown (D479).

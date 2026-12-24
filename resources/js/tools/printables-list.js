@@ -37,6 +37,7 @@ const refused = (box) => {
 };
 
 let card = null;
+let packBox = null;   // D471: a tracing or worksheet page has the full-pack block in place of the card
 let hinted = false;
 /** Where the line goes: right after the row that holds the page's Print (or Download) button. Never inside the pack block or the card. */
 const buttonRow = (doc) => {
@@ -46,27 +47,28 @@ const buttonRow = (doc) => {
 };
 /** UX review: the card is far below the buttons, so one line beside them says it is there. A link, never a popup; the page does not move by itself. */
 const hint = (doc = document) => {
-    if (hinted || !card || savedKey()) return;
+    const to = card || packBox;
+    if (hinted || !to || savedKey()) return;
     const row = buttonRow(doc);
     if (!row) return;
     hinted = true;
-    const bn = card.lang === 'bn';
+    const bn = to.lang === 'bn';
     const line = doc.createElement('p');
     line.className = 'pl-hint';
     line.lang = bn ? 'bn' : 'en';
     const a = doc.createElement('a');
-    a.href = '#pl-join';
-    a.textContent = bn ? 'নতুন ছাপার পাতার খবর ই-মেলে চান? তালিকায় যোগ দিন ↓' : 'Want new free printables by e-mail? Join the list ↓';
+    a.href = card ? '#pl-join' : '#pack';
+    a.textContent = card ? (bn ? 'নতুন ছাপার পাতার খবর ই-মেলে চান? তালিকায় যোগ দিন ↓' : 'Want new free printables by e-mail? Join the list ↓') : packBox.dataset.plHint;
     a.addEventListener('click', (e) => {
         e.preventDefault();
-        card.hidden = false;
-        card.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-        card.querySelector('input[type="email"]')?.focus({ preventScroll: true });
+        to.hidden = false;
+        to.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        to.querySelector('input[type="email"]')?.focus({ preventScroll: true });
     });
     line.append(a);
     row.insertAdjacentElement('afterend', line);
 };
-const show = () => { if (card) { card.hidden = false; hint(); } };
+const show = () => { if (card) card.hidden = false; if (card || packBox) hint(); };
 
 /** What tools.js calls from used(): a download shows the card at once, a print after the print window has closed. */
 export function after(action) {
@@ -87,7 +89,7 @@ export function wire(doc = document) {
             const note = doc.createElement('p');
             note.className = 'pl-refused';
             note.setAttribute('role', 'status');
-            note.textContent = 'That link no longer opens the pack. Enter your e-mail and we will send you a new one.';
+            note.textContent = box.lang === 'bn' ? 'ওই লিংকে প্যাকটি আর খোলে না। ই-মেল দিন, নতুন লিংক পাঠিয়ে দেব।' : 'That link no longer opens the pack. Enter your e-mail and we will send you a new one.';
             ask.prepend(note);
             return;
         }
@@ -108,7 +110,28 @@ export function wire(doc = document) {
         if (doc.readyState === 'complete') back(); else addEventListener('load', back, { once: true });
     }
     // one picture's page: "get all N" goes straight to the pack when this browser holds a key
-    if (key) doc.querySelectorAll('[data-pl-pack-link]').forEach((a) => { a.href = a.dataset.plUrl.split('?')[0] + '?k=' + key; });
+    // (D471: the line under a tracing or worksheet tool too, which then says what it opens.) Not when the key was just refused.
+    if (savedKey()) doc.querySelectorAll('[data-pl-pack-link]').forEach((a) => {
+        a.href = a.dataset.plUrl.split('?')[0] + '?k=' + key;
+        if (a.dataset.plHaveText) a.textContent = a.dataset.plHaveText;
+    });
     card = doc.querySelector('[data-pl-join]');
-    if (card) addEventListener('afterprint', show);
+    packBox = card ? null : doc.querySelector('[data-pl-pack][data-pl-hint]');
+    if (card || packBox) addEventListener('afterprint', show);
+    // D471: the library's filter: type a word, the packs whose name holds it stay; a group with none left is hidden
+    const filter = doc.querySelector('[data-pl-filter]');
+    if (filter) {
+        const none = doc.querySelector('[data-pl-filter-none]');
+        filter.addEventListener('input', () => {
+            const q = filter.value.trim().toLowerCase();
+            let left = 0;
+            doc.querySelectorAll('[data-pl-group]').forEach((group) => {
+                let n = 0;
+                group.querySelectorAll('[data-pl-name]').forEach((li) => { li.hidden = q !== '' && !li.dataset.plName.includes(q); if (!li.hidden) n++; });
+                group.hidden = n === 0;
+                left += n;
+            });
+            if (none) none.hidden = left > 0;
+        });
+    }
 }

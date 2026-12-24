@@ -91,14 +91,19 @@ class SubmissionController extends Controller
     {
         $this->authorizeOwn($request, $post);
         abort_unless(in_array($post->status, self::TAKE_BACK, true) && ! $post->isLive(), 403, 'প্রকাশিত লেখা এখান থেকে বদলানো যায় না।');   // a piece whose day has come is out, whatever its status word says
+        // D478: a selected piece loses its day; the writer ticks that they know (checked here, not only in the browser)
+        if ($post->status === 'scheduled' && ! $request->boolean('sure')) {
+            return redirect(Url::to('/submit/'.$post->id))->withErrors(['sure' => 'লেখাটি বাছাই হয়ে আছে। ফিরিয়ে আনলে প্রকাশের দিন বাতিল হবে; রাজি থাকলে আগে নিচের ঘরে টিক দিন।']);
+        }
         $was = $post->status;
+        $planned = \App\Support\Reselect::plannedAt($post);   // D478: the day a selected piece had is remembered
         // What the desk had seen is kept in the history; the editor's planned date and waiting word changes no longer apply.
         \App\Models\PostVersion::snap($post, 'withdrawn', null, $request->user()->id);
         $post->forceFill(['status' => 'draft', 'published_at' => null, 'pending_edits' => null])->save();
         \App\Support\Handover::reset($post);
         \App\Models\EditorTask::where('status', 'open')->where('subject_type', $post->getMorphClass())->where('subject_id', $post->id)->get()->each->close('dismissed');
         \App\Models\PieceReview::where('post_id', $post->id)->where('status', 'assigned')->update(['status' => 'withdrawn']);
-        AuditLog::record('submission.withdrawn', $post, ['was' => $was]);
+        AuditLog::record('submission.withdrawn', $post, ['was' => $was] + ($planned ? ['at' => $planned->toIso8601String()] : []));
 
         return redirect(Url::to('/submit/'.$post->id))->with('status', 'লেখাটি ফিরিয়ে আনা হয়েছে। এখন এটি শুধু আপনার কাছে, খসড়া হিসেবে। যা বদলানোর বদলে নিচের "জমা দিন" টিপলে তবেই আবার সম্পাদকের কাছে যাবে।');
     }
@@ -321,14 +326,21 @@ class SubmissionController extends Controller
         if ($request->user()->role === Role::Reader) {
             $request->user()->forceFill(['role' => Role::Writer])->save();
         }
-        AuditLog::record($wasChanges ? 'submission.resubmitted' : 'submission.received', $post);
-        rescue(fn () => $request->user()->notify(new \App\Notifications\FormReceived('submission', $post->title)));   // D122
+        // D478: a piece that had been selected and was taken back is not a new piece: the desk and the writer are told so
+        $again = \App\Support\Reselect::waiting($post);
+        AuditLog::record($wasChanges ? 'submission.resubmitted' : 'submission.received', $post, $again ? ['selected_earlier' => true, 'at' => $again['at']?->toIso8601String()] : []);
+        rescue(fn () => $request->user()->notify(new \App\Notifications\FormReceived($again ? 'submission_again' : 'submission', $post->title)));   // D122
         // AI report for the editor (advice only), written after the writer's page has been sent.
         \App\Jobs\ReviewSubmission::dispatch($post->id)->afterResponse();
 
         $serial = $post->fresh()->serial;
         $what = $serial && $serial->user_id === $request->user()->id
             ? ($serial->status === 'proposed' ? 'নতুন ধারাবাহিক “'.$serial->title.'”-এর প্রথম পর্ব ' : 'ধারাবাহিক “'.$serial->title.'”-এর পর্ব '.\App\Support\Bn::num((string) $post->fresh()->episode_no).' ') : '';
+
+        if ($again) {
+            return redirect(Url::to('/account'))->with('status', '"'.$post->title.'" আবার সম্পাদকের কাছে পৌঁছেছে। লেখাটি আগে বাছাই হয়েছিল, সে কথা মনে রাখা আছে। সম্পাদক বদলটুকু দেখে প্রকাশের দিন ই-মেলে জানাবেন; ততদিন আগের দিনটি আর থাকছে না। ধন্যবাদ!')
+                ->with('submitted', $post->title)->with('ga_event', 'submit_piece');
+        }
 
         return redirect(Url::to('/account'))->with('status', $what.'"'.$post->title.'" জমা পড়েছে। সম্পাদকমণ্ডলী পড়ে দেখে '.\App\Support\Review::REPLY_TEXT.' ই-মেলে জানাবেন। কিছু বাদ পড়লে বা বদলাতে চাইলে নতুন করে পাঠাবেন না: "আমার লেখা"-য় এই লেখার পাশে "বদলান" টিপুন। ধন্যবাদ!')->with('submitted', $post->title)->with('ga_event', 'submit_piece');
     }

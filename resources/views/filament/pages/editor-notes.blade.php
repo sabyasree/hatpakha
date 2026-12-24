@@ -22,6 +22,7 @@
                 <textarea class="hp-n-box" rows="3" maxlength="500" wire:model="text.{{ $p->id }}" aria-label="{{ __('সম্পাদকের টীকা') }}" style="margin-top:.5rem"></textarea>
                 <div class="hp-n-acts">
                     <x-filament::button size="sm" wire:click="approve({{ $p->id }})">{{ __('এটাই থাক') }}</x-filament::button>
+                    <x-filament::button size="sm" color="gray" outlined wire:click="redo({{ $p->id }})" wire:loading.attr="disabled" wire:target="redo({{ $p->id }})">{{ __('আবার লিখুন') }}</x-filament::button>
                     <x-filament::button size="sm" color="gray" outlined wire:click="skip({{ $p->id }})">{{ __('বাদ দিন') }}</x-filament::button>
                 </div>
             </div>
@@ -35,7 +36,8 @@
             <div class="hp-n-row" wire:key="done-{{ $p->id }}">
                 <p><a href="{{ $p->url() }}" target="_blank" rel="noopener"><b>{{ $p->title }}</b></a> <span class="hp-n-muted">· {{ $p->authors->map->publicName()->implode(', ') }}</span></p>
                 <p style="margin-top:.4rem">{{ $p->why_note }}</p>
-                <div class="hp-n-acts"><x-filament::button size="xs" color="danger" outlined wire:click="remove({{ $p->id }})" wire:confirm="{{ __('টীকাটি লেখার নিচ থেকে সরাবেন?') }}">{{ __('সরান') }}</x-filament::button></div>
+                <div class="hp-n-acts"><x-filament::button size="xs" color="gray" outlined wire:click="redo({{ $p->id }})" wire:loading.attr="disabled" wire:target="redo({{ $p->id }})" wire:confirm="{{ __('এই টীকাটি নামিয়ে নতুন করে লেখা হবে; নতুনটি আপনি দেখে তবে বসাবেন। করবেন?') }}">{{ __('আবার লিখুন') }}</x-filament::button>
+                    <x-filament::button size="xs" color="danger" outlined wire:click="remove({{ $p->id }})" wire:confirm="{{ __('টীকাটি লেখার নিচ থেকে সরাবেন?') }}">{{ __('সরান') }}</x-filament::button></div>
             </div>
         @empty
             <p class="hp-n-muted">{{ __('এখনও কোনো টীকা দেখানো হচ্ছে না।') }}</p>

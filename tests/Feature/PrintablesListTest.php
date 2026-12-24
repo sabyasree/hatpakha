@@ -12,8 +12,10 @@ use App\Models\PrintableSubscriber;
 use App\Models\User;
 use App\Notifications\PrintablesLink;
 use App\Support\ColoringPages;
+use App\Support\KidsLearning;
 use App\Support\NewsletterSender;
 use App\Support\PrintablesList;
+use App\Support\TracingSheets;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -444,8 +446,165 @@ class PrintablesListTest extends TestCase
         $this->assertStringContainsString("if (action === 'print' || action === 'download') { plCount(action); plAfter(action); }", $js);
         $list = (string) file_get_contents(resource_path('js/tools/printables-list.js'));
         $this->assertStringContainsString("addEventListener('afterprint', show)", $list);
-        $this->assertStringContainsString("a.href = '#pl-join';", $list);                       // the line beside the buttons is a link to the card
+        $this->assertStringContainsString("a.href = card ? '#pl-join' : '#pack';", $list);                       // the line beside the buttons is a link to the card
         $this->assertStringContainsString('.pl-hint { display: none !important; }', preg_replace('/[^{}]*, (\.pl-hint \{)/', '$1', (string) file_get_contents(resource_path('css/tools/printables-list.css'))));
         $this->assertStringNotContainsString('document.cookie', $list);
+    }
+
+    // ---------- D471: packs of the tracing sheets, the worksheets, the teachers' forms and the puzzles ----------
+
+    public function test_a_tracing_page_and_a_worksheet_page_send_one_mail_with_their_own_pack_link(): void
+    {
+        Notification::fake();
+        foreach ([['/alphabet-tracing-worksheets/', 'alphabet-tracing-worksheets', 'Your Alphabet tracing pack', 'all 26 sheets'],
+            ['/addition-worksheets/', 'addition-worksheets', 'Your Addition worksheets pack', '12 different sheets'],
+            ['/dot-to-dot-printables/', 'dot-to-dot-printables', 'Your Dot to dot pack', '24 different sheets']] as $i => [$path, $pack, $subject, $says]) {
+            $email = 'teacher'.$i.'@example.com';
+            $this->from($path)->post('/printables/list/', ['email' => $email, 'kind' => 'pack', 'lang' => 'en', 'path' => $path, 'pack' => $pack])
+                ->assertRedirect()->assertSessionHas('printables_list');
+            $s = PrintableSubscriber::where('email', $email)->firstOrFail();
+            $this->assertSame(['unconfirmed', 'pack', $path], [$s->status, $s->source_kind, $s->source_path]);
+            $mail = (new PrintablesLink($s, $pack))->toMail(null);
+            $this->assertSame($subject, $mail->subject);
+            $html = (string) $mail->render();
+            $this->assertStringContainsString('/printables/pack/'.$pack.'/?k='.$s->token, $html);
+            $this->assertStringContainsString($says, html_entity_decode($html));
+            $this->assertSame(1, (int) DB::table('print_counts')->where(['path' => $path, 'action' => 'pack_ask'])->value('count'));
+        }
+        Notification::assertSentOnDemandTimes(PrintablesLink::class, 3);
+        // a made-up pack is no pack: the mail then carries the library's link
+        $this->from('/addition-worksheets/')->post('/printables/list/', ['email' => 'other@example.com', 'kind' => 'pack', 'lang' => 'en', 'path' => '/addition-worksheets/', 'pack' => ['x']])->assertRedirect();
+        Notification::assertSentOnDemand(PrintablesLink::class, fn (PrintablesLink $n) => $n->subscriber->email === 'other@example.com' && $n->pack === null);
+        // the Bengali alphabet page asks and writes in Bengali
+        $bn = $this->subscriber(['lang' => 'bn']);
+        $mail = (new PrintablesLink($bn, TracingSheets::BENGALI_BN))->toMail(null);
+        $this->assertStringContainsString('বাংলা বর্ণমালা', $mail->subject);
+        $this->assertStringContainsString('/printables/pack/bangla-bornomala-worksheet/?k='.$bn->token, (string) $mail->render());
+    }
+
+    public function test_every_page_with_a_pack_shows_the_ask_outside_the_tool_and_the_others_keep_the_card(): void
+    {
+        $with = ['/alphabet-tracing-worksheets/' => 'alphabet-tracing-worksheets', '/letter-b-tracing-worksheet/' => 'alphabet-tracing-worksheets', '/number-3-worksheet/' => 'number-tracing-worksheets',
+            '/bangla-bornomala-worksheet/' => 'bangla-bornomala-worksheet', '/addition-worksheets/' => 'addition-worksheets', '/attendance-sheet-printable/' => 'teacher-forms',
+            '/dot-to-dot-printables/' => 'dot-to-dot-printables', '/printable-mazes/' => 'printable-mazes', '/color-by-number/' => 'color-by-number'];
+        foreach ($with as $path => $pack) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, 'id="pack"'), $path);
+            $this->assertStringContainsString('<input type="hidden" name="pack" value="'.$pack.'">', $html, $path);
+            $this->assertStringContainsString('data-pl-url="'.url('/printables/pack/'.$pack).'/"', $html, $path);
+            $this->assertStringContainsString('stay free', $path === '/bangla-bornomala-worksheet/' ? 'stay free' : $html, $path);
+            $article = substr($html, strpos($html, '<article'), strpos($html, '</article>') - strpos($html, '<article'));
+            $this->assertStringNotContainsString('<form', $article, $path.': the tool\'s article holds no form');
+            $this->assertStringContainsString('data-pl-pack-link', $article, $path.': one line under the tool leads to the block');
+            $this->assertLessThan(strpos($html, 'id="pack"'), strpos($html, '</article>'), $path.': the block comes after the page');
+            $this->assertStringNotContainsString('data-pl-join', $html, $path.': the block stands in place of the card');
+            $this->assertDoesNotMatchRegularExpression('/name="_token" value="[^"]+"/', explode('</section>', substr($html, strpos($html, 'id="pack"')))[0], $path.': a page every guest shares carries no token');
+        }
+        $this->assertStringContainsString('একটি করে পাতা আগের মতোই বিনামূল্যে', $this->get('/bangla-bornomala-worksheet/')->getContent());
+        // no pack where the page makes one sheet from the visitor's own words, or already prints its whole set: the card only
+        foreach (['/word-scramble-maker/', '/republic-day-drawing/', '/reward-chart-printable/', '/certificate-maker-for-kids/', '/valentines-day-activities/', '/printable-calendar/', '/name-tracing-worksheet/'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertStringNotContainsString('id="pack"', $html, $path);
+            $this->assertStringContainsString('data-pl-join', $html, $path);
+        }
+    }
+
+    public function test_a_sheet_pack_opens_only_with_a_key_and_holds_the_sheets_it_says(): void
+    {
+        // every pack is opened here, more than a visitor's sixty a minute: the limiter's count is cleared as it goes
+        $s = $this->subscriber(['status' => 'unconfirmed', 'consented_at' => null]);
+        foreach (PrintablesList::sheetPacks() as $id => $pack) {
+            \Illuminate\Support\Facades\Cache::flush();   // the limiter's count
+            $this->get('/printables/pack/'.$id.'/')->assertRedirect($pack['page'].'#pack');
+            $this->get('/printables/pack/'.$id.'/?k='.str_repeat('z', 40))->assertRedirect($pack['page'].'#pack');
+            $page = $this->get('/printables/pack/'.$id.'/?k='.$s->token)->assertOk();
+            $html = $page->getContent();
+            $this->assertStringContainsString('noindex', $html, $id);
+            $this->assertStringContainsString('no-store', (string) $page->headers->get('Cache-Control'), $id);
+            $this->assertStringContainsString('noindex', (string) $page->headers->get('X-Robots-Tag'), $id);
+            $this->assertStringContainsString('data-pl-token="'.$s->token.'"', $html, $id);
+            $this->assertStringContainsString('data-pl-sheets="'.$pack['count'].'"', $html, $id);
+            $this->assertStringContainsString('/printables/library/?k='.$s->token, $html, $id.': the way back to the library');
+            // "Did this page help?" is asked, under the pack's address without the key
+            $this->assertStringContainsString('data-helpful', $html, $id);
+            $this->assertStringContainsString('data-pv="/printables/pack/'.$id.'/"', $html, $id);
+            $this->assertSame(1, substr_count($html, $s->token.'"') - substr_count($html, '?k='.$s->token.'"'), $id.': the key stands in the links and once for the script, nowhere else');
+        }
+        $this->assertSame('subscribed', $s->fresh()->status);
+        $this->assertSame(count(PrintablesList::sheetPacks()), $s->fresh()->packs_opened);
+        $this->assertSame(1, (int) DB::table('print_counts')->where(['path' => '/alphabet-tracing-worksheets/', 'action' => 'pack_open'])->value('count'));
+        $this->get('/printables/pack/no-such-pack/?k='.$s->token)->assertNotFound();
+        $this->get('/printables/pack/animals/?k='.$s->token)->assertNotFound();   // a coloring category has its own address
+        $this->assertTrue(request()->create('/printables/pack/x/')->is(...\App\Http\Middleware\GuestPageCache::PRIVATE));
+
+        // what a pack holds, from the generators' own data
+        $count = fn (string $id) => PrintablesList::pack($id)['count'];
+        $this->assertSame([26, 20, 8, 5], array_map($count, ['alphabet-tracing-worksheets', 'number-tracing-worksheets', 'pre-writing-worksheets', 'cutting-practice-worksheets']));
+        $letters = json_decode(explode('</script>', explode('data-tr-data>', $this->get('/printables/pack/alphabet-tracing-worksheets/?k='.$s->token)->getContent())[1])[0], true);
+        $this->assertTrue($letters['pack']);
+        $this->assertSame(range('A', 'Z'), array_column($letters['sets'][0]['items'], 't'));
+        $hindi = TracingSheets::forScript(TracingSheets::HINDI);
+        $this->assertSame(count($hindi['sets'][0]['items']) + count($hindi['sets'][1]['items']) + count($hindi['sets'][2]['items']) + (int) ceil(count($hindi['sets'][3]['items']) / 6), $count(TracingSheets::HINDI));
+        foreach (KidsLearning::PACKS as $slug => $list) {
+            $controls = [];
+            foreach (KidsLearning::load($slug)['sections'] as [, $cs]) {
+                foreach ($cs as $c) {
+                    $controls[$c['k']] = $c;
+                }
+            }
+            foreach ($list as $st) {
+                foreach ($st as $k => $v) {
+                    $this->assertArrayHasKey($k, $controls, "$slug: $k is a control of the page");
+                    isset($controls[$k]['options']) ? $this->assertArrayHasKey($v, $controls[$k]['options'], "$slug: $k=$v") : $this->assertTrue($v >= $controls[$k]['min'] && $v <= $controls[$k]['max'], "$slug: $k=$v");
+                }
+            }
+            $this->assertGreaterThanOrEqual(10, $count($slug), $slug);
+            $this->assertSame(array_sum(array_map(fn ($st) => $st['pages'] ?? 1, $list)), KidsLearning::PACK_PAGES[$slug][0], $slug.': as many sheets as the list asks for');
+        }
+        $addition = json_decode(explode('</script>', explode('data-ln-data>', $this->get('/printables/pack/addition-worksheets/?k='.$s->token)->getContent())[1])[0], true);
+        $this->assertCount(6, $addition['pack']);
+        $this->assertSame(['arith', 'math', 12], [$addition['pack'][0]['kind'], $addition['pack'][0]['family'], array_sum(array_column(array_column($addition['pack'], 'st'), 'pages'))]);
+        $this->assertSame($addition['seed'], json_decode(explode('</script>', explode('data-ln-data>', $this->get('/printables/pack/addition-worksheets/?k='.$s->token)->getContent())[1])[0], true)['seed'], 'The same numbers all day');
+        Carbon::setTestNow(Carbon::parse('2026-12-24 10:00:00', 'Asia/Kolkata'));
+        $this->assertNotSame($addition['seed'], json_decode(explode('</script>', explode('data-ln-data>', $this->get('/printables/pack/addition-worksheets/?k='.$s->token)->getContent())[1])[0], true)['seed'], 'New numbers the next day');
+        $this->assertSame(array_keys(KidsLearning::FORMS), array_values(array_unique(array_column(KidsLearning::FORMS_PACK_SHEETS, 0))), 'Every form is in the teachers\' pack');
+        $this->assertSame([24, 4, 12, 12, count(\App\Support\PuzzlePages::pictures())], [$count('dot-to-dot-printables'), PrintablesList::pack('dot-to-dot-printables')['keys'], $count('printable-mazes'), PrintablesList::pack('printable-mazes')['keys'], $count('color-by-number')]);
+    }
+
+    public function test_the_library_groups_the_packs_by_family_and_every_pack_page_asks_if_it_helped(): void
+    {
+        $this->pictures('animals', 5);
+        $s = $this->subscriber();
+        $html = $this->get('/printables/library/?k='.$s->token)->assertOk()->getContent();
+        foreach (['coloring' => '/coloring-pages/animals/all/', 'tracing' => '/printables/pack/alphabet-tracing-worksheets/', 'worksheets' => '/printables/pack/addition-worksheets/', 'puzzles' => '/printables/pack/printable-mazes/'] as $family => $link) {
+            $this->assertStringContainsString('<details class="pl-lib-group" id="'.$family.'"', $html);
+            $this->assertStringContainsString($link.'?k='.$s->token, $html);
+            $this->assertStringContainsString('href="#'.$family.'"', $html);
+        }
+        foreach (array_keys(PrintablesList::sheetPacks()) as $id) {
+            $this->assertStringContainsString('/printables/pack/'.$id.'/?k='.$s->token, $html, $id);
+        }
+        $this->assertLessThan(strpos($html, 'id="tracing"'), strpos($html, 'id="coloring"'));
+        $this->assertLessThan(strpos($html, 'id="worksheets"'), strpos($html, 'id="tracing"'));
+        $this->assertStringContainsString('data-pl-filter', $html);
+        $this->assertStringContainsString('data-helpful', $html);
+        $this->assertStringContainsString('data-pv="/printables/library/"', $html);
+        // the coloring pack asks too, under its own address without the key
+        $pack = $this->get('/coloring-pages/animals/all/?k='.$s->token)->assertOk()->getContent();
+        $this->assertStringContainsString('data-helpful', $pack);
+        $this->assertStringContainsString('data-pv="/coloring-pages/animals/all/"', $pack);
+        $this->assertDoesNotMatchRegularExpression('/data-pv="[^"]*'.$s->token.'/', $pack.$html);
+        // an answer is kept under the path alone
+        $path = '/printables/pack/addition-worksheets/';
+        $this->post('/pv/helpful', ['p' => $path, 'k' => \App\Support\ReaderSignals::pageKey($path), 'a' => 'yes'])->assertNoContent();
+        $this->assertSame([$path], DB::table('feedback_answers')->where('kind', 'page')->pluck('path')->all());
+        // the desk's count by family
+        PrintablesList::count('pack_ask', '/letter-b-tracing-worksheet/');
+        PrintablesList::count('pack_open', '/alphabet-tracing-worksheets/');
+        PrintablesList::count('pack_ask', '/attendance-sheet-printable/');
+        PrintablesList::count('pack_open', '/coloring-pages/animals/');   // the second: the pack was opened above
+        PrintablesList::count('pack_ask', '/color-by-number/');
+        $by = PrintablesList::byFamily(30);
+        $this->assertSame([['asked' => 0, 'opened' => 2], ['asked' => 1, 'opened' => 1], ['asked' => 1, 'opened' => 0], ['asked' => 1, 'opened' => 0]], [$by['coloring'], $by['tracing'], $by['worksheets'], $by['puzzles']]);
     }
 }

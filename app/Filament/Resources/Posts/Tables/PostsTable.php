@@ -54,7 +54,8 @@ class PostsTable
             ->columns([
                 TextColumn::make('title')->label(__('শিরোনাম'))->searchable()->sortable()->wrap()->limit(80)
                     // D279: a serial's episode says so ("নতুন ধারাবাহিকের প্রস্তাব · পর্ব ১" / "ধারাবাহিক ‘…’ · পর্ব ৩")
-                    ->description(fn (Post $p) => trim(($p->serial_id && $p->serial ? ($p->serial->status === 'proposed' ? __('নতুন ধারাবাহিকের প্রস্তাব').' ‘'.$p->serial->title.'’' : __('ধারাবাহিক').' ‘'.$p->serial->title.'’').' · '.__('পর্ব').' '.\App\Support\Bn::num((string) $p->episode_no).' · ' : '')
+                    // D478: a piece selected earlier, taken back by its writer and sent again says so first
+                    ->description(fn (Post $p) => trim((($again = rescue(fn () => \App\Support\Reselect::line($p), null, false)) ? $again.' · ' : '').($p->serial_id && $p->serial ? ($p->serial->status === 'proposed' ? __('নতুন ধারাবাহিকের প্রস্তাব').' ‘'.$p->serial->title.'’' : __('ধারাবাহিক').' ‘'.$p->serial->title.'’').' · '.__('পর্ব').' '.\App\Support\Bn::num((string) $p->episode_no).' · ' : '')
                         .($p->status === 'draft' && $p->ai_drafted_at ? __('এআই খসড়া').' · ' : '')
                         // নতুন কলম (2026-11-24): a submission from a writer with nothing published here yet
                         .(in_array($p->status, ['pending', 'changes', 'confirm', 'scheduled'], true) && \App\Support\Debut::firstFromWriter($p) ? __('প্রথম লেখা').' · ' : '')
@@ -184,6 +185,18 @@ class PostsTable
                 ->action(function (Post $record) {
                     EditorPackage::publishWithoutWords($record, auth()->user());
                     Notification::make()->title(__('মনোনীত হয়েছে'))->success()->send();
+                }),
+            // D478 (owner, 2026-12-24): a piece selected with a day, taken back for a small change and sent again. One click
+            // selects it again by the ordinary approval: the earlier day while it is ahead, else the next day the desk offers.
+            Action::make('keepDecision')->label(__('আগের সিদ্ধান্ত বহাল রাখুন'))->icon('heroicon-o-arrow-path-rounded-square')->color('success')
+                ->visible(fn (Post $record) => \App\Support\Reselect::waiting($record) !== null)
+                ->modalHeading(fn (Post $record) => __('আগের সিদ্ধান্ত বহাল: ').$record->title)->modalSubmitActionLabel(__('আবার মনোনীত করুন'))
+                ->modalDescription(fn (Post $record) => __('লেখাটি আগে মনোনীত হয়েছিল; লেখক ফিরিয়ে নিয়ে বদলে আবার পাঠিয়েছেন। নিচে বদলটুকু দেখে নিন। “আবার মনোনীত করুন” টিপলে লেখাটি নিচের দিনে প্রকাশের জন্য ঠিক হবে, আর লেখক সেই দিন-সহ “মনোনীত” ই-মেল পাবেন। অন্য দিন দিতে, বদল চাইতে বা বাতিল করতে এই জানলা বন্ধ করে “মনোনীত”, “বদল চাই” বা “বাতিল” ব্যবহার করুন।'))
+                ->modalContent(fn (Post $record) => \App\Filament\Support\Safe::view('filament.post-reselect', ['post' => $record]))
+                ->action(function (Post $record) {
+                    $at = \App\Support\Reselect::keep($record, auth()->user());
+                    Notification::make()->title(__('আবার মনোনীত হয়েছে, লেখককে জানানো হয়েছে'))
+                        ->body(__('প্রকাশ').': '.Bn::date($at).', '.Bn::num($at->copy()->timezone('Asia/Kolkata')->format('g:i A')))->success()->send();
                 }),
             Action::make('approve')->label(__('মনোনীত'))->icon('heroicon-o-check-badge')->color('success')
                 ->visible(fn (Post $record) => $record->status === 'pending')

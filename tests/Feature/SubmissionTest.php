@@ -76,8 +76,8 @@ class SubmissionTest extends TestCase
 
         // Selected with a date: can still be taken back; the date goes.
         $post->forceFill(['status' => 'scheduled', 'published_at' => now()->addDays(3)])->saveQuietly();
-        $this->get('/submit/'.$post->id.'/')->assertSee('প্রকাশের তারিখ বাতিল হবে');
-        $this->post('/submit/'.$post->id.'/withdraw/');
+        $this->get('/submit/'.$post->id.'/')->assertSee('তারিখের প্রকাশ বাতিল হবে');
+        $this->post('/submit/'.$post->id.'/withdraw/', ['sure' => 1]);   // D478: with the tick (ResentSelectedPieceTest)
         $this->assertSame(['draft', null], [$post->fresh()->status, $post->fresh()->published_at]);
 
         // A piece whose day has come is out, even while its status word still says "scheduled" (D220); the word then catches up.

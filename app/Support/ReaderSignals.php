@@ -77,6 +77,11 @@ final class ReaderSignals
             return null;
         }
         $kind = Analytics::group($path, $seo->type);
+        // D471: a subscriber's pack page and the printables library are private and never indexed, yet they end with the
+        // question too: their controller asks for it. The address kept is the path alone; the key in ?k= is never part of it.
+        if ($request->isMethod('GET') && $request->attributes->get('hp.helpful') === true) {
+            return ['path' => $path, 'key' => self::pageKey($path), 'kind' => $kind, 'depth' => false, 'ask' => true];
+        }
         if (! $request->isMethod('GET') || $seo->noindex || in_array($kind, self::SKIP, true)
             || $request->is(...\App\Http\Middleware\GuestPageCache::PRIVATE)) {
             return null;

@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
 /**
  * D469: the parents-and-teachers list for free printables, and the count of prints and downloads.
  *
- * A single sheet stays free with no sign-up. A whole category of coloring pages at once (the pack) is sent by e-mail:
+ * A single sheet stays free with no sign-up. A whole set at once (the pack: a category of coloring pages and, D471, a
+ * tracing page's whole set, a maths page's sheets across its levels with answer keys, the teachers' forms) is sent by e-mail:
  * the visitor gives an address, one mail carries a link with their own key, and opening that link confirms the address.
  * The list is apart from the magazine's (PrintableSubscriber, never NewsletterSubscriber). Letters to it go only on the
  * owner's click in /desk → চিঠি (audiences pl_all, pl_en, pl_bn); nothing here sends a campaign by itself.
@@ -96,9 +97,138 @@ final class PrintablesList
         return true;
     }
 
-    public static function packUrl(string $category, ?PrintableSubscriber $s = null): string
+    /** The families of packs, in the library's order (D471). */
+    public const FAMILIES = ['coloring' => 'Coloring pages', 'tracing' => 'Tracing sheets', 'worksheets' => 'Worksheets and forms', 'puzzles' => 'Puzzles and dot to dot'];
+
+    /** D471: the mazes pack: how many mazes of each size, easiest first (sizes: resources/js/tools/pack.js MAZE_SIZES). */
+    public const MAZE_PACK = ['easy' => 4, 'medium' => 4, 'hard' => 4];
+
+    /** D471: the pages whose pack is drawn by the puzzle and dot-to-dot scripts. */
+    public const PUZZLE_PACKS = [DotsAndDays::DOTS, PuzzlePages::MAZES, PuzzlePages::COLOR];
+
+    /** A pack's own page: a coloring category's under the category, a tracing or worksheet pack's under /printables/pack/ (D471). */
+    public static function packUrl(string $id, ?PrintableSubscriber $s = null): string
     {
-        return Url::to('/'.ColoringPages::HUB.'/'.$category.'/all').($s ? '?k='.$s->token : '');
+        $path = self::sheetPack($id) ? '/printables/pack/'.$id : '/'.ColoringPages::HUB.'/'.$id.'/all';
+
+        return Url::to($path).($s ? '?k='.$s->token : '');
+    }
+
+    /** D471: is this the id of a tracing or worksheet pack (not a coloring category)? */
+    public static function sheetPack(string $id): bool
+    {
+        return isset(TracingSheets::KIND[$id]) || isset(KidsLearning::PACKS[$id]) || $id === KidsLearning::FORMS_PACK || in_array($id, self::PUZZLE_PACKS, true);
+    }
+
+    /**
+     * D471: one pack, whatever its family: a coloring category, a tracing set page, a maths page or the teachers' forms.
+     * 'count' is pictures or sheets, 'keys' the answer keys after them, 'page' the page the pack belongs to (where a
+     * visitor without a key is sent, and the address the counter files the pack under).
+     *
+     * @return array{id: string, family: string, name: string, title: string, what: ?string, count: int, keys: int, unit: string, lang: string, page: string}|null
+     */
+    public static function pack(?string $id): ?array
+    {
+        if ($id === null || $id === '') {
+            return null;
+        }
+        if ($t = TracingSheets::pack($id)) {
+            return ['id' => $id, 'family' => 'tracing', 'keys' => 0, 'unit' => 'sheet', 'page' => TracingSheets::url($id)] + $t;
+        }
+        if (in_array($id, self::PUZZLE_PACKS, true)) {
+            $mazes = array_sum(self::MAZE_PACK);
+            $dots = count(DotsAndDays::pictures());
+            $colors = count(PuzzlePages::pictures());
+            [$name, $title, $what, $n, $keys, $keysWord] = match ($id) {
+                DotsAndDays::DOTS => ['Dot to dot', 'Dot to Dot Printables', 'All '.$dots.' connect-the-dots pictures, easy to hard, one to a sheet, then the finished pictures drawn small for checking.', $dots, (int) ceil($dots / 6), 'the finished pictures'],
+                PuzzlePages::MAZES => ['Printable mazes', 'Printable Mazes for Kids', $mazes.' different mazes, '.self::MAZE_PACK['easy'].' easy, '.self::MAZE_PACK['medium'].' medium and '.self::MAZE_PACK['hard'].' hard, followed by their solutions. The mazes are new every day.', $mazes, $mazes, 'solutions'],
+                PuzzlePages::COLOR => ['Color by number', 'Color by Number Printables', 'All '.$colors.' color-by-number pictures, one to a sheet.', $colors, 0, 'answer keys'],
+            };
+
+            return ['id' => $id, 'family' => 'puzzles', 'name' => $name, 'title' => $title, 'what' => $what, 'count' => $n, 'keys' => $keys, 'keysWord' => $keysWord,
+                'unit' => 'sheet', 'lang' => 'en', 'page' => Url::to('/'.$id)];
+        }
+        if (self::sheetPack($id)) {
+            $w = KidsLearning::pack($id);
+            unset($w['sheets']);
+
+            return ['id' => $id, 'family' => 'worksheets', 'unit' => 'sheet', 'lang' => 'en',
+                'page' => $id === KidsLearning::FORMS_PACK ? KidsLearning::url(array_key_first(KidsLearning::FORMS)) : KidsLearning::url($id)] + $w;
+        }
+        $c = ColoringPages::categories()[$id] ?? null;
+        if (! $c) {
+            return null;
+        }
+
+        return ['id' => $id, 'family' => 'coloring', 'name' => $c['name'], 'title' => $c['title'], 'what' => null, 'count' => (int) (ColoringPages::counts()[$id] ?? 0), 'keys' => 0,
+            'unit' => 'picture', 'lang' => 'en', 'page' => ColoringPages::url($id)];
+    }
+
+    /**
+     * D471: the words of a pack's block on its page, by family: the heading, the sentence under it, the line about
+     * single sheets, the one line under the tool ('hint') and what that line says to a visitor who holds a key ('open').
+     *
+     * @return array{h: string, p: string, note: string, hint: string, open: string}
+     */
+    public static function askWords(array $pack): array
+    {
+        $n = $pack['count'];
+        if ($pack['family'] === 'coloring') {
+            $pics = $n.' '.Str::plural('picture', $n);
+
+            return ['h' => $pack['title'].': get all '.$pics.' in one go',
+                'p' => 'One page with every picture: press Print once for the whole set, or download them all as a ZIP file. Tell us where to send the link.',
+                'note' => 'Single pictures stay free to print with no sign-up.', 'hint' => 'Want all '.$n.' at once? Get the full pack ↓', 'open' => 'Open the full pack: all '.$pics.' →'];
+        }
+        if (self::bn($pack['lang'])) {
+            $num = Bn::num((string) $n);
+
+            return ['h' => $pack['name'].': সব '.$num.'টি পাতা একসঙ্গে',
+                'p' => $pack['what'].' এক পাতায় পুরো সেট: একবার ছাপুন চাপলেই সব পাতা, বা একটি PDF ফাইলে রেখে দিন। লিংকটি কোথায় পাঠাব বলুন।',
+                'note' => 'একটি করে পাতা আগের মতোই বিনামূল্যে ছাপা যায়, ই-মেল লাগে না।', 'hint' => 'পুরো সেট চান? সব '.$num.'টি পাতা একসঙ্গে নিন ↓', 'open' => 'পুরো প্যাক খুলুন: '.$num.'টি পাতা →'];
+        }
+        $sheets = $n.' sheets'.($pack['keys'] ? ' with '.($pack['keysWord'] ?? 'answer keys') : '');
+
+        return ['h' => $pack['name'].': get all '.$sheets.' in one go',
+            'p' => $pack['what'].' One page with the whole pack: press Print once, one sheet to a page, or save it as one PDF file. Tell us where to send the link.',
+            'note' => 'Single sheets stay free to print with no sign-up.', 'hint' => 'Want the whole set? Get all '.$sheets.' in one go ↓', 'open' => 'Open the full pack: '.$sheets.' →'];
+    }
+
+    /** D471: the tracing and worksheet packs there are: id => pack. (The coloring packs: packs().) */
+    public static function sheetPacks(): array
+    {
+        $out = [];
+        foreach ([...array_keys(TracingSheets::KIND), ...array_keys(KidsLearning::PACKS), KidsLearning::FORMS_PACK, ...self::PUZZLE_PACKS] as $id) {
+            $out[$id] = self::pack($id);
+        }
+
+        return $out;
+    }
+
+    /** D471: the family a counted page belongs to (the counter files a pack under its page's address), or null. */
+    public static function familyOf(string $path): ?string
+    {
+        $first = explode('/', trim($path, '/'))[0] ?? '';
+        if ($first === ColoringPages::HUB) {
+            return 'coloring';
+        }
+
+        return TracingSheets::packFor($first) ? 'tracing' : (KidsLearning::packFor($first) ? 'worksheets' : (in_array($first, self::PUZZLE_PACKS, true) ? 'puzzles' : null));
+    }
+
+    /** D471, /desk: packs asked for and opened in the last $days days, by family: family => [asked, opened]. */
+    public static function byFamily(int $days, ?CarbonInterface $now = null): array
+    {
+        $out = array_fill_keys(array_keys(self::FAMILIES), ['asked' => 0, 'opened' => 0]);
+        $rows = DB::table('print_counts')->where('day', '>=', self::since($days, $now))->whereIn('action', ['pack_ask', 'pack_open'])->get(['path', 'action', 'count']);
+        foreach ($rows as $r) {
+            $family = self::familyOf($r->path);
+            if ($family) {
+                $out[$family][$r->action === 'pack_ask' ? 'asked' : 'opened'] += (int) $r->count;
+            }
+        }
+
+        return $out;
     }
 
     public static function libraryUrl(?PrintableSubscriber $s = null): string
@@ -136,7 +266,7 @@ final class PrintablesList
      * link (a pack's, or the library's), unless its mail bounced or it was mailed in the last two minutes. An address
      * that had left the list gets the link too, and comes back only by opening it. Returns whether a mail went (the page never says).
      */
-    public static function ask(string $email, string $lang, ?string $role, string $kind, ?string $path, ?string $category = null): bool
+    public static function ask(string $email, string $lang, ?string $role, string $kind, ?string $path, ?string $pack = null): bool
     {
         $email = mb_strtolower(trim($email));
         $lang = self::lang($lang);
@@ -163,7 +293,7 @@ final class PrintablesList
         $s->role = $s->role ?: $role;
         $s->last_mail_at = now();
         $s->save();
-        Notification::route('mail', $email)->notify(new PrintablesLink($s, $category));
+        Notification::route('mail', $email)->notify(new PrintablesLink($s, $pack));
 
         return true;
     }

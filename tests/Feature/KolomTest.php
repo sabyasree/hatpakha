@@ -173,4 +173,24 @@ class KolomTest extends TestCase
         ReaderPrompt::create(['slug' => 'notun', 'kind' => 'memory', 'title' => 'প্রথম বৃষ্টির দিন', 'ask' => 'এক-দু লাইনে।', 'max_chars' => 240, 'status' => 'open', 'opens_at' => '2026-12-19 13:00:00', 'closes_at' => '2026-12-24 12:30:00']);
         $this->get('/')->assertOk()->assertDontSee('data-kolom="between"', false)->assertSee('প্রথম বৃষ্টির দিন');
     }
+
+    /** D472 (owner: a writer sent two entries, saw nothing and asked where they went). */
+    public function test_a_signed_in_sender_sees_their_own_entries_and_where_they_stand_and_nobody_else_does(): void
+    {
+        $this->withoutMiddleware(\App\Http\Middleware\PerRouteThrottle::class);
+        $p = Kolom::openWeek();
+        $me = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+        $this->actingAs($me)->post('/kolom/', $this->entry(['body' => 'ট্রেন ছাড়ল। বাড়ি তবু দূরে রইল।']))->assertSessionHas('kolom_sent');
+        $this->flushSession();
+        $this->actingAs($me)->get('/kolom/')->assertOk()->assertSee('আপনার পাঠানো লেখা')->assertSee('বাড়ি তবু দূরে রইল')->assertSee('শনিবার সকালে ফল');
+        $this->actingAs(\App\Models\User::factory()->create(['email_verified_at' => now()]))->get('/kolom/')->assertDontSee('আপনার পাঠানো লেখা')->assertDontSee('বাড়ি তবু দূরে রইল');
+        auth()->logout();
+        $this->flushSession();
+        $this->get('/kolom/')->assertDontSee('বাড়ি তবু দূরে রইল');
+
+        $e = ReaderEntry::where('user_id', $me->id)->sole();
+        $e->forceFill(['status' => 'picked'])->save();
+        $p->forceFill(['status' => 'published', 'published_at' => now()])->save();
+        $this->actingAs($me)->get('/kolom/')->assertSee('বাছাই হয়েছে')->assertSee($e->fresh()->url(), false);
+    }
 }

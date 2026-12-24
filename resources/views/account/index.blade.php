@@ -62,7 +62,7 @@
                 <div class="mt-3 rounded-2xl border-2 border-navy bg-white p-4">
                     <div class="font-serif text-lg font-bold leading-snug">{{ $p->title }}</div>
                     @include('account.partials.tracker', ['p' => $p])
-                    <p class="mt-2 text-sm text-ink2">{{ $p->status === 'scheduled' ? __('প্রকাশের দিন ঠিক হয়েছে: :date', ['date' => Bn::date($p->published_at)]) : __('সিদ্ধান্ত হলে ই-মেলে জানাব।') }}</p>
+                    <p class="mt-2 text-sm text-ink2">{{ $p->status === 'scheduled' ? __('প্রকাশের দিন ঠিক হয়েছে: :date', ['date' => Bn::date($p->published_at)]) : (isset($again[$p->id]) ? __(\App\Http\Controllers\AccountController::AGAIN[1]) : __('সিদ্ধান্ত হলে ই-মেলে জানাব।')) }}</p>
                     <a href="{{ Url::to('/submit/'.$p->id) }}" class="mt-2 inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 text-sm font-bold">{{ __('বদলান বা তুলে নিন') }}</a>
                 </div>
             @endforeach

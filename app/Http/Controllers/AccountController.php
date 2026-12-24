@@ -13,6 +13,9 @@ class AccountController extends Controller
     /** নিজের কথা on the profile: a few lines, about 80-100 words (owner, 2026-11-29). */
     public const BIO_MAX = 500;
 
+    /** D478: a piece that had been selected, was taken back by its writer and sent again: [chip, the line under it]. */
+    public const AGAIN = ['আগে বাছাই হয়েছিল', 'আগে বাছাই হয়েছিল; বদলটুকু সম্পাদক দেখছেন, প্রকাশের দিন ই-মেলে জানাব।'];
+
     public const STATUS = [   // D169: everyday words (shown with __(); English in lang/en.json)
         'draft' => ['ড্রাফট', 'এখনও পাঠানো হয়নি'],
         'pending' => ['পাঠানো হয়েছে', 'সম্পাদক পড়ছেন'],
@@ -106,7 +109,8 @@ class AccountController extends Controller
             'act' => $act,
             'drafts' => (clone $drafts)->latest('updated_at')->limit(3)->get(),
             'draftCount' => $drafts->count(),
-            'review' => self::mine($request)->with('section')->whereIn('status', ['pending', 'scheduled'])->latest('updated_at')->limit(5)->get(),
+            'review' => $review = self::mine($request)->with('section')->whereIn('status', ['pending', 'scheduled'])->latest('updated_at')->limit(5)->get(),
+            'again' => \App\Support\Reselect::among($review->where('status', 'pending')),   // D478
             'published' => $published, 'reads' => $reads, 'certs' => $certs, 'stats' => $stats,
             'writerPage' => ($a = $acct['author']) && ($a->published_count > 0 || $published->isNotEmpty()) ? $a->url() : null,
         ]);
@@ -131,6 +135,7 @@ class AccountController extends Controller
 
         return view('account.writings', self::shell($request, 'writings', 'আমার লেখা') + [
             'posts' => $posts, 'filter' => $filter, 'q' => $q, 'groups' => $groups,
+            'again' => \App\Support\Reselect::among(collect($posts->items())->where('status', 'pending')),   // D478
             'certificates' => $filter === 'certificates'
                 ? \App\Models\Certificate::whereNull('revoked_at')->whereIn('author_id', \App\Models\Author::where('user_id', $user->id)->select('id'))->latest('issued_at')->get()
                 : \App\Models\Certificate::whereNull('revoked_at')->whereIn('post_id', $posts->pluck('id'))->whereIn('author_id', \App\Models\Author::where('user_id', $user->id)->select('id'))->get(),

@@ -1,22 +1,32 @@
-{{-- D469: "get the whole category in one go" on a coloring category page. A single picture stays free with no sign-up;
-     the pack's link is sent by e-mail. A visitor who opened a pack before (the key is kept in this browser's own
-     storage, no cookie) is shown the direct link instead of the form (resources/js/tools/printables-list.js).
-     Needs $category, $c (the category), $total. --}}
-<section id="pack" class="pl-pack" data-pl-pack data-pl-url="{{ \App\Support\PrintablesList::packUrl($category) }}" aria-labelledby="pack-h">
+{{-- D469, D471: "get the whole set in one go": on a coloring category page, and (drawn by the layout under the page,
+     asked for with printables.partials.pack-teaser) on the tracing and worksheet pages. A single sheet stays free with
+     no sign-up; the pack's link is sent by e-mail. A visitor who opened a pack before (the key is kept in this
+     browser's own storage, no cookie) is shown the direct link instead of the form (resources/js/tools/printables-list.js).
+     Needs $plPack (App\Support\PrintablesList::pack()); optional $plToken (false on a page every guest shares: the
+     script fetches the visitor's own token when the form is touched). --}}
+@php
+    $plL = \App\Support\PrintablesList::class;
+    $plBn = $plPack['lang'] === 'bn';
+    $plN = $plPack['count'];
+    $plUrl = $plL::packUrl($plPack['id']);
+    $plColoring = $plPack['family'] === 'coloring';
+    $plW = $plL::askWords($plPack);
+@endphp
+<section id="pack" class="pl-pack" lang="{{ $plBn ? 'bn' : 'en' }}" data-pl-pack data-pl-url="{{ $plUrl }}" @unless ($plColoring) data-pl-hint="{{ $plW['hint'] }}" @endunless aria-labelledby="pack-h">
     <div class="pl-pack-say">
-        <h2 id="pack-h">{{ $c['title'] }}: get all {{ $total }} {{ \Illuminate\Support\Str::plural('picture', $total) }} in one go</h2>
-        <p>One page with every picture: press Print once for the whole set, or download them all as a ZIP file. Tell us where to send the link.</p>
-        <p class="pl-pack-note">Single pictures stay free to print with no sign-up.</p>
+        <h2 id="pack-h">{{ $plW['h'] }}</h2>
+        <p>{{ $plW['p'] }}</p>
+        <p class="pl-pack-note">{{ $plW['note'] }}</p>
     </div>
     <div class="pl-pack-do">
         <div data-pl-have hidden>
-            <a href="{{ \App\Support\PrintablesList::packUrl($category) }}" class="tl-print" data-pl-open>Open the full pack →</a>
-            <p class="pl-consent"><button type="button" class="pl-other" data-pl-other>Use a different e-mail</button></p>
+            <a href="{{ $plUrl }}" class="{{ $plColoring ? 'tl-print' : 'pl-open' }}" data-pl-open>{{ $plBn ? 'পুরো প্যাক খুলুন →' : 'Open the full pack →' }}</a>
+            <p class="pl-consent"><button type="button" class="pl-other" data-pl-other>{{ $plBn ? 'অন্য ই-মেল দিন' : 'Use a different e-mail' }}</button></p>
         </div>
         <div data-pl-ask>
             {{-- the answer, with the address as typed, and the form still there for another try (UX review) --}}
             @if (session('printables_list'))<p class="pl-done" role="status">✓ {{ session('printables_list') }}</p>@endif
-            @include('printables.partials.list-form', ['plKind' => 'pack', 'plLang' => 'en', 'plCategory' => $category])
+            @include('printables.partials.list-form', ['plKind' => 'pack', 'plLang' => $plBn ? 'bn' : 'en', 'plCategory' => $plColoring ? $plPack['id'] : null, 'plPackId' => $plColoring ? null : $plPack['id'], 'plToken' => $plToken ?? true])
         </div>
     </div>
 </section>

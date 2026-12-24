@@ -6,6 +6,8 @@
     $line = $p['h1'].': free to print, no sign-up';
 @endphp
 <div class="tl-after print:hidden">
+    {{-- D471: every dot-to-dot picture in one print job comes by e-mail; the sheets picked here stay free (the national-day pages have no pack: the page prints its whole kit) --}}
+    @include('printables.partials.pack-teaser', ['plPackId' => in_array($slug, \App\Support\PrintablesList::PUZZLE_PACKS, true) ? $slug : null])
     <div class="tl-onward">
         <a href="{{ $C::url($next) }}" class="tl-next">Next: {{ $C::PAGES[$next]['title'] }} →</a>
         <x-tool.share label="Send it to a friend:" :copy="$tag('copy')" copy-label="Copy link" copied="✓ Copied" :links="[

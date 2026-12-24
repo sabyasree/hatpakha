@@ -234,7 +234,7 @@ If nothing in the piece gives you an honest note, answer with an empty note. An 
 TXT;
 
     /** Ask for a draft and keep it on the piece. Returns the draft, or null (not eligible, AI off, or nothing human enough came back). */
-    public static function draft(Post $post): ?string
+    public static function draft(Post $post, ?string $avoid = null): ?string
     {
         $post->loadMissing(['authors', 'section']);
         if (! self::eligible($post)) {
@@ -243,6 +243,9 @@ TXT;
         $piece = self::plain($post);
         $examples = self::ownWords();
         $recent = self::recent($post->id);
+        if ($avoid !== null && trim($avoid) !== '') {
+            array_unshift($recent, trim($avoid));   // the note being written again: the new one must not be its twin
+        }
         $user = ($examples ? "The editor's own notes (plainness and length only):\n- ".implode("\n- ", $examples)."\n\n" : '')
             .($recent ? "Recent notes already on the page (do NOT repeat their opening, closing verb or shape):\n- ".implode("\n- ", $recent)."\n\n" : '')
             .'The way in for this note: '.self::angle($post->id)."\n\n"
@@ -264,6 +267,22 @@ TXT;
         }
 
         return null;
+    }
+
+    /** The owner's "write this one again": a new draft that is not the old one's twin. The old words stay if no new draft comes. */
+    public static function again(Post $post): ?string
+    {
+        if (Claude::blocked()) {
+            return null;
+        }
+        $old = (string) ($post->why_note ?: $post->why_draft);
+        $new = self::draft($post, $old);
+        if ($new !== null && $post->why_note !== null) {
+            self::approve($post, null);   // the shown note comes down; the new draft waits for the owner like any other
+            $post->forceFill(['why_draft' => $new])->saveQuietly();
+        }
+
+        return $new;
     }
 
     /** Every morning: drafts for a few of the newest writers' pieces that have neither a note nor a draft. */

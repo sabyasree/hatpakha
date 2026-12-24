@@ -6,6 +6,7 @@ import '../../css/tools/packs.css';
 import { parseWords, rng, newSeed } from './word-search.js';
 import { MAZE_SIZES, makeMazes, solveMaze, scramble } from './pack.js';
 import { PAPER, INK, el, svg, sheetFrame, say, mazeBody, colorBody, scrambleBody, scrambleAnswers, fitInto } from './pack-sheets.js';
+import { fitToPaper } from './sheet-fit.js';
 
 const LEVEL_NOTE = {
     easy: 'Easy: 8 by 10 squares with wide paths, for ages 4 to 6.',
@@ -21,6 +22,7 @@ export function init(root, h) {
     const $ = (s) => root.querySelector(s);
     const $$ = (s) => [...root.querySelectorAll(s)];
     const mode = root.dataset.pz;
+    const pack = mode.endsWith('-pack');   // D471: a full pack (/printables/pack/printable-mazes/, …/color-by-number/): only the paper is chosen
     const KEY = `hp.puzzle.${mode}`;
     const saved = h.store.get(KEY, {});
     const stack = $('[data-pz-box]');
@@ -92,6 +94,48 @@ export function init(root, h) {
             msg.textContent = st.count > 1 ? `${st.count} new mazes made.` : 'A new maze made.';
         }));
         showNote();
+    }
+
+    // ---------- D471, the mazes pack: some mazes of each size, easiest first, then every solution; the day's seed from the page ----------
+    if (mode === 'maze-pack') {
+        const data = JSON.parse($('[data-pz-data]').textContent);   // { shapes, seed, levels: { easy: 4, … } }
+        const shape = 'star';
+        const stroke = { easy: 1.1, medium: 0.8, hard: 0.6 };
+        if (Number.isInteger(data.seed)) st.seed = data.seed;
+        const make = () => Object.entries(data.levels).flatMap(([level, n], k) => {
+            const [cols, rows] = MAZE_SIZES[level];
+            return makeMazes(n, cols, rows, st.seed + k * 104729, rng).map((m) => [level, m, solveMaze(m)]);
+        });
+        const page = (i, solution) => {
+            const [level, maze, path] = made[i];
+            const { p, body, W, bh } = sheet(solution ? 'Solution' : `${level} maze`, `Maze ${i + 1}${solution ? ' Solution' : ''}`, { name: !solution, shape: data.shapes[shape] });
+            const top = say(body, solution ? 'The way through is marked in gray.' : `Start at the ${shape} at the top. Find the way to the ${shape} at the bottom without crossing a line.`);
+            mazeBody(body, W, bh - top, { maze, path: solution ? path : null, stroke: stroke[level], shape: data.shapes[shape] });
+            return p;
+        };
+        pages = () => {
+            made ??= make();
+            return [...made.map((_, i) => [`Maze ${i + 1}`, () => page(i, false)]), ...made.map((_, i) => [`Solution ${i + 1}`, () => page(i, true)])];
+        };
+        info = () => `${plural(made.length, 'maze')}, easy to hard, then their solutions. Black and white, one maze to a page.`;
+        $$('[data-pz-new]').forEach((b) => b.addEventListener('click', () => {
+            st.seed = newSeed();
+            made = null;
+            draw();
+            msg.textContent = 'A new pack of mazes made.';
+        }));
+    }
+
+    // ---------- D471, the color-by-number pack: every picture, one to a sheet ----------
+    if (mode === 'color-pack') {
+        const pics = JSON.parse($('[data-pz-data]').textContent);
+        pages = () => pics.map((pic) => [pic.title, () => {
+            const { p, body, W, bh } = sheet('Color by number', 'Color by Number');
+            const top = say(body, 'Color each square with the color of its number. What do you see?');
+            colorBody(body, W, bh - top, pic);
+            return p;
+        }]);
+        info = () => `${plural(pics.length, 'picture')}, one to a sheet. Black and white, with the colors named beside the numbers.`;
     }
 
     // ---------- color by number ----------
@@ -262,7 +306,7 @@ export function init(root, h) {
             $('[data-pz-info-sub]').textContent = info();
             $('[data-pz-where]').textContent = n > 1 ? `Page ${st.view + 1} of ${n}: ${label}` : label;
         }
-        $('[data-pz-print-label]').textContent = n ? `Print ${plural(n, 'page')}` : 'Print';
+        $('[data-pz-print-label]').textContent = n ? (pack ? `Print all (${plural(n, 'sheet')})` : `Print ${plural(n, 'page')}`) : 'Print';
         $('[data-pz-mini-b]').textContent = n ? plural(n, 'page') : 'No words yet';
         $('[data-pz-mini-sub]').textContent = paper;
         h.store.set(KEY, { paper: st.paper, ...keep() });
@@ -271,7 +315,7 @@ export function init(root, h) {
     const printDoc = () => {
         const doc = el('div', 'pkp');
         for (const [, build] of pages()) doc.append(build());
-        return doc;
+        return pack ? fitToPaper(doc) : doc;   // a pack: each sheet whole on one page, whatever paper the dialog is on
     };
     h.printOnly(printDoc, () => st.paper);
     $('[data-pz-print]').addEventListener('click', async () => {

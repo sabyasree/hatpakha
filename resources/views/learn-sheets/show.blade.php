@@ -120,6 +120,8 @@
 
         {{-- the reading part: send it on, the first ad (after the tool and its controls), then what the page prints --}}
         <div class="tl-after print:hidden">
+            {{-- D471: the full pack (these sheets across the levels with answer keys, or every form) comes by e-mail; this page's single sheets stay free --}}
+            @include('printables.partials.pack-teaser', ['plPackId' => $K::packFor($slug)])
             <div class="tl-onward">
                 <a href="{{ $K::url($p['related'][0]) }}" class="tl-next">Next: {{ $related[0]['short'] }} →</a>
                 <x-tool.share label="Send it to a friend:" :copy="$tag('copy')" copy-label="Copy link" copied="✓ Copied" :links="[
@@ -222,6 +224,6 @@
             @endforeach
         </ul>
         <a href="{{ $P::url() }}" class="tl-all">See all free printables →</a>
-        @include('printables.partials.about')
+        @include('printables.partials.about', ['plNoJoin' => true])
     </article>
 </x-layouts.app>

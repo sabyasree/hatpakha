@@ -22,16 +22,20 @@ export async function init(root, h) {
     const kind = root.dataset.lnKind;
     const family = root.dataset.lnFamily;
     const KEY = `hp.learn.${root.dataset.lnSlug}`;
-    const mod = family === 'math' ? await import('./learn-sheets.js') : await import('./learn-forms.js');
-    const build = mod.BUILDERS[kind];
     const cfg = JSON.parse($('[data-ln-data]').textContent);
+    // D471: the full pack (/printables/pack/…): the JSON block lists the sheets, each with its page's builder and
+    // settings; only the paper is chosen there
+    const pack = Array.isArray(cfg.pack) ? cfg.pack : null;
+    const needs = (f) => (pack ? pack.some((e) => e.family === f) : family === f);
+    const mods = { math: needs('math') ? await import('./learn-sheets.js') : null, forms: needs('forms') ? await import('./learn-forms.js') : null };
+    const build = pack ? packBuild : mods[family].BUILDERS[kind];
     const saved = h.store.get(KEY, {});
     const stack = $('[data-ln-box]');
     const front = $('[data-ln-preview]');
     const msg = $('[data-ln-msg]');
     const st = {};
     const startPaper = root.dataset.lnPaper === 'a4' ? 'a4' : 'letter';   // the pages written for India start on A4
-    const ui = { paper: ['a4', 'letter'].includes(saved.paper) ? saved.paper : startPaper, seed: newSeed(), view: 0 };
+    const ui = { paper: ['a4', 'letter'].includes(saved.paper) ? saved.paper : startPaper, seed: pack && Number.isInteger(cfg.seed) ? cfg.seed : newSeed(), view: 0 };
     let scaler = null;
     let made = null;
 
@@ -68,12 +72,28 @@ export async function init(root, h) {
         }
     };
 
+    /** The pack: every listed sheet from its own builder, the sheets first, then the answer keys in the same order. Each page keeps its own direction. */
+    function packBuild(_, ctx) {
+        const sheets = [];
+        const keys = [];
+        let from = 0;
+        pack.forEach((e, j) => {
+            const r = mods[e.family].BUILDERS[e.kind]({ ...e.st, answers: true }, { paper: ctx.paper, seed: ctx.seed + j * 104729, cfg: e.cfg, data: e.cfg, from });
+            from += r.sheets ?? 0;
+            for (const [label, make] of r.pages) (label.startsWith('Answer key') ? keys : sheets).push([label, make, r.orient ?? 'portrait']);
+        });
+        return { pages: [...sheets, ...keys], sheets: sheets.length, keys: keys.length,
+            info: keys.length ? `${plural(sheets.length, 'sheet')}, then ${plural(keys.length, 'answer key')}. Black and white.` : `${plural(sheets.length, 'sheet')}. Black and white.` };
+    }
+
     const result = () => (made ??= build(st, { paper: ui.paper, seed: ui.seed, cfg, data: cfg }));
     const nothing = cfg.nothing ?? 'Nothing to print yet.';
 
     function draw() {
         made = null;
-        const { pages, info, orient = 'portrait' } = result();
+        const { pages, info, orient: all = 'portrait' } = result();
+        ui.view = Math.min(Math.max(ui.view, 0), Math.max(pages.length - 1, 0));
+        const orient = pages[ui.view]?.[2] ?? all;   // a pack's pages each have their own direction
         const [W, H] = SIZE[ui.paper][orient];
         stack.style.aspectRatio = `${W} / ${H}`;
         stack.style.setProperty('--pk-ar', (W / H).toFixed(4));
@@ -103,10 +123,10 @@ export async function init(root, h) {
             $('[data-ln-info-sub]').textContent = info ?? '';
             $('[data-ln-where]').textContent = n > 1 ? `Page ${ui.view + 1} of ${n}: ${label}` : label;
         }
-        $('[data-ln-print-label]').textContent = n ? `Print ${plural(n, 'page')}` : 'Print';
+        $('[data-ln-print-label]').textContent = n ? (pack ? `Print all (${plural(n, 'sheet')})` : `Print ${plural(n, 'page')}`) : 'Print';
         $('[data-ln-mini-b]').textContent = n ? plural(n, 'page') : 'Nothing yet';
         $('[data-ln-mini-sub]').textContent = paper;
-        h.store.set(KEY, { paper: ui.paper, st });
+        h.store.set(KEY, pack ? { paper: ui.paper } : { paper: ui.paper, st });
     }
 
     let timer = null;
@@ -145,7 +165,7 @@ export async function init(root, h) {
     $$('[data-ln-new]').forEach((b) => b.addEventListener('click', () => {
         ui.seed = newSeed();
         draw();
-        msg.textContent = 'A new sheet with new numbers is ready.';
+        msg.textContent = pack ? 'A new pack with new numbers is ready.' : 'A new sheet with new numbers is ready.';
     }));
 
     const printDoc = () => {

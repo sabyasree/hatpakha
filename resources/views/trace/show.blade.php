@@ -154,6 +154,8 @@
 
         {{-- the reading part: send it on, the first ad (after the tool and its controls), then how to use it --}}
         <div class="tl-after print:hidden">
+            {{-- D471: the page's whole set in one print job comes by e-mail; the sheets made here stay free --}}
+            @include('printables.partials.pack-teaser', ['plPackId' => $T::packFor($slug)])
             <div class="tl-onward">
                 @if ($letter)
                     <a href="{{ $T::url($T::letterSlug($next)) }}" class="tl-next">Next: Letter {{ $next }} tracing worksheet →</a>
@@ -259,10 +261,9 @@
         </ul>
         @if ($bn)
             <a href="{{ \App\Support\Tools::url() }}" class="tl-all">সব বাংলা টুল দেখুন →</a>
-            @include('printables.partials.join', ['plLang' => 'bn'])
         @else
             <a href="{{ \App\Support\Printables::url() }}" class="tl-all">See all free printables →</a>
-            @include('printables.partials.about')
+            @include('printables.partials.about', ['plNoJoin' => true])
         @endif
     </article>
 </x-layouts.app>

@@ -93,6 +93,20 @@ class EditorNotes extends Page
         unset($this->text[$id]);
     }
 
+    /** One note written again, the owner's click: a waiting draft is replaced; a shown note comes down and its new draft waits above. */
+    public function redo(int $id): void
+    {
+        $post = Post::published()->findOrFail($id);
+        $new = WhyNote::again($post);
+        if ($new === null) {
+            Notification::make()->title(__('নতুন টীকা এল না: এআই বন্ধ আছে, বা লেখাটি টীকার উপযুক্ত নয়। আগেরটি যেমন ছিল তেমনই আছে।'))->warning()->send();
+
+            return;
+        }
+        $this->text[$id] = $new;
+        Notification::make()->title(__('টীকাটি নতুন করে লেখা হল; উপরের অপেক্ষার তালিকায় দেখে নিন'))->success()->send();
+    }
+
     public function remove(int $id): void
     {
         WhyNote::approve(Post::published()->findOrFail($id), null);
