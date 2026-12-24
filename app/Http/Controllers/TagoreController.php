@@ -23,10 +23,11 @@ class TagoreController extends Controller
     public function index()
     {
         $url = Gitanjali::url();
-        $seo = new Seo(title: 'Tagore Poems in English: Gitanjali Summaries & Meanings', lang: 'en',
-            description: 'Rabindranath Tagore\'s own English Gitanjali (Song Offerings, 1912): the full text of the best-known poems, with summary, line-by-line meaning, themes and questions and answers.',
+        $seo = new Seo(title: 'Tagore Poems in English: Gitanjali Summaries & Meanings', usa: true,
+            description: 'Rabindranath Tagore\'s own English Gitanjali (Song Offerings, 1912): the best-known poems in full, with summary, line-by-line meaning, themes and questions.',
             jsonLd: [JsonLd::breadcrumbs(self::crumbs()), JsonLd::learningResource('Gitanjali by Rabindranath Tagore: study notes', $url, 'Gitanjali (Song Offerings) by Rabindranath Tagore', 'Full text, summaries and meanings of poems from Tagore\'s English Gitanjali.', 'en')
-                + ['about' => JsonLd::gitanjali()]]);
+                + ['about' => JsonLd::gitanjali()],
+                ...array_filter([JsonLd::itemList(array_map(fn ($n) => ['name' => Gitanjali::POEMS[$n]['name'].' (Gitanjali '.$n.')', 'url' => Gitanjali::url(Gitanjali::POEMS[$n]['slug'])], array_keys(Gitanjali::POEMS)), 'Poems from Gitanjali')])]);   // D482
         Ads::allow();
 
         return view('tagore.index', ['poems' => Gitanjali::POEMS, 'seo' => $seo]);
@@ -38,8 +39,8 @@ class TagoreController extends Controller
         abort_unless($n, 404);
         $p = Gitanjali::POEMS[$n];
         $url = Gitanjali::url($slug);
-        $seo = new Seo(title: Gitanjali::title($n), lang: 'en', type: 'article',
-            description: '"'.$p['name'].'", Gitanjali poem '.$n.' by Rabindranath Tagore: full text, summary, line-by-line meaning, themes, literary devices and questions and answers.',
+        $seo = new Seo(title: Gitanjali::title($n), usa: true, type: 'article',
+            description: '"'.$p['name'].'", Gitanjali poem '.$n.' by Rabindranath Tagore: full text, summary, line-by-line meaning, themes and questions.',
             jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Poem '.$n, $url]])),
                 JsonLd::learningResource($p['name'].' (Gitanjali '.$n.'): summary and meaning', $url, 'Gitanjali poem '.$n.' by Rabindranath Tagore', $p['about'], 'en')
                     + ['about' => JsonLd::gitanjali($n, $p['first'])],

@@ -15,7 +15,7 @@
             @if ($blocked)
                 <h2 class="font-display text-2xl font-extrabold">আড্ডা আপনার জন্য আপাতত বন্ধ</h2>
                 <p class="mt-2 text-lg">সম্পাদক আপাতত আপনার জন্য আড্ডা বন্ধ রেখেছেন। এ নিয়ে কথা বলতে চাইলে আমাদের লিখুন।</p>
-                <a href="{{ Url::to('/contact') }}" class="{{ $btn }} mt-5 w-full bg-navy text-white sm:w-auto">সম্পাদককে লিখুন</a>
+                <a href="{{ Url::to('/contact-us') }}" class="{{ $btn }} mt-5 w-full bg-navy text-white sm:w-auto">সম্পাদককে লিখুন</a>
             @elseif ($user)
                 <h2 class="font-display text-2xl font-extrabold">আপনার প্রথম লেখা প্রকাশিত হলেই দরজা খুলবে</h2>
                 <p class="mt-2 text-lg">যাঁদের অন্তত একটি লেখা হাতপাখায় বেরিয়েছে, আড্ডা তাঁদের জন্য। লেখা পাঠাতে টাকা লাগে না। সম্পাদক পড়ে ই-মেলে জানাবেন।</p>

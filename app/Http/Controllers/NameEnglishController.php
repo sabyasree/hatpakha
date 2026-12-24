@@ -20,7 +20,7 @@ class NameEnglishController extends Controller
         $total = $pages->sum(fn ($e) => count($e['names']));
         $seo = new Seo(title: 'Bengali Baby Names with Meanings: Boys and Girls',
             description: $total.' Bengali names for boys and girls, A to Z, each with its Bengali spelling, English meaning and origin. Every meaning is checked in two dictionaries.',
-            image: asset('images/og/card-janun.jpg'), lang: 'en', alternates: ['bn' => Url::to('/janun/names')],
+            image: asset('images/og/card-janun.jpg'), usa: true, alternates: ['bn' => Url::to('/janun/names')],
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Bengali baby names', $url]])]);
         Ads::allow();
 
@@ -41,7 +41,7 @@ class NameEnglishController extends Controller
         $seo = new Seo(title: $title,
             description: count($names).' Bengali '.$gEn.' names starting with '.strtoupper($letter).', with Bengali spelling, English meaning and origin: '
                 .collect($names)->take(5)->pluck('roman')->implode(', ').'. Every meaning is checked in two dictionaries.',
-            image: asset('images/og/card-janun.jpg'), lang: 'en', alternates: $twin && $twin[2] ? ['bn' => $main->url()] : [],
+            image: asset('images/og/card-janun.jpg'), usa: true, alternates: $twin && $twin[2] ? ['bn' => $main->url()] : [],
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Bengali baby names', NameEnglish::url()], [$title, $url]]),
                 JsonLd::festivalPage($title, $url, collect($names)->max(fn ($n) => $n['from']->checked_at), lang: 'en'),
                 JsonLd::nameList($title, $url, $names, 'en')]);

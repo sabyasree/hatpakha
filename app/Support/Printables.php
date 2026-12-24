@@ -671,11 +671,12 @@ final class Printables
 
     /**
      * The address a link to a tool should use: the page that is indexed. /federal-holidays/ only redirects to this year's
-     * page, so links go straight there (SEO review: no internal link through a redirect).
+     * page, so links go straight there (SEO review: no internal link through a redirect). D482: /printable-calendar/
+     * names this year's page as its original (D393), so menus and breadcrumbs link that page too.
      */
     public static function link(string $slug): string
     {
-        return self::url($slug === 'federal-holidays' ? 'federal-holidays-'.self::calendarYear() : $slug);
+        return self::url(in_array($slug, ['federal-holidays', 'printable-calendar'], true) ? $slug.'-'.self::calendarYear() : $slug);
     }
 
     /** The other tools, the related ones first. */

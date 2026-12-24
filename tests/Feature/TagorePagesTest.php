@@ -92,8 +92,8 @@ class TagorePagesTest extends TestCase
             $html = $this->get($url)->assertOk()->getContent();
             preg_match('/<title>(.*?)<\/title>/s', $html, $t);
             $title = html_entity_decode($t[1], ENT_QUOTES | ENT_HTML5);
-            $this->assertStringEndsWith(' | হাতপাখা', $title);
-            $this->assertLessThanOrEqual(60, mb_strlen(mb_substr($title, 0, -mb_strlen(' | হাতপাখা'))), $title);
+            $this->assertStringNotContainsString('হাতপাখা', $title);   // D482: an English page says the name in English, within 60 characters
+            $this->assertLessThanOrEqual(60, mb_strlen($title), $title);
             $this->assertStringContainsString('<link rel="canonical" href="'.$url.'">', $html);
             if ($slug) {
                 $this->assertStringContainsString('"@type":"FAQPage"', $html);

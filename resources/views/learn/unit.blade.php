@@ -28,8 +28,8 @@
                     @if (isset($l['story']))<p class="mt-2 font-serif text-lg text-ink2">{{ \Illuminate\Support\Str::limit(str_replace("\n", ' ', $l['story']['text']), 120) }}</p>@endif
                     <div class="mt-3 flex flex-wrap gap-2">
                         <a href="{{ $C::url($slug, $k + 1) }}" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">খেলুন</a>
-                        <a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-a4') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">ওয়ার্কশিট A4</a>
-                        <a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-letter') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold" lang="en">US Letter</a>
+                        <a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-a4') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">ওয়ার্কশিট A4</a>
+                        <a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-letter') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold" lang="en">US Letter</a>
                     </div>
                 </li>
                 @if ($k === 2)<x-ad-slot spot="list" :height="250" />@endif
@@ -40,8 +40,8 @@
             <h2 class="font-display text-2xl font-extrabold">বাংলা স্কুল আর শিক্ষকদের জন্য</h2>
             <p class="mt-2 font-serif text-lg">এই ধাপের সব ওয়ার্কশিট একসঙ্গে, প্রথম পাতায় কীভাবে ব্যবহার করবেন, শেষ পাতায় উত্তর। বিনা পয়সায় ছাপুন, ক্লাসে বিলি করুন।</p>
             <div class="mt-3 flex flex-wrap gap-2">
-                <a href="{{ $C::url('pdf/'.$slug.'-teacher-a4') }}" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">শিক্ষকের সেট (A4)</a>
-                <a href="{{ $C::url('pdf/'.$slug.'-teacher-letter') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">US Letter</a>
+                <a href="{{ $C::url('pdf/'.$slug.'-teacher-a4') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">শিক্ষকের সেট (A4)</a>
+                <a href="{{ $C::url('pdf/'.$slug.'-teacher-letter') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">US Letter</a>
             </div>
         </section>
         @if ($read->isNotEmpty())

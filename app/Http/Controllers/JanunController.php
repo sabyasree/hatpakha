@@ -68,7 +68,8 @@ class JanunController extends Controller
         $seo = new Seo(image: asset('images/og/card-janun.jpg'), title: 'জেনে রাখুন: প্রবাদ, বাগধারা, পুজোর মন্ত্র, ভাবসম্প্রসারণ',
             description: 'হাতপাখার জেনে রাখুন: বাংলা প্রবাদ-প্রবচন ও বাগধারার অর্থ, শুদ্ধ বানান, পুজোর নিয়ম ও মন্ত্র অর্থসহ, আর ছাত্রছাত্রীদের জন্য ভাবসম্প্রসারণ ও রচনা।',
             canonical: Url::to('/janun'), noindex: $q !== '',
-            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')]])]);
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')]]),
+                ...($q !== '' ? [] : [JsonLd::listPage('জেনে রাখুন', Url::to('/janun'), 'বাংলা প্রবাদ, বাগধারা, বানান, পুজোর নিয়ম ও মন্ত্র, আর ছাত্রছাত্রীদের পাঠ।', $pages->take(100)->map(fn ($p) => ['name' => (string) $p->title, 'url' => $p->url()])->all(), 'bn')])]);   // D482: the newest hundred pages, in the order shown
         Ads::allow();
 
         return view('janun.index', [
@@ -109,7 +110,8 @@ class JanunController extends Controller
         abort_if($pages->isEmpty() && ! ($section === 'puja' && (FestivalPlan::pageLive() || FestivalPlan::livePages()->isNotEmpty())), 404);
         [$name, $kicker, $intro] = JanunPlan::SECTIONS[$section];
         $seo = new Seo(image: asset('images/og/card-janun.jpg'), title: $name.': '.$kicker, description: JanunPlan::clip($intro),
-            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], [$name, Url::to('/janun/'.$section)]])]);
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], [$name, Url::to('/janun/'.$section)]]),
+                JsonLd::listPage($name, Url::to('/janun/'.$section), JanunPlan::clip($intro), $pages->take(200)->map(fn ($p) => ['name' => (string) $p->title, 'url' => $p->url()])->values()->all(), 'bn')]);   // D482
         Ads::allow();
 
         return view('janun.section', ['section' => $section, 'name' => $name, 'intro' => $intro, 'pages' => $pages, 'live' => self::live(), 'seo' => $seo]);

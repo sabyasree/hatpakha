@@ -20,7 +20,8 @@
     </div>
     <div class="pl-pack-do">
         <div data-pl-have hidden>
-            <a href="{{ $plUrl }}" class="{{ $plColoring ? 'tl-print' : 'pl-open' }}" data-pl-open>{{ $plBn ? 'পুরো প্যাক খুলুন →' : 'Open the full pack →' }}</a>
+            {{-- D482: the script puts the pack's address with this visitor's key here; without a key that address only redirects back to this block --}}
+            <a href="#pack" class="{{ $plColoring ? 'tl-print' : 'pl-open' }}" data-pl-open>{{ $plBn ? 'পুরো প্যাক খুলুন →' : 'Open the full pack →' }}</a>
             <p class="pl-consent"><button type="button" class="pl-other" data-pl-other>{{ $plBn ? 'অন্য ই-মেল দিন' : 'Use a different e-mail' }}</button></p>
         </div>
         <div data-pl-ask>

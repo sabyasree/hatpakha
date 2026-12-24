@@ -51,7 +51,7 @@ class KidsHubTest extends TestCase
         $html = $this->get('/kids/')->assertOk()->getContent();
         $this->get('/kids')->assertStatus(301)->assertRedirect(url('/kids').'/');
         $this->assertStringContainsString('<html lang="en">', $html);
-        $this->assertStringContainsString('<title>'.e($w['title']).' | Hatpakha</title>', $html);
+        $this->assertStringContainsString('<title>'.e($this->titleEn($w['title'])).'</title>', $html);
         $this->assertStringStartsWith('Free Printables for Kids: Worksheets, Coloring', $w['title']);
         $this->assertLessThanOrEqual(60, mb_strlen($w['title']));
         $this->assertLessThanOrEqual(155, mb_strlen($w['description']));
@@ -146,7 +146,7 @@ class KidsHubTest extends TestCase
             $this->assertGreaterThanOrEqual(KidsHub::MIN, $h['count'], $slug);
             $html = $this->get('/'.$slug.'/')->assertOk()->getContent();
             $this->get('/'.$slug)->assertStatus(301)->assertRedirect(url('/'.$slug).'/');
-            $this->assertStringContainsString('<title>'.e($w['title']).' | Hatpakha</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($w['title'])).'</title>', $html, $slug);
             $this->assertStringContainsString('<link rel="canonical" href="'.url('/'.$slug).'/">', $html, $slug);
             $this->assertSame(1, substr_count($html, '<h1'), $slug);
             $this->assertStringContainsString(e($w['h1']), $html, $slug);

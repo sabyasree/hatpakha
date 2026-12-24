@@ -140,7 +140,9 @@ class ArchiveController extends Controller
             title: 'বাংলা সাহিত্য পত্রিকার আর্কাইভ: ২০১২ থেকে সব লেখা',   // D406
             description: 'হাতপাখার '.\App\Support\Bn::num($total).'টি লেখা, ২০১২ থেকে আজ পর্যন্ত — সংখ্যা, সংকলন, বছর আর বিভাগ ধরে খুঁজুন।',
             canonical: \App\Support\Url::to('/archive'),
-            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আর্কাইভ', \App\Support\Url::to('/archive')]])],
+            jsonLd: array_values(array_filter([JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আর্কাইভ', \App\Support\Url::to('/archive')]]),
+                // D482: the years of the archive, newest first, as the page lists them
+                JsonLd::itemList(array_map(fn ($y) => ['name' => \App\Support\Bn::year($y).' সালের লেখা', 'url' => \App\Support\Url::to('/archive/'.$y)], array_keys(self::yearCounts())), 'হাতপাখার আর্কাইভ')])),
         );
 
         // The archivist's approved themed collections (D55), in season first (D100).
@@ -308,7 +310,7 @@ class ArchiveController extends Controller
         $y = \App\Support\Bn::year($year);
         $seo = new Seo(
             title: "{$y} সালের লেখা — আর্কাইভ",
-            description: "{$y} সালে হাতপাখায় প্রকাশিত ".\App\Support\Bn::num($all->count()).'টি কবিতা, গল্প ও প্রবন্ধ, মাস ধরে।',
+            description: "{$y} সালে হাতপাখায় প্রকাশিত ".\App\Support\Bn::num($all->count()).'টি কবিতা, গল্প ও প্রবন্ধ, মাস ধরে সাজানো: হাতপাখা বাংলা সাহিত্য পত্রিকার আর্কাইভ।',
             canonical: \App\Support\Url::to("/archive/{$year}"),
             noindex: $filter !== null,
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আর্কাইভ', \App\Support\Url::to('/archive')], [$y, \App\Support\Url::to("/archive/{$year}")]])],
@@ -389,7 +391,9 @@ class ArchiveController extends Controller
             description: $description,
             canonical: $age ? $section?->url() : ($posts->currentPage() > 1 ? \App\Support\Url::page($request, $posts->currentPage()) : null),
             noindex: $noindex || $posts->currentPage() > 1,
-            jsonLd: $jsonLd,
+            // D482: the first page of a list names its pieces, in the order shown (unless the page's own data lists them already)
+            jsonLd: $posts->currentPage() > 1 || str_contains(json_encode($jsonLd), 'ItemList') ? $jsonLd
+                : array_values(array_filter([...$jsonLd, JsonLd::itemList(collect($posts->items())->map(fn ($p) => ['name' => (string) $p->title, 'url' => $p->url()])->all(), $title)])),
         );
 
         if ($english) {

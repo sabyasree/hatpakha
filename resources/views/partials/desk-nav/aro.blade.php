@@ -29,12 +29,12 @@
 @endphp
 <section id="dnav-aro" data-dnav-panel hidden aria-labelledby="dnav-aro-h"
     class="absolute inset-x-0 top-full z-10 mt-0.5 overflow-y-auto overscroll-contain border-b-2 border-navy bg-paper text-navy shadow-[0_6px_0_rgb(19_33_44/0.12)]">
-    <h2 id="dnav-aro-h" class="sr-only">{{ __('আরও') }}</h2>
+    <p id="dnav-aro-h" class="sr-only">{{ __('আরও') }}</p>
     <div class="mx-auto grid max-w-[1320px] grid-cols-3 gap-6 px-5 pb-8 pt-7 lg:gap-10">
         @foreach ($aoGroups as $head => $links)
             <div>
-                <h3 class="{{ $aoHead }}">{{ $head }}</h3>
-                <ul>
+                <p class="{{ $aoHead }}">{{ $head }}</p>
+                <ul aria-label="{{ $head }}">
                     @foreach ($links as [$href, $name, $sub])
                         <li><a href="{{ $href }}" class="{{ $aoLink }} {{ $loop->last ? 'border-b-0' : '' }}"><span>{{ $name }}<span class="block text-[13px] font-medium text-ink2">{{ $sub }}</span></span></a></li>
                     @endforeach
@@ -42,8 +42,8 @@
             </div>
         @endforeach
         <div>
-            <h3 class="{{ $aoHead }}">{{ __('হাতপাখা') }}</h3>
-            <ul>
+            <p class="{{ $aoHead }}">{{ __('হাতপাখা') }}</p>
+            <ul aria-label="{{ __('হাতপাখা') }}">
                 @foreach ($aoHome as [$href, $name])
                     <li><a href="{{ $href }}" class="{{ $aoLink }}">{{ $name }}</a></li>
                 @endforeach

@@ -195,9 +195,9 @@ class EnglishHomeTest extends TestCase
         $this->piece('english-poems', 'river-song', 'River Song', '2026-12-20');
         $html = $this->get('/english/')->assertOk()->getContent();
 
-        $this->assertLessThanOrEqual(60, mb_strlen(EnglishHomeController::TITLE.' | হাতপাখা'));
+        $this->assertLessThanOrEqual(60, mb_strlen(EnglishHomeController::TITLE));
         $this->assertLessThanOrEqual(155, mb_strlen(EnglishHomeController::DESCRIPTION));
-        $this->assertStringContainsString('<title>'.EnglishHomeController::TITLE.' | হাতপাখা</title>', $html);
+        $this->assertStringContainsString('<title>'.EnglishHomeController::TITLE.'</title>', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/english').'/"', $html);
         $this->assertStringContainsString('<meta name="robots" content="index, follow', $html);
         $this->assertStringContainsString('<meta property="og:url" content="'.url('/english').'/"', $html);
@@ -224,7 +224,7 @@ class EnglishHomeTest extends TestCase
         // a kind's page: English look, its own title and description, breadcrumbs through the English home
         $html = $this->get('/category/english-poems/')->assertOk()->getContent();
         $this->assertStringContainsString('<html lang="en"', $html);
-        $this->assertStringContainsString('<title>English poems | হাতপাখা</title>', $html);
+        $this->assertStringContainsString('<title>English poems | Hatpakha</title>', $html);
         $this->assertStringContainsString('<meta name="robots" content="index, follow', $html);
         $this->assertStringContainsString('River Song', $html);
         $strip = $this->part($html, '/<nav aria-label="Hatpakha in English"[^>]*data-en-nav>.*?<\/nav>/s');

@@ -23,7 +23,7 @@ class ThemedBingoTest extends TestCase
             $w = Printables::content($slug)['words'];
             $html = $this->get('/'.$slug.'/')->assertOk()->getContent();
             $this->assertStringContainsString('<link rel="canonical" href="'.url('/'.$slug).'/"', $html, $slug);
-            $this->assertStringContainsString('<title>'.e($w['title']).' | Hatpakha</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($w['title'])).'</title>', $html, $slug);
             $this->assertStringContainsString('<meta name="description" content="'.e($w['description']).'"', $html, $slug);
             $this->assertLessThanOrEqual(155, mb_strlen($w['description']), $slug);
             $this->assertSame(1, substr_count($html, '<h1'), $slug);

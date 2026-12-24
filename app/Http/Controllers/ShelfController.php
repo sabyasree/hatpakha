@@ -45,7 +45,7 @@ class ShelfController extends Controller
         abort_if($page > 1 && $posts->isEmpty(), 404);
 
         $seo = new Seo(
-            title: $title.($page > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $page) : ''),
+            title: ($slug === 'panch-minute' ? '৫ মিনিটের লেখা: অল্প সময়ে পড়ার গল্প ও প্রবন্ধ' : $title).($page > 1 ? ' — পাতা '.\App\Support\Bn::num((string) $page) : ''),
             description: $intro,
             canonical: $page > 1 ? Url::page($request, $page) : Url::to('/tak/'.$slug),
             noindex: $page > 1 || $posts->total() === 0,

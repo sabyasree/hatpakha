@@ -65,6 +65,19 @@ abstract class TestCase extends BaseTestCase
         $this->withServerVariables(['HTTP_HOST' => 'hatpakha.com', 'HTTPS' => 'on', 'SERVER_PORT' => '443']);
     }
 
+    /**
+     * D482: the <title> of an English page: the page's own words, then " | Hatpakha" while the whole stays within 60
+     * characters; a title still over 60 loses a closing ": Free Printable"-type tail (App\Seo\Seo::fullTitle).
+     */
+    protected function titleEn(string $title): string
+    {
+        if (mb_strlen($title) > 60) {
+            $title = preg_replace('/(?:: Free Printable| \(Free PDF\)|: Free PDF|, Free to Print)$/u', '', $title);
+        }
+
+        return mb_strlen($title.' | Hatpakha') <= 60 ? $title.' | Hatpakha' : $title;
+    }
+
     protected function makePost(array $attrs = [], ?Author $author = null): Post
     {
         $section = Section::firstOrCreate(['slug' => 'poetry'], ['name_bn' => 'কবিতা', 'format' => 'poem']);

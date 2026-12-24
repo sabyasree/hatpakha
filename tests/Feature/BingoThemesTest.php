@@ -46,7 +46,7 @@ class BingoThemesTest extends TestCase
         foreach (Printables::BINGO_THEMES as $slug) {
             $w = Printables::content($slug)['words'];
             $html = $this->get('/'.$slug.'/')->assertOk()->getContent();
-            $this->assertStringContainsString('<title>'.e($w['title']).' | Hatpakha</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($w['title'])).'</title>', $html, $slug);
             $this->assertSame(1, substr_count($html, '<h1'), $slug);
             $this->assertMatchesRegularExpression('/<h1[^>]*>'.preg_quote(e($w['h1']), '/').'<\/h1>/', $html, $slug);
             $this->assertSame(1, substr_count($html, '<link rel="canonical"'), $slug);

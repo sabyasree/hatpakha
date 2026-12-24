@@ -112,7 +112,7 @@
         <h2 class="tl-h2" id="goes-with">Goes well with</h2>
         <ul class="pk-links">
             @foreach ($p['with'] as [$to, $name, $what])
-                <li><a href="{{ \App\Support\Url::to('/'.$to) }}"><b>{{ $name }}</b><span>{{ $what }}</span></a></li>
+                <li><a href="{{ isset(\App\Support\Printables::LIST[$to]) ? \App\Support\Printables::link($to) : \App\Support\Url::to('/'.$to) }}"><b>{{ $name }}</b><span>{{ $what }}</span></a></li>
             @endforeach
         </ul>
 

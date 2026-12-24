@@ -76,7 +76,7 @@ class ToolsEnglishTest extends TestCase
             $this->assertStringContainsString('<html lang="en">', $html, $slug);
             $this->assertSame(1, preg_match('/<title>(.*?)<\/title>/su', $html, $m), $slug.': a title');
             // the page's own title is English; the site's name follows it as on every page (App\Seo\Seo::fullTitle)
-            $this->assertSame(e($p['title']).' | Hatpakha', $m[1], $slug);
+            $this->assertSame(e($this->titleEn($p['title'])), $m[1], $slug);
             $this->assertDoesNotMatchRegularExpression(self::BENGALI, str_replace(' | Hatpakha', '', $m[1]), $slug.': no Bengali letters in the title');
             $this->assertSame(1, preg_match('/<h1[^>]*>(.*?)<\/h1>/su', $html, $h), $slug.': one heading');
             $this->assertSame($p['h1'], trim(html_entity_decode(strip_tags($h[1]), ENT_QUOTES)), $slug.': the English heading');

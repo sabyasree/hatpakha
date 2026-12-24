@@ -15,9 +15,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     @if ($pushKey = \App\Support\WebPush::publicKey())<meta name="hp-push-key" content="{{ $pushKey }}">@endif
-    {{-- Fonts are self-hosted (public/fonts/fonts.css, shared with the admin panel); preload the two Bengali faces used above the fold. --}}
-    <link rel="preload" href="{{ asset('fonts/anek-bangla-bengali.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/noto-serif-bengali-bengali.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {{-- Fonts are self-hosted (public/fonts/fonts.css, shared with the admin panel). Only the headline face is preloaded (docs/SEO.md §5, D482):
+         its Bengali letters on a Bengali page, its Latin letters on an English one (an English page used to fetch 639 KB of Bengali fonts first). --}}
+    <link rel="preload" href="{{ asset($seo->lang === 'en' ? 'fonts/anek-bangla-latin.woff2' : 'fonts/anek-bangla-bengali.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}?v=1">
     {{-- C1/C2: this reader's own text size and night page, and "has seen the home page before", set before the page draws (no flash). Kept in this browser only. --}}
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){var d=document.documentElement;d.classList.add('hp-js');try{var s=localStorage,z=s.getItem('hp.size');if(z==='1'||z==='2')d.setAttribute('data-read-size',z);if(s.getItem('hp.night')==='1')d.setAttribute('data-read-night','');}catch(e){}})();</script>

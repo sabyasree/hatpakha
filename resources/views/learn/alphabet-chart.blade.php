@@ -27,8 +27,8 @@
                         @if ($img = $L::preview($file))<img src="{{ $img }}" alt="Bengali alphabet chart with English pronunciation ({{ strtolower($label) }}), printable PDF" width="794" height="1000" loading="lazy" class="mb-2 h-auto w-full max-w-60 rounded-lg border border-rule">@endif
                         <p class="font-bold">{{ $label }}</p>
                         <div class="mt-1 flex flex-wrap gap-2">
-                            <a href="{{ $C::url('pdf/'.$file.'-letter') }}" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">US Letter PDF</a>
-                            <a href="{{ $C::url('pdf/'.$file.'-a4') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">A4 PDF</a>
+                            <a href="{{ $C::url('pdf/'.$file.'-letter') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">US Letter PDF</a>
+                            <a href="{{ $C::url('pdf/'.$file.'-a4') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">A4 PDF</a>
                         </div>
                     </div>
                 @endforeach
@@ -81,7 +81,7 @@
             <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                 <li><a href="{{ $C::url('flashcards') }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-3 py-2 font-bold hover:bg-peach-light">Bengali alphabet flashcards (PDF)</a></li>
                 <li><a href="{{ $C::url('worksheets') }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-3 py-2 font-bold hover:bg-peach-light">Alphabet worksheets and practice sheets (PDF)</a></li>
-                <li><a href="{{ $C::url('pdf/chart-alphabet-tracing-letter') }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-3 py-2 font-bold hover:bg-peach-light">Alphabet tracing sheet (US Letter PDF)</a></li>
+                <li><a href="{{ $C::url('pdf/chart-alphabet-tracing-letter') }}" rel="nofollow" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-3 py-2 font-bold hover:bg-peach-light">Alphabet tracing sheet (US Letter PDF)</a></li>
                 <li><a href="{{ \App\Support\Tools::url('bangla-handwriting-sheet') }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-3 py-2 font-bold hover:bg-peach-light">Make your own handwriting sheet</a></li>
                 <li><a href="{{ $C::url('english') }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-3 py-2 font-bold hover:bg-peach-light">Learn to read Bengali: the free course</a></li>
                 <li><a href="{{ $C::url('numbers') }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy px-3 py-2 font-bold hover:bg-peach-light">Bengali numbers 1 to 100</a></li>

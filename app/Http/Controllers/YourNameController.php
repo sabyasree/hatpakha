@@ -28,7 +28,7 @@ class YourNameController extends Controller
             canonical: $url,
             noindex: $result !== null,
             image: asset('images/og/card-learn.jpg'),
-            lang: 'en',
+            usa: true,
             jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Learn Bengali', LearnCourse::url('english')], ['Your name in Bengali', $url]]),
                 ['@type' => 'WebApplication', 'name' => 'Your name in Bengali', 'url' => $url, 'applicationCategory' => 'EducationalApplication', 'operatingSystem' => 'Any',
                     'inLanguage' => 'en', 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],

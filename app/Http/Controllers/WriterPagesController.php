@@ -107,7 +107,7 @@ class WriterPagesController extends Controller
         $contests = Calls::contests();
         $wishlist = Calls::wishlist();
         $seo = new Seo(
-            title: 'লেখার ডাক',
+            title: 'লেখার ডাক: হাতপাখায় এখন কী লেখা চাই',   // D482: the bare name was 19 characters with the site's name
             description: 'হাতপাখায় এখন কী লেখা চাই: সামনের সংখ্যা ও তার শেষ তারিখ, এ সপ্তাহের পাঠকের কলম, চলতি প্রতিযোগিতা আর সম্পাদক যা খুঁজছেন।',
             canonical: Url::to('/lekhar-dak'),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['লেখার ডাক', Url::to('/lekhar-dak')]])],

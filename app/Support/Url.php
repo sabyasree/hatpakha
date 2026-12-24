@@ -14,6 +14,24 @@ final class Url
         return self::to($request->getPathInfo()).'?page='.$page;
     }
 
+    /**
+     * What a cache may keep of an address (D482): the path with its query and fragment, never the host. A cached menu that
+     * kept whole addresses showed the host of whichever request filled it on every page. Read back with here().
+     */
+    public static function path(string $url): string
+    {
+        $p = parse_url($url);
+        $path = '/'.ltrim((string) ($p['path'] ?? '/'), '/');
+
+        return $path.(isset($p['query']) ? '?'.$p['query'] : '').(isset($p['fragment']) ? '#'.$p['fragment'] : '');
+    }
+
+    /** A cached path (or an address cached before D482) as an address on the host of this request. */
+    public static function here(string $cached): string
+    {
+        return self::to(self::path($cached));
+    }
+
     public static function to(string $path): string
     {
         // A query or fragment stays after the slash: /a/print?size=letter → /a/print/?size=letter

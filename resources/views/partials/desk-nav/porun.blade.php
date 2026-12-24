@@ -23,7 +23,7 @@
 @endphp
 <section id="dnav-porun" data-dnav-panel hidden aria-labelledby="dnav-porun-h"
     class="absolute inset-x-0 top-full z-10 mt-0.5 overflow-y-auto overscroll-contain border-b-2 border-navy bg-paper text-navy shadow-[0_6px_0_rgb(19_33_44/0.12)]">
-    <h2 id="dnav-porun-h" class="sr-only">{{ __('পড়ুন') }}</h2>
+    <p id="dnav-porun-h" class="sr-only">{{ __('পড়ুন') }}</p>
     <div class="mx-auto grid max-w-[1320px] grid-cols-4 gap-6 px-5 pb-8 pt-7 lg:grid-cols-[13rem_1fr_1fr_1fr_16rem] xl:grid-cols-[15rem_1fr_1fr_1fr_18rem] xl:gap-8">
         <div class="flex flex-col gap-2.5">
             <a href="{{ Url::to('/category/short-stories') }}" class="block rounded-2xl border-2 border-navy bg-peach-light px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('গল্প') }}</span><span class="block text-sm text-ink2">{{ __('ছোটগল্প, অণুগল্প') }}</span></a>
@@ -32,8 +32,8 @@
         </div>
         <div>
             @if ($prLit)
-                <h3 class="{{ $prHead }}">{{ __($prLit['label']) }}</h3>
-                <ul>
+                <p class="{{ $prHead }}">{{ __($prLit['label']) }}</p>
+                <ul aria-label="{{ __($prLit['label']) }}">
                     @foreach ($prLit['links'] as [$name, $href, $lang])
                         <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="{{ $prLink }}">{{ $name }}</a></li>
                     @endforeach
@@ -42,8 +42,8 @@
         </div>
         <div>
             @foreach ($prRest as $g)
-                <h3 class="{{ $prHead }} {{ $loop->first ? '' : 'mt-4' }}">{{ __($g['label']) }}</h3>
-                <ul>
+                <p class="{{ $prHead }} {{ $loop->first ? '' : 'mt-4' }}">{{ __($g['label']) }}</p>
+                <ul aria-label="{{ __($g['label']) }}">
                     @foreach ($g['links'] as [$name, $href, $lang])
                         <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="{{ $prLink }}">{{ $name }}</a></li>
                     @endforeach
@@ -51,8 +51,8 @@
             @endforeach
         </div>
         <div>
-            <h3 class="{{ $prHead }}">{{ __('খুঁজে পড়ুন') }}</h3>
-            <ul>
+            <p class="{{ $prHead }}">{{ __('খুঁজে পড়ুন') }}</p>
+            <ul aria-label="{{ __('খুঁজে পড়ুন') }}">
                 @foreach ($prFind as [$href, $name, $sub])
                     <li><a href="{{ $href }}" class="{{ $prLink }}"><span>{{ $name }}@if (filled($sub))<span class="block text-[13px] font-medium text-ink2">{{ $sub }}</span>@endif</span></a></li>
                 @endforeach

@@ -77,7 +77,7 @@ class KidsMakersTest extends TestCase
             $this->get('/'.$slug)->assertStatus(301)->assertRedirect(url('/'.$slug).'/');
             $this->assertStringContainsString('<html lang="en">', $html, $slug);
             $this->assertStringContainsString('content="en_US"', $html, $slug);
-            $this->assertStringContainsString('<title>'.e($p['seoTitle']).' | Hatpakha</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($p['seoTitle'])).'</title>', $html, $slug);
             $this->assertStringContainsString('<meta name="description" content="'.e($p['description']).'"', $html, $slug);
             $this->assertLessThanOrEqual(60, mb_strlen($p['seoTitle']), $slug);
             $this->assertLessThanOrEqual(155, mb_strlen($p['description']), $slug.' '.mb_strlen($p['description']));
@@ -115,7 +115,8 @@ class KidsMakersTest extends TestCase
             $this->assertCount(4, $p['more'], $slug);
             foreach ([...array_column($p['with'], 0), ...$p['more'], $p['next']] as $to) {
                 $this->assertNotSame($slug, $to, $slug.' links to itself');
-                $this->assertStringContainsString('href="'.url('/'.$to).'/"', $html, $slug.' → '.$to);
+                // D482: a printable is linked at its indexed address (the calendar: this year's page)
+                $this->assertStringContainsString('href="'.(isset(\App\Support\Printables::LIST[$to]) ? \App\Support\Printables::link($to) : url('/'.$to).'/').'"', $html, $slug.' → '.$to);
             }
             foreach ([...$p['more'], $p['next']] as $to) {
                 $this->assertContains($to, self::SLUGS, $slug.' → '.$to);

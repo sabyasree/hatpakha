@@ -116,11 +116,12 @@ class EnglishNamesTest extends TestCase
         }
         $this->page('girl', 'a', 'আ', 'A', 25);
         $html = $this->get('/bengali-baby-names/girl-names-a/')->getContent();
-        $this->assertStringContainsString('<title>Bengali Girl Names Starting with A, with Meanings | হাতপাখা</title>', $html);
+        $this->assertStringContainsString('<title>Bengali Girl Names Starting with A, with Meanings | Hatpakha</title>', $html);
         preg_match('/<meta name="description" content="([^"]*)"/', $html, $m);
         $this->assertLessThanOrEqual(155, mb_strlen(html_entity_decode($m[1])));
-        preg_match('/<title>(.*?) \| হাতপাখা<\/title>/', $this->get('/bengali-baby-names/')->getContent(), $t);
-        $this->assertLessThanOrEqual(60, mb_strlen($t[1]));
+        preg_match('/<title>(.*?)<\/title>/', $this->get('/bengali-baby-names/')->getContent(), $t);
+        $this->assertLessThanOrEqual(60, mb_strlen(html_entity_decode($t[1])));
+        $this->assertStringNotContainsString('হাতপাখা', $t[1]);   // D482
     }
 
     public function test_the_hub_lists_only_live_letters_and_is_linked(): void

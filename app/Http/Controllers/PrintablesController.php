@@ -41,7 +41,9 @@ class PrintablesController extends Controller
         return $this->tool('printable-calendar', $year.' Printable Calendar with US Holidays (Free PDF)',
             'Free printable '.$year.' calendar with US federal holidays: the whole year on one page or a page per month. Letter or A4, Sunday or Monday start. No sign-up.',
             ['year' => $year, 'days' => UsHolidays::byDay($year), 'federal' => UsHolidays::federal($year)],
-            address: 'printable-calendar-'.$year, crumb: (string) $year, faq: fn (array $faq) => [...$faq, ...self::yearFacts($year)]);   // /printable-calendar/ names the year page as the original
+            address: 'printable-calendar-'.$year, crumb: (string) $year, faq: fn (array $faq) => [...$faq, ...self::yearFacts($year)],
+            // D482: the year's twelve month pages, as the page lists them
+            list: array_map(fn ($p) => ['name' => \Carbon\CarbonImmutable::create($p[0], $p[1], 1)->format('F Y').' calendar', 'url' => Printables::url($p[2])], array_values(array_filter(Printables::monthPages(), fn ($p) => $p[0] === $year))));   // /printable-calendar/ names the year page as the original
     }
 
     /**
@@ -65,7 +67,7 @@ class PrintablesController extends Controller
         $pages = Printables::monthPages();
 
         return $this->tool('printable-calendar', $name.' Calendar Printable with Holidays (Free PDF)',
-            'Free printable '.$name.' calendar: one page with room to write in every day, US federal holidays marked. Letter or A4, Sunday or Monday start. No sign-up.',
+            'Free printable '.$name.' calendar: one page with room to write, US federal holidays marked. Letter or A4, Sunday or Monday start. No sign-up.',
             ['year' => $year, 'month' => $month, 'name' => $name, 'first' => $first, 'days' => $days, 'federal' => $federal, 'other' => $other, 'festivals' => $festivals,
                 'prev' => $pages[$at - 1] ?? null, 'next' => $pages[$at + 1] ?? null],
             address: Printables::monthSlug($year, $month), crumb: $name, view: 'printables.month-calendar',
@@ -275,7 +277,7 @@ class PrintablesController extends Controller
      * A tool page: the view printables/{slug}.blade.php with its steps, questions and the page's structured data.
      * $address is the page's own address when it differs from the tool's (a year page); $crumb its last breadcrumb.
      */
-    private function tool(string $slug, string $title, string $description, array $data = [], ?string $address = null, ?string $crumb = null, ?\Closure $faq = null, ?string $view = null)
+    private function tool(string $slug, string $title, string $description, array $data = [], ?string $address = null, ?string $crumb = null, ?\Closure $faq = null, ?string $view = null, array $list = [])
     {
         $t = Printables::LIST[$slug];
         $url = Printables::url($address ?? $slug);
@@ -286,8 +288,9 @@ class PrintablesController extends Controller
         $card = 'images/og/printable-'.$slug.'.jpg';   // the tool's own share picture, when one is drawn
         // a page of the children's section (the bar lights Kids on it) says so in its trail too
         $kids = in_array($slug, ['word-search-maker', 'name-tracing-worksheet'], true) ? [['Kids', \App\Support\KidsHub::url()]] : [];
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ...$kids, [$t['short'], Printables::url($slug)]];
-        if ($crumb !== null) {
+        // D482: the trail links the indexed page (this year's calendar or holiday list), never the address that redirects or names another as its original
+        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ...$kids, [$t['short'], Printables::link($slug)]];
+        if ($crumb !== null && $url !== Printables::link($slug)) {
             $crumbs[] = [$crumb, $url];
         }
         $seo = new Seo(title: $title, description: $description, canonical: $url, usa: true,
@@ -296,6 +299,7 @@ class PrintablesController extends Controller
                 JsonLd::breadcrumbs($crumbs),
                 JsonLd::webApp($t['name'], $url, $t['what'], '', 'en'),
                 $c['faq'] ? JsonLd::faq($c['faq']) : null,
+                JsonLd::itemList($list, $title),
             ])));
         $this->english();
 

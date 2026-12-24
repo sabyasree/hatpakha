@@ -162,8 +162,8 @@ class LearnController extends Controller
     {
         $url = LearnCourse::url('english');
         $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'How to Read Bengali: Free Guide and Course for Kids',
-            description: 'How Bengali writing works and how every letter sounds, compared with English. Then a free, step-by-step course with English instructions. For parents and adult learners.',
-            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', $url]])), JsonLd::learningResource('How to read Bengali: a beginner\'s guide', $url, 'Bengali script and pronunciation for English speakers', 'How Bengali writing works and how every letter sounds, compared with English.', 'en')]);
+            description: 'How Bengali writing works and how every letter sounds, compared with English, then a free step-by-step course. For parents and adult learners.',
+            usa: true, jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', $url]])), JsonLd::learningResource('How to read Bengali: a beginner\'s guide', $url, 'Bengali script and pronunciation for English speakers', 'How Bengali writing works and how every letter sounds, compared with English.', 'en')]);
         Ads::allow();
 
         return view('learn.english', ['sounds' => LearnCourse::data()['sounds_en'], 'units' => LearnCourse::units(), 'seo' => $seo]);
@@ -175,7 +175,7 @@ class LearnController extends Controller
         $url = LearnCourse::url('numbers');
         $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'Bengali Numbers 1 to 100: Digits, Words and How to Say Them',
             description: 'Every Bengali number from 1 to 100: the digit (১, ২, ৩…), the word, and how it sounds, with the Bangladesh forms where they differ. Free and printable.',
-            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Numbers 1 to 100', $url]])),
+            usa: true, jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Numbers 1 to 100', $url]])),
                 JsonLd::learningResource('Bengali numbers 1 to 100', $url, 'Bengali numerals and number words', 'Every Bengali number from 1 to 100: digit, word and pronunciation.', 'en')]);
         Ads::allow();
 
@@ -187,8 +187,8 @@ class LearnController extends Controller
     {
         $url = LearnCourse::url('phrases');
         $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'Basic Bengali Phrases: Hello, Thank You and Everyday Words',
-            description: 'Everyday Bengali phrases with how to say them: hello, how are you, thank you, my name is, and the little customs behind them. West Bengal and Bangladesh forms.',
-            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Everyday phrases', $url]])),
+            description: 'Everyday Bengali phrases and how to say them: hello, how are you, thank you, my name is, and the customs behind them. West Bengal and Bangladesh forms.',
+            usa: true, jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Everyday phrases', $url]])),
                 JsonLd::learningResource('Basic Bengali phrases', $url, 'Everyday spoken Bengali', 'Everyday Bengali phrases with pronunciation and notes.', 'en')]);
         Ads::allow();
 
@@ -201,8 +201,9 @@ class LearnController extends Controller
         $url = BengaliWords::url();
         $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: 'Bengali Words by Topic: Free Vocabulary Lists',
             description: 'Learn Bengali words by topic: days of the week, months, colours, family members, body parts, fruits, animals, food and more, with how to say each word.',
-            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Bengali words', $url]])),
-                JsonLd::learningResource('Bengali words by topic', $url, 'Bengali vocabulary', 'Bengali vocabulary lists by topic, with pronunciation for English speakers.', 'en')]);
+            usa: true, jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Bengali words', $url]])),
+                JsonLd::learningResource('Bengali words by topic', $url, 'Bengali vocabulary', 'Bengali vocabulary lists by topic, with pronunciation for English speakers.', 'en'),
+                ...array_filter([JsonLd::itemList(array_map(fn ($s) => ['name' => BengaliWords::TOPICS[$s]['h1'], 'url' => BengaliWords::url($s)], array_keys(BengaliWords::TOPICS)), 'Bengali words by topic')])]);   // D482
         Ads::allow();
 
         return view('learn.words', ['seo' => $seo]);
@@ -214,7 +215,7 @@ class LearnController extends Controller
         $t = BengaliWords::TOPICS[$topic] ?? abort(404);
         $url = BengaliWords::url($topic);
         $seo = new Seo(image: asset('images/og/card-learn.jpg'), title: $t['title'], description: $t['description'],
-            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Bengali words', BengaliWords::url()], [$t['name'], $url]])),
+            usa: true, jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Bengali words', BengaliWords::url()], [$t['name'], $url]])),
                 JsonLd::learningResource($t['h1'], $url, 'Bengali vocabulary: '.strtolower($t['name']), $t['description'], 'en')]);
         Ads::allow();
 
@@ -239,8 +240,8 @@ class LearnController extends Controller
     {
         $url = LearnCourse::url('alphabet-chart');
         $seo = new Seo(image: self::preview('chart-alphabet-english') ?? asset('images/og/card-learn.jpg'), title: 'Bengali Alphabet Chart with English Pronunciation (Free PDF)',
-            description: 'Every Bengali letter with its English reading and how it sounds: vowels, consonants and vowel signs (kar). Free printable PDF, US Letter and A4, colour or black and white.',
-            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Alphabet chart', $url]])),
+            description: 'Every Bengali letter with its English reading and sound: vowels, consonants and vowel signs (kar). Free PDF, US Letter and A4, colour or black and white.',
+            usa: true, jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Alphabet chart', $url]])),
                 JsonLd::learningResource('Bengali alphabet chart with English pronunciation', $url, 'The Bengali alphabet and its pronunciation', 'Every Bengali letter with its English reading and how it sounds, as a printable chart.', 'en')]);
         Ads::allow();
 
@@ -253,7 +254,7 @@ class LearnController extends Controller
         $url = LearnCourse::url('flashcards');
         $seo = new Seo(image: self::preview('chart-flashcards') ?? asset('images/og/card-learn.jpg'), title: 'Bengali Alphabet Flashcards: Printable PDF',
             description: 'Free Bengali alphabet flashcards to print and cut: each letter big, with a word, its picture, its English meaning and how to say it. US Letter and A4.',
-            lang: 'en', jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Flashcards', $url]])),
+            usa: true, jsonLd: [JsonLd::breadcrumbs(self::crumbs([['Learn Bengali (English)', LearnCourse::url('english')], ['Flashcards', $url]])),
                 JsonLd::learningResource('Bengali alphabet flashcards', $url, 'The Bengali alphabet', 'Printable Bengali alphabet flashcards with a word, picture, meaning and pronunciation for each letter.', 'en')]);
         Ads::allow();
 

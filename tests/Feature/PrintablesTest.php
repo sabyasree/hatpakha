@@ -30,7 +30,7 @@ class PrintablesTest extends TestCase
     {
         $html = $this->get('/free-printables/')->assertOk()->getContent();
         $this->assertStringContainsString('<html lang="en">', $html);
-        $this->assertStringContainsString('<title>Free Printables &amp; Calculators: Calendars, GPA, Worksheets | Hatpakha</title>', $html);
+        $this->assertStringContainsString('<title>Free Printables &amp; Calculators: Calendars, GPA, Worksheets</title>', $html);
         $this->assertStringContainsString('content="en_US"', $html);
         foreach (array_keys(Printables::LIST) as $slug) {
             $this->assertStringContainsString($slug === 'federal-holidays' ? url('/federal-holidays-2027').'/' : url('/'.$slug).'/', $html, $slug);

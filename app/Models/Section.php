@@ -101,8 +101,8 @@ class Section extends Model
     /** Every active section, for the "বিভাগ" menu on phones (mobile UX review). */
     public static function allLinks(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('sections.all', 600, fn () => self::ownEntry()->withPieces()
-            ->orderBy('sort')->get()->map(fn (self $s) => [$s->name_bn, $s->url()])->all());
+        return self::onThisHost(\Illuminate\Support\Facades\Cache::remember('sections.all', 600, fn () => self::ownEntry()->withPieces()
+            ->orderBy('sort')->get()->map(fn (self $s) => [$s->name_bn, \App\Support\Url::path($s->url())])->all()));
     }
 
     /** C5: the sections a search can be narrowed to, slug => name (scalars only, D18). */
@@ -112,31 +112,40 @@ class Section extends Model
             ->withPieces()->orderBy('sort')->pluck('name_bn', 'slug')->all());
     }
 
+    /**
+     * D482: the cache keeps paths only; the host is put on here, at each request (a cached whole address carried the host
+     * of the request that filled the cache to every page). @param list<array> $links each [name, path, …]
+     */
+    private static function onThisHost(array $links): array
+    {
+        return array_map(fn (array $l) => [$l[0], \App\Support\Url::here((string) $l[1]), ...array_slice($l, 2)], $links);
+    }
+
     public static function navLinks(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('sections.nav', 600, fn () => self::ownEntry()->orderBy('sort')->limit(6)->get()
-            ->map(fn (self $s) => [$s->name_bn, $s->url()])->all());
+        return self::onThisHost(\Illuminate\Support\Facades\Cache::remember('sections.nav', 600, fn () => self::ownEntry()->orderBy('sort')->limit(6)->get()
+            ->map(fn (self $s) => [$s->name_bn, \App\Support\Url::path($s->url())])->all()));
     }
 
     /**
      * The site menu (D95, UX review): the top bar's chosen sections, and every section grouped by kind for the
      * "সব বিভাগ" panel and the phone menu. English is an ordinary section in "আরও" (owner, 2026-11-07).
-     * Every active section is shown, new empty ones too: their page invites writers (owner, D96). Plain arrays, cached 10 minutes.
+     * Every active section is shown, new empty ones too: their page invites writers (owner, D96). Plain arrays, cached 10 minutes as paths (D482): the host is added at each request.
      * Each link is [name, url, lang].
      *
      * @return array{top: list<array{0:string,1:string,2:string}>, groups: list<array{label:string, links: list<array{0:string,1:string,2:string}>}>}
      */
     public static function menu(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('sections.menu.v2', 600, function () {
+        $menu = \Illuminate\Support\Facades\Cache::remember('sections.menu.v2', 600, function () {
             $live = self::ownEntry()->orderBy('sort')->get();   // the kinds of English writing sit under the one English entry
-            $link = fn (self $s) => [$s->name_bn, $s->slug === 'dharabahik' ? \App\Support\Url::to('/dharabahik') : $s->url(), \App\Support\EnglishMenu::isEnglishSection($s->slug) ? 'en' : 'bn'];   // D108
+            $link = fn (self $s) => [$s->name_bn, $s->slug === 'dharabahik' ? '/dharabahik/' : \App\Support\Url::path($s->url()), \App\Support\EnglishMenu::isEnglishSection($s->slug) ? 'en' : 'bn'];   // D108
             $groups = [];
             foreach (self::GROUPS as $key => $label) {
                 $links = $live->where('nav_group', $key)->map($link)->values()->all();
                 if ($key === 'kids' && $links) {
-                    $links[] = ['বর্ণমালা', \App\Support\Url::to('/bornomala'), 'bn'];   // D101
-                    $links[] = ['ছোটদের ছাপার পাতা (ইংরেজিতে)', \App\Support\KidsHub::url(), 'bn'];   // the English children's section, named in Bengali (UX review 2026-12-22)
+                    $links[] = ['বর্ণমালা', '/bornomala/', 'bn'];   // D101
+                    $links[] = ['ছোটদের ছাপার পাতা (ইংরেজিতে)', \App\Support\Url::path(\App\Support\KidsHub::url()), 'bn'];   // the English children's section, named in Bengali (UX review 2026-12-22)
                 }
                 if ($links) {
                     $groups[] = ['label' => $label, 'links' => $links];
@@ -145,5 +154,7 @@ class Section extends Model
 
             return ['top' => $live->where('in_top_bar', true)->take(5)->map($link)->values()->all(), 'groups' => $groups];
         });
+
+        return ['top' => self::onThisHost($menu['top']), 'groups' => array_map(fn (array $g) => ['label' => $g['label'], 'links' => self::onThisHost($g['links'])], $menu['groups'])];
     }
 }

@@ -54,7 +54,9 @@ class BanglaCalendarController extends Controller
         // timeless: Google keeps a snippet for days (SEO review)
         $seo = new Seo(image: asset('images/og/card-calendar.jpg'), title: $title,
             description: 'আজ বাংলা কত তারিখ: পশ্চিমবঙ্গ আর বাংলাদেশের বাংলা ক্যালেন্ডার পাশাপাশি, মাস, ঋতু আর পুজো-পার্বণ। Bangla calendar '.$bd[0].' ('.($bd[0] + 593).'-'.substr((string) ($bd[0] + 594), 2).').',
-            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], ['বাংলা ক্যালেন্ডার', BanglaDate::url()]])]);
+            jsonLd: array_values(array_filter([JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['জেনে রাখুন', Url::to('/janun')], ['বাংলা ক্যালেন্ডার', BanglaDate::url()]]),
+                // D482: the years that have a page
+                JsonLd::itemList(array_map(fn ($yr) => ['name' => 'বাংলা ক্যালেন্ডার '.Bn::num((string) $yr), 'url' => BanglaDate::url($yr)], range(self::FIRST_YEAR, $bd[0] + 1)), 'বাংলা ক্যালেন্ডার')])));
         Ads::allow();
 
         $tithi = \App\Models\TithiDay::where('status', 'verified')->whereDate('day', $d->toDateString())->first();
@@ -115,9 +117,9 @@ class BanglaCalendarController extends Controller
     public static function nextFestival(): ?array
     {
         // cached for a quarter of an hour, scalars only (D18): the home page and the calendar ask on every visit (code review)
-        $c = cache()->remember('janun:next:'.self::today()->toDateString(), 900, fn () => ($n = self::nextFestivalNow()) ? [$n[0], $n[1]->toDateString(), $n[2]] : false);
+        $c = cache()->remember('janun:next:'.self::today()->toDateString(), 900, fn () => ($n = self::nextFestivalNow()) ? [$n[0], $n[1]->toDateString(), Url::path((string) $n[2])] : false);
 
-        return $c ? [$c[0], CarbonImmutable::parse($c[1]), $c[2]] : null;
+        return $c ? [$c[0], CarbonImmutable::parse($c[1]), Url::here((string) $c[2])] : null;   // D482: the cache keeps the path
     }
 
     private static function nextFestivalNow(): ?array

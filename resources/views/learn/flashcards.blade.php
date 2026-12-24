@@ -20,8 +20,8 @@
             @if ($img = $L::preview('chart-flashcards'))<img src="{{ $img }}" alt="Bengali alphabet flashcards, printable PDF: the first page" width="794" height="1000" loading="lazy" class="mt-2 h-auto w-full max-w-60 rounded-lg border border-rule">@endif
             <p class="mt-1 text-base text-ink2">12 cards a page, with cut lines. Card stock or thick paper lasts longest; they print fine in black and white too.</p>
             <div class="mt-3 flex flex-wrap gap-2">
-                <a href="{{ $C::url('pdf/chart-flashcards-letter') }}" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">US Letter PDF</a>
-                <a href="{{ $C::url('pdf/chart-flashcards-a4') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">A4 PDF</a>
+                <a href="{{ $C::url('pdf/chart-flashcards-letter') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">US Letter PDF</a>
+                <a href="{{ $C::url('pdf/chart-flashcards-a4') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">A4 PDF</a>
             </div>
             <p class="mt-3 text-base">Or <a href="{{ $C::url('charts/flashcards/print').'?size=letter' }}" class="inline-flex min-h-11 items-center font-bold underline">open the print page</a> and print straight from your browser.</p>
         </section>

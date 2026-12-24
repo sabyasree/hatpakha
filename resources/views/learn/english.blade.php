@@ -25,7 +25,8 @@
             <a href="{{ $C::url('numbers') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Numbers 1 to 100</a>
             <a href="{{ $C::url('phrases') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Everyday phrases</a>
             <a href="{{ \App\Support\BengaliWords::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali words by topic</a>
-            <a href="{{ \App\Support\FestivalEnglish::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali festivals</a>
+            {{-- D482: /festivals/ exists only while a festival page is live; never a link to a page that is not there --}}
+            @if (\App\Support\FestivalPlan::livePages()->isNotEmpty())<a href="{{ \App\Support\FestivalEnglish::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali festivals</a>@endif
             @if (\App\Support\NameEnglish::pages()->isNotEmpty())<a href="{{ \App\Support\NameEnglish::url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">Bengali baby names</a>@endif
         </div>
 

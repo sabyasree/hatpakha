@@ -135,7 +135,7 @@ class KidsLearningTest extends TestCase
             $html = $this->get('/'.$slug.'/')->assertOk()->getContent();
             $this->get('/'.$slug)->assertStatus(301)->assertRedirect(url('/'.$slug).'/');
             $this->assertStringContainsString('<html lang="en">', $html, $slug);
-            $this->assertStringContainsString('<title>'.e($p['title']).' | Hatpakha</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($p['title'])).'</title>', $html, $slug);
             $this->assertStringContainsString('<meta name="description" content="'.e($p['description']).'"', $html, $slug);
             $this->assertStringContainsString('<link rel="canonical" href="'.url('/'.$slug).'/"', $html, $slug);
             $this->assertSame(1, substr_count($html, '<h1'), $slug);

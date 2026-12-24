@@ -57,7 +57,7 @@ class PuzzlePagesTest extends TestCase
             $this->get('/'.$slug)->assertStatus(301)->assertRedirect(url('/'.$slug).'/');
             $this->assertStringContainsString('<html lang="en">', $html, $slug);
             $this->assertStringContainsString('content="en_US"', $html, $slug);
-            $this->assertStringContainsString('<title>'.e($w['title']).' | Hatpakha</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($w['title'])).'</title>', $html, $slug);
             $this->assertStringContainsString('<meta name="description" content="'.e($w['description']).'"', $html, $slug);
             $this->assertLessThanOrEqual(60, mb_strlen($w['title']), $slug);
             $this->assertLessThanOrEqual(155, mb_strlen($w['description']), $slug);

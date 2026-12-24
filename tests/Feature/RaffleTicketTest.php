@@ -20,7 +20,7 @@ class RaffleTicketTest extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertStringContainsString('<html lang="en">', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/'.self::SLUG).'/"', $html);
-        $this->assertStringContainsString('<title>'.e($words['title']).' | Hatpakha</title>', $html);
+        $this->assertStringContainsString('<title>'.e($this->titleEn($words['title'])).'</title>', $html);
         $this->assertLessThanOrEqual(60, mb_strlen($words['title']));
         $this->assertLessThanOrEqual(155, mb_strlen($words['description']));
         $this->assertStringContainsString('content="'.e($words['description']).'"', $html);

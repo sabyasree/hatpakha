@@ -239,7 +239,7 @@ final class EnglishMenu
                 ...(self::KIDS_HOME && self::live(self::KIDS_HOME) ? [['Kids printables', Url::to(self::KIDS_HOME), trim(self::KIDS_HOME, '/')]] : []),
                 ...self::open([['Coloring pages', '/coloring-pages']], 1),
                 ['Bingo cards', Printables::url('bingo-card-generator'), 'bingo-card-generator'],
-                ['Printable calendar', Printables::url('printable-calendar'), 'printable-calendar'],
+                ['Printable calendar', Printables::link('printable-calendar'), 'printable-calendar'],
             ]],
         ];
     }
@@ -285,7 +285,7 @@ final class EnglishMenu
 
                 return [...$home, ...array_map(fn ($l) => [$l[0], $l[1]], self::open(self::KIDS_FOOT, self::KIDS_FOOT_MAX - count($home)))];
             })(),
-            'Calendars and school' => [['Printable calendar', $P::url('printable-calendar')], ['Federal holidays', $P::link('federal-holidays')], ['High school GPA', $P::url('high-school-gpa-calculator')],
+            'Calendars and school' => [['Printable calendar', $P::link('printable-calendar')], ['Federal holidays', $P::link('federal-holidays')], ['High school GPA', $P::url('high-school-gpa-calculator')],
                 ['College GPA', $P::url('college-gpa-calculator')], ['Final grade calculator', $P::url('final-grade-calculator')], ['Classic poems and stories', $P::url('classic-poems-and-stories')]],
             'Hatpakha' => [['Hatpakha in English', self::englishHome()], ['Tagore\'s Gitanjali', Gitanjali::url()], ['Learn Bengali', $U('/janun/learn-bengali/english')],
                 ['Your name in Bengali', $U('/your-name-in-bengali')], ['Bengali writing tools', Tools::url()], ['Contact us', $U('/contact-us')]],
