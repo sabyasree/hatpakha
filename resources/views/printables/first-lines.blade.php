@@ -17,7 +17,7 @@
     <article class="tl-page fl-page" data-tool="first-lines" lang="en">
         @include('printables.partials.head', ['h1' => $daily ? 'First Lines' : 'First Lines No. '.$no, 'h1More' => $daily ? 'Guess the Classic Book from Its Opening Line' : 'The line of '.$p['date']->format('F j, Y'),
             'lead' => $daily
-                ? 'One opening line a day. Name the book in five guesses; each miss brings a clue. Free, no sign-up, the same line for everyone.'
+                ? 'One opening line a day. Name the book in five guesses; each miss brings a clue. Free, no sign-up needed, the same line for everyone.'
                 : 'A past puzzle from the daily game. Name the book in five guesses; each miss brings a clue.'])
 
         <section class="fl-game" data-fl data-no="{{ $no }}" data-daily="{{ $daily ? '1' : '0' }}" data-epoch="{{ $FL::data()['epoch'] }}" data-max="{{ $FL::GUESSES }}"

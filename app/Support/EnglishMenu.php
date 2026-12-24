@@ -21,17 +21,23 @@ final class EnglishMenu
     public const KIDS_HOME = '/kids';
 
     /**
-     * The Kids menu after "Everything for kids", strongest entry points first: [name, path]. A page that does not open
-     * today is left out (live()), and the menu is cut at KIDS_MAX links, so the later ones are stand-ins.
+     * The Kids menu (UX review 2026-12-24, D484): after "Everything for kids", three short groups instead of one list cut
+     * at ten links (which hid the puzzles and the charts): [heading => [[name, path], …]]. A path may carry a fragment
+     * (a place or a filter on /kids/). A page that does not open today is left out (live()).
      */
-    private const KIDS_LINKS = [
-        ['Coloring pages', '/coloring-pages'], ['Alphabet tracing', '/alphabet-tracing-worksheets'], ['Number tracing', '/number-tracing-worksheets'],
-        ['Preschool worksheets', '/preschool-worksheets'], ['Kindergarten worksheets', '/kindergarten-worksheets'], ['Math worksheets', '/math-worksheets-for-kids'],
-        ['Reward charts', '/reward-chart-printable'], ['Dot to dot', '/dot-to-dot-printables'], ['Activity packs', '/printable-activities'],
-        ['Color by number', '/color-by-number'], ['Printable mazes', '/printable-mazes'], ['Name tracing worksheets', '/name-tracing-worksheet'],
+    private const KIDS_GROUPS = [
+        'By age' => [
+            ['Toddler', '/toddler-activities-printable'], ['Preschool', '/preschool-worksheets'], ['Pre-K', '/pre-k-worksheets'],
+            ['Kindergarten', '/kindergarten-worksheets'], ['First grade', '/first-grade-worksheets'], ['India: Nursery to Class 1', '/kids#ages'],
+        ],
+        'By kind' => [
+            ['Coloring pages', '/coloring-pages'], ['Tracing worksheets', '/tracing-worksheets'], ['Math worksheets', '/math-worksheets-for-kids'], ['Printable mazes', '/printable-mazes'],
+            ['Dot to dot', '/dot-to-dot-printables'], ['Color by number', '/color-by-number'], ['Activity packs', '/printable-activities'],
+        ],
+        'Make your own' => [
+            ['Name tracing', '/name-tracing-worksheet'], ['Reward charts', '/reward-chart-printable'], ['Certificates', '/certificate-maker-for-kids'], ['All charts and makers', '/kids#type=makers'],
+        ],
     ];
-
-    private const KIDS_MAX = 10;
 
     /**
      * The footer's "Kids and classroom" column after "Everything for kids" (UX review 2026-12-22: the families a parent
@@ -43,11 +49,12 @@ final class EnglishMenu
         ['Coloring pages', '/coloring-pages'], ['Tracing worksheets', '/tracing-worksheets'], ['Math worksheets', '/math-worksheets-for-kids'],
         ['Reward charts', '/reward-chart-printable'], ['Activity packs', '/printable-activities'], ['Preschool worksheets', '/preschool-worksheets'],
         ['Printable mazes', '/printable-mazes'], ['Color by number', '/color-by-number'],   // these two keep their place on every English page (PuzzlePagesTest)
+        ['Word scramble maker', '/word-scramble-maker'], ['Charts and certificates', '/kids#type=makers'],   // D484: in no menu before
         ['Kindergarten worksheets', '/kindergarten-worksheets'], ['Teacher printables', '/teacher-printables'], ['Name tracing worksheets', '/name-tracing-worksheet'],
     ];
 
     /** The most links the footer's Kids column may hold, "Everything for kids" counted. */
-    public const KIDS_FOOT_MAX = 9;
+    public const KIDS_FOOT_MAX = 12;
 
     /**
      * Where English writing lives. The front door is the English home page /english/ (App\Support\EnglishHome, owner
@@ -76,7 +83,8 @@ final class EnglishMenu
     /** Does this path open a page of its own today? A hub of the children's section is a page only once it has enough in it. */
     public static function live(string $path): bool
     {
-        $slug = trim($path, '/');
+        $slug = trim((string) strtok($path, '#'), '/');   // a fragment names a place or a filter on the page
+        $path = '/'.$slug;
 
         return (bool) rescue(fn () => isset(KidsHub::HUBS[$slug]) ? KidsHub::hub($slug) !== null : KidsHub::live(Url::to($path)), false, false);
     }
@@ -87,7 +95,8 @@ final class EnglishMenu
         $out = [];
         foreach ($list as [$name, $path]) {
             if (count($out) < $max && self::live($path)) {
-                $out[] = [$name, Url::to($path), trim($path, '/')];
+                [$bare, $at] = [...explode('#', $path, 2), null];
+                $out[] = [$name, Url::to($bare).($at !== null ? '#'.$at : ''), $at !== null ? null : trim($bare, '/')];
             }
         }
 
@@ -104,31 +113,37 @@ final class EnglishMenu
         $tool = fn (string $slug, ?string $name = null) => [$name ?? $P::LIST[$slug]['short'], $P::link($slug), $slug];
         $hub = fn (string $group) => $P::url().'#g-'.\Illuminate\Support\Str::slug($group);
         $home = self::KIDS_HOME && self::live(self::KIDS_HOME) ? Url::to(self::KIDS_HOME) : null;
-        $kids = [...($home ? [['Everything for kids', $home, trim(self::KIDS_HOME, '/')]] : []), ...self::open(self::KIDS_LINKS, self::KIDS_MAX - ($home ? 1 : 0))];
+        // the Kids panel: its first link, then the groups that have something to show
+        $kidsGroups = array_filter(array_map(fn (array $list) => self::open($list, count($list)), self::KIDS_GROUPS));
+        $kidsFirst = $home ? [['Everything for kids', $home, trim(self::KIDS_HOME, '/')]] : [];
         $teachers = self::open([['Teacher printables', '/teacher-printables']], 1);
+        $coloring = self::live('/'.ColoringPages::HUB) ? ['coloring' => ['label' => 'Coloring', 'href' => ColoringPages::url(), 'slug' => ColoringPages::HUB]] : [];
 
         return [
             'all' => ['label' => 'All printables', 'href' => $P::url(), 'slug' => null],
-            'bingo' => ['label' => 'Bingo', 'href' => $P::link('bingo-card-generator'), 'links' => [
+            'kids' => ['label' => 'Kids', 'href' => $home ?? ActivityPacks::url(), 'links' => [...$kidsFirst, ...array_merge(...array_values($kidsGroups))],
+                'groups' => [...($kidsFirst ? [[null, $kidsFirst]] : []), ...array_map(fn ($h, $l) => [$h, $l], array_keys($kidsGroups), $kidsGroups)]],
+            ...$coloring,   // the largest family, with pictures: a link of its own
+            'bingo' => ['label' => 'Bingo & party', 'href' => $P::link('bingo-card-generator'), 'links' => [
                 $tool('bingo-card-generator', 'Bingo card generator'), $tool('bridal-shower-bingo'), $tool('baby-shower-bingo'), $tool('christmas-bingo'),
                 $tool('classroom-bingo'), $tool('music-bingo'), $tool('human-bingo'),
                 ['Holiday bingo: all themes', $hub('Holidays and seasons'), null], ['Party bingo: all themes', $hub('Parties and gatherings'), null],
                 ['South Asian celebrations', $hub('South Asian celebrations'), null],
-            ]],
-            'kids' => ['label' => 'Kids', 'href' => $home ?? ActivityPacks::url(), 'links' => $kids],
-            'events' => ['label' => 'Events & everyday', 'href' => $hub('Events'), 'links' => [
-                $tool('raffle-ticket-generator', 'Raffle tickets'), $tool('seating-chart-maker', 'Seating chart maker'), $tool('passport-photo-2x2'),
+                $tool('raffle-ticket-generator', 'Raffle tickets'), $tool('seating-chart-maker', 'Seating chart maker'),
             ]],
             'calendars' => ['label' => 'Calendars', 'href' => $P::link('printable-calendar'), 'links' => [
                 $tool('printable-calendar'),
                 ...array_map(fn ($y) => [$y.' calendar', $P::url('printable-calendar-'.$y), 'printable-calendar-'.$y], $P::YEARS),
                 [$P::calendarYear().' federal holidays', $P::link('federal-holidays'), 'federal-holidays'],
             ]],
-            'school' => ['label' => 'School', 'href' => $hub('School'), 'links' => [
-                $tool('high-school-gpa-calculator'), $tool('college-gpa-calculator'), $tool('final-grade-calculator', 'Final grade calculator'),
-                ...$teachers, $tool('classic-poems-and-stories', 'Classic poems and stories'), ['Tagore\'s Gitanjali', Gitanjali::url(), null],
+            'school' => ['label' => 'Teachers & school', 'href' => $teachers ? $teachers[0][1] : $hub('School'), 'links' => [
+                ...$teachers, $tool('high-school-gpa-calculator'), $tool('college-gpa-calculator'), $tool('final-grade-calculator', 'Final grade calculator'),
+                $tool('classic-poems-and-stories', 'Classic poems and stories'), ['Tagore\'s Gitanjali', Gitanjali::url(), null],
             ]],
-            'first-lines' => ['label' => 'First Lines', 'href' => $P::link('first-lines'), 'slug' => 'first-lines'],
+            // a daily game and a photo tool are not families of printables; and the way from a printable to the magazine
+            'more' => ['label' => 'More', 'href' => $P::link('first-lines'), 'links' => [
+                $tool('first-lines', 'First Lines'), $tool('passport-photo-2x2'), ['Hatpakha in English', self::englishHome(), null], ['Bengali magazine', url('/').'/', null],
+            ]],
         ];
     }
 
@@ -147,8 +162,14 @@ final class EnglishMenu
             in_array($slug, Classics::slugs(), true) => 'classic-poems-and-stories',
             default => $slug,
         };
-        foreach (self::bar() as $key => $item) {
-            if (($item['slug'] ?? false) === $mark || in_array($mark, array_column($item['links'] ?? [], 2), true)) {
+        $bar = self::bar();
+        foreach ($bar as $key => $item) {   // a top item that is this page's own link first (Coloring), then the menus
+            if (($item['slug'] ?? false) === $mark) {
+                return [$key, $mark];
+            }
+        }
+        foreach ($bar as $key => $item) {
+            if (in_array($mark, array_column($item['links'] ?? [], 2), true)) {
                 return [$key, $mark];
             }
         }
@@ -156,7 +177,7 @@ final class EnglishMenu
             return ['bingo', null];
         }
         if (in_array($slug, self::schoolSlugs(), true)) {
-            return ['school', in_array('teacher-printables', array_column(self::bar()['school']['links'], 2), true) ? 'teacher-printables' : null];
+            return ['school', in_array('teacher-printables', array_column($bar['school']['links'], 2), true) ? 'teacher-printables' : null];
         }
         if (in_array($slug, self::kidsSlugs(), true)) {
             return ['kids', null];
@@ -242,6 +263,52 @@ final class EnglishMenu
                 ['Printable calendar', Printables::link('printable-calendar'), 'printable-calendar'],
             ]],
         ];
+    }
+
+    /**
+     * The phone's bottom bar on an English page (D484, UX review 2026-12-24): Printables · Kids · Coloring · Search · More.
+     * Each tab: ['label', 'href', 'icon' (SVG paths), 'on' ("page" on the tab's own page, "true" inside its family, or
+     * null), 'sheet' (the tab opens the More sheet)]. A family that is not a page today gives its place to the packs.
+     */
+    public static function phoneBar(): array
+    {
+        $r = request();
+        $on = fn (string $own, bool $inside = false) => $r->is($own) ? 'page' : ($inside ? 'true' : null);
+        $kids = self::KIDS_HOME && self::live(self::KIDS_HOME);
+        $coloring = self::live('/'.ColoringPages::HUB);
+
+        return [
+            ['label' => 'Printables', 'href' => Printables::url(), 'on' => $on(Printables::HUB), 'sheet' => false,
+                'icon' => '<path d="M7 9V3h10v6M7 17H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/>'],
+            ['label' => 'Kids', 'href' => $kids ? Url::to(self::KIDS_HOME) : ActivityPacks::url(), 'on' => $on($kids ? trim(self::KIDS_HOME, '/') : ActivityPacks::HUB), 'sheet' => false,
+                'icon' => '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'],
+            ['label' => $coloring ? 'Coloring' : 'Packs', 'href' => $coloring ? ColoringPages::url() : ActivityPacks::url(), 'on' => $on($coloring ? ColoringPages::HUB : ActivityPacks::HUB, $coloring && $r->is(ColoringPages::HUB.'/*')), 'sheet' => false,
+                'icon' => '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><path d="M12 21c-1.5 0-2-1-1.5-2s0-2.5 1.5-2.5h2.5"/>'],
+            ['label' => 'Search', 'href' => Url::to('/search').'?en=1', 'on' => $on('search'), 'sheet' => false,
+                'icon' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/>'],
+            ['label' => 'More', 'href' => '#more-sheet', 'on' => null, 'sheet' => true, 'icon' => '<path d="M4 6h16M4 12h16M4 18h16"/>'],
+        ];
+    }
+
+    /**
+     * The rows of the phone's English "More" sheet: what the bottom bar does not reach in one tap. The bar's other
+     * families as one row each (name, a line, address), then the links of its "More" item. [[name, line|null, address], …]
+     */
+    public static function phoneSheet(): array
+    {
+        $bar = self::bar();
+        $lines = ['bingo' => 'Bingo cards, raffle tickets, seating charts', 'calendars' => 'A year or a month to a page, US holidays', 'school' => 'Forms for teachers, grade calculators, study guides'];
+        $rows = [];
+        foreach ($lines as $key => $line) {
+            if (isset($bar[$key])) {
+                $rows[] = [$bar[$key]['label'], $line, $bar[$key]['href']];
+            }
+        }
+        foreach ($bar['more']['links'] ?? [] as [$name, $href]) {
+            $rows[] = [$name, ['First Lines' => 'A daily book game', 'Hatpakha in English' => 'Poems, stories and essays', 'Bengali magazine' => 'হাতপাখা: the home page'][$name] ?? null, $href];
+        }
+
+        return $rows;
     }
 
     /** The main page of each family of the children's section, in the order the printables' hub lists them. */

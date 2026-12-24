@@ -94,9 +94,11 @@
             </div>
 
             {{-- D433 (UX review): the free tools on the first screen of the sheet, not twelve rows down --}}
-            <div class="mt-2.5 grid grid-cols-2 gap-2" data-more-tools>
-                <a href="{{ \App\Support\Tools::url() }}" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['grid']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">{{ __('বাংলা টুলস') }}</span><span class="block text-xs font-bold text-ink2">{{ __('বিজয়, দরখাস্ত, টাইপিং') }}</span></span></a>
-                <a href="{{ \App\Support\Printables::url() }}" lang="en" class="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-navy bg-white px-3 py-2 hover:bg-peach-light">{!! $icon($I['print']) !!}<span class="min-w-0 leading-tight"><span class="block font-extrabold">Free printables</span><span class="block text-xs font-bold text-ink2">Kids worksheets, bingo, calendars</span></span></a>
+            {{-- D484 (UX review 2026-12-24): three tiles; the children's pages were three taps and two scrolls away, inside the closed "সব বিভাগ" list --}}
+            <div class="mt-2.5 grid grid-cols-3 gap-2" data-more-tools>
+                <a href="{{ \App\Support\Tools::url() }}" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-2xl border-2 border-navy bg-white px-2.5 py-2 hover:bg-peach-light"><span class="block font-extrabold leading-tight">{{ __('বাংলা টুলস') }}</span><span class="block text-xs font-bold leading-tight text-ink2">{{ __('বিজয়, দরখাস্ত, টাইপিং') }}</span></a>
+                <a href="{{ \App\Support\KidsHub::url() }}" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-2xl border-2 border-navy bg-white px-2.5 py-2 hover:bg-peach-light"><span class="block font-extrabold leading-tight">{{ __('ছোটদের ছাপার পাতা') }}</span><span class="block text-xs font-bold leading-tight text-ink2">{{ __('রং করা, লেখা, অঙ্ক') }}</span></a>
+                <a href="{{ \App\Support\Printables::url() }}" lang="en" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-2xl border-2 border-navy bg-white px-2.5 py-2 hover:bg-peach-light"><span class="block font-extrabold leading-tight">Free printables</span><span class="block text-xs font-bold leading-tight text-ink2">Bingo, calendars, kids</span></a>
             </div>
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>
@@ -114,7 +116,7 @@
             {!! $rowLink(Url::to('/archive'), 'archive', __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])) !!}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('লিখুন ও অংশ নিন') }}</p>
-            {!! $rowLink(Url::to('/adda'), 'chat', __('হাতপাখা আড্ডা'), __('সবাই পড়তে পারেন, লিখতে সাইন ইন')) !!}
+            {{-- D484: the adda has its tile above; its second row here is gone --}}
             {!! $rowLink(Url::to('/kolom'), 'note', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
             {!! $rowLink(Url::to('/submissions'), 'help', __('লেখা পাঠানোর নিয়ম'), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
             {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('হাতপাখায় কী কী আছে'), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
@@ -126,6 +128,9 @@
             {!! $rowLink(Url::to('/janun'), 'note', __('জেনে রাখুন'), __('মন্ত্র, প্রবাদ, বানান')) !!}
             {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')) !!}
             {!! $rowLink(Url::to('/poribar'), 'person', __('পরিবারের হাতপাখা'), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')) !!}
+            @if (\App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB)){!! $rowLink(\App\Support\ColoringPages::url(), 'star', __('রং করার পাতা'), __('ছোটদের জন্য, ছেপে রং করুন · ইংরেজিতে')) !!}@endif
+            {{-- D484: the English pages are a full row (they were a small link in the last line) --}}
+            <a href="{{ \App\Support\EnglishMenu::englishHome() }}" lang="en" class="{{ $row }}">{!! $icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">English pages<span class="block text-sm font-medium text-ink2">Poems, stories, Gitanjali, Learn Bengali</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
 
             <details class="mt-5 rounded-2xl border-2 border-navy px-3">
                 <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-extrabold [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>
@@ -133,6 +138,7 @@
                     <p class="pb-1 pt-2 text-sm font-extrabold text-ink2">{{ __($g['label']) }}</p>
                     <ul class="grid grid-cols-2 gap-1.5 pb-2">
                         @foreach ($g['links'] as [$name, $href, $lang])
+                            @continue(rtrim($href, '/') === rtrim(\App\Support\KidsHub::url(), '/'))   {{-- D484: it has its tile above --}}
                             <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="flex min-h-12 items-center rounded-xl border border-rule bg-white px-3 font-bold leading-tight hover:bg-peach-light">{{ $name }}</a></li>
                         @endforeach
                     </ul>
@@ -154,7 +160,10 @@
                 @auth
                     <form method="POST" action="{{ Url::to('/logout') }}" class="inline">@csrf<button class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('লগ আউট') }}</button></form><span aria-hidden="true">·</span>
                 @endauth
-                @include('partials.language-switch', ['class' => 'inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline'])<span aria-hidden="true">·</span>
+                {{-- D484: a guest on a public page has the "English pages" row above; the real switch stays for signed-in people and on the sign-in pages --}}
+                @if (auth()->check() || request()->is(...\App\Http\Middleware\SiteLocale::OWN_PAGES))
+                    @include('partials.language-switch', ['class' => 'inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline'])<span aria-hidden="true">·</span>
+                @endif
                 <a href="{{ Url::to('/contact-us') }}" class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('সাহায্য ও যোগাযোগ') }}</a><span data-app-link aria-hidden="true">·</span>
                 <a href="{{ Url::to('/app') }}" data-app-link class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('অ্যাপ ইনস্টল') }}</a>
             </p>

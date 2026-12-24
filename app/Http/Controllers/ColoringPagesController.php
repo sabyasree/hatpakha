@@ -54,8 +54,20 @@ class ColoringPagesController extends Controller
                 JsonLd::coloringCollection('Free Printable Coloring Pages for Kids', $url, 'Black-and-white coloring sheets to print, by theme and holiday.', $items),
                 JsonLd::faq(self::FAQ)]);
         $this->english();
+        // D484: what the hub's find box and age chips read, per listed set: the pictures' names, their age bands and the day the last one was approved
+        $facts = [];
+        foreach (\App\Models\ColoringPage::query()->approved()->whereIn('category', array_keys($listed))->get(['category', 'title', 'age_band', 'approved_at']) as $row) {
+            $f = &$facts[$row->category];
+            $f ??= ['names' => [], 'bands' => [], 'last' => null];
+            $f['names'][] = mb_strtolower((string) $row->title);
+            if ($row->age_band) {
+                $f['bands'][$row->age_band] = true;
+            }
+            $f['last'] = max($f['last'], $row->approved_at?->toDateString());
+            unset($f);
+        }
 
-        return view('coloring.hub', ['seo' => $seo, 'crumbs' => $crumbs, 'cats' => $cats, 'listed' => $listed, 'covers' => $covers,
+        return view('coloring.hub', ['seo' => $seo, 'crumbs' => $crumbs, 'cats' => $cats, 'listed' => $listed, 'covers' => $covers, 'facts' => $facts,
             'groups' => ColoringPages::groups(), 'seasonal' => ColoringPages::seasonal(), 'total' => array_sum($listed)]);
     }
 

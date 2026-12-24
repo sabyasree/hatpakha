@@ -23,15 +23,16 @@ class KidsHubController extends Controller
         $url = KidsHub::url();
         $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', $url]];
         $ages = KidsHub::ageRow();
-        $skills = KidsHub::bySkill();
-        $activities = KidsHub::byActivity();
-        $makers = KidsHub::makers();
-        $teachers = KidsHub::forTeachers();
+        // D484: one list, each page once (App\Support\PrintableCards::landing), and the packs as a row of links
+        $cards = \App\Support\PrintableCards::landing();
+        $packs = array_values(array_filter(KidsHub::catalogue(), fn ($it) => $it['source'] === 'pack'));
         $hubs = array_map(fn ($s) => ['name' => KidsHub::HUBS[$s][1], 'url' => KidsHub::url($s)], KidsHub::liveHubs());
-        // the list for search engines: the hubs first, then every page a tile leads to, each once, in the page's order
+        // the list for search engines: the hubs first, then every page a card or a pack's link leads to, each once, in the page's order
         $listed = [];
-        foreach ([...$hubs, ...array_merge(...array_values(array_map(fn ($g) => $g[1], $skills)) ?: [[]]), ...array_column($activities, 1), ...$makers, ...$teachers] as $it) {
-            $listed[$it['url']] ??= ['name' => $it['name'] ?? $it['title'], 'url' => $it['url']];
+        foreach ([...$hubs, ...array_map(fn ($c) => ['name' => $c['title'], 'url' => $c['url']], $cards), ...array_map(fn ($it) => ['name' => $it['title'], 'url' => $it['url']], $packs)] as $it) {
+            if (! str_contains($it['url'], '#')) {   // a card that leads to a place on another page is not a page of its own
+                $listed[$it['url']] ??= ['name' => $it['name'], 'url' => $it['url']];
+            }
         }
         $seo = new Seo(title: $w['title'], description: $w['description'], canonical: $url, usa: true, image: \App\Support\KidsPreviews::share(KidsHub::HOME) ?? asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::listPage($w['h1'], $url, $w['description'], array_values($listed)), JsonLd::faq($w['faq'])]);
@@ -39,8 +40,7 @@ class KidsHubController extends Controller
 
         return view('kids.home', [
             'seo' => $seo, 'crumbs' => $crumbs, 'w' => $w, 'ages' => $ages, 'season' => KidsHub::seasonal(now('America/New_York')),
-            'skills' => $skills, 'activities' => $activities, 'makers' => $makers, 'teachers' => $teachers, 'hubs' => $hubs,
-            'packs' => array_values(array_filter(KidsHub::catalogue(), fn ($it) => $it['source'] === 'pack')),
+            'cards' => $cards, 'packs' => $packs, 'hubs' => $hubs,
         ]);
     }
 

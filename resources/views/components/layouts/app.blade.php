@@ -103,6 +103,9 @@
         app()->setLocale('en');
         request()->attributes->set('hp.usa-footer', true);
     }
+    // D484 (UX review 2026-12-24): a printable page brings the printables' own menu (printables.partials.bar); the other
+    // English pages get the small magazine menu. The header drops the red "Send writing" on a printable page only.
+    $hpOwnEnNav = $hpEnglish && str_contains((string) $slot, 'data-en-nav');
 @endphp
 <body class="min-h-screen bg-paper text-navy antialiased {{ $hpBottomPad && $hpCompactFoot ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : '' }} md:pb-0" @auth data-member @endauth>
     @if ($va = request()->attributes->get('view_as'))
@@ -167,7 +170,7 @@
         </div>
         @include('partials.desk-nav.header')
     </header>
-    @if ($hpEnglish && ! str_contains((string) $slot, 'data-en-nav'))
+    @if ($hpEnglish && ! $hpOwnEnNav)
         @include('partials.english-strip')
     @endif
 
@@ -231,6 +234,27 @@
         ];
     @endphp
     @unless (request()->is('sonkha/*/boi*') || request()->attributes->get('hp.no-bottom-nav'))
+    @if ($hpEnglish)
+    {{-- D484 (UX review 2026-12-24, problem 1): an English page gets an English bar (Printables · Kids · Coloring · Search ·
+         More) and a small English sheet, and none of the Bengali magazine's sheets (four of five thumb targets led away
+         from the printables; the page also carried the whole Bengali menu, SEO audit defect 3). --}}
+    @include('partials.more-sheet-en')
+    <nav aria-label="Main" lang="en" data-bottom-nav data-bottom-nav-en class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-navy bg-paper pb-[env(safe-area-inset-bottom)] text-[13px] font-bold transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">
+        @foreach (\App\Support\EnglishMenu::phoneBar() as $enTab)
+            @if ($enTab['sheet'])
+                <button type="button" data-sheet-open="more" aria-controls="more-sheet" aria-expanded="false" class="flex h-16 flex-col items-center justify-center gap-0.5 font-bold aria-expanded:text-red">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $enTab['icon'] !!}</svg>
+                    <span>{{ $enTab['label'] }}</span>
+                </button>
+            @else
+                <a href="{{ $enTab['href'] }}" class="flex h-16 flex-col items-center justify-center gap-0.5 {{ $enTab['on'] ? 'text-red' : '' }}" @if ($enTab['on']) aria-current="{{ $enTab['on'] }}" @endif>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $enTab['icon'] !!}</svg>
+                    <span>{{ $enTab['label'] }}</span>
+                </a>
+            @endif
+        @endforeach
+    </nav>
+    @else
     @include('partials.sheets.porun')
     @include('partials.sheets.likhun')
     @include('partials.more-sheet', ['menu' => $menu])
@@ -256,6 +280,7 @@
             @endif
         @endforeach
     </nav>
+    @endif
     @if ($hpReadBar = request()->attributes->get('hp.read-bar'))
         @include('partials.read-bar', $hpReadBar)   {{-- set by the piece page (post.blade) --}}
     @endif

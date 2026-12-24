@@ -71,7 +71,8 @@ class EnglishChromeTest extends TestCase
             $this->assertMatchesRegularExpression('/<a href="'.preg_quote($item['href'], '/').'" class="en-nav-item en-nav-nojs"/', $row, $key);
             $panel = $this->part($nav, '/<div id="en-nav-'.$key.'" class="en-nav-panel" data-en-nav-panel hidden>.*?<\/div>/s');
             $this->assertSame(count($item['links']), substr_count($panel, '<a href='), $key);
-            $this->assertLessThanOrEqual(10, count($item['links']), $key.': a small menu');
+            // D484: Kids is one panel in three named groups (by age, by kind, make your own); a plain menu stays small
+            $this->assertLessThanOrEqual(empty($item['groups']) ? 12 : 18, count($item['links']), $key.': a small menu');
         }
         // the hub is where the reader is; nothing in the markup runs a script by itself (docs/SECURITY.md)
         $this->assertMatchesRegularExpression('/aria-current="page"\s*>All printables<\/a>/', $row);
@@ -105,7 +106,7 @@ class EnglishChromeTest extends TestCase
 
     public function test_the_bar_marks_where_the_reader_is(): void
     {
-        foreach (['/raffle-ticket-generator/' => 'events', '/printable-calendar-2027/' => 'calendars', '/january-2027-calendar/' => 'calendars', '/federal-holidays-2027/' => 'calendars',
+        foreach (['/raffle-ticket-generator/' => 'bingo', '/printable-calendar-2027/' => 'calendars', '/january-2027-calendar/' => 'calendars', '/federal-holidays-2027/' => 'calendars',
             '/college-gpa-calculator/' => 'school', '/the-raven-analysis/' => 'school', '/name-tracing-worksheet/' => 'kids', '/winter-activities/' => 'kids', '/christmas-bingo/' => 'bingo'] as $path => $key) {
             $html = $this->get($path)->assertOk()->getContent();
             $nav = $this->part($html, '/<nav aria-label="Free printables".*?<\/nav>/s');
@@ -162,11 +163,12 @@ class EnglishChromeTest extends TestCase
         $html = $this->get('/free-printables/')->assertOk()->getContent();
         // a filter box, a fixed "popular now" shelf of tools that exist, and a tight list for the long groups
         $this->assertStringContainsString('data-tl-filter', $html);
-        $shelf = $this->part($html, '/<section class="tl-popular".*?<\/section>/s');
+        $shelf = $this->part($html, '/<section class="tl-group" aria-labelledby="popular-h" data-lf-shelf>.*?<\/section>/s');
         $this->assertStringContainsString('>Popular now</h2>', $shelf);
-        $this->assertSame(8, substr_count($shelf, 'data-tl-item'));
+        $this->assertSame(8, substr_count($shelf, '<li class="pc"'));
+        $this->assertSame(0, substr_count($shelf, 'data-tl-item'), 'repeats of cards further down: not counted by the find box');
         $this->assertDoesNotMatchRegularExpression('/\d[\d,]*\s*(views|downloads|prints|people|users)/i', $shelf, 'no counts');
-        $this->assertSame(5, substr_count($html, 'class="tl-tiles tl-tiles-tight"'), 'the four bingo groups, and Kids with the children\'s section in it');
+        $this->assertSame(5, substr_count($html, '<ul class="lf-names">'), 'D484: the four bingo groups and the rest of the kids pages are lists of names that fold');
         // a themed bingo page without a drawing of its own shows a bingo card, not a blank sheet
         $draw = fn (string $slug) => \Illuminate\Support\Facades\Blade::render('<x-tool.picture :slug="$slug" />', ['slug' => $slug]);
         $this->assertSame($draw('no-such-tool'), $draw('another-missing-tool'), 'the plain sheet');
@@ -245,8 +247,9 @@ class EnglishChromeTest extends TestCase
         $this->assertSame(url('/kids').'/', $kids[0][1]);
         $this->assertSame(url('/kids').'/', $bar['kids']['href'], 'without JavaScript the Kids item leads to the section');
         $this->assertGreaterThanOrEqual(8, count($kids));
-        $this->assertLessThanOrEqual(10, count($kids), 'the menu stays short');
-        foreach (['Coloring pages', 'Alphabet tracing', 'Number tracing', 'Preschool worksheets', 'Kindergarten worksheets', 'Math worksheets', 'Reward charts', 'Dot to dot'] as $name) {
+        $this->assertLessThanOrEqual(18, count($kids), 'D484: one panel in three named groups');
+        $this->assertSame(['By age', 'By kind', 'Make your own'], array_values(array_filter(array_column($bar['kids']['groups'], 0))));
+        foreach (['Coloring pages', 'Tracing worksheets', 'Preschool', 'Kindergarten', 'Math worksheets', 'Reward charts', 'Dot to dot'] as $name) {   // D484: ages, kinds, makers
             $this->assertContains($name, array_column($kids, 0));
         }
         foreach ($kids as [$name, $href]) {
@@ -271,7 +274,7 @@ class EnglishChromeTest extends TestCase
 
         // a page of each new family lights Kids; the teachers' forms light School
         foreach (['/kids/' => 'kids', '/preschool-worksheets/' => 'kids', '/alphabet-tracing-worksheets/' => 'kids', '/letter-a-tracing-worksheet/' => 'kids', '/reward-chart-printable/' => 'kids',
-            '/dot-to-dot-printables/' => 'kids', '/republic-day-drawing/' => 'kids', '/coloring-pages/' => 'kids', '/addition-worksheets/' => 'kids', '/printable-mazes/' => 'kids',
+            '/dot-to-dot-printables/' => 'kids', '/republic-day-drawing/' => 'kids', '/addition-worksheets/' => 'kids', '/printable-mazes/' => 'kids',
             '/attendance-sheet-printable/' => 'school', '/teacher-printables/' => 'school'] as $path => $key) {
             $html = $this->get($path)->assertOk()->getContent();
             $nav = $this->part($html, '/<nav aria-label="Free printables".*?<\/nav>/s');
@@ -279,6 +282,11 @@ class EnglishChromeTest extends TestCase
             $this->assertSame(1, preg_match_all('/<button[^>]*aria-current="true"/', $nav), $path.': one item is lit');
             $this->assertStringContainsString('<footer lang="en"', $html, $path);
         }
+
+        // D484: Coloring is an item of its own in the bar (it was three taps deep), lit on its own pages
+        $nav = $this->part($this->get('/coloring-pages/')->assertOk()->getContent(), '/<nav aria-label="Free printables".*?<\/nav>/s');
+        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/coloring-pages').'/', '/').'"[^>]*aria-current="page"[^>]*>Coloring<\/a>/', $nav);
+        $this->assertSame(0, preg_match_all('/<button[^>]*aria-current="true"/', $nav));
 
         // the hub: the way into the section, its hubs and the main page of each family, all found by the filter
         $hub = $this->get('/free-printables/')->assertOk()->getContent();
@@ -289,10 +297,11 @@ class EnglishChromeTest extends TestCase
             $this->assertStringContainsString('<a href="'.\App\Support\KidsHub::url($slug).'">'.\App\Support\KidsHub::HUBS[$slug][1].'</a>', $group);
         }
         $this->assertNotEmpty(\App\Support\KidsHub::liveHubs());
+        // D484: the main families are picture cards; every other kids page is in the group by name (the find box reads the same index as /kids/)
         foreach (['coloring-pages', 'alphabet-tracing-worksheets', 'dot-to-dot-printables', 'reward-chart-printable', 'multiplication-chart'] as $slug) {
-            $this->assertStringContainsString('<a href="'.url('/'.$slug).'/" class="tl-tile">', $group, $slug);
+            $this->assertStringContainsString('<a href="'.url('/'.$slug).'/"', $group, $slug);
         }
-        $this->assertLessThanOrEqual(30, substr_count($group, 'class="tl-tile"'), 'the rest is on /kids/');
+        $this->assertLessThanOrEqual(12, substr_count($group, '<li class="pc"'), 'a dozen cards at most; the rest are names');
         foreach ($this->paths($group) as $path) {
             $this->get($path)->assertOk();
         }

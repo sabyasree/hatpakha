@@ -36,6 +36,8 @@
             @foreach ($refs as $k => $r)<a href="{{ $U('/janun/learn-bengali/'.$k) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">{{ $r['title'] }}</a>@endforeach
             <a href="{{ $C::url('worksheets') }}" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">সব ওয়ার্কশিট (PDF)</a>
         </div>
+        {{-- D484: the children's printables in English (tracing, maths, coloring): a way in from the Bengali side --}}
+        <p class="mt-4 text-lg"><a href="{{ \App\Support\KidsHub::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4" data-learn-kids>ইংরেজি অক্ষর, সংখ্যা আর অঙ্কের ছাপার পাতা, রং করার ছবি (ইংরেজিতে) →</a></p>
         <section class="mt-10 rounded-2xl border-2 border-navy p-5">
             <h2 class="font-display text-2xl font-extrabold">যা জানা দরকার</h2>
             <dl class="mt-3 space-y-3 font-serif text-lg">

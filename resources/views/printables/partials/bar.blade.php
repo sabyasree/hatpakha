@@ -1,6 +1,6 @@
 {{-- The English section's own menu, under the site header on every English printable page (D393/D433; redrawn 2026-12-22,
      owner: "the top menu is not looking good"): seven top items at most (App\Support\EnglishMenu), each a plain link or a
-     small menu. A menu is a disclosure button (aria-expanded + aria-controls), opened by a click or a key, never by
+     small menu (Kids: a panel in three named groups, D484). A menu is a disclosure button (aria-expanded + aria-controls), opened by a click or a key, never by
      hovering; its links are in the page, hidden until opened, so search engines see them. Without JavaScript each button
      is a plain link instead (the .hp-js class on <html> swaps them). On a phone the items are a row of chips that
      scrolls sideways, with a fade and an arrow while there is more, and the reader's own item brought into view.
@@ -36,11 +36,27 @@
     @foreach ($enItems as $enKey => $enItem)
         @continue(empty($enItem['links']))
         <div id="en-nav-{{ $enKey }}" class="en-nav-panel" data-en-nav-panel hidden>
+            @if (! empty($enItem['groups']))
+                {{-- D484: a panel in short named groups (Kids: by age, by kind, make your own); the names are not headings (docs/SEO.md: none before the h1) --}}
+                <ul class="en-nav-groups">
+                    @foreach ($enItem['groups'] as [$enHead, $enLinks])
+                        <li class="{{ $enHead === null ? 'en-nav-group-first' : '' }}">
+                            @if ($enHead !== null)<p class="en-nav-group-h" id="en-nav-{{ $enKey }}-{{ $loop->index }}">{{ $enHead }}</p>@endif
+                            <ul class="en-nav-links" @if ($enHead !== null) aria-labelledby="en-nav-{{ $enKey }}-{{ $loop->index }}" @endif>
+                                @foreach ($enLinks as [$enName, $enHref, $enSlug])
+                                    <li><a href="{{ $enHref }}" @if ($enSlug !== null && $enSlug === $enMark) aria-current="{{ $enHref === $enNow ? 'page' : 'true' }}" @endif>{{ $enName }}</a></li>
+                                @endforeach
+                            </ul>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
             <ul class="en-nav-links {{ count($enItem['links']) > 6 ? 'en-nav-links-2' : '' }}">
                 @foreach ($enItem['links'] as [$enName, $enHref, $enSlug])
                     <li><a href="{{ $enHref }}" @if ($enSlug !== null && $enSlug === $enMark) aria-current="{{ $enHref === $enNow ? 'page' : 'true' }}" @endif>{{ $enName }}</a></li>
                 @endforeach
             </ul>
+            @endif
         </div>
     @endforeach
 </nav>

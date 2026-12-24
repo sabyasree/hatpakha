@@ -22,6 +22,8 @@
             @php
                 $groups = ['coloring' => [$bn ? 'রং করার পাতা' : 'Coloring pages', count($packs)], 'tracing' => [$bn ? 'লেখা বোলানোর পাতা' : 'Tracing sheets', count($sheets['tracing'])], 'worksheets' => [$bn ? 'অঙ্কের পাতা ও শিক্ষকের ফর্ম' : 'Worksheets and forms', count($sheets['worksheets'])], 'puzzles' => [$bn ? 'ধাঁধা ও বিন্দু জোড়া' : 'Puzzles and dot to dot', count($sheets['puzzles'])]];
                 $num = fn (int $n) => $bn ? \App\Support\Bn::num((string) $n) : (string) $n;
+                // D484: the day the newest coloring picture was approved (a real date, or no line)
+                $lastAdded = $packs ? rescue(fn () => \App\Models\ColoringPage::query()->approved()->whereIn('category', array_keys($packs))->max('approved_at'), null, false) : null;
             @endphp
             {{-- D471: three families and some sixty packs: the links jump to a family, the box narrows the list, a family folds away --}}
             <nav class="pl-lib-nav" aria-label="{{ $bn ? 'প্যাকের ধরন' : 'Kinds of pack' }}">
@@ -38,6 +40,9 @@
             @if ($packs)
                 <details class="pl-lib-group" id="coloring" open data-pl-group>
                     <summary><h2>{{ $groups['coloring'][0] }}</h2><span>{{ $bn ? $num(count($packs)).'টি প্যাক' : count($packs).' packs' }}</span></summary>
+                    @if ($lastAdded)
+                        <p class="cl-added pl-lib-added">{{ $bn ? 'শেষ নতুন ছবি এসেছে: '.\App\Support\Bn::num(\Illuminate\Support\Carbon::parse($lastAdded)->format('j')).' '.\Illuminate\Support\Carbon::parse($lastAdded)->locale('bn')->translatedFormat('F Y') : 'Last added: '.\Illuminate\Support\Carbon::parse($lastAdded)->format('F j, Y') }}</p>
+                    @endif
                     <ul class="cl-cats">
                         @foreach ($packs as $slug => $pack)
                             <li data-pl-name="{{ mb_strtolower($pack['title'].' '.$pack['name']) }}"><a href="{{ $L::packUrl($slug, $subscriber) }}" class="cl-cat">
@@ -52,12 +57,13 @@
             @foreach (['tracing', 'worksheets', 'puzzles'] as $family)
                 <details class="pl-lib-group" id="{{ $family }}" open data-pl-group>
                     <summary><h2>{{ $groups[$family][0] }}</h2><span>{{ $bn ? $num(count($sheets[$family])).'টি প্যাক' : count($sheets[$family]).' packs' }}</span></summary>
-                    <ul class="pl-lib-list">
+                    {{-- D484: the same picture card as the list pages (two a row on a phone), each link carrying the key --}}
+                    <ul class="pc-grid pc-grid-dense pl-lib-cards">
                         @foreach ($sheets[$family] as $id => $pack)
-                            <li data-pl-name="{{ mb_strtolower($pack['name'].' '.$pack['title']) }}"><a href="{{ $L::packUrl($id, $subscriber) }}" lang="{{ $pack['lang'] }}">
-                                <span class="pl-lib-pic" aria-hidden="true">{!! $pack['svg'] !!}</span>
-                                <span><b>{{ $pack['name'] }}</b>
-                                    <small>{{ $pack['lang'] === 'bn' ? \App\Support\Bn::num((string) $pack['count']).'টি পাতা' : $pack['count'].' sheets'.($pack['keys'] ? ' + '.($pack['keysWord'] ?? 'answer keys') : '') }}</small></span>
+                            <li class="pc" data-pl-name="{{ mb_strtolower($pack['name'].' '.$pack['title']) }}"><a href="{{ $L::packUrl($id, $subscriber) }}" class="pc-a" lang="{{ $pack['lang'] }}">
+                                <span class="pc-art" aria-hidden="true"><span class="pc-paper pc-paper-wide pc-paper-draw">{!! $pack['svg'] !!}</span></span>
+                                <b class="pc-t">{{ $pack['name'] }}</b>
+                                <span class="pc-b">{{ $pack['lang'] === 'bn' ? \App\Support\Bn::num((string) $pack['count']).'টি পাতা' : $pack['count'].' sheets'.($pack['keys'] ? ' + '.($pack['keysWord'] ?? 'answer keys') : '') }}</span>
                             </a></li>
                         @endforeach
                     </ul>

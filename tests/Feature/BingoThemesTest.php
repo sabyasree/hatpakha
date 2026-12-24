@@ -162,8 +162,9 @@ class BingoThemesTest extends TestCase
         foreach (['South Asian celebrations' => 11, 'Holidays and seasons' => 22, 'Parties and gatherings' => 18, 'Classroom bingo' => 16] as $group => $n) {
             $id = 'g-'.\Illuminate\Support\Str::slug($group);
             $this->assertSame($n, collect(Printables::LIST)->where('group', $group)->count(), $group);
-            $this->assertStringContainsString('<a href="#'.$id.'">'.$group.'</a>', $hub);
-            $this->assertSame(1, preg_match('/<section class="tl-group" id="'.$id.'".*?<\/section>/s', $hub, $m), $group);
+            // D484: each group is a named list that folds (open in the HTML; a phone closes it by script)
+            $this->assertSame(1, preg_match('/<details class="lf-fold" id="'.$id.'" open data-lf-fold>.*?<\/details>/s', $hub, $m), $group);
+            $this->assertStringContainsString('<h3>'.$group.'</h3>', $m[0]);
             $this->assertSame($n, substr_count($m[0], 'data-tl-item'), $group);
             foreach (collect(Printables::LIST)->where('group', $group)->keys() as $slug) {
                 $this->assertStringContainsString('href="'.url('/'.$slug).'/"', $m[0], $slug);

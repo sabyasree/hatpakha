@@ -454,7 +454,12 @@ class SeoUrlTest extends TestCase
             $html = $this->get($path)->assertOk()->getContent();
             $this->assertSame(1, preg_match_all('#<h1\b#', $html), $path.' has one h1');
             $this->assertSame(0, preg_match('#<h[2-6]\b#', substr($html, 0, strpos($html, '<h1'))), $path.': no heading before the h1');
-            // the menu panels keep their names for screen readers
+            // the menu panels keep their names for screen readers; D484: an English page has no Bengali menu at all
+            if ($path === '/free-printables/') {
+                $this->assertStringNotContainsString('dnav-porun-h', $html);
+
+                continue;
+            }
             $this->assertStringContainsString('aria-labelledby="dnav-porun-h"', $html);
             $this->assertMatchesRegularExpression('#<p id="dnav-porun-h" class="sr-only">#', $html);
         }

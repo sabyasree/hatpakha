@@ -55,6 +55,7 @@
                 @endforeach
             </ul>
         @endif
+        @include('printables.partials.more-for', ['mfKind' => 'coloring', 'mfSlug' => $category])
         <a href="{{ $C::url() }}" class="tl-all">All coloring pages →</a>
         @include('printables.partials.about', ['plNoJoin' => true])
     </article>

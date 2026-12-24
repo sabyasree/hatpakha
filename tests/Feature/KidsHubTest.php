@@ -57,14 +57,15 @@ class KidsHubTest extends TestCase
         $this->assertLessThanOrEqual(155, mb_strlen($w['description']));
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/kids').'/">', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
-        // the order: age row, what is next in the calendar, skills, activities, makers, teachers, then the page's own words
-        $at = array_map(fn ($id) => strpos($html, 'id="'.$id.'"'), ['ages', 'season', 'skills', 'activities', 'makers', 'teachers', 'about', 'faq']);
+        // the order (D484): age row, what is next in the calendar, ONE list with each page once, the single letters, numbers and packs, then the page's own words
+        $at = array_map(fn ($id) => strpos($html, 'id="'.$id.'"'), ['ages', 'season', 'all', 'each', 'about', 'faq']);
         $this->assertNotContains(false, $at, 'every section is on the page');
         $sorted = $at;
         sort($sorted);
         $this->assertSame($sorted, $at, 'in the planned order');
         // almost no text above the first grid: the head has the h1, one lede and the filter box, no paragraph of prose
-        $head = substr($html, strpos($html, '<h1'), $at[0] - strpos($html, '<h1'));
+        $head = substr($html, strpos($html, '<h1'), strpos($html, '<div class="lf ') - strpos($html, '<h1'));   // D484: then the find box and its chips (buttons, no prose)
+        $this->assertLessThan($at[0], strpos($html, '<div class="lf '));
         $this->assertSame(0, substr_count($head, 'tl-body-p'));
         $this->assertLessThan(260, mb_strlen(trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace('#<(label|svg)\b.*?</\1>#s', '', $head))))), 'a heading and a line, no more');
         // the filter works in the browser on the tiles; nothing is an address of its own
@@ -150,7 +151,7 @@ class KidsHubTest extends TestCase
             $this->assertStringContainsString('<link rel="canonical" href="'.url('/'.$slug).'/">', $html, $slug);
             $this->assertSame(1, substr_count($html, '<h1'), $slug);
             $this->assertStringContainsString(e($w['h1']), $html, $slug);
-            $this->assertSame($h['count'], substr_count($html, 'class="kd-tile"'), $slug.': every item is a tile, once');
+            $this->assertSame($h['count'], preg_match_all('/<li class="pc"\s+data-tl-item/', $html), $slug.': every item is a card, once');
             $this->assertSame(1, substr_count($xml, '<loc>'.url('/'.$slug).'/</loc>'), $slug.' in the sitemap, once');
             $this->assertStringContainsString('href="'.url('/'.$slug).'/"', $home, $slug.' is linked from /kids/');
             $this->assertStringContainsString('href="'.url('/kids').'/"', $html, $slug.' links back to /kids/');
@@ -195,7 +196,7 @@ class KidsHubTest extends TestCase
         Cache::flush();
         $this->assertSame(6, KidsHub::hub('preschool-worksheets')['count']);
         $html = $this->get('/preschool-worksheets/')->assertOk()->getContent();
-        $this->assertSame(6, substr_count($html, 'class="kd-tile"'));
+        $this->assertSame(6, preg_match_all('/<li class="pc"\s+data-tl-item/', $html));
         $this->assertContains(url('/preschool-worksheets').'/', KidsHub::sitemapUrls());
         $this->assertStringContainsString('href="'.url('/preschool-worksheets').'/"', $this->get('/kids/')->getContent());
         // an item for other ages or for teachers does not count
@@ -298,11 +299,11 @@ class KidsHubTest extends TestCase
         $this->assertNotContains('Valentine\'s Day', $labels('2027-02-20'));
         $this->assertContains('Back to school', $labels('2027-08-10'));
         // the page uses the clock it is given, in New York
-        $this->assertStringContainsString('<b>Christmas</b>', $this->get('/kids/')->getContent());
+        $this->assertStringContainsString('<b class="pc-t">Christmas</b>', $this->get('/kids/')->getContent());
         Carbon::setTestNow(Carbon::parse('2027-07-02 09:00:00', 'America/New_York'));
         $july = $this->get('/kids/')->assertOk()->getContent();
-        $this->assertStringContainsString('<b>Fourth of July</b>', $july);
-        $this->assertStringNotContainsString('<b>Christmas</b>', $july);
+        $this->assertStringContainsString('<b class="pc-t">Fourth of July</b>', $july);
+        $this->assertStringNotContainsString('<b class="pc-t">Christmas</b>', $july);
     }
 
     public function test_a_piece_cannot_take_one_of_these_addresses(): void

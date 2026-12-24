@@ -127,3 +127,17 @@
 .cl-ideas p { margin: 0; line-height: 1.6; }
 .cl-pic { display: grid; place-items: center; width: 84px; height: 63px; border: 1px solid var(--color-rule); border-radius: 6px; background: #fff; }
 .cl-pic svg { width: 46px; height: 46px; fill: none; stroke: var(--color-navy); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+
+/* D484: the hub's line on what was last added (real approval dates only), and the "New" mark on a set's paper */
+.cl-added { margin: 0; font: 700 var(--tl-hint)/1.4 var(--font-display); color: var(--color-ink2); }
+.cl-cat .cl-paper { position: relative; }
+/* D484 (UX review): on a phone the picture is taller than the screen and Print was under it. The two buttons stay in
+   reach above the site's bottom menu while the picture is on screen (they are the same buttons, so the e-mail box of
+   D480 and the print script meet them as before). */
+@media (max-width: 767px) {
+    .cl-show .cl-actions { position: sticky; bottom: calc(var(--tl-nav, 0px) + 8px); z-index: 15; padding: 8px; margin-inline: -8px; border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-paper); box-shadow: 0 6px 18px rgb(19 33 44 / .16); flex-wrap: nowrap; gap: 8px; }
+    .cl-show .cl-actions > * { flex: 1 1 0; min-width: 0; padding-inline: 8px; white-space: nowrap; font-size: .9375rem; }
+    .cl-show .cl-actions .cl-download { border-color: var(--color-navy); background: #fff; color: var(--color-navy); }   /* on paper here, not on the navy mat */
+}
+@media (max-width: 359px) { .cl-show .cl-actions svg { display: none; } }
+@media print { .cl-show .cl-actions { position: static; } }

@@ -267,8 +267,8 @@ class FirstLinesTest extends TestCase
         $this->assertSame('first-lines-2', $post->slug);
 
         $hub = $this->get('/free-printables/')->assertOk()->getContent();
-        $this->assertSame(1, preg_match('/<section class="tl-group" id="g-games".*?<\/section>/s', $hub, $m));
-        $this->assertStringContainsString('href="'.url('/first-lines').'/"', $m[0], 'a Games item on the English hub');
+        $this->assertSame(1, preg_match('/<section class="tl-group" id="g-bingo-and-word-games".*?<\/section>/s', $hub, $m));   // D484: "Games" was also the Bengali games' name
+        $this->assertStringContainsString('href="'.url('/first-lines').'/"', $m[0], 'a games item on the English hub');
 
         $xml = $this->get('/sitemap-pages.xml')->assertOk()->getContent();
         $this->assertSame(1, substr_count($xml, '<loc>'.url('/first-lines').'/</loc>'));

@@ -7,23 +7,42 @@
     $A = \App\Support\ActivityPacks::class;
     $P = \App\Support\Printables::class;
     $has = $listed !== [];
+    // D484: the find box reads each set's name and its pictures' names; the age chips, the bands its pictures carry.
+    // "New" only from real approval dates: a set whose last picture came in the past 14 days, and only while that is
+    // true of fewer than half the sets (when everything arrived together, one line with the date says so instead).
+    $facts ??= [];
+    $bands = array_values(array_filter(\App\Models\ColoringPage::AGES, fn ($b) => collect($facts)->contains(fn ($f) => isset($f['bands'][$b]))));
+    $bandChips = [];
+    foreach ($bands as $b) {
+        $bandChips[$b] = 'Ages '.str_replace('-', '–', $b);
+    }
+    $cut = now()->subDays(14)->toDateString();
+    $fresh = array_keys(array_filter($facts, fn ($f) => $f['last'] !== null && $f['last'] >= $cut));
+    $newSets = count($fresh) * 2 < count($listed) ? array_flip($fresh) : [];
+    $lastDay = collect($facts)->max('last');
+    $lastCount = $lastDay ? \App\Models\ColoringPage::query()->approved()->whereIn('category', array_keys($listed))->whereDate('approved_at', $lastDay)->count() : 0;
 @endphp
 <x-layouts.app :seo="$seo">
     @vite(['resources/css/tools/coloring.css', 'resources/js/tools.js'])
     @include('printables.partials.bar', ['slug' => $C::HUB])
-    <article class="tl-page cl-page" lang="en">
+    <article class="tl-page cl-page" lang="en" data-tl-hub data-lf-one="set" data-lf-many="sets">
         <x-tool.head :crumbs="$crumbs" h1="Free Printable Coloring Pages for Kids" h1-more="Coloring Sheets by Theme and Holiday"
             :lead="$has
-                ? 'Black-and-white coloring sheets to print: '.$total.' pictures so far, in '.count($listed).' '.\Illuminate\Support\Str::plural('set', count($listed)).'. Each one prints alone on a full page, on US Letter or A4. Free, with no sign-up.'
-                : 'Our illustrated coloring pictures are being drawn and checked one at a time, and each set appears here when it is ready. Until then, these coloring sheets of ours are ready to print today, free and with no sign-up.'">
+                ? 'Black-and-white coloring sheets to print: '.$total.' pictures so far, in '.count($listed).' '.\Illuminate\Support\Str::plural('set', count($listed)).'. Each one prints alone on a full page, on US Letter or A4. Free, no sign-up needed.'
+                : 'Our illustrated coloring pictures are being drawn and checked one at a time, and each set appears here when it is ready. Until then, these coloring sheets of ours are ready to print today, free, no sign-up needed.'">
             @if ($has && count($groups) > 1)
                 <nav aria-label="Kinds of pictures"><ul class="tl-jump">@foreach ($groups as $g => $list)<li><a href="#g-{{ \Illuminate\Support\Str::slug($g) }}">{{ $g }}</a></li>@endforeach</ul></nav>
             @endif
         </x-tool.head>
 
         @if ($has)
+            @include('printables.partials.filter-bar', ['lfId' => 'cl-find', 'lfLabel' => 'Find a coloring page', 'lfPlaceholder' => 'Find: dinosaur, unicorn, christmas…', 'lfSticky' => true,
+                'lfTotal' => count($listed).' sets, '.$total.' pictures', 'lfFacets' => count($bandChips) > 1 ? ['band' => ['Age', $bandChips]] : []])
+            @if ($lastDay && ! $newSets)
+                <p class="cl-added" data-lf-shelf>{{ $lastCount }} {{ $lastCount === 1 ? 'picture' : 'pictures' }} added on {{ \Illuminate\Support\Carbon::parse($lastDay)->format('F j, Y') }}.</p>
+            @endif
             @if ($seasonal)
-                <section class="cl-season" aria-labelledby="cl-season-h">
+                <section class="cl-season" aria-labelledby="cl-season-h" data-lf-shelf>
                     <h2 class="cl-season-h" id="cl-season-h">In season now</h2>
                     <ul class="cl-strip">
                         @foreach ($seasonal as $s)
@@ -34,12 +53,12 @@
             @endif
 
             @foreach ($groups as $g => $list)
-                <section class="tl-group" id="g-{{ \Illuminate\Support\Str::slug($g) }}" aria-labelledby="g-{{ \Illuminate\Support\Str::slug($g) }}-h">
+                <section class="tl-group" id="g-{{ \Illuminate\Support\Str::slug($g) }}" aria-labelledby="g-{{ \Illuminate\Support\Str::slug($g) }}-h" data-tl-group>
                     <h2 class="tl-group-h" id="g-{{ \Illuminate\Support\Str::slug($g) }}-h">{{ $g }}</h2>
                     <ul class="cl-cats">
                         @foreach ($list as $s)
-                            <li><a href="{{ $C::url($s) }}" class="cl-cat">
-                                <span class="cl-paper"><img src="{{ $covers[$s]->webp(400) }}" alt="{{ $covers[$s]->alt() }}" width="425" height="550" loading="{{ $loop->parent->first && $loop->index < 2 ? 'eager' : 'lazy' }}" decoding="async"></span>
+                            <li data-tl-item data-band="{{ implode(' ', array_keys($facts[$s]['bands'] ?? [])) }}" data-words="{{ mb_strtolower($cats[$s]['name'].' '.$cats[$s]['title'].' '.$g) }} {{ \App\Support\Occasions::words('coloring', $s) }} {{ implode(' ', array_unique($facts[$s]['names'] ?? [])) }}"><a href="{{ $C::url($s) }}" class="cl-cat">
+                                <span class="cl-paper">@isset($newSets[$s])<span class="pc-new">New</span>@endisset<img src="{{ $covers[$s]->webp(400) }}" alt="{{ $covers[$s]->alt() }}" width="425" height="550" loading="{{ $loop->parent->first && $loop->index < 2 ? 'eager' : 'lazy' }}" decoding="async"></span>
                                 <b>{{ $cats[$s]['title'] }}</b>
                                 <small>{{ $listed[$s] }} pictures</small>
                             </a></li>
@@ -70,6 +89,10 @@
                 </section>
                 @if ($loop->index === 1)<x-tool.ad spot="english" />@endif
             @endforeach
+        @endif
+
+        @if ($has)
+            @include('printables.partials.filter-empty', ['feCards' => [], 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
         @endif
 
         <h2 class="tl-h2" id="guide">For parents and teachers</h2>

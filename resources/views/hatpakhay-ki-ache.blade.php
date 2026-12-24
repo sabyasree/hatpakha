@@ -68,6 +68,8 @@
         ['abc', 'বাংলা শিখি', 'বিদেশে থেকেও ছোটরা বাংলা পড়বে। অক্ষর থেকে প্রথম গল্প, ৭২টি খেলার মতো পাঠ; ছাপার ওয়ার্কশিট আর বাবা-মায়ের গাইড।', '/janun/learn-bengali', 'প্রথম পাঠ শুরু করুন', null],
         ['child', 'ছোটদের হাতপাখা', 'বয়স ধরে ছোটদের গল্প-কবিতা, কঠিন শব্দের মানে সহ।', '/category/'.\App\Models\Section::KIDS, 'ছোটদের লেখা পড়ুন', null],
         ['print', 'ছাপার ওয়ার্কশিট ও চার্ট', 'বর্ণমালার চার্ট আর অক্ষর লেখার ওয়ার্কশিট, ছেপে নিয়ে হাতে লিখে শেখা।', '/janun/learn-bengali/worksheets', 'ওয়ার্কশিট দেখুন', null],
+        // D484: the children's printables in English (worksheets, coloring), a way in for the Bengali reader
+        ['print', 'ছোটদের ছাপার পাতা (ইংরেজিতে)', 'অক্ষর আর সংখ্যা লেখা বোলানো, অঙ্কের পাতা, রং করার ছবি, ধাঁধা: বিনামূল্যে ছেপে নিন।', parse_url(\App\Support\KidsHub::url(), PHP_URL_PATH), 'ছাপার পাতা দেখুন', null],
     ];
     // বাংলা টুলস (D376–D380): a few named tools in four groups, all on the hub /tools/
     $toolGroups = [
@@ -204,7 +206,7 @@
                 <h2 id="family-h" class="font-display text-3xl font-extrabold">পরিবার ও ছোটদের জন্য: বাংলা শেখা</h2>
                 <p class="mt-1 text-lg">দেশে হোক বা বিদেশে, ছোটদের বাংলা পড়া শেখা আর রোজকার কাজের তথ্য।</p>
             </div>
-            @include('partials.feature-cards', ['cards' => $family, 'tone' => 'bg-sky-tint text-navy', 'cols' => 'md:grid-cols-3'])
+            @include('partials.feature-cards', ['cards' => $family, 'tone' => 'bg-sky-tint text-navy', 'cols' => 'md:grid-cols-2 xl:grid-cols-4'])
         </section>
 
         {{-- বাংলা টুলস (D376–D380): grouped examples, the rest on /tools/ --}}

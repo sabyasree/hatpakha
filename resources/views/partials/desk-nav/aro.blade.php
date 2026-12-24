@@ -1,4 +1,4 @@
-{{-- The computer's "আরও" menu (board DNav3): the phone's আরও sheet in three groups. Search and the account have their own places
+{{-- The computer's "আরও" menu (board DNav3): the phone's আরও sheet in four groups (D484: the children's pages and the pages to print have their own). Search and the account have their own places
      in the header, so they are not repeated here. --}}
 @php
     use App\Support\Url;
@@ -9,12 +9,17 @@
             [\App\Support\BanglaDate::url(), __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), $aoToday ? $aoToday[0] : __('তারিখ, উৎসব, সময়')],
             [Url::to('/janun'), __('জেনে রাখুন'), implode(' · ', array_map(fn ($s) => __($s[0]), \App\Support\JanunPlan::SECTIONS))],
             [Url::to('/janun/learn-bengali'), __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')],
-            [\App\Support\Tools::url(), __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, সংখ্যা কথায়, শব্দ গণনা')],   // D376
-            // UX review 2026-12-22: the phone sheet's printables tile was never carried over to the computer
-            [\App\Support\KidsHub::url(), __('ছোটদের ছাপার পাতা'), __('রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে')],
-            [\App\Support\Printables::url(), 'Free printables', 'Bingo, calendars, raffle tickets · in English'],
             [Url::to('/poribar'), __('পরিবারের হাতপাখা'), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')],
         ],
+        // D484 (UX review 2026-12-24): the children's pages and the pages to print were the sixth and seventh rows of a
+        // column about reference pages; they get a column of their own, the kids' pages first
+        __('ছোটদের ও ছাপার পাতা') => array_values(array_filter([
+            [\App\Support\KidsHub::url(), __('ছোটদের ছাপার পাতা'), __('রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে')],
+            \App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB) ? [\App\Support\ColoringPages::url(), __('রং করার পাতা'), __('পশুপাখি, উৎসব, ঋতু · ছবি ছেপে রং করুন')] : null,
+            [Url::to('/janun/learn-bengali/worksheets'), __('বাংলা ওয়ার্কশিট'), __('বর্ণ, কার, যুক্তাক্ষর লেখার পাতা')],
+            [\App\Support\Printables::url(), 'Free printables', 'Bingo, calendars, raffle tickets · in English'],
+            [\App\Support\Tools::url(), __('বাংলা টুলস'), __('বিজয় ⇄ ইউনিকোড, সংখ্যা কথায়, শব্দ গণনা')],   // D376
+        ])),
         __('অংশ নিন') => array_merge(
             [[Url::to('/adda'), __('হাতপাখা আড্ডা'), __('সবাই পড়তে পারেন, লিখতে সাইন ইন')], [Url::to('/kolom'), __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')], [Url::to('/khela/aaj'), __('আজকের খেলা'), __('শব্দ-খেলা, ধাঁধা, শব্দজব্দ')]],
             \Illuminate\Support\Facades\Route::has('game.practice') ? [[Url::to('/khela/purono'), __('পুরনো খেলা'), __('আগের দিনের খেলাগুলো')]] : [],
@@ -30,7 +35,7 @@
 <section id="dnav-aro" data-dnav-panel hidden aria-labelledby="dnav-aro-h"
     class="absolute inset-x-0 top-full z-10 mt-0.5 overflow-y-auto overscroll-contain border-b-2 border-navy bg-paper text-navy shadow-[0_6px_0_rgb(19_33_44/0.12)]">
     <p id="dnav-aro-h" class="sr-only">{{ __('আরও') }}</p>
-    <div class="mx-auto grid max-w-[1320px] grid-cols-3 gap-6 px-5 pb-8 pt-7 lg:gap-10">
+    <div class="mx-auto grid max-w-[1320px] grid-cols-2 gap-6 px-5 pb-8 pt-7 lg:grid-cols-4 lg:gap-8">
         @foreach ($aoGroups as $head => $links)
             <div>
                 <p class="{{ $aoHead }}">{{ $head }}</p>
@@ -46,9 +51,10 @@
             <ul aria-label="{{ __('হাতপাখা') }}">
                 @foreach ($aoHome as [$href, $name])
                     <li><a href="{{ $href }}" class="{{ $aoLink }}">{{ $name }}</a></li>
+                    {{-- D484: the way to the English pages is a row like the others, third in the column (it was a small last line) --}}
+                    @if ($loop->index === 1)<li>@include('partials.language-switch', ['class' => $aoLink.' gap-1.5'])</li>@endif
                 @endforeach
                 <li data-app-link><a href="{{ Url::to('/app') }}" class="{{ $aoLink }}">{{ __('ফোনে হাতপাখা') }}</a></li>
-                <li>@include('partials.language-switch', ['class' => 'flex min-h-11 items-center gap-1.5 py-1 text-[17px] font-semibold hover:text-red'])</li>
             </ul>
             @guest
                 <div class="mt-3 rounded-2xl bg-peach-light px-4 py-3">

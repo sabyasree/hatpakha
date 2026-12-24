@@ -1,5 +1,6 @@
 // D433: the shared behaviour of the tool pages' building blocks (resources/views/components/tool/*, resources/css/tools.css).
 // The page scripts only listen to "input"/"change" on their own fields; this file makes the shared controls fire them.
+import { listFilter } from './list-filter.js';
 
 const fire = (el) => {
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -65,34 +66,9 @@ function printBar(bench) {
     check();
 }
 
-/** The hubs' filter box: hides the tools whose words do not match, and the groups left empty. */
-function hubFilter(hub) {
-    const box = hub.querySelector('[data-tl-filter]');
-    if (!box) return;
-    const note = hub.querySelector('[data-tl-filter-note]');
-    const empty = hub.querySelector('[data-tl-filter-empty]');
-    const items = [...hub.querySelectorAll('[data-tl-item]')];
-    const groups = [...hub.querySelectorAll('[data-tl-group]')];
-    const bn = document.documentElement.lang === 'bn';
-    const run = () => {
-        const words = box.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        let shown = 0;
-        for (const it of items) {
-            const hay = it.dataset.words ?? it.textContent.toLowerCase();
-            const hit = words.every((w) => hay.includes(w));
-            it.toggleAttribute('data-tl-hide', !hit);
-            if (hit && !it.closest('.tl-mat')) shown++;
-        }
-        for (const g of groups) g.toggleAttribute('data-tl-hide', !g.querySelector('[data-tl-item]:not([data-tl-hide])'));
-        if (empty) empty.hidden = !words.length || shown > 0;
-        if (note) note.textContent = words.length ? (bn ? `${new Intl.NumberFormat('bn-BD').format(shown)}টি মিলেছে` : `${shown} found`) : '';
-    };
-    box.addEventListener('input', run);
-}
-
 export function wire(doc = document) {
     doc.querySelectorAll('[data-tl-bench]').forEach((b) => { steppers(b); suggestions(b); printBar(b); });
-    doc.querySelectorAll('[data-tl-hub]').forEach(hubFilter);
+    doc.querySelectorAll('[data-tl-hub]').forEach(listFilter);   // D484: the find box and the filter chips
 }
 
 /** Wait for the site fonts before measuring or printing (the printed products use them; D433). */

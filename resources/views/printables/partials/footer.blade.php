@@ -24,7 +24,7 @@
     <div class="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-x-8 gap-y-6 px-5 pt-10">
         <div>
             <div class="font-hand text-5xl leading-none text-sky max-[359px]:text-4xl md:text-7xl">Come back soon</div>
-            <p class="mt-3 text-base text-peach-light">ISSN 2321-3035 · Since 2012 · Free to use, no sign-up</p>
+            <p class="mt-3 text-base text-peach-light">ISSN 2321-3035 · Since 2012 · Free to use, no sign-up needed</p>
             <p class="mt-1 text-sm text-peach-light">Hatpakha: an online Bengali literary magazine</p>
         </div>
         <div class="w-full max-w-[420px]">
@@ -39,7 +39,7 @@
     <div class="mx-auto max-w-[1320px] px-5">
         <nav data-en-footer-cols aria-label="Footer" class="mt-8 grid border-t border-white/20 md:grid-cols-3 md:gap-x-8 md:gap-y-6 md:pt-8 lg:grid-cols-5">
             @foreach ($groups as $head => $links)
-                <details data-en-foot-sec open class="group border-b border-white/20 md:border-0">
+                <details data-en-foot-sec open @if ($head === 'Kids and classroom') data-en-foot-keep @endif class="group border-b border-white/20 md:border-0">
                     <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 md:min-h-0 md:cursor-default md:border-b md:border-white/20 md:pb-2 [&::-webkit-details-marker]:hidden">
                         <h2 class="font-display text-xl font-extrabold text-sky">{{ $head }}</h2>
                         <svg class="h-5 w-5 flex-none md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14" class="group-open:hidden"/></svg>
