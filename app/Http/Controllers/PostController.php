@@ -60,6 +60,7 @@ class PostController extends Controller
         if ($related->count() < 3) {
             $related = $related->concat(Post::published()->with('authors')
                 ->where('section_id', $post->section_id)->whereKeyNot($post->id)->whereNotIn('id', $related->pluck('id'))
+                ->where('noindex', false)   // a piece kept out of search is not what we offer next
                 ->latest('published_at')->limit(3 - $related->count())->get());
         }
 
@@ -67,6 +68,7 @@ class PostController extends Controller
         $writerIds = $post->authors->where('is_desk', false)->pluck('id');
         if ($writerIds->isNotEmpty() && ($same = Post::published()->with('authors')->whereKeyNot($post->id)->whereNotIn('id', $related->pluck('id'))
             ->whereHas('authors', fn ($q) => $q->whereIn('authors.id', $writerIds))
+            ->where('noindex', false)
             ->when($post->isKids(), fn ($q) => $q->where('section_id', $post->section_id))   // D101: children stay among children's pieces
             ->inRandomOrder()->first())) {
             $related = collect([$same])->concat($related)->take(4)->values();

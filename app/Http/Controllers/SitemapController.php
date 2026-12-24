@@ -153,6 +153,9 @@ class SitemapController extends Controller
                     ->push(['loc' => Url::to('/khela/ek-shobde'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/akshorjal'), 'lastmod' => now()->startOfDay(), 'image' => null]))
                 ->push(['loc' => Url::to('/khela/quiz'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])->push(['loc' => Url::to('/khela/lorai'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])
                 ->push(['loc' => Url::to('/khela/dol'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D328
+                // D486: menu pages the list had missed
+                ->push(['loc' => Url::to('/khela/purono'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/board'), 'lastmod' => now()->startOfDay(), 'image' => null])
+                ->when(\App\Models\Collection::where('status', 'approved')->exists(), fn ($c) => $c->push(['loc' => Url::to('/sonkolon'), 'lastmod' => null, 'image' => null]))->when(preg_match('/^[A-Za-z0-9._-]{2,80}@[A-Za-z0-9.-]{2,40}$/', trim((string) config('services.support.upi'))) === 1, fn ($c) => $c->push(['loc' => Url::to('/pashe-thakun'), 'lastmod' => null, 'image' => null]))
                 ->push(['loc' => Url::to('/kolom'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D175: পাঠকের কলম
                 // D453: হাতপাখা আড্ডা, its rules, and the talks with enough replies (never the writers' room)
                 ->push(['loc' => Url::to('/adda'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/adda/niyom'), 'lastmod' => null, 'image' => null])

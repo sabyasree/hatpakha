@@ -127,7 +127,8 @@ final class Seo
 
     public function robots(): string
     {
-        return $this->noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+        // staging: the tag says what the X-Robots-Tag header says
+        return ! config('seo.indexable') ? 'noindex, nofollow' : ($this->noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large');
     }
 
     public function ogImage(): string

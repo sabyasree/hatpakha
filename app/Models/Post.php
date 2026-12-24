@@ -420,7 +420,8 @@ class Post extends Model
     private function describe(): string
     {
         if ($this->seo_description ?: $this->excerpt) {
-            return trim((string) ($this->seo_description ?: $this->excerpt));
+            // an old description cut in the middle of a letter ends in the "broken letter" mark: never shown
+            return trim(str_replace("\u{FFFD}", '', (string) ($this->seo_description ?: $this->excerpt)));
         }
         // Lines of a poem stay apart ("… কাজে / সারাটা দিন …"), never glued together (D88).
         $html = preg_replace(['~<br\s*/?>~i', '~</(p|div|li|h[1-6]|blockquote)>~i'], [' / ', ' '], (string) $this->body_html);

@@ -89,7 +89,11 @@ class Section extends Model
 
     public function posts(): HasMany { return $this->hasMany(Post::class); }
 
-    public function url(): string { return \App\Support\Url::to('/category/'.rawurlencode($this->slug)); }
+    public function url(): string
+    {
+        // the serials have their own page; /category/dharabahik/ only redirects there
+        return \App\Support\Url::to($this->slug === 'dharabahik' ? '/dharabahik' : '/category/'.rawurlencode($this->slug));
+    }
 
     protected static function booted(): void
     {

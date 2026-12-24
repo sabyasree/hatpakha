@@ -72,7 +72,7 @@
                     @include('printables.partials.card', ['card' => $card, 'pcEager' => $loop->index < 2, 'pcShelf' => false, 'pcHref' => null])
                 @endforeach
             </ul>
-            <button type="button" class="lf-more" data-lf-more="kd-list" hidden>Show all {{ count($cards) }} printables</button>
+            <button type="button" class="lf-more" data-lf-more="kd-list" hidden>Show all {{ count($cards) }} in this list</button>
             @if ($K::hub('teacher-printables'))<a href="{{ $K::url('teacher-printables') }}" class="tl-all">All teacher printables, with a guide →</a>@endif
         </section>
         <x-tool.ad spot="english" />
