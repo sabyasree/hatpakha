@@ -2,6 +2,8 @@ import './desk-nav';
 import './en-nav';   // the English pages' menu and footer (does nothing on any other page)
 import './read-desktop';
 import './print-guard';   // D468: nothing Google adds to a page is ever printed
+// D485: an English page (the layout's <html lang="en">) gets its few script-written words and its numbers in English.
+const hpEn = /^en/i.test(document.documentElement.lang || '');
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.
 // Sends only the piece id and the kind of source; no cookie, nothing about the reader.
 const article = document.querySelector('[data-view]');
@@ -289,7 +291,7 @@ document.querySelectorAll('form[data-toggle]').forEach((form) => {
             if (form.dataset.toggle !== 'feel') btn.setAttribute('aria-pressed', d.on ? 'true' : 'false');
             const kind = form.dataset.toggle;
             if (kind === 'feel') {   // D231: one of five; the others in the row are switched off and every count refreshed
-                const bn = (n) => (n ? new Intl.NumberFormat('bn-BD').format(n) : '');
+                const bn = (n) => (n ? new Intl.NumberFormat(hpEn ? 'en' : 'bn-BD').format(n) : '');
                 const total = Object.values(d.counts || {}).reduce((a, n) => a + (n || 0), 0);   // D356: no counts until 5 answers in all
                 form.closest('[data-feelings]').querySelectorAll('button[data-feeling]').forEach((b) => {
                     const on = d.feeling === b.dataset.feeling;
@@ -563,10 +565,14 @@ window.addEventListener('appinstalled', () => {
 // D453 (owner: "for new users, make a popup to let them know what is there in hatpakha"; UX review): a small welcome
 // card for a new browser. Never on the first page opened, never on a piece, a game being played or a form, never while
 // another card is up; shown once. Readers who were here before this was built are marked as having seen it.
+// D485: the cards that rise from the bottom of the screen (welcome, add to the home screen, the notification ask, "পরে
+// পড়ব") are Bengali, so never on an English page; and never on a page with a Print bar fixed at the bottom of a phone
+// (.tl-actions, the coloring picture's .cl-actions): a card there covered the Print button.
+const hpNoCards = () => hpEn || !!document.querySelector('.tl-actions, .cl-show .cl-actions');
 let hpWelcomeDue = false;
 (() => {
     const card = document.querySelector('[data-welcome]');
-    if (!card || hpStore.get('hp.welcome')) return;
+    if (!card || hpNoCards() || hpStore.get('hp.welcome')) return;
     if (Number(hpStore.get('hp.views') || 0) >= 3 || hpStore.get('hp.lastRead') || hpStore.get('hp.read') || hpStandalone()) { hpStore.set('hp.welcome', '1'); return; }
     const views = Number(hpStore.get('hp.w.views') || 0) + 1;
     hpStore.set('hp.w.views', String(views));
@@ -611,7 +617,7 @@ let hpWelcomeDue = false;
 // "Keep Hatpakha on your phone": phones only, from the third page a reader opens, and not again for 30 days after "পরে".
 (() => {
     const box = document.querySelector('[data-install]');
-    if (!box || hpStandalone() || !window.matchMedia('(max-width: 767px)').matches || location.pathname.startsWith('/app')) return;
+    if (!box || hpNoCards() || hpStandalone() || !window.matchMedia('(max-width: 767px)').matches || location.pathname.startsWith('/app')) return;
     if (hpWelcomeDue) return;   // D453: never together with the welcome card
     // D328: never over a game being played (it covered the অক্ষরজাল grid); the games' hub page may still show it
     if (location.pathname.startsWith('/khela/') && !location.pathname.startsWith('/khela/aaj')) return;
@@ -733,7 +739,7 @@ const hpPush = (() => {
 // "এখন না" is asked again once, after 30 days; a "yes", a browser-level "no", or two "এখন না" end it for good.
 (() => {
     const box = document.querySelector('[data-push-ask]');
-    if (!box || !hpPush.supported || window.hpBot) return;
+    if (!box || hpNoCards() || !hpPush.supported || window.hpBot) return;
     const DAY = 86400000;
     const asked = () => { try { return JSON.parse(hpStore.get('hp.push.ask') || '{}'); } catch (e) { return {}; } };
     const old = hpStore.get('hp.push.asked');   // the answer kept before D440
@@ -791,7 +797,7 @@ const hpPush = (() => {
 // offered once on the next page; opening it or closing the bar takes it off the list.
 (() => {
     const bar = document.querySelector('[data-later]');
-    if (!bar || !('caches' in window)) return;
+    if (!bar || hpNoCards() || !('caches' in window)) return;
     const KEY = '/__later';
     (async () => {
         const cache = await caches.open('hp-later-v1');
@@ -1392,11 +1398,15 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
         if (!btn) { card.removeAttribute('data-felt'); if (thanks) thanks.hidden = true; return; }
         card.setAttribute('data-felt', '');
         const n = (d.counts || {})[d.feeling] || 0;
-        const bn = (x) => new Intl.NumberFormat('bn-BD').format(x);
+        const bn = (x) => new Intl.NumberFormat(hpEn ? 'en' : 'bn-BD').format(x);
         const sees = !!card.dataset.writerSees;   // desk pieces and old poets: nobody to tell
         let first;
-        let rest = sees ? ' লেখক জানতে পারবেন।' : '';
-        if (n <= 1) { first = 'আপনিই প্রথম জানালেন।'; rest = sees ? ' ধন্যবাদ, লেখক জানতে পারবেন।' : ' ধন্যবাদ!'; }
+        let rest = sees ? (hpEn ? ' The writer will be told.' : ' লেখক জানতে পারবেন।') : '';
+        if (hpEn) {   // D485: an English piece answers in English
+            if (n <= 1) { first = 'You are the first to say so.'; rest = sees ? ' Thank you, the writer will be told.' : ' Thank you!'; }
+            else if (total >= 5) first = btn.dataset.said.replace(':n', bn(n)) + ', you among them.';
+            else first = 'Thank you!';
+        } else if (n <= 1) { first = 'আপনিই প্রথম জানালেন।'; rest = sees ? ' ধন্যবাদ, লেখক জানতে পারবেন।' : ' ধন্যবাদ!'; }
         else if (total >= 5) first = 'আপনিসহ ' + btn.dataset.said.replace(':n', bn(n)) + '।';
         else first = 'ধন্যবাদ!';
         if (thanks) {
@@ -1567,7 +1577,7 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
         const d = y - lastY;
         lastY = y;
         const p = progress();
-        if (left && minutes) left.textContent = p < 0.98 ? `${bn(Math.max(1, Math.ceil(minutes * (1 - p))))} মিনিট বাকি` : '';
+        if (left && minutes) left.textContent = p < 0.98 ? (hpEn ? `${Math.max(1, Math.ceil(minutes * (1 - p)))} min left` : `${bn(Math.max(1, Math.ceil(minutes * (1 - p))))} মিনিট বাকি`) : '';
         if (!inText) { acc = 0; hidden = false; set('nav'); return; }
         if (y < 0 || y + innerHeight > document.documentElement.scrollHeight) return;   // iPhone's bounce
         acc = (d > 0) === (acc > 0) ? acc + d : d;

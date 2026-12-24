@@ -74,6 +74,17 @@ final class EnglishMenu
         return Url::to(self::ENGLISH_HOME);
     }
 
+    /**
+     * D485: an English page's own words are English from its first line. The layout used to switch the language, but a
+     * page's body is drawn before its layout, so an English piece came with Bengali labels and dates. A controller calls
+     * this before it draws the view; SiteLocale sets both back at the start of the next request.
+     */
+    public static function speakEnglish(): void
+    {
+        app()->setLocale('en');
+        Bn::$latin = true;
+    }
+
     /** Is this section's writing English? */
     public static function isEnglishSection(?string $slug): bool
     {

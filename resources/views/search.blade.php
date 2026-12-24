@@ -69,8 +69,8 @@
                 </ul>
             @endif
             @if ($pages !== [])
-                {{-- the pages that are not pieces: kids' printables, coloring pages, tools; each under its own name, in its own language --}}
-                <h2 class="mt-8 text-sm font-extrabold uppercase tracking-wide text-ink2">{{ $sEn ? 'Printables and tools' : __('প্রিন্ট করার পাতা ও টুল') }}</h2>
+                {{-- the pages that are not pieces: kids' printables, coloring pages, tools, and (D485) the games, the Bengali calendar, serials, genre and topic pages, Gitanjali; each under its own name, in its own language --}}
+                <h2 class="mt-8 text-sm font-extrabold uppercase tracking-wide text-ink2">{{ $sEn ? 'Pages, printables and tools' : __('পাতা, খেলা ও টুল') }}</h2>
                 <ul data-search-pages class="mt-3 divide-y divide-rule rounded-2xl border-2 border-rule bg-white px-4">
                     @foreach ($pages as $pg)
                         <li @if ($pg['en']) lang="en" @elseif ($sEn) lang="bn" @endif><a href="{{ $pg['url'] }}" class="flex min-h-12 flex-col justify-center py-2 hover:text-red"><span class="text-lg font-bold leading-snug">{{ $pg['title'] }}</span>@if ($pg['line'] !== '')<span class="text-base text-ink2">{{ $pg['line'] }}</span>@endif</a></li>
@@ -81,7 +81,7 @@
             <h2 class="mt-8 text-sm font-extrabold uppercase tracking-wide text-ink2">@if ($sEn)From the magazine · {{ $posts->total() }}@elseলেখা · {{ \App\Support\Bn::num((string) $posts->total()) }}টি@endif</h2>
             {{-- UX review: say so when the spelling was forgiven, so readers trust the results --}}
             @if ($posts->total() > 0 && $authors->isEmpty() && $posts->getCollection()->every(fn ($p) => mb_stripos($p->title.' '.$p->search_snippet, $q) === false))
-                <p class="mt-2 text-sm text-ink2" lang="bn">বানান একটু আলাদা হলেও কাছাকাছি বানানের লেখাগুলোও দেখানো হচ্ছে।</p>
+                <p class="mt-2 text-sm text-ink2">{{ $sEn ? 'Pieces with a close spelling are shown too.' : 'বানান একটু আলাদা হলেও কাছাকাছি বানানের লেখাগুলোও দেখানো হচ্ছে।' }}</p>
             @endif
             @forelse ($posts as $p)
                 <a href="{{ $p->url() }}" @if ($sEn && ! \App\Support\EnglishMenu::isEnglishSection($p->section?->slug)) lang="bn" @endif class="mt-3 flex gap-4 rounded-2xl border-2 border-rule bg-white p-3 hover:border-navy">

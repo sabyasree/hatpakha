@@ -38,6 +38,8 @@
         {{-- D484 (UX review 2026-12-24): a find box and the kinds as chips (the page was eight phone screens with no way to narrow it), and the other ages at the top as well as the bottom --}}
         @include('printables.partials.filter-bar', ['lfId' => 'kd-find', 'lfLabel' => 'Find on this page', 'lfPlaceholder' => 'Find on this page: tracing, numbers…', 'lfSticky' => true, 'lfTotal' => $h['count'].' printables',
             'lfFacets' => count($hubTypes) > 1 ? ['type' => ['Type', $hubTypes]] : []])
+        {{-- D485: the "nothing matches" card sits right under the count (it was at the foot of the lists, a screen and a half of blank below on a phone) --}}
+        @include('printables.partials.filter-empty', ['feCards' => [], 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
         @if ($ageSiblings)
             <nav aria-labelledby="other-ages-h" data-lf-shelf>
                 <p class="lf-links-h" id="other-ages-h">{{ $india ? 'Other classes and ages' : 'Other ages and grades' }}</p>
@@ -66,7 +68,6 @@
             @isset($adAfter[$i])<x-tool.ad :spot="$adAfter[$i]" />@endisset
         @endforeach
 
-        @include('printables.partials.filter-empty', ['feCards' => [], 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
 
         <section class="kd-sec kd-words" aria-labelledby="guide-h">
             <h2 class="tl-h2" id="guide-h">{{ $india ? 'For parents and class teachers' : 'A guide for parents and teachers' }}</h2>

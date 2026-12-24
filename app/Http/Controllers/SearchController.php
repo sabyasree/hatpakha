@@ -27,6 +27,7 @@ class SearchController extends Controller
         // labels, menu and footer, and no magazine-only filters. The results are the same.
         $english = $request->query('en') === '1';
         if ($english) {
+            \App\Support\EnglishMenu::speakEnglish();   // D485: dates and counts in English too
             $filters = ['section' => null, 'length' => null, 'sort' => null];
         }
         $posts = null;
@@ -61,6 +62,9 @@ class SearchController extends Controller
             // The pages that are not pieces: the children's section, printables, coloring pages, tools (owner, 2026-12-22)
             if ((int) $request->query('page', 1) === 1 && ! array_filter($filters)) {
                 $pages = \App\Support\PageSearch::find($q);
+                if ($english) {   // D485: an English search lists the English pages first ("calender" → the printable calendar)
+                    usort($pages, fn ($x, $y) => (int) $y['en'] <=> (int) $x['en']);
+                }
             }
             $writerIds = $writers->pluck('id')->all();
             // Every word must be somewhere (title, writer, tag, excerpt or text); title and writer matches come first,

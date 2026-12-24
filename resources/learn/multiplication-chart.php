@@ -55,7 +55,7 @@ return [
     ],
     'faq' => [
         ['Is this multiplication chart free to print?',
-            'Yes. Every version on this page prints free, as many copies as you need, with no account and no e-mail address asked for.'],
+            'Yes. Every version on this page prints free, as many copies as you need, with no account and no e-mail address needed (a box may offer our e-mail list before a print; you can skip it).'],
         ['What is on a 1-12 multiplication chart?',
             'The numbers 1 to 12 along the top and down the left side, and inside the grid the 144 products from 1 × 1 = 1 to 12 × 12 = 144. Each answer sits where its row and column cross.'],
         ['Can I print a blank multiplication chart?',

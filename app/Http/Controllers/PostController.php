@@ -38,6 +38,9 @@ class PostController extends Controller
 
     private function render(Post $post, bool $preview = false)
     {
+        if ($post->language === 'en') {
+            \App\Support\EnglishMenu::speakEnglish();   // D485: before the page is drawn, so its labels and dates are English
+        }
 
         // D241: a feeling a guest tapped before logging in is recorded now, once, and the card asks for a line.
         if (! $preview && ($later = session('feel_later')) && auth()->check() && (int) ($later['post'] ?? 0) === $post->id) {
@@ -73,7 +76,7 @@ class PostController extends Controller
         $comments = $post->comments()->with(['user', 'replies' => fn ($q) => $q->with('user')->where('status', 'approved')->oldest()])
             ->whereNull('parent_id')->where('status', 'approved')->oldest()->limit(50)->get();
 
-        $crumbs = [['হাতপাখা', url('/').'/']];
+        $crumbs = [[$post->language === 'en' ? 'Hatpakha' : 'হাতপাখা', url('/').'/']];   // D485: an English piece's trail reads English
         if ($post->isEpisode()) {
             // D436: an episode sits under its serial: হাতপাখা › ধারাবাহিক › the serial › পর্ব N
             $crumbs[] = ['ধারাবাহিক', \App\Support\Url::to('/dharabahik')];

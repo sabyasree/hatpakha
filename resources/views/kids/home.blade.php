@@ -29,6 +29,8 @@
         <x-tool.head :crumbs="$crumbs" :h1="$w['h1']" :h1-more="$w['h1More']" :lead="$w['lead']" />
         @include('printables.partials.filter-bar', ['lfId' => 'kd-find', 'lfLabel' => 'Find a printable for kids', 'lfPlaceholder' => 'Find: tracing, kindergarten, christmas…', 'lfSticky' => true, 'lfTotal' => $n($total),
             'lfFacets' => ['age' => ['Age', $ageChips], 'type' => ['Type', $types], 'skill' => ['Skill', $skills]]])
+        {{-- D485: the "nothing matches" card sits right under the count (it was at the foot of the lists, a screen and a half of blank below on a phone) --}}
+        @include('printables.partials.filter-empty', ['feCards' => $popular, 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
 
         {{-- (a) by age or class: one card a band, with both countries' names; each link is a hub that exists --}}
         @if ($ages)
@@ -109,7 +111,6 @@
                 </ul>
             </section>
         @endif
-        @include('printables.partials.filter-empty', ['feCards' => $popular, 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
         <x-tool.ad spot="tool_faq" />
 
         {{-- (e) the page's own words: who it is for, questions, how printing works --}}

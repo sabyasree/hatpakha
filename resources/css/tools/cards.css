@@ -91,7 +91,8 @@
         .lf-x { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; font: 800 1.05rem/1 var(--font-display); color: var(--color-navy); cursor: pointer; }
         .lf-facet { display: block; margin-top: var(--tl-s3); }
         .lf-facet-h { margin-bottom: 6px; }
-        .lf-done { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 52px; margin-top: var(--tl-s4); border: 0; border-radius: 999px; background: var(--color-red); font: 800 1.05rem/1.2 var(--font-display); color: #fff; cursor: pointer; }
+        /* D485: "Show N printables" stays in sight at the foot of the sheet while the chips scroll under it */
+        .lf-done { position: sticky; bottom: 12px; z-index: 1; box-shadow: 0 0 0 12px var(--color-paper); display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 52px; margin-top: var(--tl-s4); border: 0; border-radius: 999px; background: var(--color-red); font: 800 1.05rem/1.2 var(--font-display); color: #fff; cursor: pointer; }
     }
     @media print { .lf, .lf-more { display: none !important; } }
 

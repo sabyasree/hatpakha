@@ -15,7 +15,7 @@ return [
         'The pages use American labels (preschool, pre-K, kindergarten, grade) and Indian ones (Nursery, LKG, UKG, Class) side by side. Where a sheet is the same for everyone it is listed once; the pages named for Indian classes add what is particular to them, such as Hindi and Bengali letters, number names and tables written out.',
     ],
     'faq' => [
-        ['Is everything here free?', 'Yes. Every worksheet, chart and form in this section is free to print, with no account, no e-mail address and no limit. The pages carry advertising, which is what pays for them.'],
+        ['Is everything here free?', 'Yes. Every worksheet, chart and form in this section is free to print, as often as you like. Printing never needs an account or an e-mail address: a box may offer our e-mail list before a print, and you can skip it. Only downloading a whole pack at once asks for an e-mail address, because the link is sent there. The pages carry advertising, which is what pays for them.'],
         ['How do I print a worksheet or save it as a PDF?', 'Open the sheet, set any options, and press its Print button. To keep a file, choose "Save as PDF" as the printer in the window that opens. Sheets fit US Letter and A4.'],
         ['Can I use these in my classroom or daycare?', 'Yes. Print and photocopy them for the children you teach or care for. If you want to pass them on to other adults, please share the link to the page.'],
         ['What ages are the printables for?', 'From about two to ten: toddler lines and coloring up to times tables and word puzzles. Each tile leads to a page that says which ages it suits, and the age row at the top gathers them by year.'],

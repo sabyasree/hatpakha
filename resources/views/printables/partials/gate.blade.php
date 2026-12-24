@@ -11,7 +11,7 @@
 <dialog class="pl-gate" lang="{{ $plLang }}" data-pl-gate aria-labelledby="pl-gate-h" data-words="{{ $plJson }}">
     <form method="dialog" class="pl-gate-x"><button aria-label="{{ $plW['close'] }}">×</button></form>
     <h2 id="pl-gate-h">{{ $plW['h']['print'] }}</h2>
-    <p class="pl-gate-p">{{ $plW['p'] }}</p>
+    <p class="pl-gate-p">{{ \App\Support\PrintablesList::forAll($plLang) ? \App\Support\PrintablesList::FOR_ALL['p'] : $plW['p'] }}</p>
     @include('printables.partials.list-form', ['plKind' => 'gate', 'plLang' => $plLang, 'plId' => 'pl-gate', 'plButton' => $plW['go']['print'], 'plToken' => false, 'plQuiet' => true])
     <p class="pl-gate-error" role="alert" data-pl-gate-error hidden></p>
     <button type="button" class="pl-gate-skip" data-pl-gate-skip>{{ $plW['skip']['print'] }}</button>

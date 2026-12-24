@@ -1,4 +1,7 @@
 {{-- Page links (mobile UX review): big pills, "পাতা ২ / ১৮"; with ['en' => true] in English ("Page 2 / 18"). --}}
+{{-- D485: the page links keep the trailing slash (docs/SEO.md §1). Laravel's paginator drops it from the address it
+     starts from ("/category/english?page=2", a redirect), so the path is set again here, for every list that uses this view. --}}
+@php $paginator->setPath(\App\Support\Url::to(parse_url($paginator->path(), PHP_URL_PATH) ?: '/')); @endphp
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="{{ ($en ?? false) ? 'Pages' : 'পাতা' }}" class="flex flex-wrap items-center justify-between gap-3">
         @if ($paginator->onFirstPage())

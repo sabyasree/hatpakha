@@ -143,7 +143,7 @@ class NavigationFlowTest extends TestCase
         $main = $this->part($html, '/<main id="main">.*?<\/main>/s');
         $this->assertStringContainsString('<h1 class="font-display text-4xl font-extrabold">Search</h1>', $main);
         $this->assertStringContainsString('placeholder="Search printables, worksheets, coloring pages"', $main);
-        $this->assertStringContainsString('Printables and tools</h2>', $main);
+        $this->assertStringContainsString('Pages, printables and tools</h2>', $main);
         $this->assertStringContainsString('data-search-pages', $main);
         $this->assertStringNotContainsString('data-search-filters', $main, 'the magazine\'s filters are left out');
         $this->assertStringContainsString('<input type="hidden" name="en" value="1">', $main, 'the next search stays English');
@@ -181,10 +181,10 @@ class NavigationFlowTest extends TestCase
         foreach (['/letter-b-tracing-worksheet/' => ['← Previous: Letter A', 'Next: Letter C →'], '/letter-a-tracing-worksheet/' => [null, 'Next: Letter B →'],
             '/number-2-worksheet/' => ['← Previous: Number 1', 'Next: Number 3 →'], '/reward-chart-printable/' => [null, 'Next: '], '/addition-worksheets/' => [null, 'Next: ']] as $path => [$before, $next]) {
             $html = $this->get($path)->assertOk()->getContent();
-            $step = $this->part($html, '/<p class="tl-step">.*?<\/p>/s');
+            $step = $this->part($html, '/<p class="tl-seq">.*?<\/p>/s');
             $this->assertStringContainsString($next, $step, $path);
             $before === null ? $this->assertStringNotContainsString('Previous', $step, $path) : $this->assertStringContainsString($before, $step, $path);
-            $this->assertLessThan(strpos($html, 'tl-bench'), strpos($html, '<p class="tl-step">'), $path.': above the tool');
+            $this->assertLessThan(strpos($html, 'tl-bench'), strpos($html, '<p class="tl-seq">'), $path.': above the tool');
             $this->assertSame(0, preg_match('/data-ad|adsbygoogle/', substr($html, strpos($html, '<main id="main">'), strpos($html, 'tl-bench') - strpos($html, '<main id="main">'))), $path.': never an ad above the tool');
             $this->assertSame(1, substr_count($html, 'class="tl-next"'), $path.': the link after the tool is still there');
         }

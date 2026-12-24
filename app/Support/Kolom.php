@@ -26,6 +26,9 @@ final class Kolom
 
     public const PICKS = 10;
 
+    /** D485: when the picks come out (routes/console.php: Saturday 8am India time, D453). Every page that names the day reads it here. */
+    public const RESULT_WHEN = 'শনিবার সকালে';
+
     public const PER_PERSON = 3;
 
     public const AUTO = 'kolom.auto';

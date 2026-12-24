@@ -17,10 +17,10 @@
         <p class="mt-2 font-serif text-xl leading-relaxed">{{ $current->ask }}</p>
         @if ($deadline)
             <p class="mt-4 inline-flex flex-wrap items-center gap-x-1 rounded-2xl bg-navy px-4 py-2 font-bold text-white">
-                <span>জমার শেষ সময়:</span> <span>{{ Bn::date($deadline) }}, {{ $deadline->hour >= 20 ? 'রাত '.Bn::num((string) ($deadline->hour - 12)).'টা' : 'সন্ধ্যা '.Bn::num((string) ($deadline->hour - 12)).'টা' }}</span> <span class="font-medium">(ভারতের সময়)</span>
+                <span>জমার শেষ সময়:</span> <span>{{ $current->deadlineLabel() }}</span> <span class="font-medium">(ভারতের সময়)</span>
             </p>
         @endif
-        <p class="mt-3 text-base leading-relaxed text-navy">সোমবার নতুন বিষয় · শুক্রবার রাতে জমা শেষ · শনিবার সকালে সেরা দশটি লেখা এখানে{{ $writers ? ' · এ সপ্তাহে '.Bn::num((string) $writers).' জন লিখেছেন' : '' }}</p>
+        <p class="mt-3 text-base leading-relaxed text-navy">সোমবার নতুন বিষয় · শুক্রবার রাতে জমা শেষ · {{ \App\Support\Kolom::RESULT_WHEN }} সেরা দশটি লেখা এখানে{{ $writers ? ' · এ সপ্তাহে '.Bn::num((string) $writers).' জন লিখেছেন' : '' }}</p>
 
         @if (is_array($sent))
             {{-- The thank-you card: the reader's own words, kept --}}
@@ -28,7 +28,7 @@
                 <span class="absolute right-3 top-3 flex h-16 w-16 -rotate-12 items-center justify-center rounded-full border-[3px] border-red text-base font-extrabold text-red" aria-hidden="true">পেয়েছি</span>
                 <p class="pr-16 font-hand text-2xl text-red">আপনার লেখা পৌঁছেছে</p>
                 @if (filled($sent['body'] ?? ''))<p class="mt-3 whitespace-pre-line pr-4 font-serif text-xl leading-relaxed">“{{ $sent['body'] }}”</p>@endif
-                <p class="mt-3 text-lg">বাছাই হলে শনিবার সকালে এই পাতায় ছাপা হবে।@auth আপনাকে ই-মেলেও জানাব।@endauth</p>
+                <p class="mt-3 text-lg">বাছাই হলে {{ \App\Support\Kolom::RESULT_WHEN }} এই পাতায় ছাপা হবে।@auth আপনাকে ই-মেলেও জানাব।@endauth</p>
                 <div class="mt-4 grid gap-2 sm:grid-cols-2">
                     <a href="{{ $wa('হাতপাখার পাঠকের কলমে এ সপ্তাহের বিষয় “'.$current->title.'”। এক মিনিটে আপনিও লিখুন: '.Url::to('/kolom')) }}" target="_blank" rel="noopener"
                         class="flex min-h-12 items-center justify-center rounded-full bg-red px-5 py-2 text-center text-lg font-bold leading-snug text-white shadow-[3px_3px_0_#13212C] flex-col">বন্ধুকেও লিখতে বলুন <span class="text-sm font-semibold">WhatsApp-এ পাঠান</span></a>
@@ -75,7 +75,7 @@
     <section class="mt-8 rounded-3xl border-2 border-dashed border-navy bg-white p-5 text-center">
         @if ($judging)
             <p class="font-hand text-2xl text-red">জমা শেষ, বাছাই চলছে</p>
-            <p class="mt-1 text-lg">শনিবার সকালে সেরা দশটি লেখা এখানে। সোমবার সকালে নতুন বিষয়: <strong class="font-serif">“{{ $next[1] }}”</strong>।</p>
+            <p class="mt-1 text-lg">{{ \App\Support\Kolom::RESULT_WHEN }} সেরা দশটি লেখা এখানে। সোমবার সকালে নতুন বিষয়: <strong class="font-serif">“{{ $next[1] }}”</strong>।</p>
         @else
             <p class="font-hand text-2xl text-red">সোমবার সকালে নতুন বিষয়</p>
             <p class="mt-1 font-serif text-2xl font-extrabold">“{{ $next[1] }}”</p>

@@ -46,11 +46,7 @@ class HomeController extends Controller
                     ->filter(fn (Post $p) => abs($p->published_at->day - now()->day) <= 3)
                     ->sortBy(fn (Post $p) => crc32($p->slug.now()->toDateString()))->first()?->id,
                 // "পাঠকের চিঠি": real reader comments, opted-in only (docs/SECURITY.md §8).
-                'letters' => Comment::where('status', 'approved')->where('feature_opt_out', false)
-                    ->latest()->limit(200)->get(['id', 'body'])
-                    ->filter(fn ($c) => \App\Support\HomeLetters::ok((string) $c->body))   // 2026-12-02: no greetings, adverts, links or numbers
-                    ->unique(fn ($c) => \App\Models\Comment::sameText($c->body))   // 2026-12-02: one reader's comment sent twice showed twice
-                    ->take(12)->pluck('id')->all(),   // D289: a pool of 12, chosen per visit (D368: two shown)
+                'letters' => \App\Support\HomeLetters::pick(),   // D289: a pool of 12, chosen per visit (D368: two shown); D485: readers only, one letter a reader
                 // D368: the "কী পড়বেন আজ?" tiles, each with the cover of the newest piece there that has one (paths only)
                 'tiles' => self::tileCovers(),
                 'counts' => [

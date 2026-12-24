@@ -38,6 +38,8 @@
         @if ($has)
             @include('printables.partials.filter-bar', ['lfId' => 'cl-find', 'lfLabel' => 'Find a coloring page', 'lfPlaceholder' => 'Find: dinosaur, unicorn, christmas…', 'lfSticky' => true,
                 'lfTotal' => count($listed).' sets, '.$total.' pictures', 'lfFacets' => count($bandChips) > 1 ? ['band' => ['Age', $bandChips]] : []])
+            {{-- D485: the "nothing matches" card sits right under the count (it was at the foot of the lists, a screen and a half of blank below on a phone) --}}
+            @include('printables.partials.filter-empty', ['feCards' => [], 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
             @if ($lastDay && ! $newSets)
                 <p class="cl-added" data-lf-shelf>{{ $lastCount }} {{ $lastCount === 1 ? 'picture' : 'pictures' }} added on {{ \Illuminate\Support\Carbon::parse($lastDay)->format('F j, Y') }}.</p>
             @endif
@@ -92,7 +94,6 @@
         @endif
 
         @if ($has)
-            @include('printables.partials.filter-empty', ['feCards' => [], 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
         @endif
 
         <h2 class="tl-h2" id="guide">For parents and teachers</h2>

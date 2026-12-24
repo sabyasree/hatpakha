@@ -42,11 +42,11 @@
 @if ($related->isNotEmpty())
     <section class="mt-10" aria-labelledby="next-h">
         <div class="flex items-baseline justify-between gap-3">
-            <h2 id="next-h" class="font-display text-3xl font-extrabold">পরের লেখা</h2>
-            @if ($related->count() > 2)<span class="text-sm font-bold text-ink2 sm:hidden" aria-hidden="true">পাশে সরান →</span>@endif
+            <h2 id="next-h" class="font-display text-3xl font-extrabold">{{ __('পরের লেখা') }}</h2>
+            @if ($related->count() > 2)<span class="text-sm font-bold text-ink2 sm:hidden" aria-hidden="true">{{ __('পাশে সরান →') }}</span>@endif
         </div>
         {{-- computers: three cards side by side (2026-12); phones keep the line that scrolls sideways --}}
-        <ul class="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0" tabindex="0" aria-label="পরের লেখা">
+        <ul class="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0" tabindex="0" aria-label="{{ __('পরের লেখা') }}">
             @foreach ($related as $r)
                 <li class="w-[44%] flex-none snap-start sm:w-[calc(25%-.6rem)] md:w-auto {{ $loop->index >= 3 ? 'md:hidden' : '' }}">
                     <a href="{{ $r->url() }}" class="lift block h-full overflow-hidden rounded-2xl border-2 border-navy bg-white hover:bg-peach-light">
@@ -71,7 +71,7 @@
 
 {{-- 4. This piece's topic pages (D293), next to the other ways on --}}
 @if ($post->isLive())
-    @include('partials.topic-chips', ['topics' => \App\Support\Topics::forPost($post), 'heading' => 'এই বিষয়ের আরও লেখা', 'class' => 'mt-8'])
+    @include('partials.topic-chips', ['topics' => \App\Support\Topics::forPost($post), 'heading' => __('এই বিষয়ের আরও লেখা'), 'class' => 'mt-8'])
 @endif
 
 
@@ -93,8 +93,8 @@
     @endphp
     <section id="comments" class="mt-10 scroll-mt-24" aria-labelledby="comments-h">
         <div class="flex items-baseline justify-between gap-3 border-b-2 border-navy pb-3">
-            <h2 id="comments-h" class="font-display text-3xl font-extrabold">পাঠকের মতামত <span class="text-ink2">({{ Bn::num((string) $total) }})</span></h2>
-            <a href="#comment-form" class="inline-flex min-h-11 flex-none items-center font-bold text-sky-night underline">মতামত লিখুন ↑</a>
+            <h2 id="comments-h" class="font-display text-3xl font-extrabold">{{ __('পাঠকের মতামত') }} <span class="text-ink2">({{ Bn::num((string) $total) }})</span></h2>
+            <a href="#comment-form" class="inline-flex min-h-11 flex-none items-center font-bold text-sky-night underline">{{ __('মতামত লিখুন ↑') }}</a>
         </div>
         <ol class="mt-2">
             @foreach ($comments as $c)
@@ -102,7 +102,7 @@
                 <li id="comment-{{ $c->id }}" class="scroll-mt-24 border-b border-rule py-5 last:border-0 target:rounded-xl target:border-l-4 target:border-navy target:bg-sky-tint target:px-3">
                     @include('partials.comment-one', ['c' => $c, 'isWriter' => $isWriter, 'isDesk' => $isDesk, 'small' => false])
                     @if ($c->replies->isNotEmpty())
-                        <ol class="ml-6 mt-3 border-l-4 border-peach pl-4" aria-label="উত্তর">
+                        <ol class="ml-6 mt-3 border-l-4 border-peach pl-4" aria-label="{{ app()->isLocale('en') ? 'Replies' : 'উত্তর' }}">
                             @foreach ($c->replies as $r)
                                 @php [$rWriter, $rDesk] = $who($r); @endphp
                                 <li id="comment-{{ $r->id }}" class="scroll-mt-24 py-2 target:rounded-xl target:border-l-4 target:border-navy target:bg-sky-tint target:px-3">
@@ -117,32 +117,32 @@
                     {{-- reply box --}}
                     @php($mineFailed = (int) old('parent_id') === $c->id && $errors->any())
                     <details class="ml-6 mt-2 group" @if ($mineFailed) open @endif>
-                        <summary class="inline-flex min-h-11 cursor-pointer list-none items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">উত্তর দিন</summary>
+                        <summary class="inline-flex min-h-11 cursor-pointer list-none items-center rounded-full border-2 border-navy px-4 font-bold hover:bg-peach-light">{{ __('উত্তর দিন') }}</summary>
                         <form method="POST" action="{{ route('comment.store', $post) }}" class="mt-3">
                             @csrf
                             <input type="hidden" name="parent_id" value="{{ $c->id }}">
                             <input type="hidden" name="started" value="{{ \App\Http\Controllers\CommentController::startedToken() }}">
                             <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
                             @if (! $me && $writerUsers)
-                                <p class="mb-2 rounded-xl bg-peach-light p-3 text-sm">লেখক? লেখক হিসেবে উত্তর দিতে আগে <a href="{{ Url::to('/login') }}?next={{ rawurlencode($here.'#comment-'.$c->id) }}" class="font-bold text-sky-night underline">লগ-ইন করুন</a>।</p>
+                                <p class="mb-2 rounded-xl bg-peach-light p-3 text-sm">@if (app()->isLocale('en'))The writer? To reply as the writer, first <a href="{{ Url::to('/login') }}?next={{ rawurlencode($here.'#comment-'.$c->id) }}" class="font-bold text-sky-night underline">sign in</a>.@else লেখক? লেখক হিসেবে উত্তর দিতে আগে <a href="{{ Url::to('/login') }}?next={{ rawurlencode($here.'#comment-'.$c->id) }}" class="font-bold text-sky-night underline">লগ-ইন করুন</a>।@endif</p>
                             @endif
-                            @auth<p class="mb-2 text-sm text-ink2"><strong class="text-navy">{{ $me->name }}</strong>@if (in_array($me->id, $writerUsers, true)) (লেখক)@endif হিসেবে লিখছেন</p>@endauth
-                            <label class="block"><span class="sr-only">আপনার উত্তর</span>
-                                <textarea name="body" rows="2" required minlength="2" maxlength="3000" placeholder="{{ $c->author_name }}-কে উত্তর লিখুন…"
+                            @auth<p class="mb-2 text-sm text-ink2"><strong class="text-navy">{{ $me->name }}</strong>@if (in_array($me->id, $writerUsers, true)) ({{ __('লেখক') }})@endif {{ __('হিসেবে লিখছেন') }}</p>@endauth
+                            <label class="block"><span class="sr-only">{{ __('আপনার উত্তর') }}</span>
+                                <textarea name="body" rows="2" required minlength="2" maxlength="3000" placeholder="{{ __(':name-কে উত্তর লিখুন…', ['name' => $c->author_name]) }}"
                                     class="block w-full rounded-xl border-2 border-navy bg-paper p-3 text-lg leading-relaxed focus:border-sky-deep focus:bg-white">{{ $mineFailed ? old('body') : '' }}</textarea>
                             </label>
                             @if ($mineFailed)@error('body')<p class="mt-2 font-semibold text-red" role="alert">{{ $message }}</p>@enderror @endif
                             @guest
-                                <label class="mt-2 block"><span class="sr-only">আপনার নাম</span>
-                                    <input name="name" type="text" required minlength="2" maxlength="80" autocomplete="name" placeholder="আপনার নাম" class="block h-12 w-full rounded-xl border-2 border-navy bg-paper px-4 text-lg focus:border-sky-deep focus:bg-white">
+                                <label class="mt-2 block"><span class="sr-only">{{ __('আপনার নাম') }}</span>
+                                    <input name="name" type="text" required minlength="2" maxlength="80" autocomplete="name" placeholder="{{ __('আপনার নাম') }}" class="block h-12 w-full rounded-xl border-2 border-navy bg-paper px-4 text-lg focus:border-sky-deep focus:bg-white">
                                 </label>
                                 <x-turnstile action="comment" class="mt-2" :lazy="true" appearance="interaction-only" />
                             @endguest
                             <div class="mt-2 flex flex-wrap items-center gap-3">
-                                <button class="flex h-12 flex-1 items-center justify-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] sm:flex-none">উত্তর পাঠান</button>
-                                <button type="button" data-close-details class="flex h-12 items-center px-3 font-bold text-ink2 underline">বাতিল</button>
+                                <button class="flex h-12 flex-1 items-center justify-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] sm:flex-none">{{ __('উত্তর পাঠান') }}</button>
+                                <button type="button" data-close-details class="flex h-12 items-center px-3 font-bold text-ink2 underline">{{ app()->isLocale('en') ? 'Cancel' : 'বাতিল' }}</button>
                             </div>
-                            <p class="mt-2 text-xs text-ink2">@guest সম্পাদক দেখে প্রকাশ করেন। কেউ উত্তর দিলে ই-মেলে খবর পেতে চান? আগে <a class="font-bold text-sky-night underline" href="{{ Url::to('/login') }}?next={{ rawurlencode($here.'#comment-'.$c->id) }}">লগ-ইন করে</a> লিখুন। @else কেউ আপনার উত্তরের পরে লিখলে ই-মেলে খবর পাবেন। @endguest</p>
+                            <p class="mt-2 text-xs text-ink2">@if (app()->isLocale('en'))@guest An editor reads each reply before it shows. Want an e-mail when someone answers? <a class="font-bold text-sky-night underline" href="{{ Url::to('/login') }}?next={{ rawurlencode($here.'#comment-'.$c->id) }}">Sign in</a> first. @else You will get an e-mail when someone writes after your reply. @endguest @else @guest সম্পাদক দেখে প্রকাশ করেন। কেউ উত্তর দিলে ই-মেলে খবর পেতে চান? আগে <a class="font-bold text-sky-night underline" href="{{ Url::to('/login') }}?next={{ rawurlencode($here.'#comment-'.$c->id) }}">লগ-ইন করে</a> লিখুন। @else কেউ আপনার উত্তরের পরে লিখলে ই-মেলে খবর পাবেন। @endguest @endif</p>
                         </form>
                     </details>
                 </li>
@@ -159,13 +159,13 @@
 {{-- 8. One way to hear of new pieces (A5). The WhatsApp channel when there is one (not for children's pieces); e-mail
      stays one tap away, folded (opened again after a sign-up from it, to show the answer). Without a channel, the e-mail card. --}}
 <section class="mt-10" data-md-skip aria-labelledby="news-h">
-    <h2 id="news-h" class="font-display text-2xl font-extrabold">নতুন লেখা বেরোলে খবর পান</h2>
+    <h2 id="news-h" class="font-display text-2xl font-extrabold">{{ __('নতুন লেখা বেরোলে খবর পান') }}</h2>
     @if (! $kids && filled($wa))
         <a href="{{ $wa }}" rel="noopener" target="_blank" class="mt-3 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-2xl bg-navy px-5 py-4 text-white">
-            <span><span class="block text-lg font-bold leading-snug text-white">হোয়াটসঅ্যাপ চ্যানেল</span><span class="block text-sm text-white">আপনার নম্বর কেউ দেখতে পায় না।</span></span>
-            <span class="flex min-h-11 flex-none items-center rounded-full bg-paper px-5 font-bold text-navy">হোয়াটসঅ্যাপে খবর নিন →</span></a>
+            <span><span class="block text-lg font-bold leading-snug text-white">{{ __('হোয়াটসঅ্যাপ চ্যানেল') }}</span><span class="block text-sm text-white">{{ __('আপনার নম্বর কেউ দেখতে পায় না।') }}</span></span>
+            <span class="flex min-h-11 flex-none items-center rounded-full bg-paper px-5 font-bold text-navy">{{ __('হোয়াটসঅ্যাপে খবর নিন →') }}</span></a>
         <details class="group mt-2" data-mail-fold @if (session('newsletter_from') === 'card' || ($errors->has('email') && old('from') === 'card')) open @endif>
-            <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-bold text-sky-night underline [&::-webkit-details-marker]:hidden">{{ $me && ! $me->mail_opt_out ? 'ই-মেলের চিঠি' : 'ই-মেলে চান?' }} <span class="transition group-open:rotate-90" aria-hidden="true">›</span></summary>
+            <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-bold text-sky-night underline [&::-webkit-details-marker]:hidden">{{ $me && ! $me->mail_opt_out ? __('ই-মেলের চিঠি') : __('ই-মেলে চান?') }} <span class="transition group-open:rotate-90" aria-hidden="true">›</span></summary>
             <x-newsletter-signup variant="card" />
         </details>
     @else

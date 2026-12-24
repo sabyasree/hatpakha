@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  */
 final class PageSearch
 {
-    public const CACHE = 'search.pages.v3';
+    public const CACHE = 'search.pages.v4';
 
     public const SHOWN = 8;
 
@@ -35,6 +35,28 @@ final class PageSearch
         'tables-2-to-20' => 'multiplication tables times table pahada',
         'dot-to-dot-printables' => 'connect the dots join the dots',
         'reward-chart-printable' => 'sticker chart star chart',
+        'printable-calendar' => 'calender calander year calendar',
+        'month-calendar' => 'calender calander',
+        'bangla-calendar-pdf' => 'ক্যালেন্ডার calender calendar',
+    ];
+
+    /**
+     * D485: the other places of the site the box should offer (the check of the live site: "ধাঁধা" found 154 pieces and no
+     * game, "ক্যালেন্ডার" not the Bengali calendar, "tagore poem" not Gitanjali). One row a place:
+     * [name, line, path, the words people type for it (both languages, misspellings too), written in English?].
+     * A row is listed only while its address opens (LIVE, below); the genre and topic pages that are live are added by
+     * their own names in build(). A new place is a row here, nothing else.
+     */
+    public const DESTINATIONS = [
+        ['আজকের খেলা', 'রোজ নতুন বাংলা খেলা: শব্দের খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ।', '/khela/aaj', 'খেলা গেম ধাঁধা শব্দের খেলা শব্দজব্দ কুইজ game games puzzle puzzles word game khela', false],
+        ['আজকের ধাঁধা', 'রোজ একটা নতুন বাংলা ধাঁধা, উত্তর মিলিয়ে দেখুন।', '/khela/dhadha', 'ধাঁধা হেঁয়ালি ধাঁধার উত্তর riddle riddles dhadha', false],
+        ['পত্রিকা-কুইজ', 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহের লেখা থেকে।', '/khela/quiz', 'কুইজ প্রশ্ন quiz', false],
+        ['বাংলা ক্যালেন্ডার', 'আজ বাংলা কত তারিখ: পশ্চিমবঙ্গ আর বাংলাদেশের বাংলা ক্যালেন্ডার, তিথি আর পুজো-পার্বণ।', '/janun/bangla-calendar', 'ক্যালেন্ডার পঞ্জিকা পঞ্জি তারিখ বাংলা মাস বাংলা সন তিথি calendar calender bengali bangla panjika date', false],
+        ['ধারাবাহিক', 'পর্বে পর্বে পড়ার উপন্যাস আর বড় গল্প।', '/dharabahik', 'ধারাবাহিক উপন্যাস পর্ব serial serials novel episodes dharabahik', false],
+        ['পাঠকের কলম', 'এ সপ্তাহের বিষয়ে এক মিনিটে লিখুন, সাইন ইন লাগে না।', '/kolom', 'পাঠকের কলম ছয় শব্দের গল্প kolom', false],
+        ['হাতপাখা আড্ডা', 'বই, লেখা আর গল্পগুজবের খোলা ঘর।', '/adda', 'আড্ডা গল্পগুজব adda forum', false],
+        ["Tagore's Gitanjali in English", 'The 103 poems of Song Offerings by Rabindranath Tagore, each on its own page.', '/tagore/gitanjali', 'tagore poem poems poetry rabindranath song offerings gitanjali রবীন্দ্রনাথ ঠাকুর গীতাঞ্জলি কবিতা', true],
+        ['Hatpakha in English', 'Poems, stories and essays in English from the magazine.', '/english', 'english poems stories essays writing magazine ইংরেজি', true],
     ];
 
     /**
@@ -61,7 +83,7 @@ final class PageSearch
             if ($title === '' || isset($rows[$slug])) {
                 return;
             }
-            $more .= ' '.str_replace(['-', '/'], ' ', $slug).' '.(self::ALSO[$slug] ?? '');
+            $more .= ' '.str_replace(['-', '/'], ' ', $slug).' '.(self::ALSO[$slug] ?? self::ALSO[preg_replace('/-\d{4}$/', '', $slug)] ?? '');   // a page named for its year (printable-calendar-2027) keeps its words
             $rows[$slug] = [$title, $line, $url, BnSearch::key($title), BnSearch::key($title.' '.$line.' '.$more), $weight, $en];
         };
 
@@ -91,6 +113,18 @@ final class PageSearch
         foreach (ActivityPacks::slugs() as $slug) {
             $p = ActivityPacks::load($slug);
             $add((string) $p['h1'], (string) $p['description'], ActivityPacks::url($slug), 1);
+        }
+        // D485: the games, the Bengali calendar, serials, Gitanjali… and the genre and topic pages that are live
+        foreach (self::DESTINATIONS as [$name, $line, $path, $words, $en]) {
+            if ($path !== EnglishMenu::ENGLISH_HOME || EnglishHome::any()) {
+                $add($name, $line, Url::to($path), 2, $words, $en);
+            }
+        }
+        foreach (Genres::links() as $slug => $name) {
+            $add($name, 'এই ধরনের ধারাবাহিক আর গল্প, এক জায়গায়।', Genres::url($slug), 2, '', false);
+        }
+        foreach (Topics::liveIn() as $slug => $name) {
+            $add($name, 'এই বিষয়ের সব লেখা।', Topics::url($slug), 1, '', false);
         }
         $add('বাংলা টুলস', 'বাংলা লেখা, তারিখ, সংখ্যা আর ছাপার কাজের ফ্রি টুল।', Tools::url(), 2, 'tools bangla', false);
         foreach (Tools::LIST as $slug => $t) {

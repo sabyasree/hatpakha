@@ -32,7 +32,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are these toddler printables free?', 'Yes. Every sheet and chart on this page is free to print as many times as you like, at home or in a daycare, with no account and no e-mail address asked.'],
+        ['Are these toddler printables free?', 'Yes. Every sheet and chart on this page is free to print as many times as you like, at home or in a daycare, with no account and no e-mail address needed (a box may offer our e-mail list before a print; you can skip it).'],
         ['What do I need besides a printer?', 'Plain paper, thick crayons or washable markers, and child scissors for the snipping strips. Stickers are handy for the charts but a pen mark works just as well.'],
         ['My two-year-old only scribbles. Is that all right?', 'Scribbling over the page is the normal way a two-year-old uses a crayon. The sheets are only a place to do it; there is nothing to get right or wrong.'],
         ['Can I put my child\'s name on the potty chart?', 'Yes. Type the name on the chart\'s own page before you print. The name stays in your browser and is not sent to us.'],

@@ -285,6 +285,10 @@
         @include('partials.read-bar', $hpReadBar)   {{-- set by the piece page (post.blade) --}}
     @endif
     @endunless
+    {{-- D485: the three cards below and the "পরে পড়ব" bar are written in Bengali, so an English page does not carry them
+         (they came up over English printables, once over the Print bar). resources/js/app.js also keeps every card off a
+         page with a fixed Print bar, in either language. --}}
+    @unless ($hpEnglish)
     {{-- D127: "keep Hatpakha on your phone" hint (phones only, from the third page, never again for 30 days after "পরে") --}}
     <div data-install hidden role="dialog" aria-labelledby="hp-install-h" class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#CB1B32] md:hidden">
         <div class="flex items-start gap-3">
@@ -338,6 +342,7 @@
         <a data-later-link href="/" class="min-w-0 flex-1 text-ink no-underline"><span class="block text-sm text-ink2">পরে পড়বেন বলেছিলেন</span><strong class="block truncate" data-later-title></strong></a>
         <button type="button" data-later-close class="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-navy font-bold" aria-label="বন্ধ করুন">✕</button>
     </div>
+    @endunless
     @if (\App\Support\Ads::on())
         {{-- D111: request each ad only when the reader scrolls near it; hidden spots (e.g. the side ad on smaller screens) are never requested --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

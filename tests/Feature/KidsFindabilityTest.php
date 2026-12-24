@@ -95,21 +95,21 @@ class KidsFindabilityTest extends TestCase
             $this->assertContains($path, array_map(fn ($r) => parse_url($r['url'], PHP_URL_PATH), PageSearch::find($q)), '"'.$q.'" should find '.$path);
         }
         $this->assertSame('/kids/', parse_url(PageSearch::find('ছোটদের')[0]['url'], PHP_URL_PATH));
-        $this->assertSame('search.pages.v3', PageSearch::CACHE, 'new words need a new key, or the old list is served for ten minutes');
+        $this->assertSame('search.pages.v4', PageSearch::CACHE, 'new words need a new key, or the old list is served for ten minutes');
     }
 
     public function test_the_results_page_shows_them_in_english_under_both_menus(): void
     {
         $bn = $this->get('/search/?q=multiplication')->assertOk();
         $bn->assertSee('data-search-pages', false)->assertSee('Multiplication chart')->assertSee('href="'.\App\Support\Url::to('/multiplication-chart').'"', false);
-        $bn->assertSee('প্রিন্ট করার পাতা ও টুল');
+        $bn->assertSee('পাতা, খেলা ও টুল');
         $bn->assertDontSee('দিয়ে কিছু পাওয়া গেল না', false);   // pages were found: no "nothing found" box
         $this->assertStringContainsString('noindex', (string) $bn->headers->get('X-Robots-Tag').$bn->getContent());
 
         // a signed-in reader who chose the English menu (D169): the heading is English, the results are the same
         $reader = \App\Models\User::factory()->create(['site_locale' => 'en']);
         $en = $this->actingAs($reader)->get('/search/?q=dinosaur+coloring')->assertOk();
-        $en->assertSee('Printables and tools')->assertSee('Dinosaur Coloring Pages')->assertSee('Stegosaurus Coloring Page');
+        $en->assertSee('Pages, games and tools')->assertSee('Dinosaur Coloring Pages')->assertSee('Stegosaurus Coloring Page');
         $this->assertMatchesRegularExpression('~<li\s+lang="en"\s*><a href="[^"]*/coloring-pages/dinosaurs/"~', $en->getContent());
 
         $this->get('/search/?q=zzqqxx')->assertOk()->assertDontSee('data-search-pages', false);

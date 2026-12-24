@@ -115,7 +115,9 @@
             $gDone = $gToday ? collect($gToday['groups'])->where('done', true)->count() : 0;
         @endphp
         <a href="{{ \App\Support\Url::to('/khela/aaj') }}" class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 hover:bg-white sm:flex-nowrap lg:max-w-none lg:gap-x-2.5 lg:px-3.5 lg:py-2.5">
-            <span class="flex flex-none gap-1" aria-hidden="true">@foreach (['খে', 'লা'] as $t)<span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-navy bg-white font-serif text-lg font-bold shadow-[2px_2px_0_#13212C] lg:h-[34px] lg:w-[34px] lg:rounded-lg lg:text-base {{ $loop->even ? '-rotate-3' : 'rotate-2' }}">{{ $t }}</span>@endforeach</span>
+            {{-- D485: beside this month's cover the rail is three columns wide from 1280px: the two tiles, the label and the
+                 button did not fit and "খেলুন" sat on the label. The tiles (decoration) step aside there. --}}
+            <span class="flex flex-none gap-1 {{ $issue ? 'xl:hidden' : '' }}" aria-hidden="true" data-game-tiles>@foreach (['খে', 'লা'] as $t)<span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-navy bg-white font-serif text-lg font-bold shadow-[2px_2px_0_#13212C] lg:h-[34px] lg:w-[34px] lg:rounded-lg lg:text-base {{ $loop->even ? '-rotate-3' : 'rotate-2' }}">{{ $t }}</span>@endforeach</span>
             <span class="order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-0"><span class="block text-lg font-extrabold leading-tight lg:whitespace-nowrap lg:text-base">আজকের খেলা</span>
                 @if ($gToday && $gDone)<span class="block text-sm text-ink2 lg:text-xs">@if ($gDone >= 3)আজকের দিন পূর্ণ ✓ · {{ \App\Support\Bn::num((string) $gToday['total']) }} / ৩০০ @else আজ {{ \App\Support\Bn::num((string) $gToday['total']) }} / ৩০০ · আর {{ \App\Support\Bn::num((string) (3 - $gDone)) }}টা খেলা বাকি @endif</span>
                 @else<span class="block text-sm text-ink2 lg:hidden">রোজ নতুন শব্দ-খেলা, ধাঁধা, শব্দজব্দ, বানান আর আরও কয়েকটা খেলা। মিনিট দশেক লাগে।</span>@endif</span>
@@ -146,10 +148,10 @@
         <a href="{{ \App\Support\Url::to('/kolom') }}#form" class="mx-auto block max-w-[1320px] px-5 py-5 hover:bg-peach lg:max-w-none lg:px-4 lg:py-3.5 lg:hover:bg-white">
             <span class="flex flex-wrap items-center justify-between gap-2">
                 <span class="font-hand text-2xl text-red lg:font-sans lg:text-[13px] lg:font-extrabold">পাঠকের কলম</span>
-                @if ($kolom->closes_at)<span class="rounded-full bg-navy px-3 py-1 text-sm font-bold text-white lg:px-2 lg:py-0.5 lg:text-xs">শেষ {{ \App\Support\Bn::date($kolom->closes_at->copy()->setTimezone('Asia/Kolkata')) }}, সন্ধ্যা ৬টা</span>@endif
+                @if ($kolom->closes_at)<span class="rounded-full bg-navy px-3 py-1 text-sm font-bold text-white lg:px-2 lg:py-0.5 lg:text-xs">শেষ {{ $kolom->deadlineLabel() }}</span>@endif
             </span>
             <span class="mt-1 block font-serif text-3xl font-extrabold leading-tight lg:line-clamp-2 lg:text-xl">“{{ $kolom->title }}”</span>
-            <span class="mt-1 block text-lg text-navy lg:line-clamp-2 lg:text-sm">{{ \App\Models\ReaderPrompt::KINDS[$kolom->kind] }}। এ সপ্তাহের বিষয়ে এক মিনিটে লিখুন, সেরা দশটি রবিবার ছাপা হবে।</span>
+            <span class="mt-1 block text-lg text-navy lg:line-clamp-2 lg:text-sm">{{ \App\Models\ReaderPrompt::KINDS[$kolom->kind] }}। এ সপ্তাহের বিষয়ে এক মিনিটে লিখুন, সেরা দশটি {{ \App\Support\Kolom::RESULT_WHEN }} ছাপা হবে।</span>
             <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">এক মিনিটে লিখুন →</span>
         </a>
     </section>
@@ -192,6 +194,12 @@
             return $text !== '' && $text !== $p->title ? \Illuminate\Support\Str::limit($text, $chars) : null;
         };
         $byline = fn ($p) => $p->authors->map(fn ($a) => $a->publicName())->filter()->join(', ');
+        // D485: an episode after the free ones stops a signed-out visitor at the sign-in box (D436). For that visitor a
+        // home card that would open such an episode leads to the serial's own page instead, and says so: the serial's
+        // name and "প্রথম পর্ব থেকে পড়ুন". Signed-in readers go to the episode as before. The wall itself is unchanged.
+        $hpGuest = ! auth()->check();
+        $fromStart = fn ($p) => $hpGuest && $p && $p->serial_id && \App\Support\SerialGate::inRange($p) ? $p->serial : null;
+        $fromStartLine = 'ধারাবাহিক · প্রথম পর্ব থেকে পড়ুন';
         $debutIds = rescue(fn () => \App\Support\Debut::ids(), [], false);
         // a computer: the band heading sits on a 2px navy rule, "সব →" on the right
         $bandHead = 'lg:mb-5 lg:border-t-2 lg:border-navy lg:pt-3';
@@ -235,7 +243,9 @@
     </div>
 
     @php
-        $todayPieces = $newest->reject(fn ($p) => $p->id === $poemOfDay?->id)->take(4)->values();
+        // D485: for a guest, two gated episodes of one serial would be two cards with the same name and link: one card a serial
+        $todayPieces = $newest->reject(fn ($p) => $p->id === $poemOfDay?->id)
+            ->unique(fn ($p) => ($sr = $fromStart($p)) ? 'serial-'.$sr->id : 'piece-'.$p->id)->take(4)->values();
     @endphp
     <div class="contents lg:mx-auto lg:mt-16 lg:grid lg:max-w-[1320px] lg:grid-cols-12 lg:gap-x-5 lg:gap-y-16 lg:px-8 lg:pb-4 xl:gap-x-6 xl:px-10" data-home="bands">
     @if ($todayPieces->isNotEmpty())
@@ -247,24 +257,26 @@
                 <a href="{{ \App\Support\Url::to('/notun-lekha') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night" aria-label="গত পাঁচ দিনের সব নতুন লেখা">সব নতুন লেখা →</a>
             </div>
             <div class="mt-3 grid gap-4 md:grid-cols-[1.15fr_1fr] md:items-start md:gap-8 lg:mt-0 lg:grid-cols-[5fr_3fr] lg:gap-6">
-                @php $f = $todayPieces->first(); @endphp
-                <a href="{{ $f->url() }}" class="group flex flex-col overflow-hidden rounded-[18px] border-2 border-navy bg-white hover:shadow-[4px_4px_0_#13212C] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:hover:shadow-none">
+                @php $f = $todayPieces->first(); $fS = $fromStart($f); @endphp
+                <a href="{{ $fS ? $fS->url() : $f->url() }}" @if ($fS) data-from-start @endif class="group flex flex-col overflow-hidden rounded-[18px] border-2 border-navy bg-white hover:shadow-[4px_4px_0_#13212C] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:hover:shadow-none">
                     @if ($f->hasCardImage())
                         @include('partials.home-cover', ['path' => $f->featured_image_path, 'w' => $f->featured_image_width, 'h' => $f->featured_image_height, 'alt' => $f->featured_image_alt ?: $f->title,
                             'sizes' => '(max-width: 768px) 100vw, 640px', 'class' => 'block h-[200px] w-full border-b-2 border-navy object-cover sm:h-[280px] lg:aspect-[3/2] lg:h-auto lg:rounded-2xl lg:border-2'])
                     @endif
                     <span class="flex flex-col gap-1 px-4 py-3.5 lg:px-0 lg:pb-0 lg:pt-3">
                         <span class="flex flex-wrap items-center gap-1.5"><span class="text-sm font-bold text-red">@if ($f->section){{ $f->section->name_bn }} · @endif{{ \App\Support\Bn::num((string) $f->reading_minutes) }} মিনিট</span>@if (in_array($f->id, $debutIds, true))<span class="inline-block rounded-full bg-sky-tint px-2 py-px text-xs font-bold text-sky-night" data-debut>নতুন কলম</span>@endif</span>
-                        <span class="font-serif text-[22px] font-bold leading-snug group-hover:text-red md:text-[26px] xl:text-[28px]">{{ $f->title }}</span>
-                        @if ($fOpen = $opening($f))<span class="line-clamp-3 font-serif text-[15px] leading-relaxed text-ink2 lg:text-base">{{ $fOpen }}</span>@endif
+                        <span class="font-serif text-[22px] font-bold leading-snug group-hover:text-red md:text-[26px] xl:text-[28px]">{{ $fS ? $fS->title : $f->title }}</span>
+                        @if ($fS)<span class="font-serif text-[15px] leading-relaxed text-ink2 lg:text-base">{{ $fromStartLine }} <span aria-hidden="true">→</span></span>
+                        @elseif ($fOpen = $opening($f))<span class="line-clamp-3 font-serif text-[15px] leading-relaxed text-ink2 lg:text-base">{{ $fOpen }}</span>@endif
                         <span class="text-sm font-bold">{{ $byline($f) }}</span>
                     </span>
                 </a>
                 @if ($todayPieces->count() > 1)
                     <ul class="flex flex-col gap-4 lg:gap-0 lg:divide-y lg:divide-rule">
                         @foreach ($todayPieces->slice(1) as $p)
+                            @php $pS = $fromStart($p); @endphp
                             <li class="lg:py-3 lg:first:pt-0">
-                                <a href="{{ $p->url() }}" class="group flex items-center gap-3 lg:items-start lg:gap-3.5">
+                                <a href="{{ $pS ? $pS->url() : $p->url() }}" @if ($pS) data-from-start @endif class="group flex items-center gap-3 lg:items-start lg:gap-3.5">
                                     @if ($p->hasCardImage())
                                         @include('partials.home-cover', ['path' => $p->featured_image_path, 'w' => 112, 'h' => 84, 'alt' => '', 'sizes' => '112px',
                                             'class' => 'h-[84px] w-[112px] flex-none rounded-xl border-2 border-navy object-cover'])
@@ -273,8 +285,8 @@
                                     @endif
                                     <span class="flex min-w-0 flex-col gap-0.5">
                                         <span class="flex flex-wrap items-center gap-1.5">@if ($p->section)<span class="text-sm font-bold text-red">{{ $p->section->name_bn }}</span>@endif @if (in_array($p->id, $debutIds, true))<span class="inline-block rounded-full bg-sky-tint px-2 py-px text-xs font-bold text-sky-night" data-debut>নতুন কলম</span>@endif</span>
-                                        <span class="line-clamp-2 font-serif text-lg font-bold leading-snug group-hover:text-red">{{ $p->title }}</span>
-                                        <span class="text-sm text-ink2">{{ $byline($p) }} · {{ \App\Support\Bn::num((string) $p->reading_minutes) }} মিনিট</span>
+                                        <span class="line-clamp-2 font-serif text-lg font-bold leading-snug group-hover:text-red">{{ $pS ? $pS->title : $p->title }}</span>
+                                        <span class="text-sm text-ink2">@if ($pS){{ $fromStartLine }}@else{{ $byline($p) }} · {{ \App\Support\Bn::num((string) $p->reading_minutes) }} মিনিট@endif</span>
                                     </span>
                                 </a>
                             </li>
@@ -299,9 +311,9 @@
             <p class="pr-4 text-sm text-ink2 lg:mb-3">রোজ সকালে নতুন পর্ব<span class="sm:hidden"> · পাশে সরিয়ে দেখুন</span></p>
             <ul class="mt-3 flex snap-x gap-3 overflow-x-auto pb-3 pr-4 pt-0.5 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pr-0 lg:grid-cols-3 xl:mt-0 xl:flex xl:flex-col xl:gap-0 xl:divide-y xl:divide-rule xl:p-0">
                 @foreach ($serials as $s)
-                    @php $ep = $s->latestEpisode(); $pic = $s->picture(); @endphp
+                    @php $ep = $s->latestEpisode(); $pic = $s->picture(); $sS = $fromStart($ep); @endphp
                     <li class="w-[250px] flex-none snap-start sm:w-auto">
-                        <a href="{{ $ep?->url() ?? $s->url() }}" class="group flex h-full flex-col overflow-hidden rounded-[18px] border-2 border-navy bg-white shadow-[4px_4px_0_#13212C] xl:flex-row xl:items-center xl:gap-3.5 xl:overflow-visible xl:rounded-none xl:border-0 xl:bg-transparent xl:py-3 xl:shadow-none">
+                        <a href="{{ $sS ? $s->url() : ($ep?->url() ?? $s->url()) }}" @if ($sS) data-from-start @endif class="group flex h-full flex-col overflow-hidden rounded-[18px] border-2 border-navy bg-white shadow-[4px_4px_0_#13212C] xl:flex-row xl:items-center xl:gap-3.5 xl:overflow-visible xl:rounded-none xl:border-0 xl:bg-transparent xl:py-3 xl:shadow-none">
                             @if ($pic)
                                 @include('partials.home-cover', ['path' => $pic['path'], 'w' => $pic['width'], 'h' => $pic['height'], 'alt' => '', 'sizes' => '(max-width: 640px) 250px, 420px',
                                     'class' => 'block h-[150px] w-full border-b-2 border-navy object-cover sm:h-[200px] xl:h-[90px] xl:w-[120px] xl:flex-none xl:rounded-xl xl:border-2'])
@@ -310,7 +322,8 @@
                                 @if ($ep && $ep->published_at->gt(now()->subDays(7)))<span class="self-start rounded-full bg-red px-2 py-0.5 text-xs font-bold text-white">নতুন পর্ব</span>@endif
                                 <span class="text-sm font-bold text-red xl:text-ink2">{{ filled($s->genre) ? $s->genre.' · ' : '' }}{{ $s->cadenceShort() }}</span>
                                 <span class="font-serif text-xl font-bold leading-snug group-hover:text-red xl:text-[19px]">{{ $s->title }}</span>
-                                @if ($ep)<span class="line-clamp-1 text-sm text-ink2">{{ $ep->episodeLabel() }}</span>@endif
+                                @if ($sS)<span class="line-clamp-1 text-sm text-ink2">প্রথম পর্ব থেকে পড়ুন · {{ \App\Support\Bn::num((string) $ep->episode_no) }}টি পর্ব বেরিয়েছে</span>
+                                @elseif ($ep)<span class="line-clamp-1 text-sm text-ink2">{{ $ep->episodeLabel() }}</span>@endif
                             </span>
                         </a>
                     </li>
@@ -353,7 +366,7 @@
                 <a href="{{ $url }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-3.5 font-bold hover:bg-peach-light lg:text-[15px]">{{ $name }}</a>
             @endforeach
             @if ($debutFirst)
-                <a href="{{ $debutFirst->url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-3.5 font-bold hover:bg-peach-light lg:text-[15px]" title="{{ $debutFirst->title }}">নতুন কলম</a>
+                <a href="{{ ($dS = $fromStart($debutFirst)) ? $dS->url() : $debutFirst->url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-3.5 font-bold hover:bg-peach-light lg:text-[15px]" title="{{ $dS ? $dS->title : $debutFirst->title }}">নতুন কলম</a>
             @endif
             <a href="{{ \App\Support\Url::to('/bishoy') }}" class="inline-flex min-h-11 items-center rounded-full bg-navy px-3.5 font-bold text-white lg:text-[15px]">সব বিষয় →</a>
         </div>

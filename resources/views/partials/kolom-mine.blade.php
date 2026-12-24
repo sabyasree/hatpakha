@@ -9,7 +9,7 @@
 @if ($mine->isNotEmpty())
     <section id="amar-lekha" class="mt-8 scroll-mt-24 rounded-3xl border-2 border-navy bg-white p-5" aria-labelledby="kolom-mine-h">
         <h2 id="kolom-mine-h" class="font-serif text-2xl font-extrabold">আপনার পাঠানো লেখা</h2>
-        <p class="mt-1 text-base text-ink2">এগুলো শুধু আপনি দেখছেন। বাছাই করা লেখা শনিবার সকালে এই পাতায় ছাপা হয়।</p>
+        <p class="mt-1 text-base text-ink2">এগুলো শুধু আপনি দেখছেন। বাছাই করা লেখা {{ \App\Support\Kolom::RESULT_WHEN }} এই পাতায় ছাপা হয়।</p>
         <ul class="mt-4 space-y-3">
             @foreach ($mine as $e)
                 <li class="rounded-2xl border border-rule bg-paper p-4">
@@ -20,7 +20,7 @@
                     @elseif ($e->prompt->status === 'published')
                         <p class="mt-2 text-base text-ink2">এ বারের বাছাইয়ে আসেনি। পরের সপ্তাহে আবার লিখুন।</p>
                     @else
-                        <p class="mt-2 inline-block rounded-full bg-sky-tint px-3 py-1 text-base font-bold">পেয়েছি · শনিবার সকালে ফল</p>
+                        <p class="mt-2 inline-block rounded-full bg-sky-tint px-3 py-1 text-base font-bold">পেয়েছি · {{ \App\Support\Kolom::RESULT_WHEN }} ফল</p>
                     @endif
                 </li>
             @endforeach

@@ -52,6 +52,8 @@
             :facts="[[number_format($total), 'free printables'], ['Letter & A4', 'paper sizes'], ['No sign-up needed', 'nothing sent to us']]" />
         @include('printables.partials.filter-bar', ['lfId' => 'hub-find', 'lfLabel' => 'Find a printable', 'lfPlaceholder' => 'Find: bingo, tracing, christmas, GPA…', 'lfSticky' => true,
             'lfTotal' => number_format($total).' printables, coloring pictures included', 'lfFacets' => []])
+        {{-- D485: the "nothing matches" card sits right under the count (it was at the foot of the lists, a screen and a half of blank below on a phone) --}}
+        @include('printables.partials.filter-empty', ['feCards' => array_map(fn ($s) => ['tags' => []] + $PC::printable($s), array_slice(array_keys($popular), 0, 4)), 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
         <nav aria-label="Groups" data-lf-shelf><ul class="lf-links">@foreach ($jump as $jId => $jName)<li><a href="#{{ $jId }}">{{ $jName }}</a></li>@endforeach</ul></nav>
 
         {{-- the most used ones, chosen by hand: repeats of cards further down --}}
@@ -170,7 +172,6 @@
                 @endforeach
             </ul>
         </section>
-        @include('printables.partials.filter-empty', ['feCards' => array_map(fn ($s) => ['tags' => []] + $PC::printable($s), array_slice(array_keys($popular), 0, 4)), 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
 
         {{-- D433: the other hub: Bengali writing tools, and learning Bengali --}}
         <section class="tl-group" id="g-bengali" aria-labelledby="bn-h" data-lf-shelf>

@@ -60,6 +60,23 @@ final class PrintablesList
             : 'We will e-mail you a link to confirm, then new free printables about twice a month. Unsubscribe any time.';
     }
 
+    /**
+     * D485: the same one list, asked from a Bengali tool that is not for children (an invitation card, a letter to a bank,
+     * a calendar, a handwriting sheet). The box and the card there spoke of parents, teachers, worksheets and coloring
+     * pictures. These words say only what the list sends: news of new pages and tools to print, about twice a month. The
+     * consent sentence (consent()) and the 18+ stay as they are. A page asks for them with hp.pl-for = 'all'.
+     */
+    public const FOR_ALL = [
+        'p' => 'ছাপার নতুন পাতা আর টুল এলে ই-মেলে খবর পাবেন, মাসে মোটামুটি দু’বার। বিনামূল্যে।',
+        'who' => 'শুধু প্রাপ্তবয়স্কদের জন্য (১৮+)',
+    ];
+
+    /** Is this page's box for everyone (FOR_ALL), not only parents and teachers? Bengali pages only. */
+    public static function forAll(?string $lang): bool
+    {
+        return self::bn($lang) && request()->attributes->get('hp.pl-for') === 'all';
+    }
+
     /** D480: the box shown before a print or download: its words, by language. The verb follows the button pressed. */
     public static function gateWords(string $lang): array
     {

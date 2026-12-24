@@ -9,7 +9,7 @@
 @endphp
 @if ($compact)
     {{-- D241: under a piece the writer takes one row; the full box is on their own page --}}
-    <section class="mt-8 rounded-2xl border-2 border-navy bg-white p-3" aria-label="লেখক">
+    <section class="mt-8 rounded-2xl border-2 border-navy bg-white p-3" aria-label="{{ __('লেখক') }}">
         <div class="flex items-center gap-3">
             <a href="{{ $a->url() }}" class="flex-none" aria-label="{{ $a->publicName() }}">
                 @if ($a->avatar_path)
@@ -28,17 +28,17 @@
                     @csrf
                     @auth
                         <button class="flex h-11 items-center gap-1 rounded-full px-3 text-sm font-bold {{ $following ? 'border-2 border-navy' : 'bg-red text-white' }}" aria-pressed="{{ $following ? 'true' : 'false' }}"
-                            data-on="✓ অনুসরণ করছেন" data-off="+ অনুসরণ করুন">{{ $following ? '✓ অনুসরণ করছেন' : '+ অনুসরণ করুন' }}</button>
+                            data-on="{{ __('✓ অনুসরণ করছেন') }}" data-off="{{ __('+ অনুসরণ করুন') }}">{{ $following ? __('✓ অনুসরণ করছেন') : __('+ অনুসরণ করুন') }}</button>
                     @else
-                        <a href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($a->url(), PHP_URL_PATH)) }}" class="flex h-11 items-center rounded-full bg-red px-3 text-sm font-bold text-white">+ অনুসরণ করুন</a>
+                        <a href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($a->url(), PHP_URL_PATH)) }}" class="flex h-11 items-center rounded-full bg-red px-3 text-sm font-bold text-white">{{ __('+ অনুসরণ করুন') }}</a>
                     @endauth
                 </form>
             @endif
         </div>
-        <a href="{{ $a->url() }}" class="mt-1 inline-flex min-h-11 items-center font-bold text-sky-night underline">{{ $a->publicName() }}-এর সব লেখা →</a>
+        <a href="{{ $a->url() }}" class="mt-1 inline-flex min-h-11 items-center font-bold text-sky-night underline">{{ __(':name-এর সব লেখা →', ['name' => $a->publicName()]) }}</a>
     </section>
 @else
-<section class="mt-10 overflow-hidden rounded-3xl border-2 border-navy bg-white" aria-label="লেখক">
+<section class="mt-10 overflow-hidden rounded-3xl border-2 border-navy bg-white" aria-label="{{ __('লেখক') }}">
     <div class="h-16 bg-sky {{ $a->cover_path ? '' : 'halftone' }}" @if ($a->cover_path) style="background:url('{{ $a->cover_path }}') center/cover" @endif></div>
     <div class="px-5 pb-5">
         <div class="-mt-9 flex items-end justify-between gap-3">
@@ -54,9 +54,9 @@
                     @csrf
                     @auth
                         <button class="flex h-10 items-center gap-1 rounded-full px-4 text-sm font-bold {{ $following ? 'border-2 border-navy' : 'bg-red text-white' }}" aria-pressed="{{ $following ? 'true' : 'false' }}"
-                            data-on="✓ অনুসরণ করছেন" data-off="+ অনুসরণ করুন">{{ $following ? '✓ অনুসরণ করছেন' : '+ অনুসরণ করুন' }}</button>
+                            data-on="{{ __('✓ অনুসরণ করছেন') }}" data-off="{{ __('+ অনুসরণ করুন') }}">{{ $following ? __('✓ অনুসরণ করছেন') : __('+ অনুসরণ করুন') }}</button>
                     @else
-                        <a href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($a->url(), PHP_URL_PATH)) }}" class="flex h-10 items-center rounded-full bg-red px-4 text-sm font-bold text-white">+ অনুসরণ করুন</a>
+                        <a href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($a->url(), PHP_URL_PATH)) }}" class="flex h-10 items-center rounded-full bg-red px-4 text-sm font-bold text-white">{{ __('+ অনুসরণ করুন') }}</a>
                     @endauth
                 </form>
             @endif
@@ -67,14 +67,14 @@
                 @if ($a->honour_label)<span class="rounded-full bg-peach-light px-2.5 py-0.5 text-xs font-extrabold text-red-dark">★ {{ $a->honour_label }}</span>@endif
             </div>
             <p class="mt-0.5 text-sm text-ink2">
-                @unless ($a->is_desk){{ $a->is_guest ? 'অতিথি লেখক' : 'হাতপাখার লেখক' }} · @endunless
+                @unless ($a->is_desk){{ $a->is_guest ? __('অতিথি লেখক') : __('হাতপাখার লেখক') }} · @endunless
                 @if ($a->city){{ $a->city }} · @endif
-                {{ \App\Support\Bn::num((string) $a->published_count) }}টি লেখা
-                @if ($since) · {{ \App\Support\Bn::year((int) \Illuminate\Support\Carbon::parse($since)->year) }} থেকে@endif
-                @if ($a->followers_count) · {{ \App\Support\Bn::num((string) $a->followers_count) }} জন অনুসরণ করেন@endif
+                {{ __(':nটি লেখা', ['n' => \App\Support\Bn::num((string) $a->published_count)]) }}
+                @if ($since) · {{ __(':year থেকে', ['year' => \App\Support\Bn::year((int) \Illuminate\Support\Carbon::parse($since)->year)]) }}@endif
+                @if ($a->followers_count) · {{ __(':n জন অনুসরণ করেন', ['n' => \App\Support\Bn::num((string) $a->followers_count)]) }}@endif
             </p>
             @if ($a->bio)<p class="mt-2 line-clamp-3 font-serif leading-relaxed">{{ $a->bio }}</p>@endif
-            <a href="{{ $a->url() }}" class="mt-3 inline-flex h-10 items-center font-bold text-sky-night underline">{{ $a->publicName() }}-এর সব লেখা →</a>
+            <a href="{{ $a->url() }}" class="mt-3 inline-flex h-10 items-center font-bold text-sky-night underline">{{ __(':name-এর সব লেখা →', ['name' => $a->publicName()]) }}</a>
         </div>
     </div>
 </section>
