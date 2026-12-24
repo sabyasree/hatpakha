@@ -241,6 +241,9 @@ class SitemapController extends Controller
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\KidsLearning::sitemapUrls()) as $entry) {   // the maths worksheets and teachers' forms; each with the picture of its sheet
             $other[] = $entry;
         }
+        foreach (\App\Support\KidsPreviews::sitemap(\App\Support\KidsPlay::sitemapUrls()) as $entry) {   // D483: the print-and-play pages (dice mats, mini-book, clip cards …); each with the picture of its sheet
+            $other[] = $entry;
+        }
         foreach (\App\Support\KidsHub::sitemapUrls() as $loc) {   // the children's section: /kids/ and the hubs that have enough real items today
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }

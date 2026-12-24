@@ -170,6 +170,10 @@ foreach (\App\Support\KidsLearning::slugs() as $learnSheet) {
 foreach (\App\Support\DotsAndDays::slugs() as $dotsPage) {
     Route::get('/'.$dotsPage, [\App\Http\Controllers\DotsAndDaysController::class, 'show'])->defaults('slug', $dotsPage);
 }
+// The print-and-play pages for children in English (App\Support\KidsPlay, D483): dice mats, mini-book, clip cards and the rest
+foreach (\App\Support\KidsPlay::slugs() as $playSheet) {
+    Route::get('/'.$playSheet, [\App\Http\Controllers\KidsPlayController::class, 'show'])->defaults('slug', $playSheet);
+}
 // The stand-alone puzzle pages in English (App\Support\PuzzlePages): mazes, color by number, the word scramble maker
 foreach (\App\Support\PuzzlePages::SLUGS as $puzzle) {
     Route::get('/'.$puzzle, [\App\Http\Controllers\PuzzlePagesController::class, 'show'])->defaults('slug', $puzzle);

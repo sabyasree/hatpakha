@@ -207,6 +207,7 @@ final class EnglishMenu
             fn () => DotsAndDays::slugs(),
             fn () => [ColoringPages::HUB],
             fn () => array_keys(KidsLearning::MATH),
+            fn () => KidsPlay::slugs(),   // D483: the print-and-play pages
         ] as $family) {
             $out = [...$out, ...(array) rescue($family, [], false)];
         }

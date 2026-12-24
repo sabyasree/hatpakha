@@ -44,7 +44,7 @@ final class ReaderSignals
      * D470 (owner, 2026-12-23: "add the helpful question to all these pages"): the printable and children's pages, which
      * no address pattern names. Their hub pages (lists of links) are not asked, like /tools/ and /janun/.
      */
-    private const ASK_CONTROLLERS = ['PrintablesController', 'TracingSheetsController', 'KidsLearningController', 'ActivityPacksController',
+    private const ASK_CONTROLLERS = ['PrintablesController', 'TracingSheetsController', 'KidsLearningController', 'KidsPlayController', 'ActivityPacksController',
         'ChartMakersController', 'ColoringPagesController', 'DotsAndDaysController', 'PuzzlePagesController'];
 
     private const ASK_NOT = ['/kids/', '/free-printables/', '/coloring-pages/'];
