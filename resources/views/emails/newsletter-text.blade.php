@@ -39,6 +39,10 @@
 
 {{ $newsletter->cta_label ?: ($en ? 'See the free printables' : ($pl ? 'ছাপার পাতা দেখুন' : 'হাতপাখা খুলুন')) }}: {!! $link('cta') !!}
 
+@if (! $pl && ($sponsor = \App\Support\Sponsors::forLetter($newsletter->id)))
+সৌজন্যে: {!! $sponsor->sponsor !!}: {!! $sponsor->text !!} {!! \App\Http\Controllers\SponsorController::goUrl($sponsor) !!}
+
+@endif
 @if ($pl)
 {!! $en ? 'You are getting this e-mail because you asked for free printables at hatpakha.com.' : 'এই ই-মেল আপনি পাচ্ছেন কারণ hatpakha.com-এর ছাপার পাতায় আপনি ই-মেল দিয়েছিলেন।' !!}
 {!! $en ? 'Your printables library' : 'ছাপার পাতার তালিকা' !!}: {!! ($libraryUrl ?? null) ?: \App\Support\PrintablesList::libraryUrl() !!}

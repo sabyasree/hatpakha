@@ -49,9 +49,20 @@ final class Ads
         request()->attributes->set('hp.ads', true);
     }
 
+    /**
+     * The one question asked before anything of AdSense is printed: the script in the head (without it Google's Auto
+     * ads, anchor and vignette ads cannot run either), the filler script, and every <x-ad-slot>. D477: never for an
+     * account that reads without ads.
+     */
     public static function on(): bool
     {
-        return self::liveSite() && request()->attributes->get('hp.ads') && ! request()->attributes->get('hp.no_ads');
+        return self::liveSite() && request()->attributes->get('hp.ads') && ! request()->attributes->get('hp.no_ads') && ! self::free();
+    }
+
+    /** D477: this reader pays to see no ads (an ad-free subscriber, or a supporter at ₹29 or more): no ads and no sponsor places. */
+    public static function free(): bool
+    {
+        return AdFree::free();
     }
 
     /**

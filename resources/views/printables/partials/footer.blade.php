@@ -7,7 +7,10 @@
 @php
     $U = fn (string $p) => \App\Support\Url::to($p);
     $groups = \App\Support\EnglishMenu::footer();
-    $legal = [['Privacy policy', $U('/privacy-policy'), 'en'], ['Terms', $U('/terms-conditions'), 'en'], ['হাতপাখা বাংলায় · Bengali magazine', url('/').'/', 'bn']];
+    $legal = [['Privacy policy', $U('/privacy-policy'), 'en'], ['Terms', $U('/terms-conditions'), 'en'], ['Refund policy', $U('/refund-policy'), 'en'], ['হাতপাখা বাংলায় · Bengali magazine', url('/').'/', 'bn']];
+    if (\App\Support\Bundles::enabled() && \App\Support\Bundles::onSale() !== []) {   // D475: the paid bundles, labelled as paid
+        array_unshift($legal, ['Printable bundles (paid)', \App\Support\Bundles::url(), 'en']);
+    }
     $icons = [
         'facebook' => ['on Facebook', '<path fill="currentColor" stroke="none" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/>'],
         'instagram' => ['on Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>'],

@@ -242,6 +242,10 @@ class SitemapController extends Controller
         foreach (\App\Support\KidsHub::sitemapUrls() as $loc) {   // the children's section: /kids/ and the hubs that have enough real items today
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
+        $other[] = ['loc' => \App\Support\Url::to('/refund-policy'), 'lastmod' => null, 'image' => null];   // D473
+        if (\App\Support\Bundles::enabled() && \App\Support\Bundles::onSale() !== []) {   // D475: the paid bundles' page, only while it opens
+            $other[] = ['loc' => \App\Support\Bundles::url(), 'lastmod' => null, 'image' => null];
+        }
         foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }

@@ -170,6 +170,7 @@
                 </ul>
             </nav>
         @endif
+        @include('bundles.door')   {{-- D475 --}}
         @include('printables.partials.about')
     </article>
 </x-layouts.app>

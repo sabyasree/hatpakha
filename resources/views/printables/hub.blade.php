@@ -74,6 +74,7 @@
                 <li><a href="{{ \App\Support\Url::to('/your-name-in-bengali') }}" class="tl-tile"><x-tool.picture kind="letter" /><span><b>Your name in Bengali</b><span>See how your name is written in Bengali script.</span></span></a></li>
             </ul>
         </section>
+        @include('bundles.door')   {{-- D475 --}}
         @include('printables.partials.about')
     </article>
 </x-layouts.app>

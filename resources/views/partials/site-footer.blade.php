@@ -5,7 +5,7 @@
      link is in the page once, so search engines still see them). Logo palette only: no lighter card fill. --}}
 @php
     $U = fn (string $p) => \App\Support\Url::to($p);
-    $legal = [['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')], ['RSS', $U('/feed')]];
+    $legal = [['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')], ['টাকা ফেরতের নিয়ম', $U('/refund-policy')], ['RSS', $U('/feed')]];
     $about = [['আমাদের কথা', $U('/about-hatpakha')], ['হাতপাখায় কী কী আছে', $U('/hatpakhay-ki-ache')], ['যোগাযোগ', $U('/contact-us')], ['বিজ্ঞাপন', $U('/advertise')]];
     $write = [['লেখা পাঠান', $U('/submit')], ['লেখার ডাক', $U('/lekhar-dak')], ['পাঠকের কলম', $U('/kolom')], ['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['বিজয় থেকে ইউনিকোড', $U('/bijoy-converter')], ['বাংলা টাইপিং টেস্ট', $U('/bangla-typing-test')], ['দরখাস্ত ও চিঠি', $U('/bangla-application-letter')], ['সব বাংলা টুলস', $U('/tools')]];   // D376, D379
     $taken = array_column(array_merge($legal, $about, $write), 1);
@@ -38,7 +38,9 @@
         'হাতপাখা সম্পর্কে' => array_merge($about,
             // pages the owner chose for the footer in /desk, that are not shown already
             array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $taken, true))),
-            filled(config('services.support.upi')) ? [['পাশে থাকুন', $U('/pashe-thakun')]] : []),
+            filled(config('services.support.upi')) ? [['পাশে থাকুন', $U('/pashe-thakun')]] : [],
+            // D477: beside the support link
+            filled(config('services.support.upi')) && \App\Support\AdFree::available() ? [['বিজ্ঞাপন ছাড়া হাতপাখা', \App\Support\AdFree::url()]] : []),
     ];
     // D375b: the English page in the bottom line, unless পড়ুন already has the English section
     if (! collect($groups['পড়ুন'])->contains(fn ($l) => ($l[2] ?? 'bn') === 'en')) {

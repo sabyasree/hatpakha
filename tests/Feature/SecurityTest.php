@@ -171,4 +171,21 @@ class SecurityTest extends TestCase
         $this->assertArrayNotHasKey('legacy_password', $arr);
         $this->assertArrayNotHasKey('app_authentication_secret', $arr);
     }
+
+    /** D473: Razorpay Checkout may load only on a page that takes a payment, and only while the keys are set. */
+    public function test_only_a_payment_page_may_load_razorpay_checkout(): void
+    {
+        config(['services.razorpay.key_id' => 'rzp_test_key', 'services.razorpay.key_secret' => 'secret']);
+        $pay = $this->get('/printable-bundles/')->assertOk();
+        $csp = (string) $pay->headers->get('Content-Security-Policy');
+        $this->assertMatchesRegularExpression('/script-src[^;]*https:\/\/checkout\.razorpay\.com/', $csp);
+        $this->assertMatchesRegularExpression('/frame-src[^;]*https:\/\/api\.razorpay\.com/', $csp);
+        $this->assertStringNotContainsString("'unsafe-eval'", $csp);
+        $this->assertStringContainsString('payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com")', (string) $pay->headers->get('Permissions-Policy'));
+
+        $home = $this->get('/')->assertOk();
+        $this->assertStringNotContainsString('razorpay', (string) $home->headers->get('Content-Security-Policy'));
+        $this->assertStringNotContainsString('razorpay', (string) $home->headers->get('Permissions-Policy'));
+        $this->post('/hooks/razorpay/', ['event' => 'payment.captured'])->assertStatus(400);   // no signature: refused, with no session or form token involved
+    }
 }

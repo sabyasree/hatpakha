@@ -145,6 +145,15 @@ return [
         ],
     ],
 
+    // D473: Razorpay (India): sponsor bookings, printable bundles and monthly supporters. Key id and secret from the
+    // Razorpay dashboard → Account & Settings → API keys; the webhook secret is the one typed when the webhook
+    // https://hatpakha.com/hooks/razorpay/ is added there. Without the key id and secret nothing that takes money is shown.
+    'razorpay' => [
+        'key_id' => env('RAZORPAY_KEY_ID'),
+        'key_secret' => env('RAZORPAY_KEY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
+    ],
+
     // D127: phone notifications (Web Push). Keys from `php artisan hatpakha:vapid`; empty = notifications off.
     'webpush' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),

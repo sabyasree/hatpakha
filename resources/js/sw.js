@@ -11,7 +11,7 @@ const STATIC = 'hp-static-v1';   // build files have hashed names, so old ones s
 const IMAGES = 'hp-img-v1';
 const SAVED = 'hp-saved-v1';   // "পরে পড়ব": pieces the reader saved, kept for offline reading (up to 100)
 const OFFLINE = '/offline.html';
-const PRIVATE = /^\/(push|desk|livewire|filament|account|login|logout|register|forgot-password|reset-password|email|submit|search|newsletter|csrf-token|chat|v|like|save|follow|up|issue-print|certificate|webhooks|chithi|view-as|sw\.js)(\/|$)/;
+const PRIVATE = /^\/(push|desk|livewire|filament|account|login|logout|register|forgot-password|reset-password|email|submit|search|newsletter|csrf-token|chat|v|like|save|follow|up|issue-print|certificate|webhooks|chithi|view-as|pay|sponsor|hooks|sw\.js)(\/|$)|^\/printable-bundles\/(mine|pdf)(\/|$)/;
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(STATIC).then((c) => c.addAll([OFFLINE, '/images/app/icon-192.png'])).then(() => self.skipWaiting()));

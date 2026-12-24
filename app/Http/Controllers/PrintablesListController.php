@@ -70,11 +70,13 @@ class PrintablesListController extends Controller
         ColoringPages::ensureSynced();
         $pics = ColoringPages::ordered($category);
         abort_if($pics->isEmpty(), 404);
-        $s = PrintablesList::byToken($request->query('k'));
-        if (! $s) {
+        // D475: the buyer of a bundle that holds this pack opens it with their own key (?b=); they are not on the list
+        $buyer = \App\Support\Bundles::opens($request->query('b'), $category);
+        $s = $buyer ? null : PrintablesList::byToken($request->query('k'));
+        if (! $s && ! $buyer) {
             return redirect()->to(ColoringPages::url($category).'#pack')->withHeaders(['Cache-Control' => 'private, no-store']);
         }
-        PrintablesList::opened($s, true);
+        $s && PrintablesList::opened($s, true);
         $request->attributes->set('hp.helpful', true);   // D471: the page ends with "Did this page help?", kept under its address without the key (ReaderSignals::page)
         PrintablesList::count('pack_open', (string) parse_url(ColoringPages::url($category), PHP_URL_PATH));
         $c = $cats[$category];
@@ -84,7 +86,8 @@ class PrintablesListController extends Controller
         return $this->unshared(response()->view('coloring.pack', [
             'seo' => new Seo(title: $c['title'].': the full pack', usa: true, noindex: true, canonical: PrintablesList::packUrl($category),
                 description: 'Every picture of '.$c['title'].' on one page, to print in one go or download.'),
-            'crumbs' => $crumbs, 'c' => $c, 'category' => $category, 'pics' => $pics, 'token' => $s->token, 'library' => PrintablesList::libraryUrl($s),
+            'crumbs' => $crumbs, 'c' => $c, 'category' => $category, 'pics' => $pics, 'token' => $s?->token ?? '',
+            'library' => $buyer ? \App\Support\Bundles::mineUrl($buyer) : PrintablesList::libraryUrl($s), 'bought' => (bool) $buyer,
         ]));
     }
 
@@ -96,11 +99,12 @@ class PrintablesListController extends Controller
     {
         abort_unless(PrintablesList::sheetPack($pack), 404);
         $p = PrintablesList::pack($pack);
-        $s = PrintablesList::byToken($request->query('k'));
-        if (! $s) {
+        $buyer = \App\Support\Bundles::opens($request->query('b'), $pack);   // D475: a bundle's buyer, with their own key
+        $s = $buyer ? null : PrintablesList::byToken($request->query('k'));
+        if (! $s && ! $buyer) {
             return redirect()->to($p['page'].'#pack')->withHeaders(['Cache-Control' => 'private, no-store']);
         }
-        PrintablesList::opened($s, true);
+        $s && PrintablesList::opened($s, true);
         $request->attributes->set('hp.helpful', true);   // D471: the page ends with "Did this page help?", kept under its address without the key (ReaderSignals::page)
         PrintablesList::count('pack_open', (string) parse_url($p['page'], PHP_URL_PATH));
         $bn = $p['lang'] === 'bn';
@@ -109,7 +113,7 @@ class PrintablesListController extends Controller
         }
         $seo = new Seo(title: $bn ? $p['name'].': পুরো প্যাক' : $p['name'].': the full pack', usa: ! $bn, lang: $bn ? 'bn' : 'en', noindex: true, canonical: PrintablesList::packUrl($pack),
             description: $bn ? $p['what'] : 'The full pack of '.$p['title'].', to print in one go.');
-        $data = ['seo' => $seo, 'pack' => $p, 'token' => $s->token, 'library' => PrintablesList::libraryUrl($s), 'bn' => $bn];
+        $data = ['seo' => $seo, 'pack' => $p, 'token' => $s?->token ?? '', 'library' => $buyer ? \App\Support\Bundles::mineUrl($buyer) : PrintablesList::libraryUrl($s), 'bn' => $bn, 'bought' => (bool) $buyer];
         if ($p['family'] === 'tracing') {
             return $this->unshared(response()->view('printables.pack-trace', $data + [
                 'script' => TracingSheets::forScript($pack) + ['pack' => true, 'packLines' => TracingSheets::PACK_LINES],

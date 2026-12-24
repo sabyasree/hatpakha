@@ -747,9 +747,18 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Waiting for the owner's word: the children's daily page and any e-mail to parents (not built)
 - [ ] US growth, next: read Search Console weekly (US filter); owner confirms Bing Webmaster Tools is verified; festival dates for US cities (needs per-zone calculation and a check); name tracing and back-to-school set by April; notices (শোক সংবাদ, হারানো বিজ্ঞপ্তি) need the letter view's print label first; owner's read of the Ramadan, Navratri, haldi, Bible and Lunar New Year bingo pages
 - [ ] Tools, next: read Search Console for the new pages after four weeks; make /bangla-typing/en/ fully English; `inLanguage` on English tool pages; native copy-edit of the new Bengali text; owner's read of the Eid, Holi and desi baby shower bingo pages
-- [ ] Owner: decide the sponsor prices; when a first sponsor agrees, build the "সৌজন্যে" slot for that place
 - [ ] Adda, next: name the complaint contact; lawyer's reading of /adda/niyom/; after a month, look at how the writers' room and the open room are used; books and writing rooms only once the open room is busy
 - [ ] Owner: check in Google Keyword Planner (India): "wb da calculator", "ropa 2019 pay fixation calculator", "ডিএ ক্যালকুলেটর"; then decide between the DA calculator and the land-unit converter
 - [ ] Look at Search Console in a month for the new bingo, bank-letter and month pages
 - [ ] Owner: after publishing the Bengali Vidyasagar piece, open it in /desk and choose the English piece under "অন্য ভাষায় এই লেখা"
 - [ ] Look at Search Console again in mid-January: Saraswati Puja 2027 pages, the word pages, and USA clicks
+- [x] D473 (2026-12-24): Razorpay payments (India): server-priced orders, signature-verified page answer and webhook that each fulfil once, receipts, /refund-policy/, /desk → টাকা-পয়সা; everything hidden until the keys are set
+- [x] D474 (2026-12-24): sponsor places booked and paid on /advertise/ (line ₹199/₹599, home card ₹299/₹899, letter line ₹249), AI-screened, live by themselves when clearly fine; /desk → স্পনসর
+- [x] D475 (2026-12-24): paid printable bundles for India at /printable-bundles/ (₹29, ₹49, ₹99, ₹149), buyer's own page by a key, optional ready PDF
+- [x] D476 (2026-12-24): monthly supporters (₹19, ₹29, ₹49, ₹99, ₹199) under the unchanged UPI block
+- [x] D477 (2026-12-24): ad-free reading for an account (₹29 a month or ₹299 a year, saving shown; supporters from ₹29 included); no ads of any kind for such an account
+- [ ] Owner: add to ENV_FILE `RAZORPAY_KEY_ID=…`, `RAZORPAY_KEY_SECRET=…`, `RAZORPAY_WEBHOOK_SECRET=…` (no spaces in these; a value with a space would need double quotes). In the Razorpay dashboard add the webhook `https://hatpakha.com/hooks/razorpay/` with the same secret and tick: payment.captured, payment.failed, order.paid, refund.processed, subscription.authenticated, subscription.activated, subscription.charged, subscription.pending, subscription.halted, subscription.cancelled, subscription.completed. Keep automatic capture on. Ask Razorpay to switch on Subscriptions (needed for monthly support and monthly ad-free)
+- [ ] Owner: with test keys on staging, make one payment of each kind (a bundle, a sponsor line, ₹19 monthly, ad-free year) and one refund from /desk → টাকা-পয়সা; real Checkout and real webhooks could not be tried from the build
+- [ ] Owner: read /refund-policy/ and say if the refund windows are right; decide whether the privacy policy needs a paragraph on payments (Razorpay handles card and bank details; we keep e-mail, amount and Razorpay's ids)
+- [ ] Owner: optional ready PDFs for the bundles (upload in /desk → টাকা-পয়সা → ছাপার বান্ডল); raise the sponsor prices when the places fill
+- [ ] Payments, next: UX review of the support page, the booking form, the bundles page, the buyer's page and /desk → টাকা-পয়সা on a phone; a native reading of the new Bengali wording; tax advice before any GST wording

@@ -58,3 +58,11 @@ Submissions (`/submit/`, Phase 3) · AI review layer, provider-neutral (Phase 3)
 
 ## The AI team's office (D414)
 `App\Support\TeamOffice::snapshot()` (all numbers, from the records) → `App\Filament\Pages\AiOffice` (admin only, cached 20 s, `wire:poll.30s`, JSON in a data attribute plus the plain list) → `resources/js/office.js` (three.js scene, HTML labels, side panel; its own Vite entry with `resources/css/office.css`). The stage is `wire:ignore`; the script re-reads the JSON when Livewire changes it.
+
+## Payments (D473–D477)
+- `App\Support\Razorpay`: the only place that talks to Razorpay (Http facade, time-outs, fails closed, `Razorpay::$fake` for tests). `Razorpay::enabled()` gates every page, form and link that takes money.
+- `App\Support\Payments`: server-priced orders, `paid()` (atomic, once: receipt number, then the kind's fulfilment), the webhook's events, refunds, the receipt mail (`App\Notifications\PaymentNote`). Routes: POST `/pay/verify/`, POST `/hooks/razorpay/` (session-less, in `bootstrap/app.php`).
+- Kinds: `Sponsors` (bookings, screening, live and ended by `Sponsors::tick()`; `partials/sponsor-slot`), `Bundles` (paid sets of the existing packs, buyer key `?b=` on pack pages), `Supporters` (monthly subscriptions), `AdFree` (the account's `ad_free_until`).
+- Ads: `Ads::on()` is false for an ad-free account (`Ads::free()`); the sponsor slot checks the same predicate. Nothing else may print an ad.
+- CSP: a page that opens Checkout sets the request attribute `hp.pay`; `SecurityHeaders` adds Razorpay's hosts only then.
+- Desk: `App\Filament\Pages\Money` (টাকা-পয়সা) and `SponsorDesk` (স্পনসর), admins only; the lines for আজকের কাজ are in `DeskInbox::adminLines()`.

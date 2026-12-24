@@ -278,6 +278,8 @@
         {{-- D293: the topic pages now follow "পরের লেখা" (partials/after-piece) --}}
         @include('partials.after-piece')
         @include('partials.support-nudge')   {{-- D454 --}}
+        {{-- D474: the sponsor's line, after the piece and never inside its text; not on children's pieces or the editorial --}}
+        @includeWhen($post->isLive() && ! $post->isKids() && $post->section?->slug !== 'editorial', 'partials.sponsor-slot', ['spPlace' => 'line'])
     </article>
     {{-- "শুধু লেখা" on (computers): the one control left on screen, top right --}}
     <button type="button" data-read-focus-set="0" data-read-focus-exit class="fixed right-6 top-5 z-50 hidden h-10 items-center gap-2 rounded-full border-2 border-navy bg-white px-4 font-bold text-navy hover:bg-peach-light">

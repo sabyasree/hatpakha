@@ -4,5 +4,9 @@
     <aside data-md-skip data-support-nudge class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-rule bg-white px-4 py-3">
         <p class="w-full min-w-0 sm:w-auto sm:flex-1"><span class="block font-bold">হাতপাখা পড়তে আর লিখতে বিনামূল্যে।</span><span class="block text-ink2">ভালো লাগলে এক কাপ চায়ের দামে পাশে থাকতে পারেন। পুরোটাই আপনার ইচ্ছে।</span></p>
         <a href="{{ \App\Support\Url::to('/pashe-thakun') }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-navy bg-peach-light px-5 font-bold hover:bg-peach"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>পাশে থাকুন</a>
+        {{-- D477: the same one nudge also says the ads can be taken away (never a second box; not for someone who already reads without ads) --}}
+        @if (\App\Support\AdFree::available() && ! \App\Support\Ads::free())
+            <p class="w-full text-sm text-ink2" data-ad-free-nudge>বিজ্ঞাপন ছাড়া পড়তে চান? <a href="{{ \App\Support\AdFree::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">বিজ্ঞাপন ছাড়া হাতপাখা</a></p>
+        @endif
     </aside>
 @endif

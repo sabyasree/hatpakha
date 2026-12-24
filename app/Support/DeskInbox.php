@@ -27,6 +27,7 @@ final class DeskInbox
         'serial' => ['ধারাবাহিক', '#EFC08D'], 'piece' => ['লেখা', '#DDF1FA'], 'question' => ['প্রশ্ন', '#F08D90'],
         'comment' => ['মন্তব্য', '#FBEBD8'], 'reader' => ['পাঠক', '#FBEBD8'], 'issue' => ['সংখ্যা', '#EFC08D'],
         'ai' => ['এআই তৈরি', '#DDF1FA'], 'mail' => ['চিঠি', '#DDF1FA'], 'site' => ['সাইট', '#F08D90'],
+        'money' => ['টাকা-পয়সা', '#EFC08D'],   // D473
     ];
 
     // ── Counts (the menu's numbers) ─────────────────────────────────────────────────────────────
@@ -212,6 +213,18 @@ final class DeskInbox
 
     private static function adminLines(callable $add): void
     {
+        // D474, D476: money matters that wait for the owner: sponsor bookings to look at, monthly payments Razorpay could not take
+        $waiting = \App\Models\SponsorBooking::whereIn('status', ['paid_waiting', 'paid_late'])->oldest('id')->get(['id', 'sponsor', 'updated_at']);
+        if ($waiting->isNotEmpty()) {
+            $add(['key' => 'sponsors', 'group' => 'today', 'tag' => 'money', 'title' => Bn::num((string) $waiting->count()).__('টি স্পনসর বুকিং আপনার দেখার অপেক্ষায়'), 'who' => (string) $waiting->first()->sponsor,
+                'sub' => __('টাকা এসে গেছে। অনুমোদন দিলে নিজের দিনে বসবে; ফিরিয়ে দিলে পুরো টাকা ফেরত যাবে।'),
+                'url' => \App\Filament\Pages\SponsorDesk::getUrl(), 'button' => __('বুকিং দেখুন'), 'when' => $waiting->first()->updated_at ?? now()]);
+        }
+        if ($halted = \App\Models\Supporter::where('status', 'halted')->count()) {
+            $add(['key' => 'halted', 'group' => 'week', 'tag' => 'money', 'title' => Bn::num((string) $halted).__('টি মাসিক পেমেন্ট কাটা যাচ্ছে না'), 'who' => '',
+                'sub' => __('Razorpay নিজে আবার চেষ্টা করে। কিছু করার দরকার নেই; চাইলে তালিকাটি দেখে নিন।'),
+                'url' => \App\Filament\Pages\Money::getUrl().'#supporters', 'button' => __('টাকা-পয়সা'), 'when' => now()]);
+        }
         // the issue: the AI editor's proposal, or a reminder to make one
         foreach (\App\Models\Issue::where('status', 'proposed')->latest('updated_at')->limit(2)->get() as $i) {
             $add(['key' => 'i'.$i->id, 'group' => now('Asia/Kolkata')->day >= 25 ? 'today' : 'week', 'tag' => 'issue', 'title' => __('সংখ্যার প্রস্তাব').': '.$i->title, 'who' => __('এআই সম্পাদক'),

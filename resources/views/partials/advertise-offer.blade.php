@@ -1,11 +1,13 @@
 {{-- D454: the offer on /advertise/: who reads Hatpakha (counts from the database, nothing invented), the places a sponsor
-     can take, how it goes, and the rules. No prices here: the owner sends a proposal after the form. --}}
+     can take, how it goes, and the rules. Without Razorpay's keys no prices are shown and the owner sends a proposal
+     after the form; with them (D474) three places are booked here at the prices of App\Support\Sponsors. --}}
 @php
     [$adPieces, $adWriters] = \Illuminate\Support\Facades\Cache::remember('hp.features.counts', 86400, fn () => [
         \App\Models\Post::published()->count(),
         \App\Models\Author::where('published_count', '>', 0)->count(),
         \App\Models\Serial::live()->count(),
     ]);
+    $adBook = \App\Support\Sponsors::enabled();   // D474
     $adPlaces = [
         ['পাঠকের কলম', 'প্রতি সপ্তাহে একটি বিষয়ে পাঠকেরা লেখেন, শনিবার বাছাই লেখা বেরোয়। এক সপ্তাহের বিষয়ের পাশে আপনার নাম, বা বাছাই লেখকদের জন্য আপনার দেওয়া বই।', 'sponsor_kolom'],
         ['একটি ধারাবাহিক', 'রোজ বা প্রতি সপ্তাহে একটি পর্ব বেরোয়, পাঠক ফিরে ফিরে আসেন। একটি ধারাবাহিকের সব পর্বে আপনার নাম।', 'sponsor_serial'],
@@ -24,7 +26,10 @@
     </dl>
     <p class="mt-3 text-ink2">পাঠক আর দেখার সাম্প্রতিক হিসেব চাইলে ফর্মে লিখুন; প্রস্তাবের সঙ্গে পাঠাই।</p>
 
-    <h2 class="mt-8 font-display text-2xl font-extrabold">কোথায় আপনার নাম থাকতে পারে</h2>
+    {{-- D474: with Razorpay's keys set, three places are booked and paid for here; the bigger ones below still go by a proposal --}}
+    @includeWhen($adBook, 'partials.sponsor-book')
+
+    <h2 class="mt-8 font-display text-2xl font-extrabold">{{ $adBook ? 'আরও বড় সহযোগিতা, প্রস্তাব পাঠিয়ে' : 'কোথায় আপনার নাম থাকতে পারে' }}</h2>
     <ul class="mt-3 grid gap-3 sm:grid-cols-2">
         @foreach ($adPlaces as [$adTitle, $adLine, $adTopic])
             <li class="rounded-2xl border-2 border-navy bg-white p-4">
@@ -35,7 +40,7 @@
         @endforeach
     </ul>
 
-    <h2 class="mt-8 font-display text-2xl font-extrabold">কীভাবে এগোয়</h2>
+    <h2 class="mt-8 font-display text-2xl font-extrabold">{{ $adBook ? 'প্রস্তাব পাঠালে কীভাবে এগোয়' : 'কীভাবে এগোয়' }}</h2>
     <ol class="mt-3 list-decimal space-y-1 ps-6 text-lg">
         <li>নিচের ফর্মে জানান কোন জায়গা, কোন সময়ে চান।</li>
         <li>আমরা জায়গা, সময় আর খরচ লিখে প্রস্তাব পাঠাই। ছোট প্রকাশনা বা উদ্যোগের জন্য এক সপ্তাহের ছোট ব্যবস্থাও হয়।</li>
