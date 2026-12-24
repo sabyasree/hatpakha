@@ -759,3 +759,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] Editor's notes: "আবার লিখুন" on each note, waiting or shown (D479).
 - [x] D480 (2026-12-24): the e-mail box before a print or download on printable pages, with "No thanks, just print"; totals in /desk.
 - [ ] D480 next: after two weeks, read the box's totals in /desk (shown, e-mail given, passed) and the prints per page against the weeks before.
+- [x] D481 (2026-12-24): LinkedIn gets the day's riddle on Monday and the day's word on Wednesday (direct or through Buffer); Buffer no longer stands aside while the direct switch is off; a sign-in that cannot be renewed is logged and shown in /desk → মার্কেটিং.
+- [ ] D481 next (owner): /desk → মার্কেটিং: check that one LinkedIn switch is on (the direct one, or LinkedIn under Buffer), and look at the page on the next Monday and Wednesday after release.

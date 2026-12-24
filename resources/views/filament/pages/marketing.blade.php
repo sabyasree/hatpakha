@@ -60,10 +60,11 @@
                         <p class="hp-muted" style="margin-top:.2rem">{{ __('একবার LinkedIn-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা পেজের অ্যাডমিন)। তারপর মার্কেটিং টিম পেজে পোস্ট দিতে পারবে।') }}</p>
                     @else
                         <b>{{ $liOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('সোম থেকে শুক্র সকাল ১০টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ধাঁধা, খেলা আর রিল LinkedIn-এ যায় না।') }}</p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('সোম থেকে শুক্র সকাল ১০টা ৪০-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়; অন্য দিন পত্রিকার পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। সেরাদের তালিকা আর রিল LinkedIn-এ যায় না।') }}</p>
                         <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $liNext?->title ?? __('এখন কিছু নেই') }}</p>
                         @if ($liLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: <a href="{{ \App\Support\LinkedInPage::linkTo($liLast) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $liLast->title }}</a></p>@endif
                         @if ($liFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $liFailed->title }} ({{ $liFailed->li_error }})</p>@endif
+                        @if ($liSignIn = \App\Support\LinkedInPage::signInError())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('LinkedIn-এর সাইন ইন নিজে থেকে নবায়ন হয়নি; পোস্ট থেমে আছে বা থেমে যাবে। আবার সাইন ইন করুন।') }} ({{ $liSignIn }})</p>@endif
                         @if ($exp = \App\Support\LinkedInPage::expiresAt())<p class="hp-muted" style="margin-top:.2rem">{{ \App\Support\LinkedInPage::expiringSoon() ? '⚠ ' : '' }}{{ __('সাইন ইনের মেয়াদ') }}: {{ $exp->timezone('Asia/Kolkata')->format('d/m/Y') }}</p>@endif
                     @endif
                     @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে LinkedIn-এ কিছু যায় না।') }}</p>@endunless
@@ -155,7 +156,7 @@
     @endif
 
     {{-- D358: X and LinkedIn through Buffer's free plan: one row each, with its own switch. LinkedIn's row goes away by itself
-         once the direct LinkedIn connection above is ready. --}}
+         while the direct LinkedIn connection above is ready and switched on (D481). --}}
     @if (\App\Support\BufferPosts::configured())
         <x-filament::section icon="heroicon-o-chat-bubble-bottom-center-text">
             <x-slot name="heading">{{ __('Buffer দিয়ে পোস্ট (X, LinkedIn, Pinterest)') }}</x-slot>
@@ -173,7 +174,7 @@
                     <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
                         <div style="max-width:46rem">
                             <b>{{ $n['label'] }} · {{ $bOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                            <p class="hp-muted" style="margin-top:.2rem">{{ match ($net) { 'x' => __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।'), 'pinterest' => __('সোম থেকে শুক্র রাত ৮টা ৪০-এ লেখার একটি পিন: ছবি, শিরোনাম, ফেসবুকের লেখা আর লেখার লিংক। ছাপার পাতার বোর্ড ছাড়া অন্য একটি বোর্ডে যায় (যেমন “বাংলা কবিতা ও গল্প”)।'), default => __('সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হলে এটা নিজে থেকে বন্ধ হবে; তখন Buffer থেকে LinkedIn সরিয়ে দিন।') } }}</p>
+                            <p class="hp-muted" style="margin-top:.2rem">{{ match ($net) { 'x' => __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।'), 'pinterest' => __('সোম থেকে শুক্র রাত ৮টা ৪০-এ লেখার একটি পিন: ছবি, শিরোনাম, ফেসবুকের লেখা আর লেখার লিংক। ছাপার পাতার বোর্ড ছাড়া অন্য একটি বোর্ডে যায় (যেমন “বাংলা কবিতা ও গল্প”)।'), default => __('সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়, ছবি আর খেলার লিংক সহ; অন্য দিন পত্রিকার পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হয়ে তার নিজে থেকে পোস্ট চালু থাকলে এটা সরে দাঁড়ায়; তখন Buffer থেকে LinkedIn সরিয়ে দিন।') } }}</p>
                             @if (filled($bChan['name'] ?? null))<p class="hp-muted" style="margin-top:.2rem">{{ __('Buffer-এর অ্যাকাউন্ট') }}: {{ $bChan['name'] }}</p>@endif
                             <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $bNext?->title ?? __('এখন কিছু নেই') }}</p>
                             @if ($bLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: {{ $bLast->title }}</p>@endif
