@@ -507,20 +507,6 @@ Route::get('/printables/pack/{pack}', [\App\Http\Controllers\PrintablesListContr
 Route::get('/printables/library', [\App\Http\Controllers\PrintablesListController::class, 'library'])->middleware('throttle:60,1')->name('printables.library');
 Route::match(['get', 'post'], '/newsletter/unsubscribe/p/{subscriber}', [\App\Http\Controllers\PrintablesListController::class, 'unsubscribe'])
     ->whereNumber('subscriber')->middleware(['signed', 'throttle:20,1'])->name('printables.unsubscribe');
-// D473–D476: Razorpay payments (App\Support\Payments): Checkout's signed answer, monthly supporters, sponsor bookings, printable bundles.
-// The webhook /hooks/razorpay and the sponsor counter are outside the web group (bootstrap/app.php).
-Route::post('/pay/verify', [\App\Http\Controllers\PayController::class, 'verify'])->middleware('throttle:20,1')->name('pay.verify');
-Route::post('/pay/supporter', [\App\Http\Controllers\PayController::class, 'supporter'])->middleware('throttle:6,1')->name('pay.supporter');
-Route::post('/pay/adfree', [\App\Http\Controllers\PayController::class, 'adFree'])->middleware('throttle:6,1')->name('pay.adfree');   // D477
-Route::match(['get', 'post'], '/pay/supporter/stop/{supporter}', [\App\Http\Controllers\PayController::class, 'stop'])
-    ->whereNumber('supporter')->middleware(['signed', 'throttle:20,1'])->name('supporter.stop');
-Route::get('/refund-policy', [\App\Http\Controllers\PayController::class, 'refundPolicy'])->name('refund.policy');
-Route::post('/sponsor/book', [\App\Http\Controllers\SponsorController::class, 'book'])->middleware('throttle:6,1')->name('sponsor.book');
-Route::get('/sponsor/go/{booking}/{sig}', [\App\Http\Controllers\SponsorController::class, 'go'])->whereNumber('booking')->where('sig', '[a-f0-9]{16}')->middleware('throttle:60,1');
-Route::get('/'.\App\Support\Bundles::HOME, [\App\Http\Controllers\BundleController::class, 'index'])->name('bundles');
-Route::post('/'.\App\Support\Bundles::HOME.'/buy', [\App\Http\Controllers\BundleController::class, 'buy'])->middleware('throttle:6,1')->name('bundles.buy');
-Route::get('/'.\App\Support\Bundles::HOME.'/mine', [\App\Http\Controllers\BundleController::class, 'mine'])->middleware('throttle:60,1')->name('bundles.mine');
-Route::get('/'.\App\Support\Bundles::HOME.'/pdf/{bundle}', [\App\Http\Controllers\BundleController::class, 'pdf'])->where('bundle', '[a-z0-9-]+')->middleware('throttle:20,1')->name('bundles.pdf');
 // D117: counted links in sent letters (the target comes from the letter, never from the URL).
 Route::get('/chithi/{newsletter}/{delivery}/{link}/{sig}', \App\Http\Controllers\NewsletterClickController::class)
     ->whereNumber(['newsletter', 'delivery'])->where(['link' => 'home|cta|x[0-9]|[0-9]{1,2}', 'sig' => '[a-f0-9]{16}'])->middleware('throttle:60,1');

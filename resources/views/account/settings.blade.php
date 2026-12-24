@@ -66,8 +66,6 @@
             </details>
         @endif
 
-        @include('account.partials.ad-free')   {{-- D477 --}}
-
         {{-- D177: the games' leaderboard --}}
         <h2 id="games" class="mt-8 scroll-mt-24 font-display text-2xl font-extrabold">{{ __('খেলা') }}</h2>
         <div class="{{ $card }}">

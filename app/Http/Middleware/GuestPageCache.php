@@ -19,8 +19,7 @@ class GuestPageCache
     public const PRIVATE = ['desk', 'desk/*', 'certificate/*', 'livewire*', 'filament/*', 'account*', 'login*', 'logout', 'register*', 'forgot-password*',
         'reset-password*', 'email/*', 'submit*', 'search*', 'newsletter/*', 'csrf-token', 'chat', 'v/*', 'like/*', 'save/*', 'follow/*', 'up', 'issue-print/*', 'issue-preview/*', 'collection-preview/*',
         'khela/lorai*', 'lekhok-mot/*',
-        'printables/*', 'coloring-pages/*/all',
-        'pay/*', 'sponsor/*', 'printable-bundles/mine', 'printable-bundles/pdf/*'];   // D473: checkout answers, a buyer's own bundles   // D469: a subscriber's own pack and library   // D328: each player sees their own scores on a challenge link
+        'printables/*', 'coloring-pages/*/all'];   // D469: a subscriber's own pack and library   // D328: each player sees their own scores on a challenge link
 
     public function handle(Request $request, Closure $next): Response
     {

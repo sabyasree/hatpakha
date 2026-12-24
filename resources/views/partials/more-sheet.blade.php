@@ -119,8 +119,6 @@
             {!! $rowLink(Url::to('/submissions'), 'help', __('লেখা পাঠানোর নিয়ম'), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
             {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('হাতপাখায় কী কী আছে'), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
             @if (filled(config('services.support.upi'))){!! $rowLink(Url::to('/pashe-thakun'), 'heart', __('পাশে থাকুন'), __('ভালো লাগলে, নিজের ইচ্ছেমতো')) !!}@endif   {{-- D454 --}}
-            {{-- D477: beside the support link, for a reader who does not already read without ads --}}
-            @if (filled(config('services.support.upi')) && \App\Support\AdFree::available() && ! \App\Support\Ads::free()){!! $rowLink(\App\Support\AdFree::url(), 'heart', __('বিজ্ঞাপন ছাড়া হাতপাখা'), __('পড়া বিনামূল্যেই; চাইলে বিজ্ঞাপন সরান')) !!}@endif
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('জেনে রাখুন ও শিখুন') }}</p>
             {!! $rowLink(Url::to('/aaj'), 'clock', __('আজকের হাতপাখা'), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')) !!}

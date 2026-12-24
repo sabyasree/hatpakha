@@ -26,10 +26,6 @@ class FeelingsController extends Controller
             'outputInterface' => \chillerlan\QRCode\Output\QRMarkupSVG::class, 'outputBase64' => false, 'svgAddXmlHeader' => false, 'eccLevel' => \chillerlan\QRCode\Common\EccLevel::M, 'addQuietzone' => true,
         ])))->render($pay)), null, true);
 
-        if (\App\Support\Razorpay::enabled()) {
-            request()->attributes->set('hp.pay', true);   // D476: the monthly block opens Razorpay Checkout (SecurityHeaders)
-        }
-
         return view('support', ['seo' => $seo, 'upi' => $upi, 'qr' => $qr, 'name' => trim((string) config('services.support.name')), 'pay' => $pay]);
     }
 

@@ -44,12 +44,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // D164: Brevo's reports of hard bounces and spam complaints (the secret token in the address is the proof).
             \Illuminate\Support\Facades\Route::post('/webhooks/brevo/{token}', \App\Http\Controllers\BrevoWebhookController::class)
                 ->where('token', '[A-Za-z0-9_-]{20,128}')->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':120,1');
-            // D473: Razorpay's signed reports of payments, refunds and monthly charges (the signature on the raw body is the proof).
-            \Illuminate\Support\Facades\Route::post('/hooks/razorpay', [\App\Http\Controllers\PayController::class, 'webhook'])
-                ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':240,1');
-            // D474: a running sponsor booking was seen or its link pressed: totals only, no session, no person.
-            \Illuminate\Support\Facades\Route::post('/sponsor/count', [\App\Http\Controllers\SponsorController::class, 'count'])
-                ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':60,1');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

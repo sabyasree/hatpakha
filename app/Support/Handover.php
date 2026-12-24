@@ -49,8 +49,6 @@ final class Handover
         'serials' => ['ডেস্কের ধারাবাহিক', 'ডেস্কের ধারাবাহিকের পর্ব রোজ লেখা হয়, দ্বিতীয়বার পড়ে যাচাই হয়, তারপর প্রতিদিন সকালে একটি করে নিজে থেকে প্রকাশ হয়। যাচাইয়ে আটকালে আপনার জন্য থাকে। ছবি: পোস্টার আর প্রতি পাঁচ পর্বে একটি।'],
         // D426: an issue the owner planned, with its day set, goes out on that day
         'issues' => ['সংখ্যা প্রকাশ', 'পরিকল্পনায় থাকা সংখ্যার প্রকাশের দিন এলে, আর তার অন্তত একটি লেখা প্রকাশিত থাকলে, সংখ্যাটি নিজে থেকে প্রকাশ হয়।'],
-        // D474: a paid sponsor booking whose words are clearly within the rules is scheduled by itself; the rest wait for the owner
-        'sponsors' => ['স্পনসরের লেখা', 'টাকা দেওয়া "সৌজন্যে" লেখা এআই নিয়মের সঙ্গে মিলিয়ে পড়ে। পরিষ্কার ঠিক থাকলে ঠিক করা দিনে নিজে থেকে বসে; সন্দেহ থাকলে বা ছবি থাকলে আপনার জন্য থাকে। ফিরিয়ে দেওয়া সবসময় আপনার হাতে।'],
     ];
 
     public const LETTER_HOURS = 12;
@@ -431,12 +429,6 @@ final class Handover
     }
 
     /** D434 */
-    /** D474: paid sponsor bookings are read; a clearly fine one (words only, no picture) is scheduled by itself. Declining is never done here. */
-    public static function sponsors(): int
-    {
-        return Sponsors::screenWaiting();
-    }
-
     public static function serials(): int
     {
         return SerialDesk::run();

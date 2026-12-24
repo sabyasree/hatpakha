@@ -97,7 +97,6 @@ final class NewsletterSender
         }
         $n->forceFill(['status' => 'queued', 'approved_by' => $owner->id, 'queued_at' => now(), 'recipients' => $list->count()])->save();
         AuditLog::record('newsletter.queued', null, ['newsletter' => $n->id, 'audience' => $n->audience, 'recipients' => $list->count()]);
-        rescue(fn () => Sponsors::letterQueued($n), null, true);   // D474: a booked sponsor line rides in the weekly readers' letter
 
         return $list->count();
     }

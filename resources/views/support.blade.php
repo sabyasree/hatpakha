@@ -26,14 +26,8 @@
             <p class="mt-3 text-sm text-ink2">বোতাম টিপে কিছু না হলে ঠিকানাটা কপি করে নিজের UPI অ্যাপে বসান।</p>
             <p class="mt-1 text-sm text-ink2">UPI শুধু ভারতের ব্যাংক অ্যাকাউন্ট থেকে চলে। বাইরে থাকলে একটা লেখা বন্ধুকে পাঠিয়েই পাশে থাকুন।</p>
         </div>
-        @include('partials.support-monthly')   {{-- D476 --}}
         <ul class="mt-6 list-disc space-y-1 ps-6 text-ink2">
-            @if (\App\Support\AdFree::available())
-                {{-- D477: the sentence stays true now that some payments take the ads away --}}
-                <li>এটা স্বেচ্ছায় দেওয়া সাহায্য; এর বদলে লেখা ছাপার নিশ্চয়তা বা বাড়তি কোনো লেখা নেই। পড়া সবার জন্য বিনামূল্যে; মাসে ₹{{ \App\Support\Bn::num(\App\Support\AdFree::SUPPORT_MIN) }} বা তার বেশি যাঁরা দেন আর "বিজ্ঞাপন ছাড়া" যাঁরা নিয়েছেন, তাঁদের শুধু বিজ্ঞাপন দেখানো হয় না।</li>
-            @else
             <li>এটা স্বেচ্ছায় দেওয়া সাহায্য; এর বদলে কোনো বাড়তি সুবিধা বা লেখা ছাপার নিশ্চয়তা নেই।</li>
-            @endif
             <li>টাকা না দিয়েও পাশে থাকা যায়: একটা লেখা বন্ধুকে পাঠান, বা নিজে একটা লেখা লিখুন।</li>
         </ul>
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

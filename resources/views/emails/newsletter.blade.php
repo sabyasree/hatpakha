@@ -125,15 +125,6 @@
         @endforeach
         <p style="margin:6px 0 20px"><a href="{{ $link('cta') }}" style="display:inline-block;background:#CB1B32;color:#FFFFFF;text-decoration:none;border-radius:999px;padding:12px 26px;font-weight:700;font-size:17px">{{ $n->cta_label ?: ($en ? 'See the free printables' : ($pl ? 'ছাপার পাতা দেখুন' : 'হাতপাখা খুলুন')) }}</a></p>
     </td></tr>
-    {{-- D474: the one sponsor line a weekly readers' letter may carry, labelled "সৌজন্যে", apart from the letter's own words --}}
-    @if (! $pl && ($sponsor = \App\Support\Sponsors::forLetter($n->id)))
-    <tr><td style="padding:0 28px 18px">
-        <div style="border:1px solid #E8DCCB;border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.6" data-sponsor="letter">
-            <div style="font-size:13px;font-weight:700;color:#4D5A63">সৌজন্যে</div>
-            <a href="{{ \App\Http\Controllers\SponsorController::goUrl($sponsor) }}" rel="sponsored nofollow noopener" style="color:#13212C;text-decoration:none"><strong>{{ $sponsor->sponsor }}</strong>: {{ $sponsor->text }} <span style="color:#1A86C2;font-weight:700">{{ $sponsor->host() }} →</span></a>
-        </div>
-    </td></tr>
-    @endif
     @if ($n->audience !== 'writers' && ! $pl && filled($wa = config('services.social.whatsapp')))
     <tr><td style="padding:0 28px 18px;font-size:15px;line-height:1.6">রোজের খবর হোয়াটসঅ্যাপে চান? <a href="{{ $wa }}" style="color:#1A86C2;font-weight:700">হাতপাখার চ্যানেলে যোগ দিন</a>।</td></tr>
     @endif

@@ -22,25 +22,17 @@ class SecurityHeaders
             ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
             : "script-src 'self' 'nonce-{$nonce}' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://challenges.cloudflare.com https://www.googletagmanager.com";   // D111: AdSense + its consent message
 
-        // D473: only a page that opens Razorpay Checkout (it says so: hp.pay) may load Razorpay's script, frame and
-        // API, and ask the browser for the payment sheet. Every other page keeps the policy it had.
-        $pay = ! $isAdmin && $request->attributes->get('hp.pay');
-        $rzp = fn (string $hosts) => $pay ? ' '.$hosts : '';
-        if ($pay) {
-            $script .= ' https://checkout.razorpay.com https://cdn.razorpay.com';
-        }
-
         $csp = implode('; ', [
             "default-src 'self'",
             $script,
             "style-src 'self' 'unsafe-inline'",
             "font-src 'self' data:",
             "img-src 'self' data: https:",
-            "connect-src 'self' https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com".$rzp('https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://cdn.razorpay.com'),   // D119: GA4
-            'frame-src https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com https://www.youtube-nocookie.com'.$rzp('https://api.razorpay.com https://checkout.razorpay.com'),
+            "connect-src 'self' https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",   // D119: GA4
+            'frame-src https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com https://www.youtube-nocookie.com',
             "frame-ancestors 'self'",
             "base-uri 'self'",
-            "form-action 'self'".$rzp('https://api.razorpay.com'),
+            "form-action 'self'",
             "object-src 'none'",
             'upgrade-insecure-requests',
         ]);
@@ -54,7 +46,7 @@ class SecurityHeaders
         $response->headers->set('Content-Security-Policy', $csp);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment='.($pay ? '(self "https://checkout.razorpay.com" "https://api.razorpay.com")' : '()'));
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         // D63: pages seen by editors carry the "edit in desk" button: never let any cache keep them.
         if (! $isAdmin && $request->user()?->hasRole(\App\Enums\Role::Editor)) {

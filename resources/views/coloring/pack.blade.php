@@ -37,7 +37,7 @@
         </ol>
 
         <h2 class="tl-h2" id="more">More packs</h2>
-        <p class="tl-steps-p cl-idea">{{ ($bought ?? false) ? 'Your bundles page lists every set you bought. The link in your e-mail opens it any time.' : 'Your printables library lists every coloring pack, and it grows as new pictures are drawn. The link in your e-mail opens it any time.' }}</p>
-        <p class="cl-back"><a href="{{ $library }}" class="tl-all">{{ ($bought ?? false) ? 'Back to your bundles →' : 'Open your printables library →' }}</a> <a href="{{ $C::url($category) }}" class="tl-all">Back to {{ $c['title'] }} →</a></p>
+        <p class="tl-steps-p cl-idea">Your printables library lists every coloring pack, and it grows as new pictures are drawn. The link in your e-mail opens it any time.</p>
+        <p class="cl-back"><a href="{{ $library }}" class="tl-all">Open your printables library →</a> <a href="{{ $C::url($category) }}" class="tl-all">Back to {{ $c['title'] }} →</a></p>
     </article>
 </x-layouts.app>

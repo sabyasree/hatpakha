@@ -58,8 +58,8 @@
 
         <div class="tl-after print:hidden">
             <h2 class="tl-h2" id="more">More packs</h2>
-            <p class="tl-lede">{{ ($bought ?? false) ? 'Your bundles page lists every set you bought. The link in your e-mail opens it any time.' : 'Your printables library lists every pack. The link in your e-mail opens it any time.' }}</p>
-            <p class="pl-back"><a href="{{ $library }}" class="tl-all">{{ ($bought ?? false) ? 'Back to your bundles →' : 'Open your printables library →' }}</a> <a href="{{ $pack['page'] }}" class="tl-all">{{ $pack['id'] === \App\Support\KidsLearning::FORMS_PACK ? 'Fill in a form with your own names and headings →' : 'Choose one level: make single sheets →' }}</a></p>
+            <p class="tl-lede">Your printables library lists every pack. The link in your e-mail opens it any time.</p>
+            <p class="pl-back"><a href="{{ $library }}" class="tl-all">Open your printables library →</a> <a href="{{ $pack['page'] }}" class="tl-all">{{ $pack['id'] === \App\Support\KidsLearning::FORMS_PACK ? 'Fill in a form with your own names and headings →' : 'Choose one level: make single sheets →' }}</a></p>
         </div>
     </article>
 </x-layouts.app>

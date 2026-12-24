@@ -29,9 +29,6 @@ class AppServiceProvider extends ServiceProvider
         // Staging never e-mails readers or writers, whatever its ENV_FILE says (App\Support\MailGuard).
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Mail\Events\MessageSending::class, [\App\Support\MailGuard::class, 'check']);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Mail\Events\MessageSent::class, [\App\Support\WriterLetters::class, 'record']);   // D161
-        // D477: a monthly support of ₹29 or more paid while signed out counts for the account that signs in with the same VERIFIED address
-        \Illuminate\Support\Facades\Event::listen([\Illuminate\Auth\Events\Login::class, \Illuminate\Auth\Events\Verified::class],
-            fn ($event) => $event->user instanceof \App\Models\User ? rescue(fn () => \App\Support\AdFree::claim($event->user), null, false) : null);
 
         // Accepts migrated WordPress password hashes once, then re-hashes (docs/SECURITY.md §2).
         Auth::provider('legacy-eloquent', fn ($app, array $config) => new LegacyAwareUserProvider($app['hash'], $config['model']));

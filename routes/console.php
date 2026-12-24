@@ -136,14 +136,7 @@ Schedule::call(function () {
 Schedule::call(function () {
     rescue(fn () => \App\Models\Post::goLive(), null, true);   // D220: "scheduled" becomes "published" when its time comes
     \App\Support\Handover::run();
-    rescue(fn () => \App\Support\Sponsors::tick(), null, true);   // D474: a sponsor booking starts on its first day and ends after its last, whatever the switch says
 })->name('handed-over jobs')->everyTenMinutes()->withoutOverlapping(20);
-
-// D473: a paid payment whose hand-over failed (the mail, the booking, the ad-free time) is tried again; after a few tries it waits in /desk → টাকা-পয়সা.
-Schedule::call(fn () => \App\Support\Payments::retryUnfulfilled())->name('payments hand-over retry')->everyTenMinutes()->withoutOverlapping(20);
-
-// D477: a week before a paid year without ads ends, one mail with the link to take it again (nothing renews by itself).
-Schedule::call(fn () => \App\Support\AdFree::remind())->name('ad-free year reminder')->dailyAt('05:10');
 
 // D217 (owner: "yes, add daily comment email for writers"): one e-mail a day to a writer whose pieces got new comments.
 Schedule::call(function () {   // D271: one failing job never stops the others

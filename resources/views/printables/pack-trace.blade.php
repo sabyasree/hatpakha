@@ -62,8 +62,8 @@
 
         <div class="tl-after print:hidden">
             <h2 class="tl-h2" id="more">{{ $L['moreH'] }}</h2>
-            <p class="tl-lede">{{ ($bought ?? false) ? 'Your bundles page lists every set you bought. The link in your e-mail opens it any time.' : $L['moreP'] }}</p>
-            <p class="pl-back"><a href="{{ $library }}" class="tl-all">{{ ($bought ?? false) ? 'Back to your bundles →' : $L['library'] }}</a> <a href="{{ $pack['page'] }}" class="tl-all">{{ $L['back'] }}</a></p>
+            <p class="tl-lede">{{ $L['moreP'] }}</p>
+            <p class="pl-back"><a href="{{ $library }}" class="tl-all">{{ $L['library'] }}</a> <a href="{{ $pack['page'] }}" class="tl-all">{{ $L['back'] }}</a></p>
         </div>
     </article>
 </x-layouts.app>
