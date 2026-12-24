@@ -36,6 +36,17 @@
     .en-nav-links a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--color-rule); font: 600 1.0625rem/1.3 var(--font-display); color: var(--color-navy); text-decoration: none; }
     .en-nav-links a:hover { color: var(--color-red-deep); }
     .en-nav-links a[aria-current] { font-weight: 800; box-shadow: inset 3px 0 0 var(--color-red); padding-left: 10px; }
+    /* D484: a panel in named groups (Kids): one column on a phone, the groups side by side from 768px */
+    .en-nav-groups { display: grid; gap: 4px 28px; margin: 0; padding: 0; list-style: none; }
+    .en-nav-groups > li { min-width: 0; }
+    .en-nav-group-h { margin: 10px 0 2px; font: 800 .8125rem/1.2 var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: var(--color-ink2); }
+    .en-nav-group-first a { font-weight: 800; color: var(--color-red-dark); }
+    @media (min-width: 768px) {
+        .en-nav-groups { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
+        .en-nav-group-first { grid-column: 1 / -1; }
+        .en-nav-group-first a { border-bottom: 0; }
+        .en-nav-panel:has(.en-nav-groups) { max-width: min(760px, calc(100vw - 40px)); }
+    }
     @media (min-width: 480px) { .en-nav-links-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 768px) {
         .en-nav-items { gap: 2px; padding: 4px 20px; }

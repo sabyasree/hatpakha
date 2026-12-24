@@ -35,7 +35,7 @@ class JanunHubTest extends TestCase
         $r = $this->get('/janun/')->assertOk();
         $r->assertSee('এখন ৮টি পাতা')->assertSee('৭টি পাতা')->assertSee('সাহিত্যের পাঠ: সব ৭টি পাতা')->assertSee('ভাষার ভাণ্ডার: পুরো বিভাগ');
         $r->assertSee('href="#s-sahityo"', false)->assertSee('id="s-sahityo"', false);
-        $this->assertSame(5, substr_count($r->getContent(), 'সাহিত্যের পাতা '));
+        $this->assertSame(5, substr_count(preg_replace('#<script type="application/ld\+json".*?</script>#s', '', $r->getContent()), 'সাহিত্যের পাতা '));   // the rows shown (the structured data names every page, D482)
         $r->assertDontSee('ভবিষ্যতের পাতা');
         $r->assertDontSee('এ সপ্তাহে নতুন');   // nothing new this week
         $r->assertSee('name="robots" content="index, follow', false);

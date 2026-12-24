@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Seo\JsonLd;
 use App\Seo\Seo;
 use App\Support\GameScores;
 use App\Support\GameSocial;
@@ -16,6 +17,35 @@ use Illuminate\Http\Request;
 /** D174, D177: the daily games (শব্দ-খেলা, ধাঁধা, শব্দজব্দ), the scores of signed-in players and the leaderboard. */
 class GameController extends Controller
 {
+    /**
+     * D482: what a games page tells search engines: where it sits (হাতপাখা → খেলা → the page) and, for a game, that it is
+     * a free game played in the browser. Built in App\Seo\JsonLd only.
+     *
+     * @param  list<array{0:string,1:string}>  $trail  pages between the games hub and this one
+     */
+    private static function ld(string $name, string $url, string $description, bool $game = true, array $trail = []): array
+    {
+        $crumbs = JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['খেলা', Url::to('/khela/aaj')], ...$trail, [$name, $url]]);
+
+        return $game ? [$crumbs, JsonLd::game($name, $url, $description)] : [$crumbs];
+    }
+
+    /** D482: the games the hub lists, for its ItemList. @return list<array{name:string,url:string}> */
+    private static function games(): array
+    {
+        return array_values(array_filter([
+            ['name' => 'শব্দ-খেলা', 'url' => Url::to('/khela')],
+            ['name' => 'ধাঁধা', 'url' => Url::to('/khela/dhadha')],
+            ['name' => 'শব্দজব্দ', 'url' => WordGame::crosswordUrl('medium')],
+            ['name' => 'প্রবাদ পূরণ', 'url' => Url::to('/khela/probad')],
+            WordChoice::open() ? ['name' => 'বানান-যাচাই', 'url' => Url::to('/khela/banan')] : null,
+            WordChoice::open() ? ['name' => 'এক শব্দে প্রকাশ', 'url' => Url::to('/khela/ek-shobde')] : null,
+            WordChoice::open() ? ['name' => 'অক্ষরজাল', 'url' => Url::to('/khela/akshorjal')] : null,
+            ['name' => 'পত্রিকা-কুইজ', 'url' => Url::to('/khela/quiz')],
+            ['name' => 'সাপ্তাহিক লড়াই', 'url' => Url::to('/khela/lorai')],
+        ]));
+    }
+
     public function word()
     {
         \App\Support\Ads::allow();   // D237: one ad under the game
@@ -23,6 +53,7 @@ class GameController extends Controller
             title: 'শব্দ-খেলা: রোজকার বাংলা শব্দের খেলা (Bangla Word Game)',
             description: 'হাতপাখার রোজকার শব্দের খেলা। এলোমেলো অক্ষর সাজিয়ে পাঁচটা বাংলা শব্দ বানান, বন্ধুদের সঙ্গে মিলিয়ে দেখুন। রোজ রাত বারোটায় নতুন খেলা।',
             canonical: Url::to('/khela'),
+            jsonLd: self::ld('শব্দ-খেলা', Url::to('/khela'), 'রোজকার বাংলা শব্দের খেলা: এলোমেলো অক্ষর সাজিয়ে পাঁচটা বাংলা শব্দ বানান।'),
         )]);
     }
 
@@ -42,6 +73,8 @@ class GameController extends Controller
                 description: $hard ? 'হাতপাখার রোজকার কঠিন ধাঁধা। ভেবে উত্তর বের করুন, অক্ষর সাজিয়ে মিলিয়ে দেখুন। ঠিক হলে ৬০ পয়েন্ট।'
                     : 'হাতপাখায় রোজ দুটো বাংলা ধাঁধা, একটা সহজ আর একটা কঠিন। ভেবে উত্তর বের করুন, অক্ষর সাজিয়ে মিলিয়ে দেখুন, বন্ধুদের জিজ্ঞেস করুন।',
                 canonical: Url::to($hard ? '/khela/dhadha/kothin' : '/khela/dhadha'),
+                jsonLd: $hard ? self::ld('কঠিন ধাঁধা', Url::to('/khela/dhadha/kothin'), 'রোজ একটা কঠিন বাংলা ধাঁধা: ভেবে উত্তর বের করুন, অক্ষর সাজিয়ে মিলিয়ে দেখুন।', trail: [['ধাঁধা', Url::to('/khela/dhadha')]])
+                    : self::ld('ধাঁধা', Url::to('/khela/dhadha'), 'রোজ দুটো বাংলা ধাঁধা, একটা সহজ আর একটা কঠিন: ভেবে উত্তর বের করুন, অক্ষর সাজিয়ে মিলিয়ে দেখুন।'),
             )]);
     }
 
@@ -79,6 +112,7 @@ class GameController extends Controller
             title: 'বাংলা ধাঁধা উত্তর সহ: '.\App\Support\Bn::num((string) count($rows)).'টি মজার ধাঁধা',
             description: 'উত্তর সহ বাংলা ধাঁধা: সহজ আর কঠিন, ছোট-বড় সবার জন্য। আগে ভাবুন, তারপর টিপে উত্তর দেখুন। রোজ নতুন ধাঁধা খেলুন হাতপাখায়।',
             canonical: Url::to('/khela/dhadha/uttor'),
+            jsonLd: self::ld('উত্তর সহ ধাঁধা', Url::to('/khela/dhadha/uttor'), '', game: false, trail: [['ধাঁধা', Url::to('/khela/dhadha')]]),
         )]);
     }
 
@@ -93,6 +127,7 @@ class GameController extends Controller
             title: 'প্রবাদ পূরণ: বাংলা প্রবাদ বাক্যের খেলা (Probad)',
             description: 'হাতপাখার রোজকার প্রবাদের খেলা। চারটে চেনা বাংলা প্রবাদ, প্রতিটিতে একটা শব্দ নেই; চারটে শব্দের মধ্যে ঠিকটা বেছে নিন।',
             canonical: Url::to('/khela/probad'),
+            jsonLd: self::ld('প্রবাদ পূরণ', Url::to('/khela/probad'), 'রোজকার প্রবাদের খেলা: চারটে চেনা বাংলা প্রবাদ, প্রতিটিতে একটা শব্দ নেই; ঠিক শব্দটা বেছে নিন।'),
         )]);
     }
 
@@ -110,6 +145,8 @@ class GameController extends Controller
             description: $banan ? 'হাতপাখার রোজকার বানানের খেলা। চারটে বানানের মধ্যে ঠিকটা বেছে নিন; উত্তরের পরে নিয়মটাও জেনে নিন। মুহূর্ত না মুহুর্ত, উজ্জ্বল না উজ্জল?'
                 : 'হাতপাখার রোজকার এক শব্দে প্রকাশের খেলা। পাঁচটা কথা, প্রতিটির জন্য চারটে শব্দ; ঠিক শব্দটা বেছে নিন। স্কুলের বাক্য সংকোচন, নতুন করে।',
             canonical: Url::to($banan ? '/khela/banan' : '/khela/ek-shobde'),
+            jsonLd: $banan ? self::ld('বানান-যাচাই', Url::to('/khela/banan'), 'রোজকার বানানের খেলা: চারটে বানানের মধ্যে ঠিকটা বেছে নিন; উত্তরের পরে নিয়মটাও জেনে নিন।')
+                : self::ld('এক শব্দে প্রকাশ', Url::to('/khela/ek-shobde'), 'রোজকার এক শব্দে প্রকাশের খেলা: পাঁচটা কথা, প্রতিটির জন্য চারটে শব্দ; ঠিক শব্দটা বেছে নিন।'),
         )]);
     }
 
@@ -123,6 +160,7 @@ class GameController extends Controller
             title: 'অক্ষরজাল: বাংলা শব্দ খোঁজার খেলা (Word Search)',
             description: 'হাতপাখার রোজকার অক্ষরজাল। ষোলোটা অক্ষর, তিন মিনিট: পাশের অক্ষরে আঙুল টেনে যত পারেন বাংলা শব্দ খুঁজে বের করুন।',
             canonical: Url::to('/khela/akshorjal'),
+            jsonLd: self::ld('অক্ষরজাল', Url::to('/khela/akshorjal'), 'রোজকার অক্ষরজাল: ষোলোটা অক্ষর, তিন মিনিট; পাশের অক্ষরে আঙুল টেনে বাংলা শব্দ খুঁজে বের করুন।'),
         )]);
     }
 
@@ -138,6 +176,7 @@ class GameController extends Controller
                 title: 'বাংলা কুইজ (Bangla Quiz): এ সপ্তাহের পত্রিকা-কুইজ',
                 description: 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহে হাতপাখায় বেরোনো লেখা থেকে। পড়ে থাকলেই উত্তর জানা; প্রতিটি উত্তরের সঙ্গে লেখাটার লিঙ্ক।',
                 canonical: Url::to('/khela/quiz'),
+                jsonLd: self::ld('পত্রিকা-কুইজ', Url::to('/khela/quiz'), 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহে হাতপাখায় বেরোনো লেখা থেকে।'),
             )]);
     }
 
@@ -164,6 +203,7 @@ class GameController extends Controller
                     : 'দশটা প্রশ্ন: বানান, এক শব্দে প্রকাশ, প্রবাদ। খেলে লিঙ্কটা বন্ধুদের পাঠান; তাঁরাও একই প্রশ্ন খেলবেন, সবার নম্বর এক জায়গায়।',
                 canonical: Url::to($challenge ? '/khela/lorai/'.$challenge['code'] : '/khela/lorai'),
                 noindex: (bool) $challenge,   // a friend's link: shared, never searched
+                jsonLd: $challenge ? [] : self::ld('সাপ্তাহিক লড়াই', Url::to('/khela/lorai'), 'দশটা প্রশ্ন: বানান, এক শব্দে প্রকাশ, প্রবাদ। খেলে লিঙ্কটা বন্ধুদের পাঠান; তাঁরাও একই প্রশ্ন খেলবেন।'),
             )]);
     }
 
@@ -249,6 +289,7 @@ class GameController extends Controller
             title: 'পুরোনো খেলা: গত দিনের বাংলা শব্দের খেলা, অনুশীলনের জন্য',
             description: 'হাতপাখার গত তিরিশ দিনের শব্দ-খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান আর অক্ষরজাল। যে দিনটা বাদ গেছে, খেলে নিন; পয়েন্ট ওঠে না, শুধু মজা।',
             canonical: Url::to('/khela/purono'),
+            jsonLd: self::ld('পুরোনো খেলা', Url::to('/khela/purono'), '', game: false),
         )]);
     }
 
@@ -335,6 +376,7 @@ class GameController extends Controller
                 title: 'পাড়ার দল: স্কুল, ক্লাব, পরিবার মিলে খেলুন',
                 description: 'হাতপাখার খেলায় দল বেঁধে খেলুন: স্কুল, পাড়ার ক্লাব, প্রবাসের সংগঠন বা পরিবার। দলের সেরা দশজনের মাসের পয়েন্ট মিলে দলের হিসেব।',
                 canonical: Url::to('/khela/dol'),
+                jsonLd: self::ld('পাড়ার দল', Url::to('/khela/dol'), '', game: false),
             )]);
     }
 
@@ -393,6 +435,8 @@ class GameController extends Controller
                 title: 'বাংলা খেলা (Bengali Games): শব্দজব্দ, ধাঁধা, বানান, কুইজ',
                 description: 'হাতপাখার রোজকার বাংলা খেলা (Bangla khela) এক জায়গায়, বিনামূল্যে: শব্দ-খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান, এক শব্দে প্রকাশ, অক্ষরজাল আর সাপ্তাহিক কুইজ। রোজ ৩০০ পয়েন্ট পর্যন্ত।',
                 canonical: Url::to('/khela/aaj'),
+                jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['খেলা', Url::to('/khela/aaj')]]),
+                    JsonLd::listPage('হাতপাখার বাংলা খেলা', Url::to('/khela/aaj'), 'হাতপাখার রোজকার বাংলা খেলা এক জায়গায়, বিনামূল্যে।', self::games(), 'bn')],
             )]);
     }
 
@@ -411,6 +455,8 @@ class GameController extends Controller
                 'hard' => 'হাতপাখার রোজকার কঠিন শব্দজব্দ: বড় ছক, বইয়ের পাতার শব্দ। সূত্র দেখে ছক ভরুন।',
             ][$key],
             canonical: WordGame::crosswordUrl($key),
+            jsonLd: self::ld($key === 'medium' ? 'শব্দজব্দ' : 'শব্দজব্দ ('.$name.')', WordGame::crosswordUrl($key), 'রোজকার বাংলা শব্দজব্দ: সূত্র দেখে ছক ভরুন; কি-বোর্ড লাগে না, অক্ষরে টিপলেই হয়।',
+                trail: $key === 'medium' ? [] : [['শব্দজব্দ', WordGame::crosswordUrl('medium')]]),
         )]);
     }
 
@@ -426,6 +472,7 @@ class GameController extends Controller
             title: 'খেলার লিডারবোর্ড: মাসের সেরা, বছরের সেরা',
             description: 'হাতপাখার শব্দ-খেলা, ধাঁধা, শব্দজব্দ আর প্রবাদ পূরণে আজ, এ মাসে আর এ বছরে কারা এগিয়ে; আর আগের মাস ও বছরের সেরাদের নাম।',
             canonical: Url::to('/khela/board'),
+            jsonLd: self::ld('লিডারবোর্ড', Url::to('/khela/board'), '', game: false),
         )]);
     }
 

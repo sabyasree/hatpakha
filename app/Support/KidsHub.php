@@ -180,7 +180,7 @@ final class KidsHub
 
         // kept for the request, by the site's address (a test may change it between requests)
         return self::$built[url('/')] ??= array_values(array_filter(
-            [...self::fromTracing(), ...self::fromLearning(), ...self::fromCharts(), ...self::fromDots(), ...self::fromColoring(), ...self::fromPrintables(), ...self::fromPacks(), ...self::fromLinked()],
+            [...self::fromTracing(), ...self::fromLearning(), ...self::fromPlay(), ...self::fromCharts(), ...self::fromDots(), ...self::fromColoring(), ...self::fromPrintables(), ...self::fromPacks(), ...self::fromLinked()],
             fn ($it) => $it['title'] !== '' && self::live($it['url'])
         ));
     }
@@ -273,6 +273,19 @@ final class KidsHub
             $out[] = self::item($slug, Url::to('/'.$slug), $title, (string) ($p['blurb'] ?? ''), ['svg' => $svg], $forms ? 'adults' : $ages, (string) ($p['country'] ?? 'both'), [
                 'skills' => $forms ? [] : [str_contains($slug, 'shape') ? 'shapes' : 'numbers'], 'math' => ! $forms, 'teacher' => $forms,
                 'subject' => $forms ? null : 'maths', 'source' => $forms ? 'forms' : 'math',
+            ]);
+        }
+
+        return $out;
+    }
+
+    /** D483: the print-and-play pages (App\Support\KidsPlay): each says its own ages, skills and activities. */
+    private static function fromPlay(): array
+    {
+        $out = [];
+        foreach (self::pagesOf(KidsPlay::class) as $p) {
+            $out[] = self::item((string) $p['slug'], (string) $p['url'], (string) $p['title'], (string) $p['blurb'], ['svg' => $p['svg']], (string) $p['ages'], (string) $p['country'], [
+                'skills' => $p['skills'], 'acts' => $p['acts'], 'math' => $p['math'], 'subject' => $p['math'] ? 'maths' : null, 'source' => 'play',
             ]);
         }
 

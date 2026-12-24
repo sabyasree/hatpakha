@@ -155,7 +155,7 @@
             $near = $theme
                 ? collect($themes)->filter(fn ($t) => $t !== $slug && $PL[$t]['group'] === $PL[$slug]['group'])->take(8)
                 : collect(['bridal-shower-bingo', 'baby-shower-bingo', 'christmas-bingo', 'classroom-bingo', 'human-bingo', 'music-bingo', 'birthday-bingo', 'senior-bingo'])->intersect($themes);
-            $byGroup = collect($themes)->reject(fn ($t) => $t === $slug)->groupBy(fn ($t) => in_array($PL[$t]['group'], ['Games', 'Events', 'School'], true) ? 'Popular' : $PL[$t]['group']);
+            $byGroup = collect($themes)->reject(fn ($t) => $t === $slug)->groupBy(fn ($t) => in_array($PL[$t]['group'], ['Bingo and word games', 'Events', 'School'], true) ? 'Popular' : $PL[$t]['group']);
         @endphp
         <nav aria-labelledby="bg-themes" class="bc-themes print:hidden">
             <x-tool.related :heading="$theme ? 'More bingo themes' : 'Ready-made themes'" heading-id="bg-themes"
@@ -167,6 +167,10 @@
                 <ul class="tl-jump" data-all-themes>@foreach ($ts as $t)<li><a href="{{ \App\Support\Printables::url($t) }}">{{ $PL[$t]['short'] }}</a></li>@endforeach</ul>
             @endforeach
         </nav>
+
+        @if ($theme)
+            @include('printables.partials.more-for', ['mfKind' => 'bingo', 'mfSlug' => $slug])
+        @endif
 
         @include('printables.partials.guide', ['h1' => $theme['h1'] ?? 'Bingo Card Generator'])
 

@@ -19,9 +19,14 @@ use Illuminate\Support\Facades\Http;
  *     own sign-in, and the key it returns is kept encrypted. It lasts about two months; when LinkedIn also gives a
  *     refresh key, it is renewed by itself, otherwise the desk asks for a new sign-in a week before it runs out.
  *   - Automatic mode (a switch, off until the owner turns it on, D42) posts one a weekday at 10:40 Kolkata: the oldest
- *     post of the last week the marketing team made about a piece, an issue, a writer or an announcement. No riddles,
- *     games or reels: LinkedIn readers come for the magazine. Its text is the Facebook text the team already wrote.
- *   - A piece or issue goes up as a link card (our picture, title, the address); a poster as a picture.
+ *     post of the last week the marketing team made about a piece, an issue, a writer or an announcement. Its text is
+ *     the Facebook text the team already wrote.
+ *   - D481 (owner, 2026-12-24: "in LinkedIn, there is no post happening about games"): on Monday the day's riddle card
+ *     and on Wednesday the day's word card go instead, with the short text written for WhatsApp (the clue and the games
+ *     link; the Facebook text promises the answer in a comment LinkedIn never gets). Only that day's card: a game post
+ *     of another day is refused. With no game post that day, a magazine post goes as usual. The leaderboard (it names
+ *     readers) and reels never go.
+ *   - A piece, an issue or a game goes up as a link card (our picture, title, the address); a poster as a picture.
  *   - Only from the live site: staging never posts to the real page.
  */
 final class LinkedInPage
@@ -30,8 +35,19 @@ final class LinkedInPage
 
     public const TOKEN = 'linkedin.token';
 
-    /** What LinkedIn readers are shown: the magazine, not the daily games. */
+    /** A sign-in that could not be renewed by itself: what LinkedIn said, shown in /desk until the next good sign-in. */
+    public const SIGNIN_ERROR = 'linkedin.signin_error';
+
+    /** The magazine's posts: what LinkedIn gets on most days, and all that X and Pinterest get (BufferPosts). */
     public const KINDS = ['piece', 'issue', 'spotlight', 'collection', 'poster', 'custom', 'contest'];
+
+    /** D481: the game cards LinkedIn (only) also gets, each on its own day and only on that day. */
+    public const GAME_KINDS = ['riddle', 'word'];
+
+    /** D481: Monday (the riddle) and Wednesday (the word), by the Kolkata calendar. */
+    public const GAME_DAYS = [1, 3];
+
+    private const TZ = 'Asia/Kolkata';
 
     private const API = 'https://api.linkedin.com/rest/';
 
@@ -122,6 +138,7 @@ final class LinkedInPage
     public static function disconnect(): void
     {
         Setting::put(self::TOKEN, null);
+        Setting::put(self::SIGNIN_ERROR, null);
     }
 
     private static function keep(array $r): void
@@ -133,6 +150,13 @@ final class LinkedInPage
             'refresh_expires_at' => filled($r['refresh_token'] ?? null) ? now()->getTimestamp() + (int) ($r['refresh_token_expires_in'] ?? 0) : 0,
         ];
         Setting::put(self::TOKEN, Crypt::encryptString((string) json_encode($t)));
+        Setting::put(self::SIGNIN_ERROR, null);
+    }
+
+    /** Why the sign-in could not be renewed by itself, if it could not. */
+    public static function signInError(): ?string
+    {
+        return filled($e = Setting::get(self::SIGNIN_ERROR)) ? (string) $e : null;
     }
 
     private static function canRefresh(array $t): bool
@@ -157,6 +181,8 @@ final class LinkedInPage
             if ($res?->successful() && filled($res->json('access_token'))) {
                 self::keep((array) $res->json());
                 $t = (array) self::stored();
+            } else {
+                Setting::put(self::SIGNIN_ERROR, self::why($res));
             }
         }
 
@@ -184,16 +210,54 @@ final class LinkedInPage
         return (string) preg_replace('/([\\\\|{}@\[\]()<>#*_~])/u', '\\\\$1', $text);
     }
 
+    /** D481: is this one of the game posts (a riddle or a word; as a card or a reel)? */
+    public static function game(SocialPost $s): bool
+    {
+        return in_array($s->kind, self::GAME_KINDS, true);
+    }
+
+    /** D481: today's game card on a game day (Kolkata): the only game post that may go to LinkedIn. */
+    public static function gameToday(SocialPost $s): bool
+    {
+        $today = now(self::TZ);
+
+        return self::game($s) && ($s->format ?? 'card') === 'card' && in_array($today->dayOfWeekIso, self::GAME_DAYS, true)
+            && $s->slot_at?->copy()->timezone(self::TZ)->toDateString() === $today->toDateString();
+    }
+
+    /** Which of the post's texts LinkedIn gets: a game its short WhatsApp line (no promise of an answer), else the Facebook text. */
+    public static function textKey(SocialPost $s): string
+    {
+        return self::game($s) ? 'whatsapp' : 'facebook';
+    }
+
+    /** D481: today's game card that has not gone and has not failed, on a game day. */
+    public static function todaysGame(): ?SocialPost
+    {
+        $day = now(self::TZ)->startOfDay();
+        if (! in_array($day->dayOfWeekIso, self::GAME_DAYS, true)) {
+            return null;
+        }
+
+        return SocialPost::whereIn('kind', self::GAME_KINDS)->where('format', 'card')->whereIn('status', ['ready', 'posted'])
+            ->whereNull('li_post_id')->whereNull('li_error')
+            ->whereBetween('slot_at', [$day->copy()->utc(), $day->copy()->endOfDay()->utc()])
+            ->oldest('slot_at')->limit(5)->get()->first(fn (SocialPost $s) => self::postable($s) === null);
+    }
+
     /** May this one go to LinkedIn? null = yes, else why not. */
     public static function postable(SocialPost $s): ?string
     {
         if ($s->li_post_id) {
             return __('আগেই LinkedIn-এ পোস্ট হয়েছে');
         }
-        if (! in_array($s->kind, self::KINDS, true) || $s->format === 'reel') {
+        if (self::game($s) && $s->format !== 'reel' && ! self::gameToday($s)) {
+            return __('খেলার পোস্ট শুধু তার নিজের দিনে LinkedIn-এ যায় (সোমবার ধাঁধা, বুধবার শব্দ)');
+        }
+        if (! (in_array($s->kind, self::KINDS, true) || self::game($s)) || $s->format === 'reel') {
             return __('এই ধরনের পোস্ট LinkedIn-এ যায় না');
         }
-        if (blank($s->texts['facebook'] ?? null)) {
+        if (blank($s->texts[self::textKey($s)] ?? null)) {
             return __('পোস্টের লেখা নেই');
         }
         $subject = $s->subject;
@@ -207,10 +271,10 @@ final class LinkedInPage
         return null;
     }
 
-    /** Which post goes next: the oldest of the last week's that has not gone and has not failed. */
+    /** Which post goes next: on a game day today's game card (D481), else the oldest of the last week's that has not gone and has not failed. */
     public static function next(): ?SocialPost
     {
-        return SocialPost::with('subject')->whereIn('kind', self::KINDS)->whereIn('status', ['ready', 'posted'])
+        return self::todaysGame() ?? SocialPost::with('subject')->whereIn('kind', self::KINDS)->whereIn('status', ['ready', 'posted'])
             ->whereNull('li_post_id')->whereNull('li_error')->where('created_at', '>=', now()->subDays(7))
             ->oldest()->limit(30)->get()->first(fn (SocialPost $s) => self::postable($s) === null);
     }
@@ -236,13 +300,19 @@ final class LinkedInPage
             return [false, __('শুধু আসল সাইট থেকে LinkedIn-এ পোস্ট হয়')];
         }
         if (! ($token = self::token())) {
+            // the sign-in ran out and could not be renewed: said in /desk and in the log, and the post is left to go later
+            if (! self::signInError()) {
+                Setting::put(self::SIGNIN_ERROR, 'sign-in expired');
+            }
+            AuditLog::record('marketing.linkedin_failed', null, ['social_post' => $s->id, 'error' => 'sign-in: '.self::signInError()]);
+
             return [false, __('LinkedIn-এ আবার সাইন ইন করতে হবে (মার্কেটিং পাতায়)')];
         }
         if ($why = self::postable($s)) {
             return [false, $why];
         }
 
-        $text = trim((string) $s->texts['facebook']);
+        $text = trim((string) $s->texts[self::textKey($s)]);
         $subject = $s->subject;
         $picture = InstagramPage::picture($s) ?? (($subject instanceof Post || $subject instanceof Issue) ? self::ogImage($subject) : null);
         $image = $picture ? self::upload($token, $picture) : null;
@@ -251,6 +321,10 @@ final class LinkedInPage
             // a link card: the address goes in the card, not in the text
             $link = Marketing::link($s);
             $commentary = trim(preg_replace('/\s*'.preg_quote($link, '/').'\s*$/u', '', $text));
+            if (self::game($s)) {
+                // the game's line ends "খেলুন: {link}": with the link in the card below, the word before it would be left hanging
+                $commentary = trim(preg_replace('/\s*খেলুন:\s*$/u', '', $commentary));
+            }
             $content = ['article' => array_filter([
                 'source' => MarketingAnalyst::tag($link, $s, 'linkedin'),
                 'title' => mb_substr((string) ($subject->title ?? $s->title), 0, 200),

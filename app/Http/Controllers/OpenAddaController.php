@@ -49,7 +49,10 @@ class OpenAddaController extends Controller
                 title: 'হাতপাখা আড্ডা: বই, লেখা আর গল্পগুজবের খোলা বাংলা আড্ডা'.($page > 1 ? ' (পাতা '.\App\Support\Bn::num((string) $page).')' : ''),
                 description: 'বই, লেখা আর রোজকার গল্পগুজবের খোলা বাংলা আড্ডা। প্রতি সপ্তাহে পাঠকের কলমের নতুন বিষয়, আর যা মনে আসে তা নিয়ে কথা। পড়তে পারেন সবাই; বলতে শুধু সাইন ইন।',
                 canonical: Url::to('/adda').($page > 1 ? '?page='.$page : ''), noindex: $page > 1,
-                jsonLd: $page > 1 ? [] : [JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আড্ডা', Url::to('/adda')]])],
+                jsonLd: $page > 1 ? [] : array_values(array_filter([JsonLd::breadcrumbs([['হাতপাখা', url('/').'/'], ['আড্ডা', Url::to('/adda')]]),
+                    // D482: the talks on this page that Google may list (shown, with enough replies), in the order shown
+                    JsonLd::itemList($threads->getCollection()->filter(fn (AddaPost $t) => $t->status === 'shown' && $t->replies_count >= OpenAdda::INDEX_REPLIES)
+                        ->map(fn (AddaPost $t) => ['name' => \Illuminate\Support\Str::limit(trim((string) preg_replace('/\s+/u', ' ', $t->body)), 58), 'url' => $t->url()])->values()->all(), 'হাতপাখা আড্ডা')])),
             ),
             'me' => $me, 'threads' => $threads, 'tails' => $tails, 'facts' => $facts, 'best' => $best, 'current' => $current, 'fresh' => $fresh, 'any' => $any,
             'people' => WritersRoom::people($threads->pluck('user_id')->merge($tails->flatten()->pluck('user_id'))->merge($best->pluck('user_id'))),
@@ -63,7 +66,8 @@ class OpenAddaController extends Controller
     public function rules()
     {
         return view('adda.niyom', ['seo' => new Seo(title: 'হাতপাখা আড্ডার নিয়ম ও আপত্তি জানানোর উপায়',
-            description: 'হাতপাখা আড্ডায় কী লেখা যায়, কী যায় না, প্রতিটি কথা কীভাবে দেখে নেওয়া হয়, আর কোনো কথায় আপত্তি থাকলে কাকে কীভাবে জানাবেন।', canonical: Url::to('/adda/niyom'))]);
+            description: 'হাতপাখা আড্ডায় কী লেখা যায়, কী যায় না, প্রতিটি কথা কীভাবে দেখে নেওয়া হয়, আর কোনো কথায় আপত্তি থাকলে কাকে কীভাবে জানাবেন।', canonical: Url::to('/adda/niyom'),
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['আড্ডা', Url::to('/adda')], ['নিয়ম', Url::to('/adda/niyom')]])])]);   // D482
     }
 
     public function show(Request $request, AddaPost $thread)

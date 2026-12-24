@@ -16,4 +16,5 @@
 {{-- D469: the Bengali tools that end in a printed sheet get the small e-mail card of the printables list (shown after a print or download) --}}
 @if (! $tpEn && in_array($slug ?? '', ['bangla-handwriting-sheet', 'bangla-calendar-pdf', 'bangla-invitation-card', 'bangla-application-letter'], true))
     @include('printables.partials.join', ['plLang' => 'bn'])
+    @include('printables.partials.gate-ask', ['plLang' => 'bn'])   {{-- D480 (owner, 2026-12-24: "add the popup on the Bengali tools too"): the box before a print or download --}}
 @endif

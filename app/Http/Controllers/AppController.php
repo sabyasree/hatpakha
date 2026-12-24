@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Author;
 use App\Models\PushSubscription;
 use App\Models\Serial;
+use App\Seo\JsonLd;
 use App\Seo\Seo;
 use App\Support\Url;
 use App\Support\WebPush;
@@ -44,6 +45,7 @@ class AppController extends Controller
             title: 'হাতপাখা ফোনে রাখুন — অ্যাপের মতো, বিনামূল্যে',
             description: 'হাতপাখা ফোনের হোম স্ক্রিনে রাখুন: এক ছোঁয়ায় খুলবে, আগে পড়া লেখা ইন্টারনেট ছাড়াও পড়া যাবে, নতুন লেখার খবর ফোনে। Android, iPhone আর কম্পিউটারে।',
             canonical: Url::to('/app'),
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['ফোনে রাখুন', Url::to('/app')]])],   // D482
         );
 
         return view('app', ['seo' => $seo]);

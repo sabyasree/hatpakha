@@ -55,7 +55,7 @@
             </div>
         @elseif ($key === 'juktakkhor')
             @php($byLetter = collect($l['rows'])->groupBy(fn ($r) => mb_substr($r[0], 0, 1)))
-            <p class="mt-4 text-lg"><b>{{ \App\Support\Bn::num((string) count($l['rows'])) }}টি যুক্তাক্ষর</b>, প্রথম অক্ষর ধরে সাজানো। <a href="{{ \App\Support\LearnCourse::url('pdf/chart-juktakkhor-a4') }}" class="font-bold underline">ছাপার তালিকা (PDF)</a></p>
+            <p class="mt-4 text-lg"><b>{{ \App\Support\Bn::num((string) count($l['rows'])) }}টি যুক্তাক্ষর</b>, প্রথম অক্ষর ধরে সাজানো। <a href="{{ \App\Support\LearnCourse::url('pdf/chart-juktakkhor-a4') }}" rel="nofollow" class="font-bold underline">ছাপার তালিকা (PDF)</a></p>
             <nav aria-label="প্রথম অক্ষর" class="mt-3 flex flex-wrap gap-1">
                 @foreach ($byLetter->keys() as $k)<a href="#jl-{{ $loop->index }}" class="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-navy font-display text-xl font-extrabold hover:bg-peach-light">{{ $k }}</a>@endforeach
             </nav>

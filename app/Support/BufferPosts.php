@@ -20,11 +20,14 @@ use Illuminate\Support\Facades\Http;
  *     (by its service) and remembered with its name, so the desk shows which account it is; BUFFER_X_CHANNEL_ID and
  *     BUFFER_LINKEDIN_CHANNEL_ID can name them instead.
  *   - Each network has its own switch (off until the owner turns it on, D42) and posts one a weekday: X at 18:40, LinkedIn
- *     at 10:40 Kolkata, the same choice as the direct LinkedIn posting (a piece, an issue, a writer, an announcement; no
+ *     at 10:42 Kolkata, the same choice as the direct LinkedIn posting (a piece, an issue, a writer, an announcement; no
  *     riddles, games or reels). The text is the Facebook text, cut to fit, with the piece's link last so the network
  *     draws the piece's own card; a post with no link carries its picture.
+ *   - D481: LinkedIn alone also gets the day's riddle card on Monday and the day's word card on Wednesday (the choice
+ *     and the rules are LinkedInPage's), with the short WhatsApp line, the games link last, and the card as its picture.
+ *     X and Pinterest get no games.
  *   - LinkedIn through Buffer marks the post the same way as the direct LinkedIn posting (li_post_id), so nothing is
- *     posted twice, and it stops by itself once the direct LinkedIn connection is ready (D342).
+ *     posted twice, and it stands aside while the direct LinkedIn connection is ready and switched on (D342, D481).
  *   - Only from the live site: staging never posts to the real accounts.
  */
 final class BufferPosts
@@ -52,10 +55,19 @@ final class BufferPosts
         return self::NETWORKS[$net] ?? throw new \InvalidArgumentException('Unknown network '.$net);
     }
 
-    /** Is this network served through Buffer at all? LinkedIn not once the direct connection is ready. */
+    /**
+     * Is this network served through Buffer at all? LinkedIn not while the direct connection is ready and its switch is
+     * on (D481: with the direct switch off, Buffer used to stand aside too, and nothing went by either way).
+     */
     public static function serves(string $net): bool
     {
-        return self::configured() && isset(self::NETWORKS[$net]) && ! ($net === 'linkedin' && LinkedInPage::ready());
+        return self::configured() && isset(self::NETWORKS[$net]) && ! ($net === 'linkedin' && LinkedInPage::ready() && LinkedInPage::auto());
+    }
+
+    /** D481: today's game card, which LinkedIn alone gets. */
+    private static function game(SocialPost $s, string $net): bool
+    {
+        return $net === 'linkedin' && LinkedInPage::gameToday($s);
     }
 
     public static function auto(string $net): bool
@@ -177,10 +189,11 @@ final class BufferPosts
         if ($s->{$n['id']}) {
             return __('আগেই :network-এ পোস্ট হয়েছে', ['network' => $n['label']]);
         }
-        if (! in_array($s->kind, LinkedInPage::KINDS, true) || $s->format === 'reel') {
+        $game = self::game($s, $net);
+        if (! ($game || in_array($s->kind, LinkedInPage::KINDS, true)) || $s->format === 'reel') {
             return __('এই ধরনের পোস্ট :network-এ যায় না', ['network' => $n['label']]);
         }
-        if (blank($s->texts['facebook'] ?? null)) {
+        if (blank($s->texts[$game ? 'whatsapp' : 'facebook'] ?? null)) {
             return __('পোস্টের লেখা নেই');
         }
         $subject = $s->subject;
@@ -194,10 +207,13 @@ final class BufferPosts
         return null;
     }
 
-    /** Which post goes next: the oldest of the last week's that has not gone to this network and has not failed there. */
+    /** Which post goes next: the oldest of the last week's that has not gone to this network and has not failed there (LinkedIn on a game day: today's game card, D481). */
     public static function next(string $net): ?SocialPost
     {
         $n = self::net($net);
+        if ($net === 'linkedin' && ($game = LinkedInPage::todaysGame())) {
+            return $game;
+        }
 
         return SocialPost::with('subject')->whereIn('kind', LinkedInPage::KINDS)->whereIn('status', ['ready', 'posted'])
             ->whereNull($n['id'])->whereNull($n['error'])->where('created_at', '>=', now()->subDays(7))
@@ -222,7 +238,7 @@ final class BufferPosts
     public static function text(SocialPost $s, string $net): array
     {
         $n = self::net($net);
-        $text = trim((string) $s->texts['facebook']);
+        $text = trim((string) $s->texts[self::game($s, $net) ? 'whatsapp' : 'facebook']);
         $subject = $s->subject;
         $link = ($subject instanceof Post || $subject instanceof Issue || filled($s->texts['link'] ?? null)) ? Marketing::link($s) : null;
         if ($link) {
@@ -268,7 +284,8 @@ final class BufferPosts
         }
 
         [$text, $withPicture] = self::text($s, $net);
-        $picture = $withPicture || $net === 'pinterest' ? InstagramPage::picture($s) : null;
+        // a post with a link leaves its picture to the network's own card, but a game card is the post (D481)
+        $picture = $withPicture || $net === 'pinterest' || self::game($s, $net) ? InstagramPage::picture($s) : null;
         $meta = null;
         if ($net === 'pinterest') {
             if (! $picture) {

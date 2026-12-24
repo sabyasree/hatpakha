@@ -1,0 +1,144 @@
+/* D484: the list pages' shared picture card (.pc, printables/partials/card), its grid (.pc-grid), the find box with its
+   filter chips (.lf, printables/partials/filter-bar; behaviour in resources/js/tools/list-filter.js), the folded name
+   lists of the bingo themes (.lf-fold) and the "More for Christmas" row (.oc). Logo palette only (docs/DESIGN.md): a
+   peach mat, the sheet as white paper lying a little crooked, navy text, sky-deep focus rings. No white text except on
+   red or navy. Two cards a row at 320px and up; nothing here scrolls sideways. */
+@layer components {
+    /* ---------- the grid ---------- */
+    .pc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tl-s5) var(--tl-s3); margin: 0; padding: 0; list-style: none; }
+    @media (min-width: 640px) { .pc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tl-s5) var(--tl-s4); } }
+    @media (min-width: 1024px) { .pc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tl-s6) var(--tl-s5); } }
+    @media (min-width: 1280px) { .pc-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--tl-s6) var(--tl-s4); } }
+    .pc { min-width: 0; }
+    .pc[hidden] { display: none; }
+    .pl-lib-cards { margin-top: var(--tl-s3); }
+    .pl-lib-added { margin: var(--tl-s2) 0 var(--tl-s3); }
+
+    /* ---------- one card ---------- */
+    .pc-a { display: flex; flex-direction: column; height: 100%; min-height: 44px; border-radius: 10px; color: var(--color-navy); text-decoration: none; }
+    .pc-a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 4px; }
+    .pc-art { position: relative; display: grid; place-items: center; aspect-ratio: 6 / 5; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-peach-light); overflow: hidden; transition: border-color .15s; }
+    @media (min-width: 640px) { .pc-art { aspect-ratio: 5 / 4; } }
+    .pc-a:hover .pc-art { border-color: var(--color-peach-deep); }
+    .pc-paper { position: relative; display: block; height: 84%; aspect-ratio: 400 / 518; background: #fff; border: 1px solid var(--color-navy); border-radius: 2px; color: var(--color-navy);
+        box-shadow: 2px 3px 0 rgb(19 33 44 / .14); rotate: -2deg; overflow: hidden; transition: rotate .15s, translate .15s; }
+    .pc:nth-child(even) .pc-paper { rotate: 1.5deg; }
+    .pc-paper-wide { width: 84%; height: auto; aspect-ratio: 518 / 400; }
+    .pc-paper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .pc-paper-draw { aspect-ratio: 4 / 3; width: auto; height: 62%; }
+    .pc-paper-draw svg { position: absolute; inset: 10%; width: 80%; height: 80%; }
+    .pc-art .tl-pic { width: 78%; height: auto; aspect-ratio: 96 / 72; transition: rotate .15s, translate .15s; }
+    .pc-a:hover .pc-paper, .pc-a:hover .tl-pic { rotate: -3.5deg; translate: 0 -2px; }
+    @media (prefers-reduced-motion: reduce) { .pc-paper, .pc-art .tl-pic, .pc-art { transition: none; } .pc-a:hover .pc-paper, .pc-a:hover .tl-pic { rotate: -2deg; translate: none; } }
+    .pc-new { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px; background: var(--color-red); color: #fff; font: 800 .75rem/1.2 var(--font-display); letter-spacing: .02em; }
+    .pc-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 9px; padding-inline: 2px; font: 800 1.0625rem/1.25 var(--font-display); text-wrap: balance; }
+    .pc-a:hover .pc-t { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+    .pc-b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 3px; padding-inline: 2px; font-size: var(--tl-hint); line-height: 1.4; color: var(--color-ink2); }
+    .pc-sub { color: var(--color-navy); -webkit-line-clamp: 1; line-clamp: 1; }
+    .pc-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: auto; padding: 7px 2px 0; font: 700 var(--tl-micro)/1.2 var(--font-display); color: var(--color-navy); }
+    .pc-tags span { padding: 3px 7px; border-radius: 6px; background: var(--color-peach-light); }
+    .pc-tags span:first-child { background: var(--color-sky-tint); color: var(--color-sky-night); }
+    @media (max-width: 639px) {
+        /* a phone, two to a row: the name and the tags; the line under the name is in the find box's words and on the page itself */
+        .pc-grid-dense .pc-b { display: none; }
+        .pc-t { font-size: 1rem; }
+        .pc-tags span:nth-child(n + 3) { display: none; }
+    }
+    @media (max-width: 639px) { .pc-grid-first4 > :nth-child(n + 5) { display: none; } }   /* a shelf of repeats: a phone shows the first four */
+    /* a strip of a few cards on a tinted band (what is in season) */
+    .pc-band { margin-top: var(--tl-s6); padding: var(--tl-s4) var(--tl-s4) var(--tl-s5); border-radius: 14px; background: var(--color-sky-tint); }
+    .pc-band .pc-art { background: #fff; border-color: var(--color-sky-light); }
+    .pc-band-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--tl-s3); margin: 0 0 var(--tl-s3); font: 800 1.375rem/1.2 var(--font-display); color: var(--color-sky-night); }
+    .pc-band-h small { font: 400 var(--tl-hint)/1.35 var(--font-display); color: var(--color-ink2); }
+    @media (min-width: 640px) { .pc-band { padding: var(--tl-s5); } .pc-band .pc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    /* ---------- the find box and the filter chips ---------- */
+    html:not(.hp-js) .lf { display: none; }   /* they only work with JavaScript; without it the page is the plain list */
+    .lf { margin-top: var(--tl-s4); }
+    .lf-row { display: flex; align-items: center; gap: var(--tl-s2); }
+    .lf-find { flex: 1; min-width: 0; margin-top: 0; }
+    .lf-open { display: none; flex: none; align-items: center; gap: 6px; min-height: 52px; padding: 0 16px; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; font: 800 1rem/1 var(--font-display); color: var(--color-navy); cursor: pointer; }
+    .lf-open[aria-expanded="true"] { background: var(--color-navy); color: #fff; }
+    .lf-on { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--color-red); color: #fff; font-size: .8125rem; }
+    .lf-on[hidden] { display: none; }
+    .lf-panel-head, .lf-done { display: none; }
+    .lf-facet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--tl-s3); margin-top: var(--tl-s3); }
+    .lf-facet-h { flex: none; min-width: 3.5rem; margin: 0; font: 800 var(--tl-hint)/1.2 var(--font-display); color: var(--color-ink2); }
+    .lf-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .lf-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--color-rule); border-radius: 999px; background: #fff; font: 700 .9375rem/1.2 var(--font-display); color: var(--color-navy); cursor: pointer; }
+    .lf-chip small { font: 500 .8125rem/1.2 var(--font-display); color: var(--color-ink2); }
+    .lf-chip:hover { border-color: var(--color-navy); }
+    .lf-chip[aria-pressed="true"] { border-color: var(--color-navy); background: var(--color-navy); color: #fff; }
+    .lf-chip[aria-pressed="true"] small { color: #fff; }
+    .lf-chip:focus-visible, .lf-open:focus-visible, .lf-clear:focus-visible, .lf-x:focus-visible, .lf-done:focus-visible, .lf-more:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+    .lf-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--tl-s3); min-height: 44px; margin: var(--tl-s2) 0 0; font: 700 var(--tl-hint)/1.3 var(--font-display); color: var(--color-ink2); }
+    .lf-clear { min-height: 44px; padding: 0 4px; border: 0; background: none; font: 800 var(--tl-hint)/1.2 var(--font-display); color: var(--color-red-deep); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+    .lf-clear[hidden] { display: none; }
+    .lf-more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: var(--tl-s5); border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; font: 800 1rem/1.2 var(--font-display); color: var(--color-navy); cursor: pointer; }
+    .lf-more[hidden] { display: none; }
+    @media (max-width: 699px) {
+        /* a phone: one row (the box and "Filter"); the chips are a sheet above the bottom bar */
+        .lf-open { display: inline-flex; }
+        .lf-sticky { position: sticky; top: 0; z-index: 20; margin-inline: calc(-1 * var(--tl-s4)); padding: 8px var(--tl-s4) 0; border-bottom: 1px solid var(--color-rule); background: var(--color-paper); }
+        .lf-sticky .lf-status { min-height: 36px; margin-top: 0; }
+        .lf-find .tl-input { min-height: 48px; }
+        .lf-open { min-height: 48px; }
+        .lf-panel { display: none; position: fixed; z-index: 39; left: 0; right: 0; bottom: var(--tl-nav); max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain;
+            padding: 0 var(--tl-s4) var(--tl-s4); border-top: 2px solid var(--color-navy); border-radius: 20px 20px 0 0; background: var(--color-paper); box-shadow: 0 -10px 30px rgb(19 33 44 / .25); }
+        .lf-panel[data-open] { display: block; }
+        .lf-panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 10px 0 6px; background: var(--color-paper); }
+        .lf-panel-head p { margin: 0; font: 800 1.375rem/1.2 var(--font-display); color: var(--color-navy); }
+        .lf-x { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; font: 800 1.05rem/1 var(--font-display); color: var(--color-navy); cursor: pointer; }
+        .lf-facet { display: block; margin-top: var(--tl-s3); }
+        .lf-facet-h { margin-bottom: 6px; }
+        .lf-done { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 52px; margin-top: var(--tl-s4); border: 0; border-radius: 999px; background: var(--color-red); font: 800 1.05rem/1.2 var(--font-display); color: #fff; cursor: pointer; }
+    }
+    @media print { .lf, .lf-more { display: none !important; } }
+
+    /* ---------- the empty state ---------- */
+    .lf-empty { margin-top: var(--tl-s5); padding: var(--tl-s4); border: 1px solid var(--color-rule); border-radius: 14px; background: #fff; }
+    .lf-empty[hidden] { display: none; }
+    .lf-empty-p { margin: 0 0 var(--tl-s3); font: 700 var(--tl-body)/1.4 var(--font-display); color: var(--color-navy); }
+    .lf-empty-more { margin: var(--tl-s4) 0 0; }
+    .lf-empty-p a { color: var(--color-sky-night); text-underline-offset: 4px; }
+    .lf-empty .pc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 640px) { .lf-empty .pc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    /* ---------- a long list of names that folds (the bingo themes, the rest of the kids pages) ---------- */
+    .lf-folds { display: grid; gap: var(--tl-s3); margin-top: var(--tl-s4); }
+    @media (min-width: 900px) { .lf-folds-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+    .lf-fold { min-width: 0; border: 1px solid var(--color-rule); border-radius: 12px; background: #fff; scroll-margin-top: 80px; }
+    .lf-fold > summary { display: flex; align-items: center; gap: var(--tl-s3); min-height: 60px; padding: 8px var(--tl-s4); list-style: none; cursor: pointer; border-radius: 12px; }
+    .lf-fold > summary::-webkit-details-marker { display: none; }
+    .lf-fold > summary:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+    .lf-fold-h { min-width: 0; flex: 1; }
+    .lf-fold-h b, .lf-fold-h h3 { display: block; margin: 0; font: 800 1.125rem/1.25 var(--font-display); color: var(--color-navy); }
+    .lf-fold-h small { display: block; font: 400 var(--tl-hint)/1.35 var(--font-display); color: var(--color-ink2); }
+    .lf-fold-n { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--color-peach-light); font: 800 var(--tl-micro)/1.2 var(--font-display); color: var(--color-navy); }
+    .lf-fold > summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 4px; border-right: 2.5px solid var(--color-navy); border-bottom: 2.5px solid var(--color-navy); rotate: 45deg; translate: 0 -3px; transition: rotate .15s; }
+    .lf-fold[open] > summary::after { rotate: -135deg; translate: 0 3px; }
+    .lf-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--tl-s4); margin: 0; padding: 0 var(--tl-s4) var(--tl-s3); list-style: none; }
+    @media (min-width: 640px) { .lf-names { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .lf-folds-2 .lf-names { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .lf-names li { min-width: 0; }
+    .lf-names li[hidden] { display: none; }
+    .lf-names a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border-top: 1px solid var(--color-rule); font: 700 .9375rem/1.25 var(--font-display); color: var(--color-sky-night); text-decoration: none; overflow-wrap: anywhere; }
+    .lf-names a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .lf-names a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: -2px; }
+
+    /* chips that wrap (the ages' pages on the hub, the other ages on a hub page): never a row that scrolls sideways */
+    .lf-links { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--tl-s3) 0 0; padding: 0; list-style: none; }
+    .lf-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--color-rule); border-radius: 999px; background: #fff; font: 700 .9375rem/1.2 var(--font-display); color: var(--color-navy); text-decoration: none; }
+    .lf-links a:hover { border-color: var(--color-navy); }
+    .lf-links a:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 2px; }
+    .lf-links-h { margin: var(--tl-s4) 0 0; font: 800 var(--tl-hint)/1.2 var(--font-display); color: var(--color-ink2); }
+    .lf-links-h + .lf-links { margin-top: 6px; }
+
+    /* ---------- "More for Christmas": the other families' pages for the same occasion ---------- */
+    .oc { margin-top: var(--tl-s6); padding: var(--tl-s4); border-radius: 14px; background: var(--color-sky-tint); }
+    .oc-h { margin: 0 0 var(--tl-s3); font: 800 1.375rem/1.2 var(--font-display); color: var(--color-sky-night); }
+    .oc .pc-art { background: #fff; border-color: var(--color-sky-light); }
+    .oc .pc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 640px) { .oc .pc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media print { .oc { display: none !important; } }
+}

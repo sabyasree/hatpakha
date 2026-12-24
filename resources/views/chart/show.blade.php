@@ -17,7 +17,7 @@
     @include('printables.partials.bar', ['slug' => $slug])
     <article class="tl-page" data-tool="chart" data-chart="{{ $p['kind'] }}" lang="en">
         <x-side-ad :wide="true" />
-        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up.' : '')">
+        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up needed.' : '')">
             {{-- UX review 2026-12-22: the way to the next maker, seen before the tool (the same link is repeated after it) --}}
             <p class="tl-step"><a href="{{ $C::url($p['next']) }}">Next: {{ $C::PAGES[$p['next']]['title'] }} →</a></p>
         </x-tool.head>
@@ -112,7 +112,7 @@
         <h2 class="tl-h2" id="goes-with">Goes well with</h2>
         <ul class="pk-links">
             @foreach ($p['with'] as [$to, $name, $what])
-                <li><a href="{{ \App\Support\Url::to('/'.$to) }}"><b>{{ $name }}</b><span>{{ $what }}</span></a></li>
+                <li><a href="{{ isset(\App\Support\Printables::LIST[$to]) ? \App\Support\Printables::link($to) : \App\Support\Url::to('/'.$to) }}"><b>{{ $name }}</b><span>{{ $what }}</span></a></li>
             @endforeach
         </ul>
 

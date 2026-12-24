@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ReaderEntry;
 use App\Models\ReaderPrompt;
+use App\Seo\JsonLd;
 use App\Seo\Seo;
 use App\Support\Kolom;
 use App\Support\Url;
@@ -24,6 +25,8 @@ class KolomController extends Controller
             title: 'পাঠকের কলম: এ সপ্তাহের বিষয়ে আপনিও লিখুন',
             description: 'প্রতি সপ্তাহে একটি বিষয়: ছয় শব্দের গল্প, না-পাঠানো চিঠি বা এক লাইনের স্মৃতি। এক মিনিটে লিখে পাঠান; সেরা দশটি শনিবার হাতপাখায় ছাপা হয়।',
             canonical: Url::to('/kolom'),
+            jsonLd: array_values(array_filter([JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['পাঠকের কলম', Url::to('/kolom')]]),   // D482
+                JsonLd::itemList($past->map(fn ($p) => ['name' => (string) $p->title, 'url' => $p->url()])->all(), 'পাঠকের কলম: আগের বিষয়')])),
         )]);
     }
 
@@ -40,8 +43,9 @@ class KolomController extends Controller
 
         return view('kolom', self::extras($current) + ['current' => $current, 'past' => collect(), 'latest' => null, 'prompt' => $prompt, 'seo' => new Seo(
             title: 'পাঠকের কলম: '.$prompt->title,
-            description: 'পাঠকের কলম: “'.$prompt->title.'” বিষয়ে পাঠকদের সেরা লেখা।',
+            description: 'পাঠকের কলম: “'.$prompt->title.'” বিষয়ে পাঠকদের সেরা লেখা। হাতপাখার সাপ্তাহিক পাঠকের কলমে এই বিষয়ে বাছাই হওয়া লেখাগুলো পড়ুন।',
             canonical: $prompt->url(),
+            jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['পাঠকের কলম', Url::to('/kolom')], [(string) $prompt->title, $prompt->url()]])],   // D482
         )]);
     }
 

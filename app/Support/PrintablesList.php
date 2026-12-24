@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
 final class PrintablesList
 {
     /** What the counter accepts. */
-    public const ACTIONS = ['print', 'download', 'zip', 'pack_ask', 'pack_open', 'join'];
+    public const ACTIONS = ['print', 'download', 'zip', 'pack_ask', 'pack_open', 'join', 'gate', 'gate_join', 'gate_skip'];
 
     /** Languages a subscriber can be filed under (the page's language); anything else is filed as English. */
     public const LANGS = ['en', 'bn', 'hi'];
@@ -58,6 +58,20 @@ final class PrintablesList
         return $kind === 'pack'
             ? 'We will e-mail you the link now, and new free printables about twice a month. Unsubscribe any time.'
             : 'We will e-mail you a link to confirm, then new free printables about twice a month. Unsubscribe any time.';
+    }
+
+    /** D480: the box shown before a print or download: its words, by language. The verb follows the button pressed. */
+    public static function gateWords(string $lang): array
+    {
+        return self::bn($lang) ? [
+            'h' => ['print' => 'ছাপার আগে: নতুন ছাপার পাতার খবর ই-মেলে চান?', 'download' => 'নামানোর আগে: নতুন ছাপার পাতার খবর ই-মেলে চান?'], 'p' => 'মাসে মোটামুটি দু’বার: নতুন লেখার পাতা, চার্ট আর রং করার ছবি। বিনামূল্যে।',
+            'go' => ['print' => 'যোগ দিয়ে ছাপুন', 'download' => 'যোগ দিয়ে নামান'], 'skip' => ['print' => 'না, শুধু ছাপব', 'download' => 'না, শুধু নামাব'],
+            'close' => 'বন্ধ করুন', 'wait' => 'একটু অপেক্ষা করুন…', 'error' => 'পাঠানো গেল না। আবার চেষ্টা করুন।',
+        ] : [
+            'h' => ['print' => 'Before you print: want new free printables by e-mail?', 'download' => 'Before you download: want new free printables by e-mail?'], 'p' => 'About twice a month: new worksheets, charts and coloring pages. Free.',
+            'go' => ['print' => 'Sign up and print', 'download' => 'Sign up and download'], 'skip' => ['print' => 'No thanks, just print', 'download' => 'No thanks, just download'],
+            'close' => 'Close', 'wait' => 'One moment…', 'error' => 'That did not go through. Please try again.',
+        ];
     }
 
     /**
@@ -270,7 +284,7 @@ final class PrintablesList
     {
         $email = mb_strtolower(trim($email));
         $lang = self::lang($lang);
-        $kind = $kind === 'pack' ? 'pack' : 'card';
+        $kind = in_array($kind, ['pack', 'gate'], true) ? $kind : 'card';   // D480: 'gate' = the box shown before a print
         $role = in_array($role, PrintableSubscriber::ROLES, true) ? $role : null;
         $s = PrintableSubscriber::where('email', $email)->first();
         if ($s && $s->status === 'bounced') {

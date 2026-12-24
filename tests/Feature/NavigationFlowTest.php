@@ -44,7 +44,7 @@ class NavigationFlowTest extends TestCase
         $home = $this->get('/')->assertOk()->getContent();
         $this->assertSame(url('/english').'/', EnglishMenu::englishHome(), 'one place says where the English pages are: the English home page (EnglishHomeTest)');
         $this->assertStringNotContainsString('/language/en', $home, 'guests\' public pages stay Bengali, so the switch is not offered there');
-        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(EnglishMenu::englishHome(), '~').'" lang="en" data-lang-link[^>]*>\s*<svg.*?</svg>\s*English pages\s*</a>~s', $home), 'in the phone sheet and in the computer\'s panel');
+        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(EnglishMenu::englishHome(), '~').'" lang="en"[^>]*>(?:(?!</a>).)*English pages~s', $home), 'in the phone sheet and in the computer\'s panel');
 
         // the sign-in page still follows the person's own choice (D169)
         $this->get('/login/')->assertOk()->assertSee('/language/en', false);
@@ -85,13 +85,14 @@ class NavigationFlowTest extends TestCase
         $sheet = url('/bangla-bornomala-worksheet').'/';
         $home = $this->get('/')->assertOk()->getContent();
 
-        // the computer's আরও panel: both rows, after বাংলা টুলস
+        // the computer's আরও panel (D484): a column of its own, the children's pages first, then the printables and the tools
         $aro = $this->part($home, '/<section id="dnav-aro".*?<\/section>/s');
-        $this->assertMatchesRegularExpression('~বাংলা টুলস.*<a href="'.preg_quote($kids, '~').'"[^>]*><span>ছোটদের ছাপার পাতা<span[^>]*>রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে</span>.*<a href="'.preg_quote(url('/free-printables').'/', '~').'"[^>]*><span>Free printables<span[^>]*>Bingo, calendars, raffle tickets · in English</span>~su', $aro);
-        // the phone's আরও sheet: no new row (D369), the tile says what is there
+        $this->assertMatchesRegularExpression('~ছোটদের ও ছাপার পাতা.*<a href="'.preg_quote($kids, '~').'"[^>]*><span>ছোটদের ছাপার পাতা<span[^>]*>রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে</span>.*<a href="'.preg_quote(url('/free-printables').'/', '~').'"[^>]*><span>Free printables<span[^>]*>Bingo, calendars, raffle tickets · in English</span>.*বাংলা টুলস~su', $aro);
+        // the phone's আরও sheet (D484): three tiles, the tools, the children's pages and the printables
         $tools = $this->part($home, '/<div[^>]*data-more-tools>.*?<\/div>/s');
-        $this->assertSame(2, substr_count($tools, '<a href='));
-        $this->assertStringContainsString('Kids worksheets, bingo, calendars', $tools);
+        $this->assertSame(3, substr_count($tools, '<a href='));
+        $this->assertStringContainsString('href="'.$kids.'"', $tools);
+        $this->assertStringContainsString('Bingo, calendars, kids', $tools);
         // the home page's tool strip and the footer's bottom line
         $this->assertStringContainsString('Kids worksheets, bingo, calendars', $this->part($home, '/<section[^>]*data-home="tools">.*?<\/section>/s'));
         $foot = $this->part($home, '/<footer.*?<\/footer>/s');
@@ -100,10 +101,10 @@ class NavigationFlowTest extends TestCase
         // the tools hub: the alphabet sheet among the pages to print, a card for the kids pages, and a way down to the English block
         $hub = $this->get('/tools/')->assertOk()->getContent();
         $chhapa = $this->part($hub, '/<section class="tl-group" id="chhapa".*?<\/section>/s');
-        $this->assertStringContainsString('<a href="'.$sheet.'" class="tl-tile">', $chhapa);
-        $this->assertStringContainsString('<b>বাংলা বর্ণমালা লেখার পাতা</b><span>স্বরবর্ণ, ব্যঞ্জনবর্ণ, সংখ্যা: ফুটকি ধরে লেখা</span>', $chhapa);
+        $this->assertStringContainsString('<a href="'.$sheet.'" class="pc-a"', $chhapa);   // D484: the shared picture card
+        $this->assertMatchesRegularExpression('~<b class="pc-t">বাংলা বর্ণমালা লেখার পাতা</b>\s*<span class="pc-b">স্বরবর্ণ, ব্যঞ্জনবর্ণ, সংখ্যা: ফুটকি ধরে লেখা</span>~u', $chhapa);
         $this->assertStringContainsString('<li><a href="#english" lang="en">English printables</a></li>', $hub);
-        $en = $this->part($hub, '/<section class="tl-group" id="english".*?<\/section>/s');
+        $en = $this->part($hub, '/<section class="tl-group" id="english".*?<\/section>/s');   // a strip that steps aside while the find box is in use
         $this->assertStringContainsString('<a href="'.$kids.'" class="tl-tile">', $en);
         $this->assertStringContainsString('ছোটদের ছাপার পাতা (ইংরেজিতে)</b><span>Coloring, tracing, worksheets</span>', $en);
         $this->get($sheet)->assertOk();
@@ -200,13 +201,11 @@ class NavigationFlowTest extends TestCase
         // a page outside the children's section keeps its short trail
         $this->assertStringNotContainsString('title="Kids"', $this->part($this->get('/raffle-ticket-generator/')->getContent(), '/<nav aria-label="Breadcrumb" class="tl-crumbs">.*?<\/nav>/s'));
 
-        // /kids/: one row of ways down to the sections that are on the page
+        // /kids/ (D484): the row of jump links gave way to the find box and the filter chips; each chip is a button, never an address
         $home = $this->get('/kids/')->assertOk()->getContent();
-        $chips = $this->part($home, '/<nav aria-label="On this page" class="tl-chips-nav">.*?<\/nav>/s');
-        preg_match_all('/href="#([a-z-]+)"/', $chips, $m);
-        $this->assertGreaterThanOrEqual(4, count($m[1]));
-        foreach ($m[1] as $id) {
-            $this->assertStringContainsString('id="'.$id.'"', $home, 'the chip leads to a section that exists');
+        $this->assertGreaterThanOrEqual(4, preg_match_all('/<button type="button" class="lf-chip" data-lf-chip data-lf-facet="[a-z]+" data-lf-v="[a-z0-9-]+" aria-pressed="false">/', $home));
+        foreach (['ages', 'season', 'all', 'about'] as $id) {
+            $this->assertStringContainsString('id="'.$id.'"', $home, 'the section exists');
         }
         // both English menus carry the cue for "more to the left"
         $this->assertSame(1, substr_count($home, 'data-en-nav-back'));

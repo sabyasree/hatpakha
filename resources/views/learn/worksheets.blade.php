@@ -25,7 +25,7 @@
         <section id="schools" lang="en" class="mt-6 scroll-mt-20 rounded-2xl border-2 border-sky-deep bg-sky-tint p-4">
             <h2 class="font-display text-2xl font-extrabold">For Bengali schools and teachers</h2>
             <p class="mt-1 text-lg">Every unit has a teacher's set: a page on how to use it in class, every worksheet of the unit, and an answer page. Free to print and hand out. Lessons can also be played on a phone at home, with English instructions for families who don't read Bengali.</p>
-            <ul class="mt-3 grid gap-2 sm:grid-cols-2">@foreach ($units as $slug => $u)<li><a href="{{ $C::url('pdf/'.$slug.'-teacher-a4') }}" class="flex min-h-11 items-center rounded-xl border-2 border-navy bg-paper px-3 font-bold">{{ $u['n'] }}. {{ $u['en'] }}</a></li>@endforeach</ul>
+            <ul class="mt-3 grid gap-2 sm:grid-cols-2">@foreach ($units as $slug => $u)<li><a href="{{ $C::url('pdf/'.$slug.'-teacher-a4') }}" rel="nofollow" class="flex min-h-11 items-center rounded-xl border-2 border-navy bg-paper px-3 font-bold">{{ $u['n'] }}. {{ $u['en'] }}</a></li>@endforeach</ul>
             <p class="mt-2 text-base">US Letter versions are in each unit below.</p>
         </section>
         <h2 lang="en" class="mt-6 font-display text-2xl font-extrabold">Bengali alphabet worksheets (PDF)</h2>
@@ -33,7 +33,7 @@
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
             @foreach (['alphabet' => 'বর্ণমালার চার্ট', 'alphabet-tracing' => 'বর্ণমালা লেখা অনুশীলন (অক্ষরের ক্রমে)', 'kar' => 'কারের চার্ট', 'juktakkhor' => 'যুক্তাক্ষরের তালিকা'] as $c => $t)
                 <div class="rounded-2xl border-2 border-navy p-4">@if ($img = \App\Http\Controllers\LearnController::preview('chart-'.$c))<img src="{{ $img }}" alt="{{ $t }}: বাংলা ওয়ার্কশিট / Bengali worksheet (PDF)" width="794" height="1000" loading="lazy" class="mb-2 h-auto w-full rounded-lg border border-rule">@endif<p class="font-display text-xl font-extrabold">{{ $t }}</p>
-                    <div class="mt-2 flex gap-2"><a href="{{ $C::url('pdf/chart-'.$c.'-a4') }}" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">A4</a><a href="{{ $C::url('pdf/chart-'.$c.'-letter') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold" lang="en">US Letter</a></div></div>
+                    <div class="mt-2 flex gap-2"><a href="{{ $C::url('pdf/chart-'.$c.'-a4') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">A4</a><a href="{{ $C::url('pdf/chart-'.$c.'-letter') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold" lang="en">US Letter</a></div></div>
             @endforeach
         </div>
         <x-ad-slot spot="list" :height="250" />
@@ -44,10 +44,10 @@
                 <ul class="mt-2 grid gap-2 sm:grid-cols-2">
                     @foreach ($u['lessons'] as $k => $l)
                         <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rule p-2"><span class="font-bold">{{ $N($k + 1) }}. {{ $l['title'] }}</span>
-                            <span class="flex gap-1"><a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-a4') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-3 text-sm font-bold" aria-label="{{ $l['title'] }}: A4 PDF">A4</a><a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-letter') }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-3 text-sm font-bold" aria-label="{{ $l['title'] }}: US Letter PDF">Letter</a></span></li>
+                            <span class="flex gap-1"><a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-a4') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-3 text-sm font-bold" aria-label="{{ $l['title'] }}: A4 PDF">A4</a><a href="{{ $C::url('pdf/'.$slug.'-'.($k + 1).'-letter') }}" rel="nofollow" class="flex min-h-11 items-center rounded-full border-2 border-navy px-3 text-sm font-bold" aria-label="{{ $l['title'] }}: US Letter PDF">Letter</a></span></li>
                     @endforeach
                 </ul>
-                <p class="mt-2"><a href="{{ $C::url('pdf/'.$slug.'-teacher-a4') }}" class="inline-flex min-h-11 items-center font-bold underline">শিক্ষকের পুরো সেট, উত্তরসহ (A4)</a> · <a href="{{ $C::url('pdf/'.$slug.'-teacher-letter') }}" class="inline-flex min-h-11 items-center font-bold underline">US Letter</a></p>
+                <p class="mt-2"><a href="{{ $C::url('pdf/'.$slug.'-teacher-a4') }}" rel="nofollow" class="inline-flex min-h-11 items-center font-bold underline">শিক্ষকের পুরো সেট, উত্তরসহ (A4)</a> · <a href="{{ $C::url('pdf/'.$slug.'-teacher-letter') }}" rel="nofollow" class="inline-flex min-h-11 items-center font-bold underline">US Letter</a></p>
             </section>
             @if ($u['n'] === 7 || $u['n'] === 12)<x-ad-slot spot="list" :height="250" />@endif   {{-- D361 (B6): a third after unit 12 on this long page --}}
         @endforeach

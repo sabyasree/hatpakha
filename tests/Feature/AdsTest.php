@@ -184,8 +184,8 @@ class AdsTest extends TestCase
             $this->assertSame(count($parts) - 1, substr_count($page, 'aria-label="Advertisement"'), $slug.': labelled in English');
             $this->assertSame(count($parts) - 1, substr_count($page, 'style="min-height: 250px"'), $slug.': the height is kept, so nothing jumps');
             // none above the first grid: the first list of tiles (or the age row) is complete before the first ad
-            $this->assertMatchesRegularExpression('/class="kd-(ages|grid)[^"]*".*?class="kd-tile"|class="kd-ages"/s', $parts[0], $slug);
-            $this->assertGreaterThanOrEqual(6, substr_count($parts[0], 'class="kd-tile"') + substr_count($parts[0], 'class="kd-age"'), $slug.': at least six tiles before the first ad');
+            $this->assertMatchesRegularExpression('/class="(kd-ages|pc-grid)[^"]*".*?<li class="pc"|class="kd-ages"/s', $parts[0], $slug);   // D484: the shared picture card
+            $this->assertGreaterThanOrEqual(6, substr_count($parts[0], '<li class="pc"') + substr_count($parts[0], 'class="kd-age"'), $slug.': at least six tiles before the first ad');
             // never inside a list: every list opened before an ad is closed before it
             $before = '';
             foreach (array_slice($parts, 0, -1) as $part) {

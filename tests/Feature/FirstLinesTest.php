@@ -40,7 +40,7 @@ class FirstLinesTest extends TestCase
         $res = $this->get('/first-lines/')->assertOk();
         $html = $res->getContent();
         $this->assertStringContainsString('<html lang="en">', $html);
-        $this->assertStringContainsString('<title>First Lines: Guess the Classic Book from Its Opening Line | Hatpakha</title>', $html);
+        $this->assertStringContainsString('<title>First Lines: Guess the Classic Book from Its Opening Line</title>', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/first-lines').'/">', $html);
         $this->assertStringContainsString('content="en_US"', $html);
         $this->assertStringContainsString('index, follow, max-image-preview:large', $html);
@@ -118,7 +118,7 @@ class FirstLinesTest extends TestCase
         $html = $this->get('/first-lines/14/')->assertOk()->getContent();
         $this->assertStringContainsString('index, follow, max-image-preview:large', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/first-lines/14').'/">', $html);
-        $this->assertStringContainsString('<title>First Lines No. 14: Which Book Opens with This Line? | Hatpakha</title>', $html);
+        $this->assertStringContainsString('<title>First Lines No. 14: Which Book Opens with This Line?</title>', $html);
         $this->assertStringContainsString('Monday, January 4, 2027', $html);
         $this->assertStringContainsString('data-daily="0"', $html);
         $this->assertStringContainsString(e($p['line']), $html);
@@ -267,8 +267,8 @@ class FirstLinesTest extends TestCase
         $this->assertSame('first-lines-2', $post->slug);
 
         $hub = $this->get('/free-printables/')->assertOk()->getContent();
-        $this->assertSame(1, preg_match('/<section class="tl-group" id="g-games".*?<\/section>/s', $hub, $m));
-        $this->assertStringContainsString('href="'.url('/first-lines').'/"', $m[0], 'a Games item on the English hub');
+        $this->assertSame(1, preg_match('/<section class="tl-group" id="g-bingo-and-word-games".*?<\/section>/s', $hub, $m));   // D484: "Games" was also the Bengali games' name
+        $this->assertStringContainsString('href="'.url('/first-lines').'/"', $m[0], 'a games item on the English hub');
 
         $xml = $this->get('/sitemap-pages.xml')->assertOk()->getContent();
         $this->assertSame(1, substr_count($xml, '<loc>'.url('/first-lines').'/</loc>'));

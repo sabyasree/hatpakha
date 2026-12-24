@@ -2,5 +2,7 @@
      the page asks for the small e-mail card of the printables list, shown only after a print or a download (not where
      the page has its own pack block: plNoJoin). --}}
 @if (! ($plNoJoin ?? false) && ! request()->attributes->get('hp.pl-pack'))@include('printables.partials.join')@endif   {{-- D471: a page with a full-pack block (pack-teaser) has that in place of the card --}}
+{{-- D480: every printable page also asks for the box shown before a print or download (printables.partials.gate, drawn by the layout) --}}
+@include('printables.partials.gate-ask')
 <p class="tl-about">These free tools are made by <b>Hatpakha</b>, an online literary magazine published since 2012 (ISSN 2321-3035). What you type into a tool or upload stays in your browser; nothing of it is sent to us.
     <a href="{{ \App\Support\Url::to('/tagore/gitanjali') }}">Read Tagore's Gitanjali in English →</a></p>

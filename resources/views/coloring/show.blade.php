@@ -65,6 +65,7 @@
             <x-tool.ad spot="tool_faq" />
         @endif
 
+        @include('printables.partials.more-for', ['mfKind' => 'coloring', 'mfSlug' => $category])
         <p class="cl-back"><a href="{{ $C::url($category) }}" class="tl-all">All {{ $c['title'] }} →</a> <a href="{{ $C::url() }}" class="tl-all">All coloring pages →</a></p>
         @include('printables.partials.about')
     </article>

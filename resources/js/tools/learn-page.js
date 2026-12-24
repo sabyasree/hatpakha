@@ -27,7 +27,8 @@ export async function init(root, h) {
     // settings; only the paper is chosen there
     const pack = Array.isArray(cfg.pack) ? cfg.pack : null;
     const needs = (f) => (pack ? pack.some((e) => e.family === f) : family === f);
-    const mods = { math: needs('math') ? await import('./learn-sheets.js') : null, forms: needs('forms') ? await import('./learn-forms.js') : null };
+    const mods = { math: needs('math') ? await import('./learn-sheets.js') : null, forms: needs('forms') ? await import('./learn-forms.js') : null,
+        play: needs('play') ? await import('./kids-play-sheets.js') : null };   // the print-and-play pages (App\Support\KidsPlay)
     const build = pack ? packBuild : mods[family].BUILDERS[kind];
     const saved = h.store.get(KEY, {});
     const stack = $('[data-ln-box]');
@@ -165,7 +166,7 @@ export async function init(root, h) {
     $$('[data-ln-new]').forEach((b) => b.addEventListener('click', () => {
         ui.seed = newSeed();
         draw();
-        msg.textContent = pack ? 'A new pack with new numbers is ready.' : 'A new sheet with new numbers is ready.';
+        msg.textContent = pack ? 'A new pack with new numbers is ready.' : family === 'play' ? 'A new sheet is ready.' : 'A new sheet with new numbers is ready.';
     }));
 
     const printDoc = () => {

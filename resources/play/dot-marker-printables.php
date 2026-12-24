@@ -1,0 +1,76 @@
+<?php
+
+// Dot marker pages (/dot-marker-printables/): this page's own words and controls (builder "dots" in kids-play-sheets.js).
+// No sentence here is used on another page (D432).
+
+return [
+    'short' => 'Dot marker pages',
+    'blurb' => 'Big circles along a letter, a number or a shape, sized for a dot marker. A to Z, 0 to 10.',
+    'ages' => '2-5',
+    'country' => 'both',
+    'thumb' => 'dab',
+    'skills' => ['letters', 'strokes'],
+    'acts' => ['dotmarker'],
+    'title' => 'Dot Marker Printables: Free Letters, Numbers, Shapes',
+    'description' => 'Free dot marker printables: every letter A to Z, numbers 0 to 10 and eleven shapes, drawn in circles the size of a dauber tip. Print on Letter or A4.',
+    'h1' => 'Dot Marker Printables',
+    'h1More' => 'Letters A to Z, Numbers 0 to 10 and Shapes',
+    'lead' => 'A large letter, number or shape made of open circles, each the size of a dot marker\'s tip. A toddler presses one dot into every circle and the letter appears in color.',
+    'sections' => [
+        ['The page', [
+            ['t' => 'seg', 'k' => 'kind', 'label' => 'What to dot', 'value' => 'letter', 'options' => ['letter' => 'A letter', 'number' => 'A number', 'shape' => 'A shape']],
+            ['t' => 'select', 'k' => 'letter', 'label' => 'Letter', 'value' => 'A', 'options' => array_combine(range('A', 'Z'), range('A', 'Z')), 'when' => 'kind=letter'],
+            ['t' => 'step', 'k' => 'number', 'label' => 'Number', 'min' => 0, 'max' => 10, 'value' => 1, 'when' => 'kind=number'],
+            ['t' => 'select', 'k' => 'shape', 'label' => 'Shape', 'value' => 'star', 'options' => ['circle' => 'Circle', 'square' => 'Square', 'triangle' => 'Triangle', 'diamond' => 'Diamond', 'star' => 'Star', 'heart' => 'Heart', 'apple' => 'Apple', 'pumpkin' => 'Pumpkin', 'egg' => 'Egg', 'tree' => 'Tree', 'leaf' => 'Leaf'], 'when' => 'kind=shape'],
+        ]],
+    ],
+    'topicsTitle' => 'What you can print',
+    'topicsLead' => 'Forty-eight pages in all. These links set the tool above to a common starting point.',
+    'topics' => [
+        ['id' => 'alphabet-dot-marker-pages', 'name' => 'Alphabet', 'h' => 'Alphabet dot marker pages', 'text' => 'All 26 capital letters, one to a page. Under the big letter is a row of the capital and small letter in dots, to trace with a pencil.', 'set' => 'kind=letter&letter=A', 'go' => 'Start with the letter A'],
+        ['id' => 'number-dot-marker-pages', 'name' => 'Numbers', 'h' => 'Number dot marker pages', 'text' => 'The numerals 0 to 9 and the number 10, with a tracing row below. Count the dots aloud as they are pressed.', 'set' => 'kind=number&number=1', 'go' => 'Start with the number 1'],
+        ['id' => 'circle-dot-marker-page', 'name' => 'Circle', 'h' => 'Circle dot marker page', 'text' => 'A ring of circles. Going round it without stopping is good practice for the hand before writing the letter O.', 'set' => 'kind=shape&shape=circle', 'go' => 'Make the circle page'],
+        ['id' => 'star-dot-marker-page', 'name' => 'Star', 'h' => 'Star dot marker page', 'text' => 'A five-point star: the dots change direction ten times, at every point and every inside corner.', 'set' => 'kind=shape&shape=star', 'go' => 'Make the star page'],
+        ['id' => 'heart-dot-marker-page', 'name' => 'Heart', 'h' => 'Heart dot marker page', 'text' => 'One heart to fill with red or pink dots, for a Valentine card or a Mother\'s Day picture.', 'set' => 'kind=shape&shape=heart', 'go' => 'Make the heart page'],
+        ['id' => 'apple-dot-marker-page', 'name' => 'Apple', 'h' => 'Apple dot marker page', 'text' => 'The outline of an apple for the start of the school year, in red, green or yellow.', 'set' => 'kind=shape&shape=apple', 'go' => 'Make the apple page'],
+        ['id' => 'pumpkin-dot-marker-page', 'name' => 'Pumpkin', 'h' => 'Pumpkin dot marker page', 'text' => 'A wide pumpkin outline for October, to dot in orange.', 'set' => 'kind=shape&shape=pumpkin', 'go' => 'Make the pumpkin page'],
+        ['id' => 'tree-dot-marker-page', 'name' => 'Tree', 'h' => 'Tree dot marker page', 'text' => 'An evergreen tree with three tiers. Green dots make the tree; a few other colors make its ornaments.', 'set' => 'kind=shape&shape=tree', 'go' => 'Make the tree page'],
+    ],
+    'insideTitle' => 'What is on a page',
+    'insideLead' => 'One page, black and white, with a line for the child\'s name at the top.',
+    'inside' => [
+        ['The circles', 'Each is 18 mm across, about the width of the mark a dot marker leaves, with a little paper left between two circles.'],
+        ['The letter or number', 'Is the plain print form taught first: straight lines and round curves, with no extra strokes.'],
+        ['The tracing row', 'Along the bottom shows the same thing small, in fine dots, for a pencil or crayon.'],
+        ['The eleven shapes', 'Are a circle, square, triangle, diamond, star, heart, apple, pumpkin, egg, tree and leaf.'],
+    ],
+    'steps' => [
+        'Choose a letter, a number or a shape.',
+        'Press Print. Slightly thicker paper keeps the ink from soaking through; put scrap paper underneath in any case.',
+        'Show the child how to press straight down once in each circle, then let them finish the page.',
+    ],
+    'guideTitle' => 'Dot marker pages with small children',
+    'guide' => [
+        ['What you need',
+            'A dot marker, also sold as a bingo dauber or dabber: a bottle of washable ink with a round sponge tip. One color is enough to begin. Cover the table, because a firm press can send ink through thin paper, and keep the lids nearby since the sponge dries out when left open.'],
+        ['No dot markers? Other ways to fill the circles',
+            'Round stickers fit the circles and peel-and-stick is its own exercise for small fingers. Children can also press a fingertip in paint, glue on pompoms or buttons, stamp with the end of a cork, or simply color each circle with a crayon. The page works with all of these.'],
+        ['Letters before pencils',
+            'Dotting along a letter lets a two or three year old follow its shape long before they can hold a pencil well. Say the letter\'s name and sound while they work, and point out where the letter starts. The small tracing row at the bottom is for later, or for an older brother or sister.'],
+        ['Ideas for a group',
+            'In a preschool, nursery or daycare room, put out the first letter of each child\'s name, or one letter a week alongside the class letter. The number pages pair well with counting real things: five dots pressed, five blocks stacked. Finished pages dry in a few minutes and can go home the same day.'],
+    ],
+    'faq' => [
+        ['What size are the circles?',
+            'Each circle is 18 mm across, which matches the tip of an ordinary dot marker. Print at actual size so they stay that size.'],
+        ['Which letters and numbers are there?',
+            'All 26 capital letters and the numbers 0 to 10. Each one is its own page; choose it in the tool and print.'],
+        ['Is this the same as a bingo dauber page?',
+            'Yes. Dot markers, bingo daubers and dabbers are names for the same kind of sponge-tipped marker, and the page suits all of them.'],
+        ['What age are dot marker pages for?',
+            'Most children enjoy them from about two, with an adult close by, up to five. Older children can use the tracing row with a pencil.'],
+        ['Will the ink go through the paper?',
+            'It can on thin copy paper if the child presses hard or holds the marker down. Use heavier paper or put a sheet of scrap paper underneath.'],
+    ],
+    'related' => ['count-and-clip-cards', 'roll-and-cover-printables', 'i-spy-printables', 'printable-mini-book-template', 'printable-board-games'],
+];

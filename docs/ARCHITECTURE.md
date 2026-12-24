@@ -58,3 +58,6 @@ Submissions (`/submit/`, Phase 3) · AI review layer, provider-neutral (Phase 3)
 
 ## The AI team's office (D414)
 `App\Support\TeamOffice::snapshot()` (all numbers, from the records) → `App\Filament\Pages\AiOffice` (admin only, cached 20 s, `wire:poll.30s`, JSON in a data attribute plus the plain list) → `resources/js/office.js` (three.js scene, HTML labels, side panel; its own Vite entry with `resources/css/office.css`). The stage is `wire:ignore`; the script re-reads the JSON when Livewire changes it.
+
+## The list pages' card and filter bar (D484)
+`App\Support\PrintableCards` (the one find index, the cards, the preview pictures in `public/images/previews/`, made by `scripts/make-list-previews.cjs`) → `resources/views/printables/partials/card.blade.php` and `filter-bar.blade.php` (+ `filter-empty`) → `resources/js/tools/list-filter.js` (filters on data- attributes, state after "#", nothing new to crawl) and `resources/css/tools/cards.css`. `App\Support\Occasions::MAP` joins a coloring set, an activity pack and a bingo page of one occasion (`printables/partials/more-for`). English pages' phone bar and More sheet: `EnglishMenu::phoneBar()`/`phoneSheet()`, `partials/more-sheet-en`.

@@ -75,7 +75,7 @@ class FestivalUsaTest extends TestCase
         $this->assertSame(2, substr_count($durga, 'Not checked yet'));
         $this->assertStringContainsString('Sandhi Puja', $durga);
         $this->assertStringContainsString('Vijaya Dashami', $durga);
-        $this->assertMatchesRegularExpression('#<title>Durga Puja 2027 Dates &amp; Times in USA and India \| হাতপাখা</title>#u', $durga);
+        $this->assertMatchesRegularExpression('#<title>Durga Puja 2027 Dates &amp; Times in USA and India \| Hatpakha</title>#u', $durga);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'/festivals/durga-puja-2027/">', $durga);
         $this->assertSame(2, substr_count($durga, 'data-ad-slot="6"'), 'ads as before: after the first table and at the end');
         $this->assertGreaterThan(strpos($durga, 'id="usa"'), strpos($durga, 'data-ad-slot="6"'), 'never before the first table');
@@ -113,7 +113,7 @@ class FestivalUsaTest extends TestCase
         $this->get('/festivals/usa/')->assertNotFound();   // nothing checked: no page
         $this->seedRows();
         $html = $this->get('/festivals/usa/')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('#<title>Bengali Festivals 2026–2027 in USA: Dates &amp; Puja Times \| হাতপাখা</title>#u', $html);
+        $this->assertMatchesRegularExpression('#<title>Bengali Festivals 2026–2027 in USA: Dates &amp; Puja Times</title>#u', $html);
         $this->assertLessThanOrEqual(60, mb_strlen('Bengali Festivals 2026–2027 in USA: Dates & Puja Times'));
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'/festivals/usa/">', $html);
         $kali = strpos($html, '/festivals/kali-puja-2026/');
@@ -146,7 +146,7 @@ class FestivalUsaTest extends TestCase
         $this->assertStringContainsString('hreflang="bn" href="'.url('/').'/janun/puja/pujor-somoy/"', $html);
         $bn = $this->get('/janun/puja/pujor-somoy/')->assertOk()->getContent();
         $this->assertStringContainsString('hreflang="en" href="'.url('/').'/festivals/puja-time/"', $bn);
-        $this->assertMatchesRegularExpression('#<title>[^<]{1,60} \| হাতপাখা</title>#u', $html);
+        $this->assertMatchesRegularExpression('#<title>[^<]{1,60}</title>#u', $html);
         $js = file_get_contents(public_path('js/hp-tz.js'));
         $this->assertStringContainsString("box.dataset.tzLang === 'en'", $js);
     }

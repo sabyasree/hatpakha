@@ -33,7 +33,7 @@ class MonthCalendarTest extends TestCase
         $html = $this->get('/july-2027-calendar/')->assertOk()->getContent();
         $this->assertStringContainsString('<html lang="en">', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/july-2027-calendar').'/"', $html);
-        $this->assertStringContainsString('<title>July 2027 Calendar Printable with Holidays (Free PDF) | Hatpakha</title>', $html);
+        $this->assertStringContainsString('<title>July 2027 Calendar Printable with Holidays (Free PDF)</title>', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertStringContainsString('data-tool="us-calendar" data-uc-month="7"', $html);
         $this->assertStringContainsString('"year":2027,"month":7,', $html);   // the script draws this month alone

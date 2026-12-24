@@ -50,7 +50,7 @@ class DotsAndDaysTest extends TestCase
             $this->get('/'.$slug)->assertStatus(301)->assertRedirect(url('/'.$slug).'/');
             $this->assertStringContainsString('<html lang="en">', $html, $slug);
             $this->assertStringContainsString('content="'.($p['country'] === 'in' ? 'en_IN' : 'en_US').'"', $html, $slug);
-            $this->assertStringContainsString('<title>'.e($p['seoTitle']).' | Hatpakha</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($p['seoTitle'])).'</title>', $html, $slug);
             $this->assertStringContainsString('<link rel="canonical" href="'.url('/'.$slug).'/">', $html, $slug);
             $this->assertSame(1, substr_count($html, '<h1'), $slug);
             $this->assertMatchesRegularExpression('/<h1[^>]*>'.preg_quote(e($p['h1']), '/').'/', $html, $slug);

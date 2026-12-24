@@ -108,13 +108,19 @@ class ActivityPacksTest extends TestCase
         $this->assertStringContainsString('<title>Printable Activity Sheets for Kids: Free Packs | Hatpakha</title>', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertStringContainsString('"@type":"ItemList"', $html);
+        // D484: the season we are in comes first, then the year in its order from there
+        $names = array_keys(ActivityPacks::SEASONS);
+        $month = (int) now('America/New_York')->format('n');
+        $first = $month === 12 ? 'December' : ($month <= 2 ? 'Winter' : ($month <= 5 ? 'Spring' : ($month <= 8 ? 'Summer' : 'Fall')));
+        $from = array_search($first, $names, true);
         $at = 0;
-        foreach (ActivityPacks::SEASONS as $season => $list) {
+        foreach ([...array_slice($names, $from), ...array_slice($names, 0, $from)] as $season) {
+            $list = ActivityPacks::SEASONS[$season];
             $next = strpos($html, 'id="s-'.strtolower($season).'"');
-            $this->assertGreaterThan($at, $next, $season.' comes in the order of the year');
+            $this->assertGreaterThan($at, $next, $season.' comes in the order of the year, from the season we are in');
             $at = $next;
             foreach ($list as $slug) {
-                $this->assertGreaterThan($at, strpos($html, 'href="'.url('/'.$slug).'/"'), $slug.' is under '.$season);
+                $this->assertGreaterThan($at, strpos($html, 'href="'.url('/'.$slug).'/"', $at), $slug.' is under '.$season);
                 $this->assertStringContainsString(e(ActivityPacks::load($slug)['h1']), $html, $slug);
             }
         }

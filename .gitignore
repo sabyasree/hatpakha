@@ -42,3 +42,6 @@ Thumbs.db
 
 # D395: the owner's reel music is private (licensed for use inside videos only), never in git
 /studio/music/
+
+# local agent worktrees: never part of the project
+/.claude/worktrees/

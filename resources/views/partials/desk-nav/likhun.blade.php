@@ -12,7 +12,7 @@
 @endphp
 <section id="dnav-likhun" data-dnav-panel data-dnav-anchor="left" hidden aria-labelledby="dnav-likhun-h"
     class="absolute left-5 top-full z-10 mt-0.5 w-[44rem] max-w-[calc(100vw-2.5rem)] overflow-y-auto overscroll-contain rounded-b-[22px] border-2 border-t-0 border-navy bg-paper text-navy shadow-[5px_5px_0_#13212C]">
-    <h2 id="dnav-likhun-h" class="sr-only">{{ __('লিখুন হাতপাখায়') }}</h2>
+    <p id="dnav-likhun-h" class="sr-only">{{ __('লিখুন হাতপাখায়') }}</p>
     <div class="grid grid-cols-2 gap-3.5 p-6">
         @if ($lkDraft)
             <a href="{{ Url::to('/submit/'.$lkDraft->id) }}" class="col-span-2 flex items-center justify-between gap-4 rounded-2xl border-2 border-navy bg-white px-4 py-3 hover:shadow-[3px_3px_0_#13212C]">

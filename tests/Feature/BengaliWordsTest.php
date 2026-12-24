@@ -82,7 +82,7 @@ class BengaliWordsTest extends TestCase
             $t = BengaliWords::TOPICS[$slug];
             $this->assertMatchesRegularExpression('/<html[^>]*lang="en"/', $html, $slug);
             $this->assertStringContainsString('<link rel="canonical" href="'.Url::to($url).'"', $html, $slug);
-            $this->assertStringContainsString('<title>'.e($t['title']).' | হাতপাখা</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($t['title'])).'</title>', $html, $slug);
             $this->assertStringContainsString('data-ad-slot="6"', $html, "$slug: the english spot");
             $this->assertStringContainsString('data-ad-slot="5"', $html, "$slug: the margin ad");
             $this->assertStringContainsString('"LearningResource"', $html, $slug);

@@ -6,7 +6,7 @@
 @endphp
 <section id="dnav-account" data-dnav-panel data-dnav-anchor="right" hidden aria-labelledby="dnav-account-h"
     class="absolute right-5 top-full z-10 mt-2 w-72 overflow-y-auto overscroll-contain rounded-[18px] border-2 border-navy bg-white px-[1.125rem] py-3.5 text-navy shadow-[5px_5px_0_#13212C]">
-    <h2 id="dnav-account-h" class="mb-1.5 text-lg font-extrabold">{{ __('নমস্কার, :name', ['name' => $dnAcct['first']]) }}</h2>
+    <p id="dnav-account-h" class="mb-1.5 text-lg font-extrabold">{{ __('নমস্কার, :name', ['name' => $dnAcct['first']]) }}</p>
     <ul>
         @if ($dnAcct['writer'])
             <li><a href="{{ Url::to('/account/writings') }}{{ $dnAcct['act'] > 0 ? '?status=action' : '' }}" class="{{ $acRow }}">{{ __('আমার জমা দেওয়া লেখা') }}

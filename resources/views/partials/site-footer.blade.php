@@ -40,12 +40,14 @@
             array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $taken, true))),
             filled(config('services.support.upi')) ? [['পাশে থাকুন', $U('/pashe-thakun')]] : []),
     ];
-    // D375b: the English page in the bottom line, unless পড়ুন already has the English section
-    if (! collect($groups['পড়ুন'])->contains(fn ($l) => ($l[2] ?? 'bn') === 'en')) {
-        $legal[] = ['English', \App\Support\EnglishMenu::englishHome(), 'en'];
-    }
-    $legal[] = ['Free printables', \App\Support\Printables::url(), 'en'];   // D393: the English printables, for the USA
-    $legal[] = ['Kids printables', \App\Support\KidsHub::url(), 'en'];   // UX review 2026-12-22: the two English doors together
+    // D484 (UX review 2026-12-24): the English doors were three small links at the very end of the bottom line; they are a
+    // named line of their own now (as the genres' line), with the coloring pages added
+    $printLinks = array_values(array_filter([
+        ['English pages', \App\Support\EnglishMenu::englishHome()],
+        ['Free printables', \App\Support\Printables::url()],   // D393: the English printables, for the USA
+        ['Kids printables', \App\Support\KidsHub::url()],
+        \App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB) ? ['Coloring pages', \App\Support\ColoringPages::url()] : null,
+    ]));
     $icons = [
         'facebook' => ['ফেসবুকে', '<path fill="currentColor" stroke="none" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/>'],
         'instagram' => ['ইনস্টাগ্রামে', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>'],
@@ -94,6 +96,11 @@
                 @foreach ($genreLinks as $gSlug => $gName)<a href="{{ \App\Support\Genres::url($gSlug) }}" class="{{ $link }}">{{ $gName }}</a>@endforeach
             </nav>
         @endif
+
+        <nav data-footer-print aria-label="ছাপার পাতা ও English" class="flex flex-wrap items-center gap-x-5 border-b border-white/20 py-2 text-base md:border-b-0 md:pb-0 {{ $genreLinks ? 'md:pt-1' : 'md:mt-8 md:border-t md:pt-4' }}">
+            <span class="font-bold text-peach-light">ছাপার পাতা ও English</span>
+            @foreach ($printLinks as [$plName, $plHref])<a href="{{ $plHref }}" lang="en" class="{{ $link }}">{{ $plName }}</a>@endforeach
+        </nav>
 
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 border-t border-white/20 py-6 md:mt-8">
             @if ($social || filled($whatsapp))

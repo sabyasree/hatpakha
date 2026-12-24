@@ -53,12 +53,12 @@ final class InMagazine
                     $line = rtrim(mb_substr($line, 0, 118)).'…';
                 }
 
-                return ['u' => $p->url(), 't' => (string) $p->title, 's' => ($start > 0 ? '…' : '').$line];
+                return ['u' => Url::path($p->url()), 't' => (string) $p->title, 's' => ($start > 0 ? '…' : '').$line];
             }
 
             return false;
         });
 
-        return $hit ?: null;
+        return $hit ? ['u' => Url::here((string) $hit['u'])] + $hit : null;   // D482: a path in the cache, this request's host on it
     }
 }

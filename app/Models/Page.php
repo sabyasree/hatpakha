@@ -44,6 +44,11 @@ class Page extends Model
 
     public function metaTitle(): string
     {
+        // D482: a page whose name is a word or two ("শর্তাবলি", "গোপনীয়তা নীতি") says whose page it is; the editor's own title is kept
+        if (blank($this->seo_title) && mb_strlen((string) $this->title) < 15 && preg_match('/[\x{0980}-\x{09FF}]/u', (string) $this->title) && ! str_contains((string) $this->title, 'হাতপাখা')) {
+            return $this->title.': হাতপাখা বাংলা সাহিত্য পত্রিকা';
+        }
+
         return $this->seo_title ?: $this->title;
     }
 
@@ -61,8 +66,8 @@ class Page extends Model
      */
     public static function footerLinks(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('pages.footer', 600, fn () => self::published()
+        return array_map(fn (array $l) => [$l[0], \App\Support\Url::here((string) $l[1])], \Illuminate\Support\Facades\Cache::remember('pages.footer', 600, fn () => self::published()
             ->where('show_in_footer', true)->orderBy('sort')->get()
-            ->map(fn (self $p) => [$p->title, $p->url()])->all());
+            ->map(fn (self $p) => [$p->title, \App\Support\Url::path($p->url())])->all()));   // D482: paths in the cache, the host at each request
     }
 }

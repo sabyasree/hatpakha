@@ -30,7 +30,21 @@ class BufferPostsTest extends TestCase
     protected function tearDown(): void
     {
         Carbon::setTestNow();
+        array_map(fn ($f) => @unlink($f), glob(public_path('media/cards/buf-test-*.jpg')) ?: []);
         parent::tearDown();
+    }
+
+    /** A game card in the shape MarketingPlan::quiz() writes, with its drawn picture. */
+    private function game(string $kind, string $slot, string $format = 'card'): SocialPost
+    {
+        [$name, $url] = $kind === 'word' ? ['আজকের শব্দ', \App\Support\Url::to('/khela')] : ['আজকের ধাঁধা', \App\Support\Url::to('/khela/dhadha')];
+        @mkdir(public_path('media/cards'), 0775, true);
+        file_put_contents(public_path($card = 'media/cards/buf-test-'.uniqid().'.jpg'), 'jpg');
+
+        return tap((new SocialPost)->forceFill(['kind' => $kind, 'format' => $format, 'title' => $name, 'slot_at' => Carbon::parse($slot, 'Asia/Kolkata')->utc(),
+            'media' => ['images' => [$card]], 'comment' => 'উত্তর: পাখা। ঠিক বলেছিলেন?',
+            'texts' => ['facebook' => "{$name}\n\nহাতে ঘোরে, হাওয়া দেয়\n\nউত্তর কমেন্টে লিখুন। ঠিক উত্তর কাল সকালে।\n\nঅক্ষর সাজিয়ে খেলুন:\n\n".$url,
+                'whatsapp' => "{$name}: হাতে ঘোরে, হাওয়া দেয় পারবেন? খেলুন: ".$url, 'instagram' => '', 'link' => $url]]))->save();
     }
 
     private function keys(bool $live = true): void
@@ -121,13 +135,69 @@ class BufferPostsTest extends TestCase
         $this->assertNull(BufferPosts::autoPost('linkedin'), "LinkedIn's own switch is still off");
     }
 
-    public function test_linkedin_through_buffer_stops_once_the_direct_connection_is_ready(): void
+    /** D481: LinkedIn alone gets the day's game card, on Monday (the riddle) and Wednesday (the word). */
+    public function test_linkedin_gets_the_days_game_card_through_buffer_and_x_and_pinterest_get_no_games(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-07 10:42:00', 'Asia/Kolkata'));   // a Monday
+        $this->keys();
+        $this->buffer();
+        $old = $this->game('riddle', '2026-12-06 09:05');
+        $reel = $this->game('riddle', '2026-12-07 13:30', 'reel');
+        $riddle = $this->game('riddle', '2026-12-07 09:05');
+        $word = $this->game('word', '2026-12-09 09:05');
+        $piece = $this->social();
+        $piece->forceFill(['created_at' => now()->subDays(2)])->save();
+
+        foreach (['x', 'pinterest'] as $net) {
+            $this->assertSame($piece->id, BufferPosts::next($net)?->id, 'No games on '.$net);
+            $this->assertNotNull(BufferPosts::postable($riddle, $net));
+        }
+        $this->assertNotNull(BufferPosts::postable($old, 'linkedin'), 'Yesterday\'s riddle never goes');
+        $this->assertNotNull(BufferPosts::postable($reel, 'linkedin'));
+        $this->assertNotNull(BufferPosts::postable($word, 'linkedin'), 'Wednesday\'s word does not go on Monday');
+        $this->assertSame($riddle->id, BufferPosts::next('linkedin')?->id);
+        $this->assertNull(BufferPosts::autoPost('linkedin'), 'Off until the owner switches it on');
+        Http::assertNothingSent();
+
+        BufferPosts::toggle('linkedin');
+        $this->assertSame($riddle->id, BufferPosts::autoPost('linkedin')?->id);
+        $games = \App\Support\Url::to('/khela/dhadha');
+        Http::assertSent(fn ($r) => str_contains((string) $r['query'], 'createPost') && $r['variables']['input']['channelId'] === 'ch-li'
+            && $r['variables']['input']['text'] === "আজকের ধাঁধা: হাতে ঘোরে, হাওয়া দেয় পারবেন? খেলুন:\n\n".$games.'?utm_source=linkedin&utm_medium=social&utm_campaign=riddle&utm_content=sp'.$riddle->id
+            && $r['variables']['input']['assets'] === [['image' => ['url' => asset($riddle->media['images'][0])]]]
+            && ! str_contains($r['variables']['input']['text'], 'কাল সকালে') && ! str_contains($r['variables']['input']['text'], 'পাখা'));
+        $this->assertSame('buffer:bp-1', $riddle->fresh()->li_post_id);
+        $this->assertSame($piece->id, BufferPosts::autoPost('linkedin')?->id, 'Once: then the magazine post');
+
+        Carbon::setTestNow(Carbon::parse('2026-12-08 10:42:00', 'Asia/Kolkata'));   // Tuesday: no game, even a fresh one
+        $this->game('riddle', '2026-12-08 09:05');
+        $this->assertNull(BufferPosts::next('linkedin'));
+
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:42:00', 'Asia/Kolkata'));   // Wednesday: the word
+        $this->assertSame($word->id, BufferPosts::autoPost('linkedin')?->id);
+        Http::assertSent(fn ($r) => str_starts_with((string) ($r['variables']['input']['text'] ?? ''), 'আজকের শব্দ: ') && str_contains($r['variables']['input']['text'], 'utm_campaign=word'));
+        $this->assertSame($piece->id, BufferPosts::next('x')?->id, 'Still no games on X');
+    }
+
+    public function test_linkedin_through_buffer_stands_aside_only_while_the_direct_connection_is_ready_and_switched_on(): void
     {
         $this->keys();
+        $this->buffer();
         $this->assertTrue(BufferPosts::serves('linkedin'));
         config(['services.linkedin.client_id' => 'cid', 'services.linkedin.client_secret' => 's', 'services.linkedin.organization_id' => '1']);
         Setting::put(LinkedInPage::TOKEN, \Illuminate\Support\Facades\Crypt::encryptString((string) json_encode(['access' => 't', 'expires_at' => now()->addMonth()->getTimestamp()])));
+        $this->assertTrue(LinkedInPage::ready());
+
+        // D481: connected directly but the direct switch is off: Buffer still posts (before, neither did)
+        $this->assertTrue(BufferPosts::serves('linkedin'));
+        BufferPosts::toggle('linkedin');
+        $first = $this->social();
+        $this->assertNull(LinkedInPage::autoPost());
+        $this->assertSame($first->id, BufferPosts::autoPost('linkedin')?->id);
+
+        Setting::put(LinkedInPage::AUTO, '1');
         $this->assertFalse(BufferPosts::serves('linkedin'));
+        $this->assertNull(BufferPosts::autoPost('linkedin'));
         $this->assertTrue(BufferPosts::serves('x'), 'X carries on through Buffer');
         $this->assertFalse(BufferPosts::publish($this->social(), 'linkedin')[0]);
     }

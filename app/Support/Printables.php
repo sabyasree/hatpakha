@@ -63,13 +63,13 @@ final class Printables
             'name' => 'Bingo Card Generator',
             'short' => 'Bingo cards',
             'what' => 'Print bingo cards with numbers or your own words: baby shower, classroom, holiday or party bingo, every card different.',
-            'group' => 'Games',
+            'group' => 'Bingo and word games',
         ],
         'word-search-maker' => [
             'name' => 'Word Search Maker',
             'short' => 'Word search',
             'what' => 'Type your words and print a word search puzzle, easy to hard, with its answer key.',
-            'group' => 'Games',
+            'group' => 'Bingo and word games',
         ],
         // The stand-alone puzzle pages (App\Support\PuzzlePages): their own controller and views, drawn with the activity packs' code
         'printable-mazes' => [
@@ -95,20 +95,20 @@ final class Printables
             'name' => 'First Lines: the Daily Opening-Line Game',
             'short' => 'First Lines',
             'what' => 'A new puzzle every day: read the opening line of a classic book and name the book in five guesses, with a clue after each miss.',
-            'group' => 'Games',
+            'group' => 'Bingo and word games',
         ],
         // D432 (owner, after the Keyword Planner check of 15 Dec 2026): themed bingo pages, raffle tickets, seating charts
         'bridal-shower-bingo' => [
             'name' => 'Bridal Shower Bingo',
             'short' => 'Bridal shower bingo',
             'what' => 'Printable bridal shower bingo cards with gift words, ready to print or change, every card different.',
-            'group' => 'Games',
+            'group' => 'Bingo and word games',
         ],
         'baby-shower-bingo' => [
             'name' => 'Baby Shower Bingo',
             'short' => 'Baby shower bingo',
             'what' => 'Printable baby shower bingo cards with baby gift words, ready to print or change, every card different.',
-            'group' => 'Games',
+            'group' => 'Bingo and word games',
         ],
         'christmas-bingo' => [
             'name' => 'Christmas Bingo',
@@ -120,14 +120,14 @@ final class Printables
             'name' => 'Classroom Bingo',
             'short' => 'Classroom bingo',
             'what' => 'Printable bingo for the classroom: sight words, math facts or your own vocabulary, one different card per student.',
-            'group' => 'Games',
+            'group' => 'Bingo and word games',
         ],
         // D452: three more themes; the two festival ones are not offered by the big bingo sites
         'music-bingo' => [
             'name' => 'Music Bingo',
             'short' => 'Music bingo',
             'what' => 'Printable music bingo cards with 50 well-known song titles, or your own playlist, every card different.',
-            'group' => 'Games',
+            'group' => 'Bingo and word games',
         ],
         'diwali-bingo' => [
             'name' => 'Diwali Bingo',
@@ -671,11 +671,12 @@ final class Printables
 
     /**
      * The address a link to a tool should use: the page that is indexed. /federal-holidays/ only redirects to this year's
-     * page, so links go straight there (SEO review: no internal link through a redirect).
+     * page, so links go straight there (SEO review: no internal link through a redirect). D482: /printable-calendar/
+     * names this year's page as its original (D393), so menus and breadcrumbs link that page too.
      */
     public static function link(string $slug): string
     {
-        return self::url($slug === 'federal-holidays' ? 'federal-holidays-'.self::calendarYear() : $slug);
+        return self::url(in_array($slug, ['federal-holidays', 'printable-calendar'], true) ? $slug.'-'.self::calendarYear() : $slug);
     }
 
     /** The other tools, the related ones first. */

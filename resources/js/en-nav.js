@@ -112,12 +112,12 @@
         document.fonts?.ready?.then(hint).catch(() => {});
     }
 
-    // The English footer: on a phone its groups start folded; on a computer they are always open (the heading is not a button there).
+    // The English footer: on a phone its groups start folded (all but Kids and classroom); on a computer they are always open (the heading is not a button there).
     const secs = document.querySelectorAll('[data-en-foot-sec]');
     if (secs.length) {
         const wideFoot = matchMedia('(min-width: 768px)');
         const set = () => secs.forEach((d) => {
-            d.open = wideFoot.matches;
+            d.open = wideFoot.matches || d.hasAttribute('data-en-foot-keep');   // D484: Kids and classroom stays open on a phone
             const s = d.querySelector('summary');
             if (wideFoot.matches) s.setAttribute('tabindex', '-1'); else s.removeAttribute('tabindex');
         });

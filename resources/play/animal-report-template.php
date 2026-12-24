@@ -1,0 +1,80 @@
+<?php
+
+// Animal report template (/animal-report-template/): this page's own words and controls (builder "report" in
+// kids-play-sheets.js). The sheets hold headings and lines only: the child finds and writes the facts.
+// No sentence here is used on another page (D432).
+
+return [
+    'short' => 'Animal report template',
+    'blurb' => 'Report frames a child fills in: animal, pet, bird, insect, plant, planet, country. Two levels.',
+    'ages' => '6-10',
+    'country' => 'both',
+    'thumb' => 'report',
+    'skills' => ['reading'],
+    'acts' => [],
+    'title' => 'Animal Report Template: Free Printable Fact File',
+    'description' => 'Free animal report template to print: a drawing box, headings and lines for grades 1 to 4. Also pet, bird, insect, dinosaur, plant, planet and country.',
+    'h1' => 'Animal Report Template',
+    'h1More' => 'A Printable Fact File for Any Animal, Plant, Planet or Country',
+    'lead' => 'A one-page frame for a child\'s first research report: a box to draw in, headings that say what to look for, and lines to write on. The page is empty of facts on purpose; finding them is the work.',
+    'sections' => [
+        ['The report', [
+            ['t' => 'select', 'k' => 'topic', 'label' => 'What the report is about', 'value' => 'animal', 'options' => ['animal' => 'Any animal', 'pet' => 'A pet', 'bird' => 'A bird', 'insect' => 'An insect', 'ocean' => 'An ocean animal', 'dinosaur' => 'A dinosaur', 'plant' => 'A plant', 'country' => 'A country', 'planet' => 'A planet', 'person' => 'A person']],
+            ['t' => 'seg', 'k' => 'level', 'label' => 'Level', 'value' => 'young', 'options' => ['young' => 'Grades 1 and 2', 'older' => 'Grades 3 and 4'], 'hint' => 'The first has a big drawing box and sentence starters; the second has more headings and more lines.'],
+            ['t' => 'switch', 'k' => 'chart', 'label' => 'Add a "can, have, are" chart', 'value' => false, 'hint' => 'A second page with three columns, for sorting notes before writing.', 'when' => 'topic=animal|pet|bird|insect|ocean|dinosaur|plant'],
+        ]],
+    ],
+    'topicsTitle' => 'Ten report sheets',
+    'topicsLead' => 'The headings change with the subject. Each sheet comes at both levels.',
+    'topics' => [
+        ['id' => 'any-animal-report', 'name' => 'Any animal', 'h' => 'Animal report template', 'text' => 'Where it lives, what it eats, what its body is like, how it grows up and what it must watch out for.', 'set' => 'topic=animal', 'go' => 'Make the animal report'],
+        ['id' => 'pet-report', 'name' => 'Pet', 'h' => 'Pet report template', 'text' => 'For an animal the child knows: its name, its food, where it sleeps and how to look after it. Good for a first report, since the facts come from watching.', 'set' => 'topic=pet', 'go' => 'Make the pet report'],
+        ['id' => 'bird-report', 'name' => 'Bird', 'h' => 'Bird report template', 'text' => 'Adds headings for feathers, beak and feet, for the nest and eggs, and for the sound the bird makes.', 'set' => 'topic=bird', 'go' => 'Make the bird report'],
+        ['id' => 'insect-report', 'name' => 'Insect', 'h' => 'Insect report template', 'text' => 'Asks for the body parts that can be counted and for how the insect changes as it grows.', 'set' => 'topic=insect', 'go' => 'Make the insect report'],
+        ['id' => 'ocean-animal-report', 'name' => 'Ocean animal', 'h' => 'Ocean animal report template', 'text' => 'Which part of the sea, how the animal moves and breathes, and how big it is.', 'set' => 'topic=ocean', 'go' => 'Make the ocean animal report'],
+        ['id' => 'dinosaur-report', 'name' => 'Dinosaur', 'h' => 'Dinosaur report template', 'text' => 'What the name means, when it lived, what it ate and where its fossils were found.', 'set' => 'topic=dinosaur', 'go' => 'Make the dinosaur report'],
+        ['id' => 'plant-report', 'name' => 'Plant', 'h' => 'Plant report template', 'text' => 'Where it grows, what it needs, its parts, how it makes new plants and how it is used.', 'set' => 'topic=plant', 'go' => 'Make the plant report'],
+        ['id' => 'country-report', 'name' => 'Country', 'h' => 'Country report template', 'text' => 'A box for the flag, then the continent and capital, languages, land and weather, food and festivals.', 'set' => 'topic=country', 'go' => 'Make the country report'],
+        ['id' => 'planet-report', 'name' => 'Planet', 'h' => 'Planet report template', 'text' => 'Its place from the Sun, what it looks like, what it is made of, its moons or rings, its day and year.', 'set' => 'topic=planet', 'go' => 'Make the planet report'],
+        ['id' => 'person-report', 'name' => 'Person', 'h' => 'Biography report template', 'text' => 'For a person the child has read about: when and where they were born, what they are known for, a hard thing they faced.', 'set' => 'topic=person', 'go' => 'Make the biography report'],
+    ],
+    'insideTitle' => 'What is on the sheet',
+    'insideLead' => 'One page with a name and date line at the top. Nothing is filled in.',
+    'inside' => [
+        ['Grades 1 and 2', 'A large box to draw in, three sentence starters such as "It lives" and "It eats", and "One more thing I learned".'],
+        ['Grades 3 and 4', 'A smaller drawing box beside "Three facts I found", four or five headings with lines under each, and "Where I found this" at the foot.'],
+        ['Can, have, are', 'An optional second page with three columns. A child lists what the animal can do, what it has and what it is, then writes one whole sentence.'],
+        ['The subject line', 'Comes first on every sheet, so the report can be about any animal, plant, place or person the child chooses.'],
+    ],
+    'steps' => [
+        'Choose what the report is about and the level.',
+        'Switch on the "can, have, are" chart if the child will take notes first.',
+        'Press Print, and hand it over with a book or two about the subject.',
+    ],
+    'guideTitle' => 'Helping with a first report',
+    'guide' => [
+        ['Start from a book, not from the sheet',
+            'Read about the animal together first, from a library book, a children\'s encyclopedia or a trusted website, and talk about what was surprising. The sheet comes out afterward. A child who has something to say fills the lines easily; a child facing empty lines with nothing read yet gets stuck.'],
+        ['Notes first, sentences second',
+            'The "can, have, are" chart is a place for single words: can swim, has fins, is fast. Those words then become the sentences of the report. For younger children the adult can write the notes as the child says them, and the child copies or finishes the sentence starters.'],
+        ['Their own words',
+            'Ask the child to close the book before writing each line and to say the sentence aloud first. That simple habit keeps the report in their voice. The last line of the older sheet, "Where I found this", is there to write the book\'s title or the website\'s name.'],
+        ['The drawing matters',
+            'Drawing the animal makes a child look closely: how many legs, what kind of tail, where the eyes sit. Older children can add labels with arrows inside the box. For the country sheet the box is for the flag, and for the planet a picture with its rings or moons.'],
+    ],
+    'faq' => [
+        ['Does the template include facts about animals?',
+            'No. It gives the headings and the lines. The child looks up the facts and writes them, which is the point of a report.'],
+        ['Which grades is it for?',
+            'There are two versions: one with sentence starters for grades 1 and 2 (Class 1 and 2), and one with more headings for grades 3 and 4 (Class 3 and 4).'],
+        ['Can it be used for something that is not an animal?',
+            'Yes. There are sheets for a plant, a country, a planet and a person, each with headings that fit.'],
+        ['What is a "can, have, are" chart?',
+            'It is a three-column note sheet. Under "can" go the things the animal does, under "have" its parts, and under "are" words that describe it.'],
+        ['Is one page enough for a report?',
+            'For the early grades, yes. A child who needs more room can continue on the back or on lined paper, and staple the sheets together.'],
+        ['Can I print a class set?',
+            'Yes. Print one and photocopy it, or set the number of copies in the print dialog. Each child can choose a different animal.'],
+    ],
+    'related' => ['printable-mini-book-template', 'cootie-catcher-template', 'hundred-chart-mystery-pictures', 'printable-board-games', 'i-spy-printables'],
+];

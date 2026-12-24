@@ -1,12 +1,13 @@
 {{-- D469: the e-mail form of the parents-and-teachers list (App\Support\PrintablesList). Posts to /printables/list/:
      hidden spam trap and the invisible Turnstile check exactly as the magazine's form; the token of a cached guest page
      is replaced when the visitor touches the form (resources/js/app.js). No name is asked, and nothing about a child.
-     Needs $plKind ('pack' | 'card'), $plLang; optional $plCategory (a coloring pack) or $plPackId (a tracing or
+     Needs $plKind ('pack' | 'card' | 'gate'), $plLang; optional $plCategory (a coloring pack) or $plPackId (a tracing or
      worksheet pack, D471), $plButton, $plId, $plToken. --}}
 @php
     $plBn = $plLang === 'bn';
     $plId = $plId ?? 'pl-'.$plKind;
-    $plError = $errors->printables->first('email');
+    $plQuiet = $plQuiet ?? false;   // D480: the box before a print is answered on the page: it never carries another form's error or address
+    $plError = $plQuiet ? null : $errors->printables->first('email');
     $plPath = '/'.trim(request()->getPathInfo(), '/');
     $plPath = $plPath === '/' ? '/' : $plPath.'/';
 @endphp
@@ -21,7 +22,7 @@
     @if ($plPackId ?? null)<input type="hidden" name="pack" value="{{ $plPackId }}">@endif
     <label class="pl-label" for="{{ $plId }}-email">{{ $plBn ? 'আপনার ই-মেল' : 'Your e-mail' }} <span>{{ $plBn ? 'অভিভাবক ও শিক্ষকদের জন্য (১৮+)' : 'For parents and teachers (18+)' }}</span></label>
     <div class="pl-row">
-        <input id="{{ $plId }}-email" name="email" type="email" required maxlength="190" autocomplete="email" value="{{ old('email') }}" placeholder="name@example.com"
+        <input id="{{ $plId }}-email" name="email" type="email" required maxlength="190" autocomplete="email" value="{{ $plQuiet ? '' : old('email') }}" placeholder="name@example.com"
             autocapitalize="off" spellcheck="false"
             class="pl-input" @if ($plError) aria-invalid="true" aria-describedby="{{ $plId }}-error" @endif>
         <button class="pl-send">{{ $plButton ?? ($plBn ? 'লিংক পাঠান' : 'E-mail me the link') }}</button>
@@ -29,8 +30,8 @@
     @if ($plError)<p id="{{ $plId }}-error" class="pl-error" role="alert">{{ $plError }}</p>@endif
     <fieldset class="pl-role">
         <legend>{{ $plBn ? 'আমি (না বললেও চলে)' : 'I am a (optional)' }}</legend>
-        <label><input type="radio" name="role" value="parent" @checked(old('role') === 'parent')> {{ $plBn ? 'অভিভাবক' : 'Parent' }}</label>
-        <label><input type="radio" name="role" value="teacher" @checked(old('role') === 'teacher')> {{ $plBn ? 'শিক্ষক' : 'Teacher' }}</label>
+        <label><input type="radio" name="role" value="parent" @checked(! $plQuiet && old('role') === 'parent')> {{ $plBn ? 'অভিভাবক' : 'Parent' }}</label>
+        <label><input type="radio" name="role" value="teacher" @checked(! $plQuiet && old('role') === 'teacher')> {{ $plBn ? 'শিক্ষক' : 'Teacher' }}</label>
     </fieldset>
     <div class="hidden" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
     <x-turnstile action="newsletter" class="mt-2" :lazy="true" appearance="interaction-only" />

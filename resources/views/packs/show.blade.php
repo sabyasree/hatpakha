@@ -137,6 +137,7 @@
                 <li><a href="{{ $A::url($s) }}" class="tl-tile"><span class="pk-pic" aria-hidden="true"><svg viewBox="-4 -4 108 108"><path d="{{ $A::SHAPES[$o['shape']] }}"/></svg></span><span><b>{{ $o['h1'] }}</b><span>{{ $o['what'] }}</span></span></a></li>
             @endforeach
         </ul>
+        @include('printables.partials.more-for', ['mfKind' => 'pack', 'mfSlug' => $slug])
         <a href="{{ $A::url() }}" class="tl-all">See all activity packs →</a>
         @include('printables.partials.about')
     </article>

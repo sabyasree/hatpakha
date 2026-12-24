@@ -18,7 +18,7 @@
         <x-side-ad :wide="true" />
         @include('printables.partials.head', ['h1' => $h1, 'h1More' => 'with US Holidays',
             'lead' => 'Print '.$year.' on one page, or a page for every month with room to write. Federal holidays are marked, with the day off when one falls on a weekend.',
-            'facts' => [['1 or 12', 'pages: the year or each month'], [(string) $fedCount, 'federal holidays marked'], ['Free', 'Letter or A4, no sign-up']]])
+            'facts' => [['1 or 12', 'pages: the year or each month'], [(string) $fedCount, 'federal holidays marked'], ['Free', 'Letter or A4, no sign-up needed']]])
 
         <x-tool.bench>
             <x-slot:desk>

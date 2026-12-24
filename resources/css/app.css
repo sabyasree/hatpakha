@@ -5,6 +5,7 @@
 @import './tools/bn-pages.css';   /* D433: text on photo, handwriting sheet, calendar PDF (their scripts are in tools.js) */
 @import './english.css';   /* the English pages' menu under the header (2026-12-22) */
 @import './tools/printables-list.css';   /* D469: the printables e-mail list: the pack block, the card after a print, their form */
+@import './tools/cards.css';   /* D484: the list pages' shared picture card, filter bar and folded lists */
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

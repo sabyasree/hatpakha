@@ -15,9 +15,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     @if ($pushKey = \App\Support\WebPush::publicKey())<meta name="hp-push-key" content="{{ $pushKey }}">@endif
-    {{-- Fonts are self-hosted (public/fonts/fonts.css, shared with the admin panel); preload the two Bengali faces used above the fold. --}}
-    <link rel="preload" href="{{ asset('fonts/anek-bangla-bengali.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/noto-serif-bengali-bengali.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {{-- Fonts are self-hosted (public/fonts/fonts.css, shared with the admin panel). Only the headline face is preloaded (docs/SEO.md §5, D482):
+         its Bengali letters on a Bengali page, its Latin letters on an English one (an English page used to fetch 639 KB of Bengali fonts first). --}}
+    <link rel="preload" href="{{ asset($seo->lang === 'en' ? 'fonts/anek-bangla-latin.woff2' : 'fonts/anek-bangla-bengali.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}?v=1">
     {{-- C1/C2: this reader's own text size and night page, and "has seen the home page before", set before the page draws (no flash). Kept in this browser only. --}}
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){var d=document.documentElement;d.classList.add('hp-js');try{var s=localStorage,z=s.getItem('hp.size');if(z==='1'||z==='2')d.setAttribute('data-read-size',z);if(s.getItem('hp.night')==='1')d.setAttribute('data-read-night','');}catch(e){}})();</script>
@@ -103,6 +103,9 @@
         app()->setLocale('en');
         request()->attributes->set('hp.usa-footer', true);
     }
+    // D484 (UX review 2026-12-24): a printable page brings the printables' own menu (printables.partials.bar); the other
+    // English pages get the small magazine menu. The header drops the red "Send writing" on a printable page only.
+    $hpOwnEnNav = $hpEnglish && str_contains((string) $slot, 'data-en-nav');
 @endphp
 <body class="min-h-screen bg-paper text-navy antialiased {{ $hpBottomPad && $hpCompactFoot ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : '' }} md:pb-0" @auth data-member @endauth>
     @if ($va = request()->attributes->get('view_as'))
@@ -167,7 +170,7 @@
         </div>
         @include('partials.desk-nav.header')
     </header>
-    @if ($hpEnglish && ! str_contains((string) $slot, 'data-en-nav'))
+    @if ($hpEnglish && ! $hpOwnEnNav)
         @include('partials.english-strip')
     @endif
 
@@ -185,6 +188,10 @@
         @endif
         @if (request()->attributes->get('hp.pl-join'))
             @include('printables.partials.join-card', ['plLang' => request()->attributes->get('hp.pl-join')])
+        @endif
+        {{-- D480: the box a printable page shows before a print or download (asked for by printables.partials.gate-ask) --}}
+        @if (request()->attributes->get('hp.pl-gate'))
+            @include('printables.partials.gate', ['plLang' => request()->attributes->get('hp.pl-gate')])
         @endif
         @if ($hpPage)
             @if ($hpPage['ask'])
@@ -227,6 +234,27 @@
         ];
     @endphp
     @unless (request()->is('sonkha/*/boi*') || request()->attributes->get('hp.no-bottom-nav'))
+    @if ($hpEnglish)
+    {{-- D484 (UX review 2026-12-24, problem 1): an English page gets an English bar (Printables · Kids · Coloring · Search ·
+         More) and a small English sheet, and none of the Bengali magazine's sheets (four of five thumb targets led away
+         from the printables; the page also carried the whole Bengali menu, SEO audit defect 3). --}}
+    @include('partials.more-sheet-en')
+    <nav aria-label="Main" lang="en" data-bottom-nav data-bottom-nav-en class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-navy bg-paper pb-[env(safe-area-inset-bottom)] text-[13px] font-bold transition-transform duration-200 ease-out motion-reduce:transition-none md:hidden">
+        @foreach (\App\Support\EnglishMenu::phoneBar() as $enTab)
+            @if ($enTab['sheet'])
+                <button type="button" data-sheet-open="more" aria-controls="more-sheet" aria-expanded="false" class="flex h-16 flex-col items-center justify-center gap-0.5 font-bold aria-expanded:text-red">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $enTab['icon'] !!}</svg>
+                    <span>{{ $enTab['label'] }}</span>
+                </button>
+            @else
+                <a href="{{ $enTab['href'] }}" class="flex h-16 flex-col items-center justify-center gap-0.5 {{ $enTab['on'] ? 'text-red' : '' }}" @if ($enTab['on']) aria-current="{{ $enTab['on'] }}" @endif>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $enTab['icon'] !!}</svg>
+                    <span>{{ $enTab['label'] }}</span>
+                </a>
+            @endif
+        @endforeach
+    </nav>
+    @else
     @include('partials.sheets.porun')
     @include('partials.sheets.likhun')
     @include('partials.more-sheet', ['menu' => $menu])
@@ -252,6 +280,7 @@
             @endif
         @endforeach
     </nav>
+    @endif
     @if ($hpReadBar = request()->attributes->get('hp.read-bar'))
         @include('partials.read-bar', $hpReadBar)   {{-- set by the piece page (post.blade) --}}
     @endif

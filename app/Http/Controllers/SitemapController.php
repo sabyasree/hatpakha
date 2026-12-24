@@ -164,7 +164,9 @@ class SitemapController extends Controller
                 ->merge(\App\Models\ReaderPrompt::where('status', 'published')->get()->map(fn ($p) => ['loc' => $p->url(), 'lastmod' => $p->published_at, 'image' => null]))
                 ->merge(collect(array_keys(ArchiveController::yearCounts()))->map(fn ($y) => ['loc' => Url::to("/archive/{$y}"), 'lastmod' => null, 'image' => null])),
             $type === 'authors' => Author::where('published_count', '>=', 3)->get()->map(fn ($a) => ['loc' => $a->url(), 'lastmod' => $a->updated_at, 'image' => null]),
-            $type === 'pages' => Page::published()->where('noindex', false)->get()->map(fn ($p) => ['loc' => $p->url(), 'lastmod' => $p->updated_at, 'image' => null])
+            $type === 'pages' => Page::published()->where('noindex', false)->get()->toBase()->map(fn ($p) => ['loc' => $p->url(), 'lastmod' => $p->updated_at, 'image' => null])
+                // D482: the home page itself (it was in no sitemap), dated by the newest piece
+                ->prepend(['loc' => Url::to('/'), 'lastmod' => ($at = Post::published()->max('published_at')) ? \Illuminate\Support\Carbon::parse($at) : null, 'image' => null])
                 // D97: collection pages live with the pages
                 ->concat(\App\Models\Collection::where('status', 'approved')->whereNotNull('slug')->get()->map(fn ($c) => ['loc' => $c->url(), 'lastmod' => $c->updated_at, 'image' => null]))
                 ->concat(\App\Models\Serial::live()->get()->map(fn ($s) => ['loc' => $s->url(), 'lastmod' => $s->last_episode_at ? \Illuminate\Support\Carbon::parse($s->last_episode_at) : null, 'image' => null]))
@@ -237,6 +239,9 @@ class SitemapController extends Controller
             $other[] = $entry;
         }
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\KidsLearning::sitemapUrls()) as $entry) {   // the maths worksheets and teachers' forms; each with the picture of its sheet
+            $other[] = $entry;
+        }
+        foreach (\App\Support\KidsPreviews::sitemap(\App\Support\KidsPlay::sitemapUrls()) as $entry) {   // D483: the print-and-play pages (dice mats, mini-book, clip cards …); each with the picture of its sheet
             $other[] = $entry;
         }
         foreach (\App\Support\KidsHub::sitemapUrls() as $loc) {   // the children's section: /kids/ and the hubs that have enough real items today

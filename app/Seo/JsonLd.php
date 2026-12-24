@@ -134,7 +134,7 @@ final class JsonLd
                 ? array_values(array_filter([['@type' => 'CreativeWorkSeries', '@id' => $p->serial->url().'#series', 'name' => $p->serial->title, 'url' => $p->serial->url()], $p->issue ? self::issue($p->issue) : ['@id' => Url::to('/').'#periodical']]))
                 : ($p->issue ? self::issue($p->issue) : ['@id' => Url::to('/').'#periodical']),
             'position' => $p->serial_id && $p->episode_no ? (int) $p->episode_no : null,
-            'image' => $p->hasLargeImage() ? asset($p->featured_image_path) : null,
+            'image' => $p->hasLargeImage() ? asset($p->featured_image_path) : \App\Support\ShareImage::forPost($p),   // D482: without a large cover, the section's share card (the page's og:image)
             'wordCount' => count(preg_split('/\s+/u', trim(strip_tags($p->body_html)), -1, PREG_SPLIT_NO_EMPTY)),
         ], fn ($v) => $v !== null && $v !== []);
     }
@@ -216,6 +216,7 @@ final class JsonLd
             'inLanguage' => 'bn', 'url' => $p->url(), 'mainEntityOfPage' => $p->url(),
             'datePublished' => $p->publish_at?->toIso8601String(), 'dateModified' => $p->modifiedAt()?->toIso8601String(),
             'author' => self::org(), 'publisher' => self::org(),
+            'image' => asset('images/og/card-janun.jpg'),   // D482: the page's own share picture
         ]];
         if ($p->kind === 'poem' && filled($p->body['poet'] ?? '')) {   // D302: the poem itself, by its poet; our page carries the translation
             $nodes[0]['about'] = ['@type' => 'CreativeWork', 'name' => trim(explode(':', $p->title)[0]), 'inLanguage' => 'bn', 'author' => ['@type' => 'Person', 'name' => (string) $p->body['poet']],
@@ -297,12 +298,12 @@ final class JsonLd
     }
 
     /** D376: a free tool that runs in the browser. */
-    public static function webApp(string $name, string $url, string $description, string $alternate = '', string $lang = 'bn', string $category = 'UtilitiesApplication'): array
+    public static function webApp(string $name, string $url, string $description, string $alternate = '', string $lang = 'bn', string $category = 'UtilitiesApplication', ?string $currency = null): array
     {
         return array_filter(['@type' => 'WebApplication', '@id' => $url.'#app', 'name' => $name, 'alternateName' => $alternate ?: null, 'url' => $url,
             'description' => $description, 'applicationCategory' => $category,   // 'GameApplication' for the daily game /first-lines/
             'operatingSystem' => 'Any', 'browserRequirements' => 'Requires JavaScript',
-            'inLanguage' => $lang, 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => $lang === 'en' ? 'USD' : 'BDT'],   // D379: most tool users are in Bangladesh; D393: the English ones are for the USA
+            'inLanguage' => $lang, 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => $currency ?? ($lang === 'en' ? 'USD' : 'BDT')],   // D379: most tool users are in Bangladesh; D393: the English ones are for the USA
             'publisher' => self::org()], fn ($v) => $v !== null);
     }
 
@@ -440,6 +441,27 @@ final class JsonLd
                 'itemListElement' => array_map(fn ($it, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $it['url'], 'name' => $it['name']], array_values($items), array_keys(array_values($items))),
             ],
         ], fn ($v) => $v !== null);
+    }
+
+    /**
+     * D482: the pages a page lists, in the order shown, for a page that already says what it is (a tool, a lesson).
+     * Null when there is nothing to list. @param list<array{name:string,url:string}> $items
+     */
+    public static function itemList(array $items, ?string $name = null): ?array
+    {
+        $items = array_values(array_filter($items, fn ($it) => filled($it['name'] ?? null) && filled($it['url'] ?? null)));
+
+        return $items === [] ? null : array_filter(['@type' => 'ItemList', 'name' => $name, 'numberOfItems' => count($items),
+            'itemListElement' => array_map(fn ($it, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $it['url'], 'name' => $it['name']], $items, array_keys($items))], fn ($v) => $v !== null);
+    }
+
+    /**
+     * D482: a daily game of the magazine (/khela/…): a free game played in the browser, as /first-lines/ has.
+     * India's readers first, so the free offer is named in rupees.
+     */
+    public static function game(string $name, string $url, string $description): array
+    {
+        return self::webApp($name, $url, $description, '', 'bn', 'GameApplication', 'INR');
     }
 
     /** D376: the questions shown on a tool page, word for word. @param list<array{0:string,1:string}> $qa */

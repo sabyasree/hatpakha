@@ -317,6 +317,8 @@ class ToolsController extends Controller
                 JsonLd::breadcrumbs($crumbs),
                 JsonLd::webApp($p['name'] ?? $t['name'], $url, $p ? $p['lead'] : $t['what'], $t['en']),
                 JsonLd::faq($faq),
+                // D482: the main page lists every kind of letter
+                ...($p ? [] : array_filter([JsonLd::itemList(array_map(fn ($s) => ['name' => \App\Support\Dorkhasto::PURPOSES[$s]['name'], 'url' => \App\Support\Dorkhasto::url($s)], \App\Support\Dorkhasto::slugs()), $t['name'])])),
             ],
         );
         Ads::allow();
@@ -346,11 +348,16 @@ class ToolsController extends Controller
         $alternates = $v ? ($v['alternates'] ?? []) : (\App\Support\ToolsEnglish::has($slug) ? ['en' => \App\Support\ToolsEnglish::url($slug)] : []);
         $card = 'images/og/tool-'.$slug.'.jpg';   // D377: each tool's own share picture (scripts/make-tool-og.cjs)
         $seo = new Seo(title: $en ? $v['title'].' | Hatpakha' : ($v['title'] ?? $title), description: $v['description'] ?? $description, canonical: $url, noindex: $noindex,
-            image: asset(is_file(public_path($card)) ? $card : 'images/og/card-learn.jpg'), lang: $en ? 'en' : 'bn', alternates: $alternates,
+            image: asset(is_file(public_path($card)) ? $card : 'images/og/card-learn.jpg'), lang: $en ? 'en' : 'bn', usa: $en, alternates: $alternates,
+            // D482: a Bengali tool page whose English page carries the English title keeps the Bengali part in a title over 60;
+            // a page with no English twin (one occasion, unit pair or exam) keeps both, or the English words would be in no title at all
+            oneLanguage: ! $en && isset($alternates['en']),
             jsonLd: array_values(array_filter([
                 JsonLd::breadcrumbs($crumbs),
                 JsonLd::webApp($v['h1'] ?? $t['name'], $url, $v['lead'] ?? $t['what'], $en ? $t['name'] : $t['en']),
                 $faq ? JsonLd::faq($faq) : null,
+                // D482: a tool's own page lists its pages (one per occasion, unit pair or exam)
+                $v ? null : JsonLd::itemList(array_map(fn ($l) => ['name' => $l[0], 'url' => $l[1]], \App\Support\ToolLandings::links($slug)), $t['name']),
             ])));
         Ads::allow();
 

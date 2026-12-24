@@ -30,7 +30,29 @@ class LinkedInPageTest extends TestCase
     protected function tearDown(): void
     {
         Carbon::setTestNow();
+        array_map(fn ($f) => @unlink($f), glob(public_path('media/cards/li-test-*.jpg')) ?: []);
+        array_map(fn ($d) => array_map('unlink', glob($d.'/*')) && rmdir($d), glob(storage_path(\App\Support\Studio::INBOX).'/*', GLOB_ONLYDIR) ?: []);
         parent::tearDown();
+    }
+
+    /** The day's fixed posts as the marketing plan really writes them, the cards given a drawn picture. */
+    private function planned(string $date): void
+    {
+        \App\Support\MarketingPlan::plan(Carbon::parse($date, 'Asia/Kolkata'));
+        @mkdir(public_path('media/cards'), 0775, true);
+        foreach (SocialPost::where('plan_key', 'like', $date.':%')->where('format', 'card')->get() as $s) {
+            file_put_contents(public_path($card = 'media/cards/li-test-'.$s->id.'.jpg'), 'jpg');
+            $s->forceFill(['media' => ['images' => [$card]]])->save();
+        }
+    }
+
+    private function linkedInAnswers(): void
+    {
+        Http::fake([
+            'api.linkedin.com/rest/images*' => Http::response(['value' => ['uploadUrl' => 'https://upload.linkedin.test/put', 'image' => 'urn:li:image:9']]),
+            'upload.linkedin.test/*' => Http::response([], 201),
+            'api.linkedin.com/rest/posts' => Http::response([], 201, ['x-restli-id' => 'urn:li:share:55']),
+        ]);
     }
 
     private function keys(bool $live = true): void
@@ -110,7 +132,7 @@ class LinkedInPageTest extends TestCase
         $draft->subject->forceFill(['status' => 'draft'])->saveQuietly();
         $old = $this->social();
         $old->forceFill(['created_at' => now()->subDays(9)])->save();
-        $this->assertNull(LinkedInPage::next(), 'No riddles, reels, unpublished pieces or posts older than a week');
+        $this->assertNull(LinkedInPage::next(), 'No riddle that is not today\'s (and none on a Tuesday), no reels, unpublished pieces or posts older than a week');
 
         $piece = $this->social();
         $this->assertSame($piece->id, LinkedInPage::next()?->id);
@@ -145,13 +167,120 @@ class LinkedInPageTest extends TestCase
         $this->assertFalse(LinkedInPage::expiringSoon());
     }
 
+    /** D481 (owner: "in LinkedIn, there is no post happening about games"). */
+    public function test_on_monday_the_days_riddle_card_goes_once_with_the_games_link_and_no_answer(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-07 10:40:00', 'Asia/Kolkata'));   // a Monday
+        $this->keys();
+        $this->signedIn();
+        $this->linkedInAnswers();
+        $this->planned('2026-12-06');
+        $this->planned('2026-12-07');
+        $piece = $this->social();
+        $piece->forceFill(['created_at' => now()->subDays(2)])->save();   // older than the riddle, and still it waits
+        $riddle = SocialPost::where('plan_key', '2026-12-07:riddle')->firstOrFail();
+        $answer = \App\Support\WordGame::riddle(Carbon::parse('2026-12-07', 'Asia/Kolkata'))['words'][0];
+        $this->assertSame('card', $riddle->format);
+        $this->assertStringContainsString('কাল সকালে', $riddle->texts['facebook'], 'The Facebook text promises an answer LinkedIn never gets');
+
+        $this->assertSame($riddle->id, LinkedInPage::next()?->id);
+        $this->assertNull(LinkedInPage::autoPost(), 'Off until the owner switches it on');
+        Setting::put(LinkedInPage::AUTO, '1');
+        $this->assertSame($riddle->id, LinkedInPage::autoPost()?->id);
+
+        $games = \App\Support\Url::to('/khela/dhadha');
+        Http::assertSent(fn ($r) => $r->url() === 'https://api.linkedin.com/rest/posts'
+            && $r['commentary'] === LinkedInPage::escape('আজকের ধাঁধা: '.$answer['clue'].' পারবেন?')
+            && $r['content']['article']['source'] === $games.'?utm_source=linkedin&utm_medium=social&utm_campaign=riddle&utm_content=sp'.$riddle->id
+            && $r['content']['article']['thumbnail'] === 'urn:li:image:9'
+            && ! str_contains($r['commentary'], 'কাল সকালে') && ! str_contains($r['commentary'], 'উত্তর') && ! str_contains($r['commentary'], $answer['answer']));
+        Http::assertSent(fn ($r) => $r->url() === 'https://upload.linkedin.test/put' && $r->body() === 'jpg');
+        $this->assertSame('urn:li:share:55', $riddle->fresh()->li_post_id);
+
+        // once: the next call sends a magazine post, never the riddle again, yesterday's riddle, a reel or the leaderboard
+        $this->assertSame($piece->id, LinkedInPage::autoPost()?->id);
+        $this->assertNull(LinkedInPage::autoPost());
+        $this->assertSame(2, SocialPost::whereNotNull('li_post_id')->count());
+    }
+
+    public function test_on_wednesday_the_word_goes_and_a_game_post_of_another_day_a_reel_or_the_board_never(): void
+    {
+        $this->keys();
+        $this->signedIn();
+        $this->linkedInAnswers();
+        Setting::put(LinkedInPage::AUTO, '1');
+        foreach (['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-11'] as $d) {   // Monday, Tuesday, Wednesday, Friday
+            $this->planned($d);
+        }
+        $monday = SocialPost::where('plan_key', '2026-12-07:riddle')->firstOrFail();
+        $tuesday = SocialPost::where('plan_key', '2026-12-08:riddle')->firstOrFail();
+        $word = SocialPost::where('plan_key', '2026-12-09:word')->firstOrFail();
+        $reel = SocialPost::where('kind', 'riddle')->where('format', 'reel')->firstOrFail();
+        $board = tap((new SocialPost)->forceFill(['kind' => 'board', 'format' => 'card', 'title' => 'এ সপ্তাহের সেরা তিন', 'slot_at' => Carbon::parse('2026-12-09 17:00', 'Asia/Kolkata')->utc(),
+            'texts' => ['facebook' => 'সেরা তিন', 'whatsapp' => 'সেরা তিন', 'link' => \App\Support\Url::to('/khela')]]))->save();
+
+        Carbon::setTestNow(Carbon::parse('2026-12-08 10:40:00', 'Asia/Kolkata'));   // Tuesday: not a game day
+        $this->assertNull(LinkedInPage::next(), 'Monday\'s riddle does not go a day late, and Tuesday\'s does not go at all');
+        $this->assertNotNull(LinkedInPage::postable($tuesday));
+        $this->assertFalse(LinkedInPage::publish($monday)[0], 'Not by hand either');
+
+        Carbon::setTestNow(Carbon::parse('2026-12-09 10:40:00', 'Asia/Kolkata'));   // Wednesday
+        $this->assertNotNull(LinkedInPage::postable($monday), 'A days-old "today\'s riddle" is refused');
+        $this->assertNotNull(LinkedInPage::postable($reel));
+        $this->assertNotNull(LinkedInPage::postable($board), 'The leaderboard names readers: it stays out');
+        $this->assertSame($word->id, LinkedInPage::autoPost()?->id);
+        Http::assertSent(fn ($r) => $r->url() === 'https://api.linkedin.com/rest/posts' && str_starts_with($r['commentary'], 'আজকের শব্দ: ')
+            && str_starts_with($r['content']['article']['source'], \App\Support\Url::to('/khela').'?utm_source=linkedin&utm_medium=social&utm_campaign=word'));
+        $this->assertNull(LinkedInPage::autoPost(), 'With no magazine post waiting, nothing else goes');
+
+        // a Monday with no riddle card (not planned, or already failed): a magazine post goes
+        Carbon::setTestNow(Carbon::parse('2026-12-14 10:40:00', 'Asia/Kolkata'));
+        $piece = $this->social();
+        $this->assertSame($piece->id, LinkedInPage::autoPost()?->id);
+        $this->assertSame([$word->id, $piece->id], SocialPost::whereNotNull('li_post_id')->orderBy('id')->pluck('id')->all());
+    }
+
+    /** D481: a sign-in that cannot be renewed used to stop the posts with nothing said anywhere. */
+    public function test_a_sign_in_that_cannot_be_renewed_is_recorded_and_shown_without_marking_a_post(): void
+    {
+        $this->keys();
+        Setting::put(LinkedInPage::AUTO, '1');
+        Setting::put(LinkedInPage::TOKEN, \Illuminate\Support\Facades\Crypt::encryptString((string) json_encode(['access' => 'li-token', 'expires_at' => now()->subDay()->getTimestamp(), 'refresh' => 'r-key', 'refresh_expires_at' => now()->addYear()->getTimestamp()])));
+        $revoked = true;
+        Http::fake(function ($r) use (&$revoked) {
+            return $revoked && str_contains($r->url(), 'accessToken') ? Http::response(['error' => 'invalid_grant', 'error_description' => 'The refresh token was revoked'], 400) : null;
+        });
+        $s = $this->social();
+        $this->assertTrue(LinkedInPage::ready(), 'By the dates it still looks connected');
+
+        $this->assertNull(LinkedInPage::autoPost());
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'rest/posts'));
+        $this->assertNull($s->fresh()->li_error, 'The post is not marked: it goes after the next sign-in');
+        $this->assertSame($s->id, LinkedInPage::next()?->id);
+        $log = \App\Models\AuditLog::where('action', 'marketing.linkedin_failed')->get();
+        $this->assertCount(1, $log);
+        $this->assertStringContainsString('The refresh token was revoked', $log[0]->meta['error']);
+        $this->assertSame('The refresh token was revoked', LinkedInPage::signInError());
+
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        Livewire::test(Marketing::class)->assertSee('LinkedIn-এর সাইন ইন নিজে থেকে নবায়ন হয়নি')->assertSee('The refresh token was revoked');
+
+        // a new sign-in clears it, and the same post goes
+        $revoked = false;
+        $this->signedIn();
+        $this->assertNull(LinkedInPage::signInError());
+        Http::fake(['api.linkedin.com/rest/posts' => Http::response([], 201, ['x-restli-id' => 'urn:li:share:8'])]);
+        $this->assertSame($s->id, LinkedInPage::autoPost()?->id);
+    }
+
     public function test_the_marketing_page_shows_linkedin_to_admins(): void
     {
         $this->keys();
         $this->actingAs(User::factory()->create(['role' => Role::Admin]));
         Livewire::test(Marketing::class)->assertSee('LinkedIn পেজে পোস্ট')->assertSee('LinkedIn-এ সাইন ইন করুন');
         $this->signedIn();
-        Livewire::test(Marketing::class)->assertSee('নিজে থেকে পোস্ট: বন্ধ')->call('toggleLinkedInAuto');
+        Livewire::test(Marketing::class)->assertSee('নিজে থেকে পোস্ট: বন্ধ')->assertSee('সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়')
+            ->assertDontSee('ধাঁধা, খেলা আর রিল LinkedIn-এ যায় না')->call('toggleLinkedInAuto');
         $this->assertTrue(LinkedInPage::auto());
     }
 }

@@ -39,7 +39,7 @@ class AlphabetPrintablesTest extends TestCase
             $html = $this->get($url)->assertOk()->getContent();
             $this->assertLessThanOrEqual(60, mb_strlen($title), $slug);
             $this->assertMatchesRegularExpression('/<html[^>]*lang="en"/', $html, $slug);
-            $this->assertStringContainsString('<title>'.e($title).' | হাতপাখা</title>', $html, $slug);
+            $this->assertStringContainsString('<title>'.e($this->titleEn($title)).'</title>', $html, $slug);
             $this->assertStringContainsString('<link rel="canonical" href="'.Url::to($url).'"', $html, $slug);
             $this->assertStringContainsString('"LearningResource"', $html, $slug);
             $this->assertStringContainsString('"BreadcrumbList"', $html, $slug);

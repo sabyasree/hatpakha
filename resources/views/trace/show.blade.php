@@ -58,7 +58,7 @@
     <article class="tl-page tr-page" data-tool="trace" lang="{{ $bn ? 'bn' : 'en' }}">
         @if ($bn) @include('tools.partials.bar', ['here' => 'bangla-handwriting-sheet']) @endif   {{-- the Bengali tools' bar sits inside the article (its CSS makes it full width from there) --}}
         <x-side-ad :wide="true" />
-        <x-tool.head :crumb-label="$bn ? 'ব্রেডক্রাম্ব' : 'Breadcrumb'" :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].($bn ? '' : (stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up.' : ''))" :lead-en="$p['leadEn'] ?? null">
+        <x-tool.head :crumb-label="$bn ? 'ব্রেডক্রাম্ব' : 'Breadcrumb'" :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].($bn ? '' : (stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up needed.' : ''))" :lead-en="$p['leadEn'] ?? null">
             {{-- UX review 2026-12-22: the way to the next sheet, seen before the tool (the same link is repeated after it) --}}
             <p class="tl-step">
                 @if ($letter)

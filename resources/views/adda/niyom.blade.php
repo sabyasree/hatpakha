@@ -38,6 +38,6 @@
             <li>সাইন ইন না করে জানাতে চাইলে, বা কথাটি আপনার নিজের সম্পর্কে হলে, যোগাযোগের পাতা থেকে সম্পাদককে লিখুন। কোন কথা, তার ঠিকানা (লিংক) আর আপত্তির কারণ লিখবেন।</li>
             <li>সম্পাদক প্রতিটি আপত্তি নিজে দেখেন, আর যত তাড়াতাড়ি সম্ভব ব্যবস্থা নেন।</li>
         </ul>
-        <a href="{{ Url::to('/contact') }}" class="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-navy px-6 font-bold text-white sm:w-fit">সম্পাদককে লিখুন</a>
+        <a href="{{ Url::to('/contact-us') }}" class="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-navy px-6 font-bold text-white sm:w-fit">সম্পাদককে লিখুন</a>
     </section>
 </x-layouts.app>

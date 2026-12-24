@@ -3328,6 +3328,10 @@
     "LinkedIn এখনও যুক্ত নয়": "LinkedIn is not connected yet",
     "একবার LinkedIn-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা পেজের অ্যাডমিন)। তারপর মার্কেটিং টিম পেজে পোস্ট দিতে পারবে।": "Sign in to LinkedIn once and allow it (with the account that is an admin of the Hatpakha page). Then the marketing team can post on the page.",
     "সোম থেকে শুক্র সকাল ১০টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ধাঁধা, খেলা আর রিল LinkedIn-এ যায় না।": "One post Monday to Friday at 10:40 am: a new piece, an issue, a writer spotlight or an announcement. Riddles, games and reels do not go to LinkedIn.",
+    "সোম থেকে শুক্র সকাল ১০টা ৪০-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়; অন্য দিন পত্রিকার পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। সেরাদের তালিকা আর রিল LinkedIn-এ যায় না।": "One post Monday to Friday at 10:40 am. On Monday that day's riddle goes and on Wednesday that day's word game; on other days a magazine post: a new piece, an issue, a writer spotlight or an announcement. The leaderboard and reels do not go to LinkedIn.",
+    "সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়, ছবি আর খেলার লিংক সহ; অন্য দিন পত্রিকার পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হয়ে তার নিজে থেকে পোস্ট চালু থাকলে এটা সরে দাঁড়ায়; তখন Buffer থেকে LinkedIn সরিয়ে দিন।": "One post Monday to Friday at 10:42am. On Monday that day's riddle goes and on Wednesday that day's word game, with the picture and the games link; on other days a magazine post, the Facebook text with the piece's link last. While LinkedIn is connected directly and its own automatic posting is on, this stands aside; then remove LinkedIn from Buffer.",
+    "LinkedIn-এর সাইন ইন নিজে থেকে নবায়ন হয়নি; পোস্ট থেমে আছে বা থেমে যাবে। আবার সাইন ইন করুন।": "The LinkedIn sign-in could not be renewed by itself; posting has stopped or will stop. Sign in again.",
+    "খেলার পোস্ট শুধু তার নিজের দিনে LinkedIn-এ যায় (সোমবার ধাঁধা, বুধবার শব্দ)": "A game post goes to LinkedIn only on its own day (Monday the riddle, Wednesday the word)",
     "এখন কিছু নেই": "Nothing right now",
     "শেষ পোস্ট": "Last post",
     "সাইন ইনের মেয়াদ": "Sign-in valid until",
@@ -4070,5 +4074,10 @@
     "আগে বাছাই হয়েছিল; বদলটুকু সম্পাদক দেখছেন, প্রকাশের দিন ই-মেলে জানাব।": "Selected earlier; the editor is looking at your change and will tell you the publication day by e-mail.",
     "বাছাই হওয়া লেখা আবার জমা পড়ার প্রাপ্তি": "Receipt: a selected piece sent again",
     "বাছাই হওয়া লেখা লেখক ফিরিয়ে নিয়ে বদলে আবার পাঠালে": "When a writer takes a selected piece back, changes it and sends it again",
-    "বাছাই হওয়া লেখা আবার পাওয়া গেছে": "A selected piece received again"
+    "বাছাই হওয়া লেখা আবার পাওয়া গেছে": "A selected piece received again",
+    "ছাপার আগের বাক্স থেকে": "From the box before a print",
+    "ছাপার আগের ই-মেল বাক্স": "The e-mail box before a print",
+    "বাক্স দেখানো হয়েছে (৭ দিন · ৩০ দিন)": "Box shown (7 days · 30 days)",
+    "বাক্সে ই-মেল দেওয়া (৭ দিন · ৩০ দিন)": "E-mail given in the box (7 days · 30 days)",
+    "ই-মেল না দিয়ে ছাপা (৭ দিন · ৩০ দিন)": "Printed without an e-mail (7 days · 30 days)"
 }

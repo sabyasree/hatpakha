@@ -39,7 +39,14 @@ class TracingSheetsController extends Controller
             default => [],
         };
 
-        return $this->page($p, $url, $crumbs, TracingSheets::forScript($slug), $bn, $alternates);
+        // D482: the two hubs list their pages (a page per letter, a page per number), in the order shown
+        $list = match ($slug) {
+            TracingSheets::ALPHABET => array_map(fn ($l) => ['name' => 'Letter '.strtoupper($l).' tracing worksheet', 'url' => TracingSheets::url(TracingSheets::letterSlug($l))], TracingSheets::letters()),
+            TracingSheets::NUMBERS => array_map(fn ($n) => ['name' => 'Number '.$n.' worksheet', 'url' => TracingSheets::url(TracingSheets::numberSlug($n))], range(1, 10)),
+            default => [],
+        };
+
+        return $this->page($p, $url, $crumbs, TracingSheets::forScript($slug), $bn, $alternates, $list);
     }
 
     public function letter(string $letter)
@@ -63,11 +70,11 @@ class TracingSheetsController extends Controller
         return $this->page($p, $url, $crumbs, TracingSheets::forScript(TracingSheets::NUMBERS, null, $number), false);
     }
 
-    private function page(array $p, string $url, array $crumbs, array $script, bool $bn, array $alternates = [])
+    private function page(array $p, string $url, array $crumbs, array $script, bool $bn, array $alternates = [], array $list = [])
     {
         $seo = new Seo(title: $p['title'], description: $p['description'], canonical: $url, usa: ! $bn, lang: $bn ? 'bn' : 'en',
             image: \App\Support\KidsPreviews::share(trim((string) parse_url($url, PHP_URL_PATH), '/')) ?? asset($bn ? 'images/og/card-learn.jpg' : 'images/og/card-english.jpg'), alternates: $alternates,   // the picture of this page's own sheet, when it has been made
-            jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::learningResource($p['h1'], $url, $p['teaches'], $p['description'], $bn ? 'bn' : 'en'), JsonLd::faq($p['faq'])]);
+            jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::learningResource($p['h1'], $url, $p['teaches'], $p['description'], $bn ? 'bn' : 'en'), JsonLd::faq($p['faq']), ...array_filter([JsonLd::itemList($list, $p['h1'])])]);
         if (! $bn) {   // English pages: English labels and the English footer
             app()->setLocale('en');
             request()->attributes->set('hp.usa-footer', true);

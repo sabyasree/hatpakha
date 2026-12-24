@@ -159,7 +159,13 @@ final class WriterHome
      */
     public static function story(Author $author): array
     {
-        return Cache::remember(self::key($author->id), 86400, fn () => self::build($author));
+        $story = Cache::remember(self::key($author->id), 86400, fn () => self::build($author));
+        // D482: the cache keeps paths; the host is this request's
+        foreach (['events', 'issues'] as $k) {
+            $story[$k] = array_map(fn (array $e) => ['url' => filled($e['url'] ?? null) ? Url::here((string) $e['url']) : null] + $e, $story[$k]);
+        }
+
+        return $story;
     }
 
     private static function build(Author $author): array
@@ -167,7 +173,7 @@ final class WriterHome
         $pieces = Post::published()->whereHas('authors', fn ($q) => $q->whereKey($author->id))
             ->orderBy('published_at')->orderBy('id')->get(['posts.id', 'posts.title', 'posts.slug', 'posts.published_at', 'posts.issue_id', 'posts.readers_choice']);
         $events = [];
-        $url = fn (Post $p) => $p->url();
+        $url = fn (Post $p) => Url::path($p->url());
         if ($first = $pieces->first()) {
             $events[] = ['at' => $first->published_at->toDateString(), 'kind' => 'start', 'text' => 'হাতপাখায় প্রথম লেখা ছাপা হল', 'title' => (string) $first->title, 'url' => $url($first)];
             foreach (self::PIECES as $n) {
@@ -204,7 +210,7 @@ final class WriterHome
 
         $issueIds = $pieces->pluck('issue_id')->filter()->unique()->all();
         $issues = $issueIds ? Issue::live()->whereIn('id', $issueIds)->orderByDesc('published_at')->get()
-            ->map(fn (Issue $i) => ['title' => (string) $i->title, 'url' => $i->url(), 'at' => optional($i->published_at)->format('Y-m'),
+            ->map(fn (Issue $i) => ['title' => (string) $i->title, 'url' => Url::path($i->url()), 'at' => optional($i->published_at)->format('Y-m'),
                 'n' => $pieces->where('issue_id', $i->id)->count()])->values()->all() : [];
 
         return ['events' => $events, 'issues' => $issues, 'count' => $pieces->count(), 'first' => $first ? $first->published_at->toDateString() : null];

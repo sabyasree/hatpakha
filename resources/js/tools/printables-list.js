@@ -3,11 +3,11 @@
 //    action and the page's address are sent: no cookie, nothing about the visitor. Staff and programs are not counted.
 // 2. The key from a pack's or the library's link is kept in this browser's own storage (no cookie), so a coloring
 //    category shows "Open the full pack" instead of the e-mail form on a later visit.
-// 3. The small e-mail card on printable pages stays hidden until the visitor has printed or downloaded; it is shown in
+// 3. (D480: a box asks for an e-mail BEFORE a print or download, with "No thanks"; see wireGate below.) The small e-mail card stays hidden until the visitor has printed or downloaded; it is shown in
 //    its place in the page after the print window closes, and one line beside the Print button says so. Never a popup,
 //    never before the print, never on paper.
 const KEY = 'hp.pl.k';
-const ACTIONS = ['print', 'download', 'zip', 'pack_ask', 'pack_open', 'join'];
+const ACTIONS = ['print', 'download', 'zip', 'pack_ask', 'pack_open', 'join', 'gate', 'gate_skip'];
 
 export const pathOk = (path) => path.length <= 120 && /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/){0,4}$/.test(path);
 
@@ -68,14 +68,114 @@ const hint = (doc = document) => {
     line.append(a);
     row.insertAdjacentElement('afterend', line);
 };
-const show = () => { if (card) card.hidden = false; if (card || packBox) hint(); };
+// D480: a visitor who was asked in the box before the print is not asked again by the card after it
+const show = () => { if (card && gateAnswered()) return; if (card) card.hidden = false; if (card || packBox) hint(); };
 
 /** What tools.js calls from used(): a download shows the card at once, a print after the print window has closed. */
 export function after(action) {
     if (action === 'download') show();
 }
 
+// ---------- D480: the box before a print or download ----------
+// The press on a page's own Print or Download button is held, the box asks for an e-mail, and either answer ("Sign up
+// and print" or "No thanks, just print") lets the same press go on. Closing the box (× or Esc) cancels the press.
+// Never asked again in a browser that gave an address (GATE) or holds a pack's key; after "No thanks", not again in
+// this visit (sessionStorage). Staff and programs are never asked. If the form cannot be sent, the print still goes on.
+const GATE = 'hp.pl.gate';
+const flag = (box, set) => { try { if (set) box.setItem(GATE, '1'); return box.getItem(GATE) === '1'; } catch (e) { return false; } };
+let passedNow = false;   // private windows keep nothing: the answer still holds until the page is left
+export const gateAnswered = (win = window) => passedNow || !!savedKey() || flag(win.localStorage) || flag(win.sessionStorage);
+
+/** Is this the page's own Print or Download button? By its class or its data-…-print / data-…-download name; a label inside one is not. */
+export const printish = (el) => {
+    if (!el || el.closest('[data-pl-gate], [data-pl-pack], [data-pl-join]') || el.classList.contains('fl-guess-btn')) return null;
+    for (const a of el.attributes) {
+        const m = /^data-(?:[a-z]+-)?(print|download)(?:-[a-z]+)*$/.exec(a.name);
+        if (m && !/-(?:label|copy)$/.test(a.name)) return m[1];
+        if (a.name === 'data-inv-save') return 'download';   // the invitation card's own download button
+    }
+    // the class alone: a Print button drawn as the page's main button, never a Share button that borrows its look
+    return el.classList.contains('tl-print') && ![...el.attributes].some((x) => /-share$/.test(x.name)) ? 'print' : null;
+};
+
+function wireGate(doc, win = window) {
+    const box = doc.querySelector('dialog[data-pl-gate]');
+    if (!box || typeof box.showModal !== 'function') return;
+    const form = box.querySelector('form.pl-form');
+    const send = form.querySelector('.pl-send');
+    const skip = box.querySelector('[data-pl-gate-skip]');
+    const error = box.querySelector('[data-pl-gate-error]');
+    let words = {};
+    try { words = JSON.parse(box.dataset.words); } catch (e) { /* the page's own wording stays */ }
+    form.dataset.waited = '1';   // app.js would send the form again once the human check is ready: the wait is done here
+    let held = null;
+    let letThrough = false;
+    const go = () => {
+        const el = held;
+        held = null;
+        if (box.open) box.close();
+        if (!el) return;
+        letThrough = true;
+        try { el.click(); } finally { letThrough = false; }
+    };
+    doc.addEventListener('click', (e) => {
+        if (letThrough || win.hpBot || win.hpStaff || gateAnswered(win)) return;
+        const el = e.target.closest?.('button, a, [role="button"]');
+        const verb = printish(el);
+        if (!verb) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        held = el;
+        if (words.go) { send.textContent = words.go[verb]; skip.textContent = words.skip[verb]; }
+        if (words.h) box.querySelector('h2').textContent = words.h[verb];
+        error.hidden = true;
+        box.showModal();
+        count('gate');
+    }, true);
+    box.addEventListener('close', () => { held = null; });
+    skip.addEventListener('click', () => {
+        passedNow = true;
+        flag(win.sessionStorage, true);
+        count('gate_skip');
+        go();
+    });
+    const fail = (text) => { error.textContent = text; error.hidden = false; try { win.turnstile?.reset(); } catch (e) { /* no check on this page */ } };
+    /** The human check is often invisible and takes a second: wait for its answer when the widget is there. */
+    const checked = async () => {
+        if (!form.querySelector('.cf-turnstile-lazy')?.childElementCount) return;
+        for (let i = 0; i < 40 && !form.querySelector('[name="cf-turnstile-response"]')?.value; i++) await new Promise((r) => setTimeout(r, 250));
+    };
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        busy = true;
+        error.hidden = true;
+        const label = send.textContent;
+        send.disabled = true;
+        if (words.wait) send.textContent = words.wait;
+        let answer = null;
+        try {
+            await checked();
+            const token = form.querySelector('[name="_token"]');
+            if (!token.value) token.value = (await (await fetch('/csrf-token', { credentials: 'same-origin', headers: { Accept: 'application/json' } })).json()).token || '';
+            const r = await fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token.value }, body: new FormData(form) });
+            answer = r.status === 422 ? await r.json() : { ok: r.ok, down: !r.ok };
+        } catch (x) {
+            answer = { down: true };   // our fault, not the visitor's: the print goes on
+        }
+        busy = false;
+        send.disabled = false;
+        send.textContent = label;
+        if (answer.error) { fail(answer.error); form.querySelector('.pl-input').focus(); return; }
+        passedNow = true;
+        if (answer.ok) flag(win.localStorage, true); else flag(win.sessionStorage, true);
+        go();
+    });
+}
+
 export function wire(doc = document) {
+    wireGate(doc);
     const own = doc.querySelector('[data-pl-token]')?.dataset.plToken;
     if (own && /^[A-Za-z0-9]{40}$/.test(own)) keep(own);
     const key = savedKey();
