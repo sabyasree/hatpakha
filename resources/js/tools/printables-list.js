@@ -92,8 +92,10 @@ export const printish = (el) => {
     for (const a of el.attributes) {
         const m = /^data-(?:[a-z]+-)?(print|download)(?:-[a-z]+)*$/.exec(a.name);
         if (m && !/-(?:label|copy)$/.test(a.name)) return m[1];
+        if (a.name === 'data-inv-save') return 'download';   // the invitation card's own download button
     }
-    return el.classList.contains('tl-print') ? 'print' : null;
+    // the class alone: a Print button drawn as the page's main button, never a Share button that borrows its look
+    return el.classList.contains('tl-print') && ![...el.attributes].some((x) => /-share$/.test(x.name)) ? 'print' : null;
 };
 
 function wireGate(doc, win = window) {
@@ -125,6 +127,7 @@ function wireGate(doc, win = window) {
         e.stopImmediatePropagation();
         held = el;
         if (words.go) { send.textContent = words.go[verb]; skip.textContent = words.skip[verb]; }
+        if (words.h) box.querySelector('h2').textContent = words.h[verb];
         error.hidden = true;
         box.showModal();
         count('gate');

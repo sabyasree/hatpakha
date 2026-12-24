@@ -64,11 +64,11 @@ final class PrintablesList
     public static function gateWords(string $lang): array
     {
         return self::bn($lang) ? [
-            'h' => 'ছাপার আগে: নতুন ছাপার পাতার খবর ই-মেলে চান?', 'p' => 'মাসে মোটামুটি দু’বার: নতুন লেখার পাতা, চার্ট আর রং করার ছবি। বিনামূল্যে।',
+            'h' => ['print' => 'ছাপার আগে: নতুন ছাপার পাতার খবর ই-মেলে চান?', 'download' => 'নামানোর আগে: নতুন ছাপার পাতার খবর ই-মেলে চান?'], 'p' => 'মাসে মোটামুটি দু’বার: নতুন লেখার পাতা, চার্ট আর রং করার ছবি। বিনামূল্যে।',
             'go' => ['print' => 'যোগ দিয়ে ছাপুন', 'download' => 'যোগ দিয়ে নামান'], 'skip' => ['print' => 'না, শুধু ছাপব', 'download' => 'না, শুধু নামাব'],
             'close' => 'বন্ধ করুন', 'wait' => 'একটু অপেক্ষা করুন…', 'error' => 'পাঠানো গেল না। আবার চেষ্টা করুন।',
         ] : [
-            'h' => 'Before you print: want new free printables by e-mail?', 'p' => 'About twice a month: new worksheets, charts and coloring pages. Free.',
+            'h' => ['print' => 'Before you print: want new free printables by e-mail?', 'download' => 'Before you download: want new free printables by e-mail?'], 'p' => 'About twice a month: new worksheets, charts and coloring pages. Free.',
             'go' => ['print' => 'Sign up and print', 'download' => 'Sign up and download'], 'skip' => ['print' => 'No thanks, just print', 'download' => 'No thanks, just download'],
             'close' => 'Close', 'wait' => 'One moment…', 'error' => 'That did not go through. Please try again.',
         ];

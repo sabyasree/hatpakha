@@ -640,6 +640,12 @@ class PrintablesListTest extends TestCase
         $this->assertTrue(PrintablesList::count('gate_skip', '/printable-calendar/'));
         $this->assertSame([1, 1], [PrintablesList::sum('gate', 7), PrintablesList::sum('gate_skip', 7)]);
 
+        // the four Bengali tools that end in a printed sheet ask too, in Bengali; the other Bengali tools do not
+        $card = $this->get('/bangla-invitation-card/')->assertOk()->getContent();
+        $this->assertStringContainsString('<dialog class="pl-gate" lang="bn"', $card);
+        $this->assertStringContainsString('data-pl-gate-skip>না, শুধু ছাপব</button>', $card);
+        $this->assertStringNotContainsString('pl-gate', $this->get('/bijoy-converter/')->assertOk()->getContent());
+
         // Bengali page: Bengali words
         $bn = PrintablesList::gateWords('bn');
         $this->assertSame(['না, শুধু ছাপব', 'যোগ দিয়ে নামান'], [$bn['skip']['print'], $bn['go']['download']]);
