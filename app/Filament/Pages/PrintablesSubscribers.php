@@ -51,6 +51,9 @@ class PrintablesSubscribers extends Page
             'packs' => [
                 'ask7' => PrintablesList::sum('pack_ask', 7), 'open7' => PrintablesList::sum('pack_open', 7), 'join7' => PrintablesList::sum('join', 7),
                 'ask30' => PrintablesList::sum('pack_ask', 30), 'open30' => PrintablesList::sum('pack_open', 30), 'join30' => PrintablesList::sum('join', 30),
+                // D480: the box before a print: shown, answered with an address, passed with "No thanks"
+                'gate7' => PrintablesList::sum('gate', 7), 'gateJoin7' => PrintablesList::sum('gate_join', 7), 'gateSkip7' => PrintablesList::sum('gate_skip', 7),
+                'gate30' => PrintablesList::sum('gate', 30), 'gateJoin30' => PrintablesList::sum('gate_join', 30), 'gateSkip30' => PrintablesList::sum('gate_skip', 30),
             ],
             'families' => PrintablesList::byFamily(30),   // D471
             'postal' => filled(config('mail.postal_address')),

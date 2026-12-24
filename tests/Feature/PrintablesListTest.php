@@ -607,4 +607,41 @@ class PrintablesListTest extends TestCase
         $by = PrintablesList::byFamily(30);
         $this->assertSame([['asked' => 0, 'opened' => 2], ['asked' => 1, 'opened' => 1], ['asked' => 1, 'opened' => 0], ['asked' => 1, 'opened' => 0]], [$by['coloring'], $by['tracing'], $by['worksheets'], $by['puzzles']]);
     }
+
+    /** D480: the box shown before a print or download: on every printable page, answered on the page, with a way past it. */
+    public function test_the_box_before_a_print_asks_for_an_address_and_never_stops_the_print(): void
+    {
+        Notification::fake();
+        foreach (['/printable-calendar/', '/addition-worksheets/', '/alphabet-tracing-worksheets/'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, '<dialog class="pl-gate"'), $path);
+            $this->assertStringContainsString('name="kind" value="gate"', $html, $path);
+            $this->assertStringContainsString('data-pl-gate-skip>No thanks, just print</button>', $html, $path);   // nobody is stopped: "no sign-up" stays true
+            $this->assertStringContainsString(e(PrintablesList::consent('en', 'gate')), $html, $path);
+        }
+        $this->assertStringNotContainsString('pl-gate', $this->get('/')->getContent());   // the magazine's pages have no such box
+
+        // an address: saved as from the box, one mail to confirm, counted; the answer is JSON so the page stays and the print follows
+        $this->postJson('/printables/list/', ['email' => 'Dad@Example.com', 'kind' => 'gate', 'lang' => 'en', 'role' => 'parent', 'path' => '/printable-calendar/'])
+            ->assertOk()->assertExactJson(['ok' => true]);
+        $s = PrintableSubscriber::where('email', 'dad@example.com')->firstOrFail();
+        $this->assertSame(['unconfirmed', 'gate', '/printable-calendar/', 'parent', PrintablesList::consent('en', 'gate')], [$s->status, $s->source_kind, $s->source_path, $s->role, $s->consent_text]);
+        Notification::assertSentOnDemandTimes(\App\Notifications\PrintablesLink::class, 1);
+        $this->assertSame([1, 0], [PrintablesList::sum('gate_join', 7), PrintablesList::sum('join', 7)]);
+
+        // a wrong address: said on the page, nothing saved; the spam trap gets the same "ok" and nothing is saved
+        $this->postJson('/printables/list/', ['email' => 'not-an-address', 'kind' => 'gate', 'lang' => 'en', 'path' => '/printable-calendar/'])
+            ->assertStatus(422)->assertExactJson(['error' => 'That e-mail address does not look right.']);
+        $this->postJson('/printables/list/', ['email' => 'bot@example.com', 'kind' => 'gate', 'lang' => 'en', 'website' => 'x', 'path' => '/printable-calendar/'])->assertOk()->assertExactJson(['ok' => true]);
+        $this->assertSame(1, PrintableSubscriber::count());
+
+        // the counter takes the box's own totals
+        $this->assertTrue(PrintablesList::count('gate', '/printable-calendar/'));
+        $this->assertTrue(PrintablesList::count('gate_skip', '/printable-calendar/'));
+        $this->assertSame([1, 1], [PrintablesList::sum('gate', 7), PrintablesList::sum('gate_skip', 7)]);
+
+        // Bengali page: Bengali words
+        $bn = PrintablesList::gateWords('bn');
+        $this->assertSame(['না, শুধু ছাপব', 'যোগ দিয়ে নামান'], [$bn['skip']['print'], $bn['go']['download']]);
+    }
 }

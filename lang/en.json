@@ -4070,5 +4070,10 @@
     "আগে বাছাই হয়েছিল; বদলটুকু সম্পাদক দেখছেন, প্রকাশের দিন ই-মেলে জানাব।": "Selected earlier; the editor is looking at your change and will tell you the publication day by e-mail.",
     "বাছাই হওয়া লেখা আবার জমা পড়ার প্রাপ্তি": "Receipt: a selected piece sent again",
     "বাছাই হওয়া লেখা লেখক ফিরিয়ে নিয়ে বদলে আবার পাঠালে": "When a writer takes a selected piece back, changes it and sends it again",
-    "বাছাই হওয়া লেখা আবার পাওয়া গেছে": "A selected piece received again"
+    "বাছাই হওয়া লেখা আবার পাওয়া গেছে": "A selected piece received again",
+    "ছাপার আগের বাক্স থেকে": "From the box before a print",
+    "ছাপার আগের ই-মেল বাক্স": "The e-mail box before a print",
+    "বাক্স দেখানো হয়েছে (৭ দিন · ৩০ দিন)": "Box shown (7 days · 30 days)",
+    "বাক্সে ই-মেল দেওয়া (৭ দিন · ৩০ দিন)": "E-mail given in the box (7 days · 30 days)",
+    "ই-মেল না দিয়ে ছাপা (৭ দিন · ৩০ দিন)": "Printed without an e-mail (7 days · 30 days)"
 }

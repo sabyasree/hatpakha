@@ -30,7 +30,9 @@ class PrintablesListController extends Controller
     public function ask(Request $request)
     {
         $text = fn (string $key): ?string => is_string($request->input($key)) ? $request->input($key) : null;   // never an array
-        $kind = $request->input('kind') === 'pack' ? 'pack' : 'card';
+        $kind = in_array($request->input('kind'), ['pack', 'gate'], true) ? $request->input('kind') : 'card';
+        // D480: the box shown before a print sends the form from the page and reads the answer as JSON: no page change, the print follows
+        $json = $kind === 'gate' && $request->expectsJson();
         $lang = PrintablesList::lang($text('lang'));
         $bn = PrintablesList::bn($lang);
         $anchor = $kind === 'pack' ? 'pack' : 'pl-join';
@@ -38,15 +40,24 @@ class PrintablesListController extends Controller
             $bn ? ['email.required' => 'ই-মেল ঠিকানা দিন।', 'email.email' => 'ই-মেল ঠিকানাটি ঠিক নেই।', 'email.max' => 'ই-মেল ঠিকানাটি ঠিক নেই।']
                 : ['email.required' => 'Please enter your e-mail address.', 'email.email' => 'That e-mail address does not look right.', 'email.max' => 'That e-mail address does not look right.']);
         if ($v->fails()) {
+            if ($json) {
+                return response()->json(['error' => $v->errors()->first('email')], 422);
+            }
+
             return back()->withErrors($v, 'printables')->withInput($request->only('email', 'role'))->withFragment($anchor);
         }
-        $done = back()->with('printables_list', PrintablesList::answer($lang, (string) $v->validated()['email']))->withFragment($anchor);
+        $done = $json ? response()->json(['ok' => true])
+            : back()->with('printables_list', PrintablesList::answer($lang, (string) $v->validated()['email']))->withFragment($anchor);
 
         // Spam trap: real people never fill the hidden field.
         if (filled($request->input('website'))) {
             return $done;
         }
         if (! Turnstile::passes($request->input('cf-turnstile-response'), $request->ip(), 'newsletter')) {
+            if ($json) {
+                return response()->json(['error' => $bn ? 'যাচাই হয়নি, আবার চেষ্টা করুন।' : 'The check did not pass. Please try again.'], 422);
+            }
+
             return back()->withErrors(['email' => $bn ? 'যাচাই হয়নি, আবার চেষ্টা করুন।' : 'The check did not pass. Please try again.'], 'printables')
                 ->withInput($request->only('email', 'role'))->withFragment($anchor);
         }
@@ -56,7 +67,7 @@ class PrintablesListController extends Controller
         $path = PrintablesList::path($text('path'));
         PrintablesList::ask((string) $v->validated()['email'], $lang, $text('role'), $kind, $path, $kind === 'pack' ? $pack : null);
         if ($path !== null) {
-            PrintablesList::count($kind === 'pack' ? 'pack_ask' : 'join', $path);
+            PrintablesList::count(['pack' => 'pack_ask', 'gate' => 'gate_join'][$kind] ?? 'join', $path);
         }
 
         return $done;

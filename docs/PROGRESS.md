@@ -757,3 +757,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] Owner: after release, open the piece that was sent again on 16 December from আজকের কাজ (first line) and press "আগের সিদ্ধান্ত বহাল রাখুন" (its day has passed, so the next free time is offered), or "মনোনীত" to choose another day; read the new letter in /desk → ই-মেলের নমুনা ("বাছাই হওয়া লেখা আবার জমা পড়ার প্রাপ্তি")
 - [ ] D478 next: a native reading of the new Bengali wording (the letter, the take-back box, the desk line); UX look at the take-back box on a phone
 - [x] Editor's notes: "আবার লিখুন" on each note, waiting or shown (D479).
+- [x] D480 (2026-12-24): the e-mail box before a print or download on printable pages, with "No thanks, just print"; totals in /desk.
+- [ ] D480 next: after two weeks, read the box's totals in /desk (shown, e-mail given, passed) and the prints per page against the weeks before.

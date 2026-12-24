@@ -186,6 +186,10 @@
         @if (request()->attributes->get('hp.pl-join'))
             @include('printables.partials.join-card', ['plLang' => request()->attributes->get('hp.pl-join')])
         @endif
+        {{-- D480: the box a printable page shows before a print or download (asked for by printables.partials.gate-ask) --}}
+        @if (request()->attributes->get('hp.pl-gate'))
+            @include('printables.partials.gate', ['plLang' => request()->attributes->get('hp.pl-gate')])
+        @endif
         @if ($hpPage)
             @if ($hpPage['ask'])
                 @include('partials.page-helpful', ['en' => str_starts_with((string) $seo->lang, 'en')])
