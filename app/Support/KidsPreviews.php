@@ -30,7 +30,7 @@ final class KidsPreviews
         foreach (TracingSheets::pages() as $p) {
             $out[$p['slug']] = ['family' => 'trace', 'name' => self::heading(TracingSheets::class, $p['slug'], $p['title']), 'line' => $p['blurb'], 'pin' => in_array($p['slug'], $sets, true) && $p['slug'] !== TracingSheets::BENGALI_BN, 'from' => [], 'lang' => $p['slug'] === TracingSheets::BENGALI_BN ? 'bn' : 'en'];
         }
-        foreach ([[ChartMakers::class, 'chart'], [KidsLearning::class, 'learn'], [DotsAndDays::class, 'dots']] as [$class, $family]) {
+        foreach ([[ChartMakers::class, 'chart'], [KidsLearning::class, 'learn'], [KidsPlay::class, 'play'], [DotsAndDays::class, 'dots']] as [$class, $family]) {
             foreach ($class::pages() as $p) {
                 $out[$p['slug']] = ['family' => $family, 'name' => self::heading($class, $p['slug'], $p['title']), 'line' => $p['blurb'], 'pin' => true, 'from' => [], 'lang' => 'en'];
             }

@@ -5,7 +5,7 @@
      marked data-ln-k; the JSON block holds the page's fixed data and nothing from a reader. Ads come only after the tool
      and its controls (D379). --}}
 @php
-    $K = \App\Support\KidsLearning::class;
+    $K = $catalogue ?? \App\Support\KidsLearning::class;   // the print-and-play pages (App\Support\KidsPlay, D483) use this view with their own catalogue
     $P = \App\Support\Printables::class;
     $family = $K::family($slug);
     $url = $K::url($slug);
@@ -28,7 +28,7 @@
 
         <x-tool.bench id="tool">
             <x-slot:desk>
-                <x-tool.mat :label="'Preview of the '.($family === 'math' ? 'worksheet' : 'form')">
+                <x-tool.mat :label="'Preview of the '.($family === 'forms' ? 'form' : ($family === 'play' ? 'sheet' : 'worksheet'))">
                     <div class="pk-desk">
                         <div class="pk-stack ln-stack" data-ln-box style="aspect-ratio: 192 / 254; --pk-ar: .756">
                             <div class="tl-front tl-paper pk-sheet" data-ln-preview></div>
@@ -109,7 +109,7 @@
             @php($n++)
             <x-tool.section :n="$n" title="Paper">
                 <x-tool.segmented name="ln-paper" label="Paper" :options="['letter' => 'Letter', 'a4' => 'A4']" :value="$p['country'] === 'in' ? 'a4' : 'letter'" hint="Letter for the USA and Canada, A4 for India and most other countries." />
-                <x-tool.privacy>{{ $family === 'math' ? 'Nothing to type and nothing is sent to us: the sheets are made in this browser.' : 'What you type stays in this browser. It is never sent to us or saved on our server.' }}</x-tool.privacy>
+                <x-tool.privacy>{{ $family === 'math' ? 'Nothing to type and nothing is sent to us: the sheets are made in this browser.' : ($family === 'play' ? 'Nothing is sent to us: the sheets are made in this browser, and a title you type stays in it.' : 'What you type stays in this browser. It is never sent to us or saved on our server.') }}</x-tool.privacy>
                 @if ($random)
                     <x-tool.more-actions>
                         <button type="button" class="tl-textbtn" data-ln-new>New sheet</button>
@@ -189,7 +189,7 @@
             @endforeach
         </ul>
 
-        <x-tool.steps :steps="[[null, $p['steps']]]" heading="How to print it" />
+        <x-tool.steps :steps="[[null, $p['steps']]]" :heading="$family === 'play' ? 'How to make it' : 'How to print it'" />
 
         @isset($p['script']['bank'])
             {{-- the remarks themselves, as text on the page: the same sentences the sheet prints --}}
@@ -217,13 +217,13 @@
 
         <x-tool.faq :faq="$p['faq']" heading="Questions and answers" />
 
-        <h2 class="tl-h2" id="more">{{ $family === 'math' ? 'More worksheets and forms' : 'More forms and worksheets' }}</h2>
+        <h2 class="tl-h2" id="more">{{ $family === 'play' ? 'More to print and play' : ($family === 'math' ? 'More worksheets and forms' : 'More forms and worksheets') }}</h2>
         <ul class="tl-tiles">
             @foreach ($related as $o)
                 <li><a href="{{ $K::url($o['slug']) }}" class="tl-tile"><span class="pk-pic ln-pic" aria-hidden="true">{!! $K::thumb($o['thumb']) !!}</span><span><b>{{ $o['short'] }}</b><span>{{ $o['blurb'] }}</span></span></a></li>
             @endforeach
         </ul>
         <a href="{{ $P::url() }}" class="tl-all">See all free printables →</a>
-        @include('printables.partials.about', ['plNoJoin' => true])
+        @include('printables.partials.about', ['plNoJoin' => $K::packFor($slug) !== null])   {{-- a page with no pack of its own gets the list's small card (D469) --}}
     </article>
 </x-layouts.app>
