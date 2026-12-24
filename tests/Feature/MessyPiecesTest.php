@@ -131,6 +131,23 @@ class MessyPiecesTest extends TestCase
                 }
             }
         }
+        // D478: "আগের সিদ্ধান্ত বহাল রাখুন" opens for every awkward piece that was selected earlier and sent again,
+        // with or without the text that had been selected kept in the history
+        foreach ($this->pieces() as $label => [$fields, $edits, $account]) {
+            if (! $account) {
+                continue;   // only a writer with an account can take a piece back
+            }
+            $post = $this->make($label, $fields, $edits, $account, 'pending');
+            if ($edits !== null) {
+                \App\Models\PostVersion::create(['post_id' => $post->id, 'kind' => 'withdrawn', 'title' => 'আগের <i>শিরোনাম</i>', 'body_html' => '<p>আগের লেখা &amp; আরও</p>', 'created_at' => now()->subHour()]);
+            }
+            \App\Models\AuditLog::record('submission.withdrawn', $post, ['was' => 'scheduled'] + ($edits === 'bare' ? [] : ['at' => now()->addDays(2)->toIso8601String()]));
+            try {
+                \Livewire\Livewire::test(EditPost::class, ['record' => $post->id])->assertOk()->assertActionVisible('keepDecision')->mountAction('keepDecision')->assertOk()->assertActionMounted('keepDecision');
+            } catch (\Throwable $e) {
+                $this->fail("“keepDecision” on “{$label}”: ".$e::class.': '.mb_substr($e->getMessage(), 0, 300));
+            }
+        }
         // D404: the planner's week and month, its piece card and "বসান" open for every awkward piece
         $planner = \Livewire\Livewire::withQueryParams(['from' => now('Asia/Kolkata')->subDay()->format('Y-m-d')])->test(\App\Filament\Pages\Planner::class)->assertOk();
         foreach (Post::all() as $p) {

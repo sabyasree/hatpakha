@@ -51,12 +51,15 @@
             </div>
         @endif
         @if (! $editable)
+            @php $selectedBefore = \App\Support\Reselect::waiting($post); /* D478 */ @endphp
             <div class="mt-6 rounded-xl border-2 border-navy p-5">
-                <p class="text-ink2">অবস্থা: <strong class="text-ink">{{ \App\Http\Controllers\AccountController::STATUS[$post->status][0] ?? $post->status }}</strong></p>
+                <p class="text-ink2">অবস্থা: <strong class="text-ink">{{ $selectedBefore ? \App\Http\Controllers\AccountController::AGAIN[0] : (\App\Http\Controllers\AccountController::STATUS[$post->status][0] ?? $post->status) }}</strong></p>
                 @if (in_array($post->status, ['pending', 'confirm', 'scheduled'], true) && $post->submitted_at)
                     @include('account.partials.tracker', ['p' => $post, 'class' => 'mt-3'])
                 @endif
-                @if ($post->status === 'pending')
+                @if ($selectedBefore)
+                    <p class="mt-2 font-semibold">{{ \App\Http\Controllers\AccountController::AGAIN[1] }} আগের জানানো দিনটি ততদিন আর থাকছে না।</p>
+                @elseif ($post->status === 'pending')
                     <p class="mt-2 text-sm text-ink2">{{ \App\Support\Review::REPLY_TEXT }} ই-মেলে জানাই।@if ($line = \App\Support\WriterJourney::replyLine()) {{ $line }}।@endif</p>
                 @endif
                 @if (in_array($post->status, \App\Http\Controllers\SubmissionController::TAKE_BACK, true) && ! $post->isLive())

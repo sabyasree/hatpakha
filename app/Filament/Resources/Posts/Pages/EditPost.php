@@ -19,6 +19,12 @@ class EditPost extends EditRecord
         return $this->record->title;
     }
 
+    /** D478: a piece selected earlier and sent again by its writer says so under its title. */
+    public function getSubheading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return rescue(fn () => \App\Support\Reselect::line($this->record), null, false);
+    }
+
     /** The writer's tracker says "সম্পাদক পড়ছেন" from the first time an editor opens a sent piece here (2026-11-24). */
     public function mount(int|string $record): void
     {
@@ -62,7 +68,7 @@ class EditPost extends EditRecord
         $review = array_map(
             fn (Action $action) => match (true) {
                 // D279 (UX review): after a decision, the next waiting piece opens at once ("আরও ২টি বাকি"); none left → আজকের কাজ
-                in_array($action->getName(), ['approve', 'requestChanges', 'reject'], true) => $action->after(fn () => $this->goToNext()),
+                in_array($action->getName(), ['keepDecision', 'approve', 'requestChanges', 'reject'], true) => $action->after(fn () => $this->goToNext()),
                 // Owner, 2026-11-14 ("I applied, then saved, and the corrections were gone"): the open form still held the
                 // old text, so "save" wrote it back over the corrected one. The form now takes the corrected text at once.
                 $action->getName() === 'applyFixes' => $action->after(function () {

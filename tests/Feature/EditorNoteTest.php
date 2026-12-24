@@ -240,4 +240,31 @@ class EditorNoteTest extends TestCase
         $this->assertFalse(WhyNote::worn((string) $c->fresh()->why_draft));
         Livewire::test(EditorNotes::class)->assertDontSee('একই ছাঁচের টীকা নতুন করে লিখুন');
     }
+    public function test_one_note_is_written_again_at_the_owners_click_and_the_old_one_is_told_to_the_writer_of_the_new(): void
+    {
+        $notes = ['চিঠিগুলো ভিজছে, কেউ সরাচ্ছে না।', 'শেষ লাইনে মা একবারও মুখ তোলেন না।', 'জানালার কাচে আঙুলের দাগটাই গল্প।'];
+        $asked = [];
+        Claude::$fake = function (...$args) use (&$notes, &$asked) {
+            $asked[] = (string) $args[1];
+
+            return ['note' => array_shift($notes)];
+        };
+        $a = $this->piece(['slug' => 'ek']);
+        $b = $this->piece(['slug' => 'dui']);
+        WhyNote::draft($a);
+        WhyNote::draft($b);
+        WhyNote::approve($b, 'শেষ লাইনে মা একবারও মুখ তোলেন না।');
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+
+        // a shown note: it comes down, the new draft waits for the owner
+        Livewire::test(EditorNotes::class)->call('redo', $b->id)->assertSet('text.'.$b->id, 'জানালার কাচে আঙুলের দাগটাই গল্প।');
+        $this->assertNull($b->fresh()->why_note);
+        $this->assertSame('জানালার কাচে আঙুলের দাগটাই গল্প।', $b->fresh()->why_draft);
+        $this->assertStringContainsString('শেষ লাইনে মা একবারও মুখ তোলেন না।', end($asked));   // the old words are named as not to be repeated
+
+        // no new draft comes (the AI is off): the old draft stays as it was
+        config(['ai.enabled' => false]);
+        Livewire::test(EditorNotes::class)->call('redo', $a->id);
+        $this->assertSame('চিঠিগুলো ভিজছে, কেউ সরাচ্ছে না।', $a->fresh()->why_draft);
+    }
 }

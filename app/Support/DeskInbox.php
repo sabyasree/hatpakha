@@ -131,14 +131,25 @@ final class DeskInbox
             $add(['key' => 'p-more', 'group' => 'week', 'tag' => 'piece', 'title' => __('আরও').' '.Bn::num((string) $more).__('টি লেখা অপেক্ষায়'), 'who' => '', 'sub' => '',
                 'url' => \App\Filament\Resources\Posts\PostResource::getUrl('index'), 'button' => __('সব লেখা'), 'when' => now()->addYear()]);
         }
+        $again = Reselect::among($posts);   // D478
         foreach ($posts as $p) {
+            $who = $p->authors->first()?->publicName() ?? '';
+            $arrived = $p->submitted_at ?? $p->created_at;
+            $url = \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $p]);
+            // D478: selected earlier with a day, taken back by the writer and sent again. First on the page: the day
+            // that was promised is gone until the owner decides again (one button on the piece keeps the decision).
+            if ($earlier = $again[$p->id] ?? null) {
+                $add(['key' => 'p'.$p->id, 'group' => 'today', 'soon' => true, 'tag' => 'piece', 'title' => __('আগে মনোনীত লেখা আবার এসেছে').': ‘'.$p->title.'’', 'who' => $who,
+                    'sub' => Reselect::line($p, $earlier).' · '.__('এসেছে').' '.self::ago($arrived),
+                    'due' => $earlier['day'] ? __('দিন ছিল').' '.self::day($earlier['day']) : null,
+                    'url' => $url, 'button' => __('দেখুন, আগের সিদ্ধান্ত রাখুন'), 'when' => Carbon::createFromTimestamp(0)]);
+
+                continue;
+            }
             if ($p->serial_id && $p->serial?->status === 'proposed') {
                 continue;   // a new serial's first episode is one line with its proposal (below)
             }
-            $who = $p->authors->first()?->publicName() ?? '';
-            $arrived = $p->submitted_at ?? $p->created_at;
             $ai = self::aiLine($p);
-            $url = \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $p]);
             if (str_starts_with((string) $p->review_note, EditorPackage::OBJECTED)) {
                 $add(['key' => 'p'.$p->id, 'group' => 'today', 'soon' => true, 'tag' => 'piece', 'title' => __('লেখক বদলে আপত্তি করেছেন').': ‘'.$p->title.'’', 'who' => $who,
                     'sub' => '“'.\Illuminate\Support\Str::limit(\Illuminate\Support\Str::after($p->review_note, EditorPackage::OBJECTED), 120).'” · '.self::ago($arrived),

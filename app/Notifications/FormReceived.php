@@ -29,6 +29,8 @@ class FormReceived extends Notification
             // D438: one question under the letter, "how was sending it?" (three links; the answer is saved on the page they open)
             'submission' => \App\Support\WriterLetters::mark(\App\Support\MailTemplates::mail('submission_received', ['{নাম}' => $notifiable->name, '{লেখা}' => $this->title], Url::to('/account/writings'))
                 ->line(\App\Support\ReaderSignals::writerMailLine((int) $notifiable->getKey())), 'submission_received'),
+            // D478: a piece that had been selected, taken back and sent again: not the "2–3 weeks" letter
+            'submission_again' => \App\Support\WriterLetters::mark(\App\Support\MailTemplates::mail('submission_again', ['{নাম}' => $notifiable->name, '{লেখা}' => $this->title], Url::to('/account/writings')), 'submission_again'),
             'advertise' => \App\Support\MailTemplates::mail('advertise_received', []),
             default => \App\Support\MailTemplates::mail('contact_received', []),
         };

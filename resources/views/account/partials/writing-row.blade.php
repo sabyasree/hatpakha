@@ -4,6 +4,8 @@
     use App\Support\Url;
     $S = \App\Http\Controllers\AccountController::STATUS;
     [$label] = $S[$p->status] ?? [$p->status];
+    $selectedBefore = $p->status === 'pending' && isset($again[$p->id]);   // D478
+    $label = $selectedBefore ? \App\Http\Controllers\AccountController::AGAIN[0] : $label;
     $cert = isset($certificates) ? $certificates->first(fn ($c) => $c->post_id === $p->id && $c->kind === 'publication') : null;
     $chip = match ($p->status) {
         'published', 'scheduled' => 'bg-sky-tint text-sky-night',
@@ -26,7 +28,7 @@
         <a href="{{ Url::to('/submit/'.$p->id) }}" class="flex h-11 flex-none items-center rounded-full {{ $p->status === 'draft' ? 'border-2 border-navy' : 'bg-red text-white' }} px-4 text-sm font-bold">{{ __(['changes' => 'ঠিক করুন', 'confirm' => 'সম্মতি দিন', 'draft' => 'লিখতে থাকুন'][$p->status]) }}</a>
     @elseif ($p->status === 'pending')
         {{-- D205: a sent piece can be taken back and changed until it is published --}}
-        <a href="{{ Url::to('/submit/'.$p->id) }}" class="flex h-11 flex-none items-center rounded-full border-2 border-navy px-4 text-sm font-bold" title="{{ __('সাধারণত ২–৩ সপ্তাহের মধ্যে জানাই') }}">{{ __('বদলান') }}</a>
+        <a href="{{ Url::to('/submit/'.$p->id) }}" class="flex h-11 flex-none items-center rounded-full border-2 border-navy px-4 text-sm font-bold" title="{{ $selectedBefore ? __(\App\Http\Controllers\AccountController::AGAIN[1]) : __('সাধারণত ২–৩ সপ্তাহের মধ্যে জানাই') }}">{{ __('বদলান') }}</a>
     @elseif ($p->status === 'rejected')
         {{-- 2026-11-24: the editor's letter and "what next" --}}
         <a href="{{ Url::to('/submit/'.$p->id) }}" class="flex h-11 flex-none items-center rounded-full border-2 border-navy px-4 text-sm font-bold">{{ __('চিঠি পড়ুন') }}</a>
