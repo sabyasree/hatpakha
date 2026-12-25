@@ -211,9 +211,9 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
   `ArcadeNewTest`.
 - **বাক্য সাজাও never marks a correct order wrong.** `App\Arcade\SentenceOrder` reads a sentence as its parts; the
   parts before the closing one may stand in any order. A sentence the rule cannot serve (a question, two clauses, a
-  joining word, something after the verb) is left out: 302 of the 403 are played. A new sentence in
+  joining word, something after the verb) is left out: 301 of the 403 are played. A new sentence in
   `sentences-bn.php` is picked up by itself; if the rules read it wrongly, put its parts (or `null`) in
-  `SentenceOrder::OVERRIDES`.
+  `SentenceOrder::OVERRIDES` (D498: the 91 sentences read by hand are there too, not in the detail file).
 - **কার লেখা?** leaves out a writer who switched off being tagged (`authors.social_tag_opt_out`, D401): the only
   switch a writer has. First Lines and the weekly quiz have no such rule; featured comments use the reader's own
   `comments.feature_opt_out`.
@@ -222,8 +222,8 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 - **Cells under 44px at 390px**: ছবি-ছক (9 columns and the clues), উল্টে দখল (8×8, 41px), গুটি কাটাকাটি (43px). A
   grid of that many cells cannot give 44px on a phone; ছবি-ছক has drag-to-fill and a fill/cross switch, ঘর দখল picks
   the nearest line to a tap.
-- **Not palette colours**: `#0C161E` (a darker navy behind the canvas of seven reflex games: laphao, belun-phatao,
-  it-sajao, okkhor-brishti, dhaker-taal, thik-somoye, saper-khabar). Open, see PROGRESS.
+- **Not palette colours**: none since D498. The seven reflex games that painted `#0C161E` behind their canvas now
+  use `ctx.palette.night`.
 
 
 ## 10. After the play-tests (D497): the phone screen, the digits switch, the gate
@@ -243,8 +243,8 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 - **A lost stage is not a free three stars.** A stage of the পথ lost in the last day and played again gets two stars at
   most, and the sheet says why; a game that says `variants: true` gets a different deal instead (`ctx.retry`).
 - **Dark grounds are palette colours.** `.hp-arc-night` (#12304A) and `.hp-arc-deep` (#13212C) for an element,
-  `ctx.palette.night` / `ctx.palette.navy` for a canvas. `ArcadeShellTest` lists the seven files that still paint
-  `#0c161e`; the list may only get shorter.
+  `ctx.palette.night` / `ctx.palette.navy` for a canvas. `ArcadeShellTest::OFF_PALETTE` is empty since
+  D498: every colour in a game file is a palette colour, and the list must stay empty.
 - **Small helpers:** `ctx.plural`, `ctx.clock`, `ctx.tone`, `ctx.toast(…, 'bottom')`, `.hp-arc-k.is-tight` (a key 36px
   wide, only where a row of six would overflow at 320). `hp-arc-pop` and `hp-arc-shake` animate `transform`: do not put
   them on an element that is itself placed with `transform`. The sheet's number carries `data-score` (the count-up
@@ -255,3 +255,45 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
   `ARCADE_FUN_GATE` in ENV_FILE (`config('arcade.fun_gate')`): `off` (now) shows every built game; `on` keeps back a
   game marked under `Arcade::FUN_MIN` (no page, no tile, no sitemap line, like a planned game); `strict` also keeps
   back a game with no mark yet. Turn it on only when the reworked games have their new marks.
+
+
+## 11. After the rework (D498): accept lists, asking for a word, the lead's record
+- **Two lists per free-entry word game: what it may ask for, and what it accepts.** A player who makes a real word is
+  not told "not a word" because a list was short.
+  - Bengali: `database/content/arcade/accept-bn.php` gives `target` (what a puzzle may ask for: common dictionary
+    words, never a verb ending), `accept` (every word that counts) and `verbs` (accepted, never asked for). Source:
+    the repo's own checked lists (`words-bn.php`, the word-game and spelling lists, synonyms, antonyms, rhymes,
+    conjunct examples, the Bengali side of `bn-en-pairs.php`) plus two hand-written lists in the file itself, and verb
+    forms made by rule from stems written there. Nothing is copied from a dictionary or another site, so there is no
+    outside licence. No personal or place names, nothing rude.
+  - English: `database/content/arcade/english/accept-en.txt`, one word a line, about 104,000 words: the
+    **public-domain ENABLE word list** with rude words taken out. The file stays on the server: a detail file reads
+    it and sends a page only the words its game needs that day (Five Tries: the five-letter words; Letter Fan: the
+    words its seven letters can make; Anagram Sprint: twins of a deal; Word Chain: its accept set). It is never
+    offered for download and is not in the build.
+  - `words-bn.php` holds no proper names (seven were removed in D498) and no inflected forms.
+- **"এই শব্দটা যোগ করতে বলুন" / "Ask us to add this word".** When a free-entry game refuses a word it calls
+  `ctx.refused(word)`; the shell puts one small link under the stage, and a touch sends the word to the desk's
+  শব্দের অভিযোগ list (`POST /khela/arcade/report` with `reason: 'add'`; the same table, sender hash and throttle as
+  a word report, guests included). `App\Support\WordReports::ASK_GAMES` names the games that may ask (pakha-shobdo,
+  shobdo-chhok, letter-fan, word-chain, five-tries, anagram-sprint); `askable()` lets through one plain word in the
+  game's own script only. The link goes away when the next round begins. শব্দ-শিকল does not offer it: its words are
+  picked from tiles, nothing is typed. A person at the desk decides; nothing is added by itself.
+- **`per_day`** in a detail file's pool says how many items a day's deal uses up (pakha-shobdo: 2); the desk's
+  days-left line divides by it.
+- **The shell:** a toast with no place given sits above the stage (`.hp-arc-toast.is-over`) when the stage begins
+  with a canvas, so it does not cover the game's own top line. A children's game whose grown-up chose English
+  instructions (`kv.en`) gets the shell's lines on the result sheet in English with Latin digits; children's pages
+  speak in the তুমি voice ("খেলো", "কীভাবে খেলবে", "আবার খেলো"). An English unit of several words is singular at one
+  ("1 pair first time"). On a test page (`window.hpArcadeTest`) the running round is at `window.hpArcadeLive`.
+- **The day's data is cached under the newest content file.** `ArcadeController::data` keys the day's deal by the
+  newest change time among `database/content/arcade/` and the game's detail file, so a change to a shared list
+  (pictures, words) is not served stale to a game whose own file did not change.
+- **`Arcade::FUN` is the testers' record, not the developers'.** The 22 reworked games keep their first tester's mark
+  until the blind re-test reports; a developer's estimate is never written there. `App\Arcade\FanWords` is gone
+  (nothing used it).
+- **Whole-arcade run (2026-12-25, 390×844, headless Chromium, a random-touch bot on a fake clock):** 98 of 98 pages
+  opened with no console or page error; of the 88 new games 64 reached the result sheet by the bot's play alone and
+  24 through the test handle (puzzles a random hand cannot finish); 88 of 88 showed a result sheet. All 63 `short()`
+  rounds were played inside পাঁচমিশালি to their end, none by the 75-second cap. The stage of every game at every
+  level fits at 390×844; at 360×740 কী বদলাল (medium) cuts its own start button by 5px.
