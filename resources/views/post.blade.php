@@ -264,6 +264,8 @@
         @endif
         {{-- D356: how the piece left the reader, right where it ends --}}
         @include('partials.reaction-card')
+        {{-- Part D: one tap of thanks to the writer (fixed choices, no free text) --}}
+        @include('partials.thanks')
         {{-- Sending it on (2026-12): one compact row right under the card, on every screen --}}
         @include('partials.share-row')
         @foreach (\App\Models\Collection::forPost($post->id) as $col)

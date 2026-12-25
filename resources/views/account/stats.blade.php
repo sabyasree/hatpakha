@@ -86,6 +86,7 @@
                 </ul>
             </section>
             <p class="mt-6 text-sm text-ink2">{{ __('কীভাবে গোনা হয়: লেখার পাতা কয়েক সেকেন্ড খোলা থাকলে একবার গোনা হয়। একই জন আধ ঘণ্টার মধ্যে আবার খুললে আর গোনা হয় না। কে পড়েছেন, তা আমরা রাখি না; শুধু মোট সংখ্যা।') }}</p>
+            @include('account.partials.special', ['specialPosts' => $s['rows']->map(fn ($r) => $r['post']->id)->all()])
         @endif
 
         {{-- The share card ("আমার লেখা হাতপাখায়"): drawn in the browser, so Bengali letters come out right. --}}

@@ -35,6 +35,22 @@
         @endforeach
     </div>
 
+    {{-- Part D: notes to writers and readers that go by themselves. Each is off until the owner switches it on. --}}
+    <x-filament::section :heading="__('পাঠক ও লেখককে নিজে থেকে যাওয়া খবর')" :description="__('এগুলো তৈরি আছে, কিন্তু বন্ধ। আপনি চালু করলে তবেই যাবে, আর চালু করার পরের ঘটনার খবরই যাবে; পুরনো কিছুর নয়।')">
+        <div style="display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))" data-handover-notes>
+            @foreach ($notes as $key => $j)
+                <div style="{{ $box }}">
+                    <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center">
+                        <strong style="font-size:1.05rem">{{ __($j['name']) }}</strong>
+                        <x-filament::button size="xs" :color="$j['on'] ? 'gray' : 'primary'" wire:click="toggleNote('{{ $key }}')"
+                            wire:confirm="{{ $j['on'] ? __('এই খবর নিজে থেকে যাওয়া বন্ধ করবেন?') : __('এই খবর নিজে থেকে যেতে দেবেন?') }}">{{ $j['on'] ? __('চালু আছে · বন্ধ করুন') : __('বন্ধ আছে · চালু করুন') }}</x-filament::button>
+                    </div>
+                    <p style="margin:.4rem 0 0;opacity:.8;font-size:.9rem">{{ __($j['what']) }}</p>
+                </div>
+            @endforeach
+        </div>
+    </x-filament::section>
+
     <x-filament::section :heading="__('নিজে থেকে মনোনীত হতে চলেছে')" :description="__('সময় হলে পরের ফাঁকা তারিখে প্রকাশের জন্য বসবে, লেখক ই-মেল পাবেন। থামালে লেখাটি আপনার জন্য অপেক্ষা করবে।')">
         @forelse ($going as $p)
             <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.45rem 0;border-top:1px solid rgba(127,127,127,.2)">

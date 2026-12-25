@@ -14,4 +14,5 @@
         <button type="button" data-copy="{{ $week['text'] }}" data-copied="{{ __('✓ কপি হয়েছে') }}" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-bold">{{ __('লেখাটি কপি করুন') }}</button>
         <button type="button" data-copy="{{ $link }}" data-copied="{{ __('✓ কপি হয়েছে') }}" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-bold">{{ __('শুধু লিংক কপি') }}</button>
     </div>
+    <p class="mt-3"><a href="{{ \App\Support\Url::to('/account/soptaho') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">{{ __('ছবির কার্ড বানান: আমার সপ্তাহ') }} →</a></p>
 </div>

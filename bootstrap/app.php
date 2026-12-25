@@ -55,7 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['newsletter/unsubscribe/*']);
         // docs/SEO.md §1 and docs/SECURITY.md §1
         $middleware->web(prepend: [\App\Http\Middleware\StaleCopy::class, \App\Http\Middleware\GuestPageCache::class, \App\Http\Middleware\CanonicalHost::class, \App\Http\Middleware\EnforceTrailingSlash::class]);   // D65: outermost; D125: one host
-        $middleware->web(append: [\App\Http\Middleware\ViewAs::class, \App\Http\Middleware\SiteLocale::class, \App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\AgentFormats::class]);   // D85: view as a writer (look only); D126: Markdown for agents
+        $middleware->web(append: [\App\Http\Middleware\ViewAs::class, \App\Http\Middleware\SiteLocale::class, \App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\AgentFormats::class, \App\Http\Middleware\SeenToday::class]);   // D85: view as a writer (look only); D126: Markdown for agents
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // D191: every reported error is also kept in a small table for /desk → সাইটের ত্রুটি and the morning note.

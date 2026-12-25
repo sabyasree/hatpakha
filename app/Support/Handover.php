@@ -51,6 +51,41 @@ final class Handover
         'issues' => ['সংখ্যা প্রকাশ', 'পরিকল্পনায় থাকা সংখ্যার প্রকাশের দিন এলে, আর তার অন্তত একটি লেখা প্রকাশিত থাকলে, সংখ্যাটি নিজে থেকে প্রকাশ হয়।'],
     ];
 
+    /**
+     * Part D of the redesign (owner: "make writers and readers feel special… do whatever is required"): notes that
+     * would go to people by themselves. Unlike the jobs above, each is OFF until the owner switches it on in
+     * /desk → নিজে থেকে চলা কাজ; while it is off nothing is sent and nothing is prepared to send. When one is switched
+     * on, the time is kept (noteSince), and only what happens after that time is told: never the backlog.
+     */
+    public const NOTES = [
+        'reads' => ['পাঠক-সংখ্যার খবর', 'লেখকের কোনো লেখা প্রথম ১০০, ৫০০ বা ১,০০০ বার পড়া হলে লেখক একটি ই-মেল পান, আর “আমার লেখা” পাতায় একটি লাইন দেখেন। একটি লেখায় একটি মাইলফলকে একবারই।'],
+        'welcome' => ['নতুন সদস্যকে স্বাগত চিঠি', 'নতুন অ্যাকাউন্ট খোলার পর এক সপ্তাহে তিনটি ছোট চিঠি যায় (প্রথম দিন, তৃতীয় দিন, সপ্তম দিন)। প্রতিটিতে এক টোকায় বন্ধ করার লিংক থাকে।'],
+        'guest_follow' => ['ই-মেলে ধারাবাহিক অনুসরণ', 'অ্যাকাউন্ট ছাড়া পাঠক পর্বের শেষে ই-মেল ঠিকানা দিয়ে ধারাবাহিক অনুসরণ করতে পারেন। ঠিকানা নিশ্চিত করার পরেই নতুন পর্বের খবর যায়।'],
+        'followers' => ['নতুন অনুসরণকারীর খবর', 'সপ্তাহে একবার, রবিবার সকালে: গত সাত দিনে কোনো লেখককে কতজন নতুন পাঠক অনুসরণ করেছেন, এক চিঠিতে। কেউ না করলে চিঠি যায় না।'],
+    ];
+
+    public static function sends(string $note): bool
+    {
+        return isset(self::NOTES[$note]) && Setting::get('handover.note.'.$note) === '1';
+    }
+
+    public static function setNote(string $note, bool $on): void
+    {
+        if (isset(self::NOTES[$note])) {
+            Setting::put('handover.note.'.$note, $on ? '1' : '0');
+            Setting::put('handover.note.'.$note.'.since', $on ? now()->toIso8601String() : null);
+            AuditLog::record('handover.switch', null, ['note' => $note, 'on' => $on]);
+        }
+    }
+
+    /** When this note was last switched on; null while it is off. */
+    public static function noteSince(string $note): ?\Illuminate\Support\Carbon
+    {
+        $at = self::sends($note) ? Setting::get('handover.note.'.$note.'.since') : null;
+
+        return $at ? \Illuminate\Support\Carbon::parse($at) : null;
+    }
+
     public const LETTER_HOURS = 12;
 
     public const PUBLISH_HOURS = 24;

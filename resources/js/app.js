@@ -272,6 +272,33 @@ document.querySelectorAll('form[data-guest]').forEach((form) => {
     ['bg-white', 'border-navy'].forEach((c) => b.classList.remove(c));
 });
 
+// Part D: one tap of thanks to the writer (partials/thanks). In place, no reload; a guest's choice is kept on the phone.
+document.querySelectorAll('[data-thanks]').forEach((box) => {
+    const msg = box.querySelector('[data-thanks-msg]'), said = msg?.textContent, guest = box.dataset.guest;
+    const show = (kind) => box.querySelectorAll('button[data-thanks-kind]').forEach((b) => {
+        const on = kind === b.dataset.thanksKind;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        ['bg-red', 'text-white', 'border-red'].forEach((c) => b.classList.toggle(c, on));
+        ['bg-white', 'border-navy', 'text-navy'].forEach((c) => b.classList.toggle(c, !on));
+    });
+    if (guest) { try { const k = localStorage.getItem('hp-thanks-' + guest); if (k) { show(k); if (msg) msg.hidden = false; } } catch (x) { /* private window */ } }
+    box.querySelectorAll('form').forEach((form) => form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button');
+        btn.disabled = true;
+        try {
+            const tok = (await hpFreshToken()) || form.querySelector('[name=_token]').value;
+            const r = await fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': tok }, body: new FormData(form) });
+            const d = await r.json().catch(() => ({}));
+            if (r.status === 429) { if (msg) { msg.textContent = d.message || ''; msg.hidden = false; } return; }
+            if (!r.ok) { form.submit(); return; }
+            show(d.kind);
+            if (msg) { msg.textContent = said; msg.hidden = !d.on; }
+            if (guest) { try { d.kind ? localStorage.setItem('hp-thanks-' + guest, d.kind) : localStorage.removeItem('hp-thanks-' + guest); } catch (x) { /* private window */ } }
+        } catch (err) { form.submit(); } finally { btn.disabled = false; }
+    }));
+});
+
 // Like / save / follow without a page reload (D64). Without JavaScript the forms post normally.
 document.querySelectorAll('form[data-toggle]').forEach((form) => {
     form.addEventListener('submit', async (e) => {

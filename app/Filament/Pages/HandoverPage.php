@@ -60,6 +60,14 @@ class HandoverPage extends Page
         Notification::make()->title(Handover::on($job) ? __('চালু হলো') : __('বন্ধ হলো'))->success()->send();
     }
 
+    /** Part D: a note that goes to people by itself; off until the owner switches it on here. */
+    public function toggleNote(string $note): void
+    {
+        abort_unless(self::canAccess() && isset(Handover::NOTES[$note]), 403);
+        Handover::setNote($note, ! Handover::sends($note));
+        Notification::make()->title(Handover::sends($note) ? __('চালু হলো') : __('বন্ধ হলো'))->success()->send();
+    }
+
     public function stopPiece(int $id): void
     {
         abort_unless(self::canAccess(), 403);
@@ -81,6 +89,7 @@ class HandoverPage extends Page
 
         return [
             'jobs' => collect(Handover::JOBS)->map(fn ($j, $k) => ['name' => $j[0], 'what' => $j[1], 'on' => Handover::on($k)])->all(),
+            'notes' => collect(Handover::NOTES)->map(fn ($j, $k) => ['name' => $j[0], 'what' => $j[1], 'on' => Handover::sends($k)])->all(),
             'going' => $pending->filter(fn (Post $p) => $p->auto_publish_at)->concat(Post::where('status', 'draft')->whereNotNull('auto_publish_at')->whereNotNull('serial_id')->with('authors')->get())->sortBy('auto_publish_at')->values(),
             'held' => Handover::on('publish') ? $pending->reject(fn (Post $p) => $p->auto_publish_at)
                 ->map(fn (Post $p) => ['post' => $p, 'why' => rescue(fn () => Handover::hold($p), __('দেখা যায়নি'), false)])->filter(fn ($r) => $r['why'] !== null)->values() : collect(),

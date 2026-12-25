@@ -57,7 +57,9 @@
                         @if ($lkAcct['act'] > 0)<span class="flex-none rounded-full bg-red px-2 text-sm font-extrabold text-white">{{ \App\Support\Bn::num((string) $lkAcct['act']) }}<span class="sr-only"> {{ __('টি লেখায় সম্পাদকের নতুন কথা') }}</span></span>@endif</a></li>
                 @endif
                 <li><a href="{{ Url::to('/submissions') }}" class="{{ $lkRow }}">{{ __('লেখা পাঠানোর নিয়ম') }}</a></li>
+                <li><a href="{{ \App\Support\WriterPromise::url() }}" class="{{ $lkRow }}">{{ __('লেখকদের কাছে আমাদের কথা') }}</a></li>
                 <li><a href="{{ Url::to('/golpo-kobita-likhun') }}" class="{{ $lkRow }}">{{ __('গল্প-কবিতা লিখুন') }}</a></li>
+                <li><a href="{{ \App\Support\WallOfHonour::url() }}" class="{{ $lkRow }}">{{ __('লেখকদের সম্মান-ফলক') }}</a></li>
                 <li><a href="{{ Url::to('/lekhoker-pata') }}" class="{{ $lkRow }}">{{ __('লেখকের নিজের পাতা') }}</a></li>
                 <li><a href="{{ Url::to('/bangla-typing') }}" class="{{ $lkRow }}">{{ __('বাংলা টাইপিং') }}</a></li>
                 <li><a href="{{ Url::to('/poribar') }}" class="{{ $lkRow }}">{{ __('পরিবারের হাতপাখা') }}</a></li>

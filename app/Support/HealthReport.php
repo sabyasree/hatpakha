@@ -116,6 +116,9 @@ final class HealthReport
         $push = DB::table('push_stats')->whereBetween('day', [$from->toDateString(), $to->toDateString()])->selectRaw('sum(sent) s, sum(opened) o')->first();
         $phones = ['sent' => (int) ($push->s ?? 0), 'opened' => (int) ($push->o ?? 0), 'phones' => DB::table('push_subscriptions')->count(), 'status' => self::OK];
 
+        // ---- Do readers come back? (part D) ----
+        $returning = rescue(fn () => self::returning($from, $to), ['week2' => null, 'week4' => null, 'run2' => 0, 'run7' => 0, 'came' => 0, 'thanks' => 0, 'status' => self::OK, 'why' => []], true);
+
         // ---- The AI team ----
         $cost = round((float) AiUsage::whereBetween('created_at', [$utc($from), $utc($to)])->sum('cost_usd'), 2);
         $failedJobs = DB::table('team_requests')->where('status', 'failed')->whereBetween('updated_at', [$utc($from), $utc($to)])->count();
@@ -173,12 +176,71 @@ final class HealthReport
             $backupHours === null ? __('কোনো ব্যাকআপ পাওয়া যায়নি; রোজ রাতে হওয়ার কথা') : ($backupHours > 48 ? __('শেষ ব্যাকআপ :n দিন আগে; রোজ রাতে হওয়ার কথা', ['n' => $num(intdiv($backupHours, 24))]) : null),
         ]);
 
-        $parts = compact('readers', 'publishing', 'comments', 'mail', 'phones', 'ai', 'site');
+        $parts = compact('readers', 'publishing', 'comments', 'mail', 'phones', 'returning', 'ai', 'site');
         $worst = collect($parts)->pluck('status');
 
         return $parts + [
             'period' => $period, 'back' => $back, 'from' => $from, 'to' => $to, 'pFrom' => $pFrom, 'pTo' => $pTo, 'todo' => $todo,
             'overall' => $worst->contains(self::URGENT) ? self::URGENT : ($worst->contains(self::LOOK) ? self::LOOK : self::OK),
+        ];
+    }
+
+    /**
+     * Part D (owner: "returning user ratio is less; we need to increase that"): do signed-in readers come back?
+     * Counted from our own records, not from Google Analytics: a member "came" on a day when they opened a page
+     * (visit_days, kept from the day this was built), read a piece or played a game while signed in.
+     *   week2  of the members who joined 15 to 21 days ago, how many came again in their days 8 to 14
+     *   week4  of the members who joined 29 to 35 days ago, how many came again in their days 22 to 28
+     *   run2 / run7  readers whose run of reading days is alive today and is at least 2 / 7 days long
+     * Fewer than MIN_COHORT members in a group: no percentage (a handful of people is not a rate).
+     * Opens of letters are not measured anywhere; clicks are, and stay in the letters' card.
+     */
+    public const MIN_COHORT = 10;
+
+    public static function returning(Carbon $from, Carbon $to): array
+    {
+        $today = now('Asia/Kolkata')->startOfDay();
+        $cohort = function (int $fromDaysAgo, int $toDaysAgo, int $firstDay, int $lastDay) use ($today) {
+            $users = DB::table('users')->whereNull('spam_reason')
+                ->whereBetween('created_at', [$today->copy()->subDays($fromDaysAgo)->utc(), $today->copy()->subDays($toDaysAgo)->endOfDay()->utc()])
+                ->get(['id', 'created_at']);
+            if ($users->isEmpty()) {
+                return ['joined' => 0, 'back' => 0, 'pct' => null];
+            }
+            $ids = $users->pluck('id');
+            $since = $today->copy()->subDays($fromDaysAgo)->toDateString();
+            $days = collect(['visit_days', 'reading_days', 'game_scores'])->flatMap(fn ($t) => DB::table($t)->whereIn('user_id', $ids)->where('day', '>=', $since)->get(['user_id', 'day']))
+                ->groupBy('user_id')->map(fn ($rows) => $rows->map(fn ($r) => Carbon::parse($r->day)->toDateString())->unique()->all());
+            $back = $users->filter(function ($u) use ($days, $firstDay, $lastDay) {
+                $joined = Carbon::parse($u->created_at)->timezone('Asia/Kolkata')->startOfDay();
+                $a = $joined->copy()->addDays($firstDay - 1)->toDateString();
+                $b = $joined->copy()->addDays($lastDay - 1)->toDateString();
+
+                return collect($days[$u->id] ?? [])->contains(fn ($d) => $d >= $a && $d <= $b);
+            })->count();
+
+            return ['joined' => $users->count(), 'back' => $back, 'pct' => $users->count() >= self::MIN_COHORT ? (int) round(100 * $back / $users->count()) : null];
+        };
+        // reading runs alive today: the last reading day is today or yesterday
+        $d = fn (int $ago) => $today->copy()->subDays($ago)->toDateString();
+        $recent = DB::table('reading_days')->where('day', '>=', $d(8))->get(['user_id', 'day'])->groupBy('user_id')
+            ->map(fn ($rows) => $rows->map(fn ($r) => Carbon::parse($r->day)->toDateString())->flip());
+        $runs = $recent->map(function ($set) use ($d) {
+            $start = isset($set[$d(0)]) ? 0 : (isset($set[$d(1)]) ? 1 : null);
+            $n = 0;
+            for ($i = $start; $start !== null && $i <= 8 && isset($set[$d($i)]); $i++) {
+                $n++;
+            }
+
+            return $n;
+        });
+
+        return [
+            'week2' => $cohort(21, 15, 8, 14), 'week4' => $cohort(35, 29, 22, 28),
+            'run2' => $runs->filter(fn ($n) => $n >= 2)->count(), 'run7' => $runs->filter(fn ($n) => $n >= 7)->count(),
+            'came' => (int) DB::table('visit_days')->whereBetween('day', [$from->toDateString(), $to->toDateString()])->distinct()->count('user_id'),
+            'thanks' => (int) DB::table('post_thanks')->whereBetween('created_at', [$from->copy()->utc(), $to->copy()->utc()])->count(),
+            'status' => self::OK, 'why' => [],
         ];
     }
 }
