@@ -295,6 +295,89 @@ class ArcadeLogicATest extends TestCase
         $check(['w' => 3, 'h' => 2, 'walls' => [], 'start' => 1], $d['solve'](['w' => 3, 'h' => 2, 'walls' => [], 'start' => 1]), '3×2');
     }
 
+    public function test_bridge_boards_have_exactly_one_answer(): void
+    {
+        $d = Arcade::detail('setu-bandho');
+        // a second, plain count: every way of laying 0, 1 or 2 bridges on every line of sight, checked afterwards
+        $plain = function (array $isles) use ($d): int {
+            [$edges, $cross] = $d['sight']($isles);
+            $found = 0;
+            for ($code = 0; $code < 3 ** count($edges); $code++) {
+                $val = [];
+                for ($k = 0, $c = $code; $k < count($edges); $k++, $c = intdiv($c, 3)) {
+                    $val[$k] = $c % 3;
+                }
+                $have = array_fill(0, count($isles), 0);
+                $links = [];
+                foreach ($edges as $k => [$a, $b]) {
+                    $have[$a] += $val[$k];
+                    $have[$b] += $val[$k];
+                    if ($val[$k]) {
+                        $links[$a][] = $b;
+                        $links[$b][] = $a;
+                        foreach ($cross[$k] as $other) {
+                            if ($val[$other]) {
+                                continue 3;
+                            }
+                        }
+                    }
+                }
+                if ($have !== array_column($isles, 2)) {
+                    continue;
+                }
+                $seen = [0 => true];
+                $stack = [0];
+                while ($stack) {
+                    foreach ($links[array_pop($stack)] ?? [] as $j) {
+                        if (! isset($seen[$j])) {
+                            $seen[$j] = true;
+                            $stack[] = $j;
+                        }
+                    }
+                }
+                $found += count($seen) === count($isles) ? 1 : 0;
+            }
+
+            return $found;
+        };
+        $sizes = ['sohoj' => [5, 5, 5, 6], 'majhari' => [7, 7, 8, 10], 'kothin' => [7, 9, 12, 15]];
+        foreach (self::LEVELS as $level) {
+            [$w, $h, $least, $most] = $sizes[$level];
+            $seen = [];
+            for ($seed = 1; $seed <= 150; $seed++) {
+                [$p, $sig] = $d['make']($seed, $level);
+                $this->assertSame([$w, $h], [$p['w'], $p['h']]);
+                $this->assertGreaterThanOrEqual($least, count($p['isles']), $level.' seed '.$seed);
+                $this->assertLessThanOrEqual($most, count($p['isles']), $level.' seed '.$seed);
+                $at = [];
+                foreach ($p['isles'] as [$x, $y, $n]) {
+                    $this->assertTrue($x >= 0 && $x < $w && $y >= 0 && $y < $h && $n >= 1 && $n <= 8, $level.' seed '.$seed);
+                    $at[$x.','.$y] = true;
+                }
+                $this->assertCount(count($p['isles']), $at, 'two islands on one cell');
+                foreach ($p['isles'] as [$x, $y]) {
+                    $this->assertFalse(isset($at[($x + 1).','.$y]) || isset($at[$x.','.($y + 1)]), $level.' seed '.$seed.': islands side by side');
+                }
+                $this->assertSame(1, $d['count']($p['isles'], 3), $level.' seed '.$seed.': exactly one answer');
+                [$edges] = $d['sight']($p['isles']);
+                if (count($edges) <= 9) {
+                    $this->assertSame(1, $plain($p['isles']), $level.' seed '.$seed.': the plain count agrees');
+                }
+                $seen[$sig] = true;
+            }
+            $this->assertGreaterThan(140, count($seen), $level);
+        }
+        // the counter itself: two islands, two bridges: one way; a square of 2s: the ring only; a square of 3s: two ways; islands that cannot be joined: none
+        $this->assertSame(1, $d['count']([[0, 0, 2], [2, 0, 2]], 5));
+        $this->assertSame(1, $d['count']([[0, 0, 2], [2, 0, 2], [0, 2, 2], [2, 2, 2]], 9), 'the ring; two double bridges would leave two groups');
+        $this->assertSame(2, $d['count']([[0, 0, 3], [2, 0, 3], [0, 2, 3], [2, 2, 3]], 9));
+        $this->assertSame($plain([[0, 0, 3], [2, 0, 3], [0, 2, 3], [2, 2, 3]]), $d['count']([[0, 0, 3], [2, 0, 3], [0, 2, 3], [2, 2, 3]], 9));
+        $this->assertSame(0, $d['count']([[0, 0, 1], [2, 0, 1], [0, 2, 1], [2, 2, 1]], 9), 'two separate pairs are not an answer');
+        // the small board the game keeps for a short round
+        $this->assertSame(1, $d['count']([[1, 0, 1], [4, 0, 3], [0, 2, 2], [2, 2, 6], [4, 2, 4], [2, 4, 2]], 3));
+        $this->assertStringContainsString('[[1, 0, 1], [4, 0, 3], [0, 2, 2], [2, 2, 6], [4, 2, 4], [2, 4, 2]]', file_get_contents(Arcade::scriptPath('setu-bandho')));
+    }
+
     /** The browser-made games, run in Node with a stand-in for the shell. */
     public function test_the_browser_made_puzzles_are_sound(): void
     {
