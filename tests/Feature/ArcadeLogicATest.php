@@ -466,6 +466,9 @@ class ArcadeLogicATest extends TestCase
         $this->assertSame(0, $run->getExitCode(), $run->getErrorOutput().$run->getOutput());
         $out = json_decode(trim($run->getOutput()), true);
         $this->assertIsArray($out);
+        if (in_array('joler-nol', $slugs, true)) {
+            $this->assertSame('ok', $out['nol']);
+        }
         if (in_array('sorao', $slugs, true)) {
             $this->assertSame(181440, $out['sorao reach 3']);
         }
