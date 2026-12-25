@@ -165,7 +165,7 @@ hpArcade.mount('five-tries', {
         function enter() {
             if (over) return;
             if (cur.length < 5) return nope('Five letters, please');
-            if (book && !book.has(num(cur))) return refuse('"' + cur.toUpperCase() + '" is not in our word list');
+            if (book && !book.has(num(cur))) return ctx.refused(cur), refuse('"' + cur.toUpperCase() + '" is not in our word list');
             if (guesses.includes(cur)) return refuse('You have tried that word already');
             if (ctx.level === 'kothin') {
                 const k = known(), at = k.place.findIndex((c, i) => c && cur[i] !== c), lost = [...k.need].find((c) => !cur.includes(c));

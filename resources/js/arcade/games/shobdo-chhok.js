@@ -119,7 +119,7 @@ const play = (stage, ctx, short) => {
         if (path.length < d.min) return nope(t('অন্তত ' + digits(d.min) + ' অক্ষরের শব্দ চাই', 'At least ' + d.min + ' letters'));
         if (found.has(word) || more.has(word)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
         if (!sums.has(sum(word))) {
-            if (!extras.has(sum(word))) return nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
+            if (!extras.has(sum(word))) return ctx.refused(word), nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
             // a real word the grid does not ask for (a verb form, a rare word): it counts, one point, outside the tally
             more.add(word); last = word;
             shown.classList.add('is-good');

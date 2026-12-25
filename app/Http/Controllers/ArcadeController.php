@@ -114,6 +114,8 @@ class ArcadeController extends Controller
             'special' => ! $g['kids'] && (ArcadeDaily::special($day)['slug'] ?? null) === $slug,   // আজকের বিশেষ: stars count double today
             // "report this word or question": the word and the quiz games (never a children's game)
             'report' => ! $more && ! $g['kids'] && in_array($g['group'], ArcadeDaily::REPORTS, true) ? route('arcade.report') : null,
+            // D498: a game that takes the player's own words may offer "ask us to add this word" for a refused one
+            'ask' => ! $more && in_array($g['slug'], \App\Support\WordReports::ASK_GAMES, true),
             'count' => '/khela/arcade/count',
             'ads' => ['interstitial' => Ads::arcadeBreaks($g), 'rewarded' => Ads::arcadeRewards($g)],
             'push' => ! $g['kids'] && (bool) \App\Support\WebPush::publicKey(),
@@ -151,8 +153,13 @@ class ArcadeController extends Controller
             return [];
         }
 
-        // the detail file's own time is in the key: a changed game never plays yesterday's shape of data
-        return Cache::remember('hp.arcade.data.'.$g['slug'].'.'.$day.'.'.(int) @filemtime(Arcade::detailPath($g['slug'])), 90000, function () use ($g, $day) {
+        // the detail file's own time is in the key, and the newest time among the shared lists it may read
+        // (database/content/arcade): a changed game or list never plays yesterday's shape of data (a children's game
+        // once got a new picture in its script while the day's cached picture list was the old one)
+        static $lists = null;
+        $lists ??= max(array_map(fn (string $f): int => (int) @filemtime($f), glob(database_path('content/arcade/{*.php,english/*}'), GLOB_BRACE) ?: []) ?: [0]);
+
+        return Cache::remember('hp.arcade.data.'.$g['slug'].'.'.$day.'.'.max($lists, (int) @filemtime(Arcade::detailPath($g['slug']))), 90000, function () use ($g, $day) {
             $out = [];
             foreach (Arcade::levels($g) as $level) {
                 $out[$level] = ($g['data'])($day, $level);
@@ -279,8 +286,13 @@ class ArcadeController extends Controller
     public function report(Request $request)
     {
         $data = $request->validate(['slug' => ['required', 'string', 'max:40'], 'word' => ['required', 'string', 'max:60'],
-            'reason' => ['required', 'in:'.implode(',', array_keys(\App\Support\WordReports::REASONS))], 'note' => ['nullable', 'string', 'max:300']]);
+            'reason' => ['required', 'in:'.implode(',', array_keys(\App\Support\WordReports::ARCADE_REASONS))], 'note' => ['nullable', 'string', 'max:300']]);
         $g = Arcade::find($data['slug']);
+        if ($data['reason'] === \App\Support\WordReports::ASK) {   // D498: "ask us to add this word": one plain word, from a game that takes typed words
+            $data['word'] = mb_strtolower(trim($data['word']));
+            $data['note'] = null;
+            $g = $g && \App\Support\WordReports::askable($g, $data['word']) ? $g : null;
+        }
         $ok = $g && ! $g['classic'] && $g['ready'] && ! $g['kids'] && in_array($g['group'], ArcadeDaily::REPORTS, true)
             && \App\Support\WordReports::storeArcade($request, $g, $data['word'], $data['reason'], $data['note'] ?? null);
 

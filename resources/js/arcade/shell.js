@@ -26,14 +26,19 @@ const saveAll = () => write(ALL, all);
 const saveMine = () => write(mineKey, mine);
 
 /* ---- words and digits ------------------------------------------------------------------------------------------ */
-const t = (bn, english) => (en ? english ?? bn : bn);
+/* a children's game has its own বাংলা/EN switch for the grown-up's instructions (kept as the game's note 'en'): the
+   shell's lines on the result sheet follow it (kidEn is set when a sheet is drawn) */
+let kidEn = false;
+const t = (bn, english) => (en || kidEn ? english ?? bn : bn);
 const BN = '০১২৩৪৫৬৭৮৯';
-const bnDigits = () => (all.digits ? all.digits === 'bn' : !en);     // Bengali digits on a Bengali page unless switched
+const bnDigits = () => (all.digits ? all.digits === 'bn' : !(en || kidEn));     // Bengali digits on a Bengali page unless switched
 const digits = (n) => { const s = String(n); return bnDigits() ? s.replace(/\d/g, (d) => BN[d]) : s.replace(/[০-৯]/g, (d) => BN.indexOf(d)); };
 /* English counts: plural(1, 'point') → "1 point", plural(2, 'point') → "2 points" (or the word given as the third). In
    Bengali the word does not change: plural(2, 'পয়েন্ট') → "২ পয়েন্ট". */
 const many = (one) => (/[^aeiou]y$/.test(one) ? one.slice(0, -1) + 'ies' : /(s|x|ch|sh)$/.test(one) ? one + 'es' : one + 's');
-const single = (word) => (/ies$/.test(word) ? word.slice(0, -3) + 'y' : /(ses|xes|ches|shes)$/.test(word) ? word.slice(0, -2) : /[^s]s$/.test(word) ? word.slice(0, -1) : word);
+const single1 = (word) => (/ies$/.test(word) ? word.slice(0, -3) + 'y' : /(ses|xes|ches|shes)$/.test(word) ? word.slice(0, -2) : /[^s]s$/.test(word) ? word.slice(0, -1) : word);
+/* a unit of several words counts its first word when the last is not a plural: "pairs first time" → "pair first time" */
+const single = (unit) => { const w = unit.split(' '); return w.length > 1 && !/[^s]s$/.test(w[w.length - 1]) ? [single1(w[0]), ...w.slice(1)].join(' ') : single1(unit); };
 const plural = (n, one, more) => digits(Number(n).toLocaleString('en-IN')) + ' ' + (!/^[a-z]/i.test(one) || Number(n) === 1 ? one : more || many(one));
 /* the digits switch was used: every digit the page shows is turned in place, but for a game's own drawing on the stage
    (the game draws its numbers itself: redraw() or ctx.onDigits) and names (the game's, the next games'): data-arc-keep */
@@ -115,7 +120,7 @@ const el = (tag, attrs = {}, kids = []) => {
 };
 const css = (id, text) => { if (!document.getElementById('hp-arc-css-' + id)) document.head.append(el('style', { id: 'hp-arc-css-' + id, text })); };
 const better = (a, b) => (b === null || b === undefined ? true : cfg.dir === 'low' ? a < b : a > b);
-const unit = (n) => digits(Number(n).toLocaleString('en-IN')) + ' ' + (en ? (Number(n) === 1 ? single(cfg.unit[1]) : cfg.unit[1]) : cfg.unit[0]);
+const unit = (n) => digits(Number(n).toLocaleString('en-IN')) + ' ' + (en || kidEn ? (Number(n) === 1 ? single(cfg.unit[1]) : cfg.unit[1]) : cfg.unit[0]);
 const beacon = (event) => {
     if (cfg.member && event !== 'share') return;            // a signed-in player's start and finish are counted with the score
     if (!navigator.sendBeacon || window.hpBot || window.hpStaff) return;
@@ -307,11 +312,18 @@ const makeCtx = (round) => {
             saveMine();
             return i;
         },
+        /* a free-entry word game refused a word (it is not on our list): a small link under the stage sends that word to
+           the desk's শব্দের অভিযোগ, once, if the player asks. Only where the server offers it (cfg.ask); gone with the round. */
+        refused: (word) => { if (cfg.ask && cfg.report && !round.done && typeof word === 'string' && word) askFor(word); },
         /* a short note over the stage; ctx.toast(text, kind, 'bottom') puts it at the foot (a game whose top row must stay readable) */
         toast: (text, kind = '', where = '') => {
             const stage = $('[data-arc-stage]');
             stage.querySelector('.hp-arc-toast')?.remove();
-            const tip = el('p', { class: 'hp-arc-toast ' + kind + (where === 'bottom' ? ' is-low' : ''), text, role: 'status' });
+            /* a canvas game writes its own top line (score, word, chances) inside the canvas: the note then sits on the
+               stage's upper edge, over the shell's own row, and covers nothing of the play */
+            const cv = where ? null : stage.querySelector('canvas');
+            const over = cv && cv.clientHeight > 200 && cv.getBoundingClientRect().top - stage.getBoundingClientRect().top < 60;
+            const tip = el('p', { class: 'hp-arc-toast ' + kind + (where === 'bottom' ? ' is-low' : over ? ' is-over' : ''), text, role: 'status' });
             stage.append(tip);
             setTimeout(() => tip.remove(), 1600);
         },
@@ -336,10 +348,23 @@ const makeCtx = (round) => {
         reward: () => Promise.resolve(false),
         rewards: Boolean(cfg.ads?.rewarded),
     };
+    if (ctx.test) window.hpArcadeLive = ctx;   // a play-test page only: the smoke run ends a round a bot cannot solve
     return ctx;
 };
 
+/* "এই শব্দটা যোগ করতে বলুন": one line under the stage for the last refused word (ctx.refused) */
+const askFor = (word) => {
+    const stage = $('[data-arc-stage]');
+    root.querySelector('[data-arc-ask]')?.remove();
+    const shown = en ? word.toUpperCase() : word;
+    const link = el('button', { type: 'button', class: 'hp-arc-link', text: '“' + shown + '”: ' + t('এই শব্দটা যোগ করতে বলুন', 'Ask us to add this word') });
+    const box = el('p', { class: 'hp-arc-ask', 'data-arc-ask': '', 'data-arc-keep': '', role: 'status' }, [link]);
+    link.addEventListener('click', () => { link.disabled = true; import('./report.js').then((m) => m.ask({ cfg, t, word, shown, box })); });
+    stage.after(box);
+};
+
 const begin = (opts = {}) => {
+    root.querySelector('[data-arc-ask]')?.remove();
     stopRound();
     if (cfg.mix) { mode = 'short'; if (!opts.go) { mixAt = 0; mixSum = 0; mixTok = null; } }
     const def = cfg.mix ? games[cfg.mix[mixAt].slug] : games[cfg.slug];
@@ -483,6 +508,8 @@ const finish = (round, result) => {
     sound(result.won ? (record ? 'win' : 'good') : 'lose');
     if (result.won) haptic(record ? [20, 40, 30] : 18);
 
+    kidEn = Boolean(cfg.kids && !en && mine.kv?.en);   // the grown-up chose English instructions in this children's game
+
     /* A lost round is "close" only with proof: the game gives `miss` (how far from the goal) and `close` (how near counts
        as close; the detail file's 'close' otherwise). A headline that claims closeness without it is replaced by the plain one. */
     const lostHead = t('এ বার হল না', 'Not this time');
@@ -514,7 +541,7 @@ const finish = (round, result) => {
     lines.append(rankLine);
 
     const more = round.path && stars && stageNo < stagesOf();
-    const again = el('button', { type: 'button', class: 'hp-arc-btn is-main', text: more ? t('পরের ধাপ →', 'Next stage →') : daily && !round.practice ? t('আবার খেলুন (অনুশীলন)', 'Play again (practice)') : t('আবার খেলুন', 'Play again'),
+    const again = el('button', { type: 'button', class: 'hp-arc-btn is-main', text: more ? t('পরের ধাপ →', 'Next stage →') : daily && !round.practice ? t('আবার খেলুন (অনুশীলন)', 'Play again (practice)') : cfg.kids ? t('আবার খেলো', 'Play again') : t('আবার খেলুন', 'Play again'),
         onclick: () => { if (more) stageNo++; begin({ focus: true, practice: daily }); } });
     const shareBtn = cfg.kids || versus ? null : el('button', { type: 'button', class: 'hp-arc-btn', text: t('শেয়ার করুন', 'Share'), onclick: () => share(result) });
     // "এরপর এটা": by turns a game of this shelf and one of a shelf the player has liked or not yet tried; never one just played

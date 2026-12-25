@@ -132,7 +132,7 @@ hpArcade.mount('letter-fan', {
                 word = ''; ctx.later(drawWord, 350); save(); drawList();
                 return;
             }
-            if (!isAnswer.has(word)) return nope(answers.some((w) => !found.includes(w) && oneOff(w, word)) ? 'Not a word we know, but close: one letter away from a word you have not found' : 'Not in our word list');
+            if (!isAnswer.has(word)) return ctx.refused(word), nope(answers.some((w) => !found.includes(w) && oneOff(w, word)) ? 'Not a word we know, but close: one letter away from a word you have not found' : 'Not in our word list');
             found.push(word); last = word;
             const p = points(word), left = answers.length - found.length, all = new Set(word).size === 7, before = main() - p;
             shown.classList.add('is-good');

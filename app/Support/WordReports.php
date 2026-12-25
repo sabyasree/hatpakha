@@ -68,6 +68,24 @@ final class WordReports
     public const ARCADE = 'arcade';
 
     /**
+     * D498: "এই শব্দটা যোগ করতে বলুন". A খেলাঘর game where the player makes a word of their own refused one: the player
+     * may send that word to the same desk list, marked with this reason. Only these games offer it; the older games'
+     * reports (REASONS) are untouched, so the hourly review never meets it.
+     */
+    public const ASK = 'add';
+
+    public const ARCADE_REASONS = self::REASONS + [self::ASK => 'তালিকায় নেই: শব্দটা যোগ করতে বলা হয়েছে'];
+
+    public const ASK_GAMES = ['pakha-shobdo', 'shobdo-chhok', 'letter-fan', 'anagram-sprint', 'word-chain', 'five-tries'];
+
+    /** A word a player may ask for: one plain word in the game's own script, nothing else (no spaces, digits or signs). */
+    public static function askable(array $game, string $word): bool
+    {
+        return in_array($game['slug'], self::ASK_GAMES, true)
+            && (bool) preg_match($game['lang'] === 'en' ? '/^[a-z]{2,15}$/' : '/^[\x{0980}-\x{09E3}\x{09F0}\x{09F1}\x{200C}\x{200D}]{2,30}$/u', $word);
+    }
+
+    /**
      * D495 (PLAN 2, D4): a report from one of the খেলাঘর's word or quiz games. Its lists are files in git, so nothing
      * is changed by itself: the report waits in /desk → শব্দের অভিযোগ for a person (the hourly review leaves it).
      */

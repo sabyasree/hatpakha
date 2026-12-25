@@ -104,6 +104,7 @@ function play(stage, ctx, secs) {
             ctx.sound('bad'); ctx.haptic(30);
             slots.classList.remove('hp-arc-shake'); void slots.offsetWidth; slots.classList.add('hp-arc-shake');
             msg.textContent = 'Not that one. Try another order.';
+            ctx.refused(made);   // it may be a real word we do not have: the player can ask for it
             ctx.later(() => { busy = false; picked = []; if (!over) draw(); }, 320);
             return;
         }

@@ -60,6 +60,11 @@
 .hp-arc-stage .hp-arc-k.is-on, .hp-arc-stage .hp-arc-k[aria-pressed="true"] { background: var(--color-red); color: #fff; }
 .hp-arc-toast { position: absolute; inset-inline: 0; top: .6rem; z-index: 5; margin-inline: auto; width: fit-content; max-width: 90%; border: 2px solid var(--color-navy); border-radius: 999px; background: var(--color-paper); padding: .35rem 1rem; font-weight: 700; color: var(--color-navy); text-align: center; pointer-events: none; animation: hp-arc-rise .25s ease-out; }
 .hp-arc-toast.is-low { top: auto; bottom: .6rem; }
+/* under the stage: "ask us to add this word" for the last refused word */
+.hp-arc-ask { margin: .4rem 0 0; min-height: 2.75rem; text-align: center; font-size: .9rem; color: var(--color-navy); }
+.hp-arc-ask .hp-arc-link { min-height: 2.75rem; color: var(--color-sky-night); }
+/* over a canvas game: on the stage's upper edge, clear of the canvas's own top line */
+.hp-arc-toast.is-over { top: -2.1rem; }
 .hp-arc-toast.is-good { border-color: #fff; background: var(--color-red); color: #fff; }
 
 /* the result sheet: inside the page, never a popup over it */
@@ -363,4 +368,14 @@ html[data-playing] [data-bottom-nav] { display: none; }
     .hp-arc-old > li > a > span:nth-child(2) > span:last-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .9rem; }
     .hp-arc-old > li > a > span:last-child { height: 2.5rem; padding-inline: .9rem; }
     .hp-arc-old > li > a > span:last-child:not([class*="px-"]) { width: 2.5rem; padding: 0; font-size: 1.2rem; }
+}
+/* a small phone (360 wide, 740 tall): the same list must still end within a screen and a half, so each row is two lines
+   (the name, one line about it) and the page's own gaps are a little tighter */
+@media (max-width: 380px) {
+    .hp-arc-hero { padding-block: .4rem .45rem; }
+    .hp-arc-hero + h2, .hp-arc-old + h2 { margin-top: .75rem; }
+    .hp-arc-old { margin-top: .5rem; gap: .4rem; }
+    .hp-arc-old > li > a { min-height: 3.9rem; padding-block: .3rem; }
+    .hp-arc-old > li > a > span:nth-child(2) > span:last-child { -webkit-line-clamp: 1; }
+    .hp-arc-old > li > a > span:first-child > span:nth-child(n+2) { display: none; }   /* one letter tile: the line about the game gets the room */
 }

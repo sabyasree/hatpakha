@@ -72,7 +72,9 @@ class ArcadeKidsTest extends TestCase
             }
             $html = $this->get('/khela/'.$slug.'/')->assertOk()->getContent();
             $this->assertStringContainsString(e($g['how'][0]), $html, $slug.': the first how-to step is on the page');
-            $this->assertStringContainsString('কীভাবে খেলবেন', $html, $slug);
+            $this->assertStringContainsString('কীভাবে খেলবে</h2>', $html, $slug.': a child is spoken to as তুমি');
+            $this->assertStringNotContainsString('কীভাবে খেলবেন', $html, $slug);
+            $this->assertStringContainsString('>খেলো</button>', $html, $slug);
             $this->assertStringNotContainsString('data-arc-ad', $html, $slug.': never an ad on a children\'s game');
             $this->assertStringNotContainsString('data-arc-remind', $html, $slug.': no reminder');
             $this->assertStringNotContainsString('data-arc-board', $html, $slug.': no board');

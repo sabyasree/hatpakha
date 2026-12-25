@@ -148,7 +148,7 @@ hpArcade.mount('pakha-shobdo', {
             const plain = word.join('');
             if (found.has(k) || more.has(plain)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
             if (!byKey.has(k)) {
-                if (!extras.has(sum(plain))) return nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
+                if (!extras.has(sum(plain))) return ctx.refused(plain), nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
                 // a real word that the day does not ask for (a verb form, a rare word): it counts, one point, outside the tally
                 more.add(plain); last = plain;
                 shown.classList.add('is-good');

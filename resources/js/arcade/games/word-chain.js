@@ -137,7 +137,7 @@ function play(stage, ctx, shortRound) {
         const w = made(), p = plan(links());
         if (w.length < p.min) return nope(p.min === 3 ? 'Three letters or more, please.' : 'Four letters or more now.');
         if (used.has(w)) return nope(w.toUpperCase() + ' is already a link of this chain.');
-        if (!rack.ok.has(w)) return nope('"' + w.toUpperCase() + '" is not on our word list.');
+        if (!rack.ok.has(w)) return ctx.refused(w), nope('"' + w.toUpperCase() + '" is not on our word list.');
         const gold = p.gold && w[w.length - 1] === rack.gold, fast = left > total / 2;
         const gain = PAY[Math.min(7, w.length)] * (gold ? 2 : 1) + (fast && !shortRound ? 2 : 0);
         score += gain;

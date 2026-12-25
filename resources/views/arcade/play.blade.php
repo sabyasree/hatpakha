@@ -69,7 +69,7 @@
                 <div class="hp-arc-start" data-arc-startcard>
                     <p class="hp-arc-start-how">{{ $how[0] ?? Arcade::pitch($g) }}</p>
                     <p class="hp-arc-challenge" data-arc-challenge hidden></p>
-                    <button type="button" class="hp-arc-go" data-arc-start disabled>{{ $t('খেলুন', 'Play') }}</button>
+                    <button type="button" class="hp-arc-go" data-arc-start disabled>{{ $g['kids'] ? $t('খেলো', 'Play') : $t('খেলুন', 'Play') }}</button>
                 </div>
             </div>
             <div class="hp-arc-sheet" data-arc-sheet hidden tabindex="-1"></div>
@@ -90,7 +90,7 @@
         @endif
 
         <section class="hp-arc-sec" aria-labelledby="hp-arc-how-h">
-            <h2 id="hp-arc-how-h">{{ $t('কীভাবে খেলবেন', 'How to play') }}</h2>
+            <h2 id="hp-arc-how-h">{{ $t($g['kids'] ? 'কীভাবে খেলবে' : 'কীভাবে খেলবেন', 'How to play') }}</h2>
             <p class="hp-arc-pitch-b">{{ Arcade::pitch($g) }}</p>
             <ol class="hp-arc-how">
                 @foreach ($how as $step)
@@ -128,7 +128,7 @@
 
         @if ($next)
             <section class="hp-arc-sec" aria-labelledby="hp-arc-next-h">
-                <h2 id="hp-arc-next-h">{{ $t('এবার এটা খেলুন', 'Play this next') }}</h2>
+                <h2 id="hp-arc-next-h">{{ $t($g['kids'] ? 'এবার এটা খেলো' : 'এবার এটা খেলুন', 'Play this next') }}</h2>
                 <div class="hp-arc-grid" data-arc-keep>
                     @foreach ($next as $o)
                         @include('arcade.card', ['g' => $o, 'lang' => $lang])

@@ -57,11 +57,12 @@
             @endif
             <p class="hp-stage-note">শনিবার রাতে সপ্তাহ শেষ। সেরা তিন জন পান সপ্তাহের সেরার খেতাব আর নিজের বিজয়ীর পাতা।</p>
         </div>
-        <p class="mt-3 flex flex-wrap gap-2 text-[15px] font-bold" data-stage-jump>
-            <a href="#talika" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4">সেরাদের তালিকা</a>
-            <a href="#khela-dhore" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4">খেলা ধরে সেরা</a>
-            <a href="#goto-sera" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4">আগের বিজয়ীরা</a>
-            <a href="#hall" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4" data-stage-hall-link>সম্মান-ফলক</a>
+        {{-- on a phone the four links are a fixed two-by-two grid: a wrapping row changed its lines when the font arrived and pushed the page down --}}
+        <p class="mt-3 grid grid-cols-2 gap-2 text-[15px] font-bold sm:flex sm:flex-wrap" data-stage-jump>
+            <a href="#talika" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">সেরাদের তালিকা</a>
+            <a href="#khela-dhore" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">খেলা ধরে সেরা</a>
+            <a href="#goto-sera" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">আগের বিজয়ীরা</a>
+            <a href="#hall" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4" data-stage-hall-link>সম্মান-ফলক</a>
         </p>
     </div>
     <div class="mx-auto grid max-w-[1040px] gap-x-10 px-5 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">

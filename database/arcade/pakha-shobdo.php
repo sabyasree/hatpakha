@@ -10,7 +10,7 @@
  *  - every other real word that the fan can spell (its 'accept' list: verb forms, pronouns, bookish words, and the
  *    words অক্ষরজাল has learnt from the magazine) is COUNTED when a player makes it, as a বাড়তি শব্দ worth one point.
  *    Nobody is told "not a word" for কবর or রব again, and nobody has to guess a verb form to finish the day.
- * App\Arcade\FanWords (the first builder) is no longer read by the game.
+ * The first builder (App\Arcade\FanWords) is gone: nothing read it any more.
  *
  * What honestly changes with the level:
  *   সহজ    five অক্ষর, any of them may be left out; half of the day's points is full marks
@@ -153,9 +153,8 @@ $build = function (string $root, string $level, int $seed, ?string $day = null) 
 /**
  * The day's fan. Two words are dealt a day through the ledger (both rest 180 days in every word game); the fan grows
  * from the first that gives enough words to find. If neither does (about one day in thirty), the list is walked on
- * from the first word. The pool is far more than twice 365, so the list still lasts; the desk's "days left" count
- * (ArcadeDeal::low) reads one word a day and so says twice the truth for this game: 'per_day' => 2 would put it right,
- * and is left out only because the shared platform test was written for one a day.
+ * from the first word. The pool is far more than twice 365, so the list still lasts; 'per_day' => 2 below tells the
+ * desk's "days left" count (ArcadeDeal::low) that two words leave the list each day.
  */
 $day = function (string $day, string $level) use ($rules, $seeds, $build): array {
     $pool = $seeds($level);
@@ -206,6 +205,7 @@ return [
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 400, 'min_secs' => 5, 'per_sec' => 6, 'base' => 20],
     // PLAN 2 (D3): the words a day's fan may grow from, per level; ArcadeRegistryTest wants a year of them
     'pool' => fn (string $level) => count($seeds($level)),
+    'per_day' => 2,
     'pool_kind' => 'word',
     'data' => function (string $today, string $level) use ($day, $seeds, $build) {
         $fan = $day($today, $level);

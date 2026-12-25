@@ -341,6 +341,50 @@ class ArcadePlatformTest extends TestCase
 
     // ---- the report control, the desk line -------------------------------------------------------------------------
 
+    /** D498: a free-entry word game refused a word: the player may send it to the same desk list, as a request. */
+    public function test_a_refused_word_can_be_sent_to_the_desk_as_a_request_to_add_it(): void
+    {
+        $cfg = fn (string $slug): array => json_decode(html_entity_decode((string) preg_replace('/^.*data-arcade="([^"]+)".*$/s', '$1', $this->get('/khela/'.$slug.'/')->assertOk()->getContent())), true);
+        foreach (WordReports::ASK_GAMES as $slug) {
+            $this->assertNotNull(Arcade::find($slug), $slug);
+            $this->assertTrue($cfg($slug)['ask'], $slug);
+            $this->assertStringContainsString('ctx.refused(', (string) file_get_contents(Arcade::scriptPath($slug)), $slug.': the game tells the shell which word it refused');
+        }
+        $this->assertFalse($cfg('shobdo-shikol')['ask'], 'its words are picked from tiles: nothing is refused');
+        $this->assertFalse($cfg('lokkho-songkhya')['ask']);
+        $shell = (string) file_get_contents(resource_path('js/arcade/shell.js'));
+        $this->assertStringContainsString('এই শব্দটা যোগ করতে বলুন', $shell);
+        $this->assertStringContainsString('Ask us to add this word', $shell);
+        $this->assertStringContainsString("reason: 'add'", (string) file_get_contents(resource_path('js/arcade/report.js')));
+
+        // a guest's request is kept like any report (the same rule as the older control), with the game's name in front
+        $this->postJson('/khela/arcade/report/', ['slug' => 'pakha-shobdo', 'word' => 'কবর', 'reason' => 'add'])->assertOk()->assertJson(['ok' => true]);
+        $row = DB::table('word_reports')->first();
+        $this->assertSame([WordReports::ARCADE, 'পাখা-শব্দ: কবর', 'add', 'new', null, null], [$row->game, $row->word, $row->reason, $row->status, $row->note, $row->user_id]);
+        // the same word from the same sender is one row
+        $this->postJson('/khela/arcade/report/', ['slug' => 'pakha-shobdo', 'word' => 'কবর', 'reason' => 'add'])->assertOk();
+        $this->assertSame(1, DB::table('word_reports')->count());
+        // an English game: one plain word, lower case; a signed-in player's request carries who asked
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $this->actingAs($user)->postJson('/khela/arcade/report/', ['slug' => 'five-tries', 'word' => 'CHARM', 'reason' => 'add', 'note' => 'ignored'])->assertOk();
+        $row = DB::table('word_reports')->orderByDesc('id')->first();
+        $this->assertSame(['পাঁচ চেষ্টা: charm', 'add', null, $user->id], [$row->word, $row->reason, $row->note, $row->user_id]);
+        $this->assertContains('throttle:6,1', \Illuminate\Support\Facades\Route::getRoutes()->getByName('arcade.report')->gatherMiddleware());   // six a minute, like every report
+        // not a word, the wrong script, a sentence, or a game that takes no typed words: refused
+        foreach ([['pakha-shobdo', 'hello'], ['pakha-shobdo', 'দুটো শব্দ'], ['pakha-shobdo', '<b>ক</b>'], ['five-tries', 'কলম'], ['five-tries', 'two words'], ['five-tries', 'x1'],
+            ['shobdo-shikol', 'কলম'], ['age-pore', 'কলম'], ['lokkho-songkhya', 'কলম'], ['shobdo', 'কলম']] as [$slug, $word]) {
+            Cache::flush();   // the limiter's count: this test asks more often than a player may
+            $this->postJson('/khela/arcade/report/', ['slug' => $slug, 'word' => $word, 'reason' => 'add'])->assertStatus(422);
+        }
+        $this->assertSame(2, DB::table('word_reports')->count());
+        // the older games' own report address does not know the reason, and the hourly review leaves these rows alone
+        $this->assertArrayNotHasKey('add', WordReports::REASONS);
+        $this->assertSame(0, WordReports::review());
+        // the desk reads the reason in Bengali, with its English beside it
+        $en = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
+        $this->assertArrayHasKey(WordReports::ARCADE_REASONS['add'], $en);
+    }
+
     public function test_a_word_or_quiz_game_takes_a_report_for_the_desk_and_nothing_is_changed_by_itself(): void
     {
         $g = Arcade::find('pakha-shobdo');
@@ -381,11 +425,13 @@ class ArcadePlatformTest extends TestCase
         }
         Cache::flush();
         $low = ArcadeDeal::low();
-        $this->assertSame([['slug' => 'pakha-shobdo', 'name' => 'পাখা-শব্দ', 'level' => 'sohoj', 'days' => 20]], $low);
+        // twenty words are left, and পাখা-শব্দ takes two a day ('per_day' => 2 in its file): ten days, not twenty
+        $this->assertSame(2, $g['per_day']);
+        $this->assertSame([['slug' => 'pakha-shobdo', 'name' => 'পাখা-শব্দ', 'level' => 'sohoj', 'days' => 10]], $low);
         $item = DeskInbox::items()->firstWhere('key', 'arcade_lists');
         $this->assertNotNull($item);
         $this->assertStringContainsString('খেলাঘর: তালিকা ফুরিয়ে আসছে', $item['title']);
-        $this->assertStringContainsString('পাখা-শব্দ (সহজ): ২০ দিন', $item['sub']);
+        $this->assertStringContainsString('পাখা-শব্দ (সহজ): ১০ দিন', $item['sub']);
         $en = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
         foreach (['খেলাঘর: তালিকা ফুরিয়ে আসছে', '৬০ দিনের কম বাকি; নতুন শব্দ বা ধাঁধা যোগ করতে বলুন', 'খেলার ডেস্ক', 'খেলাঘরের সাপ্তাহিক ফলের চিঠি', 'খেলাঘরের খেলা: নিজে দেখে নিন'] as $key) {
             $this->assertArrayHasKey($key, $en, $key);

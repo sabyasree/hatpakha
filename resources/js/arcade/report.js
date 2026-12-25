@@ -24,3 +24,15 @@ export const open = ({ cfg, el, t, host, button }) => {
     button.after(form);
     what.focus();
 };
+
+/* "Ask us to add this word": the word a free-entry word game refused goes to the same desk list, marked as a request. */
+export const ask = async ({ cfg, t, word, shown, box }) => {
+    let line;
+    try {
+        const tk = await fetch('/csrf-token', { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => r.json());
+        const res = await fetch(cfg.report, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': tk.token },
+            body: JSON.stringify({ slug: cfg.slug, word, reason: 'add' }) });
+        line = res.ok ? t('ধন্যবাদ! “' + shown + '” শব্দটা আমরা দেখে নেব।', 'Thank you! We will look at “' + shown + '”.') : res.status === 429 ? t('একটু পরে আবার চেষ্টা করুন।', 'Please try again in a little while.') : t('এটা নেওয়া গেল না।', 'That could not be taken.');
+    } catch (err) { line = t('এখন নেওয়া গেল না। নেট আছে কি না দেখুন।', 'Could not send now. Please check your connection.'); }
+    box.textContent = line;
+};

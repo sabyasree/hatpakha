@@ -56,7 +56,7 @@ class WordReportResource extends Resource
             ->columns([
                 TextColumn::make('word')->label(__('শব্দ'))->weight('bold')->searchable()
                     ->description(fn (WordReport $record) => $record->game === WordReports::ARCADE ? __('খেলাঘরের খেলা: নিজে দেখে নিন') : ($record->game === 'riddle' ? __('ধাঁধা') : __('শব্দ-খেলা ও শব্দজব্দ'))),
-                TextColumn::make('reason')->label(__('কী ভুল'))->formatStateUsing(fn ($state) => __(WordReports::REASONS[$state] ?? $state))
+                TextColumn::make('reason')->label(__('কী ভুল'))->formatStateUsing(fn ($state) => __(WordReports::ARCADE_REASONS[$state] ?? $state))
                     ->description(fn (WordReport $record) => $record->note)->wrap(),
                 TextColumn::make('status')->label(__('কী হল'))->badge()
                     ->formatStateUsing(fn ($state) => __(WordReports::STATUSES[$state] ?? $state))
