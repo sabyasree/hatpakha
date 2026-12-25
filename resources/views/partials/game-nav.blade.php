@@ -17,10 +17,10 @@
 @endphp
 @if (! in_array($on, ['hub', 'board', 'social'], true))
     {{-- D330 (UX panel): on a game's own page, one slim row, so the game starts above the fold --}}
-    <nav aria-label="খেলা" class="mb-3 flex items-center justify-between gap-2 text-[15px] font-bold">
-        <a href="{{ $top['hub'][1] }}" class="flex min-h-11 items-center gap-1 rounded-full border-2 border-navy bg-white px-4 hover:bg-peach-light"><span aria-hidden="true">←</span> আজকের খেলা</a>
-        <a href="{{ $games['arcade'][1] }}" class="flex min-h-11 items-center px-2 text-sky-night underline">খেলাঘর</a>
-        <a href="{{ $top['board'][1] }}" class="flex min-h-11 items-center px-2 text-sky-night underline">সেরাদের তালিকা</a>
+    <nav aria-label="খেলা" class="mb-3 flex items-center justify-between gap-1 text-[15px] font-bold max-[359px]:flex-wrap min-[400px]:gap-2">
+        <a href="{{ $top['hub'][1] }}" class="flex min-h-11 flex-none items-center gap-1 whitespace-nowrap rounded-full border-2 border-navy bg-white px-3 hover:bg-peach-light min-[400px]:px-4"><span aria-hidden="true">←</span> আজকের খেলা</a>
+        <a href="{{ $games['arcade'][1] }}" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">খেলাঘর</a>
+        <a href="{{ $top['board'][1] }}" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">সেরাদের তালিকা</a>
     </nav>
     {{-- once a player taps inside the game, the site's bottom bar steps aside (it covered the letter keys) --}}
     <style>html[data-playing] [data-bottom-nav] { display: none; }</style>

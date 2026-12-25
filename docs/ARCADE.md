@@ -78,6 +78,8 @@ draws those and never talks to the server.
 | `slug, lang, kids, kind, level, day, dayLabel, reduced` | what is being played; `reduced` = the player asked for less motion |
 | `mode, stage` | `daily` \| `path` \| `short`; the stage number in the পথ (else 0) |
 | `data` | today's puzzle for this level (detail file `data`), or the stage's (`stages`) |
+| `shared` | the game's own day data by level (`{ level: data }`), also on a পথ stage, where `data` is the stage's (D496) |
+| `test` | `true` only when a test page set `window.hpArcadeTest` before the shell: hang a debug handle on it (`if (ctx.test) cv.hp = S;`), never unguarded (a test checks) |
 | `rng(seed?)` | seeded chance: `.next()`, `.int(n)`, `.pick(list)`, `.shuffle(list)`. Without a seed: the day's (or the stage's) seed, the same for everyone |
 | `random()` | unseeded chance for an endless run |
 | `t(bn, en)`, `digits(n)` | the page's language; Bengali or Latin digits as the player chose |
@@ -149,6 +151,11 @@ Logo palette only (`var(--color-…)`), white text only on red or navy.
   45-60 seconds, uses the same `ctx` (`ctx.mode === 'short'`, `ctx.data` is the day's data of the game's easiest
   level, `ctx.rng()` is seeded for the day) and **must end with `ctx.finish({ score })` where score is 0 to 100**.
   The mix shows by itself once five ready games export it.
+  D496: the shell calls a game with itself as `this` (so `short(stage, ctx) { return this.init(stage, ctx); }` works);
+  a daily puzzle that has `stages` is given one of its stages in the mix, never the day's own puzzle; a game whose
+  short round would still show the day's answers says `'short' => false` in its detail file (age-pore, kar-lekha).
+  A round that has not ended 75 seconds after its first move is ended with 0 (a warning at 65), and "এই দানটা ছাড়ুন"
+  under the stage leaves a round at any time. Every short round was played in a browser by a script (62 games).
 - **Report a word or question**: games on the word, English and quiz shelves get the control under the result by
   themselves (`cfg.report`); reports wait in /desk → শব্দের অভিযোগ.
 - **The desk's warning**: a daily game that deals from a list names its size in the detail file,
@@ -162,6 +169,8 @@ Logo palette only (`var(--color-…)`), white text only on red or navy.
 | the shell | 20 KB · arcade stylesheet 20 KB · other shell parts 10 KB each |
 | `app.css` / `app.js` | no arcade code at all (test: `ArcadeTest`, against the recorded pre-arcade sizes) |
 
+- `php artisan hatpakha:arcade-warm` makes every game's stage list and the day's data ahead (after each release and
+  in the nightly run), so no visitor waits for a generator. A day's data is cached under the detail file's own time.
 - First interaction within a second: draw the board in `init`, never wait for a font, an image or the server.
 - No images and no new fonts: draw with CSS, inline SVG or canvas. Animate `transform` and `opacity` only.
 - Use `ctx.loop`/`ctx.timer`/`ctx.on` (never bare `requestAnimationFrame`, `setInterval`, `addEventListener`), so
@@ -179,3 +188,28 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 3. Score ceiling tried: an honest best run passes, an impossible one is refused.
 4. `node scripts/arcade-size.mjs` within budget.
 5. Play-tester's `fun` mark is 4 or 5.
+
+## 9. What changed at integration (D496)
+- **The count is the ready count.** 100 tiles are planned (`Arcade::PLANNED`); every number a visitor sees comes from
+  `count(Arcade::ready())`. Today: 99 with enough published pieces for কার লেখা?, 98 without. বাঘবন্দি stays in the
+  registry, not ready and without files, until the owner settles its winning rule.
+- **পার্বণ কুইজ and মানচিত্র are gone** (their facts could not be vouched for). In their place, two games that need
+  no outside fact: **ঘড়ি মেলাও** (`ghori-melao`, math: read a clock, set its hands) and **রঙের ধারা**
+  (`ronger-dhara`, logic: which tile carries the pattern on). Both are generated and checked by brute force in
+  `ArcadeNewTest`.
+- **বাক্য সাজাও never marks a correct order wrong.** `App\Arcade\SentenceOrder` reads a sentence as its parts; the
+  parts before the closing one may stand in any order. A sentence the rule cannot serve (a question, two clauses, a
+  joining word, something after the verb) is left out: 302 of the 403 are played. A new sentence in
+  `sentences-bn.php` is picked up by itself; if the rules read it wrongly, put its parts (or `null`) in
+  `SentenceOrder::OVERRIDES`.
+- **কার লেখা?** leaves out a writer who switched off being tagged (`authors.social_tag_opt_out`, D401): the only
+  switch a writer has. First Lines and the weekly quiz have no such rule; featured comments use the reader's own
+  `comments.feature_opt_out`.
+- **Five Tries** still sends its 8,467 accepted guesses packed in the page: checking a guess on the server would
+  need a request per guess (slow on a phone line, and the game would stop offline). Left as it is.
+- **Cells under 44px at 390px**: ছবি-ছক (9 columns and the clues), উল্টে দখল (8×8, 41px), গুটি কাটাকাটি (43px). A
+  grid of that many cells cannot give 44px on a phone; ছবি-ছক has drag-to-fill and a fill/cross switch, ঘর দখল picks
+  the nearest line to a tap.
+- **Not palette colours**: `#0C161E` (a darker navy behind the canvas of seven reflex games: laphao, belun-phatao,
+  it-sajao, okkhor-brishti, dhaker-taal, thik-somoye, saper-khabar). Open, see PROGRESS.
+
