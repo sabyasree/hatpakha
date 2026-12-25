@@ -222,7 +222,7 @@ class ArcadePlatformTest extends TestCase
         $this->get('/khela/'.ArcadeDaily::MIX.'/')->assertNotFound();
         $this->get('/khela/aaj/')->assertOk()->assertDontSee('data-arc-mix', false);
         // a game offers one by exporting short() in its file: found by reading the file, never by guessing
-        $real = array_filter(Arcade::playable(), fn ($g) => is_file(Arcade::scriptPath($g['slug'])) && preg_match('/^\s+short\s*[:(]/m', (string) file_get_contents(Arcade::scriptPath($g['slug']))));
+        $real = array_filter(Arcade::playable(), fn ($g) => is_file(Arcade::scriptPath($g['slug'])) && preg_match('/\bshort\s*(?:\(|:\s*(?:function\b|\(|async\b))/', (string) file_get_contents(Arcade::scriptPath($g['slug']))));
         Arcade::$detailUsing = null;
         Arcade::flush();
         Cache::flush();
@@ -352,7 +352,7 @@ class ArcadePlatformTest extends TestCase
         $row = DB::table('word_reports')->first();
         $this->assertSame([WordReports::ARCADE, 'পাখা-শব্দ: কলম', 'spelling', 'new'], [$row->game, $row->word, $row->reason, $row->status]);
         $this->postJson('/khela/arcade/report/', ['slug' => 'lokkho-songkhya', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);
-        $this->postJson('/khela/arcade/report/', ['slug' => 'elomelo', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);   // not built
+        $this->postJson('/khela/arcade/report/', ['slug' => 'manchitro', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);   // not built
         $this->postJson('/khela/arcade/report/', ['slug' => 'shobdo', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);    // the older games keep their own
         $this->postJson('/khela/arcade/report/', ['slug' => 'pakha-shobdo', 'word' => 'x', 'reason' => 'nonsense'])->assertStatus(422);
         // the hourly AI review leaves it for a person

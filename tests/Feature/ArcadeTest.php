@@ -151,7 +151,7 @@ class ArcadeTest extends TestCase
         foreach (['banan', 'ek-shobde', 'akshorjal', 'purono', 'aaj', 'board'] as $slug) {
             $this->assertNotSame('arcade.play', Route::getRoutes()->match(\Illuminate\Http\Request::create('/khela/'.$slug.'/', 'GET'))->getName(), $slug);
         }
-        $this->get('/khela/elomelo/')->assertNotFound();
+        $this->get('/khela/manchitro/')->assertNotFound();
         $this->get('/khela/shobdo/')->assertNotFound();
         $this->get('/khela/Not-A-Game/')->assertNotFound();
     }
@@ -208,7 +208,7 @@ class ArcadeTest extends TestCase
         $this->assertSame('range', $this->play($u, 'aam-kuro', '', 99999999, 7000)->assertStatus(422)->json('why'));
         // a level the game does not have; a game that is not built; an older game
         $this->actingAs($u)->postJson('/khela/arcade/start/', ['slug' => 'aam-kuro', 'level' => 'kothin'])->assertStatus(422);
-        $this->actingAs($u)->postJson('/khela/arcade/start/', ['slug' => 'elomelo', 'level' => ''])->assertStatus(422);
+        $this->actingAs($u)->postJson('/khela/arcade/start/', ['slug' => 'manchitro', 'level' => ''])->assertStatus(422);
         $this->actingAs($u)->postJson('/khela/arcade/start/', ['slug' => 'shobdo', 'level' => ''])->assertStatus(422);
         // an old token
         $token = $this->actingAs($u)->postJson('/khela/arcade/start/', ['slug' => 'aam-kuro', 'level' => ''])->json('token');
@@ -343,7 +343,7 @@ class ArcadeTest extends TestCase
         $this->assertStringContainsString('<h1><span>খেলাঘর</span></h1>', $html);
         $this->assertStringContainsString(\App\Support\Bn::num((string) $ready).'টি খেলা', $html);
         $this->assertStringNotContainsString('১০০টি খেলা', $html, 'the hub never counts the planned games');
-        $this->assertStringNotContainsString('/khela/elomelo/', $html, 'an unbuilt game has no tile');
+        $this->assertStringNotContainsString('/khela/manchitro/', $html, 'an unbuilt game has no tile');
         // PLAN 4 (2): their games first, under their own names, before anything new
         $first = strpos($html, 'id="ajker-khela"');
         foreach (['শব্দ-খেলা', 'ধাঁধা', 'শব্দজব্দ', 'প্রবাদ পূরণ'] as $name) {
@@ -437,7 +437,7 @@ class ArcadeTest extends TestCase
     {
         $llms = $this->get('/llms.txt')->assertOk()->getContent();
         $this->assertStringContainsString('/khela/lokkho-songkhya/', $llms);
-        $this->assertStringNotContainsString('/khela/elomelo/', $llms);
+        $this->assertStringNotContainsString('/khela/manchitro/', $llms);
         $urls = array_column(array_values(Arcade::playable()), 'url');
         $this->assertNotEmpty($urls);
         foreach ($urls as $url) {
@@ -447,7 +447,7 @@ class ArcadeTest extends TestCase
         foreach (['/sitemap-sections.xml'] as $path) {
             $r = $this->get($path);
             if ($r->getStatusCode() === 200 && str_contains($r->getContent(), '/khela/aam-kuro/')) {
-                $found = ! str_contains($r->getContent(), '/khela/elomelo/');
+                $found = ! str_contains($r->getContent(), '/khela/manchitro/');
                 break;
             }
         }
