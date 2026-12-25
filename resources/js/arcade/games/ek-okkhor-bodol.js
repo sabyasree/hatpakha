@@ -42,7 +42,7 @@ const game = (short) => function (stage, ctx) {
         .eo-rungs i { font-style: normal; color: var(--color-peach); }
         .eo-now .hp-arc-k { flex: 1 1 0; min-width: 44px; max-width: 4.4rem; min-height: 64px; padding: 0 .1rem; font-size: 1.9rem; }
         .eo-now .hp-arc-k.is-ok { border-color: var(--color-peach); box-shadow: inset 0 -6px 0 var(--color-peach), 2px 2px 0 rgba(0,0,0,.45); }
-        .eo-now .hp-arc-k[disabled] { opacity: .55; }
+        .eo-now .hp-arc-k[disabled] { opacity: .62; }
         .eo-ask { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
         .eo-tray { display: grid; min-height: 7.4rem; max-height: 13.2rem; grid-template-columns: repeat(5, 1fr); align-content: start; gap: .4rem; overflow-y: auto; padding: 2px 2px .3rem; overscroll-behavior: contain; }
         .eo-tray.is-long { border-bottom: 2px dashed var(--color-peach); }

@@ -130,7 +130,7 @@ hpArcade.mount('lokkho-songkhya', {
 
         ctx.keys({
             Backspace: () => back(), Escape: () => { first = op = null; draw(); },
-            '+': () => setOp('+'), '-': () => setOp('-'), '*': () => setOp('*'), x: () => setOp('*'), '/': () => setOp('/'),
+            '+': () => setOp('+'), '-': () => setOp('-'), '*': (e) => e.key === '*' && setOp('*'), x: () => setOp('*'), '/': () => setOp('/'),
         });
         function setOp(o) { if (first === null || !puzzle.ops.includes(o)) return false; op = o; draw(); return true; }
 

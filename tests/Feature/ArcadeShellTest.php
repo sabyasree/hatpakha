@@ -107,7 +107,7 @@ class ArcadeShellTest extends TestCase
         // a first score is not "beating the old best of 0"
         $this->assertStringContainsString('const first = before === null || (cfg.dir !== \'low\' && before === 0);', $js);
         $this->assertStringContainsString('!first && better(score, before)', $js);
-        $this->assertStringContainsString('প্রথম বার খেললেন: এটাই এখন আপনার সেরা।', $js);
+        $this->assertStringContainsString('প্রথম বার: এটাই এখন সেরা', $js);   // D503: said in the "আপনার সেরা" box of the sheet
         // "close" needs proof from the game (miss within close); a headline that claims it without proof is replaced
         $this->assertStringContainsString('const isClose = !result.won && miss !== null && closeAt !== null && miss > 0 && miss <= closeAt;', $js);
         $this->assertStringContainsString('result.close ?? cfg.close ?? null', $js);

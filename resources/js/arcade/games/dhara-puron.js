@@ -110,7 +110,7 @@ const play = (limit) => (stage, ctx) => {
         .dp-msg { min-height: 3rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
         .dp-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
         .dp-pick .hp-arc-k { min-height: 68px; font-family: var(--font-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
-        .dp-pick .hp-arc-k[disabled] { opacity: .4; }
+        .dp-pick .hp-arc-k[disabled] { opacity: .62; }
         .dp-pick .hp-arc-k.is-good { opacity: 1; border-color: #fff; background: var(--color-sky-light); }
         .dp-pick .hp-arc-k.is-bad { opacity: 1; }
     `);

@@ -55,7 +55,7 @@ const play = (short) => (stage, ctx) => {
         .dl-q { text-align: center; font-weight: 700; color: var(--color-peach-light); min-height: 3rem; }
         .dl-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
         .dl-pick .hp-arc-k { min-height: 64px; font-family: var(--font-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
-        .dl-pick .hp-arc-k[disabled] { opacity: .4; }
+        .dl-pick .hp-arc-k[disabled] { opacity: .62; }
         .dl-pick .hp-arc-k.is-good { opacity: 1; border-color: #fff; background: var(--color-sky-light); }
         .dl-pick .hp-arc-k.is-bad { opacity: 1; }
         @media (prefers-reduced-motion: reduce) { .dl-beam, .dl-pan { transition: none; } }

@@ -80,6 +80,10 @@ hpArcade.mount('five-tries', {
             .ft-keys .ft-go { grid-column: span 1; font-size: .95rem; text-transform: none; }
             .ft-keys .ft-del { font-size: 1.2rem; }
             @media (prefers-reduced-motion: reduce) { .ft-b.is-new { animation: none; } }
+            /* D503: a small phone (320 wide, 640 high): the whole keyboard, Enter and Delete with it, stays above the fold:
+               a tighter board, one line of legend, and keys that are taller and reach the stage's edges */
+            @media (max-width: 420px) { .ft-keys { width: calc(100% + .9rem); max-width: none; margin-inline: -.45rem; gap: .3rem .22rem; } .ft-keys .hp-arc-k { min-height: 48px; font-size: 1.2rem; } }
+            @media (max-width: 420px) and (max-height: 700px) { .ft { gap: .35rem; } .ft-key { gap: 0 .6rem; font-size: .76rem; } .ft-rows { gap: .25rem; } .ft-row { --b: 2.3rem; gap: .3rem; } .ft-b { font-size: 1.3rem; } .ft-msg { min-height: 2.4rem; font-size: .88rem; line-height: 1.35; } }
         `);
 
         // the day's guesses at this level, kept in this browser

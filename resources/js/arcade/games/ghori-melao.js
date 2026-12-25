@@ -75,7 +75,7 @@ const play = (limit) => (stage, ctx) => {
         .gm-dial.is-drag .gm-hand { transition: none; }
         .gm-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
         .gm-pick .hp-arc-k { min-width: 0; min-height: 58px; font-weight: 800; font-size: 1.1rem; line-height: 1.25; }
-        .gm-pick .hp-arc-k[disabled] { opacity: .4; }
+        .gm-pick .hp-arc-k[disabled] { opacity: .62; }
         .gm-pick .hp-arc-k.is-good { opacity: 1; border-color: #fff; background: var(--color-sky-light); }
         .gm-pick .hp-arc-k.is-bad { opacity: 1; }
         .gm-set { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }

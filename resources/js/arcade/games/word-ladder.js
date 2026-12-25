@@ -79,6 +79,8 @@ hpArcade.mount('word-ladder', {
             .wld-keys .hp-arc-k.is-dim { background: none; border: 2px dashed var(--color-sky-light); color: var(--color-sky-light); box-shadow: none; }
             .wld-keys .is-soft { grid-column: span 1; font-size: .78rem; text-transform: none; }
             .wld-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.4rem; }
+            /* D503: a small phone: taller keys that reach the stage's edges */
+            @media (max-width: 420px) { .wld-keys { width: calc(100% + .9rem); max-width: none; margin-inline: -.45rem; gap: .3rem .22rem; } .wld-keys .hp-arc-k { min-height: 48px; } }
         `);
 
         const kept = daily ? ctx.store.get('d' + ctx.level, null) : null;

@@ -139,7 +139,7 @@ const play = (limit) => (stage, ctx) => {
         .rd-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
         .rd-pick .hp-arc-k { min-width: 0; min-height: 64px; padding: .3rem; background: var(--color-navy); border-color: var(--color-peach-light); }
         .rd-pick .hp-arc-k svg { max-width: 3.6rem; margin-inline: auto; }
-        .rd-pick .hp-arc-k[disabled] { opacity: .35; }
+        .rd-pick .hp-arc-k[disabled] { opacity: .62; }
         .rd-pick .hp-arc-k.is-good { opacity: 1; border-color: #fff; background: var(--color-sky-night); box-shadow: 0 0 0 3px #fff; }
         .rd-pick .hp-arc-k.is-bad { opacity: 1; border-style: dashed; border-color: var(--color-pink); }
     `);

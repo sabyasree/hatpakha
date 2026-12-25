@@ -146,7 +146,7 @@ hpArcade.mount('pashar-dour', {
 .pd-start { display: flex; min-height: 1.4rem; align-items: center; justify-content: center; gap: .3rem; margin-top: .2rem; font-size: .85rem; color: var(--color-peach-light); }
 .pd-dice { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .25rem; }
 .pd-die { display: flex; min-height: 62px; align-items: center; justify-content: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1rem; background: var(--color-paper); padding: .25rem .4rem; color: var(--color-navy); box-shadow: 2px 2px 0 rgba(0,0,0,.45); text-align: start; }
-.pd-die[disabled] { opacity: .55; box-shadow: none; }
+.pd-die[disabled] { opacity: .62; box-shadow: none; }
 .pd-die:active:not([disabled]) { transform: translateY(1px); }
 .pd-die i { display: grid; flex: none; width: 2.6rem; height: 2.6rem; grid-template: repeat(3, 1fr) / repeat(3, 1fr); border: 2px solid var(--color-navy); border-radius: .5rem; background: #fff; padding: 3px; }
 .pd-die i b { margin: auto; width: 7px; height: 7px; border-radius: 9px; }
