@@ -1,6 +1,6 @@
 /* D494: সাপের খাবার (Snake Supper). The snake eats and grows; the wall and its own body end the run. Endless.
    One canvas, shapes only, logo palette only. The curve is fixed and the same for everyone (said on the page): each
-   bite makes the snake a little faster (5.5 → 11 squares a second); a sweet worth 5 that does not wait from 30 s,
+   bite makes the snake a little faster (6.5 → 11 squares a second); a sweet worth 5 that does not wait from 12 s,
    stone blocks from 60 s (more at 90 s and 150 s, each blinks before it turns solid), a hopping frog worth 3 from 120 s.
    A kind rule: on the square before a crash the snake waits one beat, so a last-moment turn still saves it.
    Finger: swipe anywhere on the board. Keys: arrows or W A S D. */
@@ -8,7 +8,7 @@
 hpArcade.mount('saper-khabar', (() => {
     const play = (limit) => (stage, ctx) => {
         const { t, el, digits } = ctx;
-        const C = { sky: '#DDF1FA', navy: '#13212C', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
+        const C = { sky: '#DDF1FA', navy: '#13212C', night: '#12304A', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
         ctx.css(`
             .sk { position: relative; margin-inline: auto; width: min(100%, calc(min(66vh, 36rem) * 360 / 484)); }
             .sk canvas { display: block; width: 100%; height: auto; border-radius: 1rem; touch-action: none; }
@@ -25,10 +25,10 @@ hpArcade.mount('saper-khabar', (() => {
         const rnd = ctx.random();
         const S = { cells: [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }], dir: [1, 0], queue: [], food: null, sweet: null, frog: null, walls: [], score: 0, clock: 0, eaten: 0, started: false, over: false };
         if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
-        let acc = 0, tail = { x: 3, y: 9 }, grew = false, grace = false, flash = 0, puffs = [], sweetAt = 30, frogHop = 0, wallsAt = [60, 90, 150], said = 0, bestSaid = false, shake = 0;
+        let acc = 0, tail = { x: 3, y: 9 }, grew = false, grace = false, flash = 0, puffs = [], sweetAt = 12, sweetSaid = false, frogHop = 0, wallsAt = [60, 90, 150], said = 0, bestSaid = false, shake = 0;
         const best = ctx.best();
         const hit = ctx.milestones([10, 25, 50, 100, 150, 200]);
-        const rate = () => Math.min(11, 5.5 + S.eaten * .12);
+        const rate = () => Math.min(11, 6.5 + S.eaten * .11);
         const same = (a, b) => a.x === b.x && a.y === b.y;
         const taken = (c) => S.cells.some((s) => same(s, c)) || S.walls.some((w) => same(w, c)) || [S.food, S.sweet, S.frog].some((f) => f && same(f, c));
         const free = (far = 0) => {
@@ -109,7 +109,7 @@ hpArcade.mount('saper-khabar', (() => {
             g.fillStyle = C.navy; g.fillRect(-8, -8, W + 16, H + 16);
             // the yard: a wall of gold bricks round a dark floor
             g.fillStyle = C.gold; g.fillRect(OX - 8, OY - 8, COLS * CELL + 16, ROWS * CELL + 16);
-            g.fillStyle = '#0c161e'; g.fillRect(OX, OY, COLS * CELL, ROWS * CELL);
+            g.fillStyle = C.night; g.fillRect(OX, OY, COLS * CELL, ROWS * CELL);
             g.fillStyle = 'rgba(221,241,250,.06)';
             for (let y = 0; y < ROWS; y++) for (let x = y % 2; x < COLS; x += 2) g.fillRect(OX + x * CELL, OY + y * CELL, CELL, CELL);
             S.walls.forEach((w) => {
@@ -157,9 +157,9 @@ hpArcade.mount('saper-khabar', (() => {
             if (S.over || !S.started) { draw(); return; }
             S.clock += dt;
             if (S.clock >= sweetAt && !S.sweet) {
-                if (sweetAt === 30) news(t('মিষ্টি এসেছে: ' + digits(5) + ' পয়েন্ট, কিন্তু বেশিক্ষণ থাকে না', 'A sweet: 5 points, but it will not wait'));
+                if (!sweetSaid) news(t('মিষ্টি এসেছে: ' + digits(5) + ' পয়েন্ট, কিন্তু বেশিক্ষণ থাকে না', 'A sweet: 5 points, but it will not wait'));
                 const c = free(5); if (c) S.sweet = { ...c, life: 7 };
-                sweetAt = S.clock + 11 + rnd() * 5;
+                sweetSaid = true; sweetAt = S.clock + 11 + rnd() * 5;
             }
             if (S.sweet && (S.sweet.life -= dt) <= 0) S.sweet = null;
             if (wallsAt.length && S.clock >= wallsAt[0]) {

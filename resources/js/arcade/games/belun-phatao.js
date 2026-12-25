@@ -1,9 +1,9 @@
 /* D494: বেলুন ফাটাও (Pop the Balloons). Balloons float up; a rule at the top says which ones to pop: odd numbers,
-   vowels, the red ones… and every twenty seconds the rule changes. Three slips end the run (a wrong balloon popped,
+   vowels, the red ones… and the rule changes every twenty seconds (every fifteen after the first two). Three slips end the run (a wrong balloon popped,
    or a right one that got away). Endless. Each balloon is a real button; logo palette only; a colour is never the
    only sign (in the colour round each colour carries its own shape).
    The curve is fixed and the same for everyone (said on the page): the rules come in a set order and the balloons
-   rise faster with time. Finger or mouse: tap. Keys: 1-5 pops the highest balloon of that column. */
+   rise faster with time (gently for 40 s, then twice as steeply, down to a floor nobody outlasts). Finger or mouse: tap. Keys: 1-5 pops the highest balloon of that column. */
 
 hpArcade.mount('belun-phatao', (() => {
     const VOWELS = 'অআইঈউঊঋএঐওঔ', CONS = 'কখগঘচছজঝটঠডঢতথদধনপফবভমযরলশসহ';
@@ -16,7 +16,7 @@ hpArcade.mount('belun-phatao', (() => {
             .bp-rule b { flex: 1; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
             .bp-rule.is-new { animation: hp-arc-pop .35s ease-out; }
             .bp-side { text-align: end; font-weight: 800; line-height: 1.25; white-space: nowrap; }
-            .bp-sky { position: relative; overflow: hidden; height: min(56vh, 26rem); border-radius: 1rem; background: #0c161e radial-gradient(rgba(221,241,250,.12) 1.2px, transparent 1.6px) 0 0 / 26px 26px; touch-action: manipulation; }
+            .bp-sky { position: relative; overflow: hidden; height: min(56vh, 26rem); border-radius: 1rem; background: var(--color-navy) radial-gradient(rgba(221,241,250,.12) 1.2px, transparent 1.6px) 0 0 / 26px 26px; touch-action: manipulation; }
             .bp-sky.is-hit { animation: hp-arc-shake .25s; }
             .bp-d { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 58px; height: 68px; border: 2px solid var(--color-navy); border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%; padding: 0 0 4px; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--color-navy); will-change: transform; cursor: pointer; box-shadow: inset -6px -7px 0 rgba(19,33,44,.14), inset 5px 6px 0 rgba(255,255,255,.3); }
             .bp-d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 22px; margin-left: -1px; background: rgba(221,241,250,.6); }
@@ -61,8 +61,9 @@ hpArcade.mount('belun-phatao', (() => {
         ctx.on(window, 'resize', () => { size = [sky.clientWidth, sky.clientHeight]; });
         const best = ctx.best();
         const hit = ctx.milestones([20, 50, 100, 200, 400]);
-        const riseSecs = () => Math.max(2.7, 5.2 - S.clock * .016);
-        const gap = () => Math.max(.46, .8 - S.clock * .0022);
+        // the ramp is steep after the first two rules and has a floor nobody outlasts for long
+        const riseSecs = () => Math.max(1.9, 5 - Math.min(40, S.clock) * .012 - Math.max(0, S.clock - 40) * .024);
+        const gap = () => Math.max(.36, .78 - S.clock * .003);
         const times = () => (S.streak >= 10 ? 3 : S.streak >= 5 ? 2 : 1);
         const label = (d) => (d.text ?? (d.n !== undefined ? digits(d.n) : TONES[d.tone][1]));
         const hud = () => {
@@ -141,12 +142,13 @@ hpArcade.mount('belun-phatao', (() => {
             if (S.started) S.clock += dt;
             if (bar) bar.style.transform = 'scaleX(' + Math.max(0, 1 - S.clock / limit) + ')';
             // a new rule every twenty seconds: the balloons in the air drift off unharmed, and there is a breath before the next ones
-            if (S.clock - ruleAt >= 20) {
+            if (S.clock - ruleAt >= (S.rule < 2 ? 20 : 15)) {
                 ruleAt = S.clock; S.rule++; rights = 3;
                 [...S.drops].forEach((d) => drop(d, 'is-away'));
                 hud();
                 rule.classList.remove('is-new'); void rule.offsetWidth; rule.classList.add('is-new');
                 ctx.sound('good'); ctx.haptic(25);
+                ctx.toast(t('নিয়ম বদল!', 'New rule!'), 'is-good');
                 ctx.announce(t('নিয়ম বদল: ', 'New rule: ') + ruleText.textContent);
                 wait = 1;
             }

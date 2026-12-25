@@ -4,7 +4,7 @@
    with the sound on (the shell's switch) each stroke sounds through the shell's helper.
    One canvas and two big buttons, logo palette only; the lanes differ by side and by the syllable written on the beat
    (ধা left, না right), never by colour alone. The curve is fixed and the same for everyone (said on the page):
-   quarter beats at first; off-beats from 30 s, both sticks together from 60 s, a faster tempo from 90 s, quick
+   a count of four, then eight easy beats as a rehearsal (a slip there costs nothing), then quarter beats; off-beats from 30 s, both sticks together from 60 s, a faster tempo from 90 s, quick
    rolls from 120 s, faster again from 150 s.
    Finger: the two buttons, or the left and right half of the picture. Keys: F and J, or ← and →. */
 
@@ -19,7 +19,7 @@ hpArcade.mount('dhaker-taal', (() => {
     ];
     const play = (limit) => (stage, ctx) => {
         const { t, el, digits } = ctx;
-        const C = { sky: '#DDF1FA', navy: '#13212C', night: '#12304A', dark: '#0c161e', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
+        const C = { sky: '#DDF1FA', navy: '#13212C', night: '#12304A', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
         ctx.css(`
             .dt { margin-inline: auto; width: min(100%, calc(min(50vh, 27rem) * 360 / 380)); }
             .dt canvas { display: block; width: 100%; height: auto; border-radius: 1rem; touch-action: none; }
@@ -32,7 +32,7 @@ hpArcade.mount('dhaker-taal', (() => {
             .dt-pads kbd { display: none; }
             @media (hover: hover) and (pointer: fine) { .dt-pads kbd { display: inline; font: inherit; } }
         `);
-        const W = 360, H = 380, HIT = 300, LX = [108, 252], LEAD = 1.7;
+        const W = 360, H = 380, HIT = 300, LX = [108, 252], LEAD = 1.7, T0 = 3, WARM = 8;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const cv = el('canvas', { width: W * dpr, height: H * dpr, role: 'img', 'aria-label': t('ঢাকের তাল: তাল নেমে এসে গোল দাগে পৌঁছলে F বা J টিপুন', 'Drum beat: press F or J as a beat reaches its ring') });
         const g = cv.getContext('2d');
@@ -44,7 +44,7 @@ hpArcade.mount('dhaker-taal', (() => {
         const rnd = ctx.random();
         const S = { notes: [], time: 0, score: 0, power: 70, run: 0, top: 0, hits: 0, exact: 0, started: false, over: false, HIT, LEAD };
         if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
-        let barAt = 2, barNo = 0, frameAt = performance.now(), marks = [[], []], glow = [0, 0], said = 0, bestSaid = false, nearSaid = false, lastBar = '', beats = [];
+        let barAt = T0, barNo = 0, noteNo = 0, warmEnd = 1e9, counted = 0, frameAt = performance.now(), marks = [[], []], glow = [0, 0], said = 0, bestSaid = false, nearSaid = false, lastBar = '', beats = [];
         const best = ctx.best();
         const hit = ctx.milestones([50, 100, 250, 500, 1000, 2000, 4000]);
         const stageAt = (s) => (s < 30 ? 0 : s < 60 ? 1 : s < 90 ? 2 : s < 120 ? 3 : 4);
@@ -57,11 +57,14 @@ hpArcade.mount('dhaker-taal', (() => {
             const beat = 60 / bpmAt(barAt), list = BARS[stageAt(barAt)];
             let bar = list[Math.floor(rnd() * list.length)];
             if (bar === lastBar) bar = list[(list.indexOf(bar) + 1) % list.length];
+            if (barNo < 2) bar = BARS[0][0];                 // the rehearsal: left, right, left, right, twice
             lastBar = bar;
             [...bar].forEach((c, i) => {
                 const at = barAt + i * beat / 4;
-                if (c === 'L' || c === 'B') S.notes.push({ at, lane: 0, both: c === 'B' });
-                if (c === 'R' || c === 'B') S.notes.push({ at, lane: 1, both: c === 'B' });
+                const warm = noteNo < WARM;
+                if (c !== '.') { noteNo++; if (noteNo === WARM) warmEnd = at + .2; }
+                if (c === 'L' || c === 'B') S.notes.push({ at, lane: 0, both: c === 'B', warm });
+                if (c === 'R' || c === 'B') S.notes.push({ at, lane: 1, both: c === 'B', warm });
                 if (i % 4 === 0) beats.push({ at, first: i === 0 });
             });
             barAt += beat * 4; barNo++;
@@ -74,17 +77,18 @@ hpArcade.mount('dhaker-taal', (() => {
                 else if (best - S.score <= 6 && !nearSaid) { nearSaid = true; ctx.near(t('আর ' + digits(best - S.score + 1) + ' হলেই নতুন সেরা!', (best - S.score + 1) + ' more for a new best!')); }
             }
         };
-        const drain = (n) => { S.power = Math.max(0, S.power - n); if (S.run >= 10) ctx.announce(t('তাল কাটল', 'The run broke')); S.run = 0; if (S.power <= 0) end(); };
+        const drain = (n) => { S.power = Math.max(0, S.power - (S.time < 33 ? n * .5 : n)); if (S.run >= 10) ctx.announce(t('তাল কাটল', 'The run broke')); S.run = 0; if (S.power <= 0) end(); };
         const end = () => {
             if (S.over) return;
             S.over = true;
-            const timeUp = limit && S.time >= limit + 2;
+            const timeUp = limit && S.time >= limit + T0;
             if (!timeUp) { ctx.sound('bad'); ctx.haptic(70); }
             ctx.later(() => ctx.finish({
                 score: S.score, won: S.score > 0, detail: { hits: S.hits, exact: S.exact, run: S.top, secs: Math.round(S.time) },
                 stars: S.score >= 800 ? 3 : S.score >= 300 ? 2 : S.score >= 80 ? 1 : 0,
                 title: timeUp ? t('সময় শেষ!', 'Time!') : best !== null && S.score > best ? null : t('তাল কেটে গেল', 'The beat got away'),
-                text: t(digits(S.hits) + 'টা ঘা তালে, তার ' + digits(S.exact) + 'টা একদম ঠিক · সেরা টানা ' + digits(S.top), S.hits + ' strokes in time, ' + S.exact + ' of them exact · best run ' + S.top),
+                text: t(digits(S.hits) + 'টা ঘা তালে, তার ' + digits(S.exact) + 'টা একদম ঠিক · সেরা টানা ' + digits(S.top), S.hits + ' strokes in time, ' + S.exact + ' of them exact · best run ' + S.top)
+                    + ' · ' + t('পৌঁছেছিলেন: ', 'Reached: ') + [t('সোজা তাল', 'straight beats'), t('ফাঁকের তাল', 'off-beats'), t('জোড়া তাল', 'tied beats'), t('বাড়তি লয়', 'the faster tempo'), t('দ্রুত বোল', 'quick rolls')][stageAt(S.time)],
                 card: t('ঢাক বাজিয়েছি', 'Drum played'),
             }), timeUp ? 50 : 450);
         };
@@ -97,7 +101,8 @@ hpArcade.mount('dhaker-taal', (() => {
             ctx.haptic(6);
             if (!note) {
                 // a stroke with no beat near it: only counted against the player once the beats have begun to arrive
-                if (S.notes.some((n) => n.at - at < LEAD * .6)) { mark(lane, t('বেতাল', 'Stray'), C.pink); drain(8); ctx.sound('bad'); }
+                // ...and never in the rehearsal
+                if (S.notes.some((n) => n.at - at < LEAD * .6)) { mark(lane, t('বেতাল', 'Stray'), C.pink); if (at > warmEnd) { drain(8); ctx.sound('bad'); } else ctx.sound(lane ? 'pop' : 'tap'); }
                 else ctx.sound(lane ? 'pop' : 'tap');
                 return;
             }
@@ -120,15 +125,15 @@ hpArcade.mount('dhaker-taal', (() => {
 
         const yOf = (at) => HIT - (at - S.time) / LEAD * (HIT - 10);
         const draw = () => {
-            g.fillStyle = C.dark; g.fillRect(0, 0, W, H);
+            g.fillStyle = C.navy; g.fillRect(0, 0, W, H);
             // the two lanes
             LX.forEach((x, i) => { g.fillStyle = i ? 'rgba(240,141,144,.07)' : 'rgba(239,192,141,.07)'; g.fillRect(x - 56, 0, 112, H); });
             // beat lines: the tempo can be read without hearing it
             beats.forEach((b) => { const y = yOf(b.at); if (y < -4 || y > HIT + 4) return; g.fillStyle = b.first ? 'rgba(221,241,250,.4)' : 'rgba(221,241,250,.14)'; g.fillRect(40, y - 1, W - 80, b.first ? 2 : 1); });
             // the rings: they swell on every beat
-            const beat = 60 / bpmAt(S.time), ph = S.started ? ((S.time - 2) / beat % 1 + 1) % 1 : (performance.now() / 625) % 1, swell = ctx.reduced ? 0 : Math.max(0, 1 - ph * 3) * 5;
+            const beat = 60 / bpmAt(S.time), ph = S.started ? ((S.time - T0) / beat % 1 + 1) % 1 : (performance.now() / 625) % 1, swell = ctx.reduced ? 0 : Math.max(0, 1 - ph * 3) * 5;
             LX.forEach((x, i) => {
-                g.beginPath(); g.arc(x, HIT, 27 + swell, 0, 7); g.fillStyle = glow[i] > 0 ? (i ? C.pink : C.gold) : C.navy; g.fill();
+                g.beginPath(); g.arc(x, HIT, 27 + swell, 0, 7); g.fillStyle = glow[i] > 0 ? (i ? C.pink : C.gold) : C.night; g.fill();
                 g.lineWidth = 4; g.strokeStyle = C.paper; g.stroke();
                 g.beginPath(); g.arc(x, HIT, 17, 0, 7); g.lineWidth = 1.5; g.strokeStyle = i ? C.pink : C.gold; g.stroke();
             });
@@ -148,18 +153,24 @@ hpArcade.mount('dhaker-taal', (() => {
             marks.forEach((list, i) => list.forEach((m) => { g.globalAlpha = Math.max(0, m.life / .7); g.fillStyle = m.colour; g.font = '800 17px "Anek Bangla", sans-serif'; g.fillText(m.text, LX[i], HIT + 52 - (.7 - m.life) * 14); }));
             g.globalAlpha = 1;
             // the top: the drum's strength, and the run
-            g.fillStyle = C.navy; g.fillRect(0, 0, W, 34);
+            g.fillStyle = C.night; g.fillRect(0, 0, W, 34);
             g.fillStyle = 'rgba(255,251,244,.18)'; g.fillRect(12, 13, 150, 9);
             g.fillStyle = S.power > 30 ? C.gold : C.red; g.fillRect(12, 13, 150 * S.power / 100, 9);
             g.fillStyle = C.paper; g.font = '700 14px "Anek Bangla", sans-serif'; g.textAlign = 'left'; g.fillText(t('জোর', 'Strength'), 170, 23);
             g.textAlign = 'right'; g.fillStyle = times() > 1 ? C.gold : C.sky;
-            g.fillText(S.run > 1 ? t('টানা ' + digits(S.run), 'Run ' + S.run) + (times() > 1 ? ' · ×' + digits(times()) : '') : '', W - 12, 23);
-            if (limit) { g.fillStyle = C.red; g.fillRect(0, 31, W * Math.max(0, 1 - Math.max(0, S.time - 2) / limit), 3); }
+            // in the rehearsal the top line says so (a slip costs nothing there); after it, the run
+            g.fillText(S.started && S.time < warmEnd ? t('মহড়া: ভুলে জোর কমে না', 'Rehearsal: slips are free') : S.run > 1 ? t('টানা ' + digits(S.run), 'Run ' + S.run) + (times() > 1 ? ' · ×' + digits(times()) : '') : '', W - 12, 23);
+            if (limit) { g.fillStyle = C.red; g.fillRect(0, 31, W * Math.max(0, 1 - Math.max(0, S.time - T0) / limit), 3); }
             if (!S.started) {
                 g.fillStyle = C.paper; g.beginPath(); g.ellipse(W / 2, 150, 150, 26, 0, 0, 7); g.fill();
                 g.fillStyle = C.navy; g.font = '700 16px "Anek Bangla", sans-serif'; g.textAlign = 'center'; g.fillText(t('তাল গোল দাগে এলে ঢাকে ঘা দিন', 'Strike as a beat reaches its ring'), W / 2, 156);
             }
             g.textAlign = 'center';
+            // the count-in: one, two, three, four on the beat, then the first beats arrive
+            if (S.started && counted > 0 && S.time < T0) {
+                g.fillStyle = C.paper; g.beginPath(); g.arc(W / 2, 150, 44, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = C.red; g.stroke();
+                g.fillStyle = C.navy; g.font = '800 50px "Anek Bangla", sans-serif'; g.fillText(digits(counted), W / 2, 168);
+            }
         };
 
         ctx.loop((dt) => {
@@ -170,18 +181,22 @@ hpArcade.mount('dhaker-taal', (() => {
             if (S.over || !S.started) { draw(); return; }
             S.time += dt;
             const s = S.time;
+            // four counts before the first bar, one to a beat
+            const count = Math.floor((s - (T0 - 2.5)) / .625) + 1;
+            if (count >= 1 && count <= 4 && count !== counted) { counted = count; ctx.sound('tick'); ctx.announce(digits(count)); }
+            if (warmEnd < 1e9 && s > warmEnd && !said) { said = 1; ctx.toast(t('মহড়া শেষ: এবার আসল বাজনা!', 'Rehearsal over: now for real!'), 'is-good'); }
             if (s >= 30 && said < 30) { said = 30; ctx.toast(t('এবার ফাঁকের তালও', 'Off-beats too now')); }
             if (s >= 60 && said < 60) { said = 60; ctx.toast(t('জোড়া তাল: দু কাঠি একসঙ্গে', 'Tied beats: both sticks together')); }
             if (s >= 90 && said < 90) { said = 90; ctx.toast(t('লয় বাড়ল!', 'The tempo is up!')); }
             if (s >= 120 && said < 120) { said = 120; ctx.toast(t('এবার দ্রুত বোল', 'Quick rolls now')); }
             if (s >= 150 && said < 150) { said = 150; ctx.toast(t('আরও দ্রুত লয়!', 'Faster still!')); }
-            while (barAt < s + LEAD + .5 && !(limit && barAt >= limit + 2)) write();
+            while (barAt < s + LEAD + .5 && !(limit && barAt >= limit + T0)) write();
             for (const n of S.notes) {
-                if (!n.done && !n.missed && s - n.at > .17) { n.missed = true; mark(n.lane, t('ফসকাল', 'Missed'), C.pink); drain(12); }
+                if (!n.done && !n.missed && s - n.at > .17) { n.missed = true; mark(n.lane, t('ফসকাল', 'Missed'), C.pink); if (n.warm) S.run = 0; else drain(12); }
             }
             S.notes = S.notes.filter((n) => (n.done ? n.pop > 0 : s - n.at < .6));
             beats = beats.filter((b) => s - b.at < .2);
-            if (limit && s >= limit + 2.4) end();
+            if (limit && s >= limit + T0 + .4) end();
             draw();
         });
         ctx.score(0); draw();

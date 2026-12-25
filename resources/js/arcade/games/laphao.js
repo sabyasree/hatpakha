@@ -7,7 +7,7 @@
 hpArcade.mount('laphao', (() => {
     const play = (limit) => (stage, ctx) => {
         const { t, el, digits } = ctx;
-        const C = { sky: '#DDF1FA', navy: '#13212C', night: '#12304A', dark: '#0c161e', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
+        const C = { sky: '#DDF1FA', navy: '#13212C', night: '#12304A', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
         ctx.css(`
             .lf { position: relative; margin-inline: auto; width: min(100%, calc(min(64vh, 34rem) * 360 / 440)); }
             .lf canvas { display: block; width: 100%; height: auto; border-radius: 1rem; touch-action: none; cursor: pointer; }
@@ -31,7 +31,7 @@ hpArcade.mount('laphao', (() => {
         const puff = (x, y, text, colour = C.gold) => puffs.push({ x, y, text, colour, life: .9 });
 
         const begin = () => { if (!S.started && !S.over) { S.started = true; hint.remove(); ctx.start(); } };
-        const press = (e) => { if (e?.repeat) return; e?.preventDefault?.(); begin(); S.hold = true; buffer = .13; };
+        const press = (e) => { if (e?.repeat) return; e?.preventDefault?.(); begin(); S.hold = true; buffer = .18; };
         const lift = () => { S.hold = false; };
         ctx.on(cv, 'pointerdown', press);
         ['pointerup', 'pointercancel', 'blur'].forEach((ev) => ctx.on(window, ev, lift));
@@ -126,17 +126,17 @@ hpArcade.mount('laphao', (() => {
         const draw = () => {
             g.save();
             if (shake > 0 && !ctx.reduced) g.translate((rnd() - .5) * 8, (rnd() - .5) * 5);
-            g.fillStyle = C.dark; g.fillRect(-8, -8, W + 16, H + 16);
+            g.fillStyle = C.night; g.fillRect(-8, -8, W + 16, H + 16);
             // the moon and a few stars
-            g.fillStyle = C.gold; g.beginPath(); g.arc(292, 70, 24, 0, 7); g.fill(); g.fillStyle = C.dark; g.beginPath(); g.arc(283, 63, 20, 0, 7); g.fill();
+            g.fillStyle = C.gold; g.beginPath(); g.arc(292, 70, 24, 0, 7); g.fill(); g.fillStyle = C.night; g.beginPath(); g.arc(283, 63, 20, 0, 7); g.fill();
             g.fillStyle = C.sky; for (let i = 0; i < 14; i++) g.fillRect((i * 137) % 350 + 4, (i * 71 + i * i * 13) % 190 + 14, 2, 2);
             // far hills, then the huts and palms along the path
-            g.fillStyle = C.night;
+            g.fillStyle = C.navy;
             for (let i = 0; i < 4; i++) { const hx = ((i * 190 - scroll * .12) % 760 + 760) % 760 - 200; g.beginPath(); g.ellipse(hx + 100, GROUND, 150, 90 + (i % 2) * 30, 0, Math.PI, 0); g.fill(); }
-            g.fillStyle = C.navy; g.strokeStyle = C.night; g.lineWidth = 2;
+            g.fillStyle = C.night; g.strokeStyle = 'rgba(124,203,238,.3)'; g.lineWidth = 2;
             for (let i = 0; i < 5; i++) {
                 const bx = ((i * 150 - scroll * .4) % 750 + 750) % 750 - 120;
-                if (i % 2) { g.fillRect(bx, GROUND - 40, 50, 40); g.beginPath(); g.moveTo(bx - 10, GROUND - 38); g.lineTo(bx + 25, GROUND - 66); g.lineTo(bx + 60, GROUND - 38); g.closePath(); g.fill(); g.stroke(); g.fillStyle = C.gold; g.fillRect(bx + 20, GROUND - 24, 10, 12); g.fillStyle = C.navy; }
+                if (i % 2) { g.fillRect(bx, GROUND - 40, 50, 40); g.beginPath(); g.moveTo(bx - 10, GROUND - 38); g.lineTo(bx + 25, GROUND - 66); g.lineTo(bx + 60, GROUND - 38); g.closePath(); g.fill(); g.stroke(); g.fillStyle = C.gold; g.fillRect(bx + 20, GROUND - 24, 10, 12); g.fillStyle = C.night; }
                 else { g.fillRect(bx + 20, GROUND - 80, 5, 80); for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(bx + 22 + Math.cos(k * 1.2 + .4) * 16, GROUND - 82 + Math.sin(k * 1.2 + .4) * -8, 18, 5, k * 1.2 + .4, 0, 7); g.fill(); } }
             }
             // the path
@@ -177,7 +177,7 @@ hpArcade.mount('laphao', (() => {
             if (S.air) {
                 held += dt;
                 const lift2 = S.hold && S.vy > 0 && held < .3;
-                if (!S.hold && held > .09 && S.vy > 230) S.vy = 230;                       // let go early: a short hop
+                if (!S.hold && held > .13 && S.vy > 300) S.vy = 300;                       // let go early: a short hop, but always high enough for a stone
                 S.vy -= (lift2 ? 1000 : 2100) * dt;
                 S.y += S.vy * dt;
                 if (S.y <= 0) { S.y = 0; S.vy = 0; S.air = false; squash = .12; }
@@ -190,7 +190,7 @@ hpArcade.mount('laphao', (() => {
                     // fair boxes: a few pixels smaller than the drawing on every side
                     // how near it was: under an owl the room above the ears, otherwise the room under the feet
                     o.near = Math.min(o.near, o.up ? Math.max(top - oy, oy - o.h - foot) : oy - o.h - foot);
-                    if (o.x + 4 < RX + 9 && o.x + o.w - 4 > RX - 9 && (o.up ? top + 6 < oy - 3 && foot > oy - o.h + 3 : foot > oy - o.h + 4)) end();
+                    if (o.x + 4 < RX + 9 && o.x + o.w - 9 > RX - 9 && (o.up ? top + 6 < oy - 3 && foot > oy - o.h + 3 : foot > oy - o.h + 4)) end();
                 }
                 if (!o.passed && o.x + o.w < RX - 11 && !S.over) {
                     o.passed = true;

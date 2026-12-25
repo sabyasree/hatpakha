@@ -9,7 +9,7 @@
 hpArcade.mount('thik-somoye', (() => {
     const play = (limit) => (stage, ctx) => {
         const { t, el, digits } = ctx;
-        const C = { sky: '#DDF1FA', navy: '#13212C', night: '#12304A', dark: '#0c161e', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
+        const C = { sky: '#DDF1FA', navy: '#13212C', night: '#12304A', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', blue: '#7CCBEE' };
         ctx.css(`
             .ts { margin-inline: auto; width: min(100%, calc(min(46vh, 24rem) * 360 / 330)); }
             .ts canvas { display: block; width: 100%; height: auto; border-radius: 1rem; touch-action: none; cursor: pointer; }
@@ -27,7 +27,7 @@ hpArcade.mount('thik-somoye', (() => {
         const rnd = ctx.random();
         const S = { a: 0, m: .5, hw: .11, star: null, score: 0, clock: 0, hits: 0, misses: 0, run: 0, exact: 0, frozen: 0, started: false, over: false };
         if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
-        let phase = 0, base = .5, sweeps = 0, word = null, flash = 0, shake = 0, said = 0, bestSaid = false, nearSaid = false, lastA = 0;
+        let phase = 0, base = .5, sweeps = 0, centres = 0, word = null, flash = 0, shake = 0, said = 0, bestSaid = false, nearSaid = false, lastA = 0;
         const best = ctx.best();
         const hit = ctx.milestones([25, 50, 100, 200, 400, 800]);
         const rate = () => Math.min(1.3, .5 + S.hits * .02);                 // sweeps a second
@@ -63,7 +63,7 @@ hpArcade.mount('thik-somoye', (() => {
             }), timeUp ? 50 : 700);
         };
         const miss = (text) => {
-            S.misses++; S.run = 0; shake = .3;
+            S.misses++; S.run = 0; shake = .3; centres = 0;
             say(text, C.pink);
             ctx.sound('bad'); ctx.haptic(60);
             ctx.announce(text + ' ' + t('আর ' + digits(3 - S.misses) + 'টা সুযোগ', (3 - S.misses) + ' chances left'));
@@ -84,6 +84,10 @@ hpArcade.mount('thik-somoye', (() => {
                 const exact = d <= S.hw / 3, got = (exact ? 3 : 1) * times();
                 S.hits++; S.run++; if (exact) S.exact++;
                 add(got); flash = .3;
+                centres = exact ? centres + 1 : 0;
+                // three dead-centre stops in a row give a lost chance back
+                const back = exact && centres % 3 === 0 && S.misses > 0;
+                if (back) { S.misses--; ctx.toast(t('পরপর তিন বার একদম মাঝে: একটা সুযোগ ফেরত!', 'Three dead-centre stops in a row: a chance back!'), 'is-good'); }
                 say(exact ? t('একদম মাঝে! +' + digits(got), 'Dead centre! +' + got) : '+' + digits(got), exact ? C.gold : C.sky);
                 ctx.sound(exact ? 'good' : 'pop'); ctx.haptic(exact ? 18 : 8);
                 if (S.run === 5 || S.run === 10) ctx.toast(t('পরপর ' + digits(S.run) + ' বার! এবার ×' + digits(times()), S.run + ' in a row! Now ×' + times()), 'is-good');
@@ -102,10 +106,10 @@ hpArcade.mount('thik-somoye', (() => {
         const wedge = (m, hw, r0, r1, fill) => { g.beginPath(); g.arc(CX, CY, r1, Math.PI + (m - hw) * Math.PI, Math.PI + (m + hw) * Math.PI); g.arc(CX, CY, r0, Math.PI + (m + hw) * Math.PI, Math.PI + (m - hw) * Math.PI, true); g.closePath(); g.fillStyle = fill; g.fill(); };
         const draw = () => {
             g.save();
-            g.fillStyle = C.dark; g.fillRect(0, 0, W, H);
+            g.fillStyle = C.navy; g.fillRect(0, 0, W, H);
             if (shake > 0 && !ctx.reduced) g.translate((rnd() - .5) * 8, 0);
             // the fan: eighteen blades, a rim, a handle
-            for (let i = 0; i < 18; i++) wedge((i + .5) / 18, .5 / 18, 34, R, i % 2 ? C.night : C.navy);
+            for (let i = 0; i < 18; i++) wedge((i + .5) / 18, .5 / 18, 34, R, i % 2 ? C.night : 'rgba(18,48,74,.45)');
             g.beginPath(); g.arc(CX, CY, R, Math.PI, 0); g.lineWidth = 5; g.strokeStyle = flash > 0 ? C.gold : C.paper; g.stroke();
             g.beginPath(); g.arc(CX, CY, R - 30, Math.PI, 0); g.lineWidth = 1.5; g.strokeStyle = 'rgba(221,241,250,.35)'; g.stroke();
             g.fillStyle = C.deep; g.fillRect(CX - 7, CY, 14, 52); g.strokeStyle = C.paper; g.lineWidth = 2; g.strokeRect(CX - 7, CY, 14, 52);
@@ -126,6 +130,11 @@ hpArcade.mount('thik-somoye', (() => {
             g.lineWidth = 3; g.strokeStyle = C.paper; g.stroke();
             g.beginPath(); g.arc(nx, ny, 7, 0, 7); g.fillStyle = C.paper; g.fill(); g.lineWidth = 2.5; g.strokeStyle = C.red; g.stroke();
             g.beginPath(); g.arc(CX, CY, 26, 0, 7); g.fillStyle = C.gold; g.fill(); g.lineWidth = 3; g.strokeStyle = C.paper; g.stroke();
+            // the time for this stop: a red ring round the hub that runs out over four sweeps of the needle
+            if (S.started && !S.over && !S.frozen) {
+                const left = Math.max(0, 1 - (sweeps + ((phase % 1) + 1) % 1) / 4);
+                g.beginPath(); g.arc(CX, CY, 20, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2); g.lineWidth = 6; g.strokeStyle = left < .3 ? C.red : C.navy; g.stroke();
+            }
             // the top: chances left, the run; under the fan: the word for the last stop
             for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(20 + i * 20, 22, 7, 0, 7); g.fillStyle = i < 3 - S.misses ? C.pink : 'rgba(255,251,244,.18)'; g.fill(); }
             g.font = '700 15px "Anek Bangla", sans-serif'; g.textAlign = 'right'; g.fillStyle = times() > 1 ? C.gold : C.sky;
@@ -159,7 +168,7 @@ hpArcade.mount('thik-somoye', (() => {
                 // no waiting about: four sweeps without a stop count as a miss
                 if ((S.a - lastA) * (lastA - (S.prev ?? lastA)) < 0) sweeps++;
                 S.prev = lastA; lastA = S.a;
-                if (sweeps >= 4) { S.frozen = .5; miss(t('থামানো হল না', 'No stop made')); }
+                if (sweeps >= 4) { S.frozen = .5; miss(t('সময় ফুরোল: থামানো হল না', 'Out of time: no stop made')); }
             }
             if (limit && s >= limit) end();
             draw();
