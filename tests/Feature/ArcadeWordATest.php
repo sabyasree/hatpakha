@@ -134,7 +134,7 @@ class ArcadeWordATest extends TestCase
                 $this->assertGreaterThanOrEqual(300, (Arcade::detail($slug)['pool'])($level), $slug.' '.$level);
             }
         }
-        $this->assertSame(760, (Arcade::detail('somarthok-jor')['pool'])(''));
+        $this->assertSame(758, (Arcade::detail('somarthok-jor')['pool'])(''));
         foreach (self::LEVELS as $level) {
             $this->assertGreaterThanOrEqual(365, (Arcade::detail('shobdo-chhok')['pool'])($level), 'a year of day-words');
             $this->assertGreaterThanOrEqual(180, (Arcade::detail('shobdo-khoj')['days'])($level), 'a word of the word search rests half a year');
@@ -192,7 +192,7 @@ class ArcadeWordATest extends TestCase
     public function test_every_word_grid_is_solved_before_it_is_dealt(): void
     {
         $d = Arcade::detail('shobdo-chhok');
-        $real = $this->real();
+        $book = array_map('array_flip', require database_path('content/arcade/accept-bn.php'));
         $bounds = ['sohoj' => [5, 14, 3, 2], 'majhari' => [9, 24, 4, 2], 'kothin' => [6, 20, 4, 3]];
         foreach (self::LEVELS as $level) {
             [$few, $many, $side, $min] = $bounds[$level];
@@ -207,35 +207,115 @@ class ArcadeWordATest extends TestCase
                 foreach ($p['cells'] as $cell) {
                     $this->assertSame([$cell], WordGame::letters($cell), 'a cell is one whole অক্ষর: '.$cell);
                 }
-                // solved again here, independently of the stored list
-                $found = ($d['solve'])($p['cells'], $side, $min, $n === 0 ? self::DAY : '2026-12-25');
+                // solved again here, independently of the stored list: a positive count is a word that is asked for,
+                // a negative one a word that only counts as a বাড়তি শব্দ (verb forms, bookish words)
+                $traced = ($d['solve'])($p['cells'], $side, $min, $n === 0 ? self::DAY : '2026-12-25');
+                $found = array_filter($traced, fn ($c) => $c > 0);
+                $bonus = array_diff_key($traced, $found);
                 $this->assertSame($p['count'], count($found), $level.' '.$n);
                 $this->assertGreaterThanOrEqual($few, $p['count']);
                 $this->assertLessThanOrEqual($many, $p['count']);
+                $sum = fn ($w) => substr(hash('fnv1a32', (string) $w), 0, 6);
                 $sums = str_split($p['sums'], 6);
                 sort($sums, SORT_STRING);
-                $want = array_map(fn ($w) => substr(hash('fnv1a32', (string) $w), 0, 6), array_keys($found));
+                $want = array_map($sum, array_keys($found));
                 sort($want, SORT_STRING);
-                $this->assertSame($want, $sums, 'the checksums are exactly the words that can be traced');
+                $this->assertSame($want, $sums, 'the checksums are exactly the asked words that can be traced');
+                $extra = $p['extra'] === '' ? [] : str_split($p['extra'], 6);
+                sort($extra, SORT_STRING);
+                $more = array_values(array_diff(array_map($sum, array_keys($bonus)), $want));
+                sort($more, SORT_STRING);
+                $this->assertSame($more, $extra, 'every other real word that can be traced counts as a bonus word');
                 $this->assertCount(count($sums), array_unique($sums), 'no two words share a checksum');
-                foreach (array_keys($found) as $word) {
+                foreach (array_keys($traced) as $word) {
                     $this->assertGreaterThanOrEqual($min, count(WordGame::letters((string) $word)));
                 }
                 $this->assertLessThanOrEqual($p['total'], $p['full']);
                 $this->assertGreaterThan(0, $p['full']);
-                if ($n === 0) {
-                    $words = json_decode(base64_decode($p['words']), true);
-                    sort($words);
-                    $all = array_map('strval', array_keys($found));
-                    sort($all);
-                    $this->assertSame($all, $words, 'the end reveal lists exactly the words that can be traced');
-                    foreach ($words as $word) {
-                        $this->assertTrue(isset($real[$word]) || isset(Akshorjal::dictionary(self::DAY)[$word]), $word.' is a real word');
-                    }
-                } else {
-                    $this->assertArrayNotHasKey('words', $p, 'a stage does not carry its words');
+                // the end reveal (the day's grid and the path's stages alike) lists exactly the asked words
+                $words = json_decode(base64_decode($p['words']), true);
+                sort($words);
+                $all = array_map('strval', array_keys($found));
+                sort($all);
+                $this->assertSame($all, $words, 'the end reveal lists exactly the words that are asked for');
+                foreach ($words as $word) {
+                    $this->assertArrayHasKey($word, $book['target'], $word.' is a common dictionary word');
+                    $this->assertArrayNotHasKey($word, $book['verbs'], $word.' is not a verb form');
                 }
             }
+        }
+    }
+
+    /** The play-test's gravest finding: everyday words were refused while verb forms were what the puzzle asked for. */
+    public function test_everyday_words_count_and_verb_forms_are_never_asked_for(): void
+    {
+        $book = array_map('array_flip', require database_path('content/arcade/accept-bn.php'));
+        foreach (['কবর', 'রব', 'কলার', 'ফলার', 'মার', 'নালা', 'পতন', 'তপন', 'নত', 'পর', 'পলতা', 'পাত', 'লব', 'দেবদেবী'] as $word) {
+            $this->assertArrayHasKey($word, $book['accept'], $word.' was refused in the play-test');
+            $this->assertArrayHasKey($word, $book['target'], $word);
+        }
+        foreach (['করব', 'করল', 'মারল', 'পারল', 'তাদের', 'মারব', 'বলছিল', 'খেলছিল', 'দেখেছিল', 'বলছি', 'দেখেছি'] as $word) {
+            $this->assertArrayHasKey($word, $book['accept'], $word.' still counts when a player finds it');
+            $this->assertArrayNotHasKey($word, $book['target'], $word.' is never what a player is asked to find');
+        }
+        foreach (['লেখি', 'কিকি', 'বাবার'] as $word) {
+            $this->assertArrayNotHasKey($word, $book['accept'], $word);
+        }
+        // the list itself: plain Bengali words in NFC, no place or person names, and nothing asked for is a verb form
+        foreach ($book['accept'] as $word => $x) {
+            $word = (string) $word;
+            $this->assertSame($word, \Normalizer::normalize($word, \Normalizer::FORM_C));
+            $this->assertMatchesRegularExpression('/^[\x{0981}-\x{0983}\x{0985}-\x{09B9}\x{09BC}\x{09BE}-\x{09CE}\x{09D7}\x{09DC}-\x{09DF}]+$/u', $word);
+        }
+        $this->assertSame([], array_keys(array_intersect_key($book['target'], $book['verbs'])));
+        $this->assertSame([], array_keys(array_intersect_key($book['accept'], $book['names'])));
+        $this->assertSame([], array_keys(array_diff_key($book['target'], $book['accept'])), 'what is asked for is accepted');
+        $this->assertGreaterThan(4000, count($book['target']));
+        $this->assertGreaterThan(10000, count($book['accept']));
+
+        // পাখা-শব্দ and শব্দ-ছক, thirty days at every level: at most a fifth of what is asked may be verb forms (it is none)
+        $fan = Arcade::detail('pakha-shobdo');
+        $grid = Arcade::detail('shobdo-chhok');
+        foreach (self::LEVELS as $level) {
+            for ($i = 0; $i < 30; $i++) {
+                $day = Carbon::parse('2027-01-01')->addDays($i)->toDateString();
+                $f = ($fan['day'])($day, $level);
+                $this->assertGreaterThanOrEqual(8, count($f['list']), $day.' '.$level);
+                foreach ([$f['list'], json_decode(base64_decode(($grid['data'])($day, $level)['words']), true)] as $asked) {
+                    $verbs = array_filter($asked, fn ($w) => isset($book['verbs'][$w]));
+                    $this->assertLessThanOrEqual(count($asked) / 5, count($verbs), $day.' '.$level.': '.implode(' ', $verbs));
+                    $this->assertSame([], array_values(array_filter($asked, fn ($w) => ! isset($book['target'][$w]))), $day.' '.$level);
+                }
+            }
+        }
+    }
+
+    public function test_the_fan_of_the_day_is_built_from_one_word_and_never_changes(): void
+    {
+        $d = Arcade::detail('pakha-shobdo');
+        $book = array_map('array_flip', require database_path('content/arcade/accept-bn.php'));
+        foreach (self::LEVELS as $level) {
+            $day = ($d['day'])(self::DAY, $level);
+            $this->assertSame($day, ($d['day'])(self::DAY, $level));
+            $tiles = array_values(array_filter([...$day['tiles'], $day['centre']]));      // the centre letter is told apart
+            $this->assertCount(['sohoj' => 5, 'majhari' => 6, 'kothin' => 7][$level], $tiles);
+            $this->assertCount(count($tiles), array_unique($tiles));
+            $made = fn (string $w): bool => array_diff(WordGame::letters($w), $tiles) === [];
+            $root = false;
+            foreach ($day['list'] as $word) {
+                $this->assertTrue($made($word), $word.' can be made from the fan');
+                $this->assertArrayHasKey($word, $book['target']);
+                $letters = WordGame::letters($word);
+                $this->assertGreaterThanOrEqual($day['min'], count($letters));
+                if ($day['centre'] !== null) {
+                    $this->assertContains($day['centre'], $letters, $word.' uses the centre letter');
+                }
+                $root = $root || substr(hash('fnv1a32', $word), 0, 6) === $day['root'];
+            }
+            $this->assertTrue($root, 'the word the fan was built from is one of the answers');
+            $this->assertSame(count($day['list']), $day['count']);
+            $this->assertLessThanOrEqual($day['total'], $day['full']);
+            $this->assertGreaterThanOrEqual(365, ($d['pool'])($level), $level);
         }
     }
 
@@ -314,7 +394,7 @@ class ArcadeWordATest extends TestCase
                 }
                 $this->assertSame($level === 'sohoj', $puzzle['named']);
                 $synonymRooms = count(array_filter($keys, fn ($k) => str_starts_with((string) $k, '=')));
-                $this->assertSame($level === 'kothin' ? 2 : 0, $synonymRooms, $level);
+                $this->assertSame($level === 'kothin' ? 3 : 0, $synonymRooms, $level);
                 if ($level === 'sohoj') {
                     foreach ($keys as $k) {
                         $this->assertSame(1, $rooms[$k]['tier']);
@@ -329,6 +409,32 @@ class ArcadeWordATest extends TestCase
             $day = ($d['data'])(self::DAY, $level);
             $this->assertSame($day, ($d['data'])(self::DAY, $level), 'the day\'s board never changes');
             $this->assertCount(4, json_decode(base64_decode($day['pack']), true));
+        }
+    }
+
+    /** D496: the hard board has two rooms whose words look alike and mean different things, and still one answer only. */
+    public function test_the_hard_four_rooms_board_has_look_alike_rooms(): void
+    {
+        $d = Arcade::detail('char-ghor');
+        $rooms = ($d['rooms'])();
+        foreach ($d['kin'] as [$a, $b, $la, $lb]) {
+            $this->assertArrayHasKey($a, $rooms);
+            $this->assertArrayHasKey($b, $rooms);
+            $this->assertFalse(in_array($b, $rooms[$a]['clash'], true) || in_array($a, $rooms[$b]['clash'], true), $a.' and '.$b.' may share a board');
+            $this->assertSame([], array_values(array_intersect($rooms[$a]['words'], $rooms[$b]['words'])), 'no word is in both');
+            $this->assertGreaterThanOrEqual(2, count(array_intersect($la, $rooms[$a]['words'])), $a);
+            $this->assertGreaterThanOrEqual(2, count(array_intersect($lb, $rooms[$b]['words'])), $b);
+        }
+        $pairs = array_map(fn ($k) => $k[0].$k[1], $d['kin']);
+        for ($i = 0; $i < 60; $i++) {
+            [$puzzle, , $keys, $shown] = ($d['make'])(crc32('kin'.$i), 'kothin');
+            $this->assertNotNull($puzzle);
+            $this->assertTrue(($d['sound'])($keys, $shown), 'one answer only');
+            $at = array_search($keys[0].$keys[1], $pairs, true);
+            $this->assertNotFalse($at, 'the first two rooms are a look-alike pair');
+            $this->assertGreaterThanOrEqual(2, count(array_intersect($d['kin'][$at][2], $shown[$keys[0]])));
+            $this->assertGreaterThanOrEqual(2, count(array_intersect($d['kin'][$at][3], $shown[$keys[1]])));
+            $this->assertCount(3, array_filter($keys, fn ($k) => str_starts_with((string) $k, '=')), 'three synonym rooms, one room of things to know');
         }
     }
 
@@ -347,8 +453,46 @@ class ArcadeWordATest extends TestCase
                 $this->assertNotContains($word, $wrong);
                 $this->assertSame([], array_values(array_diff($wrong, $right[$word][1])), 'only the listed mistakes');
                 $this->assertNotSame('', trim($note));
+                // with two spellings on the tile the wrong one is the commonest mistake, the first of the list
+                $this->assertSame($right[$word][1][0], $wrong[0]);
+                if ($level === 'sohoj') {
+                    // what the level note says (D496: it used to promise "no conjuncts" and show স্রোত, কষ্ট)
+                    $n = count(WordGame::letters($word));
+                    $this->assertTrue($n <= 2 || ($n === 3 && ! str_contains($word, "\u{09CD}")), $word);
+                }
             }
         }
+        $this->assertStringContainsString('যুক্তাক্ষর থাকতে পারে', $d['levels']['sohoj']);
+        $this->assertStringContainsString("const MARKS = [8, 16, 24]", (string) file_get_contents(resource_path('js/arcade/games/banan-dour.js')), 'three stars within a person\'s reach');
+        $this->assertStringContainsString('২৪টায় তিনটে', implode(' ', $d['how']));
+
+        // সমার্থক-জোড়: the two loose pairs of the play-test are not dealt
+        foreach ((Arcade::detail('somarthok-jor')['pairs'])() as $rows) {
+            foreach ($rows as [$a, $b]) {
+                $this->assertNotContains([$a, $b], [['শরীর', 'অঙ্গ'], ['খুব', 'ভীষণ']]);
+            }
+        }
+    }
+
+    /** D496: the easy word search has false trails too, and every listed word can still be laid once. */
+    public function test_the_easy_word_search_can_be_laid_with_false_trails(): void
+    {
+        $d = Arcade::detail('shobdo-khoj');
+        $sets = array_merge([($d['data'])(self::DAY, 'sohoj')], ($d['stages'])('sohoj'));
+        $js = 'let g; globalThis.hpArcade = { mount: (s, d) => { g = d; } };'
+            .'await import('.json_encode('file://'.resource_path('js/arcade/games/shobdo-khoj.js')).');'
+            .'const clusters = (w) => String(w).normalize("NFC").match(/[\u0995-\u09B9\u09CE\u09DC-\u09DF]\u09BC?(?:\u09CD[\u0995-\u09B9\u09CE\u09DC-\u09DF]\u09BC?)*[\u09BE-\u09CC\u09D7]*[\u0981-\u0983]*|[\u0985-\u0994][\u0981-\u0983]*|[\s\S]/gu) || [];'
+            .'const rng = (seed) => { let a = seed >>> 0 || 1; const next = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; next.int = (n) => Math.floor(next() * n); return next; };'
+            .'let short = 0, own = 0, free = 0; '.json_encode($sets, JSON_UNESCAPED_UNICODE).'.forEach((set, i) => { const m = g.layout(set.words, set.side, [[0, 1], [1, 0]], rng(977 + i * 131), .5, clusters);'
+            .' if (!m || m.placed.length < set.words.length) { short++; return; } const used = new Set(m.placed.flatMap((p) => p.cells)), letters = new Set(set.words.flatMap(clusters));'
+            .' m.grid.forEach((c, k) => { if (!used.has(k)) { free++; if (letters.has(c)) own++; } }); }); console.log(JSON.stringify({ short, own, free }));';
+        $run = new \Symfony\Component\Process\Process(['node', '--input-type=module', '-e', $js]);
+        $run->run();
+        $this->assertTrue($run->isSuccessful(), $run->getErrorOutput());
+        $got = json_decode($run->getOutput(), true);
+        $this->assertSame(0, $got['short'], 'every listed word is laid, once');
+        $this->assertGreaterThan($got['free'] * .4, $got['own'], 'near half the filler cells carry a letter of the words: false trails');
+        $this->assertStringContainsString('decoys: .5', (string) file_get_contents(resource_path('js/arcade/games/shobdo-khoj.js')));
     }
 
     public function test_synonym_pairs_of_one_family_carry_one_number(): void

@@ -27,6 +27,7 @@ hpArcade.mount('banan-goyenda', {
             .bg-line .hp-arc-k.is-clear { border-style: dashed; background: none; color: var(--color-peach-light); }
             .bg-line .hp-arc-k.is-found { border-color: #fff; background: var(--color-red); color: #fff; text-decoration: line-through; text-decoration-thickness: 2px; }
             .bg-note { min-height: 6.2rem; text-align: center; }
+            .bg-note b s { font-weight: 400; color: var(--color-peach-light); }
             .bg-note b { display: block; font-family: var(--font-serif); font-size: 1.9rem; line-height: 1.5; color: var(--color-peach); }
             .bg-note small { display: block; font-size: 1rem; color: var(--color-peach-light); }
             .bg-note p { font-weight: 700; }
@@ -60,7 +61,7 @@ hpArcade.mount('banan-goyenda', {
             score += points;
             marks[no] = points === worth(no) ? 2 : points ? 1 : 0;
             [...line.children].forEach((b, i) => { b.disabled = true; b.classList.remove('hp-arc-pop'); b.classList.add(i === c.i ? 'is-found' : 'is-clear'); });
-            note.replaceChildren(el('p', { text: head }), el('b', { lang: 'bn', text: c.r }), el('small', { text: c.n || '' }));
+            note.replaceChildren(el('p', { text: head }), el('b', { lang: 'bn' }, [el('s', { text: c.w[c.i] }), ' → ' + c.r]), el('small', { text: c.n || '' }));      // the mistake beside the right form: the reason is read against both
             nextBtn.textContent = no === cases.length - 1 ? t('ফল দেখুন', 'See the result') : t('পরের কেস →', 'Next case →');
             nextBtn.hidden = false;
             hud();

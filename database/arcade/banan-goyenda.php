@@ -30,7 +30,9 @@ $line = static function (array $row, array $shelf, int $size, string $seed, arra
     usort($others, static fn (string $a, string $b): int => strcmp(sha1($seed.'|'.$a), sha1($seed.'|'.$b)));
     $words = array_slice($others, 0, $size - 1);
     $at = $pick($seed.'|at', $size);
-    array_splice($words, $at, 0, [$wrong[$pick($seed.'|form', count($wrong))]]);
+    // the culprit wears its commonest mistake, the first of the list: that is the one the reason speaks of. (The play-test
+    // met "নির্ণই" for নির্ণয় under a ণত্ব note: a cruder form the note did not explain.)
+    array_splice($words, $at, 0, [$wrong[0]]);
 
     // the day's answer is not left in plain sight in the page's source; a পথ stage (practice: no board, no league) carries
     // it openly, because sixty stages of encoded text would make the page three times heavier

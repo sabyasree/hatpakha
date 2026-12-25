@@ -1,8 +1,9 @@
 /* D494: শব্দ-ছক (Word Grid): a square of Bengali অক্ষর; trace words through touching cells (sideways, up and down,
    cornerwise), no cell twice in a word. Drag a finger and lift it, or tap cell after cell and press "জমা দিন".
-   The grid comes from the server already solved against the site's whole word list (database/arcade/shobdo-chhok.php):
-   every real word that can be traced counts. The browser holds only a six-letter checksum of each word; the day's
-   puzzle also brings its words, packed, to show the missed ones at the end. A cell is one whole অক্ষর (a cluster). */
+   The grid comes from the server already solved (database/arcade/shobdo-chhok.php): the common dictionary words in it
+   are the ones to find (`sums`); every other real word that can be traced counts as a "বাড়তি শব্দ" worth one point
+   (`extra`), so a real word is never refused for not being "meant". The browser holds six-letter checksums; the words
+   to find also come packed, to show the missed ones at the end. A cell is one whole অক্ষর (a cluster). */
 
 const sum = (word) => {
     let h = 0x811c9dc5;
@@ -16,6 +17,7 @@ const play = (stage, ctx, short) => {
     if (!d) { stage.append(el('p', { class: 'hp-arc-msg', text: t('আজকের ছক আনা গেল না। পাতাটা আবার খুলুন।', 'Today\'s grid could not be loaded.') })); return {}; }
     const N = d.side, cells = d.cells;
     const sums = new Set(d.sums.match(/.{6}/g));
+    const extras = new Set((d.extra || '').match(/.{6}/g) || []);
     const points = (n) => ({ 2: 2, 3: 4, 4: 7 }[n] ?? 10);
     const near = (a, b) => a !== b && Math.abs(Math.floor(a / N) - Math.floor(b / N)) <= 1 && Math.abs(a % N - b % N) <= 1;
     const keep = ctx.mode === 'daily' && !short && !ctx.played();          // the day's own go is kept in this browser until it is finished
@@ -41,16 +43,22 @@ const play = (stage, ctx, short) => {
         .sc-found { display: flex; flex-wrap: wrap; gap: .3rem; min-height: 2rem; }
         .sc-found li { border-radius: 999px; background: var(--color-peach-light); padding: .1rem .6rem; font-family: var(--font-serif); font-weight: 700; color: var(--color-navy); }
         .sc-found li.is-new { background: var(--color-sky-tint); }
+        .sc-found li.is-extra { border: 1.5px solid var(--color-peach); background: none; font-weight: 400; color: #fff; }
         .sc-found li.is-missed { border: 1.5px dashed var(--color-peach); background: none; font-weight: 400; color: #fff; }
         .sc-end { justify-self: center; }
     `);
 
     const saved = keep ? ctx.store.get('day', null) : null;
     const found = new Map();                                   // word → its points
-    if (saved && saved.date === ctx.day && saved.level === ctx.level) saved.found.forEach((w) => { if (sums.has(sum(w))) found.set(w, points(ctx.clusters(w).length)); });
-    let path = [], over = false, drag = null, at = 0, last = '', left = short ? 60 : 0, saidNear = false;
-    const score = () => [...found.values()].reduce((a, b) => a + b, 0);
-    const save = () => { if (keep) ctx.store.set('day', { date: ctx.day, level: ctx.level, found: [...found.keys()] }); };
+    const more = new Set();                                    // বাড়তি শব্দ: real words the grid does not ask for
+    if (saved && saved.date === ctx.day && saved.level === ctx.level) {
+        saved.found.forEach((w) => { if (sums.has(sum(w))) found.set(w, points(ctx.clusters(w).length)); });
+        (saved.more || []).forEach((w) => { if (extras.has(sum(w))) more.add(w); });
+    }
+    let path = [], over = false, drag = null, at = 0, last = '', left = short ? 60 : 0, saidNear = false, sure = false;
+    const asked = () => [...found.values()].reduce((a, b) => a + b, 0);
+    const score = () => asked() + more.size;
+    const save = () => { if (keep) ctx.store.set('day', { date: ctx.day, level: ctx.level, found: [...found.keys()], more: [...more] }); };
 
     const bar = el('i');
     const count = el('span', { class: 'sc-count' });
@@ -62,7 +70,15 @@ const play = (stage, ctx, short) => {
     const list = el('ul', { class: 'sc-found', 'aria-label': t('পাওয়া শব্দ', 'Words found') });
     const clearBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('মুছুন', 'Clear'), onclick: () => { path = []; draw(); } });
     const sendBtn = el('button', { type: 'button', class: 'hp-arc-k is-red', text: t('জমা দিন', 'Enter'), onclick: () => submit() });
-    const endBtn = el('button', { type: 'button', class: 'hp-arc-link sc-end', text: t('এখানেই শেষ', 'Finish here'), onclick: () => end() });
+    const endText = t('এখানেই শেষ', 'Finish here');
+    // a slip of the finger must not end the day's grid: the link asks once more
+    const endBtn = el('button', { type: 'button', class: 'hp-arc-link sc-end', text: endText, onclick: () => {
+        if (over) return;
+        if (!found.size && !more.size) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; }
+        if (sure) return end();
+        sure = true; endBtn.textContent = t('সত্যিই শেষ? আবার টিপুন', 'Really finish? Tap again');
+        ctx.later(() => { sure = false; if (!over) endBtn.textContent = endText; }, 4000);
+    } });
     stage.append(el('div', { class: 'sc' }, [
         el('div', { class: 'sc-top' }, [el('div', { class: 'sc-meter', role: 'img', 'aria-label': t('লক্ষ্য ' + digits(d.full) + ' পয়েন্ট', 'Target ' + d.full + ' points') }, [bar, el('b', { style: 'left:' + Math.round(d.full / d.total * 100) + '%' })]), count]),
         shown, grid, el('div', { class: 'sc-acts' }, [clearBtn, sendBtn]), list, short ? null : endBtn,
@@ -78,12 +94,12 @@ const play = (stage, ctx, short) => {
     }
     function drawList(missed) {
         const rows = [...found.keys()].map((w) => el('li', { class: w === last ? 'is-new hp-arc-pop' : '', text: w }));
+        more.forEach((w) => rows.push(el('li', { class: 'is-extra' + (w === last ? ' hp-arc-pop' : ''), text: w, title: t('বাড়তি শব্দ', 'Extra word') })));
         if (missed) missed.filter((w) => !found.has(w)).forEach((w) => rows.push(el('li', { class: 'is-missed', text: w })));
         list.replaceChildren(...rows);
-        const s = score();
-        ctx.score(s);
-        bar.style.transform = 'scaleX(' + Math.min(1, s / d.total) + ')';
-        count.textContent = (short ? digits(Math.max(0, left)) + t(' সে. · ', ' s · ') : '') + digits(found.size) + ' / ' + digits(d.count) + t(' শব্দ', ' words');
+        ctx.score(score());
+        bar.style.transform = 'scaleX(' + Math.min(1, asked() / d.total) + ')';
+        count.textContent = (short ? digits(Math.max(0, left)) + t(' সে. · ', ' s · ') : '') + digits(found.size) + ' / ' + digits(d.count) + t(' শব্দ', ' words') + (more.size ? t(' · বাড়তি ', ' · extra ') + digits(more.size) : '');
     }
     function push(i) {
         if (path.includes(i)) { if (path.length > 1 && path[path.length - 2] === i) { path.pop(); ctx.sound('tap'); draw(); } return; }
@@ -101,9 +117,21 @@ const play = (stage, ctx, short) => {
         if (over || !path.length) return;
         const word = path.map((i) => cells[i]).join('');
         if (path.length < d.min) return nope(t('অন্তত ' + digits(d.min) + ' অক্ষরের শব্দ চাই', 'At least ' + d.min + ' letters'));
-        if (found.has(word)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
-        if (!sums.has(sum(word))) return nope(t('এই শব্দটা আমাদের তালিকায় নেই', 'Not in our word list'));
-        const p = points(path.length), before = score();
+        if (found.has(word) || more.has(word)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
+        if (!sums.has(sum(word))) {
+            if (!extras.has(sum(word))) return nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
+            // a real word the grid does not ask for (a verb form, a rare word): it counts, one point, outside the tally
+            more.add(word); last = word;
+            shown.classList.add('is-good');
+            ctx.sound('good'); ctx.haptic(15);
+            ctx.toast(t('বাড়তি শব্দ · +' + digits(1), 'Extra word · +1'), 'is-good');
+            ctx.announce(word + t(', বাড়তি শব্দ', ', extra word'));
+            path = [];
+            ctx.later(draw, 420);
+            save(); drawList();
+            return;
+        }
+        const p = points(path.length), before = asked();
         found.set(word, p); last = word;
         const rest = d.count - found.size, s = before + p;
         path.forEach((i) => { boxes[i].classList.add('is-good'); if (!ctx.reduced) { boxes[i].classList.remove('hp-arc-pop'); void boxes[i].offsetWidth; boxes[i].classList.add('hp-arc-pop'); } });
@@ -123,17 +151,18 @@ const play = (stage, ctx, short) => {
     }
     function end() {
         if (over) return;
-        if (!found.size && !short) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; }
         over = true; path = []; draw();
+        endBtn.disabled = true;
         let missed = null;
         try { missed = d.words ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.words), (c) => c.charCodeAt(0)))) : null; } catch (e) { missed = null; }
         drawList(missed);
         if (keep) ctx.store.set('day', null);
-        const s = score(), all = found.size === d.count, won = s >= d.full, rest = d.count - found.size;
+        const s = asked(), all = found.size === d.count, won = s >= d.full, rest = d.count - found.size;
         ctx.finish({
-            score: s, won, quality: Math.min(1, s / d.full), stars: all ? 3 : won && found.size >= d.count * .8 ? 2 : won ? 1 : 0, detail: { words: found.size, of: d.count },
+            score: score(), won, quality: Math.min(1, s / d.full), stars: all ? 3 : won && found.size >= d.count * .8 ? 2 : won ? 1 : 0, detail: { words: found.size, of: d.count, extra: more.size },
             title: all ? t('সব ক\'টা শব্দ!', 'Every word!') : won ? t('লক্ষ্য পূরণ!', 'Target reached!') : t('আজ এই পর্যন্ত', 'That is it for now'),
             text: t(digits(d.count) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ পেয়েছেন', 'You found ' + found.size + ' of ' + d.count + ' words')
+                + (more.size ? t(', সঙ্গে ' + digits(more.size) + 'টা বাড়তি', ', and ' + more.size + ' extra') : '')
                 + (won ? (rest ? t(' · আর ' + digits(rest) + 'টা পেলে তিন তারা', ' · ' + rest + ' more for three stars') : '') : t(' · লক্ষ্য থেকে ' + digits(d.full - s) + ' পয়েন্ট দূরে', ' · ' + (d.full - s) + ' points short of the target')),
             share: t(digits(d.count) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ', found.size + ' of ' + d.count + ' words'),
             card: t(digits(found.size) + 'টা শব্দ পেয়েছি', found.size + ' words found'),

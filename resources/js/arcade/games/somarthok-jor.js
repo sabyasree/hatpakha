@@ -38,6 +38,7 @@ const play = (stage, ctx, short) => {
 
     let left = FULL, score = 0, pairs = 0, boards = 0, run = 0, bestRun = 0, slips = 0, over = false, started = false, busy = false;
     let tiles = [], first = null;
+    const met = new Set(), MARKS = [10, 22, 36];
 
     const bar = el('i');
     const clock = el('div', { class: 'sj-clock', role: 'img' }, [bar]);
@@ -56,10 +57,14 @@ const play = (stage, ctx, short) => {
     };
     function deal() {
         const plan = PLAN[Math.min(boards, PLAN.length - 1)], seen = new Set(), chosen = [];
+        // a family of words comes once in a run (D496: পায়রা came back in another pair two boards later); only when the
+        // day's part runs dry may one return
         const draw1 = (g) => {
             const list = d[g] && d[g].length ? d[g] : d.m || d.s;
             const bag = d[g] && d[g].length ? bags[g] : bags.m;
-            for (let i = 0; i < 12; i++) { const p = list[bag()]; if (p && !seen.has(p[2])) { seen.add(p[2]); return p; } }
+            let spare = null;
+            for (let i = 0; i < 24; i++) { const p = list[bag()]; if (!p || seen.has(p[2])) continue; if (!met.has(p[2])) { seen.add(p[2]); met.add(p[2]); return p; } spare = spare || p; }
+            if (spare) { seen.add(spare[2]); return spare; }
             return null;
         };
         plan.forEach((g) => { const p = draw1(g); if (p) chosen.push(p); });
@@ -94,10 +99,10 @@ const play = (stage, ctx, short) => {
             ctx.sound(restPairs ? 'good' : 'win'); ctx.haptic(restPairs ? 12 : [15, 30, 15]);
             ctx.announce(a.w + ' = ' + x.w);
             last.replaceChildren('✓ ', el('b', { text: a.w + ' = ' + x.w }), ' · +' + digits(gain));
-            if ([10, 25, 45].includes(pairs)) ctx.toast('★'.repeat([10, 25, 45].indexOf(pairs) + 1) + ' ' + t(digits(pairs) + ' জোড়া!', pairs + ' pairs!'), 'is-good');
+            if (MARKS.includes(pairs)) ctx.toast('★'.repeat(MARKS.indexOf(pairs) + 1) + ' ' + t(digits(pairs) + ' জোড়া!', pairs + ' pairs!'), 'is-good');
             draw();
             if (!restPairs) {
-                const add = short ? 0 : boards < 3 ? 8 : boards < 6 ? 6 : 4;
+                const add = short ? 0 : boards < 2 ? 5 : boards < 5 ? 4 : 3;      // the clock bites from the third board, not the sixth
                 left = Math.min(FULL, left + add); boards++; busy = true;
                 if (add) msg.textContent = t((slips ? 'ছক মিলেছে' : 'নিখুঁত ছক') + ': +' + digits(add) + ' সেকেন্ড', (slips ? 'Board cleared' : 'A clean board') + ': +' + add + ' s');
                 hud();
@@ -120,10 +125,10 @@ const play = (stage, ctx, short) => {
         draw();
         msg.textContent = t('সময় শেষ', 'Time is up');
         last.replaceChildren(rest.size ? el('ul', { class: 'sj-rest', 'aria-label': t('বাকি জোড়া', 'The pairs left') }, [...rest.values()].map((p) => el('li', {}, [el('b', { text: p.join(' = ') })]))) : '');
-        const stars = pairs >= 45 ? 3 : pairs >= 25 ? 2 : pairs >= 10 ? 1 : 0, to = pairs < 10 ? 10 - pairs : pairs < 25 ? 25 - pairs : pairs < 45 ? 45 - pairs : 0;
+        const stars = MARKS.filter((m) => pairs >= m).length, to = stars < 3 ? MARKS[stars] - pairs : 0;
         ctx.finish({
             score, won: pairs >= 10, stars, detail: { pairs, boards, run: bestRun },
-            title: pairs >= 45 ? t('শব্দের ভাণ্ডারী!', 'A treasury of words!') : pairs >= 10 ? t('বেশ মেলালেন!', 'Nicely matched!') : t('সময় শেষ', 'Time is up'),
+            title: stars >= 3 ? t('শব্দের ভাণ্ডারী!', 'A treasury of words!') : pairs >= 10 ? t('বেশ মেলালেন!', 'Nicely matched!') : t('সময় শেষ', 'Time is up'),
             text: t(digits(pairs) + ' জোড়া মিলিয়েছেন, ' + digits(boards) + 'টা ছক · টানা সবচেয়ে বেশি ' + digits(bestRun), pairs + ' pairs, ' + boards + ' boards · best run ' + bestRun)
                 + (to ? t(' · আর ' + digits(to) + ' জোড়ায় ' + (stars ? 'আর একটা' : 'প্রথম') + ' তারা', ' · ' + to + ' more pairs for the next star') : ''),
             share: t(digits(pairs) + ' জোড়া সমার্থক শব্দ মিলিয়েছি', pairs + ' synonym pairs matched'),

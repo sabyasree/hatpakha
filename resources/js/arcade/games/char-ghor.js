@@ -38,7 +38,7 @@ hpArcade.mount('char-ghor', {
             .cg-acts { display: grid; grid-template-columns: 1fr 1.5fr; gap: .5rem; }
             .cg-acts .hp-arc-k { min-height: 48px; font-size: 1rem; }
             .cg-more { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.2rem; }
-            @media (max-width: 350px) { .cg-words .hp-arc-k { font-size: .9rem; } .cg-words .hp-arc-k.is-long { font-size: .74rem; } .cg-room p { font-size: .88rem; } }
+            @media (max-width: 350px) { .cg-words .hp-arc-k { font-size: .9rem; } .cg-words .hp-arc-k.is-long { font-size: .82rem; letter-spacing: -.01em; } .cg-room p { font-size: .88rem; } }
         `);
 
         const scoreNow = () => Math.max(20, 100 - wrong * 8 - hints * 10);

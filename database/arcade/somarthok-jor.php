@@ -5,7 +5,7 @@
  * Pairs: database/content/arcade/synonyms-bn.php only (school সমার্থক sets; nothing invented).
  *
  * One game without levels: that list has 92 everyday pairs, 387 school-book pairs and 281 literary ones, and only
- * the middle group alone would meet the 300-items rule. So the three groups are one pool of 760 and the run itself
+ * the middle group alone would meet the 300-items rule. So the three groups are one pool of 758 (two loose pairs are left out) and the run itself
  * climbs through them: everyday pairs on the first boards, school-book words next, literary words after that.
  *
  * Words that are tied to each other anywhere in the list (জল: পানি, জল: বারি, সমুদ্র: বারিধি …) are given one family
@@ -34,10 +34,15 @@ $pairs = function (): array {
     }
     $ids = [];
     $made = [];
+    // D496, the play-test: অঙ্গ is a limb, not the body (দেহ = শরীর is the clean pair), and খুব = ভীষণ is loose talk only
+    $loose = ['শরীর|অঙ্গ' => true, 'খুব|ভীষণ' => true];
     foreach ($all as $level => $rows) {
         foreach ($rows as [$a, $b]) {
             $a = $nfc($a);
             $b = $nfc($b);
+            if (isset($loose[$a.'|'.$b])) {
+                continue;
+            }
             $made[$level][] = [$a, $b, $ids[$find($a)] ??= count($ids) + 1];
         }
         usort($made[$level], fn ($x, $y) => strcmp($x[0].$x[1], $y[0].$y[1]));
@@ -53,15 +58,15 @@ return [
     'since' => '2026-12-25',
     'how' => [
         'ছকের শব্দগুলোর মধ্যে একই মানের দুটো শব্দ খুঁজে পরপর টোকা দিন: যেমন "রাস্তা" আর "পথ"। ঠিক হলে জোড়াটা মিলিয়ে যায়।',
-        'ঘড়িতে ৬০ সেকেন্ড। গোটা ছক মিলিয়ে ফেললে সময় বাড়ে (প্রথম তিন ছকে ৮ সেকেন্ড, পরের তিনটেয় ৬, তারপর ৪) আর নতুন ছক আসে। ভুল জোড়ায় ২ সেকেন্ড কাটে।',
+        'ঘড়িতে ৬০ সেকেন্ড। গোটা ছক মিলিয়ে ফেললে সময় বাড়ে (প্রথম দুই ছকে ৫ সেকেন্ড, পরের তিনটেয় ৪, তারপর ৩) আর নতুন ছক আসে। ভুল জোড়ায় ২ সেকেন্ড কাটে।',
         'প্রতি জোড়ায় ১০ পয়েন্ট; পরপর ঠিক হলে প্রতি বার ২ করে বাড়তি (১০ পর্যন্ত)। ছক মেলালে ২০, একটাও ভুল না করে মেলালে ৪০।',
         'খেলা ধাপে ধাপে কঠিন হয়: প্রথমে তিন জোড়া রোজকার শব্দ, তারপর চার, পাঁচ, ছয় জোড়া আর বইয়ের ভাষার শব্দ; চার নম্বর ছক থেকে কবিতার ভাষার শব্দও আসে। পাঁচ নম্বর ছক থেকে একটা "একা" শব্দ থাকে, যার জোড়া নেই।',
-        '১০ জোড়ায় একটা তারা, ২৫ জোড়ায় দুটো, ৪৫ জোড়ায় তিনটে।',
+        '১০ জোড়ায় একটা তারা, ২২ জোড়ায় দুটো, ৩৬ জোড়ায় তিনটে। এক দফায় একই শব্দ দু\'বার আসে না।',
     ],
     'qa' => [
         ['এই খেলায় সহজ-মাঝারি-কঠিন ধাপ নেই কেন?', 'কারণ খেলাটা নিজেই সহজ থেকে কঠিনে ওঠে: প্রথম ছকগুলোয় রোজকার শব্দ (জল-পানি), পরে স্কুলের বইয়ের শব্দ (রাত-রজনী), তারপর কবিতার ভাষার শব্দ (সূর্য-দিবাকর)। আলাদা ধাপ করলে সহজ ধাপে শব্দ কম পড়ত।'],
         ['একটা শব্দের কি দুটো জোড়া হতে পারে?', 'এক ছকে নয়। যে শব্দগুলো তালিকায় একে অন্যের সমার্থক (যেমন জল, পানি, বারি, নীর), সেই পরিবারের একটাই জোড়া এক ছকে থাকে। তাই প্রতিটা ছক মেলানোর উপায় একটাই।'],
-        ['শব্দগুলো কোথা থেকে নেওয়া?', 'স্কুলের ব্যাকরণ বইয়ে যে সমার্থক শব্দ পড়ানো হয়, সেখান থেকে হাতে বাছা ৭৬০টা জোড়া। রোজ তার একটা অংশ আসে; পুরো তালিকা ঘুরে না গেলে একই জোড়া ফেরে না।'],
+        ['শব্দগুলো কোথা থেকে নেওয়া?', 'স্কুলের ব্যাকরণ বইয়ে যে সমার্থক শব্দ পড়ানো হয়, সেখান থেকে হাতে বাছা ৭৫৮টা জোড়া। রোজ তার একটা অংশ আসে; পুরো তালিকা ঘুরে না গেলে একই জোড়া ফেরে না।'],
     ],
     // a pair gives at most 20 and a clean board 40 more; even at a pair a second that is under 35 a second
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 20000, 'min_secs' => 5, 'per_sec' => 40, 'base' => 100],

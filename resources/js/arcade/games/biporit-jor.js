@@ -6,6 +6,16 @@
 // board number (from 1) → how many pairs of each list: [everyday, school, literary]
 const plan = (b) => (b < 3 ? [3, 0, 0] : b < 5 ? [4, 0, 0] : b < 7 ? [2, 2, 0] : b < 9 ? [1, 4, 0] : b < 11 ? [0, 3, 2] : [0, 3, 3]);
 
+// A pair that is one word with অ-, বি-, নি- or the like in front (পরিচিত–অপরিচিত, সক্রিয়–নিষ্ক্রিয়) is matched by eye, not
+// by meaning (D496, the play-test): told by a long shared ending. A board holds one such pair at most, two when it has
+// five pairs or more.
+const twin = (p) => {
+    const a = [...p[0]], b = [...p[1]];
+    let n = 0;
+    while (n < a.length && n < b.length && a[a.length - 1 - n] === b[b.length - 1 - n]) n++;
+    return n >= 3 && n >= Math.min(a.length, b.length) - 2;
+};
+
 const game = (short) => function (stage, ctx) {
     const { t, el, digits } = ctx;
     const lists = ctx.data?.pairs || [];
@@ -49,7 +59,16 @@ const game = (short) => function (stage, ctx) {
     function deal() {
         const want = plan(boards + 1);
         onBoard = [];
-        want.forEach((n, tier) => { for (let i = 0; i < n && lists[tier]?.length; i++) onBoard.push(lists[tier][bags[tier]()]); });
+        let twins = 0;
+        const most = want.reduce((x, y) => x + y, 0) > 4 ? 2 : 1;
+        want.forEach((n, tier) => {
+            for (let i = 0; i < n && lists[tier]?.length; i++) {
+                let p = lists[tier][bags[tier]()];
+                for (let k = 0; k < 10 && twin(p) && twins >= most; k++) p = lists[tier][bags[tier]()];
+                if (twin(p)) twins++;
+                onBoard.push(p);
+            }
+        });
         remaining = onBoard.length; picked = null; lock = false;
         const tiles = rnd.shuffle(onBoard.flatMap((p, i) => [{ w: p[0], pair: i }, { w: p[1], pair: i }]));
         board.replaceChildren(...tiles.map((tile) => el('button', { type: 'button', class: 'hp-arc-k' + (ctx.reduced ? '' : ' hp-arc-pop'), lang: 'bn', text: tile.w, 'aria-pressed': 'false', onclick: (e) => tap(tile, e.currentTarget) })));
@@ -92,11 +111,12 @@ const game = (short) => function (stage, ctx) {
         if (over) return;
         over = true;
         const marks = [150, 400, 800], stars = marks.filter((m) => score >= m).length, to = marks.find((m) => score < m);
-        const missed = onBoard.find(Boolean);
+        const missed = onBoard.filter(Boolean);
         ctx.finish({
             score, won: score > 0, stars, quality: Math.min(1, score / 800), detail: { pairs, boards, top },
             title: stars >= 3 ? t('বিপরীতের ওস্তাদ!', 'A master of opposites!') : pairs ? t(digits(pairs) + ' জোড়া মিলেছে', pairs + ' pairs matched') : t('এ বার হল না', 'Not this time'),
-            text: (missed ? t('ছকে বাকি ছিল: ' + missed[0] + ' ↔ ' + missed[1] + '।', 'Left on the board: ' + missed[0] + ' ↔ ' + missed[1] + '.') : '') + (to && to - score <= 50 && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
+            text: (missed.length ? t('ছকে বাকি ছিল: ' + missed.map((p) => p[0] + ' ↔ ' + p[1]).join(', ') + '।', 'Left on the board: ' + missed.map((p) => p[0] + ' ↔ ' + p[1]).join(', ') + '.') : '')
+                + (to && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে ' + (stars === 2 ? 'তিন তারা' : stars === 1 ? 'দুই তারা' : 'প্রথম তারা') + '!', ' ' + (to - score) + ' more points for ' + (stars + 1) + ' star' + (stars ? 's' : '') + '!') : ''),
             share: t(digits(pairs) + ' জোড়া বিপরীত শব্দ মিলিয়েছি', pairs + ' pairs of opposites matched'),
             card: t(digits(pairs) + ' জোড়া বিপরীত শব্দ', pairs + ' pairs of opposites'),
         });
@@ -108,4 +128,4 @@ const game = (short) => function (stage, ctx) {
     return {};
 };
 
-hpArcade.mount('biporit-jor', { init: game(false), short: game(true) });
+hpArcade.mount('biporit-jor', { init: game(false), short: game(true), twin });

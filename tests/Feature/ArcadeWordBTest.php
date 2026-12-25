@@ -102,7 +102,7 @@ class ArcadeWordBTest extends TestCase
         // D496: only the sentences whose right orders can be told are played
         $kept = 0;
         foreach ($this->content('sentences-bn') as $rows) {
-            $kept += count(array_filter($rows, fn (array $r): bool => \App\Arcade\SentenceOrder::chunks($r[1]) !== null));
+            $kept += count(array_filter($rows, fn (array $r): bool => $this->detail('bakyo-sajao')['parts']($r[1]) !== null));
         }
         $this->assertSame($kept, $this->detail('bakyo-sajao')['pool'](''));
         $this->assertGreaterThanOrEqual(300, $kept, 'an endless game needs 300');
@@ -164,8 +164,39 @@ class ArcadeWordBTest extends TestCase
         }
         $this->assertGreaterThan(300, count($all));
         $this->assertLessThan(count($index), count($all));
+        $this->assertArrayNotHasKey('নবদ্বীপ', $all, 'no place names (seen in the play-test)');
+        $names = (require database_path('content/arcade/accept-bn.php'))['names'];
+        for ($i = 0; $i < 12; $i++) {
+            $json = json_encode($this->detail('shobdo-shikol')['data'](Carbon::parse('2027-01-01')->addDays($i * 9)->toDateString(), ''), JSON_UNESCAPED_UNICODE);
+            foreach ($names as $name) {
+                $this->assertStringNotContainsString('"'.$name.'|', $json, $name);
+            }
+        }
         foreach ($all as $word => $last) {
             $this->assertGreaterThanOrEqual(3, $plainStarts[$last] ?? 0, $word.': at least three partner words start with '.$last);
+        }
+
+        // the player's trump words: real words of the list that end in a letter no word of the chain list begins with
+        $dead = $this->detail('shobdo-shikol')['data'](self::DAY, '')['dead'];
+        $this->assertNotEmpty($dead);
+        $real = [];
+        foreach ($this->content('words-bn') as $rows) {
+            $real += array_flip(array_column($rows, 0));
+        }
+        $begins = $this->content('word-chain-bn')['by_first'];
+        foreach ($dead as $first => $list) {
+            $this->assertArrayHasKey($first, $by);
+            $this->assertLessThanOrEqual(4, count($list));
+            foreach ($list as $s) {
+                [$word, $last] = explode('|', $s);
+                $this->assertArrayHasKey($word, $real);
+                $this->assertArrayNotHasKey($word, $all);
+                $this->assertArrayNotHasKey($last, $begins, $word.': nothing begins with '.$last);
+                $letters = WordGame::letters($word);
+                $this->assertStringStartsWith($first, $word);
+                $this->assertStringContainsString($last, end($letters));
+                $this->assertStringNotContainsString("\u{09CD}", end($letters));
+            }
         }
     }
 
@@ -252,19 +283,39 @@ class ArcadeWordBTest extends TestCase
         $cases = [];
         foreach ($this->content('sentences-bn') as $rows) {
             foreach ($rows as [, $words]) {
-                if (! ($parts = $o::chunks($words))) {
+                if (! ($packed = $this->detail('bakyo-sajao')['parts']($words))) {
                     continue;
                 }
+                $parts = array_map(fn ($c) => explode(' ', $c), explode('|', $packed));
                 $this->assertSame($words, array_merge(...$parts));
                 $this->assertTrue($o::accepts($parts, $words), implode(' ', $words));
                 $head = array_slice($parts, 0, -1);
                 $turned = array_merge(...array_reverse($head), ...[end($parts)]);
                 $this->assertTrue($o::accepts($parts, $turned), implode(' ', $turned));
+                $this->assertNotContains(end($words), array_merge(...$head), 'the closing word closes the sentence');
                 $front = array_merge(end($parts), ...$head);
                 $cases[] = [$o::pack($parts), [[$words, true], [$turned, true], [$front, $o::accepts($parts, $front)]]];
             }
         }
         $this->assertGreaterThanOrEqual(300, count($cases));
+
+        // the play-tester's own lines: each was a right sentence that was refused
+        $bs = $this->detail('bakyo-sajao');
+        foreach ([['রাতে আকাশে তারা ফোটে', 'রাতে তারা আকাশে ফোটে'], ['চাঁদের আলোয় উঠোন ভরে গেছে', 'উঠোন চাঁদের আলোয় ভরে গেছে'],
+            ['স্কুলের বাগানে আমরা নিজেরাই ফুলগাছ লাগিয়েছি', 'আমরা নিজেরাই স্কুলের বাগানে ফুলগাছ লাগিয়েছি']] as [$stored, $said]) {
+            $parts = array_map(fn ($c) => explode(' ', $c), explode('|', (string) $bs['parts'](explode(' ', $stored))));
+            $this->assertTrue($o::accepts($parts, explode(' ', $said)), $said);
+        }
+        $this->assertNull($bs['parts'](explode(' ', 'শিক্ষক বললেন কাল সবাই খাতা আনবে')), 'two clauses: left out');
+        // pairs that belong together are one part, so a line that pulls them apart is not counted as right
+        foreach ($bs['read'] as $packed) {
+            $words = explode(' ', str_replace('|', ' ', $packed));
+            $this->assertSame($packed, $bs['parts']($words), 'a sentence of the list, its parts written out');
+        }
+        $sparrow = array_map(fn ($c) => explode(' ', $c), explode('|', $bs['parts'](explode(' ', 'চড়ুই পাখি ঘরে বাসা বাঁধে'))));
+        $this->assertTrue($o::accepts($sparrow, explode(' ', 'ঘরে চড়ুই পাখি বাসা বাঁধে')));
+        $this->assertFalse($o::accepts($sparrow, explode(' ', 'পাখি ঘরে চড়ুই বাসা বাঁধে')));
+        $this->assertSame(301, array_sum(array_map('count', $bs['data'](self::DAY, '')['lists'])) > 0 ? $bs['pool']('') : 0);
         $file = tempnam(sys_get_temp_dir(), 'bs').'.json';
         file_put_contents($file, json_encode($cases, JSON_UNESCAPED_UNICODE));
         $js = 'import { readFileSync } from "node:fs"; let g; globalThis.hpArcade = { mount: (s, d) => { g = d; } };'
@@ -286,6 +337,20 @@ class ArcadeWordBTest extends TestCase
             foreach ($rows as [$word]) {
                 $letters[$word] = WordGame::letters($word);
             }
+        }
+        $ends = $letters;      // a puzzle starts and ends on a word of words-bn
+        // and the short common words of the wider list are rungs too (the play-test: no দাগ, দাস, দাবি, গতি, মতি, চুরি)
+        $book = require database_path('content/arcade/accept-bn.php');
+        $letters = array_diff_key($letters, array_flip($book['names']));
+        $verbs = array_flip($book['verbs']);
+        foreach ($book['target'] as $word) {
+            $this->assertArrayNotHasKey($word, $verbs);
+            if (! isset($letters[$word]) && in_array(count($cl = WordGame::letters($word)), [2, 3], true)) {
+                $letters[$word] = $cl;
+            }
+        }
+        foreach (['দাগ', 'দাস', 'দাবি', 'দায়', 'গতি', 'মতি', 'জাতি', 'চুরি', 'চুনি'] as $word) {
+            $this->assertArrayHasKey($word, $letters, $word.' is a rung');
         }
         $buckets = [];
         foreach ($letters as $word => $cl) {
@@ -344,6 +409,8 @@ class ArcadeWordBTest extends TestCase
             foreach ($all as [$from, $to, $n]) {
                 $this->assertArrayHasKey($from, $adj);
                 $this->assertArrayHasKey($to, $adj);
+                $this->assertArrayHasKey($from, $ends);
+                $this->assertArrayHasKey($to, $ends);
                 $this->assertSame(count($letters[$from]), count($letters[$to]));
                 $this->assertLessThanOrEqual(5, count($letters[$from]), 'fits a phone');
                 $memo[$from] ??= $far($from);
@@ -357,23 +424,26 @@ class ArcadeWordBTest extends TestCase
     public function test_the_detective_lines_have_exactly_one_checked_misspelling(): void
     {
         $right = [];
+        $first = [];
         $wrongOf = [];
         foreach ($this->content('misspellings-bn') as $rows) {
             foreach ($rows as [$r, $wrong, $note]) {
                 $right[$r] = $note;
+                $first[$r] = $wrong[0];
                 foreach ($wrong as $w) {
                     $wrongOf[$w] = $r;
                     $this->assertArrayNotHasKey($w, $right);
                 }
             }
         }
-        $check = function (array $case, int $size) use ($right, $wrongOf) {
+        $check = function (array $case, int $size) use ($right, $wrongOf, $first) {
             $this->assertCount($size, $case['w']);
             $this->assertCount($size, array_unique($case['w']));
             $bad = array_values(array_filter($case['w'], fn ($w) => ! isset($right[$w])));
             $this->assertCount(1, $bad, 'one word only is misspelt: '.implode(' ', $case['w']));
             $this->assertSame($bad[0], $case['w'][$case['i']]);
             $this->assertSame($wrongOf[$bad[0]] ?? null, $case['r'], 'the wrong spelling is one stored for that word');
+            $this->assertSame($first[$case['r']], $bad[0], 'the culprit wears its commonest mistake: the one the reason speaks of');
             $this->assertSame($right[$case['r']], $case['n']);
             $this->assertNotContains($case['r'], $case['w'], 'the right spelling is not in the same line');
 
@@ -405,6 +475,30 @@ class ArcadeWordBTest extends TestCase
         $this->assertCount(180, array_unique($onPath), 'a word is the culprit once on the path');
         $this->assertLessThan(30 * 1024, strlen(gzencode(json_encode($stages))));
         $this->nfc($stages);
+    }
+
+    /** D496: a board of opposites holds few "same word with অ- in front" pairs: the browser tells them by their shared ending. */
+    public function test_pairs_matched_by_eye_are_told_apart(): void
+    {
+        $pairs = array_merge(...array_values($this->content('antonyms-bn')));
+        $js = 'let g; globalThis.hpArcade = { mount: (s, d) => { g = d; } };'
+            .'await import('.json_encode('file://'.resource_path('js/arcade/games/biporit-jor.js')).');'
+            .'console.log(JSON.stringify('.json_encode($pairs, JSON_UNESCAPED_UNICODE).'.filter(g.twin).map((p) => p.join("|"))));';
+        $run = new \Symfony\Component\Process\Process(['node', '--input-type=module', '-e', $js]);
+        $run->run();
+        $this->assertTrue($run->isSuccessful(), $run->getErrorOutput());
+        $twins = array_flip(json_decode($run->getOutput(), true));
+        foreach (['পরিচিত|অপরিচিত', 'যোগ্য|অযোগ্য', 'শিক্ষিত|অশিক্ষিত', 'শ্রদ্ধা|অশ্রদ্ধা', 'ধর্ম|অধর্ম', 'সক্রিয়|নিষ্ক্রিয়', 'চেনা|অচেনা'] as $pair) {
+            if (in_array(explode('|', $pair), $pairs, true)) {
+                $this->assertArrayHasKey($pair, $twins, $pair.' is matched by eye');
+            }
+        }
+        foreach (['ভালো|মন্দ', 'দিন|রাত', 'জন্ম|মৃত্যু', 'উদয়|অস্ত', 'আদি|অন্ত', 'গুরু|লঘু'] as $pair) {
+            $this->assertContains(explode('|', $pair), $pairs);
+            $this->assertArrayNotHasKey($pair, $twins, $pair.' is matched by meaning');
+        }
+        // enough pairs of the other kind for a day's boards
+        $this->assertGreaterThan(150, count($pairs) - count($twins));
     }
 
     public function test_an_honest_best_run_is_taken_and_an_impossible_one_refused(): void

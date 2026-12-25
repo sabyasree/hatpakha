@@ -44,8 +44,10 @@ const game = (short) => function (stage, ctx) {
         .eo-now .hp-arc-k.is-ok { border-color: var(--color-peach); box-shadow: inset 0 -6px 0 var(--color-peach), 2px 2px 0 rgba(0,0,0,.45); }
         .eo-now .hp-arc-k[disabled] { opacity: .55; }
         .eo-ask { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
-        .eo-tray { display: grid; min-height: 7.4rem; grid-template-columns: repeat(4, 1fr); align-content: start; gap: .45rem; }
-        .eo-tray .hp-arc-k { min-height: 54px; padding: 0 .1rem; font-size: 1.6rem; background: var(--color-sky-tint); }
+        .eo-tray { display: grid; min-height: 7.4rem; max-height: 13.2rem; grid-template-columns: repeat(5, 1fr); align-content: start; gap: .4rem; overflow-y: auto; padding: 2px 2px .3rem; overscroll-behavior: contain; }
+        .eo-tray.is-long { border-bottom: 2px dashed var(--color-peach); }
+        .eo-tray .hp-arc-k { min-height: 48px; padding: 0 .1rem; font-size: 1.45rem; background: var(--color-sky-tint); }
+        @media (max-width: 350px) { .eo-tray { grid-template-columns: repeat(4, 1fr); } }
         .eo-acts { display: flex; justify-content: center; }
         .eo-msg { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach); }
     `);
@@ -71,13 +73,20 @@ const game = (short) => function (stage, ctx) {
             'aria-label': c + (c === want[i] ? t(' (লক্ষ্যের সঙ্গে মিলেছে)', ' (matches the target)') : ''), onclick: () => choose(i),
         })));
         if (pick < 0) { tray.replaceChildren(); ask.textContent = lock ? '' : t('যে অক্ষরটা বদলাবেন, তাতে টোকা দিন', 'Tap the letter you want to change'); return; }
-        // the letters that make a word here: those that bring the target nearer are never left out
-        const cur = dist.get(word);
-        let words = at(word, pick).sort((a, b) => (dist.get(a) < cur ? 0 : 1) - (dist.get(b) < cur ? 0 : 1)).slice(0, 12);
-        words = words.sort((a, b) => (g.letters.get(a)[pick] < g.letters.get(b)[pick] ? -1 : 1));
+        // every letter that makes a word here, in alphabet order: none is left out and none stands out (D496: the cut at
+        // twelve hid real moves, and the one kept out of order gave the answer away). A long list scrolls in its box.
+        const words = at(word, pick).sort((a, b) => (g.letters.get(a)[pick] < g.letters.get(b)[pick] ? -1 : 1));
+        tray.scrollTop = 0;
+        tray.classList.toggle('is-long', words.length > 15);
         ask.textContent = t('"' + cl[pick] + '"-এর জায়গায় কী বসবে?', 'What goes in place of "' + cl[pick] + '"?');
         tray.replaceChildren(...words.map((w) => el('button', { type: 'button', class: 'hp-arc-k' + (ctx.reduced ? '' : ' hp-arc-pop'), text: g.letters.get(w)[pick], 'aria-label': g.letters.get(w)[pick] + ': ' + w, onclick: () => change(w) })));
     };
+    // a shortest way from the start to the target
+    function way() {
+        const out = [p[0]];
+        while (out[out.length - 1] !== p[1]) out.push(near(out[out.length - 1]).find((n) => dist.get(n) === dist.get(out[out.length - 1]) - 1));
+        return out;
+    }
     function next() {
         if (over) return;
         if (no >= RUN) return end();
@@ -113,11 +122,11 @@ const game = (short) => function (stage, ctx) {
             const pts = [10, 15, 20][stars - 1] + Math.max(0, 10 - Math.floor((Date.now() - since) / 4000));
             score += pts; best += stars === 3 ? 1 : 0;
             ctx.score(score);
-            msg.textContent = '+' + digits(pts) + (stars === 3 ? t(' · সবচেয়ে কম ধাপে!', ' · in the fewest steps!') : t(' · ' + digits(p[2]) + ' ধাপেও হত', ' · ' + p[2] + ' steps would do'));
+            msg.textContent = '+' + digits(pts) + (stars === 3 ? t(' · সবচেয়ে কম ধাপে!', ' · in the fewest steps!') : t(' · সবচেয়ে ছোট পথ: ', ' · the shortest way: ') + way().join(' → '));
             ctx.sound('good'); ctx.announce(w + '. ' + msg.textContent);
             draw();
             if (path) return ctx.later(() => end(stars), 700);
-            return ctx.later(next, 1100);
+            return ctx.later(next, stars === 3 ? 1100 : 2600);
         }
         if (moves >= budget()) {
             lock = true;
@@ -125,9 +134,7 @@ const game = (short) => function (stage, ctx) {
             draw();
             if (path) return ctx.later(() => end(0), 600);
             // a way that was there, shown before the next ladder
-            const way = [p[0]];
-            while (way[way.length - 1] !== p[1]) way.push(near(way[way.length - 1]).find((n) => dist.get(n) === dist.get(way[way.length - 1]) - 1));
-            msg.textContent = t('বদল ফুরোল। একটা পথ ছিল: ', 'Out of changes. One way was: ') + way.join(' → ');
+            msg.textContent = t('বদল ফুরোল। একটা পথ ছিল: ', 'Out of changes. One way was: ') + way().join(' → ');
             ctx.announce(msg.textContent);
             return ctx.later(next, 3200);
         }
@@ -141,7 +148,7 @@ const game = (short) => function (stage, ctx) {
             return ctx.finish({
                 score, won: stars > 0, stars, quality: stars / 3, detail: { moves, least: p[2] },
                 title: stars === 3 ? t('সবচেয়ে কম ধাপে!', 'In the fewest steps!') : stars ? t('পৌঁছে গেছেন!', 'You got there!') : t('বদল ফুরিয়ে গেল', 'Out of changes'),
-                text: stars ? t(digits(moves) + ' বদলে পৌঁছলেন; সবচেয়ে কম ' + digits(p[2]) + '।', moves + ' changes; the fewest is ' + p[2] + '.') : t('পথ আছেই: ' + digits(p[2]) + ' বদলে হয়। আবার চেষ্টা করুন।', 'There is a way: ' + p[2] + ' changes do it. Try again.'),
+                text: stars === 3 ? t(digits(moves) + ' বদলে পৌঁছলেন: এর কমে হয় না।', moves + ' changes: it cannot be done in fewer.') : stars ? t(digits(moves) + ' বদলে পৌঁছলেন। সবচেয়ে ছোট পথ (' + digits(p[2]) + ' বদল): ' + way().join(' → '), moves + ' changes. The shortest way (' + p[2] + '): ' + way().join(' → ')) : t('পথ আছেই: ' + digits(p[2]) + ' বদলে হয়। আবার চেষ্টা করুন।', 'There is a way: ' + p[2] + ' changes do it. Try again.'),
                 share: t('এক অক্ষর বদল, ধাপ ' + digits(ctx.stage), 'One Letter Change, stage ' + ctx.stage),
             });
         }

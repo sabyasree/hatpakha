@@ -8,15 +8,129 @@
  *
  * D496: a correct Bengali order is never marked wrong. A sentence is dealt as its parts (App\Arcade\SentenceOrder):
  * the parts before the closing one may stand in any order, the closing part (the verb) stays last. A sentence that
- * rule cannot serve is left out, which leaves 302 of the 403. A wrong try costs seconds, not the run.
+ * rule cannot serve is left out, which leaves 301 of the 403. A wrong try costs seconds, not the run.
  * The game itself: resources/js/arcade/games/bakyo-sajao.js.
  */
-// each list as the game plays it: only the sentences whose right orders can be told, as "part|part|closing part"
-$lists = static function (): array {
+/*
+ * After the play-test: the rules of SentenceOrder were read against all the sentences by a person. Where they let a
+ * pair that belongs together come apart ("চড়ুই পাখি", "দেখা যায়", "ভালো করে ধোও", "আমার খাতা"), a wrong line would
+ * have counted as right; the parts of those sentences are written out here ("part|part|closing part"; the words in
+ * their own order). One sentence with a clause inside it is left out.
+ */
+$read = [
+    'চড়ুই পাখি|ঘরে|বাসা|বাঁধে',
+    'রাতে|আমরা|রুটি তরকারি|খাই',
+    'বসন্তে|কোকিল|মিষ্টি সুরে|ডাকে',
+    'গোলাপ গাছে|তিনটে কুঁড়ি|ধরেছে',
+    'আমি|ক্লাসে|প্রথম বেঞ্চে|বসি',
+    'আমরা|টিফিনে|ভাগ করে খাই',
+    'কাউকে কষ্ট দেওয়া|ভালো নয়',
+    'সবার সঙ্গে মিলেমিশে থাকা|উচিত',
+    'গাছের ডাল ভাঙা|ঠিক নয়',
+    'জল|কখনও|নষ্ট করতে নেই',
+    'সময়ের কাজ|সময়ে|করা ভালো',
+    'রাতের বেলা|ঝিঁঝি পোকা|ডাকে',
+    'খাওয়ার আগে|হাত|ভালো করে ধোও',
+    'রাস্তা পার হওয়ার সময়|সাবধান থেকো',
+    'ট্রেনের জানালা দিয়ে|মাঠ|দেখা যায়',
+    'ছুটির দিনে|আমি|দেরি করে উঠি',
+    'খাবার নষ্ট করা|একদম ভালো নয়',
+    'কাকিমা|আমাদের জন্য|নারকেল নাড়ু|এনেছেন',
+    'শীতকালে|নলেন গুড়ের সন্দেশ|পাওয়া যায়',
+    'ঘরে ঢোকার আগে|জুতো|খুলে রাখো',
+    'রোজ|সকালে|একটু ব্যায়াম করা|ভালো',
+    'দিদি|আমাকে|অঙ্কের কঠিন প্রশ্নগুলো|বুঝিয়ে দেয়',
+    'বাগানের গাছগুলোতে|এ বছর|অনেক আম|ধরেছে',
+    'ট্রেন ছাড়ার ঠিক আগে|আমরা|স্টেশনে|পৌঁছলাম',
+    'পৌষ মাসে|ঘরে ঘরে|পিঠে|হয়',
+    'পাহাড়ে উঠতে|আমার|খুব ভালো লাগে',
+    'দাদু|আমাকে|দাবা খেলা|শিখিয়ে দিয়েছেন',
+    'পাহাড়ি রাস্তায়|গাড়ি|খুব ধীরে|চলে',
+    'দিদির বিয়েতে|আমাদের বাড়ি|আলোয়|সাজানো হয়েছিল',
+    'রামধনুতে|সাতটা আলাদা রং|দেখা যায়',
+    'সূর্য ডোবার সময়|আকাশ|লাল হয়ে যায়',
+    'কুয়াশায়|রাস্তার ওপারের বাড়িটা|দেখা যাচ্ছে না',
+    'ছবি আঁকার খাতায়|আমি|একটা নৌকা|এঁকেছি',
+    'ছাদ থেকে|দূরের নদীটা|পরিষ্কার দেখা যায়',
+    'দাদুর বাগানে|শীতকালে|অনেক রকম ফুল|ফোটে',
+    'নতুন খাতার প্রথম পাতায়|আমি|নাম|লিখলাম',
+    'গরমের ছুটিতে|মামাবাড়ি যাওয়া হবে',
+    'সত্যি কথা বলা|ভালো',
+    'তারাগুলো|মিটমিট করে জ্বলছে',
+    'ঘরটা|পরিষ্কার করে রাখো',
+    'তুমি|খুব ভালো ছেলে',
+    'মেয়েটি|সুন্দর নাচতে পারে',
+    'মাঝরাতে|হঠাৎ|আমার|ঘুম ভেঙে গেল',
+    'ভোরবেলা|পাখির ডাকে|আমার|ঘুম ভেঙে যায়',
+    'গল্পটা|আমার|ভালো লেগেছে',
+    'আমি|বাংলায়|কথা বলি',
+    'ছোটদের সঙ্গে|সবসময়|ভালো ব্যবহার করো',
+    'মাছ|জলে|সাঁতার কাটে',
+    'পুকুরের জলে|হাঁসগুলো|সাঁতার কাটছে',
+    'সে|খুব ভালো|সাঁতার কাটে',
+    'মেঘের ফাঁকে|সূর্য|উঁকি দিচ্ছে',
+    'আমি|বাংলা গল্পের বই|পড়তে ভালোবাসি',
+    'মামাবাড়ির পুকুরে|আমি|প্রথম|সাঁতার কাটতে শিখেছিলাম',
+    'দোলের দিন|আমরা|আবির নিয়ে খেলি',
+    'বোন|পুতুল নিয়ে খেলছে',
+    'মাসির বাড়ি|আমাদের বাড়ির খুব কাছে',
+    'আমাদের স্কুলের মাঠটা|খুব বড়',
+    'আজ|আমাদের|স্কুল ছুটি',
+    'বোন|তার পুতুলের জন্য|একটা জামা|বানিয়েছে',
+    'ভাই|তার বন্ধুকে|চিঠি|লিখছে',
+    'বন্ধু|আমাকে|তার কলম|দিল',
+    'গল্পের শেষটা|আমার|একদম জানা ছিল না',
+    'কাকিমা|খুব ভালো|সেলাই করতে পারেন',
+    'সে|আমার খুব বন্ধু',
+    'আজ|আমার জন্মদিন|ছিল',
+    'আমাদের গ্রামে|একটা নদী',
+    'আমার জামাটা|নীল রঙের',
+    'মাসি|আমাদের বাড়ি|এসেছেন',
+    'আমার দাঁতে|খুব ব্যথা',
+    'ভাই|আমার খাতা|নিয়েছে',
+    'আমার পেনসিলটা|হারিয়ে গেছে',
+    'তোমার জামাটা|খুব সুন্দর',
+    'আমাদের বাড়িতে|একটা বিড়াল|আছে',
+    'আমাদের ক্লাসে|চল্লিশ জন|পড়ে',
+    'আজ|আমাদের বাড়িতে|অতিথি|আসবেন',
+    'কাল|আমাদের বাড়িতে|পিঠে|হবে',
+    'মা|আমার চুল|আঁচড়ে দেন',
+    'আমার ব্যাগে|তিনটে খাতা|আছে',
+    'আজ|আমাদের বাড়িতে|পুজো|হবে',
+    'আমার বন্ধু|খুব ভালো ছবি|আঁকে',
+    'আমার ছোট বোন|সবে|হাঁটতে শিখেছে',
+    'আজ|স্কুলে|আমাদের বার্ষিক অনুষ্ঠান|হবে',
+    'আমাদের পাড়ায়|একটা নতুন পাঠাগার|হয়েছে',
+    'তোমার হাতের লেখা|সত্যিই|খুব সুন্দর',
+    'আমাদের বাড়ির সামনে|একটা বড় মাঠ|আছে',
+    'আমাদের পাড়ায়|একটা খেলার মাঠ|আছে',
+    'মাসির ছেলে|আমার খুব প্রিয় বন্ধু',
+    'ঠাকুমা|নিজের হাতে|আমার সোয়েটার|বুনেছেন',
+    'শিক্ষক|আমার হাতের লেখার|খুব প্রশংসা করলেন',
+    'মা|আমার টিফিনে|আজ|লুচি|দিয়েছেন',
+    'মামা|আমাকে|একটা ঘড়ি|উপহার দিলেন',
+];
+$out = ['কলমটা আমি কোথায় রেখেছি মনে নেই'];
+$byWords = [];
+foreach ($read as $packed) {
+    $byWords[str_replace('|', ' ', $packed)] = $packed;
+}
+/** a sentence's parts as the game gets them ("part|part|closing part"), or null when it is not played */
+$parts = static function (array $words) use ($byWords, $out): ?string {
+    $key = implode(' ', $words);
+    if (in_array($key, $out, true)) {
+        return null;
+    }
+
+    return $byWords[$key] ?? (($c = \App\Arcade\SentenceOrder::chunks($words)) ? \App\Arcade\SentenceOrder::pack($c) : null);
+};
+
+// each list as the game plays it: only the sentences whose right orders can be told
+$lists = static function () use ($parts): array {
     static $kept = null;
 
     return $kept ??= array_map(static fn (array $rows): array => array_values(array_filter(array_map(
-        static fn (array $row): ?string => ($c = \App\Arcade\SentenceOrder::chunks($row[1])) ? \App\Arcade\SentenceOrder::pack($c) : null,
+        static fn (array $row): ?string => $parts($row[1]),
         $rows,
     ))), require database_path('content/arcade/sentences-bn.php'));
 };
@@ -36,13 +150,13 @@ return [
     ],
     'qa' => [
         ['বাংলায় তো শব্দ আগে-পরে করলেও বাক্য হয়। তবে কোনটা ঠিক?', 'যে ক্রমগুলো লেখার বাংলায় ঠিক, সবই এখানে মেলে। কর্তা, সময়, জায়গা: এগুলো আগে-পরে হতে পারে। ক্রিয়াপদ শেষে বসে, আর জোড়া শব্দ ("খুব ভালো", "মায়ের কোলে") একসঙ্গে থাকে। যে বাক্যে এই নিয়ম খাটে না (দুটো বাক্য জুড়ে তৈরি, বা প্রশ্ন), সেগুলো খেলায় রাখা হয়নি।'],
-        ['বাক্যগুলো কোথা থেকে নেওয়া?', 'কোনো বই বা গান থেকে নয়। ৩০২টা বাক্যই এই খেলার জন্য সহজ চলিত বাংলায় লেখা: বাড়ি, স্কুল, ঋতু আর পার্বণের কথা।'],
+        ['বাক্যগুলো কোথা থেকে নেওয়া?', 'কোনো বই বা গান থেকে নয়। ৩০১টা বাক্যই এই খেলার জন্য সহজ চলিত বাংলায় লেখা: বাড়ি, স্কুল, ঋতু আর পার্বণের কথা।'],
         ['একই বাক্য কি বারবার আসে?', 'না। রোজ তালিকার একটা অংশ খেলায় আসে, আর সেই অংশের সব বাক্য একবার করে না আসা পর্যন্ত কোনোটা ফেরে না। পরের দিন অন্য বাক্য আসে।'],
     ],
     // seven words at ten points is 70 a sentence, and a sentence takes three seconds of tapping at the very least
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 9000, 'min_secs' => 5, 'per_sec' => 25, 'base' => 70],
     'ramp' => 'প্রথম ৩টে বাক্যে শেষ কথা বসানো; ৪টের পর ৫ শব্দ, ৯টার পর ৬-৭ শব্দ; ১৪টার পর সময় ফেরত অর্ধেক, ৩০টার পর শূন্য।',
-    // PLAN 2 (D3): one pool of all three lists (302 after D496), because none of them alone has 300
+    // PLAN 2 (D3): one pool of all three lists (301 after D496), because none of them alone has 300
     'pool' => static fn (string $level): int => array_sum(array_map('count', $lists())),
     'pool_kind' => 'item',
     // the day's part of each list (a window that moves on every day): 45 sentences of each length, as their words
@@ -63,4 +177,6 @@ return [
 
         return ['lists' => $out];
     },
+    'parts' => $parts,     // for the test
+    'read' => $read,
 ];

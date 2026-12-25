@@ -59,7 +59,7 @@ hpArcade.mount('shobdo-khoj', {
     init(stage, ctx) {
         const { t, el, digits } = ctx;
         const d = ctx.data;
-        const RULE = { sohoj: { dirs: DIRS.slice(0, 2), par: 60, decoys: 0 }, majhari: { dirs: DIRS.slice(0, 4), par: 120, decoys: .25 }, kothin: { dirs: DIRS, par: 180, decoys: .6 } }[ctx.level] || { dirs: DIRS.slice(0, 2), par: 60, decoys: 0 };
+        const RULE = { sohoj: { dirs: DIRS.slice(0, 2), par: 60, decoys: .5 }, majhari: { dirs: DIRS.slice(0, 4), par: 120, decoys: .25 }, kothin: { dirs: DIRS, par: 180, decoys: .6 } }[ctx.level] || { dirs: DIRS.slice(0, 2), par: 60, decoys: .5 };
         const made = d && d.words ? layout(d.words, d.side, RULE.dirs, ctx.rng(), RULE.decoys, ctx.clusters) : null;
         if (!made) { stage.append(el('p', { class: 'hp-arc-msg', text: t('আজকের ছক সাজানো গেল না। পাতাটা আবার খুলুন।', 'Today\'s grid could not be made.') })); return {}; }
         const S = d.side, grid = made.grid, words = made.placed.map((p, i) => ({ ...p, i, found: false }));
@@ -123,7 +123,12 @@ hpArcade.mount('shobdo-khoj', {
             const w = words.find((x) => !x.found && (x.cells.join(',') === key || x.cells.join(',') === back));
             from = to = -1;
             if (!w) {
-                if (r.length > 1) { ctx.sound('bad'); ctx.haptic(25); box.classList.remove('hp-arc-shake'); void box.offsetWidth; box.classList.add('hp-arc-shake'); }
+                if (r.length > 1) {
+                    // a line that is no word of the list says so (D496: it used to pass without a word)
+                    ctx.sound('bad'); ctx.haptic(25); box.classList.remove('hp-arc-shake'); void box.offsetWidth; if (!ctx.reduced) box.classList.add('hp-arc-shake');
+                    const said = r.map((i) => grid[i]).join('');
+                    ctx.toast(t('“' + said + '” তালিকার শব্দ নয়', '“' + said + '” is not on the list'));
+                }
                 return draw();
             }
             w.found = true;
@@ -213,4 +218,5 @@ hpArcade.mount('shobdo-khoj', {
         else if (ctx.played()) ctx.toast(t('আজকের ছক হয়ে গেছে। এটা অনুশীলন।', 'Today\'s grid is done. This is practice.'));
         return { redraw: draw };
     },
+    layout,      // for the test: the layout a seed gives
 });

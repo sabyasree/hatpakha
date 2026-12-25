@@ -9,6 +9,9 @@ const play = (stage, ctx, short) => {
     const rows = ctx.data?.words || [];
     const rnd = ctx.random();
     const next = ctx.bag('w-' + ctx.level, rows.length);
+    // the spellings missed in the last run come back once, early in this one (D496: a reason to run again)
+    const owed = (ctx.store.get('miss-' + ctx.level, []) || []).map((w) => rows.find((r) => r[0] === w)).filter(Boolean).slice(0, 3);
+    const MARKS = [8, 16, 24];                          // right answers for one, two, three stars: a quick reader can reach the third
     const hit = ctx.milestones([100, 250, 500, 1000, 1500]);
     const FULL = short ? 45 : 60, HARD = ctx.level === 'kothin';
     const base = ctx.level === 'sohoj' ? 2 : ctx.level === 'majhari' ? 3 : 4;
@@ -51,7 +54,7 @@ const play = (stage, ctx, short) => {
     const secs = el('span', { class: 'bd-secs' });
     const runBox = el('span', { class: 'bd-run' });
     const runner = el('i');
-    const track = el('div', { class: 'bd-track', 'aria-hidden': 'true' }, [10, 20, 30].map((n) => el('b', { style: 'left:' + (n / 36 * 100) + '%', 'data-n': n === 10 ? '★' : n === 20 ? '★★' : '★★★' })).concat(runner));
+    const track = el('div', { class: 'bd-track', 'aria-hidden': 'true' }, MARKS.map((n, k) => el('b', { style: 'left:' + (n / 30 * 100) + '%', 'data-n': '★'.repeat(k + 1) })).concat(runner));
     const ask = el('p', { class: 'bd-ask' });
     const box = el('div', { class: 'bd-opts', role: 'group', 'aria-label': t('বানান', 'Spellings') });
     const note = el('div', { class: 'bd-note', 'aria-live': 'polite' });
@@ -64,14 +67,17 @@ const play = (stage, ctx, short) => {
         clock.classList.toggle('is-last', last());
         secs.textContent = digits(Math.max(0, Math.ceil(left)));
         runBox.textContent = run > 1 ? t('টানা ', '×') + digits(run) : '';
-        runner.style.transform = 'translateX(' + (Math.min(36, right) / 36 * track.clientWidth) + 'px)';
+        runner.style.transform = 'translateX(' + (Math.min(30, right) / 30 * track.clientWidth) + 'px)';
         ask.classList.toggle('is-last', started && last());
         ask.textContent = !started ? t('কোন বানানটা ঠিক? টোকা দিলেই ঘড়ি চলবে', 'Which spelling is right? The clock starts on your tap') : last() ? t('শেষ দৌড়: দ্বিগুণ পয়েন্ট!', 'Last dash: double points!') : t('কোন বানানটা ঠিক?', 'Which spelling is right?');
     };
     function deal() {
-        row = rows[next()] || rows[0];
+        const back = owed.length && (right + wrong) >= 2 && (right + wrong) % 2 === 0 ? owed.shift() : null;
+        row = back || rows[next()] || rows[0];
         busy = false;
-        opts = rnd.shuffle([row[0], ...rnd.shuffle(row[1]).slice(0, many() - 1)]);
+        if (back) ctx.toast(t('গত বারের ভুলটা আবার', 'One you missed last time'));
+        // the list gives the commonest mistake first: with two spellings it is always that one, never a silly one
+        opts = rnd.shuffle([row[0], ...row[1].slice(0, many() - 1)]);
         draw();
     }
     function draw(chosen) {
@@ -90,7 +96,7 @@ const play = (stage, ctx, short) => {
             score += gain;
             ctx.score(score); hit(score);
             ctx.sound('good'); ctx.haptic(10);
-            if (right === 10 || right === 20 || right === 30) { ctx.toast('★'.repeat(right / 10) + ' ' + t(digits(right) + 'টা ঠিক!', right + ' right!'), 'is-good'); ctx.sound('win'); }
+            if (MARKS.includes(right)) { ctx.toast('★'.repeat(MARKS.indexOf(right) + 1) + ' ' + t(digits(right) + 'টা ঠিক!', right + ' right!'), 'is-good'); ctx.sound('win'); }
             note.replaceChildren('✓ ', el('b', { text: row[0] }), ' · +' + digits(gain));
             hud();
             return deal();
@@ -110,12 +116,14 @@ const play = (stage, ctx, short) => {
         ask.textContent = t('সময় শেষ', 'Time is up');
         // what went wrong, with the reason: something to take away, and a reason to run again
         note.replaceChildren(missed.length ? el('ul', { class: 'bd-miss', 'aria-label': t('যে বানানগুলো ভুল হয়েছিল', 'The spellings you missed') }, [...new Set(missed)].slice(0, 6).map((r) => el('li', {}, [el('b', { text: r[0] }), r[2] ? ' · ' + r[2] : '']))) : t('একটাও ভুল হয়নি!', 'Not one mistake!'));
-        const stars = right >= 30 ? 3 : right >= 20 ? 2 : right >= 10 ? 1 : 0, to = right < 10 ? 10 - right : right < 20 ? 20 - right : right < 30 ? 30 - right : 0;
+        const stars = MARKS.filter((m) => right >= m).length, to = stars < 3 ? MARKS[stars] - right : 0;
+        ctx.store.set('miss-' + ctx.level, [...new Set(missed.map((r) => r[0]))].slice(0, 3));
         ctx.finish({
-            score, won: right >= 10, stars, detail: { right, wrong, run: bestRun },
-            title: right >= 30 ? t('বানানে পাকা হাত!', 'A sure hand at spelling!') : right >= 10 ? t('ভালো দৌড়!', 'A good run!') : t('সময় শেষ', 'Time is up'),
+            score, won: right >= MARKS[0], stars, detail: { right, wrong, run: bestRun },
+            title: stars >= 3 ? t('বানানে পাকা হাত!', 'A sure hand at spelling!') : stars ? t('ভালো দৌড়!', 'A good run!') : t('সময় শেষ', 'Time is up'),
             text: t(digits(right) + 'টা ঠিক, ' + digits(wrong) + 'টা ভুল · টানা সবচেয়ে বেশি ' + digits(bestRun) + 'টা', right + ' right, ' + wrong + ' wrong · best run ' + bestRun)
-                + (to ? t(' · আর ' + digits(to) + 'টা ঠিক হলে ' + (stars ? 'আর একটা' : 'প্রথম') + ' তারা', ' · ' + to + ' more for the next star') : ''),
+                + (to ? t(' · আর ' + digits(to) + 'টা ঠিক হলে ' + (stars ? 'আর একটা' : 'প্রথম') + ' তারা', ' · ' + to + ' more for the next star') : '')
+                + (missed.length ? t(' · ভুল হওয়া বানান পরের দৌড়ে একবার ফিরে আসবে', ' · the ones you missed come back once next run') : ''),
             share: t('এক মিনিটে ' + digits(right) + 'টা বানান ঠিক', right + ' spellings right in a minute'),
             card: t(digits(right) + 'টা বানান ঠিক', right + ' spellings right'),
         });

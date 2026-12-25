@@ -50,9 +50,12 @@ const game = (short) => function (stage, ctx) {
         const last = groups[gi].end.slice(-1);
         const others = rnd.shuffle(groups.map((g, i) => i).filter((i) => i !== gi));
         const order = close ? [...others.filter((i) => groups[i].end.slice(-1) === last), ...others.filter((i) => groups[i].end.slice(-1) !== last)] : others;
-        return order.slice(0, n).map((i) => rnd.pick(groups[i].words));
+        // a wrong word is not shown twice in a run while there are others (D496: আসক্তি, কক্ষ, ছবি kept coming back)
+        return order.slice(0, n).map((i) => { const w = rnd.shuffle(groups[i].words); const pick = w.find((x) => !shown.has(x)) || w[0]; shown.add(pick); return pick; });
     };
-    const verse = (gi, cue) => { const w = groups[gi].words; return [cue, ...rnd.shuffle(w.filter((x) => x !== cue)).slice(0, 3)].join(' · '); };
+    const shown = new Set(), lately = [];
+    // the rhyme line after an answer: the word asked, then the right words that were on the tiles, then others of the family
+    const verse = (gi, cue, on) => { const w = groups[gi].words; return [...new Set([cue, ...on, ...rnd.shuffle(w.filter((x) => x !== cue))])].slice(0, Math.max(4, on.length + 1)).join(' · '); };
 
     function next() {
         if (over) return;
@@ -61,15 +64,19 @@ const game = (short) => function (stage, ctx) {
         if (n === 11) ctx.toast(t('নতুন: দুটোই বাছুন', 'New: pick both'));
         if (n === 17) ctx.toast(t('নতুন: কোনটা মেলে না?', 'New: which one does not rhyme?'));
         if (n === 23) ctx.toast(t('এবার সময় বাঁধা', 'Now against the clock'));
-        const cue = cues[nextCue()], size = groups[cue.gi].words.length, mates = rnd.shuffle(groups[cue.gi].words.filter((w) => w !== cue.w));
+        // not the sound of the last three questions again (D496: মানা, then দানা)
+        let cue = cues[nextCue()];
+        for (let k = 0; k < 8 && lately.includes(cue.gi); k++) cue = cues[nextCue()];
+        lately.push(cue.gi); if (lately.length > 3) lately.shift();
+        const size = groups[cue.gi].words.length, mates = rnd.shuffle(groups[cue.gi].words.filter((w) => w !== cue.w));
         const roll = rnd();
         const type = n >= 17 && size >= 4 && roll < .3 ? 'odd' : n >= 11 && size >= 3 && roll < .65 ? 'all' : 'one';
-        const close = n >= 23 || (n >= 11 && rnd() < .5);
+        const close = n >= 5 || rnd() < .5;      // wrong words that end on the same letter: an ear is needed, not an eye
         let good, bad;
         if (type === 'odd') { bad = mates.slice(0, 3); good = outsiders(cue.gi, 1, close); }
         else if (type === 'all') { good = mates.slice(0, 2); bad = outsiders(cue.gi, 4, close); }
         else { good = mates.slice(0, 1); bad = outsiders(cue.gi, n < 5 ? 2 : 3, close); }
-        q = { cue, type, good: new Set(good), found: 0, done: false };
+        q = { cue, type, good: new Set(good), mates: type === 'odd' ? bad : good, found: 0, done: false };
         lock = false;
         ask.textContent = type === 'odd' ? t('কোনটা এর সঙ্গে মেলে না?', 'Which one does NOT rhyme with it?') : type === 'all' ? t('যে দুটো ছন্দে মেলে, দুটোই বাছুন', 'Pick both words that rhyme with it') : t('কোনটা ছন্দে মেলে?', 'Which one rhymes with it?');
         wordEl.textContent = cue.w;
@@ -89,7 +96,7 @@ const game = (short) => function (stage, ctx) {
         }
     }
     const reveal = () => [...opts.children].forEach((b) => { if (q.good.has(b.textContent)) b.classList.add('is-good'); b.disabled = true; });
-    const say = (head) => msg.replaceChildren(head + ' ', el('br'), el('b', { lang: 'bn', text: verse(q.cue.gi, q.cue.w) }));
+    const say = (head) => msg.replaceChildren(head + ' ', el('br'), el('b', { lang: 'bn', text: verse(q.cue.gi, q.cue.w, q.mates) }));
     function tap(w, btn) {
         if (lock || over || btn.disabled) return;
         ctx.start();

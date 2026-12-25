@@ -40,6 +40,7 @@ const game = (short) => function (stage, ctx) {
         .jg-msg { min-height: 1.6rem; text-align: center; font-weight: 700; color: var(--color-peach); }
     `);
 
+    let since = 0, quick = 0;
     let score = 0, lives = 3, streak = 0, top = 0, asked = 0, right = 0, lock = false, over = false, q = null, fuseId = 0, clock = null;
     const livesEl = el('span', { class: 'jg-lives' }), runEl = el('span', { class: 'jg-run', hidden: true }), clockEl = el('span', { class: 'jg-clock' });
     const ask = el('p', { class: 'jg-q' }), wordEl = el('p', { class: 'jg-word', lang: 'bn' }), eq = el('div', { class: 'jg-eq', 'aria-live': 'polite' });
@@ -74,6 +75,7 @@ const game = (short) => function (stage, ctx) {
         if (over) return;
         const stageNow = asked;
         asked++;
+        since = Date.now();
         if (stageNow === 6) ctx.toast(t('এবার উল্টো প্রশ্নও আসবে', 'Now the question is sometimes turned round'));
         if (stageNow === 12) ctx.toast(t('কাছাকাছি চেহারার অক্ষর মিশছে', 'Look-alike letters join in'));
         if (stageNow === 18 && nextThree) ctx.toast(t('এবার তিন অক্ষরের যুক্তাক্ষর!', 'Now conjuncts of three letters!'));
@@ -117,12 +119,15 @@ const game = (short) => function (stage, ctx) {
             if (!q.reverse && ++q.pos < q.it.parts.length) { ctx.sound('tap'); ctx.haptic(8); drawEq(q.pos); return; }
             lock = true; q.done = true; clearTimeout(fuseId);
             streak++; top = Math.max(top, streak); right++;
-            const pts = 10 * mult();
+            // answered inside three seconds: five more (D496: an adult reader had nothing to hurry for until question 25)
+            const fast = asked > 1 && Date.now() - since <= 3000;
+            const pts = 10 * mult() + (fast ? 5 : 0);
+            if (fast) quick++;
             score += pts;
             btn.classList.add('is-good');
             drawEq(q.it.parts.length);
             wordEl.hidden = false;
-            msg.textContent = '+' + digits(pts) + (q.reverse ? ' · ' + t('যেমন: ', 'as in ') + q.it.word : '');
+            msg.textContent = '+' + digits(pts) + (fast ? t(' · চটপট!', ' · quick!') : '') + (q.reverse ? ' · ' + t('যেমন: ', 'as in ') + q.it.word : '');
             ctx.sound('good'); ctx.haptic(15); hud(); hit(score);
             ctx.later(next, short ? 550 : 750);
         } else miss(btn);
@@ -147,7 +152,7 @@ const game = (short) => function (stage, ctx) {
         ctx.finish({
             score, won: score > 0, stars, quality: Math.min(1, score / 600), detail: { right, top },
             title: stars >= 3 ? t('যুক্তাক্ষরের ওস্তাদ!', 'A master of conjuncts!') : right ? t(digits(right) + 'টা যুক্তাক্ষর গড়লেন', right + ' conjuncts built') : t('এ বার হল না', 'Not this time'),
-            text: t('পরপর সবচেয়ে বেশি ' + digits(top) + 'টা ঠিক।', 'Best run: ' + top + ' in a row.') + (to && to - score <= 40 ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
+            text: t('পরপর সবচেয়ে বেশি ' + digits(top) + 'টা ঠিক' + (quick ? ', ' + digits(quick) + 'টা চটপট' : '') + '।', 'Best run: ' + top + ' in a row' + (quick ? ', ' + quick + ' quick' : '') + '.') + (to && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
             share: t(digits(right) + 'টা যুক্তাক্ষর গড়েছি', right + ' conjuncts built'),
             card: t(digits(right) + 'টা যুক্তাক্ষর', right + ' conjuncts'),
         });
