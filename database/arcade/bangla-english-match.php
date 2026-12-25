@@ -1,0 +1,60 @@
+<?php
+
+/**
+ * D494: Bangla–English Match. Pair each Bengali word with its English meaning, wave after wave.
+ * Pairs: database/content/arcade/bn-en-pairs.php (467 pairs; every Bengali and every English word is there once, so
+ * no card ever has two right partners). The game itself: resources/js/arcade/games/bangla-english-match.js.
+ *
+ * No levels to choose: the list's three steps (things you can point at; everyday ideas; bookish words) hold 246,
+ * 134 and 87 pairs, too few for three separate levels, so one run climbs through them. The phone gets the day's
+ * slice of each step (100, 60 and 40 pairs: the next window of a fixed mixed order every day), never the list.
+ */
+$pairs = static function (): array {
+    static $out = null;
+    if ($out !== null) {
+        return $out;
+    }
+    $out = [];
+    foreach (require database_path('content/arcade/bn-en-pairs.php') as $level => $rows) {
+        $rows = array_map(fn ($r) => [$r[0], $r[1]], $rows);
+        usort($rows, fn ($a, $b) => strcmp(sha1('match|'.$a[1]), sha1('match|'.$b[1])));
+        $out[$level] = $rows;
+    }
+
+    return $out;
+};
+$slice = static function (string $day) use ($pairs): array {
+    $n = intdiv((int) strtotime($day.' 00:00:00 UTC'), 86400);
+    $out = [];
+    foreach (['sohoj' => 100, 'majhari' => 60, 'kothin' => 40] as $level => $take) {
+        $list = $pairs()[$level];
+        $out[] = array_slice(array_merge($list, $list), ($n * $take) % count($list), $take);
+    }
+
+    return $out;
+};
+
+return [
+    'ready' => true,
+    'fun' => null,   // PLAN 3 (9): the play-tester's mark (1-5) goes here; 4 or more keeps the game live
+    'since' => '2026-12-25',
+    'how' => [
+        'Bengali words are on the left, English meanings on the right. Tap a Bengali word and then its meaning (or the other way round) to pair them.',
+        'Clear every pair to finish the wave before the bar runs out. Seconds left on the bar are added to your score, and the next wave comes at once.',
+        'A right pair scores 10 points. Five right in a row doubles that, ten in a row triples it.',
+        'A wrong pair costs one of your three lives. So does letting the bar run out. The run ends when the lives are gone.',
+        'It gets harder as you go: three pairs at first, then four, then five; from the third wave everyday ideas join the simple words, from the fifth wave bookish words too, and the bar gets shorter with every wave after that.',
+        'One star for 150 points, two for 400, three for 900.',
+    ],
+    'qa' => [
+        ['I am learning Bengali. Is this for me?', 'Yes. The first waves use words a beginner meets first: water, sun, tree, mother, colors and numbers. Harder words come only as you keep going, and the pairs you got wrong are shown with their meanings when the run ends.'],
+        ['Are the meanings checked?', 'Every pair was written or read by hand. Words with two common meanings were left out, so each Bengali word on the screen has exactly one partner.'],
+        ['Do I need to read Bengali script?', 'Yes, the Bengali words are in Bengali script. If you are just starting, the free Learn Bengali pages on Hatpakha are a good place to begin.'],
+    ],
+    // an honest best: a pair a second at 30 points, plus what is left on the bar
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 20000, 'min_secs' => 8, 'per_sec' => 40, 'base' => 60],
+    'pool' => fn (string $level) => array_sum(array_map('count', $pairs())),
+    'pool_kind' => 'word',
+    'data' => fn (string $day, string $level) => ['tiers' => $slice($day)],
+    'pairs' => $pairs,
+];
