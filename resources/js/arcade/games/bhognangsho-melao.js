@@ -20,7 +20,9 @@ const make = (rnd, level, i) => {
     for (const [a, b] of picked) {
         const mult = () => { const m = 2 + rnd.int(level === 'kothin' ? 5 : 3); return { k: 'frac', a: a * m, b: b * m }; };
         let two;
-        if (level === 'sohoj') two = [{ k: 'pie', a, b }, { k: 'frac', a, b }];                                          // a picture and its fraction
+        // সহজ: a picture and its fraction; from the fifth board one pair (from the ninth, two) is a picture with an EQUAL
+        // fraction in other numbers (a half-shaded circle with 2/4), so the eye has to judge, not only read
+        if (level === 'sohoj') two = [{ k: 'pie', a, b }, i >= 4 && cards.length < (i >= 8 ? 4 : 2) && b <= 6 ? { k: 'frac', a: a * 2, b: b * 2 } : { k: 'frac', a, b }];
         else if (level === 'majhari') two = [rnd.int(3) ? { k: 'frac', a, b } : { k: 'pie', a, b }, mult()];            // an equal fraction with bigger numbers
         else two = [rnd.int(2) ? { k: 'dec', a, b } : { k: 'pct', a, b }, rnd.int(3) ? mult() : { k: 'frac', a, b }];   // a decimal or per cent
         cards.push(...two);
@@ -52,13 +54,14 @@ const play = (secs0) => (stage, ctx) => {
         .bm-frac { display: grid; justify-items: center; line-height: 1; }
         .bm-frac i { display: block; width: 2.2rem; height: 3px; margin: .22rem 0; border-radius: 3px; background: currentColor; }
         .bm-card svg { width: 62px; height: 62px; }
+        .bm-card.is-long { font-size: 1.3rem; }
         .bm-grid.is-big .bm-card { height: 118px; font-size: 2.1rem; }
         .bm-grid.is-big .bm-card svg { width: 86px; height: 86px; }
         @media (prefers-reduced-motion: reduce) { .bm-card, .bm-card.is-out { transition: none; } }
     `);
     const rnd = ctx.random();
     const hit = ctx.milestones([100, 200, 400, 800]);
-    let board = 0, cards = [], first = -1, score = 0, pairs = 0, run = 0, over = false, busy = false, clock = null, left = secs, misses = 0;
+    let board = 0, cards = [], first = -1, score = 0, pairs = 0, run = 0, over = false, busy = false, clock = null, left = secs, misses = 0, slips = 0, clean = 0;
     const info = el('span');
     const fill = el('i', { style: 'transform: scaleX(1)' });
     const msg = el('p', { class: 'bm-msg', 'aria-live': 'polite', text: t('যে দুটো তাসে একই পরিমাণ, সে দুটোয় টোকা দিন', 'Tap the two cards that show the same amount') });
@@ -80,12 +83,13 @@ const play = (secs0) => (stage, ctx) => {
 
     function deal() {
         cards = make(rnd, level, board).map((c) => ({ ...c, gone: false }));
-        first = -1;
+        first = -1; slips = 0;
+        if (level === 'sohoj' && board === 4 && !secs0) ctx.toast(t('এবার সমান, কিন্তু অন্য সংখ্যায় লেখা!', 'Now equal, but written in other numbers!'));
         draw(true);
     }
     function draw(fresh) {
         grid.replaceChildren(...cards.map((c, i) => el('button', {
-            type: 'button', class: 'bm-card' + (c.k === 'pie' || c.k === 'dec' || c.k === 'pct' ? ' is-2' : '') + (c.gone ? ' is-gone' : '') + (fresh ? ' hp-arc-pop' : ''), 'aria-pressed': String(first === i), 'aria-label': name(c), disabled: c.gone, 'data-i': i, onclick: () => tap(i),
+            type: 'button', class: 'bm-card' + (c.k === 'pie' || c.k === 'dec' || c.k === 'pct' ? ' is-2' : '') + (c.gone ? ' is-gone' : '') + (fresh ? ' hp-arc-pop' : '') + ((c.k === 'dec' || c.k === 'pct') && decimal(c.a, c.b, c.k === 'pct').length + (c.k === 'pct' ? 1 : 0) >= 5 ? ' is-long' : ''), 'aria-pressed': String(first === i), 'aria-label': name(c), disabled: c.gone, 'data-i': i, onclick: () => tap(i),
         }, [face(c, first === i)])));
         info.textContent = clock ? t(digits(pairs) + ' জোড়া · ' + digits(left) + ' সে.', pairs + ' pairs · ' + left + ' s') : t(digits(secs) + ' সেকেন্ড', secs + ' seconds');
         ctx.score(score);
@@ -115,6 +119,7 @@ const play = (secs0) => (stage, ctx) => {
                 busy = false;
                 if (rest) { draw(); return; }
                 score += 20; board++;
+                if (!slips) clean++;
                 ctx.toast(t('টেবিল সাফ! +২০', 'Board cleared! +20').replace('২০', digits(20)), 'is-good');
                 ctx.sound('good');
                 deal();
@@ -122,7 +127,7 @@ const play = (secs0) => (stage, ctx) => {
             }, ctx.reduced ? 60 : 260);
             hit(score);
         } else {
-            run = 0; misses++;
+            run = 0; misses++; slips++;
             ctx.sound('bad'); ctx.haptic(40);
             msg.textContent = t('এ দুটো সমান নয়', 'Those two are not equal');
             ctx.announce(msg.textContent);
@@ -138,9 +143,9 @@ const play = (secs0) => (stage, ctx) => {
         const rest = cards.filter((c) => !c.gone).length;
         const marks = [6, 12, 20], stars = marks.filter((m) => pairs >= m).length, need = stars < 3 ? marks[stars] - pairs : 0;
         ctx.finish({
-            score, won: pairs > 0, stars, detail: { pairs, misses },
+            score, won: pairs > 0, stars, detail: { pairs, misses, clean },
             title: pairs ? t(digits(pairs) + ' জোড়া মিলিয়েছেন', pairs + ' pairs matched') : t('সময় শেষ', 'Time is up'),
-            text: (rest === 2 ? t('টেবিলে আর এক জোড়াই বাকি ছিল! ', 'Only one pair was left on the board! ') : '') + (need ? t('আর ' + digits(need) + ' জোড়ায় ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more pairs for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!')),
+            text: (rest === 2 ? t('টেবিলে আর এক জোড়াই বাকি ছিল! ', 'Only one pair was left on the board! ') : '') + (need ? t('আর ' + digits(need) + ' জোড়ায় ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more pairs for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!')) + (board ? t(' নির্ভুল টেবিল: ' + digits(clean) + '/' + digits(board) + '।', ' Boards without a slip: ' + clean + '/' + board + '.') : ''),
             share: t(digits(secs) + ' সেকেন্ডে ' + digits(pairs) + ' জোড়া সমান ভগ্নাংশ মেলালাম ½', pairs + ' pairs of equal fractions in ' + secs + ' seconds ½'),
             card: pairs ? t(digits(pairs) + ' জোড়া ভগ্নাংশ', pairs + ' fraction pairs') : null,
         });

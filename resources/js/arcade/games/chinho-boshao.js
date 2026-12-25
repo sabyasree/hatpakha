@@ -17,9 +17,10 @@ const play = (lines) => (stage, ctx) => {
         .cb-row.is-now { border-color: var(--color-peach); }
         .cb-row.is-ok { background: var(--color-sky-tint); color: var(--color-navy); }
         .cb-row b { min-width: 1.1em; text-align: center; }
-        .cb-row.is-4 { gap: clamp(1px, 1vw, .4rem); padding-inline: 0; font-size: clamp(.92rem, 4.6vw, 1.5rem); }
+        .cb-row.is-4 { gap: clamp(1px, .8vw, .4rem); padding-inline: 0; font-size: clamp(1.1rem, 5.5vw, 1.6rem); }
+        .cb-row.is-4 .cb-gap { width: 44px; }
         .cb-row.is-4 b { min-width: 0; }
-        .cb-row.is-4 .cb-r { padding-inline: .35rem; }
+        .cb-row.is-4 .cb-r { padding-inline: .3rem; }
         .cb-row .cb-eq { opacity: .7; }
         .cb-row .cb-r { border-radius: 999px; background: var(--color-peach); padding: .1rem .6rem; color: var(--color-navy); }
         .cb-row.is-ok .cb-r { background: var(--color-navy); color: #fff; }
@@ -32,7 +33,7 @@ const play = (lines) => (stage, ctx) => {
         .cb-keys .hp-arc-k.is-soft { background: #fff; font-size: 1rem; }
     `);
     const rows = puzzle.rows.slice(0, lines).map((r) => ({ n: r.n, r: r.r, o: r.n.slice(1).map(() => null), ok: false }));
-    let at = [0, 0], wrong = 0, over = false, busy = false;
+    let at = [0, 0], wrong = 0, over = false, busy = false, clearNow = null;
 
     const value = (n, o) => {
         const terms = [n[0]], signs = [];
@@ -60,7 +61,7 @@ const play = (lines) => (stage, ctx) => {
                     kids.push(row.ok ? el('span', { class: 'cb-gap', text: SIGN[row.o[j]] }) : el('button', {
                         type: 'button', class: 'cb-gap' + (row.o[j] ? ' is-full' : ''), 'aria-pressed': String(!over && at[0] === i && at[1] === j),
                         'aria-label': t('লাইন ' + digits(i + 1) + ', ঘর ' + digits(j + 1), 'Line ' + (i + 1) + ', gap ' + (j + 1)) + (row.o[j] ? ': ' + NAME[row.o[j]] : ''),
-                        text: row.o[j] ? SIGN[row.o[j]] : '', onclick: () => { if (busy) return; at = [i, j]; ctx.sound('tap'); draw(); },
+                        text: row.o[j] ? SIGN[row.o[j]] : '', onclick: () => { if (busy && clearNow) clearNow(); if (busy) return; at = [i, j]; ctx.sound('tap'); draw(); },
                     }));
                 }
             });
@@ -82,6 +83,8 @@ const play = (lines) => (stage, ctx) => {
     }
 
     function put(o) {
+        // a sign tapped while a wrong line is still being shown: the line clears at once and the sign goes in (it used to be dropped)
+        if (busy && clearNow) clearNow();
         if (over || busy) return;
         ctx.start();
         const row = rows[at[0]];
@@ -108,7 +111,8 @@ const play = (lines) => (stage, ctx) => {
         ctx.sound('bad'); ctx.haptic(40);
         const said = got === null ? t('ভাগটা মেলে না: ভাগশেষ থাকছে', 'That division leaves a remainder') : t('এই চিহ্নে হয় ' + digits(got) + ', চাই ' + digits(row.r), 'That makes ' + got + ', not ' + row.r);
         tip.textContent = said; ctx.announce(said);
-        ctx.later(() => { busy = false; row.o = row.o.map(() => null); at = [i, 0]; draw(); }, ctx.reduced ? 500 : 800);
+        clearNow = () => { if (!clearNow) return; clearNow = null; busy = false; row.o = row.o.map(() => null); at = [i, 0]; draw(); };
+        ctx.later(() => clearNow && clearNow(), ctx.reduced ? 500 : 800);
     }
 
     function wipe() {
@@ -123,10 +127,14 @@ const play = (lines) => (stage, ctx) => {
     function end() {
         over = true;
         const score = Math.max(20, 100 - wrong * 8);
+        // on the পথ: how many stages in a row were done without one wrong try (kept in the browser)
+        let clean = 0;
+        if (ctx.mode === 'path') { clean = wrong === 0 ? (Number(ctx.store.get('clean')) || 0) + 1 : 0; ctx.store.set('clean', clean); }
+        const cleanLine = clean >= 2 ? t(' টানা ' + digits(clean) + ' ধাপ নির্ভুল!', ' ' + clean + ' stages in a row without a mistake!') : '';
         ctx.later(() => ctx.finish({
             score, won: true, quality: score / 100, stars: wrong === 0 ? 3 : wrong <= 2 ? 2 : 1, detail: { wrong },
             title: wrong === 0 ? t('একটাও ভুল নয়!', 'Not one mistake!') : t('সব লাইন মিলেছে', 'Every line is true'),
-            text: wrong === 0 ? t('প্রথম চেষ্টাতেই প্রতিটা লাইন মিলেছে।', 'Every line right the first time.') : t(digits(wrong) + ' বার ভুল চিহ্ন বসেছিল। ভুল ছাড়া মেলালে তিনটে তারা।', wrong + ' wrong tries. A clean run earns three stars.'),
+            text: wrong === 0 ? t('প্রথম চেষ্টাতেই প্রতিটা লাইন মিলেছে।', 'Every line right the first time.') + cleanLine : t(digits(wrong) + ' বার ভুল চিহ্ন বসেছিল। ভুল ছাড়া মেলালে তিনটে তারা।', wrong + ' wrong tries. A clean run earns three stars.'),
             share: t(digits(rows.length) + 'টা অঙ্কে চিহ্ন বসালাম, ভুল ' + digits(wrong) + ' বার ➕➖', rows.length + ' sums signed, ' + wrong + ' wrong tries ➕➖'),
             card: wrong === 0 ? t('একটাও ভুল নয়', 'No mistakes') : null,
         }), ctx.reduced ? 100 : 500);

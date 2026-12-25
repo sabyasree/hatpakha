@@ -90,6 +90,7 @@ const play = (secs) => (stage, ctx) => {
     const live = () => slots.filter(Boolean);
     function draw(fresh) {
         coin.textContent = digits(GOAL);
+        coin.parentNode.setAttribute('aria-label', t('লক্ষ্য ' + digits(GOAL), 'Target ' + GOAL));
         nums.replaceChildren(...slots.map((x, i) => (x ? el('button', {
             type: 'button', class: 'hp-arc-k' + (x.made ? ' is-made' : '') + (fresh || x.fresh ? ' hp-arc-pop' : ''), 'aria-pressed': String(first === i), text: digits(x.v), onclick: () => tap(i),
         }) : el('span', { class: 'c24-gone' }))));
@@ -167,8 +168,10 @@ const play = (secs) => (stage, ctx) => {
         const rest = live().map((x) => x.v);
         const close = rest.length === 2 && ops.some((o) => apply(rest[0], rest[1], o) === GOAL);
         draw();
-        const stars = solved >= 10 ? 3 : solved >= 6 ? 2 : solved >= 3 ? 1 : 0;
-        const toNext = solved < 3 ? 3 - solved : solved < 6 ? 6 - solved : solved < 10 ? 10 - solved : 0;
+        // the easy tables fall faster, so its stars ask for more
+        const marks = level === 'sohoj' ? [4, 8, 14] : [3, 6, 10];
+        const stars = marks.filter((m) => solved >= m).length;
+        const toNext = stars < 3 ? marks[stars] - solved : 0;
         ctx.finish({
             score, won: solved > 0, stars, detail: { solved },
             title: solved ? t(digits(solved) + ' বার ২৪!', GOAL + ', ' + solved + ' times!').replace('২৪', digits(GOAL)) : t('সময় শেষ', 'Time is up'),

@@ -28,13 +28,15 @@ hpArcade.mount('dhape-dhape', {
             .dd-acts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
             .dd-acts .hp-arc-k { font-size: .95rem; }
         `);
-        let path = [marks[0]], over = false, secs = 0, clock = null, down = false;
-        const tip = el('p', { class: 'dd-tip', 'aria-live': 'polite', text: t('১ থেকে ' + digits(last + 1) + ' পর্যন্ত একটানা পথ, সব ঘর ছুঁয়ে', 'One path from 1 to ' + (last + 1) + ', through every cell').replace('১', digits(1)) });
+        let path = [marks[0]], over = false, secs = 0, clock = null, down = false, backs = 0;
+        // the tip is kept as a function, so the digits switch writes it again at once
+        let said = () => t(digits(1) + ' থেকে ' + digits(last + 1) + ' পর্যন্ত একটানা পথ, সব ঘর ছুঁয়ে', 'One path from 1 to ' + (last + 1) + ', through every cell');
+        const tip = el('p', { class: 'dd-tip', 'aria-live': 'polite', text: said() });
         const grid = el('div', { class: 'dd-grid', role: 'group', 'aria-label': t('ছক', 'The grid'), style: 'grid-template-columns: repeat(' + n + ', 1fr)' });
         const line = el('polyline', { svg: true, fill: 'none', stroke: 'var(--color-red)', 'stroke-width': .26, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         const wrap = el('div', { class: 'dd-wrap' + (n > 5 ? ' is-6' : ''), style: '--gw: ' + n * 4.3 + 'rem' }, [grid, el('svg', { viewBox: '0 0 ' + n + ' ' + n, 'aria-hidden': 'true' }, [line])]);
-        const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক ধাপ পিছোন', 'Step back'), onclick: () => { if (!over && path.length > 1) { path.pop(); ctx.sound('tap'); draw(); } } });
-        const reset = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => { if (!over) { path = [marks[0]]; draw(); } } });
+        const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক ধাপ পিছোন', 'Step back'), onclick: () => { if (!over && path.length > 1) { path.pop(); backs++; ctx.sound('tap'); draw(); } } });
+        const reset = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => { if (!over) { if (path.length > 1) backs++; path = [marks[0]]; draw(); } } });
         stage.append(el('div', { class: 'dd' }, [tip, wrap, el('div', { class: 'dd-acts' }, [undo, reset])]));
         const cells = [...Array(N).keys()].map((i) => el('button', { type: 'button', class: 'dd-c', 'data-i': i }, markAt[i] !== undefined ? [el('b')] : []));
         grid.append(...cells);
@@ -60,18 +62,18 @@ hpArcade.mount('dhape-dhape', {
             ctx.start();
             clock = ctx.timer(3600, (left) => { secs = 3600 - left; if (!over) ctx.score(clockText()); });
         }
-        const say = (text) => { if (tip.textContent !== text) { tip.textContent = text; ctx.announce(text); } };
+        const say = (f) => { const text = f(); said = f; if (tip.textContent !== text) { tip.textContent = text; ctx.announce(text); } };
         /* one step onto cell c, if the rules allow it; true when the path grew */
         function step(c, quiet) {
             if (over || !beside(head(), c) || path.includes(c)) return false;
             const k = markAt[c];
-            if (k !== undefined && k !== nextMark()) { if (!quiet) { say(t('আগে ' + digits(nextMark() + 1) + ' ছুঁতে হবে', 'Reach ' + (nextMark() + 1) + ' first')); ctx.sound('bad'); } return false; }
-            if (k === last && path.length !== N - 1) { if (!quiet) { say(t('শেষ সংখ্যায় ঢোকার আগে সব ঘর ঘুরে আসুন', 'Walk every cell before the last number')); ctx.sound('bad'); } return false; }
+            if (k !== undefined && k !== nextMark()) { if (!quiet) { const need = nextMark() + 1; say(() => t('আগে ' + digits(need) + ' ছুঁতে হবে', 'Reach ' + need + ' first')); ctx.sound('bad'); } return false; }
+            if (k === last && path.length !== N - 1) { if (!quiet) { say(() => t('শেষ সংখ্যায় ঢোকার আগে সব ঘর ঘুরে আসুন', 'Walk every cell before the last number')); ctx.sound('bad'); } return false; }
             begin();
             path.push(c);
             ctx.sound(k !== undefined ? 'good' : 'tap'); ctx.haptic(k !== undefined ? 15 : 6);
             const left = N - path.length;
-            say(left === 0 ? '' : k !== undefined ? t(digits(k + 1) + ' ছোঁয়া হল! বাকি ' + digits(left) + ' ঘর', 'Reached ' + (k + 1) + '! ' + left + ' cells to go') : left <= 3 ? t('আর ' + digits(left) + ' ঘর!', left + ' to go!') : t('বাকি ' + digits(left) + ' ঘর', left + ' cells to go'));
+            say(() => left === 0 ? '' : k !== undefined ? t(digits(k + 1) + ' ছোঁয়া হল! বাকি ' + digits(left) + ' ঘর', 'Reached ' + (k + 1) + '! ' + left + ' cells to go') : left <= 3 ? t('আর ' + digits(left) + ' ঘর!', left + ' to go!') : t('বাকি ' + digits(left) + ' ঘর', left + ' cells to go'));
             return true;
         }
         /* a tap or the finger arriving on cell c */
@@ -81,13 +83,13 @@ hpArcade.mount('dhape-dhape', {
             if (at > -1) {
                 // back along the path: a drag undoes one step at a time, a tap rolls back to the cell
                 if (dragging && at !== path.length - 2) return;
-                path.length = at + 1; ctx.sound('tap'); draw(); return;
+                path.length = at + 1; backs++; ctx.sound('tap'); draw(); return;
             }
             if (beside(head(), c)) { if (step(c)) { draw(); if (path.length === N) end(); } return; }
             if (dragging) return;
             // a far cell in the same row or column: run straight to it while the way is clear
             const h = head(), sameRow = Math.floor(h / n) === Math.floor(c / n), sameCol = h % n === c % n;
-            if (!sameRow && !sameCol) { say(t('পথ শুধু পাশের ঘরে যায়', 'The path only moves to a neighbouring cell')); return; }
+            if (!sameRow && !sameCol) { say(() => t('পথ শুধু পাশের ঘরে যায়', 'The path only moves to a neighbouring cell')); return; }
             const d = sameRow ? Math.sign(c - h) : Math.sign(c - h) * n;
             let moved = false;
             for (let x = h + d; ; x += d) { if (!step(x, x !== h + d)) break; moved = true; if (x === c) break; }
@@ -95,15 +97,16 @@ hpArcade.mount('dhape-dhape', {
         }
         function end() {
             over = true; draw();
-            say(t('পুরো পথ তৈরি!', 'The whole path is drawn!'));
+            say(() => t('পুরো পথ তৈরি!', 'The whole path is drawn!'));
             wrap.classList.add('hp-arc-pop');
             const time = Math.max(1, ctx.elapsed());
             const score = time <= par ? 100 : Math.max(40, 100 - Math.round((time - par) / par * 60));
             const stars = time <= par ? 3 : time <= par * 2 ? 2 : 1;
             ctx.later(() => ctx.finish({
-                score, won: true, quality: score / 100, stars, detail: { secs: time },
-                title: stars === 3 ? t('এক টানে পথ!', 'One sweep, all the way!') : t('পথ মিলেছে', 'The path is complete'),
-                text: t(digits(time) + ' সেকেন্ডে ' + digits(N) + 'টা ঘর ঘুরেছেন', N + ' cells walked in ' + time + ' seconds') + (stars < 3 ? t(' · ' + digits(par) + ' সেকেন্ডে হলে তিনটে তারা', ' · three stars inside ' + par + ' seconds') : ''),
+                score, won: true, quality: score / 100, stars, detail: { secs: time, backs },
+                // "one sweep" is said only when it was: not one step taken back
+                title: backs === 0 ? t('এক টানে পথ!', 'One sweep, all the way!') : stars === 3 ? t('ঝটপট পথ!', 'A quick path!') : t('পথ মিলেছে', 'The path is complete'),
+                text: t(digits(time) + ' সেকেন্ডে ' + digits(N) + 'টা ঘর ঘুরেছেন', N + ' cells walked in ' + time + ' seconds') + (stars < 3 ? t(' · ' + digits(par) + ' সেকেন্ডে হলে তিনটে তারা', ' · three stars inside ' + par + ' seconds') : '') + (backs === 0 ? t(' · একবারও পিছোননি!', ' · never a step back!') : t(' · ' + digits(backs) + ' বার পিছিয়েছেন: এক টানে পারবেন?', ' · ' + backs + ' steps back: can you do it in one sweep?')),
                 share: t(digits(n) + '×' + digits(n) + ' ছকের পথ ' + digits(time) + ' সেকেন্ডে', 'A ' + n + '×' + n + ' number path in ' + time + ' seconds'),
                 card: t(digits(time) + ' সেকেন্ডে পথ', 'Path in ' + time + ' s'),
             }), ctx.reduced ? 100 : 500);
@@ -117,14 +120,14 @@ hpArcade.mount('dhape-dhape', {
         const walk = (d) => () => {
             const h = head(), c = h + d;
             if (c < 0 || c >= N || (Math.abs(d) === 1 && Math.floor(c / n) !== Math.floor(h / n))) return;
-            if (path[path.length - 2] === c) { path.pop(); draw(); return; }
+            if (path[path.length - 2] === c) { path.pop(); backs++; draw(); return; }
             if (step(c)) { draw(); if (path.length === N) end(); }
         };
         ctx.keys({ ArrowLeft: walk(-1), ArrowRight: walk(1), ArrowUp: walk(-n), ArrowDown: walk(n), Backspace: () => undo.click() });
         draw();
         const done = ctx.played();
         if (done) ctx.toast(t('আজকের এই ধাপ হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
-        return { redraw: draw };
+        return { redraw: () => { tip.textContent = said(); draw(); } };
     },
     short(stage, ctx) { return this.init(stage, ctx); },
 });

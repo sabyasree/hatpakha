@@ -10,9 +10,10 @@ const parts = (rnd, n) => { if (n < 4 || rnd.int(2)) return [n]; const a = 1 + r
 /* question number i (0…): { L: { boxes, w: [] }, R: { boxes, w: [] }, x, choices } */
 const make = (rnd, level, i) => {
     for (let guard = 0; guard < 300; guard++) {
-        const grow = Math.min(i, 12);
+        // every fifth scale is a heavy one (worth double): bigger weights than its place in the run would give
+        const grow = Math.min(i, 12) + (heavy(i) ? 6 : 0);
         let lb = 1, rb = 0, x, a;
-        if (level === 'sohoj') { x = 1 + rnd.int(6 + grow); a = 1 + rnd.int(6 + grow); if (i >= 6 && rnd.int(2)) lb = 2; }
+        if (level === 'sohoj') { x = 1 + rnd.int(6 + grow); a = 1 + rnd.int(6 + grow); if (i >= 12) lb = 2 + rnd.int(2); else if (i >= 6 && rnd.int(2)) lb = 2; }
         else if (level === 'majhari') { lb = 2 + rnd.int(i >= 6 ? 3 : 2); x = 2 + rnd.int(8 + grow); a = rnd.int(4) ? 1 + rnd.int(12 + grow) : 0; }
         else { rb = 1 + rnd.int(i >= 6 ? 2 : 1); lb = rb + 1 + rnd.int(2); x = 2 + rnd.int(10 + grow); a = 1 + rnd.int(15 + grow); }
         // left: lb boxes + a; right: rb boxes + b, with b chosen so the scale is level
@@ -26,14 +27,20 @@ const make = (rnd, level, i) => {
     }
     return null;
 };
+const heavy = (i) => i % 5 === 4;
+/* the easy level is a set of twenty scales with an end; the others run until three mistakes */
+const SET = 20;
+/* points for one, two and three stars: the easy set tops out at 240 (16 scales of 10, 4 heavy ones of 20) */
+const MARKS = { sohoj: [60, 140, 210], majhari: [50, 120, 250], kothin: [50, 120, 250] };
 const weigh = (pan, x) => pan.boxes * x + sum(pan.w);
 const fits = (q) => Boolean(q) && q.L.boxes !== q.R.boxes && weigh(q.L, q.x) === weigh(q.R, q.x) && Number.isInteger(q.x) && q.x > 0
     && q.choices.length === 4 && new Set(q.choices).size === 4 && q.choices.filter((c) => weigh(q.L, c) === weigh(q.R, c)).length === 1
     && q.L.boxes + q.L.w.length <= 6 && q.R.boxes + q.R.w.length <= 6;
 
-const play = (limit) => (stage, ctx) => {
+const play = (short) => (stage, ctx) => {
     const { t, el, digits } = ctx;
     const level = ctx.level || 'sohoj';
+    const limit = short || (level === 'sohoj' ? SET : 0);
     const secs = level === 'sohoj' ? 0 : level === 'majhari' ? 20 : 30;
     ctx.css(`
         .dl { display: grid; gap: .55rem; max-width: 27rem; margin-inline: auto; }
@@ -84,7 +91,7 @@ const play = (limit) => (stage, ctx) => {
     function draw() {
         livesEl.textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
         livesEl.setAttribute('aria-label', t('বাকি সুযোগ ' + digits(lives), lives + ' lives left'));
-        count.textContent = t('পাল্লা ' + digits(i + 1), 'Scale ' + (i + 1)) + (limit ? ' / ' + digits(limit) : '');
+        count.textContent = (heavy(i) ? '★ ' + t('ভারী পাল্লা ', 'Heavy scale ') : t('পাল্লা ', 'Scale ')) + digits(i + 1) + (limit ? ' / ' + digits(limit) : '') + (heavy(i + 1) && (!limit || i + 1 < limit) ? t(' · পরেরটা ভারী ★', ' · a heavy one next ★') : '');
         art.replaceChildren(s('svg', { viewBox: '0 0 320 196', role: 'img', 'aria-label': t('পাল্লা সমান: ', 'The scale is level: ') + equation(false) }, [
             s('path', { d: 'M160 52 L138 188 h44z', fill: 'var(--color-sky)', stroke: 'var(--color-navy)', 'stroke-width': 2 }),
             s('rect', { x: 112, y: 184, width: 96, height: 9, rx: 4, fill: 'var(--color-sky)', stroke: 'var(--color-navy)', 'stroke-width': 2 }),
@@ -103,8 +110,11 @@ const play = (limit) => (stage, ctx) => {
         q = make(rnd, level, i);
         locked = false; shown = false;
         draw();
-        msg.textContent = i ? t('একটা লাল বাক্সের ওজন কত?', 'What does one red box weigh?') : t('পাল্লা সমান। সব লাল বাক্সের ওজন একই। একটা বাক্সের ওজন কত?', 'The scale is level. Every red box weighs the same. What does one weigh?');
-        if (i === 6) ctx.toast(level === 'kothin' ? t('এবার দু\'দিকেই বেশি বাক্স!', 'More boxes on both pans now!') : t('এবার বাক্স বেশি!', 'More boxes now!'));
+        msg.textContent = heavy(i) ? t('ভারী পাল্লা: পয়েন্ট দ্বিগুণ! একটা লাল বাক্সের ওজন কত?', 'A heavy scale: double points! What does one red box weigh?') : i ? t('একটা লাল বাক্সের ওজন কত?', 'What does one red box weigh?') : t('পাল্লা সমান। সব লাল বাক্সের ওজন একই। একটা বাক্সের ওজন কত?', 'The scale is level. Every red box weighs the same. What does one weigh?');
+        // each new thing is said as it comes
+        if (i === 6) ctx.toast(level === 'kothin' ? t('এবার দু\'দিকেই বেশি বাক্স!', 'More boxes on both pans now!') : level === 'sohoj' ? t('এবার দুটো বাক্সও আসবে!', 'Two boxes can come now!') : t('এবার বাক্স বেশি!', 'More boxes now!'));
+        else if (i === 12) ctx.toast(level === 'sohoj' ? t('এবার দুটো-তিনটে বাক্স, ওজনও বড়!', 'Two or three boxes now, and bigger weights!') : t('ওজন এবার সবচেয়ে বড়!', 'The biggest weights now!'));
+        else if (i === 3 && !short) ctx.toast(t('ওজন বাড়ছে!', 'The weights are growing!'));
         pick.replaceChildren(...q.choices.map((c, k) => el('button', { type: 'button', class: 'hp-arc-k', text: digits(c), onclick: () => answer(k) })));
         if (secs && i > 0) {
             t0 = Date.now();
@@ -123,10 +133,11 @@ const play = (limit) => (stage, ctx) => {
         [...pick.children].forEach((b, j) => { b.disabled = true; if (q.choices[j] === q.x) b.classList.add('is-good'); else if (j === k) b.classList.add('is-bad'); });
         if (ok) {
             const fast = secs && t0 ? Math.max(0, Math.round(5 * (1 - (Date.now() - t0) / (secs * 1000)))) : 0;
-            score += 10 + fast; right++;
+            const gain = (10 + fast) * (heavy(i) ? 2 : 1);
+            score += gain; right++;
             shown = true; draw();
             ctx.sound('good'); ctx.haptic(12);
-            msg.textContent = t('ঠিক! ', 'Right! ') + equation(true) + (fast ? t(' · চটপট +' + digits(fast), ' · quick +' + fast) : '');
+            msg.textContent = t('ঠিক! ', 'Right! ') + equation(true) + (heavy(i) ? t(' · ভারী পাল্লা +' + digits(gain), ' · heavy scale +' + gain) : fast ? t(' · চটপট +' + digits(fast), ' · quick +' + fast) : '');
             hit(score);
         } else {
             lives--;
@@ -142,10 +153,10 @@ const play = (limit) => (stage, ctx) => {
         ctx.later(ask, ok ? 1100 : 2600);
     }
     function end() {
-        const marks = [50, 120, 250], stars = marks.filter((m) => score >= m).length, need = stars < 3 ? marks[stars] - score : 0;
+        const marks = MARKS[level] || MARKS.majhari, stars = marks.filter((m) => score >= m).length, need = stars < 3 ? marks[stars] - score : 0;
         ctx.finish({
             score, won: right > 0, stars, detail: { right, asked: i },
-            title: lives > 0 ? t('পাল্লা আপনার হাতে!', 'You have the knack!') : right ? t(digits(right) + 'টা পাল্লা মিলিয়েছেন', right + ' scales balanced') : t('এ বার হল না', 'Not this time'),
+            title: lives > 0 && !short && right === i ? t(digits(i) + 'টাই ঠিক!', 'All ' + i + ' right!') : lives > 0 ? t('পাল্লা আপনার হাতে!', 'You have the knack!') : right ? t(digits(right) + 'টা পাল্লা মিলিয়েছেন', right + ' scales balanced') : t('এ বার হল না', 'Not this time'),
             text: need ? t('আর ' + digits(need) + ' পয়েন্টে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more points for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!'),
             share: t(digits(right) + 'টা পাল্লার অজানা ওজন বার করলাম ⚖', 'I found the unknown weight on ' + right + ' scales ⚖'),
             card: right ? t(digits(right) + 'টা পাল্লা', right + ' scales') : null,
@@ -157,4 +168,4 @@ const play = (limit) => (stage, ctx) => {
     return { redraw: () => { draw(); [...pick.children].forEach((b, j) => { b.textContent = digits(q.choices[j]); }); } };
 };
 
-hpArcade.mount('daripalla', { init: play(0), short: play(8), make, fits });
+hpArcade.mount('daripalla', { init: play(0), short: play(8), make, fits, heavy, SET, MARKS });
