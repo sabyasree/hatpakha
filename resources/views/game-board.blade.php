@@ -33,20 +33,20 @@
     @push('head')
         @vite('resources/css/arcade.css')
     @endpush
-    <div class="mx-auto max-w-[1040px] px-5 pt-6">
+    <div class="hp-kg-page pt-6">
         @include('partials.game-nav', ['on' => 'board'])
         {{-- D495 (owner: "show the winner and other recognition players properly… people should feel proud"): সেরাদের মঞ্চ.
              The week's first three of the league stand on top; the league itself is right under it, as players know it. --}}
         <div class="hp-stage-hero" data-stage-hero>
-            <h1><span>সেরাদের মঞ্চ</span></h1>
+            <h1><span>সেরাদের তালিকা</span></h1>
             {{-- on a phone the three parts stand one under another: a line that wrapped differently once the Bengali font came moved the words across the screen --}}
-            <p class="hp-stage-week"><span>এ সপ্তাহে এগিয়ে</span><i aria-hidden="true"> · </i><b>{{ GameTitles::label('week', $weekStart->toDateString()) }}</b><i aria-hidden="true"> · </i><span>{{ $weekLeft ? 'আর '.Bn::num((string) $weekLeft).' দিন বাকি' : 'আজই শেষ দিন' }}</span></p>
+            <p class="hp-stage-week"><span>সেরাদের মঞ্চ: এ সপ্তাহে এগিয়ে</span><i aria-hidden="true"> · </i><b>{{ GameTitles::label('week', $weekStart->toDateString()) }}</b><i aria-hidden="true"> · </i><span>{{ $weekLeft ? 'আর '.Bn::num((string) $weekLeft).' দিন বাকি' : 'আজই শেষ দিন' }}</span></p>
             @if ($podium)
                 <ol class="hp-stage-podium" data-stage-podium>
                     @foreach ($podium as $r)
                         <li class="is-{{ $r['rank'] }}">
                             {!! GameTitles::svg('week', $r['rank'], $r['rank'] === 1 ? 64 : 48) !!}
-                            <b class="hp-stage-name">{{ $r['name'] }}</b>
+                            <b class="hp-stage-name" @if (mb_strlen($r['name']) > 12) data-long @endif>{{ $r['name'] }}</b>
                             <span class="hp-stage-pts">{{ $n($r['points']) }} পয়েন্ট</span>
                             <span class="hp-stage-block" aria-hidden="true">{{ Bn::num((string) $r['rank']) }}</span>
                         </li>
@@ -59,15 +59,19 @@
         </div>
         {{-- on a phone the four links are a fixed two-by-two grid: a wrapping row changed its lines when the font arrived and pushed the page down --}}
         <p class="mt-3 grid grid-cols-2 gap-2 text-[15px] font-bold sm:flex sm:flex-wrap" data-stage-jump>
-            <a href="#talika" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">সেরাদের তালিকা</a>
-            <a href="#khela-dhore" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">খেলা ধরে সেরা</a>
+            <a href="#talika" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">সব খেলা মিলিয়ে</a>
+            <a href="#khela-dhore" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">প্রতিটি খেলার সেরা</a>
             <a href="#goto-sera" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">আগের বিজয়ীরা</a>
             <a href="#hall" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4" data-stage-hall-link>সম্মান-ফলক</a>
+            @auth
+                {{-- the player's own page (collection, medals, own best), by name --}}
+                <a href="{{ Url::to('/account/profile') }}#songroho" class="col-span-2 flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-navy px-4 text-center leading-tight text-white" data-arc-mine-link>আমার খেলা: সংগ্রহ, পদক, নিজের সেরা →</a>
+            @endauth
         </p>
     </div>
-    <div class="mx-auto grid max-w-[1040px] gap-x-10 px-5 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
+    <div class="hp-kg-page hp-kg-board">
     <section class="min-w-0 pb-12 pt-2" data-board>
-        <h2 id="talika" class="mt-4 scroll-mt-24 font-display text-2xl font-extrabold leading-tight">সেরাদের তালিকা <span class="block text-base font-bold text-ink2">সব খেলা মিলিয়ে: রোজ ৩০০ পয়েন্টের লিগ</span></h2>
+        <h2 id="talika" class="mt-4 scroll-mt-24 font-display text-2xl font-extrabold leading-tight">সব খেলা মিলিয়ে <span class="block text-base font-bold text-ink2">রোজ ৩০০ পয়েন্টের লিগ: দিন, সপ্তাহ, মাস, বছর</span></h2>
 
         @if ($hall['year'])
             <div class="mt-3 flex items-center gap-3 rounded-2xl bg-navy px-4 py-2.5 text-white">
@@ -199,21 +203,22 @@
             @endforeach
         </div>
 
+        {{-- the winners of the week and month just ended: under the league they come from --}}
+        @include('arcade.stage-past')
     </section>
     <div class="min-w-0 pb-12 lg:pt-2" data-stage-side>
         @include('arcade.stage-games')
-        @include('arcade.stage-past')
         {{-- one ad, under the lists (nothing to tap beside it) --}}
         {{-- D487: after the game, a way into reading, learning and the children's pages --}}
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         <x-ad-slot spot="games" :height="250" class="!mt-12" />
-        <p class="mt-6 text-sm text-ink2">লিডারবোর্ডে নাম দেখাতে না চাইলে <a href="{{ Url::to('/account/settings') }}#games" class="font-bold underline">সেটিংস</a>-এ গিয়ে বন্ধ করুন। খেলা আর ব্যাজ তাতে বন্ধ হবে না, তবে খেতাব পাওয়া যাবে না।</p>
+        <p class="mt-6 text-sm text-ink2">সেরাদের তালিকায় নাম দেখাতে না চাইলে <a href="{{ Url::to('/account/settings') }}#games" class="font-bold underline">সেটিংস</a>-এ গিয়ে বন্ধ করুন। খেলা আর ব্যাজ তাতে বন্ধ হবে না, তবে খেতাব পাওয়া যাবে না।</p>
     </div>
     </div>
 
     @auth
         {{-- the player's own place, always in sight above the phone's bottom menu --}}
-        <div class="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[3.75rem] max-w-[560px] items-center gap-3 bg-navy px-4 py-2 text-white md:bottom-0 md:rounded-t-2xl">
+        <div class="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[3.75rem] max-w-[640px] items-center gap-3 bg-navy px-4 py-2 text-white md:bottom-0 md:rounded-t-2xl">
             <span class="flex h-9 min-w-9 flex-none items-center justify-center rounded-full bg-white px-1 font-extrabold text-navy">{{ $mine && $mine['rank'] ? Bn::num((string) $mine['rank']) : '–' }}</span>
             <span class="min-w-0 flex-1 leading-tight"><span class="block font-bold">এ মাসে আপনি · {{ $n($mine['points'] ?? 0) }} পয়েন্ট</span>
                 <span class="block text-sm font-semibold text-peach">@if (! $mine)আজ খেললেই নাম উঠবে@elseif (! $mine['rank'])নাম লুকোনো আছে@elseif ($mine['rank'] === 1)আপনিই সবার আগে@elseif ($mine['gap'])আর {{ $n($mine['gap']) }} পয়েন্ট পেলে {{ Bn::num((string) ($mine['rank'] - 1)) }} নম্বরে@endif</span></span>

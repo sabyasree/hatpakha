@@ -60,7 +60,7 @@ class GamesAndBadgesTest extends TestCase
     {
         $this->get('/khela/dhadha/')->assertOk()->assertSee('ধাঁধা')->assertSee('js/hp-khela.js', false)->assertSee('কারা এগিয়ে');
         $c = WordGame::crossword();
-        $this->get('/khela/board/')->assertOk()->assertSee('লিডারবোর্ড')->assertSee('এখনও কেউ খেলেননি');
+        $this->get('/khela/board/')->assertOk()->assertSee('সেরাদের তালিকা')->assertSee('এখনও কেউ খেলেননি');
         // D243: the middle and hard crosswords need an account; a guest is shown what an account gives and the easy one
         $this->get('/khela/shobdojobdo/')->assertOk()->assertSee('শব্দজব্দ')->assertDontSee('js/hp-jobdo.js', false)->assertDontSee($c['words'][0]['clue'])
             ->assertSee('অ্যাকাউন্ট খুলুন')->assertSee('/khela/shobdojobdo/sohoj/', false);

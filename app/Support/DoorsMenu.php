@@ -65,6 +65,7 @@ class DoorsMenu
         $live = self::liveFlags();
         $l = fn (string $name, string $path, string $lang = 'bn') => self::l($name, $path, $lang);
         $n = fn (string $path) => self::l(Doors::nav($path), $path);   // D493: a page's menu name comes from Doors::NAV
+        $arcade = Doors::arcade();
         $has = fn (string $route) => Route::has($route);
         $choice = (bool) rescue(fn () => WordChoice::open(), false, false);
         $coloring = EnglishMenu::live('/'.ColoringPages::HUB);
@@ -84,7 +85,9 @@ class DoorsMenu
                 ['লেখকের জন্য', [$n('/lekhoker-pata'), $n('/bangla-typing'), $n('/lekhok'), $n(WallOfHonour::PATH)]],
             ],
             'play' => [
-                ['আজকের আয়োজন', [$n('/khela/aaj'), $l('খেলাঘর: সব খেলা', Url::to('/khela/aaj').'#shob-khela'), $n('/khela'), $n('/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $n('/khela/quiz')]],
+                ['আজকের আয়োজন', [$n('/khela/aaj'), $l(...$arcade[0]), $n('/khela'), $n('/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $n('/khela/quiz')]],
+                // D501: the খেলাঘর's shelves, by the names of its own chip row (Doors::arcade)
+                ['খেলাঘরের তাক', array_map(fn (array $a) => $l(...$a), array_slice($arcade, 1))],
                 ['আরও খেলা', [$n('/khela/probad'), $choice ? $n('/khela/banan') : null, $choice ? $n('/khela/ek-shobde') : null,
                     $choice ? $n('/khela/akshorjal') : null, $l('First Lines: a daily book puzzle', Printables::link('first-lines'), 'en')]],
                 ['প্রতিযোগিতা ও ফলাফল', [$n('/khela/lorai'), $n('/khela/dol'), $n('/khela/board'),

@@ -1,0 +1,268 @@
+/* D501: the খেলাঘর's home (/khela/aaj/), the board (/khela/board/) and a winner's page on ONE page grid, the header's
+   own (1280px of content, 20px at the sides), and the drawn tiles. Imported by arcade.css (one line at its top), so
+   it loads only on the arcade's pages. Every block here has its own class (hp-kg-…): nothing in arcade.css is
+   overridden by order. Logo palette only; white text only on red or navy. */
+
+/* ---- the drawn tile (resources/views/arcade/tile.blade.php): the picture fills the tile, a square tile crops its sides */
+.hp-arc-tile.is-art { padding: 0; }
+.hp-arc-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* ---- the page grid: the same content edge as the site's header at every width */
+.hp-kg, .hp-kg-page { margin-inline: auto; max-width: 1320px; padding-inline: 1.25rem; }
+.hp-kg { display: flex; flex-direction: column; padding-top: 1rem; padding-bottom: 1rem; }
+.hp-kg > * { order: 5; min-width: 0; }
+/* on a phone and a tablet: the tabs, the sign, the chips, then today's games. On a wide screen the sign and today's
+   games stand side by side and the chips follow (the chip row is no child of the grid, so it can stay pinned for the
+   whole page). */
+.hp-kg-top { display: contents; }
+.hp-kg-nav { order: 1; min-width: 0; }
+.hp-kg-hero { order: 2; }
+.hp-kg > .hp-kg-jump { order: 3; }
+.hp-kg-day { order: 4; min-width: 0; }
+@media (min-width: 1024px) {
+    .hp-kg { display: block; padding-top: 1.25rem; }
+    .hp-kg-top { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; }
+    .hp-kg-nav { grid-column: 1; grid-row: 1; }
+    .hp-kg-hero { grid-column: 1; grid-row: 2; }
+    .hp-kg-day { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (min-width: 1280px) { .hp-kg-top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 1.75rem; } }
+
+/* ---- the sign */
+.hp-kg-hero { position: relative; overflow: hidden; border: 2px solid var(--color-navy); border-radius: 1.5rem; background: var(--color-sky-light) radial-gradient(rgba(19,33,44,.14) 1.2px, transparent 1.6px) 0 0 / 12px 12px; padding: .55rem .9rem .6rem; color: var(--color-navy); box-shadow: 4px 4px 0 var(--color-navy); }
+.hp-kg-hero::after { content: ''; position: absolute; right: -3.6rem; bottom: -3.6rem; width: 9.5rem; height: 9.5rem; border: 2px solid var(--color-navy); border-radius: 999px; background: repeating-conic-gradient(from 270deg, var(--color-red) 0 9deg, var(--color-pink) 9deg 18deg); }
+.hp-kg-hero h1 { position: relative; z-index: 1; margin: 0 0 .35rem; }
+.hp-kg-hero h1 span { display: inline-block; transform: rotate(-2deg); border: 2px solid var(--color-navy); border-radius: 1rem; background: var(--color-red); padding: 0 .8rem .1rem; font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; line-height: 1.15; color: #fff; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-kg-hero p { position: relative; z-index: 1; max-width: calc(100% - 4.5rem); }
+.hp-kg-hero-k { display: none; font-size: 1.5rem; line-height: 1.2; }
+.hp-kg-hero-n { min-height: 2.85rem; font-weight: 700; line-height: 1.4; }
+.hp-kg-hero-t { margin-top: .3rem; font-size: .95rem; }
+.hp-kg-hero-fly { display: none; }
+@media (max-width: 380px) { .hp-kg-hero { padding-block: .4rem .45rem; } }
+@media (min-width: 640px) { .hp-kg-hero-n { min-height: 0; } }
+@media (min-width: 768px) {
+    .hp-kg-hero { padding: .9rem 1.4rem 1rem; }
+    .hp-kg-hero::after { right: -3rem; bottom: -5rem; width: 13rem; height: 13rem; }
+    .hp-kg-hero h1 span { border-width: 3px; padding: .1rem 1rem .2rem; font-size: 2.6rem; box-shadow: 4px 4px 0 var(--color-navy); }
+    .hp-kg-hero-n { font-size: 1.1rem; }
+}
+@media (min-width: 1024px) {
+    .hp-kg-hero { display: flex; min-height: 11rem; flex-direction: column; justify-content: center; padding: 1.1rem 1.5rem 1.2rem; }
+    .hp-kg-hero::after { right: -3.5rem; bottom: -6rem; width: 16rem; height: 16rem; }
+    .hp-kg-hero-k { display: block; }
+    .hp-kg-hero h1 { margin: .2rem 0 .55rem; }
+    .hp-kg-hero h1 span { font-size: 2.6rem; }
+    .hp-kg-hero p { max-width: calc(100% - 6rem); }
+}
+@media (min-width: 1280px) {
+    .hp-kg-hero h1 span { font-size: 3rem; }
+    .hp-kg-hero p { max-width: calc(100% - 9rem); }
+    .hp-kg-hero-fly { display: block; }
+    .hp-kg-hero-fly .hp-arc-tile { position: absolute; z-index: 1; border-radius: .9rem; box-shadow: 3px 3px 0 var(--color-navy); }
+    .hp-kg-hero-fly .hp-arc-tile:nth-child(1) { top: .9rem; right: 6.2rem; width: 3.6rem; height: 3.6rem; transform: rotate(-9deg); }
+    .hp-kg-hero-fly .hp-arc-tile:nth-child(2) { top: 1.6rem; right: 1.1rem; width: 4.2rem; height: 4.2rem; transform: rotate(7deg); }
+    .hp-kg-hero-fly .hp-arc-tile:nth-child(3) { top: 5.6rem; right: 9.4rem; width: 3rem; height: 3rem; transform: rotate(5deg); }
+}
+
+/* ---- the chip row: one line at every width, pinned under the site's small header (--kg-top follows it, set by the
+   page's script), sideways scroll with faded edges, the shelf being read marked */
+.hp-kg-jump { position: sticky; top: var(--kg-top, 0px); z-index: 15; margin: .55rem -1.25rem 0; background: var(--color-paper); transition: top .2s ease-out; }
+.hp-kg-jump-in { display: flex; gap: .4rem; overflow-x: auto; overscroll-behavior-x: contain; padding: .45rem 1.25rem; scroll-padding-inline: 3rem; scrollbar-width: none; }
+.hp-kg-jump-in::-webkit-scrollbar { display: none; }
+.hp-kg-jump::before, .hp-kg-jump::after { content: ''; position: absolute; top: 0; bottom: 0; z-index: 1; width: 3rem; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.hp-kg-jump::before { left: 0; background: linear-gradient(to right, var(--color-paper) 35%, rgba(255,251,244,0)); }
+.hp-kg-jump::after { right: 0; background: linear-gradient(to left, var(--color-paper) 35%, rgba(255,251,244,0)); }
+.hp-kg-jump[data-more-left]::before, .hp-kg-jump[data-more-right]::after { opacity: 1; }
+.hp-kg-jump a { display: inline-flex; flex: none; min-height: 44px; align-items: center; gap: .4rem; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 .85rem 0 .45rem; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.hp-kg-jump a i { display: inline-flex; width: 1.7rem; height: 1.7rem; align-items: center; justify-content: center; border: 1.5px solid var(--color-navy); border-radius: .55rem; font-family: var(--font-display); font-size: .8rem; font-style: normal; font-weight: 800; line-height: 1; transform: rotate(-5deg); }
+.hp-kg-jump a:nth-child(even) i { transform: rotate(4deg); }
+.hp-kg-jump a:hover { background: var(--color-peach-light); }
+.hp-kg-jump a[aria-current] { background: var(--color-navy); color: #fff; }
+.hp-kg-jump .is-day i { background: var(--color-red); color: #fff; }
+.hp-kg-jump .is-all { border-color: var(--color-red); background: var(--color-red); padding-inline: 1rem; color: #fff; }
+.hp-kg-jump .is-all:hover { background: var(--color-red-deep); }
+.hp-kg-jump .is-all[aria-current] { border-color: var(--color-navy); background: var(--color-navy); }
+.hp-kg-jump .is-find { padding-inline: .8rem .95rem; }
+.hp-kg-jump-b { position: absolute; top: 50%; z-index: 2; display: none; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; margin-top: -1.125rem; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; box-shadow: 2px 2px 0 var(--color-navy); }
+.hp-kg-jump-b.is-l { left: .5rem; }
+.hp-kg-jump-b.is-r { right: .5rem; }
+@media (hover: hover) and (pointer: fine) { .hp-kg-jump[data-more-left] .is-l, .hp-kg-jump[data-more-right] .is-r { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .hp-kg-jump { transition: none; } }
+/* where a chip lands its shelf: under the pinned row (and, from a tablet up, under the site's small header too) */
+.hp-kg #ajker-khela, .hp-kg #aj-khelaghore, .hp-kg #notun, .hp-kg #shob-khela, .hp-kg .hp-kg-shelf[id] { scroll-margin-top: 4.5rem; }
+/* from a tablet up the site keeps 4rem for its own small header (app.css, scroll-padding-top): the row's height is added to it */
+@media (min-width: 768px) { .hp-kg #ajker-khela, .hp-kg #aj-khelaghore, .hp-kg #notun, .hp-kg #shob-khela, .hp-kg .hp-kg-shelf[id] { scroll-margin-top: 4.25rem; } }
+
+/* ---- today's games: the older daily games, each with its drawing */
+.hp-kg-dayhead { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; margin-top: .7rem; }
+.hp-kg-dayhead h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.hp-kg-dayhead h2 span { display: block; margin-top: .15rem; font-family: var(--font-sans); font-size: .88rem; font-weight: 700; line-height: 1.35; color: var(--color-ink2); }
+.hp-kg-daygo { display: inline-flex; flex: none; height: 44px; align-items: center; border-radius: 999px; background: var(--color-red); padding: 0 1.1rem; font-weight: 800; white-space: nowrap; color: #fff; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-kg-daygo:hover { background: var(--color-red-deep); }
+@media (max-width: 350px) { .hp-kg-dayhead { flex-wrap: wrap; } .hp-kg-daygo { margin-left: auto; } }
+.hp-kg-old { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .75rem; }
+.hp-kg-old > li > a { position: relative; display: flex; height: 100%; min-height: 4.5rem; align-items: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1.1rem; background: #fff; padding: .4rem .45rem; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-kg-old > li > a:hover { background: var(--color-peach-light); }
+.hp-kg-old > li > a.is-week { background: var(--color-sky-tint); }
+.hp-kg-old > li > a.is-done { background: var(--color-peach-light); box-shadow: none; }
+.hp-kg-old .hp-arc-tile { width: 2.75rem; height: 2.75rem; border-radius: .75rem; }
+.hp-kg-old > li:nth-child(odd) .hp-arc-tile { transform: rotate(-3deg); }
+.hp-kg-old > li:nth-child(even) .hp-arc-tile { transform: rotate(2deg); }
+.hp-kg-old-b { min-width: 0; flex: 1; line-height: 1.2; }
+.hp-kg-old-b b { display: block; font-family: var(--font-display); font-size: 1.06rem; font-weight: 800; overflow-wrap: break-word; }
+.hp-kg-old-b > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: .1rem; font-size: .78rem; line-height: 1.3; color: var(--color-ink2); }
+.hp-kg-old-b svg { display: inline; width: 12px; height: 12px; }
+.hp-kg-old-ok, .hp-kg-old-star { position: absolute; top: -.5rem; right: -.4rem; display: flex; width: 1.55rem; height: 1.55rem; align-items: center; justify-content: center; border: 2px solid var(--color-paper); border-radius: 999px; background: var(--color-red); font-size: .8rem; font-weight: 800; line-height: 1; color: #fff; }
+.hp-kg-old-ok { background: var(--color-navy); }
+.hp-kg-dayfoot { margin-top: .55rem; font-size: .85rem; line-height: 1.45; color: var(--color-ink2); }
+@media (min-width: 768px) {
+    .hp-kg-old { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem .8rem; }
+    .hp-kg-old > li > a { min-height: 4.75rem; gap: .6rem; padding: .45rem .6rem; }
+    .hp-kg-old .hp-arc-tile { width: 3.25rem; height: 3.25rem; border-radius: .85rem; }
+    .hp-kg-old-b b { font-size: 1.12rem; }
+    .hp-kg-old-b > span { font-size: .84rem; }
+}
+/* the note keeps two lines' room: the Bengali font, when it comes, does not move the shelves */
+@media (min-width: 1024px) { .hp-kg-dayhead { margin-top: 0; } .hp-kg-dayfoot { min-height: 2.9em; } }
+/* a member's own line: days, today's points, level, and the named way to "আমার খেলা" */
+.hp-kg-me { display: grid; gap: .5rem; margin-top: .7rem; }
+.hp-kg-me-n { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; border: 2px solid var(--color-navy); border-radius: 1.3rem; background: #fff; padding: .4rem .5rem .1rem; text-align: center; box-shadow: 4px 4px 0 var(--color-navy); }
+.hp-kg-me-n:hover { background: var(--color-peach-light); }
+.hp-kg-me-n > span + span { border-left: 2px solid var(--color-rule); }
+.hp-kg-me-n b { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+.hp-kg-me-n b.is-word { font-size: 1.1rem; line-height: 1.25; white-space: normal; }
+.hp-kg-me-n b i { font-size: 1rem; font-style: normal; color: var(--color-navy); }
+.hp-kg-me-n small { display: block; font-size: .85rem; font-weight: 700; color: var(--color-ink2); }
+.hp-kg-me-n .hp-kg-me-go { display: flex; min-height: 2rem; grid-column: 1 / -1; align-items: center; justify-content: center; margin-top: .3rem; border: 0; border-top: 1px dashed var(--color-rule); font-size: .92rem; font-weight: 800; color: var(--color-sky-night); text-decoration: underline; }
+.hp-kg-me-w { display: flex; align-items: center; border: 2px solid var(--color-navy); border-radius: 1rem; background: #fff; padding: .5rem .75rem; }
+.hp-kg-me-w > * { flex: 1; }
+@media (min-width: 768px) { .hp-kg-me { grid-template-columns: 1fr 1fr; align-items: stretch; } }
+
+/* ---- a shelf: its heading, then one row of cards */
+.hp-kg-shelf { margin-top: 1.15rem; }
+.hp-kg-shelf > h2 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+.hp-kg-shelf > h2 > span { display: inline-flex; align-items: center; gap: .5rem; }
+.hp-kg-shelf > h2 small { font-family: var(--font-sans); font-size: .9rem; font-weight: 700; color: var(--color-ink2); }
+.hp-kg-shelf > h2 small button, .hp-kg-shelf > h2 small a { display: inline-flex; min-height: 44px; align-items: center; margin-block: -.5rem; color: var(--color-sky-night); }
+.hp-kg-shelf-i { display: inline-flex; flex: none; width: 1.9rem; height: 1.9rem; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: .6rem; font-size: .95rem; font-style: normal; line-height: 1; transform: rotate(-5deg); box-shadow: 2px 2px 0 var(--color-navy); }
+.hp-kg-shelf:nth-of-type(even) .hp-kg-shelf-i { transform: rotate(4deg); }
+.hp-kg-shelf.is-kids { margin-inline: -1.25rem; background: var(--color-sky-tint); padding: .8rem 1.25rem; }
+.hp-kg-shelf.is-lazy { content-visibility: auto; contain-intrinsic-size: auto 140px; }
+.hp-kg-anchor:empty { display: none; }
+@media (min-width: 768px) {
+    .hp-kg-shelf { margin-top: 1.6rem; }
+    .hp-kg-shelf > h2 { font-size: 1.5rem; }
+    .hp-kg-shelf.is-kids { margin-inline: 0; border-radius: 1.5rem; padding: 1rem 1.25rem 1.1rem; }
+    .hp-kg-shelf.is-lazy { contain-intrinsic-size: auto 245px; }
+}
+/* the row. On a phone it scrolls sideways: a shelf's cards lie flat (drawing, name, one line, daily or endless and
+   the minutes), so ten shelves stay short; the two rows a visitor meets first (six to start with, the day's new
+   games: .is-big) stand tall, drawing on top. From a tablet up every row is a line of tall cards. */
+.hp-kg-run { display: grid; grid-auto-flow: column; grid-auto-columns: min(66vw, 15.5rem); gap: .6rem; overflow-x: auto; overscroll-behavior-x: contain; margin: .4rem -1.25rem 0; padding: 0 1.25rem .5rem; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
+.hp-kg-run::-webkit-scrollbar { display: none; }
+.hp-kg-run > * { scroll-snap-align: start; }
+.hp-kg-run .hp-arc-card { min-height: 5.1rem; gap: .55rem; border-radius: 1.15rem; padding: .4rem .5rem .4rem .4rem; }
+.hp-kg-run .hp-arc-card .hp-arc-tile { width: 4.1rem; height: 4.1rem; border-radius: .9rem; }
+.hp-kg-run .hp-arc-card-b { gap: .1rem; }
+.hp-kg-run .hp-arc-card-n { font-size: 1rem; line-height: 1.2; }
+.hp-kg-run .hp-arc-card-p { font-size: .8rem; line-height: 1.3; }
+.hp-kg-run .hp-arc-card-m { gap: .15rem .35rem; margin-top: .05rem; font-size: .72rem; }
+.hp-kg-run .hp-arc-chip { border-width: 1px; padding: 0 .4rem; }
+.hp-kg-run .hp-arc-new { padding: 0 .4rem; font-size: .68rem; }
+.hp-kg-run .hp-arc-card[data-done]::after { position: absolute; top: -.45rem; right: -.35rem; width: 1.6rem; height: 1.6rem; border: 2px solid var(--color-paper); font-size: .8rem; }
+.hp-kg .hp-arc-card[data-mastery] .hp-arc-card-n::after { content: none; }
+/* tall cards */
+.hp-kg-run.is-big { grid-auto-columns: min(40vw, 9.75rem); gap: .7rem; }
+.hp-kg-run.is-big .hp-arc-card { min-height: 0; flex-direction: column; align-items: stretch; gap: .35rem; border: 0; border-radius: 0; background: none; padding: 0; box-shadow: none; }
+.hp-kg-run.is-big .hp-arc-card .hp-arc-tile { width: 100%; height: auto; aspect-ratio: 1.5; border-radius: 1rem; box-shadow: 3px 3px 0 var(--color-navy); transition: transform .12s ease-out, box-shadow .12s ease-out; }
+.hp-kg-run.is-big .hp-arc-card-n { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.hp-kg-run.is-big .hp-arc-new { position: absolute; top: .4rem; left: .4rem; margin: 0; transform: rotate(-6deg); border: 1.5px solid var(--color-navy); padding: 0 .45rem; font-size: .7rem; line-height: 1.5; }
+.hp-kg-run.is-big .hp-arc-card[data-done]::after { top: .4rem; right: .4rem; width: 1.8rem; height: 1.8rem; border-color: #fff; }
+@media (prefers-reduced-motion: reduce) { .hp-kg-run .hp-arc-card .hp-arc-tile { transition: none; } }
+@media (min-width: 768px) {
+    .hp-kg-run, .hp-kg-run.is-big { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; overflow: visible; margin-inline: 0; padding: 0 0 .25rem; }
+    .hp-kg-run > :nth-child(n+5) { display: none; }
+    .hp-kg-run .hp-arc-card { min-height: 0; flex-direction: column; align-items: stretch; gap: .35rem; border: 0; border-radius: 0; background: none; padding: 0; box-shadow: none; }
+    .hp-kg-run .hp-arc-card:hover { background: none; }
+    .hp-kg-run .hp-arc-card .hp-arc-tile, .hp-kg-run.is-big .hp-arc-card .hp-arc-tile { width: 100%; height: auto; aspect-ratio: 1.5; border-radius: 1rem; box-shadow: 4px 4px 0 var(--color-navy); transition: transform .12s ease-out, box-shadow .12s ease-out; }
+    .hp-kg-run .hp-arc-card:hover .hp-arc-tile, .hp-kg-run .hp-arc-card:focus-visible .hp-arc-tile { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-navy); }
+    .hp-kg-run .hp-arc-card-n { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1.1rem; }
+    .hp-kg-run .hp-arc-card-p { font-size: .88rem; }
+    .hp-kg-run .hp-arc-card-m { font-size: .78rem; }
+    .hp-kg-run .hp-arc-new { position: absolute; top: .4rem; left: .4rem; margin: 0; transform: rotate(-6deg); border: 1.5px solid var(--color-navy); padding: 0 .45rem; font-size: .7rem; line-height: 1.5; }
+    .hp-kg-run .hp-arc-card[data-done]::after { top: .4rem; right: .4rem; width: 1.8rem; height: 1.8rem; border-color: #fff; }
+    .hp-kg-run.is-six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; }
+    .hp-kg-run.is-six > :nth-child(n) { display: flex; }
+}
+@media (min-width: 1024px) {
+    .hp-kg-run, .hp-kg-run.is-big { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .hp-kg-run > :nth-child(-n+6) { display: flex; }
+    .hp-kg-run.is-six { gap: 1rem; }
+}
+@media (min-width: 1280px) {
+    .hp-kg-run, .hp-kg-run.is-big { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .hp-kg-run > :nth-child(7) { display: flex; }
+    .hp-kg-run.is-six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+/* the stars earned in a game (this browser's marks): one to three */
+.hp-arc-stars { display: inline-flex; gap: 1px; font-size: .95em; line-height: 1; color: var(--color-peach-deep); }
+.hp-arc-stars[hidden] { display: none; }
+.hp-arc-stars i { font-style: normal; }
+.hp-arc-stars[data-n="1"] i:nth-child(-n+1), .hp-arc-stars[data-n="2"] i:nth-child(-n+2), .hp-arc-stars[data-n="3"] i { color: var(--color-red); }
+
+/* "আপনার খেলা": the player's own games as a row of small cards */
+.hp-kg-own { display: flex; gap: .55rem; overflow-x: auto; overscroll-behavior-x: contain; margin: .5rem -1.25rem 0; padding: 0 1.25rem .45rem; scrollbar-width: none; }
+.hp-kg-own::-webkit-scrollbar { display: none; }
+.hp-kg-own a { display: flex; flex: none; min-height: 3.5rem; align-items: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1rem; background: #fff; padding: .3rem .85rem .3rem .35rem; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-kg-own a:hover { background: var(--color-peach-light); }
+.hp-kg-own .hp-arc-tile { width: 2.7rem; height: 2.7rem; border-radius: .7rem; }
+.hp-kg-own b { font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.hp-kg-own b small { display: block; font-family: var(--font-sans); font-size: .72rem; font-weight: 700; color: var(--color-red-dark); }
+.hp-kg-own a.is-next { border-style: dashed; background: var(--color-sky-tint); box-shadow: none; }
+@media (min-width: 768px) { .hp-kg-own { flex-wrap: wrap; margin-inline: 0; overflow: visible; padding-inline: 0; } }
+
+/* the stamp book says it opens */
+.hp-kg .hp-arc-stampbook summary::after { content: '▾'; margin-inline-start: auto; font-size: 1rem; }
+.hp-kg .hp-arc-stampbook[open] summary::after { content: '▴'; }
+.hp-kg .hp-arc-stampbook summary { list-style: none; }
+.hp-kg .hp-arc-stampbook summary::-webkit-details-marker { display: none; }
+
+/* ---- "এ সপ্তাহে এগিয়ে": each game's first name: the player's initial with a medal mark, the name, the game and its drawing */
+.hp-kg-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
+.hp-kg-champ { display: flex; min-height: 4.1rem; align-items: center; gap: .55rem; border: 2px solid var(--color-navy); border-radius: 1.1rem; background: #fff; padding: .45rem .55rem; }
+.hp-kg-champ-a { position: relative; display: flex; flex: none; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: 999px; background: var(--color-peach); font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; line-height: 1; color: var(--color-navy); }
+.hp-kg-champ-a i { position: absolute; right: -.4rem; bottom: -.35rem; display: flex; width: 1.25rem; height: 1.25rem; align-items: center; justify-content: center; border: 1.5px solid #fff; border-radius: 999px; background: var(--color-red); font-size: .72rem; font-style: normal; color: #fff; }
+.hp-kg-champ-b { min-width: 0; flex: 1; line-height: 1.2; }
+.hp-kg-champ-b b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: var(--font-serif); font-size: 1rem; overflow-wrap: break-word; }
+.hp-kg-champ-b span { display: block; overflow: hidden; font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink2); }
+.hp-kg-champ-b .hp-kg-champ-s { font-weight: 800; color: var(--color-navy); }
+.hp-kg-champ .hp-arc-tile { display: none; width: 2.6rem; height: 2.6rem; border-radius: .7rem; }
+@media (min-width: 480px) { .hp-kg-champ .hp-arc-tile { display: inline-flex; } .hp-kg-champ-b b { font-size: 1.08rem; } }
+@media (min-width: 768px) { .hp-kg-champs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; } .hp-kg-champ { padding: .55rem .75rem; } }
+
+/* ---- under the shelves: with others and the rules, who is ahead, the day's talk */
+.hp-kg-foot { display: grid; gap: 1.25rem; margin-top: 2rem; }
+@media (min-width: 768px) { .hp-kg-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .hp-kg-foot-c { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { .hp-kg-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; } .hp-kg-foot-c { grid-column: auto; } }
+
+/* ---- the board (/khela/board/) and a winner's page, on the same page grid */
+.hp-kg-board { display: grid; column-gap: 2.5rem; }
+.hp-kg-board > * { min-width: 0; }
+@media (min-width: 1024px) {
+    .hp-kg-board { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    /* the stage: its sign and the week on the left, the three on their blocks on the right */
+    .hp-kg-page .hp-stage-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; column-gap: 2rem; padding: 1.25rem 2rem 0; }
+    .hp-kg-page .hp-stage-hero > h1 { grid-column: 1; grid-row: 1; align-self: end; }
+    .hp-kg-page .hp-stage-hero > .hp-stage-week { grid-column: 1; grid-row: 2; align-self: start; margin-top: 1rem; }
+    .hp-kg-page .hp-stage-hero > .hp-stage-podium, .hp-kg-page .hp-stage-hero > .hp-stage-none { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; width: 100%; }
+    .hp-kg-page .hp-stage-hero > .hp-stage-note { grid-column: 1 / -1; grid-row: 3; }
+    .hp-kg-page .hp-stage-hero::before { left: 71%; }
+}
+/* a name on the stage is never cut inside a word: it takes a second (or third) line, and a long one is set smaller */
+.hp-kg-page .hp-stage-name { -webkit-line-clamp: 3; overflow-wrap: break-word; }
+.hp-kg-page .hp-stage-name[data-long] { font-size: .92rem; }
+.hp-kg-page .hp-stage-podium .is-1 .hp-stage-name[data-long] { font-size: 1.2rem; }
+.hp-kg-page .hp-stage-past b { overflow-wrap: break-word; }
+@media (min-width: 768px) { .hp-kg-page .hp-stage-name[data-long] { font-size: 1.1rem; } .hp-kg-page .hp-stage-podium .is-1 .hp-stage-name[data-long] { font-size: 1.6rem; } }
+/* a winner's page: the card stays a card, in the middle of the grid */
+.hp-kg-winner > * { margin-inline: auto; max-width: 640px; }
