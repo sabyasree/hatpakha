@@ -6,11 +6,13 @@
  *
  * Level rule: sohoj = neighbours and the best-known countries, large or nearby states; majhari = well-known;
  * kothin = less often heard.
- * Counts: 81 countries, 27 Indian states.
- * Source and check: new, from general knowledge of present-day capitals; a sample was looked up on the web on
- * 2026-12-25. A fact-checker should still read the list once. Left out on purpose because the answer is not single or is changing:
- * Sri Lanka, South Africa, Bolivia, Malaysia, Indonesia, Israel, the Netherlands, Andhra Pradesh. Punjab and Haryana share Chandigarh;
- * Uttarakhand and Himachal Pradesh are given their main capital. Spellings follow West Bengal newspaper usage.
+ * Counts: 79 countries, 26 Indian states.
+ * Source and check: fact-checked 2026-12-25, see ledger: every row against Wikipedia "List of national capitals" and
+ * "List of state and union territory capitals in India". Left out on purpose because the answer is not single, is
+ * changing or was renamed lately: Sri Lanka, South Africa, Bolivia, Malaysia, Indonesia, Israel, the Netherlands,
+ * Sudan, Kazakhstan, Andhra Pradesh, Uttarakhand (Dehradun is the winter capital, Gairsain the summer one). Punjab and
+ * Haryana share Chandigarh; Himachal Pradesh and Maharashtra are given their main capital (each also has a winter
+ * capital). Spellings follow West Bengal newspaper usage.
  */
 return [
     'countries' => [
@@ -41,9 +43,8 @@ return [
         ['ওমান', 'মাসকাট', 'kothin'],
         ['জর্ডন', 'আম্মান', 'kothin'],
         ['সিরিয়া', 'দামাস্কাস', 'kothin'],
-        ['লেবানন', 'বেইরুট', 'kothin'],
+        ['লেবানন', 'বেইরুত', 'kothin'],
         ['উজবেকিস্তান', 'তাসখন্দ', 'kothin'],
-        ['কাজাখস্তান', 'আস্তানা', 'kothin'],
         ['রাশিয়া', 'মস্কো', 'sohoj'],
         ['ইউক্রেন', 'কিয়েভ', 'kothin'],
         ['যুক্তরাজ্য', 'লন্ডন', 'sohoj'],
@@ -75,7 +76,6 @@ return [
         ['মরক্কো', 'রাবাত', 'kothin'],
         ['আলজেরিয়া', 'আলজিয়ার্স', 'kothin'],
         ['টিউনিসিয়া', 'টিউনিস', 'kothin'],
-        ['সুদান', 'খার্তুম', 'kothin'],
         ['উগান্ডা', 'কাম্পালা', 'kothin'],
         ['জিম্বাবোয়ে', 'হারারে', 'kothin'],
         ['জাম্বিয়া', 'লুসাকা', 'kothin'],
@@ -122,7 +122,6 @@ return [
         ['তেলঙ্গানা', 'হায়দরাবাদ', 'majhari'],
         ['ত্রিপুরা', 'আগরতলা', 'sohoj'],
         ['উত্তরপ্রদেশ', 'লখনউ', 'sohoj'],
-        ['উত্তরাখণ্ড', 'দেরাদুন', 'majhari'],
         ['পশ্চিমবঙ্গ', 'কলকাতা', 'sohoj'],
     ],
 ];
