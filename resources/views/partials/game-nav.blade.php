@@ -6,12 +6,14 @@
     use App\Support\Url;
     $top = ['hub' => ['আজকের খেলা', Url::to('/khela/aaj')], 'board' => ['সেরাদের তালিকা', Url::to('/khela/board')], 'social' => ['লড়াই ও দল', Url::to('/khela/lorai')]];
     // D494: one new first item, the খেলাঘর (every game); the rest is where it always was
-    $games = ['arcade' => ['খেলাঘর', Url::to('/khela/aaj').'#shob-khela'], 'word' => ['শব্দ-খেলা', Url::to('/khela')], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha')],
-        'cross' => ['শব্দজব্দ', \App\Support\WordGame::crosswordUrl(auth()->check() ? 'medium' : 'easy')], 'probad' => ['প্রবাদ পূরণ', Url::to('/khela/probad')]];
+    // the third value keeps a chip as wide as it is once the Bengali font has come (measured, in em), so the row does not
+    // slide sideways when the font arrives (a layout shift on a slow line)
+    $games = ['arcade' => ['খেলাঘর', Url::to('/khela/aaj').'#shob-khela', 'min-w-[5.8em]'], 'word' => ['শব্দ-খেলা', Url::to('/khela'), 'min-w-[6.65em]'], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha'), 'min-w-[4.3em]'],
+        'cross' => ['শব্দজব্দ', \App\Support\WordGame::crosswordUrl(auth()->check() ? 'medium' : 'easy'), 'min-w-[6.1em]'], 'probad' => ['প্রবাদ পূরণ', Url::to('/khela/probad'), 'min-w-[6.8em]']];
     if (\App\Support\WordChoice::open()) {
-        $games += ['banan' => ['বানান-যাচাই', Url::to('/khela/banan')], 'ekshobde' => ['এক শব্দে প্রকাশ', Url::to('/khela/ek-shobde')], 'jal' => ['অক্ষরজাল', Url::to('/khela/akshorjal')]];
+        $games += ['banan' => ['বানান-যাচাই', Url::to('/khela/banan'), 'min-w-[7.65em]'], 'ekshobde' => ['এক শব্দে প্রকাশ', Url::to('/khela/ek-shobde'), 'min-w-[9.05em]'], 'jal' => ['অক্ষরজাল', Url::to('/khela/akshorjal'), 'min-w-[7.1em]']];
     }
-    $games['quiz'] = ['পত্রিকা-কুইজ', Url::to('/khela/quiz')];
+    $games['quiz'] = ['পত্রিকা-কুইজ', Url::to('/khela/quiz'), 'min-w-[8em]'];
 @endphp
 @if (! in_array($on, ['hub', 'board', 'social'], true))
     {{-- D330 (UX panel): on a game's own page, one slim row, so the game starts above the fold --}}
@@ -31,8 +33,8 @@
         @endforeach
     </div>
     <ul class="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 text-[15px] font-bold [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0" aria-label="সব খেলা">
-        @foreach ($games as $key => [$label, $href])
-            <li class="flex-none"><a href="{{ $href }}" @if ($on === $key) aria-current="page" data-nav-on @endif class="flex min-h-11 items-center whitespace-nowrap rounded-full border-2 border-navy px-4 {{ $on === $key ? 'bg-red text-white border-red' : 'bg-white hover:bg-peach-light' }}">{{ $label }}</a></li>
+        @foreach ($games as $key => [$label, $href, $wide])
+            <li class="flex-none"><a href="{{ $href }}" @if ($on === $key) aria-current="page" data-nav-on @endif class="flex min-h-11 {{ $wide }} items-center justify-center whitespace-nowrap rounded-full border-2 border-navy px-4 {{ $on === $key ? 'bg-red text-white border-red' : 'bg-white hover:bg-peach-light' }}">{{ $label }}</a></li>
         @endforeach
     </ul>
 </nav>
@@ -42,7 +44,8 @@
 @php $hpFest = \App\Support\GameFestival::current(); @endphp
 @if ($hpFest)
     {{-- D331: a festival's week --}}
-    <p class="-mt-1 mb-4 rounded-2xl border-2 border-red bg-white px-4 py-2 font-bold text-red">{{ $hpFest['name'] }}-এর সপ্তাহ: {{ $hpFest['line'] }} · খেললেই {{ $hpFest['name'] }}-এর স্মারক</p>
+    {{-- two lines are kept from the start on a wide screen: the line wraps only once the Bengali font has come, and pushed the page down --}}
+    <p class="-mt-1 mb-4 rounded-2xl border-2 border-red bg-white px-4 py-2 font-bold text-red sm:flex sm:min-h-[68px] sm:items-center">{{ $hpFest['name'] }}-এর সপ্তাহ: {{ $hpFest['line'] }} · খেললেই {{ $hpFest['name'] }}-এর স্মারক</p>
 @endif
 {{-- D450: the game's steps as totals (opened, started, finished, shared); guests too --}}
 <script src="{{ asset('js/hp-count.js') }}?v=1" defer></script>

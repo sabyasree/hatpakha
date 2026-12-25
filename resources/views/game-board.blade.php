@@ -39,7 +39,8 @@
              The week's first three of the league stand on top; the league itself is right under it, as players know it. --}}
         <div class="hp-stage-hero" data-stage-hero>
             <h1><span>সেরাদের মঞ্চ</span></h1>
-            <p class="hp-stage-week">এ সপ্তাহে এগিয়ে · <b>{{ GameTitles::label('week', $weekStart->toDateString()) }}</b> · {{ $weekLeft ? 'আর '.Bn::num((string) $weekLeft).' দিন বাকি' : 'আজই শেষ দিন' }}</p>
+            {{-- on a phone the three parts stand one under another: a line that wrapped differently once the Bengali font came moved the words across the screen --}}
+            <p class="hp-stage-week"><span>এ সপ্তাহে এগিয়ে</span><i aria-hidden="true"> · </i><b>{{ GameTitles::label('week', $weekStart->toDateString()) }}</b><i aria-hidden="true"> · </i><span>{{ $weekLeft ? 'আর '.Bn::num((string) $weekLeft).' দিন বাকি' : 'আজই শেষ দিন' }}</span></p>
             @if ($podium)
                 <ol class="hp-stage-podium" data-stage-podium>
                     @foreach ($podium as $r)

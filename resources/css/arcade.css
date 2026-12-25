@@ -203,6 +203,7 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-stage-hero > * { position: relative; }
 .hp-stage-hero h1 span { display: inline-block; transform: rotate(-2deg); border: 3px solid var(--color-navy); border-radius: 1rem; background: var(--color-red); padding: .1rem 1.1rem .25rem; font-family: var(--font-hand, var(--font-display)); font-size: 2.5rem; font-weight: 400; line-height: 1.25; color: #fff; box-shadow: 4px 4px 0 var(--color-navy); }
 .hp-stage-week { margin-top: .8rem; font-weight: 700; line-height: 1.5; }
+.hp-stage-week i { font-style: normal; }
 .hp-stage-week b { display: inline-block; border: 2px solid var(--color-navy); border-radius: .6rem; background: #fff; padding: 0 .5rem; white-space: nowrap; }
 .hp-stage-note { margin: 0 -1rem; border-top: 2px solid var(--color-navy); background: #fff; padding: .5rem 1rem; font-size: .95rem; font-weight: 700; }
 .hp-stage-none { margin: 1.2rem 0; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; }
@@ -314,7 +315,7 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-arc-report input, .hp-arc-report select { height: 46px; padding: 0 12px; border: 2px solid currentColor; border-radius: 12px; background: #fff; color: #13212C; font-size: 16px; }
 .hp-arc-special .hp-arc-tile { width: 3.4rem; height: 3.4rem; font-size: 1.1rem; border-radius: .9rem; }
 /* PLAN 5: room kept for lines that wrap differently once the web font arrives, so nothing below them jumps (CLS) */
-@media (max-width: 639px) { .hp-arc-hero > .font-hand { min-height: 4rem; } .hp-arc-hero-n { min-height: 2.85rem; } .hp-stage-week { min-height: 3.3rem; } .hp-stage-podium { min-height: 17.5rem; } .hp-stage-note { min-height: 4rem; } .hp-stage-name { min-height: 2.4em; } .hp-stage-podium .is-1 .hp-stage-name { min-height: calc(2.4em + .3rem); } }
+@media (max-width: 639px) { .hp-arc-hero > .font-hand { min-height: 4rem; } .hp-arc-hero-n { min-height: 2.85rem; } .hp-stage-week { display: flex; min-height: 5.2rem; flex-direction: column; align-items: center; gap: .1rem; } .hp-stage-week i { display: none; } .hp-stage-podium { min-height: 17.5rem; } .hp-stage-note { min-height: 4rem; } .hp-stage-name { min-height: 2.4em; } .hp-stage-podium .is-1 .hp-stage-name { min-height: calc(2.4em + .5rem); } }
 /* পাঁচমিশালি: "give this round up", under the stage (on the page's light ground) */
 .hp-arc-skip { text-align: end; }
 .hp-arc-skip .hp-arc-link { color: var(--color-sky-night); }
