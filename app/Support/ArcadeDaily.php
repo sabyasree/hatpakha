@@ -28,7 +28,7 @@ final class ArcadeDaily
     public const REPORTS = ['word', 'english', 'quiz'];
 
     /** A whole number for a day, the same for everyone. */
-    private static function dayNumber(string $day): int
+    public static function dayNumber(string $day): int
     {
         return intdiv((int) strtotime($day.' 00:00:00 UTC'), 86400);
     }
@@ -159,7 +159,16 @@ final class ArcadeDaily
             return false;
         }
 
-        return (bool) Cache::rememberForever('hp.arcade.short.'.$g['slug'].'.'.filemtime($file), fn () => preg_match('/\bshort\s*(?:\(|:\s*(?:function\b|\(|async\b))/', (string) file_get_contents($file)) ? 1 : 0);
+        return (bool) Cache::rememberForever('hp.arcade.short3.'.$g['slug'].'.'.filemtime($file), fn () => self::exportsShort((string) file_get_contents($file)) ? 1 : 0);
+    }
+
+    /**
+     * Does a game's file give `short` to hpArcade.mount: `short(stage, ctx) {`, `short: play(8)`, `short: (s, c) =>`,
+     * or the bare name in the object (`{ init, short }`)? Only as a key of an object, never the word in a comment.
+     */
+    public static function exportsShort(string $js): bool
+    {
+        return (bool) preg_match('/^\s*short\s*[(:,]|[,{]\s*short\s*[(:,}]/m', $js);
     }
 
     /** Today's five, the same for everyone; null while fewer than five ready games offer a short round. @return ?list<array> */

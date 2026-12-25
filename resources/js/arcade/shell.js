@@ -186,6 +186,11 @@ const makeCtx = (round) => {
         /* 'daily' | 'path' | 'short'; in the পথ, `stage` is the stage's number (1…) and data/rng are that stage's, the same for everyone */
         mode, stage: mode === 'path' ? stageNo : 0,
         data: cur ? cur.data : mode === 'path' ? cfg.stages?.[level]?.[stageNo - 1] ?? null : cfg.data?.[level] ?? null,
+        /* the day's data of every level ({ sohoj: …, majhari: … }), in every mode: for what a game shares between its levels
+           and the stages of its পথ (a word list sent once). In পাঁচমিশালি: the one level the round is played at. */
+        shared: cur ? { [cur.level]: cur.data } : cfg.data || {},
+        /* true only in a play-test (the page was opened with window.hpArcadeTest set): a game may hang its state on the stage then, never otherwise */
+        test: Boolean(window.hpArcadeTest),
         dailySeed: seed,
         rng: (s) => rng(s === undefined ? (mode === 'path' ? seedOf(cfg.slug + '|' + level + '|' + stageNo) : seed) : s),
         /* milestones of a run: const hit = ctx.milestones([50, 100, 250]); call hit(score) as the score grows */
@@ -262,6 +267,7 @@ const makeCtx = (round) => {
             if (round.started || round.done) return;
             round.started = Date.now();
             document.documentElement.dataset.playing = '1';
+            if (cur) mixCap(round);
             if (cur && mixAt) round.token = mixTok;             // one run, one token: asked at the first of the five
             else if (cfg.member && !round.practice && !round.path) round.token = mixTok = post(cfg.start, { slug: cfg.slug, level }).then((j) => j.token || null);
             else beacon('start');
@@ -293,7 +299,7 @@ const begin = (opts = {}) => {
     const doneToday = cfg.kind === 'daily' && ((mine.day?.date === cfg.day && mine.day.levels?.[level]) || cfg.doneToday?.[level] !== undefined);
     const round = live = { started: 0, done: false, offs: [], result: null, practice: Boolean(opts.practice || doneToday) && mode !== 'path', path: mode === 'path' };
     setScore('');
-    try { round.handle = (cfg.mix ? def.short : def.init)(stage, makeCtx(round)) || {}; } catch (e) {
+    try { round.handle = (cfg.mix ? def.short : def.init).call(def, stage, makeCtx(round)) || {}; } catch (e) {
         stage.replaceChildren(el('p', { class: 'hp-arc-noscript', text: t('খেলাটা চালু করা গেল না। পাতাটা আবার খুলে দেখুন।', 'The game could not start. Please open the page again.') }));
         throw e;
     }
@@ -301,14 +307,29 @@ const begin = (opts = {}) => {
         const tip = el('p', { class: 'hp-arc-toast', role: 'status', text: digits(mixAt + 1) + ' / ' + digits(cfg.mix.length) + ' · ' + cfg.mix[mixAt].name });
         stage.append(tip);
         setTimeout(() => tip.remove(), 2200);
+        mixSkip(round);
     }
     if (opts.focus) stage.querySelector('button, [tabindex="0"]')?.focus({ preventScroll: true });
 };
 
+/* পাঁচমিশালি never waits on one round: from the player's first move a round has MIX_CAP seconds (a game's own short round
+   ends sooner), with a word ten seconds before; and "এই দানটা ছাড়ুন" under the stage gives the round up for no points. */
+const MIX_CAP = 75;
+const mixCap = (round) => {
+    const warn = setTimeout(() => { if (!round.done) { const tip = el('p', { class: 'hp-arc-toast is-near', role: 'status', text: 'আর ১০ সেকেন্ড' }); $('[data-arc-stage]').append(tip); setTimeout(() => tip.remove(), 1600); } }, (MIX_CAP - 10) * 1000);
+    const cap = setTimeout(() => mixNext(round, { score: 0 }), MIX_CAP * 1000);
+    round.offs.push(() => { clearTimeout(warn); clearTimeout(cap); });
+};
+const mixSkip = (round) => {
+    root.querySelector('.hp-arc-skip')?.remove();
+    if (!round) return;
+    $('[data-arc-stage]').after(el('p', { class: 'hp-arc-skip' }, [el('button', { type: 'button', class: 'hp-arc-link', text: mixAt >= cfg.mix.length - 1 ? 'এই দানটা ছাড়ুন: ফল দেখুন →' : 'এই দানটা ছাড়ুন →', onclick: () => mixNext(round, { score: 0 }) })]));
+};
 /* পাঁচমিশালি: a short round is over (0-100 points); a card names the next game, then it begins; after the fifth, the sum */
 const mixNext = (round, result) => {
     if (round.done) return;
     mixSum += Math.max(0, Math.min(100, Math.round(Number(result?.score) || 0)));
+    mixSkip(null);
     if (mixAt >= cfg.mix.length - 1) return finish(round, { score: mixSum, won: true, quality: mixSum / (100 * cfg.mix.length) });
     round.done = true;
     const practice = round.practice;

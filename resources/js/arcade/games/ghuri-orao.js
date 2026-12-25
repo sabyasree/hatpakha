@@ -22,7 +22,8 @@ hpArcade.mount('ghuri-orao', (() => {
         stage.append(el('div', { class: 'go' }, [cv, hint]));
 
         const rnd = ctx.random();
-        const S = cv.hp = { y: 220, vy: 0, hold: false, score: 0, clock: 0, started: false, over: false, gates: [], stars: [], gusts: [], crows: [] };
+        const S = { y: 220, vy: 0, hold: false, score: 0, clock: 0, started: false, over: false, gates: [], stars: [], gusts: [], crows: [] };
+        if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let puffs = [], sparks = [], scroll = 0, lastC = 240, fall = 0, said = 0, shake = 0, bestSaid = false;
         const best = ctx.best();
         const hit = ctx.milestones([10, 25, 50, 100, 200, 400]);

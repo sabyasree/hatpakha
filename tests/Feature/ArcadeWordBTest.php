@@ -99,7 +99,13 @@ class ArcadeWordBTest extends TestCase
         // the pools are what the lists really hold
         $this->assertSame(array_sum(array_map(fn ($r) => count($r[2]), $this->content('juktakkhor-bn'))), $this->detail('juktakkhor-goro')['pool'](''));
         $this->assertSame(array_sum(array_map('count', $this->content('antonyms-bn'))), $this->detail('biporit-jor')['pool'](''));
-        $this->assertSame(array_sum(array_map('count', $this->content('sentences-bn'))), $this->detail('bakyo-sajao')['pool'](''));
+        // D496: only the sentences whose right orders can be told are played
+        $kept = 0;
+        foreach ($this->content('sentences-bn') as $rows) {
+            $kept += count(array_filter($rows, fn (array $r): bool => \App\Arcade\SentenceOrder::chunks($r[1]) !== null));
+        }
+        $this->assertSame($kept, $this->detail('bakyo-sajao')['pool'](''));
+        $this->assertGreaterThanOrEqual(300, $kept, 'an endless game needs 300');
         $this->assertSame(378, $this->detail('banan-goyenda')['pool'](''));
     }
 
@@ -198,7 +204,7 @@ class ArcadeWordBTest extends TestCase
         }
         $this->assertSame(count($words), count(array_unique($words)));
 
-        // sentences: the stored words in the stored order, and no word with a space in it (the browser splits on spaces)
+        // sentences: the stored words in the stored order, as parts ("part|part|closing part"), and no word with a space in it
         $stored = [];
         foreach ($this->content('sentences-bn') as $tier => $rows) {
             foreach ($rows as [$text, $parts]) {
@@ -210,10 +216,66 @@ class ArcadeWordBTest extends TestCase
         $this->assertSame([45, 45, 45], array_map('count', $lists));
         foreach (['sohoj', 'majhari', 'kothin'] as $i => $tier) {
             foreach ($lists[$i] as $s) {
-                $this->assertArrayHasKey($s, $stored[$tier]);
+                $this->assertArrayHasKey(str_replace('|', ' ', $s), $stored[$tier]);
+                $this->assertGreaterThanOrEqual(2, count(explode('|', $s)), $s);
             }
         }
-        $this->assertSame(4, count(explode(' ', $lists[0][0])));
+        $this->assertSame(4, count(explode(' ', str_replace('|', ' ', $lists[0][0]))));
+    }
+
+    /** D496: a correct Bengali word order is never marked wrong. */
+    public function test_a_sentence_is_right_in_every_order_its_parts_allow(): void
+    {
+        $o = \App\Arcade\SentenceOrder::class;
+        $parts = $o::chunks(['আমি', 'রোজ', 'স্কুলে', 'যাই']);
+        $this->assertSame('আমি|রোজ|স্কুলে|যাই', $o::pack($parts));
+        foreach (['আমি রোজ স্কুলে যাই', 'রোজ আমি স্কুলে যাই', 'স্কুলে আমি রোজ যাই'] as $ok) {
+            $this->assertTrue($o::accepts($parts, explode(' ', $ok)), $ok);
+        }
+        $this->assertFalse($o::accepts($parts, explode(' ', 'যাই আমি রোজ স্কুলে')), 'the verb closes the sentence');
+
+        // words that belong together stay together
+        $this->assertSame('বইটা|টেবিলের উপর|আছে', $o::pack($o::chunks(['বইটা', 'টেবিলের', 'উপর', 'আছে'])));
+        $this->assertSame('বাগানে|লাল গোলাপ|ফুটেছে', $o::pack($o::chunks(['বাগানে', 'লাল', 'গোলাপ', 'ফুটেছে'])));
+        $this->assertSame('বৃষ্টিতে|রাস্তা|ভিজে গেছে', $o::pack($o::chunks(['বৃষ্টিতে', 'রাস্তা', 'ভিজে', 'গেছে'])));
+        $red = $o::chunks(['বাগানে', 'লাল', 'গোলাপ', 'ফুটেছে']);
+        $this->assertTrue($o::accepts($red, ['লাল', 'গোলাপ', 'বাগানে', 'ফুটেছে']));
+        $this->assertFalse($o::accepts($red, ['গোলাপ', 'বাগানে', 'লাল', 'ফুটেছে']));
+
+        // what the rule cannot serve is left out: a question, two clauses, a joining word, a call after the verb
+        foreach (['তুমি কি চা খাবে', 'হাত ধুয়ে খেতে বসো', 'ভাই আর আমি একসঙ্গে স্কুলে যাই', 'মা আমাকে ডাকছেন এখন', 'সন্ধ্যা নামলে পাখিরা বাসায় ফেরে', 'মা বললেন আগে দুধটা খেয়ে নাও'] as $out) {
+            $this->assertNull($o::chunks(explode(' ', $out)), $out);
+        }
+
+        // every sentence that is played: its stored order is right, and so is every order of the parts before the last;
+        // the browser's reading (bakyo-sajao.js: read) agrees with the server's on each of them
+        $cases = [];
+        foreach ($this->content('sentences-bn') as $rows) {
+            foreach ($rows as [, $words]) {
+                if (! ($parts = $o::chunks($words))) {
+                    continue;
+                }
+                $this->assertSame($words, array_merge(...$parts));
+                $this->assertTrue($o::accepts($parts, $words), implode(' ', $words));
+                $head = array_slice($parts, 0, -1);
+                $turned = array_merge(...array_reverse($head), ...[end($parts)]);
+                $this->assertTrue($o::accepts($parts, $turned), implode(' ', $turned));
+                $front = array_merge(end($parts), ...$head);
+                $cases[] = [$o::pack($parts), [[$words, true], [$turned, true], [$front, $o::accepts($parts, $front)]]];
+            }
+        }
+        $this->assertGreaterThanOrEqual(300, count($cases));
+        $file = tempnam(sys_get_temp_dir(), 'bs').'.json';
+        file_put_contents($file, json_encode($cases, JSON_UNESCAPED_UNICODE));
+        $js = 'import { readFileSync } from "node:fs"; let g; globalThis.hpArcade = { mount: (s, d) => { g = d; } };'
+            .'await import('.json_encode('file://'.resource_path('js/arcade/games/bakyo-sajao.js')).');'
+            .'let bad = 0; for (const [p, rows] of JSON.parse(readFileSync('.json_encode($file).', "utf8"))) { const parts = p.split("|").map((c) => c.split(" "));'
+            .' for (const [line, ok] of rows) if (g.read(parts, line).ok !== ok) { bad++; console.log(p, line.join(" "), ok); } } console.log("bad " + bad);';
+        $run = new \Symfony\Component\Process\Process(['node', '--input-type=module', '-e', $js]);
+        $run->run();
+        @unlink($file);
+        $this->assertTrue($run->isSuccessful(), $run->getErrorOutput());
+        $this->assertStringContainsString('bad 0', $run->getOutput(), $run->getOutput());
     }
 
     public function test_every_ladder_is_solvable_in_exactly_the_steps_it_says(): void

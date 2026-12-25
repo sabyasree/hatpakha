@@ -94,6 +94,8 @@ return [
     // no 'ready' key at all while the magazine has too few pieces: the game is then a planned one, like any without a file
     ...($enough($pool()) ? ['ready' => true] : []),
     'fun' => null,   // PLAN 3 (9): the play-tester's mark (1-5) goes here; 4 or more keeps the game live
+    // D496: no round in পাঁচমিশালি: a short round would ask today's own questions and give the day away before it is played
+    'short' => false,
     'since' => '2026-12-25',
     'how' => [
         'হাতপাখায় প্রকাশিত একটা লেখার শিরোনাম বা প্রথম লাইন দেখানো হবে। নিচের নামগুলো থেকে লেখককে বেছে নিন।',

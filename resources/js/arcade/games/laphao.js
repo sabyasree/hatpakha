@@ -22,7 +22,8 @@ hpArcade.mount('laphao', (() => {
         stage.append(el('div', { class: 'lf' }, [cv, hint]));
 
         const rnd = ctx.random();
-        const S = cv.hp = { y: 0, vy: 0, air: false, hold: false, score: 0, clock: 0, things: [], carrots: [], started: false, over: false };
+        const S = { y: 0, vy: 0, air: false, hold: false, score: 0, clock: 0, things: [], carrots: [], started: false, over: false };
+        if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let held = 0, buffer = 0, scroll = 0, nextAt = 300, puffs = [], dust = [], squash = 0, shake = 0, said = 0, bestSaid = false, nearSaid = false, tumble = 0;
         const best = ctx.best();
         const hit = ctx.milestones([10, 25, 50, 100, 200, 400]);

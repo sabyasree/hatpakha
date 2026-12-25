@@ -90,6 +90,8 @@ $make = function (string $day, string $level, int $seed): array {
 return [
     'ready' => true,
     'fun' => null,   // PLAN 3 (9): the play-tester's mark (1-5) goes here; 4 or more keeps the game live
+    // D496: no round in পাঁচমিশালি: a short round would ask today's own questions and give the day away before it is played
+    'short' => false,
     'since' => '2026-12-25',
     'how' => [
         'দুটো ঘটনা দেখানো হবে। যেটা আগে ঘটেছিল, সেটায় টোকা দিন। উত্তর দিলেই দুটোরই সাল আর ক\'বছরের ফারাক, তা দেখা যাবে।',

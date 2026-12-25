@@ -55,7 +55,8 @@ hpArcade.mount('belun-phatao', (() => {
         sky.append(hint, bar || '');
         stage.append(el('div', { class: 'bp' }, [rule, sky]));
 
-        const S = sky.hp = { drops: [], rule: 0, score: 0, clock: 0, slips: 0, streak: 0, popped: 0, started: false, over: false, good: (d) => d.good };
+        const S = { drops: [], rule: 0, score: 0, clock: 0, slips: 0, streak: 0, popped: 0, started: false, over: false, good: (d) => d.good };
+        if (ctx.test) sky.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let size = [sky.clientWidth || 330, sky.clientHeight || 410], wait = .3, bestSaid = false, nearSaid = false, ruleAt = 0, rights = 0;
         ctx.on(window, 'resize', () => { size = [sky.clientWidth, sky.clientHeight]; });
         const best = ctx.best();

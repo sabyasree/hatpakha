@@ -38,17 +38,29 @@ class ArcadeController extends Controller
         $five = ArcadeDaily::mix();
         abort_if(! $five, 404);
         $day = ArcadeScores::day();
-        $rounds = [];
-        foreach ($five as $i => $o) {
-            $level = Arcade::levels($o)[0];
-            $rounds[] = ['slug' => $o['slug'], 'name' => $o['bn'], 'lang' => Arcade::pageLang($o), 'level' => $level,
-                'seed' => ArcadeDeal::seed($o['slug'], $level, $day) ^ ($i + 1), 'data' => self::data($o, $day)[$level] ?? null];
-        }
+        $rounds = array_map(fn ($o, $i) => self::mixRound($o, $i, $day), $five, array_keys($five));
         $g = ArcadeDaily::mixGame();
         $g['how'] = ['পাঁচটা খেলার পাঁচটা ছোট দান পর পর আসবে: আজ '.implode(', ', array_column($five, 'bn')).'।', 'প্রতি দানে ১০০ পর্যন্ত পয়েন্ট; পাঁচটা মিলিয়ে ৫০০।',
             'দিনের প্রথম ফলটাই সপ্তাহের তালিকায় ওঠে; পরের বার খেললে তা অনুশীলন।'];
 
         return $this->page($request, $g, ['mix' => $rounds]);
+    }
+
+    /**
+     * One short round of the mix: the game, its easiest level, the round's seed and its data. A daily game's short
+     * round never gets today's puzzle (that would give the day's answer away before it is played): it gets one stage
+     * of the game's পথ, a different one each day, the same for everyone.
+     */
+    public static function mixRound(array $o, int $i, string $day): array
+    {
+        $level = Arcade::levels($o)[0];
+        $data = self::data($o, $day)[$level] ?? null;
+        if ($o['kind'] === 'daily' && ($stages = self::stages($o)[$level] ?? [])) {
+            $data = $stages[ArcadeDaily::dayNumber($day) % count($stages)];
+        }
+
+        return ['slug' => $o['slug'], 'name' => $o['bn'], 'lang' => Arcade::pageLang($o), 'level' => $level,
+            'seed' => ArcadeDeal::seed($o['slug'], $level, $day) ^ ($i + 1), 'data' => $data];
     }
 
     /** The games a score may be sent for: the tiles, and the mix on a day it can be played. */
@@ -137,7 +149,8 @@ class ArcadeController extends Controller
             return [];
         }
 
-        return Cache::remember('hp.arcade.data.'.$g['slug'].'.'.$day, 90000, function () use ($g, $day) {
+        // the detail file's own time is in the key: a changed game never plays yesterday's shape of data
+        return Cache::remember('hp.arcade.data.'.$g['slug'].'.'.$day.'.'.(int) @filemtime(Arcade::detailPath($g['slug'])), 90000, function () use ($g, $day) {
             $out = [];
             foreach (Arcade::levels($g) as $level) {
                 $out[$level] = ($g['data'])($day, $level);

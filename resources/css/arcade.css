@@ -315,3 +315,6 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-arc-special .hp-arc-tile { width: 3.4rem; height: 3.4rem; font-size: 1.1rem; border-radius: .9rem; }
 /* PLAN 5: room kept for lines that wrap differently once the web font arrives, so nothing below them jumps (CLS) */
 @media (max-width: 639px) { .hp-arc-hero > .font-hand { min-height: 4rem; } .hp-arc-hero-n { min-height: 2.85rem; } .hp-stage-week { min-height: 3.3rem; } .hp-stage-podium { min-height: 17.5rem; } .hp-stage-note { min-height: 4rem; } .hp-stage-name { min-height: 2.4em; } .hp-stage-podium .is-1 .hp-stage-name { min-height: calc(2.4em + .3rem); } }
+/* পাঁচমিশালি: "give this round up", under the stage (on the page's light ground) */
+.hp-arc-skip { text-align: end; }
+.hp-arc-skip .hp-arc-link { color: var(--color-sky-night); }

@@ -47,7 +47,8 @@ hpArcade.mount('okkhor-brishti', (() => {
         sky.append(hint, bar || '');
         stage.append(el('div', { class: 'ob' }, [el('div', { class: 'ob-top' }, [el('div', { class: 'ob-call' }, [el('span', { text: t('ধরুন', 'Catch') }), coin]), el('div', { class: 'ob-side' }, [lives, mult])]), sky]));
 
-        const S = sky.hp = { drops: [], target: '', score: 0, clock: 0, slips: 0, streak: 0, caught: 0, started: false, over: false };
+        const S = { drops: [], target: '', score: 0, clock: 0, slips: 0, streak: 0, caught: 0, started: false, over: false };
+        if (ctx.test) sky.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let size = [sky.clientWidth || 330, sky.clientHeight || 430], wait = .2, recent = [], said = 0, bestSaid = false, nearSaid = false;
         ctx.on(window, 'resize', () => { size = [sky.clientWidth, sky.clientHeight]; });
         const best = ctx.best();

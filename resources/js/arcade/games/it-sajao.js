@@ -25,7 +25,8 @@ hpArcade.mount('it-sajao', (() => {
         stage.append(el('div', { class: 'is' }, [cv, hint]));
 
         const rnd = ctx.random();
-        const S = cv.hp = { x: W / 2, bw: 72, balls: [], bricks: [], caps: [], lives: 3, score: 0, clock: 0, level: 0, left: 0, started: false, over: false };
+        const S = { x: W / 2, bw: 72, balls: [], bricks: [], caps: [], lives: 3, score: 0, clock: 0, level: 0, left: 0, started: false, over: false };
+        if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let target = W / 2, dir = 0, combo = 0, puffs = [], sparks = [], wide = 0, narrow = 0, idle = 0, shake = 0, said = 0, bestSaid = false, nearSaid = false, serveIn = 0, flash = 0;
         const best = ctx.best();
         const hit = ctx.milestones([50, 100, 250, 500, 1000, 2000]);

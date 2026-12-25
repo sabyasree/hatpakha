@@ -1,12 +1,28 @@
 /* D494: বাক্য সাজাও (Sentence Order). The words of a sentence lie shuffled; tap them in order to build the line. The
    line checks itself when it is full: right → points (double on the first try); wrong → the words in the right place
    stay, the rest go back, three seconds are lost. Endless, against the clock; sentences grow from four words to
-   seven (said on the page). Only the stored order counts. The sentences are the day's part of the checked list
-   (database/arcade/bakyo-sajao.php); none returns until the day's part is used up. */
+   seven (said on the page). The sentences are the day's part of the checked list (database/arcade/bakyo-sajao.php);
+   none returns until the day's part is used up.
+
+   D496: a correct Bengali order is never marked wrong. A sentence comes as its parts ("আমি|রোজ|স্কুলে যাই"): the parts
+   before the closing one may stand in any order, the closing part stays last (App\Arcade\SentenceOrder). */
+
+// How far a line is right: `lead` words from the left that are whole parts, `tail` when the closing part closes it.
+const read = (parts, said) => {
+    const rest = parts.slice(0, -1).sort((a, b) => b.length - a.length), last = parts[parts.length - 1], body = said.length - last.length;
+    let lead = 0;
+    for (;;) {
+        const i = rest.findIndex((c) => c && lead + c.length <= body && c.every((w, k) => said[lead + k] === w));
+        if (i < 0) break;
+        lead += rest[i].length; rest[i] = null;
+    }
+    const tail = last.every((w, k) => said[body + k] === w);
+    return { lead, tail, ok: tail && lead === body };
+};
 
 const game = (short) => function (stage, ctx) {
     const { t, el, digits } = ctx;
-    const lists = (ctx.data?.lists || []).map((rows) => rows.map((s) => s.split(' ')));
+    const lists = (ctx.data?.lists || []).map((rows) => rows.map((s) => s.split('|').map((c) => c.split(' '))));
     const bags = lists.map((list, i) => ctx.bag('s' + i, list.length));
     const rnd = ctx.random();
     const FULL = short ? 50 : 60;
@@ -34,10 +50,10 @@ const game = (short) => function (stage, ctx) {
     `);
 
     let left = FULL, shownSecs = -1, score = 0, done = 0, firsts = 0, lock = false, over = false, started = false;
-    let words = [], line = [], tiles = [], tries = 0;
+    let words = [], parts = [], line = [], tiles = [], tries = 0;
     const secsEl = el('span', { class: 'bs-secs' }), barI = el('i'), bar = el('div', { class: 'bs-bar', 'aria-hidden': 'true' }, [barI]), nEl = el('span', { class: 'bs-n' });
     const lineEl = el('div', { class: 'bs-line', 'aria-label': t('আপনার বাক্য', 'Your sentence') }), tray = el('div', { class: 'bs-tray' }), msg = el('p', { class: 'bs-msg', role: 'status' });
-    stage.append(el('div', { class: 'bs' }, [el('div', { class: 'bs-top' }, [secsEl, bar, nEl]), el('p', { class: 'bs-q', text: t('শব্দগুলো পরপর টিপে বাক্যটা সাজান', 'Tap the words in order to build the sentence') }), lineEl, msg, tray]));
+    stage.append(el('div', { class: 'bs' }, [el('div', { class: 'bs-top' }, [secsEl, bar, nEl]), el('p', { class: 'bs-q', text: t('শব্দগুলো পরপর টিপে বাক্য সাজান · ক্রিয়াপদ শেষে', 'Tap the words in order · the verb comes last') }), lineEl, msg, tray]));
     const hit = ctx.milestones([100, 250, 500, 1000, 2000]);
 
     const hud = () => {
@@ -58,17 +74,21 @@ const game = (short) => function (stage, ctx) {
     function next() {
         if (over) return;
         const tier = done < 4 ? 0 : done < 9 ? 1 : 2;
-        if (done === 3) ctx.toast(t('এবার প্রথম শব্দটাও আপনার', 'Now the first word is yours too'));
+        if (done === 3) ctx.toast(t('এবার শেষ কথাটাও আপনার', 'Now the last part is yours too'));
         if (done === 4) ctx.toast(t('এবার পাঁচ শব্দের বাক্য', 'Five-word sentences now'));
         if (done === 9) ctx.toast(t('এবার আরও লম্বা বাক্য', 'Longer sentences now'));
-        words = (lists[tier]?.length ? lists[tier] : lists[0])[bags[lists[tier]?.length ? tier : 0]()];
+        parts = (lists[tier]?.length ? lists[tier] : lists[0])[bags[lists[tier]?.length ? tier : 0]()];
+        words = parts.flat();
         tries = 0; lock = false;
         let order = rnd.shuffle(words.map((w, i) => i));
-        if (order.every((v, i) => v === i)) order = [...order.slice(1), order[0]];      // never dealt already in order
+        if (read(parts, order.map((i) => words[i])).ok) order = [...order.slice(1), order[0]];      // never dealt already in order
         tiles = order.map((i) => ({ w: words[i], used: false, fixed: false, btn: null }));
         tiles.forEach((tile) => { tile.btn = el('button', { type: 'button', class: 'hp-arc-k' + (ctx.reduced ? '' : ' hp-arc-pop'), lang: 'bn', text: tile.w, onclick: () => place(tile) }); });
         line = words.map(() => null);
-        if (done < 3) { const first = tiles.find((tile) => tile.w === words[0]); first.used = true; first.fixed = true; line[0] = first; }
+        if (done < 3) parts[parts.length - 1].forEach((w, k) => {      // the closing part is laid for the first three: it shows the rule
+            const tile = tiles.find((x) => x.w === w && !x.used);
+            tile.used = true; tile.fixed = true; line[words.length - parts[parts.length - 1].length + k] = tile;
+        });
         tray.replaceChildren(...tiles.filter((tile) => !tile.fixed).map((tile) => tile.btn));
         msg.textContent = '';
         draw(); hud();
@@ -93,7 +113,9 @@ const game = (short) => function (stage, ctx) {
     }
     function check() {
         tries++;
-        if (line.every((tile, i) => tile.w === words[i])) {
+        const got = read(parts, line.map((tile) => tile.w));
+        if (got.ok) {
+            words = line.map((tile) => tile.w);
             lock = true;
             const first = tries === 1, pts = words.length * 5 * (first ? 2 : 1);
             score += pts; done++; if (first) firsts++;
@@ -106,7 +128,8 @@ const game = (short) => function (stage, ctx) {
         }
         left -= 3;
         let kept = 0;
-        line.forEach((tile, i) => { if (tile.w === words[i]) { tile.fixed = true; kept++; } else { tile.used = false; line[i] = null; } });
+        const body = words.length - parts[parts.length - 1].length;
+        line.forEach((tile, i) => { if (i < got.lead || (got.tail && i >= body)) { tile.fixed = true; kept++; } else if (!tile.fixed) { tile.used = false; line[i] = null; } });
         draw();
         if (!ctx.reduced) { lineEl.classList.remove('hp-arc-shake'); void lineEl.offsetWidth; lineEl.classList.add('hp-arc-shake'); }
         msg.textContent = t(digits(kept) + 'টা শব্দ ঠিক জায়গায় · −' + digits(3) + ' সেকেন্ড', kept + ' words in place · −3 seconds');
@@ -135,4 +158,4 @@ const game = (short) => function (stage, ctx) {
     return {};
 };
 
-hpArcade.mount('bakyo-sajao', { init: game(false), short: game(true) });
+hpArcade.mount('bakyo-sajao', { init: game(false), short: game(true), read });

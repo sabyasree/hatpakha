@@ -42,7 +42,8 @@ hpArcade.mount('dhaker-taal', (() => {
         stage.append(el('div', { class: 'dt' }, [cv, el('div', { class: 'dt-pads' }, pads)]));
 
         const rnd = ctx.random();
-        const S = cv.hp = { notes: [], time: 0, score: 0, power: 70, run: 0, top: 0, hits: 0, exact: 0, started: false, over: false, HIT, LEAD };
+        const S = { notes: [], time: 0, score: 0, power: 70, run: 0, top: 0, hits: 0, exact: 0, started: false, over: false, HIT, LEAD };
+        if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let barAt = 2, barNo = 0, frameAt = performance.now(), marks = [[], []], glow = [0, 0], said = 0, bestSaid = false, nearSaid = false, lastBar = '', beats = [];
         const best = ctx.best();
         const hit = ctx.milestones([50, 100, 250, 500, 1000, 2000, 4000]);

@@ -222,7 +222,9 @@ class ArcadePlatformTest extends TestCase
         $this->get('/khela/'.ArcadeDaily::MIX.'/')->assertNotFound();
         $this->get('/khela/aaj/')->assertOk()->assertDontSee('data-arc-mix', false);
         // a game offers one by exporting short() in its file: found by reading the file, never by guessing
-        $real = array_filter(Arcade::playable(), fn ($g) => is_file(Arcade::scriptPath($g['slug'])) && preg_match('/\bshort\s*(?:\(|:\s*(?:function\b|\(|async\b))/', (string) file_get_contents(Arcade::scriptPath($g['slug']))));
+        // (D496: in whatever way the file writes it, "short(stage, ctx) {", "short: play(8)" or a bare "short"; a detail file may still say 'short' => false)
+        $real = array_filter(Arcade::playable(), fn ($g) => is_file(Arcade::scriptPath($g['slug'])) && ArcadeDaily::exportsShort((string) file_get_contents(Arcade::scriptPath($g['slug'])))
+            && ((require Arcade::detailPath($g['slug']))['short'] ?? true) !== false);
         Arcade::$detailUsing = null;
         Arcade::flush();
         Cache::flush();

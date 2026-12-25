@@ -216,7 +216,30 @@ final class ArcadeDeal
             }
         }
         rescue(fn () => self::noteClassics($day), null, true);
+        self::warm($day);
 
         return $n;
+    }
+
+    /**
+     * D496: nothing is made on a reader's visit that can be made before it. Every game's পথ of stages (kept for ever,
+     * but a release clears the cache; ধাপে ধাপে's list takes about 2.5 seconds to make) and every game's data for
+     * the day. Run by the deploy before the site comes back up (`hatpakha:arcade-warm`) and by the nightly dealing.
+     * What is already kept costs one cache read. @return array{0:int,1:int} stage lists, day's data
+     */
+    public static function warm(?string $day = null): array
+    {
+        $day ??= ArcadeScores::day();
+        $stages = $days = 0;
+        foreach (Arcade::playable() as $g) {
+            if (is_callable($g['stages'] ?? null)) {
+                $stages += rescue(fn () => \App\Http\Controllers\ArcadeController::stages($g), null, true) ? 1 : 0;
+            }
+            if (is_callable($g['data'] ?? null)) {
+                $days += rescue(fn () => \App\Http\Controllers\ArcadeController::data($g, $day), null, true) !== null ? 1 : 0;
+            }
+        }
+
+        return [$stages, $days];
     }
 }

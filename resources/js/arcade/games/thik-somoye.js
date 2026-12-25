@@ -25,7 +25,8 @@ hpArcade.mount('thik-somoye', (() => {
         stage.append(el('div', { class: 'ts' }, [cv, stop]));
 
         const rnd = ctx.random();
-        const S = cv.hp = { a: 0, m: .5, hw: .11, star: null, score: 0, clock: 0, hits: 0, misses: 0, run: 0, exact: 0, frozen: 0, started: false, over: false };
+        const S = { a: 0, m: .5, hw: .11, star: null, score: 0, clock: 0, hits: 0, misses: 0, run: 0, exact: 0, frozen: 0, started: false, over: false };
+        if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let phase = 0, base = .5, sweeps = 0, word = null, flash = 0, shake = 0, said = 0, bestSaid = false, nearSaid = false, lastA = 0;
         const best = ctx.best();
         const hit = ctx.milestones([25, 50, 100, 200, 400, 800]);

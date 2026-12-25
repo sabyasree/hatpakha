@@ -6,11 +6,10 @@
    "খেলা": a run of five ladders for points. "পথ": sixty numbered ladders a level, with stars. */
 
 let graph = null;      // built once a page: { set, buckets, letters }
-const build = (clusters) => {
+const build = (clusters, shared) => {
     if (graph) return graph;
-    let words = '';
-    // the words travel once, with the first level's data: read from the page, because a পথ stage carries only its own puzzle
-    try { words = Object.values(JSON.parse(document.getElementById('hp-arcade').dataset.arcade).data || {}).map((d) => d.words).find(Boolean) || ''; } catch (e) { /* no words: the game says so */ }
+    // the words travel once, with the first level's data: ctx.shared holds the day's data of every level in every mode
+    const words = Object.values(shared || {}).map((d) => d && d.words).find(Boolean) || '';
     const letters = new Map(), buckets = new Map();
     words.split(' ').filter(Boolean).forEach((w) => {
         const cl = clusters(w);
@@ -22,7 +21,7 @@ const build = (clusters) => {
 
 const game = (short) => function (stage, ctx) {
     const { t, el, digits } = ctx;
-    const g = build(ctx.clusters);
+    const g = build(ctx.clusters, ctx.shared);
     const path = ctx.mode === 'path';
     const list = path ? [ctx.data] : ctx.data?.puzzles || [];
     const bag = path ? null : ctx.bag('p', list.length);

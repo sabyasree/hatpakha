@@ -23,7 +23,8 @@ hpArcade.mount('saper-khabar', (() => {
         stage.append(el('div', { class: 'sk' }, [cv, hint]));
 
         const rnd = ctx.random();
-        const S = cv.hp = { cells: [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }], dir: [1, 0], queue: [], food: null, sweet: null, frog: null, walls: [], score: 0, clock: 0, eaten: 0, started: false, over: false };
+        const S = { cells: [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }], dir: [1, 0], queue: [], food: null, sweet: null, frog: null, walls: [], score: 0, clock: 0, eaten: 0, started: false, over: false };
+        if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let acc = 0, tail = { x: 3, y: 9 }, grew = false, grace = false, flash = 0, puffs = [], sweetAt = 30, frogHop = 0, wallsAt = [60, 90, 150], said = 0, bestSaid = false, shake = 0;
         const best = ctx.best();
         const hit = ctx.milestones([10, 25, 50, 100, 150, 200]);

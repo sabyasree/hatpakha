@@ -22,7 +22,8 @@ hpArcade.mount('nouka-bao', (() => {
         stage.append(el('div', { class: 'nb' }, [cv, hint]));
 
         const rnd = ctx.random();
-        const S = cv.hp = { x: 180, d: 0, score: 0, clock: 0, lives: 3, items: [], started: false, over: false };
+        const S = { x: 180, d: 0, score: 0, clock: 0, lives: 3, items: [], started: false, over: false };
+        if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
         let target = 180, dir = 0, lean = 0, safe = 0, shake = 0, nextAt = 420, lotus = 0, puffs = [], rings = [], bankSaid = 0, said = 0, bestSaid = false, nearSaid = false, sink = 0, bonus = 0;
         const best = ctx.best();
         const hit = ctx.milestones([25, 50, 100, 200, 400, 800]);

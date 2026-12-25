@@ -54,7 +54,7 @@ const play = (rounds) => (stage, ctx) => {
     const rnd = ctx.random();
     const BG = { 1: 'var(--color-peach)', 2: 'var(--color-peach-light)', 5: 'var(--color-peach-deep)', 10: level === 'sohoj' ? 'var(--color-paper)' : 'var(--color-peach-light)', 20: 'var(--color-sky-tint)', 50: 'var(--color-sky-light)', 100: 'var(--color-paper)', 200: 'var(--color-peach)', 500: 'var(--color-pink)' };
     const rs = (n) => '₹' + digits(n);
-    let i = 0, q = null, plate = [], score = 0, neat = 0, over = false, busy = false;
+    let i = 0, q = null, plate = [], score = 0, neat = 0, over = false, busy = false, since = 0;
     const count = el('span'), tally = el('span');
     const ask = el('p', { class: 'tg-ask' });
     const goal = el('b');
@@ -84,6 +84,7 @@ const play = (rounds) => (stage, ctx) => {
     }
     function add(p) {
         if (over || busy) return;
+        if (!i && !plate.length && !score) since = performance.now();      // the first amount's seconds run from the first tap
         ctx.start();
         if (plate.length >= 14) { ctx.toast(t('অনেক টুকরো হয়ে গেল: বড় নোট নিন', 'That is a lot of pieces: use bigger ones')); return; }
         plate.push(p);
@@ -94,7 +95,8 @@ const play = (rounds) => (stage, ctx) => {
         if (sum > q.target) { ctx.sound('bad'); plateEl.classList.remove('hp-arc-shake'); void plateEl.offsetWidth; plateEl.classList.add('hp-arc-shake'); return; }
         if (sum !== q.target) return;
         busy = true;
-        const best = plate.length === q.min, gain = 10 + (best ? 5 : 0);
+        // D496: up to ten more for speed (one less a second), so that two careful players do not both stand at 150; never on the easy level, which has no clock
+        const best = plate.length === q.min, quick = level === 'sohoj' ? 0 : Math.max(0, 10 - Math.floor((performance.now() - since) / 1000)), gain = 10 + (best ? 5 : 0) + quick;
         score += gain; if (best) neat++;
         goal.textContent = rs(q.target);
         ctx.sound('good'); ctx.haptic(best ? [15, 30, 15] : 12);
@@ -107,7 +109,7 @@ const play = (rounds) => (stage, ctx) => {
         ctx.later(() => { busy = false; if (i >= rounds) return end(); next(); }, best ? 1100 : 1900);
     }
     function back() { if (over || busy || !plate.length) return; plate.pop(); ctx.sound('tap'); draw(); }
-    function next() { q = make(rnd, level, Math.round(i * 10 / rounds)); plate = []; draw(); if (i === Math.ceil(rounds * .3) || i === Math.ceil(rounds * .7)) ctx.toast(t('এবার অঙ্ক বড়!', 'Bigger amounts now!')); }
+    function next() { q = make(rnd, level, Math.round(i * 10 / rounds)); plate = []; since = performance.now(); draw(); if (i === Math.ceil(rounds * .3) || i === Math.ceil(rounds * .7)) ctx.toast(t('এবার অঙ্ক বড়!', 'Bigger amounts now!')); }
     function end() {
         over = true;
         const stars = neat >= rounds ? 3 : neat >= Math.ceil(rounds * .6) ? 2 : 1;

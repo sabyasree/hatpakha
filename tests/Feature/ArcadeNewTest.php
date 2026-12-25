@@ -173,4 +173,75 @@ class ArcadeNewTest extends TestCase
         $this->assertStringContainsString('/khela/ronger-dhara/', $html);
         $this->assertStringContainsString('/khela/ghori-melao/', $html);
     }
+
+    /** D496: the mix plays real short rounds, never the day's own puzzle, and only games that have one. */
+    public function test_the_mix_takes_only_games_with_a_short_round_and_never_spoils_the_day(): void
+    {
+        $short = array_filter(Arcade::ready(), fn ($g) => \App\Support\ArcadeDaily::hasShort($g));
+        $this->assertGreaterThanOrEqual(55, count($short));
+        foreach ($short as $slug => $g) {
+            $this->assertNotContains($g['group'], ['kids', 'versus'], $slug);
+        }
+        // the two whose short round would show the day's answers stay out
+        foreach (['age-pore', 'kar-lekha'] as $slug) {
+            $this->assertFalse((require Arcade::detailPath($slug))['short'], $slug);
+        }
+        // every way a game writes its short round is seen
+        foreach (["hpArcade.mount('x', { init: play(0), short: play(8), make });", "hpArcade.mount('x', {\n    init(stage, ctx) {},\n    // a quick one\n    short(stage, ctx) {},\n});", "hpArcade.mount('x', { init, short });"] as $js) {
+            $this->assertTrue(\App\Support\ArcadeDaily::exportsShort($js), $js);
+        }
+        $this->assertFalse(\App\Support\ArcadeDaily::exportsShort("hpArcade.mount('x', { init(stage, ctx) { const shortest = 1; } });"));
+        // a daily puzzle with stages gives the mix a stage, not today's puzzle
+        $g = Arcade::find('songkhya-pyramid');
+        $round = \App\Http\Controllers\ArcadeController::mixRound($g, 0, '2026-12-25');
+        $level = Arcade::levels($g)[0];
+        $this->assertNotNull($round['data']);
+        $this->assertContains($round['data'], \App\Http\Controllers\ArcadeController::stages($g)[$level]);
+        $this->assertNotSame(\App\Http\Controllers\ArcadeController::data($g, '2026-12-25')[$level] ?? null, $round['data']);
+        // the shell: a round that will not end is ended, and can be left
+        $shell = (string) file_get_contents(resource_path('js/arcade/shell.js'));
+        $this->assertStringContainsString('MIX_CAP', $shell);
+        $this->assertStringContainsString('.call(def, stage', $shell, 'a game that says this.init(...) works');
+    }
+
+    /** D496: nothing for testing is left on a player's page; the stage lists are made before the first visitor. */
+    public function test_no_debug_handle_reaches_players_and_the_lists_are_made_ahead(): void
+    {
+        foreach (glob(resource_path('js/arcade/games/*.js')) as $file) {
+            foreach (preg_split('/\R/', (string) file_get_contents($file)) as $n => $line) {
+                if (preg_match('/\b(cv|sky|canvas)\.hp\s*=/', $line)) {
+                    $this->assertStringContainsString('ctx.test', $line, basename($file).':'.($n + 1));
+                }
+            }
+        }
+        $this->assertStringContainsString('window.hpArcadeTest', (string) file_get_contents(resource_path('js/arcade/shell.js')));
+        $this->assertStringNotContainsString('hpArcadeTest', (string) file_get_contents(resource_path('views/arcade/play.blade.php')));
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->artisan('hatpakha:arcade-warm')->assertSuccessful();
+        [$stages, $days] = \App\Support\ArcadeDeal::warm('2026-12-25');
+        $this->assertGreaterThan(10, $stages);
+        $this->assertGreaterThan(10, $days);
+        $this->assertStringContainsString('hatpakha:arcade-warm', (string) file_get_contents(base_path('.github/workflows/deploy.yml')));
+    }
+
+    /** docs/SEO.md: every game page has its own title (60 letters at most, with the site's name) and its own description. */
+    public function test_every_game_page_has_its_own_short_title_and_description(): void
+    {
+        $titles = $descriptions = [];
+        foreach (Arcade::all() as $slug => $g) {
+            if ($g['classic']) {
+                continue;   // the ten older pages keep the titles they are found by
+            }
+            $title = Arcade::title($g).' | হাতপাখা';
+            $this->assertLessThanOrEqual(60, grapheme_strlen($title), $title);
+            $this->assertArrayNotHasKey($title, $titles, $slug.' and '.($titles[$title] ?? '').' share a title');
+            $titles[$title] = $slug;
+            $d = Arcade::description($g);
+            $this->assertGreaterThan(50, mb_strlen($d), $slug);
+            $this->assertArrayNotHasKey($d, $descriptions, $slug.' and '.($descriptions[$d] ?? '').' share a description');
+            $descriptions[$d] = $slug;
+        }
+        $page = $this->get('/khela/ghori-melao/')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>'.e(Arcade::title(Arcade::find('ghori-melao'))), $page);
+    }
 }
