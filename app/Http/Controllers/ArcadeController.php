@@ -6,6 +6,7 @@ use App\Seo\JsonLd;
 use App\Seo\Seo;
 use App\Support\Ads;
 use App\Support\Arcade;
+use App\Support\ArcadeDaily;
 use App\Support\ArcadeDeal;
 use App\Support\ArcadeScores;
 use App\Support\Bn;
@@ -23,6 +24,46 @@ class ArcadeController extends Controller
     {
         $g = Arcade::find($slug);
         abort_if(! $g || $g['classic'], 404);
+
+        return $this->page($request, $g);
+    }
+
+    /**
+     * D495: GET /khela/panchmishali/: পাঁচমিশালি, five short rounds from five ready games, the same five for everyone
+     * that day, with one combined score and its own weekly board. There is no such page until five games offer a
+     * short round.
+     */
+    public function mix(Request $request)
+    {
+        $five = ArcadeDaily::mix();
+        abort_if(! $five, 404);
+        $day = ArcadeScores::day();
+        $rounds = [];
+        foreach ($five as $i => $o) {
+            $level = Arcade::levels($o)[0];
+            $rounds[] = ['slug' => $o['slug'], 'name' => $o['bn'], 'lang' => Arcade::pageLang($o), 'level' => $level,
+                'seed' => ArcadeDeal::seed($o['slug'], $level, $day) ^ ($i + 1), 'data' => self::data($o, $day)[$level] ?? null];
+        }
+        $g = ArcadeDaily::mixGame();
+        $g['how'] = ['পাঁচটা খেলার পাঁচটা ছোট দান পর পর আসবে: আজ '.implode(', ', array_column($five, 'bn')).'।', 'প্রতি দানে ১০০ পর্যন্ত পয়েন্ট; পাঁচটা মিলিয়ে ৫০০।',
+            'দিনের প্রথম ফলটাই সপ্তাহের তালিকায় ওঠে; পরের বার খেললে তা অনুশীলন।'];
+
+        return $this->page($request, $g, ['mix' => $rounds]);
+    }
+
+    /** The games a score may be sent for: the tiles, and the mix on a day it can be played. */
+    private static function game(string $slug): ?array
+    {
+        if ($slug === ArcadeDaily::MIX) {
+            return ArcadeDaily::mix() ? ArcadeDaily::mixGame() : null;
+        }
+
+        return Arcade::find($slug);
+    }
+
+    private function page(Request $request, array $g, array $more = [])
+    {
+        $slug = $g['slug'];
         $me = $request->user();
         $lang = Arcade::pageLang($g);
         $en = $lang === 'en';
@@ -50,17 +91,27 @@ class ArcadeController extends Controller
             'dir' => $g['score']['dir'] ?? 'high', 'unit' => $g['score']['unit'] ?? ['পয়েন্ট', 'points'],
             'league' => array_combine($levels, array_map(fn ($l) => Arcade::leagueMax($g, $l), $levels)),
             'url' => $url, 'hub' => Url::to('/khela/aaj'), 'board' => Url::to('/khela/board'),
-            'next' => array_map(fn ($o) => ['name' => Arcade::name($o, $lang), 'url' => $o['url']], Arcade::next($g, 1)),
+            // the first is the shelf's next game; the browser may choose another from the player's own taste (PLAN 3, 6)
+            'next' => array_map(fn ($o) => ['name' => Arcade::name($o, $lang), 'url' => $o['url'], 'slug' => $o['slug'], 'group' => $o['group']], $more ? Arcade::next($g, 1) : Arcade::next($g, 8)),
+            'group' => $g['group'],
+            // a page from the shared cache: a browser that was signed in before asks for its own row here (PLAN 5)
+            'place' => Arcade::hasBoard($g) ? route('arcade.place', ['g' => $slug]) : null,
+            'start' => Arcade::hasBoard($g) ? route('arcade.start') : null, 'score' => Arcade::hasBoard($g) ? route('arcade.score') : null,
+            'special' => ! $g['kids'] && (ArcadeDaily::special($day)['slug'] ?? null) === $slug,   // আজকের বিশেষ: stars count double today
+            // "report this word or question": the word and the quiz games (never a children's game)
+            'report' => ! $more && ! $g['kids'] && in_array($g['group'], ArcadeDaily::REPORTS, true) ? route('arcade.report') : null,
             'count' => '/khela/arcade/count',
             'ads' => ['interstitial' => Ads::arcadeBreaks($g), 'rewarded' => Ads::arcadeRewards($g)],
             'push' => ! $g['kids'] && (bool) \App\Support\WebPush::publicKey(),
         ];
         if ($me && Arcade::hasBoard($g)) {
             // a signed-in player's page is never cached (D65), so the token and the bests may sit in it
-            $config += ['member' => true, 'csrf' => csrf_token(), 'start' => route('arcade.start'), 'score' => route('arcade.score'),
+            $config = ['member' => true, 'csrf' => csrf_token()] + $config + [
                 'bests' => array_map(fn ($b) => $b['best'], ArcadeScores::bests($me)[$slug] ?? []),
                 'doneToday' => ArcadeScores::today($me, $day)[$slug] ?? []];
         }
+
+        $config += $more;
 
         return view('arcade.play', ['g' => $g, 'me' => $me, 'lang' => $lang, 'en' => $en, 'name' => $name, 'config' => $config, 'board' => $board, 'qa' => $qa,
             'next' => Arcade::next($g, 3), 'levels' => $levels,
@@ -122,7 +173,7 @@ class ArcadeController extends Controller
     {
         $me = $request->user();
         abort_unless($me, 401);
-        $g = Arcade::find((string) $request->input('slug'));
+        $g = self::game((string) $request->input('slug'));
         $level = (string) $request->input('level', '');
         abort_if(! $g || ! Arcade::hasBoard($g) || $g['classic'] || ! Arcade::hasLevel($g, $level) || Arcade::locked($g, $me), 422);
         ArcadeScores::count($g['slug'], 'start');
@@ -138,7 +189,7 @@ class ArcadeController extends Controller
         $data = $request->validate(['token' => 'required|string|max:400', 'score' => 'required|integer|min:0|max:100000000',
             'quality' => 'nullable|numeric|min:0|max:1', 'won' => 'nullable|boolean', 'detail' => 'nullable|array|max:12', 'detail.*' => 'nullable|scalar']);
         $run = ArcadeScores::read($data['token']);
-        $g = $run ? Arcade::find((string) $run['s']) : null;
+        $g = $run ? self::game((string) $run['s']) : null;
         abort_if(! $run || ! $g || (int) $run['u'] !== $me->id || ! Arcade::hasLevel($g, (string) $run['l']), 422, 'token');
         $elapsed = now()->getTimestamp() - (int) $run['t'];
         abort_if($elapsed < 0 || $elapsed > ArcadeScores::TOKEN_SECONDS, 422, 'expired');
@@ -164,6 +215,61 @@ class ArcadeController extends Controller
             'streak' => $g['kind'] === 'daily' ? $streak['now'] : null,
             'board' => view('arcade.board-rows', ['board' => $board, 'g' => $g, 'lang' => $lang])->render(),
             'week' => WeeklyQuiz::week($day)]);
+    }
+
+    /** D495: POST /khela/arcade/stamp/: a signed-in player finished the day's three tasks: today's stamp on the month's card. */
+    public function stamp(Request $request)
+    {
+        return response()->json(['ok' => ArcadeDaily::stamp($request->user()), 'stamps' => ArcadeDaily::stamps($request->user())['days']]);
+    }
+
+    /** D495: POST /khela/arcade/welcomed/: the welcome strip was closed: it stays closed on this account's other devices too. */
+    public function welcomed(Request $request)
+    {
+        $me = $request->user();
+        if (! $me->arcade_welcomed_at) {
+            $me->forceFill(['arcade_welcomed_at' => now()])->saveQuietly();
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * D495: GET /khela/arcade/place/?g=slug: "your row" for a page that may have been served from the cache: a
+     * signed-in player's own place in a game's week (nothing about anyone else), and whether the welcome strip was
+     * closed. A guest gets an empty answer. Never cached.
+     */
+    public function place(Request $request)
+    {
+        $me = $request->user();
+        $out = ['in' => (bool) $me];
+        if ($me) {
+            $out['welcomed'] = (bool) $me->arcade_welcomed_at;
+            $g = self::game((string) $request->query('g', ''));
+            if ($g && Arcade::hasBoard($g)) {
+                $board = ArcadeScores::board($g, $me);
+                $mine = $board['mine'] ?? null;
+                $out['place'] = $mine ? ['rank' => $mine['rank'], 'score' => $mine['score'], 'say' => ArcadeScores::say($g, $mine['score']), 'gap' => $mine['gap'] ?? null, 'count' => $board['count']] : null;
+                $out['best'] = array_map(fn ($b) => $b['best'], ArcadeScores::bests($me)[$g['slug']] ?? []);
+            }
+        }
+
+        return response()->json($out)->header('Cache-Control', 'private, no-store');
+    }
+
+    /**
+     * D495 (PLAN 2, D4): POST /khela/arcade/report/: "this word or question is wrong", from the result sheet of a
+     * word or quiz game. Kept with the older games' reports (/desk → শব্দের অভিযোগ) for a person to look at.
+     */
+    public function report(Request $request)
+    {
+        $data = $request->validate(['slug' => ['required', 'string', 'max:40'], 'word' => ['required', 'string', 'max:60'],
+            'reason' => ['required', 'in:'.implode(',', array_keys(\App\Support\WordReports::REASONS))], 'note' => ['nullable', 'string', 'max:300']]);
+        $g = Arcade::find($data['slug']);
+        $ok = $g && ! $g['classic'] && $g['ready'] && ! $g['kids'] && in_array($g['group'], ArcadeDaily::REPORTS, true)
+            && \App\Support\WordReports::storeArcade($request, $g, $data['word'], $data['reason'], $data['note'] ?? null);
+
+        return response()->json(['ok' => $ok], $ok ? 200 : 422);
     }
 
     /**

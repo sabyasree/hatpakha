@@ -47,4 +47,34 @@ class ArcadeReminders
 
         return $sent;
     }
+
+    /**
+     * D495: the week's result, by e-mail, on Sunday morning. OFF until the owner turns it on in /desk → নিজে থেকে
+     * চলা কাজ (Handover::NOTES, `arcade_weekly`); while it is off this does nothing at all. To a player who scored
+     * in the week that just ended, has a verified address, has not switched letters off and has not hidden their
+     * name: their place and points in the league, nothing about anyone else. One letter a week at most (claimed
+     * before it is sent), each with the one-click stop link the site's other notes use.
+     */
+    public static function weekly(): int
+    {
+        if (! Handover::noteSince('arcade_weekly') || ! BulkMail::real()) {
+            return 0;
+        }
+        $week = WeeklyQuiz::week(now('Asia/Kolkata')->subDays(7));
+        $rows = array_values(array_filter(GameScores::ranking('sweek', $week), fn ($r) => ! $r['hidden']));
+        $users = \App\Models\User::whereIn('id', array_column($rows, 'user_id'))->get()->keyBy('id');
+        $sent = 0;
+        foreach ($rows as $i => $r) {
+            $u = $users[$r['user_id']] ?? null;
+            if (! $u || blank($u->email) || $u->mail_opt_out || $u->spam_reason || $u->game_blocked_at || $u->email_verified_at === null || $r['points'] < 1
+                || ! ComeBack::claim('arcade_week', $u->id, $week, ['place' => $i + 1])) {
+                continue;
+            }
+            $letter = new \App\Notifications\TemplateMail('arcade_week', ['{স্থান}' => Bn::num((string) ($i + 1)), '{পয়েন্ট}' => Bn::num(number_format($r['points'])),
+                '{জন}' => Bn::num((string) count($rows)), '{বন্ধের_লিংক}' => ComeBack::stopLine($u)], Url::to('/khela/board'));
+            $sent += (int) MailRetry::send(fn () => $u->notify($letter));
+        }
+
+        return $sent;
+    }
 }

@@ -92,7 +92,7 @@
                         && count(array_intersect_key($got, array_flip(GameScores::GROUPS[$key][1]))) < count(GameScores::GROUPS[$key][1]);
                 @endphp
                 <li>
-                    <a href="{{ $href }}" class="flex min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $isDone && ! $more ? 'bg-peach-light' : 'bg-white shadow-[4px_4px_0_#13212C]' }}">
+                    <a href="{{ $href }}" class="flex min-h-[8rem] sm:min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $isDone && ! $more ? 'bg-peach-light' : 'bg-white shadow-[4px_4px_0_#13212C]' }}">
                         <span class="flex flex-none gap-0.5 max-[359px]:[&>*:nth-child(n+2)]:hidden" aria-hidden="true">@foreach ($tiles as $t)<span class="flex h-11 w-10 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold {{ $loop->even ? '-rotate-3' : 'rotate-2' }}">{{ $t }}</span>@endforeach</span>
                         <span class="min-w-0 flex-1 leading-tight">
                             <span class="block font-display text-[22px] font-extrabold">{{ $name }}@if (in_array($key, ['banan', 'ekshobde', 'jal'], true) && $day < '2026-12-15') <span class="ms-1 rounded-full bg-red px-2 py-0.5 align-middle font-sans text-sm font-bold text-white">নতুন</span>@endif</span>
@@ -121,7 +121,7 @@
                         && count(array_intersect_key($got, array_flip(GameScores::GROUPS[$key][1]))) < count(GameScores::GROUPS[$key][1]);
                 @endphp
                 <li>
-                    <a href="{{ $href }}" class="flex min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $isDone && ! $more ? 'bg-peach-light' : 'bg-white shadow-[4px_4px_0_#13212C]' }}">
+                    <a href="{{ $href }}" class="flex min-h-[8rem] sm:min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $isDone && ! $more ? 'bg-peach-light' : 'bg-white shadow-[4px_4px_0_#13212C]' }}">
                         <span class="flex flex-none gap-0.5 max-[359px]:[&>*:nth-child(n+2)]:hidden" aria-hidden="true">@foreach ($tiles as $t)<span class="flex h-11 w-10 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold {{ $loop->even ? '-rotate-3' : 'rotate-2' }}">{{ $t }}</span>@endforeach</span>
                         <span class="min-w-0 flex-1 leading-tight">
                             <span class="block font-display text-[22px] font-extrabold">{{ $name }}@if (in_array($key, ['banan', 'ekshobde', 'jal'], true) && $day < '2026-12-15') <span class="ms-1 rounded-full bg-red px-2 py-0.5 align-middle font-sans text-sm font-bold text-white">নতুন</span>@endif</span>
@@ -139,7 +139,7 @@
             @endforeach
         </ul>
         {{-- D328: the weekly quiz, then playing with others --}}
-        <a href="{{ Url::to('/khela/quiz') }}" class="mt-3 flex min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $quizDone ? 'bg-peach-light' : 'bg-sky-tint shadow-[4px_4px_0_#13212C]' }}">
+        <a href="{{ Url::to('/khela/quiz') }}" class="mt-3 flex min-h-[8rem] sm:min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $quizDone ? 'bg-peach-light' : 'bg-sky-tint shadow-[4px_4px_0_#13212C]' }}">
             <span class="flex flex-none gap-0.5" aria-hidden="true"><span class="flex h-11 w-10 rotate-2 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold">কু</span><span class="flex h-11 w-10 -rotate-3 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold">ইজ</span></span>
             <span class="min-w-0 flex-1 leading-tight">
                 <span class="block font-display text-[22px] font-extrabold">পত্রিকা-কুইজ <span class="text-base font-bold text-red">সাপ্তাহিক</span>@if ($day < '2026-12-15') <span class="ms-1 rounded-full bg-red px-2 py-0.5 align-middle font-sans text-xs font-bold text-white">নতুন</span>@endif</span>
@@ -173,10 +173,14 @@
             {{-- D494: the new daily puzzles: one more way to a full day (each is worth 100 a day in the league, like every game) --}}
             <h2 class="mt-7 font-display text-xl font-extrabold">নতুন দৈনিক ধাঁধা <span class="text-base font-bold text-ink2">· রোজ একটা করে, সবার একই</span></h2>
             <div class="hp-arc-grid" data-arc-daily>
-                @foreach ($arcadeDaily as $arcGame)
+                {{-- D495: with many daily games, six a day here in turn (every one has its days); the rest one tap away --}}
+                @foreach (array_slice($arcadeDaily, 0, 6) as $arcGame)
                     @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
                 @endforeach
             </div>
+            @if (count($arcadeDaily) > 6)
+                <p class="mt-2"><a href="#shob-khela" class="inline-flex min-h-11 items-center font-bold text-sky-night underline" data-arc-show="rhythm:daily">সব {{ Bn::num((string) count($arcadeDaily)) }}টি নতুন দৈনিক ধাঁধা দেখুন →</a></p>
+            @endif
         @endif
         <p class="mt-3 rounded-2xl bg-white px-4 py-3 text-ink2"><b class="text-navy">পয়েন্টের নিয়ম:</b> প্রতিটি খেলায় দিনে ১০০ পর্যন্ত। দিনের সেরা তিনটে খেলা মিলে ৩০০। সপ্তাহে সেরা ছ'দিন গোনা হয়। যেগুলো ভালো লাগে, সেগুলোই খেলুন।</p>
 

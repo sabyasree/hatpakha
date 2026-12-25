@@ -120,6 +120,12 @@ final class PageSearch
                 $add($name, $line, Url::to($path), 2, $words, $en);
             }
         }
+        // D495: every game of the খেলাঘর that can be played, by its Bengali and its English name (a planned one is not found)
+        foreach (Arcade::ready() as $g) {
+            $group = Arcade::GROUPS[$g['group']];
+            $add(Arcade::name($g), Arcade::pitch($g), $g['url'], 1, $g['bn'].' '.$g['en'].' '.$group[0].' '.$group[1].' খেলা game', $g['lang'] === 'en');
+        }
+        $add('সেরাদের মঞ্চ', 'খেলার লিডারবোর্ড: সপ্তাহ, মাস ও বছরের সেরা, আর খেলা ধরে সেরা।', Url::to('/khela/board'), 1, 'সেরাদের তালিকা সেরা ফলক লিডারবোর্ড leaderboard champions board', false);
         foreach (Genres::links() as $slug => $name) {
             $add($name, 'এই ধরনের ধারাবাহিক আর গল্প, এক জায়গায়।', Genres::url($slug), 2, '', false);
         }

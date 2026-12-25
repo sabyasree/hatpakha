@@ -139,6 +139,22 @@ Logo palette only (`var(--color-…)`), white text only on red or navy.
 - **Play-test gate:** `ready` goes true only when someone other than the author has played ten rounds on a phone
   and marked `fun` 4 or 5 (`Arcade::FUN_MIN`).
 
+### The day's extras (D495, `App\Support\ArcadeDaily`)
+- **আজকের বিশেষ**: one ready game a day by date rotation (never a children's or two-player game). Its page gets
+  `cfg.special`; the shell doubles the stars gained that day. Nothing for a game to do.
+- **আজকের তিন কাজ** and the stamp card: the shell writes what was finished today in this browser (`hp.arc` → `log`)
+  and which shelves the player finishes (`taste`); the games home ticks the tasks from that. Children's games are
+  never written there.
+- **পাঁচমিশালি** (`/khela/panchmishali/`): opt in by exporting `short(stage, ctx)` beside `init`. A short round lasts
+  45-60 seconds, uses the same `ctx` (`ctx.mode === 'short'`, `ctx.data` is the day's data of the game's easiest
+  level, `ctx.rng()` is seeded for the day) and **must end with `ctx.finish({ score })` where score is 0 to 100**.
+  The mix shows by itself once five ready games export it.
+- **Report a word or question**: games on the word, English and quiz shelves get the control under the result by
+  themselves (`cfg.report`); reports wait in /desk → শব্দের অভিযোগ.
+- **The desk's warning**: a daily game that deals from a list names its size in the detail file,
+  `'pool' => fn (string $level) => <how many items>` (and `'per_day' => n` if it deals more than one a day);
+  `ArcadeDeal::low()` then tells /desk when under 60 days are left.
+
 ## 6. Speed (PLAN 5; `scripts/arcade-size.mjs` fails CI over budget)
 | | gzipped |
 |---|---|

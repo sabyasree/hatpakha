@@ -436,7 +436,7 @@ class GameController extends Controller
             // D494: the games home is the খেলাঘর (arcade): today's games on top, then every game on its shelf
             'playedToday' => \App\Support\ArcadeScores::startedToday(),
             'yours' => \App\Support\ArcadeScores::yours($me),
-            'arcadeDaily' => array_values(array_filter(\App\Support\Arcade::playable(), fn ($g) => $g['kind'] === 'daily' && ! $g['kids'])),
+            'arcadeDaily' => self::dailyInTurn(),
             'seo' => new Seo(
                 title: 'খেলাঘর: বাংলা ও ইংরেজি '.\App\Support\Bn::num((string) $count).'টি খেলা (Bengali Games)',
                 description: 'হাতপাখার খেলাঘর (Bangla khela): শব্দের খেলা, ধাঁধা, শব্দজব্দ, অঙ্কের ধাঁধা, কুইজ আর ঝটপট খেলা এক জায়গায়, বিনামূল্যে। রোজ নতুন ধাঁধা, রোজ ৩০০ পয়েন্ট পর্যন্ত, সপ্তাহের সেরাদের তালিকা।',
@@ -444,6 +444,15 @@ class GameController extends Controller
                 jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['খেলা', Url::to('/khela/aaj')]]),
                     JsonLd::listPage('হাতপাখার খেলাঘর: বাংলা ও ইংরেজি খেলা', Url::to('/khela/aaj'), 'হাতপাখার সব খেলা এক জায়গায়, বিনামূল্যে।', \App\Support\Arcade::listed(), 'bn')],
             )]);
+    }
+
+    /** D495: the new daily puzzles, turned by the day so that with many of them each has its days among the first six. */
+    private static function dailyInTurn(): array
+    {
+        $games = array_values(array_filter(\App\Support\Arcade::playable(), fn ($g) => $g['kind'] === 'daily' && ! $g['kids']));
+        $by = count($games) > 6 ? intdiv((int) strtotime(\App\Support\ArcadeScores::day().' UTC'), 86400) % count($games) : 0;
+
+        return array_merge(array_slice($games, $by), array_slice($games, 0, $by));
     }
 
     /** D201: three levels a day. মাঝারি keeps the old address; সহজ and কঠিন sit under it. */

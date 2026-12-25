@@ -175,6 +175,32 @@ final class ArcadeDeal
     }
 
     /**
+     * D495 (PLAN 2, D4): the lists that will run out: every ready daily game that names its list ('pool' in its file)
+     * and has fewer than WARN_DAYS days left at a level before an item would come back. For /desk → আজকের কাজ.
+     *
+     * @return list<array{slug:string,name:string,level:string,days:int}>
+     */
+    public static function low(): array
+    {
+        return Cache::remember('hp.arcade.low.'.ArcadeScores::day(), 3600, function () {
+            $out = [];
+            foreach (Arcade::playable() as $g) {
+                if ($g['kind'] !== 'daily' || ! is_callable($g['pool'] ?? null)) {
+                    continue;
+                }
+                foreach (Arcade::levels($g) as $level) {
+                    $days = self::daysLeft($g['slug'], $level, (int) $g['pool']($level), max(1, (int) ($g['per_day'] ?? 1)));
+                    if ($days < self::WARN_DAYS) {
+                        $out[] = ['slug' => $g['slug'], 'name' => $g['bn'], 'level' => $level, 'days' => $days];
+                    }
+                }
+            }
+
+            return $out;
+        });
+    }
+
+    /**
      * PLAN 5 (4): the day's dealing, done once by the scheduler just after midnight (routes/console.php) so that no
      * reader's page view has to do it: every daily game's puzzle for the day is dealt and kept, and the older games'
      * words go into the ledger. A page that is opened before this ran deals the same puzzle itself (it is seeded).

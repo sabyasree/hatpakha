@@ -64,10 +64,31 @@ final class WordReports
         return true;
     }
 
+    /** The mark of a report from a খেলাঘর game: the game's name is kept in front of the word ("পাখা-শব্দ: …"). */
+    public const ARCADE = 'arcade';
+
+    /**
+     * D495 (PLAN 2, D4): a report from one of the খেলাঘর's word or quiz games. Its lists are files in git, so nothing
+     * is changed by itself: the report waits in /desk → শব্দের অভিযোগ for a person (the hourly review leaves it).
+     */
+    public static function storeArcade(Request $r, array $game, string $word, string $reason, ?string $note): bool
+    {
+        $word = trim(preg_replace('/\s+/u', ' ', strip_tags($word)) ?? '');
+        if ($word === '') {
+            return false;
+        }
+        DB::table('word_reports')->insertOrIgnore([
+            'game' => self::ARCADE, 'word' => mb_substr($game['bn'].': '.$word, 0, 60), 'reason' => $reason, 'note' => filled($note) ? mb_substr(trim(strip_tags((string) $note)), 0, 300) : null,
+            'user_id' => $r->user()?->id, 'sender_hash' => Kolom::senderHash($r), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return true;
+    }
+
     /** Hourly: decide the reported entries and apply the decisions. Returns how many entries were decided. */
     public static function review(int $max = 15): int
     {
-        $groups = DB::table('word_reports')->where('status', 'new')->get()->groupBy(fn ($r) => $r->game.'|'.$r->word)->take($max);
+        $groups = DB::table('word_reports')->where('status', 'new')->where('game', '!=', self::ARCADE)->get()->groupBy(fn ($r) => $r->game.'|'.$r->word)->take($max);
         if ($groups->isEmpty()) {
             return 0;
         }

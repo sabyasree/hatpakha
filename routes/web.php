@@ -68,6 +68,11 @@ Route::post('/khela/score', [\App\Http\Controllers\GameController::class, 'score
 // a winner's own page, and LAST of every /khela/… address: a new game's page. A slug that is not a ready game is 404.
 Route::post('/khela/arcade/start', [\App\Http\Controllers\ArcadeController::class, 'start'])->middleware(['auth', 'throttle:40,1'])->name('arcade.start');
 Route::post('/khela/arcade/score', [\App\Http\Controllers\ArcadeController::class, 'score'])->middleware(['auth', 'throttle:40,1'])->name('arcade.score');
+Route::post('/khela/arcade/stamp', [\App\Http\Controllers\ArcadeController::class, 'stamp'])->middleware(['auth', 'throttle:12,1'])->name('arcade.stamp');   // D495: the day's three tasks done
+Route::post('/khela/arcade/welcomed', [\App\Http\Controllers\ArcadeController::class, 'welcomed'])->middleware(['auth', 'throttle:12,1'])->name('arcade.welcomed');
+Route::post('/khela/arcade/report', [\App\Http\Controllers\ArcadeController::class, 'report'])->middleware('throttle:6,1')->name('arcade.report');   // D495: a wrong word or question
+Route::get('/khela/arcade/place', [\App\Http\Controllers\ArcadeController::class, 'place'])->middleware('throttle:30,1')->name('arcade.place');
+Route::get('/khela/'.\App\Support\ArcadeDaily::MIX, [\App\Http\Controllers\ArcadeController::class, 'mix'])->name('arcade.mix');
 Route::get('/khela/bijoyi/{token}', [\App\Http\Controllers\ArcadeController::class, 'winner'])->where('token', '[tg][a-z0-9_\-]{1,110}')->name('arcade.winner');   // D495
 Route::post('/khela/bijoyi/{token}/picture', [\App\Http\Controllers\ArcadeController::class, 'winnerPicture'])->where('token', '[tg][a-z0-9_\-]{1,110}')->middleware(['auth', 'throttle:6,1'])->name('arcade.winner.picture');
 Route::get('/khela/{slug}', [\App\Http\Controllers\ArcadeController::class, 'play'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('arcade.play');

@@ -32,7 +32,7 @@ final class Arcade
 
     /** First path parts under /khela/ that belong to older pages or to the arcade's own addresses: never a game's slug. */
     public const RESERVED = ['aaj', 'dhadha', 'probad', 'shobdojobdo', 'board', 'banan', 'ek-shobde', 'akshorjal', 'quiz', 'lorai', 'purono',
-        'adda', 'region', 'dol', 'report', 'score', 'count', 'arcade', 'bijoyi', 'shobdo', 'uttor', 'kothin', 'sohoj'];
+        'adda', 'region', 'dol', 'report', 'score', 'count', 'arcade', 'bijoyi', 'panchmishali', 'shobdo', 'uttor', 'kothin', 'sohoj'];
 
     /** The shelves, in the order the hub shows them. key => [Bengali, English, the word a page title uses ("বাংলা … খেলা"), English kind]. */
     public const GROUPS = [
@@ -379,7 +379,7 @@ final class Arcade
     /** The most league points this level of this game gives in a day; 0 for a game that never feeds the league. */
     public static function leagueMax(array $g, string $level): int
     {
-        if ($g['classic'] || $g['kind'] !== 'daily' || $g['kids'] || ! self::hasLevel($g, $level)) {
+        if ($g['classic'] || $g['kind'] !== 'daily' || $g['kids'] || ($g['league'] ?? true) === false || ! self::hasLevel($g, $level)) {
             return 0;   // endless and two-player games never feed the league (PLAN 2, A3)
         }
         $levels = self::levels($g);

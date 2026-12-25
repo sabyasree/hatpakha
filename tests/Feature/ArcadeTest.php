@@ -363,7 +363,6 @@ class ArcadeTest extends TestCase
             $this->get($path)->assertOk();
             $log = DB::getQueryLog();
             DB::disableQueryLog();
-            file_put_contents('/tmp/claude-0/s/707051725716/scratchpad/arcade/q-'.$what.'.txt', implode("\n", array_column($log, 'query')));
             $this->assertLessThanOrEqual(8, count($log), 'a guest\'s '.$what.' ran '.count($log).' queries');
         }
     }

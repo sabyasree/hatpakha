@@ -24,6 +24,9 @@ final class ArcadeDaily
 
     public const MIX_ROUNDS = 5;
 
+    /** The shelves whose games show "report this word or question" under a result (PLAN 2, D4). */
+    public const REPORTS = ['word', 'english', 'quiz'];
+
     /** A whole number for a day, the same for everyone. */
     private static function dayNumber(string $day): int
     {
