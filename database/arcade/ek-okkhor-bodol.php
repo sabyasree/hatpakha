@@ -7,7 +7,7 @@
  * same number of অক্ষর and differ in exactly one; the puzzles are found by a breadth-first search over that graph, so
  * every puzzle has a way through and its fewest steps are known. Nothing is made up here.
  *
- * The browser gets the words that have a neighbour at all (about 900 of the 2,256): exactly the words a player can
+ * The browser gets the words that have a neighbour at all (about 2,750): exactly the words a player can
  * ever reach by one change, so "is this a word of the list" is answered in full without the whole list travelling.
  * The game itself: resources/js/arcade/games/ek-okkhor-bodol.js.
  */
@@ -22,6 +22,18 @@ $build = static function (): array {
         foreach ($rows as [$word]) {
             $tier[$word] = $level;
             $letters[$word] = \App\Support\WordGame::letters($word);
+        }
+    }
+    // D496 (after the play-test: "from দা+ড়ি only দাদা, দান, দাম; no দাগ, দাস, দাবি, দায়"): the short common words of the
+    // wider checked list (accept-bn.php, what is asked for only: no verb forms, no bookish words, no names) are rungs
+    // too. A puzzle still starts and ends on a word of words-bn.php.
+    $book = require database_path('content/arcade/accept-bn.php');
+    $names = array_flip($book['names']);
+    $tier = array_diff_key($tier, $names);
+    $letters = array_diff_key($letters, $names);
+    foreach ($book['target'] as $word) {
+        if (! isset($letters[$word]) && in_array(count($cl = \App\Support\WordGame::letters($word)), [2, 3], true)) {
+            $letters[$word] = $cl;
         }
     }
     $buckets = [];
@@ -45,24 +57,48 @@ $build = static function (): array {
         }
     }
     ksort($adj);
+    /*
+     * One search from a start word: how far every word is, and through which of the start's neighbours a shortest way
+     * to it goes (a string of bits, one a neighbour). Searched only for the starts that are tried, never all pairs.
+     */
     $far = static function (string $from) use ($adj): array {
+        static $memo = [];
+        if (isset($memo[$from])) {
+            return $memo[$from];
+        }
+        $first = array_keys($adj[$from]);
+        $bytes = intdiv(count($first) + 7, 8);
         $dist = [$from => 0];
+        $via = [$from => str_repeat("\0", $bytes)];
         $queue = [$from];
-        for ($i = 0; $i < count($queue); $i++) {
-            foreach ($adj[$queue[$i]] as $next => $_) {
-                if (! isset($dist[$next])) {
-                    $dist[$next] = $dist[$queue[$i]] + 1;
-                    $queue[] = $next;
+        foreach ($first as $i => $n) {
+            $dist[$n] = 1;
+            $via[$n] = str_repeat("\0", $bytes);
+            $via[$n][intdiv($i, 8)] = chr(1 << ($i % 8));
+            $queue[] = $n;
+        }
+        for ($i = 1; $i < count($queue); $i++) {
+            $u = $queue[$i];
+            if ($dist[$u] >= 5) {
+                break;      // no puzzle is longer than five steps
+            }
+            foreach ($adj[$u] as $v => $_) {
+                if (! isset($dist[$v])) {
+                    $dist[$v] = $dist[$u] + 1;
+                    $via[$v] = $via[$u];
+                    $queue[] = $v;
+                } elseif ($dist[$v] === $dist[$u] + 1) {
+                    $via[$v] |= $via[$u];
                 }
             }
         }
+        $ways = [];
+        foreach ($via as $w => $bits) {
+            $ways[$w] = array_sum(array_map(static fn (int $c): int => substr_count(decbin($c), '1'), unpack('C*', $bits) ?: []));
+        }
 
-        return $dist;
+        return $memo[$from] = [$dist, $ways];
     };
-    $all = [];
-    foreach (array_keys($adj) as $w) {
-        $all[$w] = $far($w);
-    }
     // what a level asks for: how many changes at the fewest, and how everyday the two end words are
     $rules = [
         'sohoj' => ['steps' => [2], 'tiers' => ['sohoj'], 'max' => 3, 'open' => 5],
@@ -71,7 +107,7 @@ $build = static function (): array {
     ];
     $puzzles = [];
     foreach ($rules as $level => $rule) {
-        $ok = static fn (string $w): bool => in_array($tier[$w], $rule['tiers'], true) && count($letters[$w]) <= $rule['max'];
+        $ok = static fn (string $w): bool => in_array($tier[$w] ?? '', $rule['tiers'], true) && count($letters[$w]) <= $rule['max'];
         // a start word with few neighbours makes a ladder that walks itself: there must be turnings to choose from
         $starts = array_values(array_filter(array_keys($adj), static fn (string $w): bool => $ok($w) && count($adj[$w]) >= $rule['open']));
         usort($starts, static fn (string $a, string $b): int => strcmp(sha1('eob|'.$level.'|'.$a), sha1('eob|'.$level.'|'.$b)));
@@ -84,11 +120,11 @@ $build = static function (): array {
                     break 2;
                 }
                 $ends = [];
-                $from = $all[$start];
+                [$from, $ways] = $far($start);
                 foreach ($from as $end => $d) {
                     // and at most half of the first steps may lie on a shortest way
                     if (in_array($d, $rule['steps'], true) && $ok($end) && count($adj[$end]) >= 3
-                        && 2 * count(array_filter(array_keys($adj[$start]), static fn (string $n): bool => ($all[$end][$n] ?? 99) === $d - 1)) <= count($adj[$start]) && ($asTarget[$end] ?? 0) < 2 && ! isset($list[$start.'|'.$end]) && ! isset($list[$end.'|'.$start])) {
+                        && 2 * $ways[$end] <= count($adj[$start]) && ($asTarget[$end] ?? 0) < 2 && ! isset($list[$start.'|'.$end]) && ! isset($list[$end.'|'.$start])) {
                         $ends[$end] = $d;
                     }
                 }
@@ -125,7 +161,7 @@ return [
     ],
     'qa' => [
         ['প্রতিটা ধাঁধার কি সত্যিই সমাধান আছে?', 'হ্যাঁ। কম্পিউটার আগে শব্দ-তালিকার সব শব্দের মধ্যে খুঁজে দেখে কোন শব্দ থেকে কোন শব্দে এক অক্ষর বদলে যাওয়া যায়, তারপর শুরু থেকে লক্ষ্য পর্যন্ত সবচেয়ে ছোট পথটা বার করে। পথ না থাকলে সেই জোড়া ধাঁধাই হয় না।'],
-        ['কোন শব্দগুলো ধরা হয়?', 'হাতপাখার যাচাই করা শব্দ-তালিকার ২,২৫৬টা চেনা বাংলা শব্দ। নাম বা বানানো শব্দ নেই। নিচে যে অক্ষরগুলো বেছে নিতে দেওয়া হয়, তার প্রতিটা বসালে ওই তালিকারই একটা শব্দ হয়; তাই ভুল শব্দ বানানোর ভয় নেই, ভাবতে হয় শুধু কোন পথে গেলে লক্ষ্যে পৌঁছনো যাবে।'],
+        ['কোন শব্দগুলো ধরা হয়?', 'হাতপাখার যাচাই করা শব্দ-তালিকার চেনা বাংলা শব্দ: ধাঁধার শুরু আর শেষের শব্দ ২,২৫৬টা শব্দের তালিকা থেকে, মাঝের ধাপে তার সঙ্গে আরও হাজার দুয়েক ছোট রোজকার শব্দ চলে (দাগ, দাস, দাবি, গতি, মতি, চুরি)। ক্রিয়াপদের রূপ (করল, যাব) ধরা হয় না। নাম বা বানানো শব্দ নেই। নিচে যে অক্ষরগুলো বেছে নিতে দেওয়া হয়, তার প্রতিটা বসালে ওই তালিকারই একটা শব্দ হয়; তাই ভুল শব্দ বানানোর ভয় নেই, ভাবতে হয় শুধু কোন পথে গেলে লক্ষ্যে পৌঁছনো যাবে।'],
         ['একই ধাঁধা কি বারবার আসে?', 'না। প্রতি ধাপে ৩৬০টা ধাঁধা: ষাটটা "পথ"-এ বাঁধা, বাকি তিনশোর একটা অংশ রোজ "খেলা"-য় আসে, আর সেই অংশের সবগুলো একবার করে না আসা পর্যন্ত কোনোটা ফেরে না।'],
     ],
     // five ladders, thirty points each at the very most

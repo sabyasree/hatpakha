@@ -23,7 +23,7 @@ const play = (stage, ctx, short) => {
         .kb-clock { position: relative; flex: 1; height: .9rem; overflow: hidden; border: 2px solid #fff; border-radius: 999px; background: var(--color-navy); }
         .kb-clock i { position: absolute; inset: 0; transform-origin: left; background: var(--color-peach); }
         .kb-clock.is-low i { background: var(--color-red); }
-        .kb-n { min-width: 2.6rem; text-align: end; color: var(--color-peach); font-variant-numeric: tabular-nums; }
+        .kb-n { min-width: 3rem; text-align: end; color: var(--color-peach); font-variant-numeric: tabular-nums; }
         .kb-msg { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
         .kb-word { display: flex; flex-wrap: wrap; min-height: 5rem; align-items: center; justify-content: center; gap: .3rem; }
         .kb-word span { display: flex; min-width: 3rem; height: 4rem; align-items: center; justify-content: center; border-radius: .8rem; padding: 0 .35rem; font-family: var(--font-serif); font-size: 2.1rem; font-weight: 700; line-height: 1; }
@@ -42,6 +42,7 @@ const play = (stage, ctx, short) => {
     `);
 
     let lives = 3, score = 0, done = 0, run = 0, bestRun = 0, over = false, started = false, busy = false, left = 0, full = 9;
+    const MARKS = [10, 22, 36];      // words for one, two, three stars: the third asks for a long clean run, not a perfect one
     let word = '', tiles = [], gaps = [], now = 0, opts = [], lastMiss = '';
 
     const livesBox = el('span', { class: 'kb-lives' });
@@ -60,7 +61,7 @@ const play = (stage, ctx, short) => {
         livesBox.setAttribute('aria-label', t('সুযোগ বাকি ' + digits(lives), lives + ' chances left'));
         bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / full)) + ')';
         clock.classList.toggle('is-low', started && left <= 2);
-        nBox.textContent = short ? digits(Math.max(0, Math.ceil(shortLeft))) : digits(done);
+        nBox.textContent = short ? digits(Math.max(0, Math.ceil(shortLeft))) : t(digits(done) + 'টা', done + ' done');      // words done, said as such: a bare number read as a second score
     };
     let shortLeft = 50;
     function deal() {
@@ -105,8 +106,11 @@ const play = (stage, ctx, short) => {
             score += gain;
             ctx.score(score); hit(score);
             let note = '';
-            if (run % 10 === 0 && lives < 3) { lives++; note = t(' · একটা সুযোগ ফেরত!', ' · a chance back!'); ctx.sound('win'); }
-            if ([10, 25, 45].includes(done)) ctx.toast('★'.repeat([10, 25, 45].indexOf(done) + 1) + ' ' + t(digits(done) + 'টা শব্দ!', done + ' words!'), 'is-good');
+            if (run % 10 === 0) {
+                if (lives < 3) { lives++; note = t(' · একটা সুযোগ ফেরত!', ' · a chance back!'); }
+                ctx.toast(t('নিখুঁত দশ!', 'A perfect ten!') + (note ? t(' একটা সুযোগ ফেরত', ' A chance back') : ''), 'is-good'); ctx.sound('win');
+            }
+            if (MARKS.includes(done)) ctx.toast('★'.repeat(MARKS.indexOf(done) + 1) + ' ' + t(digits(done) + 'টা শব্দ!', done + ' words!'), 'is-good');
             last.replaceChildren('✓ ', el('b', { text: word }), ' · +' + digits(gain) + note);
             ctx.announce(word);
             msg.textContent = done === 10 && !short ? t('এবার বাছাই একটা বেশি', 'One more choice from now') : done % 5 === 0 && secsFor() < 9 && secsFor() >= 4 && !short && done <= 25 ? t('এবার প্রতি শব্দে ' + digits(secsFor()) + ' সেকেন্ড', digits(secsFor()) + ' seconds a word now') : '';
@@ -131,10 +135,10 @@ const play = (stage, ctx, short) => {
         if (over) return;
         over = true; draw(); hud();
         msg.textContent = t('খেলা শেষ', 'Game over');
-        const stars = done >= 45 ? 3 : done >= 25 ? 2 : done >= 10 ? 1 : 0, to = done < 10 ? 10 - done : done < 25 ? 25 - done : done < 45 ? 45 - done : 0;
+        const stars = MARKS.filter((m) => done >= m).length, to = stars < 3 ? MARKS[stars] - done : 0;
         ctx.finish({
             score, won: done >= 10, stars, detail: { words: done, run: bestRun },
-            title: done >= 45 ? t('কারের কারিগর!', 'Master of the signs!') : done >= 10 ? t('বেশ বসালেন!', 'Well placed!') : t('এ বার এই পর্যন্ত', 'That is it this time'),
+            title: stars >= 3 ? t('কারের কারিগর!', 'Master of the signs!') : done >= 10 ? t('বেশ বসালেন!', 'Well placed!') : t('এ বার এই পর্যন্ত', 'That is it this time'),
             text: t(digits(done) + 'টা শব্দ পুরো করেছেন · টানা সবচেয়ে বেশি ' + digits(bestRun) + 'টা', done + ' words completed · best run ' + bestRun)
                 + (lastMiss ? t(' · শেষ শব্দটা ছিল "' + lastMiss + '"', ' · the last word was "' + lastMiss + '"') : '')
                 + (to ? t(' · আর ' + digits(to) + 'টায় ' + (stars ? 'আর একটা' : 'প্রথম') + ' তারা', ' · ' + to + ' more for the next star') : ''),

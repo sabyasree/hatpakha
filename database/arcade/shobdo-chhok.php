@@ -6,9 +6,12 @@
  *
  * The grid is made here: a few real words are laid in as bending paths (the day's word comes through ArcadeDeal, so it
  * rests 180 days in every word game), the gaps are filled with অক্ষর of the same lists, and then the grid is SOLVED
- * against the site's whole word list (Akshorjal::dictionary() and database/content/arcade/words-bn.php): every real
- * word that can be traced is in the day's list, so a word is never refused because it was not "meant". A grid with
- * too few or too many words is thrown away and made again. Nothing is invented: words come from the checked lists.
+ * against database/content/arcade/accept-bn.php (D496, after the play-test):
+ *  - its 'target' words that can be traced are the words the player is ASKED to find (common dictionary words, never
+ *    a verb ending such as পারল or an inflected pronoun such as তাদের); they make the count, the target and the stars;
+ *  - every other word of its 'accept' list (and of অক্ষরজাল's learnt words) that can be traced COUNTS as a বাড়তি শব্দ,
+ *    one point, outside the count. So নালা, পতন or নত are never refused, and nobody has to guess a verb form.
+ * A grid with too few or too many words to find is thrown away and made again. Nothing is invented.
  *
  * The browser gets the cells and, for each word, six letters of a checksum (never the list in the clear); the day's
  * puzzle also carries its words, packed, to show the missed ones at the end.
@@ -28,7 +31,9 @@ $lists = function (string $level): array {
     static $made = [];
     if (! $made) {
         $all = require database_path('content/arcade/words-bn.php');
-        $pick = fn (string $lv, callable $ok) => array_values(array_map(fn ($r) => \Normalizer::normalize($r[0], \Normalizer::FORM_C), array_filter($all[$lv], $ok)));
+        // only words a player may be asked to find are laid in (words-bn also holds a few place names and words like উপরে)
+        $asked = array_flip((require database_path('content/arcade/accept-bn.php'))['target']);
+        $pick = fn (string $lv, callable $ok) => array_values(array_filter(array_map(fn ($r) => \Normalizer::normalize($r[0], \Normalizer::FORM_C), array_filter($all[$lv], $ok)), fn ($w) => isset($asked[$w])));
         $made = [
             'sohoj' => [$pick('sohoj', fn ($r) => $r[1] === 3), $pick('sohoj', fn ($r) => true)],
             'majhari' => [$pick('majhari', fn ($r) => $r[1] === 4), $pick('majhari', fn ($r) => true)],
@@ -48,18 +53,18 @@ $book = function (?string $day = null) use ($letters): array {
     static $books = [];
     $key = (string) $day;
     if (! isset($books[$key])) {
-        $words = array_keys(\App\Support\Akshorjal::dictionary($day));
-        foreach (require database_path('content/arcade/words-bn.php') as $rows) {
-            $words = array_merge($words, array_column($rows, 0));
-        }
+        $lists = require database_path('content/arcade/accept-bn.php');
+        $names = array_flip($lists['names']);
+        $asked = array_flip($lists['target']);
+        $words = array_merge($lists['accept'], array_map('strval', array_keys(\App\Support\Akshorjal::dictionary($day))));
         $whole = $starts = [];
         foreach (array_unique($words) as $w) {
             $w = \Normalizer::normalize($w, \Normalizer::FORM_C);
             $tiles = $letters($w);
-            if (count($tiles) < 2 || count($tiles) > 8) {
+            if (count($tiles) < 2 || count($tiles) > 8 || isset($names[$w])) {
                 continue;
             }
-            $whole[$w] = count($tiles);
+            $whole[$w] = isset($asked[$w]) ? count($tiles) : -count($tiles);      // below zero: counted when made, never asked for
             $so = '';
             foreach ($tiles as $c) {
                 $so .= $c;
@@ -72,7 +77,7 @@ $book = function (?string $day = null) use ($letters): array {
     return $books[$key];
 };
 
-/** all the real words that can be traced in the square: word => number of অক্ষর */
+/** all the real words that can be traced in the square: word => number of অক্ষর (below zero: a বাড়তি শব্দ, not asked for) */
 $solve = function (array $cells, int $side, int $min, ?string $day = null) use ($book): array {
     [$whole, $starts] = $book($day);
     $near = [];
@@ -92,7 +97,7 @@ $solve = function (array $cells, int $side, int $min, ?string $day = null) use (
         $used[$at] = true;
         $n++;
         if ($n >= $min && isset($whole[$so])) {
-            $found[$so] = $n;
+            $found[$so] = $whole[$so];
         }
         foreach ($near[$at] as $to) {
             if (! isset($used[$to])) {
@@ -113,7 +118,8 @@ $make = function (int $seed, string $level, string $first, bool $withWords, ?str
     $side = $rule['side'];
     $more = $lists($level)[1];
     $best = null;
-    for ($try = 0; $try < 60; $try++) {
+    $spare = null;      // the fullest grid met, should none hold enough words
+    for ($try = 0; $try < 150; $try++) {
         $r = new \App\Arcade\Rand(($seed + $try * 104729) % 2147483647);
         $cells = array_fill(0, $side * $side, null);
         $lay = [$first];
@@ -154,29 +160,35 @@ $make = function (int $seed, string $level, string $first, bool $withWords, ?str
                 $cells[$i] = $r->pick($from);
             }
         }
-        $found = $solve($cells, $side, $rule['min'], $day);
+        $all = $solve($cells, $side, $rule['min'], $day);
+        $found = array_filter($all, fn ($n) => $n > 0);
         if (! isset($found[$first])) {
             continue;
         }
-        $best = [$cells, $found];
+        $best = [$cells, $found, array_diff_key($all, $found)];
         if (count($found) >= $rule['few'] && count($found) <= $rule['many']) {
             break;
         }
+        if (count($found) >= 3 && count($found) <= $rule['many'] && (! $spare || count($found) > count($spare[1]))) {
+            $spare = $best;
+        }
         $best = null;
     }
+    $best ??= $spare;
     if (! $best) {
         return [null, ''];
     }
-    [$cells, $found] = $best;
+    [$cells, $found, $extra] = $best;
     ksort($found);
+    ksort($extra);
     $total = array_sum(array_map($points, $found));
     $puzzle = [
         'side' => $side, 'cells' => $cells, 'min' => $rule['min'], 'count' => count($found), 'total' => $total, 'full' => (int) ceil($total * $rule['full']),
         'sums' => implode('', array_map(fn ($w) => substr(hash('fnv1a32', (string) $w), 0, 6), array_keys($found))),
+        'extra' => implode('', array_map(fn ($w) => substr(hash('fnv1a32', (string) $w), 0, 6), array_keys($extra))),
+        // packed, to show the missed ones at the end (the পথ too: the how-to promises it)
+        'words' => base64_encode(json_encode(array_map('strval', array_keys($found)), JSON_UNESCAPED_UNICODE)),
     ];
-    if ($withWords) {
-        $puzzle['words'] = base64_encode(json_encode(array_map('strval', array_keys($found)), JSON_UNESCAPED_UNICODE));
-    }
 
     return [$puzzle, implode('', $cells)];
 };
@@ -188,8 +200,9 @@ return [
     'how' => [
         'ছকের অক্ষরগুলোর উপর দিয়ে আঙুল টেনে শব্দ বানান: এক ঘর থেকে পাশের, উপর-নিচের বা কোনাকুনি ঘরে যাওয়া যায়। আঙুল তুললেই শব্দটা জমা পড়ে।',
         'টানতে অসুবিধা হলে ঘরে ঘরে টোকা দিন, তারপর "জমা দিন"। একটা শব্দে একই ঘর দু\'বার চলে না।',
-        'দুই অক্ষরের শব্দে ২ পয়েন্ট, তিনে ৪, চারে ৭, পাঁচ বা বেশিতে ১০। উপরে লেখা থাকে ছকে মোট ক\'টা শব্দ লুকিয়ে আছে।',
-        'দিনের লক্ষ্য-পয়েন্টে পৌঁছলে একটা তারা, দশে আট ভাগ শব্দ পেলে দুটো, সব শব্দ পেলে তিনটে। আর পারছেন না মনে হলে "এখানেই শেষ" টিপুন; বাকি শব্দগুলো তখন দেখা যাবে।',
+        'দুই অক্ষরের শব্দে ২ পয়েন্ট, তিনে ৪, চারে ৭, পাঁচ বা বেশিতে ১০। উপরে লেখা থাকে ছকে মোট ক\'টা শব্দ খুঁজতে হবে: সেগুলো চেনা অভিধানের শব্দ।',
+        'তার বাইরে অন্য কোনো ঠিক শব্দ টানলে (যেমন ক্রিয়ার রূপ "পারল", বা "তাদের") সেটা "বাড়তি শব্দ": ১ পয়েন্ট, গোনার বাইরে।',
+        'দিনের লক্ষ্য-পয়েন্টে পৌঁছলে একটা তারা, দশে আট ভাগ শব্দ পেলে দুটো, সব শব্দ পেলে তিনটে। আর পারছেন না মনে হলে "এখানেই শেষ" দু\'বার টিপুন; বাকি শব্দগুলো তখন দেখা যাবে (পথের ছকেও)।',
         'রোজকার ছকের পরে আরও খেলতে চাইলে "পথ" খুলুন: প্রতি ধাপে ষাটটা করে ছক।',
     ],
     'levels' => [
@@ -198,11 +211,11 @@ return [
         'kothin' => 'চার ঘর × চার ঘরের ছক, যুক্তাক্ষর-সহ কঠিন শব্দ; অন্তত তিন অক্ষরের শব্দ চাই। দশে সাত ভাগ পয়েন্ট লক্ষ্য।',
     ],
     'qa' => [
-        ['ছকে ঠিক কোন শব্দগুলো ধরা হয়?', 'ছক বানানোর পর কম্পিউটার নিজে গোটা ছক খুঁজে দেখে, হাতপাখার শব্দ-তালিকার যত শব্দ সেখানে টানা যায় সব ক\'টা দিনের তালিকায় তোলে। তাই তালিকার কোনো শব্দ খুঁজে পেলে সেটা ধরা পড়বেই। তালিকায় নেই এমন শব্দ (নাম, খুব অচেনা শব্দ) ধরা হয় না।'],
+        ['ছকে ঠিক কোন শব্দগুলো ধরা হয়?', 'ছক বানানোর পর কম্পিউটার নিজে গোটা ছক খুঁজে দেখে। রোজকার চেনা বিশেষ্য-বিশেষণ যত টানা যায়, সেগুলোই খুঁজতে বলা হয়; ক্রিয়ার রূপ (পারল, মারি) খুঁজতে বলা হয় না। হাতপাখার বড় শব্দ-তালিকার অন্য যে কোনো শব্দ টানলে সেটা "বাড়তি শব্দ" হিসেবে ধরা পড়ে। নাম বা বানানো শব্দ ধরা হয় না। তবু কোনো ঠিক শব্দ ধরা না পড়লে ফলাফলের নিচে "কোনো শব্দ বা প্রশ্নে ভুল দেখলেন? জানান" থেকে আমাদের লিখুন।'],
         ['সবাই কি একই ছক পান?', 'হ্যাঁ। প্রতি ধাপে রোজ একটা ছক, সবার জন্য একই। নতুন ছক আসে রাত বারোটায় (ভারতের সময়)।'],
         ['"অক্ষর" বলতে কী বোঝানো হচ্ছে?', 'বাংলায় যেভাবে গোনা হয়: ব্যঞ্জনের সঙ্গে তার কার আর যুক্তাক্ষর মিলে একটা অক্ষর, একটা ঘর। যেমন "ক্লান্তি" শব্দে দুটো ঘর: ক্লা আর ন্তি।'],
     ],
-    // a day never holds more than 24 words of at most 10 points each
+    // a day never asks for more than 24 words of at most 10 points each; the বাড়তি শব্দ add one point each
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 240, 'min_secs' => 4, 'per_sec' => 5, 'base' => 20],
     // the words a day's grid may grow from (one a day, through the ledger)
     'pool' => fn (string $level) => count($lists($level)[0]),

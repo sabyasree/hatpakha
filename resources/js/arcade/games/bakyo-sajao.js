@@ -142,7 +142,8 @@ const game = (short) => function (stage, ctx) {
         ctx.finish({
             score, won: score > 0, stars, quality: Math.min(1, score / 1000), detail: { done, firsts },
             title: stars >= 3 ? t('বাক্যের কারিগর!', 'A builder of sentences!') : done ? t(digits(done) + 'টা বাক্য সাজালেন', done + ' sentences built') : t('এ বার হল না', 'Not this time'),
-            text: (done ? t(digits(firsts) + 'টা প্রথম চেষ্টাতেই।', firsts + ' on the first try.') : t('বাক্যটা ছিল: ' + words.join(' ') + '।', 'The sentence was: ' + words.join(' ') + '.')) + (to && to - score <= 50 && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
+            // the sentence the clock cut off is shown too: nobody leaves wondering what it was
+            text: (done ? t(digits(firsts) + 'টা প্রথম চেষ্টাতেই। ', firsts + ' on the first try. ') : '') + (lock ? '' : t('শেষ বাক্যটা ছিল: ' + words.join(' ') + '।', 'The last sentence was: ' + words.join(' ') + '.')) + (to && to - score <= 50 && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
             share: t(digits(done) + 'টা বাক্য সাজিয়েছি', done + ' sentences built'),
             card: t(digits(done) + 'টা বাক্য', done + ' sentences'),
         });

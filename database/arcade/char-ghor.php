@@ -141,7 +141,29 @@ $rooms = function () use ($build): array {
 $plan = [
     'sohoj' => [[1], [1], [1], [1]],
     'majhari' => [[2], [2], [1, 2], [1, 2]],
-    'kothin' => [['='], ['='], [2, 3], [2, 3]],
+    'kothin' => [['='], ['='], ['='], [2, 3]],
+];
+/*
+ * D496, after the play-test ("hard is not hard: the note promises words that pull the wrong way and I met none").
+ * On the hard level the first two rooms are a pair of synonym rooms whose words LOOK alike but mean different things:
+ * বারি is water and বারিদ a cloud, দিবাকর the sun and নিশাকর the moon, ভূধর a mountain and জলধর a cloud. Each word is
+ * still a member of one room only (the same checked lists, the same check), so the board keeps its one answer; the
+ * look-alike words are shown first. Rooms that could honestly share a word are not paired (they clash, above).
+ * [room, room, look-alikes of the first, look-alikes of the second]
+ */
+$kin = [
+    ['=জল', '=মেঘ', ['বারি', 'নীর', 'অম্বু'], ['বারিদ', 'নীরদ', 'অম্বুদ', 'জলদ']],
+    ['=সূর্য', '=চাঁদ', ['দিবাকর', 'প্রভাকর', 'দিনকর', 'ভাস্কর'], ['সুধাকর', 'নিশাকর', 'শশধর']],
+    ['=জল', '=আকাশ', ['অম্বু', 'নীর'], ['অম্বর', 'নভ']],
+    ['=মেঘ', '=আকাশ', ['অম্বুদ', 'নীরদ'], ['অম্বর', 'নভ']],
+    ['=মেঘ', '=পর্বত', ['জলধর', 'জলদ'], ['ভূধর', 'অচল']],
+    ['=চাঁদ', '=পর্বত', ['শশধর', 'শশী'], ['ভূধর', 'গিরি']],
+    ['=সমুদ্র', '=জল', ['বারিধি', 'জলধি'], ['বারি', 'সলিল']],
+    ['=সমুদ্র', '=সূর্য', ['রত্নাকর', 'পারাবার'], ['দিবাকর', 'প্রভাকর', 'দিনকর']],
+    ['=সমুদ্র', '=চাঁদ', ['রত্নাকর', 'জলধি'], ['সুধাকর', 'নিশাকর']],
+    ['=ঘোড়া', '=সাপ', ['তুরঙ্গ', 'তুরগ'], ['ভুজঙ্গ', 'নাগ']],
+    ['=হাতি', '=ঘোড়া', ['মাতঙ্গ', 'গজ'], ['তুরঙ্গ', 'তুরগ']],
+    ['=আগুন', '=বাতাস', ['অনল', 'পাবক'], ['অনিল', 'পবন']],
 ];
 /** true when these rooms and words make a board with one answer only */
 $sound = function (array $keys, array $shown) use ($rooms): bool {
@@ -167,7 +189,7 @@ $sound = function (array $keys, array $shown) use ($rooms): bool {
     return true;
 };
 /** a board from a seed: [the puzzle, its signature] */
-$make = function (int $seed, string $level, bool $packed = false) use ($rooms, $plan, $sound): array {
+$make = function (int $seed, string $level, bool $packed = false) use ($rooms, $plan, $sound, $kin): array {
     $all = $rooms();
     $of = function (array $tiers) use ($all): array {
         return array_keys(array_filter($all, fn ($r, $k) => in_array('=', $tiers, true) ? str_starts_with((string) $k, '=') : (in_array($r['tier'], $tiers, true) && ! str_starts_with((string) $k, '=')), ARRAY_FILTER_USE_BOTH));
@@ -175,13 +197,23 @@ $make = function (int $seed, string $level, bool $packed = false) use ($rooms, $
     for ($try = 0; $try < 200; $try++) {
         $r = new \App\Arcade\Rand(($seed + $try * 15485863) % 2147483647);
         $keys = [];
-        foreach ($plan[$level] as $tiers) {
+        $first = [];      // room => the look-alike words it shows first
+        if ($level === 'kothin') {
+            [$a, $b, $la, $lb] = $r->pick($kin);
+            $first = [$a => array_values(array_intersect($la, $all[$a]['words'] ?? [])), $b => array_values(array_intersect($lb, $all[$b]['words'] ?? []))];
+            if (count($first[$a]) < 2 || count($first[$b]) < 2) {
+                continue;
+            }
+            $keys = [$a, $b];
+        }
+        foreach (array_slice($plan[$level], count($keys)) as $tiers) {
             $from = array_values(array_diff($of($tiers), $keys));
             $keys[] = $r->pick($from);
         }
         $shown = [];
         foreach ($keys as $k) {
-            $shown[$k] = array_slice($r->shuffle($all[$k]['words']), 0, 4);
+            $lure = array_slice($r->shuffle($first[$k] ?? []), 0, 3);
+            $shown[$k] = array_slice(array_merge($lure, $r->shuffle(array_values(array_diff($all[$k]['words'], $lure)))), 0, 4);
         }
         if (! $sound($keys, $shown)) {
             continue;
@@ -213,7 +245,7 @@ return [
     'levels' => [
         'sohoj' => 'চারটে ঘরের নাম শুরু থেকেই লেখা থাকে (যেমন ফল, পাখি, পোশাক, আসবাব); ঘরগুলো একেবারে আলাদা ধরনের।',
         'majhari' => 'ঘরের নাম লুকোনো; জানার জিনিসও আসে: মাস, ঋতু, গ্রহ, নদী, রাজ্য, জেলা, মশলা, ধাতু।',
-        'kothin' => 'ঘরের নাম লুকোনো; দুটো ঘর সমার্থক শব্দের (যেমন সূর্যের চারটে নাম), বাকি দুটো জানার জিনিস। কাছাকাছি চেহারার শব্দ ভুল পথে টানে।',
+        'kothin' => 'ঘরের নাম লুকোনো; তিনটে ঘর সমার্থক শব্দের (যেমন সূর্যের চারটে নাম), একটা জানার জিনিসের। দুটো ঘরের শব্দ দেখতে কাছাকাছি, মানে আলাদা (দিবাকর সূর্য, নিশাকর চাঁদ): চেহারা ভুল পথে টানে।',
     ],
     'qa' => [
         ['একটা শব্দ কি দুটো ঘরে বসতে পারে?', 'না। ছক বানানোর পর কম্পিউটার মিলিয়ে দেখে: ষোলোটা শব্দের কোনোটা অন্য কোনো ঘরের শব্দ-তালিকায় আছে কি না। তা ছাড়া যে ধরনগুলো গুলিয়ে যেতে পারে (ফল আর বড় গাছ, জেলা আর নদী, গ্রহ আর বার), সেগুলো এক ছকে রাখাই হয় না। তাই প্রতিটা ছকের উত্তর একটাই।'],
@@ -226,5 +258,6 @@ return [
     'data' => fn (string $day, string $level) => \App\Support\ArcadeDeal::puzzle('char-ghor', $level, $day, fn (int $seed) => array_slice($make($seed, $level, true), 0, 2)),
     'make' => $make,     // for the test
     'sound' => $sound,
+    'kin' => $kin,
     'rooms' => $rooms,
 ];

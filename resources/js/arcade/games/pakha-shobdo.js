@@ -1,7 +1,15 @@
 /* D494: পাখা-শব্দ (Fan Words): the day's Bengali অক্ষর sit on the blades of a fan; tap them into words.
-   The fan and its word list come from the server (App\Arcade\FanWords: real words only, the list অক্ষরজাল uses).
+   The fan comes from the server (database/arcade/pakha-shobdo.php) with two lists: the words asked for (common
+   dictionary words, packed) and checksums of every other real word the fan spells ("বাড়তি শব্দ", one point each):
+   a real word is never refused because it was not "meant", and no verb ending is ever asked for.
    An অক্ষর is a whole cluster (প্র, জা, ক্ষ): the tiles are never cut into code points. The day's progress is kept in
    this browser, so a player can come back to it until midnight. */
+
+const sum = (word) => {
+    let h = 0x811c9dc5;
+    for (const b of new TextEncoder().encode(word)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0').slice(0, 6);
+};
 
 hpArcade.mount('pakha-shobdo', {
     replay: false,                                    // the day's fan is kept as it was left: there is no second go
@@ -13,7 +21,9 @@ hpArcade.mount('pakha-shobdo', {
         const key = (tiles) => tiles.join('\u200b');
         const byKey = new Map(answers.map((tiles) => [key(tiles), tiles]));
         const fan = [...d.tiles, ...(d.centre ? [d.centre] : [])];
-        const points = (tiles) => ({ 2: 2, 3: 4, 4: 7 }[tiles.length] ?? (tiles.length >= 5 ? 10 : 0)) + (new Set(tiles).size >= fan.length ? 10 : 0);
+        const extras = new Set((d.extra || '').match(/.{6}/g) || []);            // every other real word of these অক্ষর
+        const isRoot = (tiles) => sum(tiles.join('')) === d.root;                  // the word the fan grew from
+        const points = (tiles) => ({ 2: 2, 3: 4, 4: 7 }[tiles.length] ?? (tiles.length >= 5 ? 10 : 0)) + (isRoot(tiles) ? 10 : 0);
         const RANKS = [[0, t('শুরু', 'Starting')], [.2, t('নবিশ', 'Learner')], [.45, t('পাকা', 'Steady')], [.7, t('ওস্তাদ', 'Expert')], [1, t('শব্দগুরু', 'Word master')]];
 
         ctx.css(`
@@ -38,17 +48,25 @@ hpArcade.mount('pakha-shobdo', {
             .ps-found li { border-radius: 999px; color: var(--color-navy); background: var(--color-peach-light); padding: .1rem .6rem; font-family: var(--font-serif); font-weight: 700; }
             .ps-found li.is-new { background: var(--color-sky-tint); }
             .ps-found li.is-missed { background: #fff; border: 1.5px dashed var(--color-navy); font-weight: 400; }
+            .ps-found li.is-extra { background: none; border: 1.5px solid var(--color-peach); color: #fff; font-weight: 400; }
+            .ps-found li.is-root::before { content: '★ '; color: var(--color-red); }
+            .ps-note { margin: 0; text-align: center; font-size: .9rem; color: var(--color-peach-light); }
+            .ps-old { font-size: .9rem; color: var(--color-peach-light); }
+            .ps-old summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; }
+            .ps-old p { margin: .2rem 0 0; font-family: var(--font-serif); line-height: 1.7; color: #fff; }
             .ps-end { justify-self: center; }
         `);
 
         // the day's progress at this level, kept in this browser
         const saved = ctx.store.get('day', null);
-        const mine = saved && saved.date === ctx.day && saved.level === ctx.level ? saved : { date: ctx.day, level: ctx.level, found: [], done: false };
+        const mine = saved && saved.date === ctx.day && saved.level === ctx.level ? saved : { date: ctx.day, level: ctx.level, found: [], more: [], done: false };
         const found = new Set(mine.found.filter((k) => byKey.has(k)));
-        let word = [], order = [...d.tiles], over = Boolean(ctx.played()) || mine.done, last = null;
+        const more = new Set((mine.more || []).filter((w) => extras.has(sum(w))));         // বাড়তি শব্দ, as plain words
+        let word = [], order = [...d.tiles], over = Boolean(ctx.played()) || mine.done, last = null, sure = false;
         const total = d.total;
-        const score = () => [...found].reduce((sum, k) => sum + points(byKey.get(k)), 0);
-        const save = () => ctx.store.set('day', { date: ctx.day, level: ctx.level, found: [...found], done: over });
+        const asked = () => [...found].reduce((n, k) => n + points(byKey.get(k)), 0);     // points of the words asked for
+        const score = () => asked() + more.size;
+        const save = () => ctx.store.set('day', { date: ctx.day, level: ctx.level, found: [...found], more: [...more], done: over });
 
         const rank = el('span', { class: 'ps-rank' });
         const bar = el('i');
@@ -59,10 +77,24 @@ hpArcade.mount('pakha-shobdo', {
         const del = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('মুছুন', 'Delete'), onclick: () => { word.pop(); ctx.sound('tap'); drawWord(); } });
         const mix = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('ঘোরান', 'Shuffle'), onclick: () => { order = ctx.random().shuffle(order); ctx.sound('tap'); drawFan(true); } });
         const send = el('button', { type: 'button', class: 'hp-arc-k is-red', text: t('জমা দিন', 'Enter'), onclick: () => submit() });
-        const endBtn = el('button', { type: 'button', class: 'hp-arc-link ps-end', text: t('আজকের মতো শেষ', 'Finish for today'), onclick: () => end() });
+        const endText = t('আজকের মতো শেষ', 'Finish for today');
+        // the day's only go: a slip of the finger must not end it, so the link asks once more
+        const endBtn = el('button', { type: 'button', class: 'hp-arc-link ps-end', text: endText, onclick: () => {
+            if (over) return;
+            if (!found.size && !more.size) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; }
+            if (sure) return end();
+            sure = true; endBtn.textContent = t('সত্যিই শেষ? আবার টিপুন', 'Really finish? Tap again');
+            ctx.later(() => { sure = false; if (!over) endBtn.textContent = endText; }, 4000);
+        } });
+        const note = el('p', { class: 'ps-note' });
+        const y = d.yesterday;
+        const old = y && y.words && y.words.length ? el('details', { class: 'ps-old' }, [
+            el('summary', { text: t('গতকালের শব্দ (' + y.tiles.join(' ') + ')', 'Yesterday\'s words (' + y.tiles.join(' ') + ')') }),
+            el('p', { text: y.words.join(' · ') }),
+        ]) : null;
         stage.append(el('div', { class: 'ps' }, [
             el('div', { class: 'ps-top' }, [rank, el('div', { class: 'ps-meter', role: 'img' }, [bar, el('b', { style: 'left:' + Math.round(d.full / total * 100) + '%' })]), count]),
-            shown, fanBox, el('div', { class: 'ps-acts' }, [del, mix, send]), list, endBtn,
+            shown, fanBox, el('div', { class: 'ps-acts' }, [del, mix, send]), note, list, endBtn, old,
         ]));
 
         function drawFan(spin) {
@@ -81,10 +113,14 @@ hpArcade.mount('pakha-shobdo', {
         }
         function drawWord() { shown.classList.remove('is-good'); shown.textContent = word.join(''); }
         function drawList(missed) {
-            const rows = [...found].map((k) => el('li', { class: k === last ? 'is-new hp-arc-pop' : '', text: byKey.get(k).join('') }));
-            if (missed) answers.filter((tiles) => !found.has(key(tiles))).forEach((tiles) => rows.push(el('li', { class: 'is-missed', text: tiles.join('') })));
+            const rows = [...found].map((k) => el('li', { class: (k === last ? 'is-new hp-arc-pop' : '') + (isRoot(byKey.get(k)) ? ' is-root' : ''), text: byKey.get(k).join('') }));
+            more.forEach((w) => rows.push(el('li', { class: 'is-extra' + (w === last ? ' hp-arc-pop' : ''), text: w, title: t('বাড়তি শব্দ', 'Extra word') })));
+            if (missed) answers.filter((tiles) => !found.has(key(tiles))).forEach((tiles) => rows.push(el('li', { class: 'is-missed' + (isRoot(tiles) ? ' is-root' : ''), text: tiles.join('') })));
             list.replaceChildren(...rows);
-            const s = score(), share = total ? s / total : 0;
+            const gotRoot = [...found].some((k) => isRoot(byKey.get(k)));
+            note.textContent = (gotRoot ? t('★ মূল শব্দ পেয়েছেন', '★ Root word found') : t('★ মূল শব্দ পেলে +' + digits(10), '★ Root word: +10'))
+                + (more.size ? t(' · বাড়তি শব্দ ' + digits(more.size) + 'টা', ' · ' + more.size + ' extra') : '');
+            const s = score(), share = total ? Math.min(1, asked() / total) : 0;
             ctx.score(s);
             bar.style.width = Math.min(100, share * 100) + '%';
             rank.textContent = [...RANKS].reverse().find(([from]) => share >= from)[1];
@@ -109,14 +145,26 @@ hpArcade.mount('pakha-shobdo', {
             const k = key(word);
             if (word.length < d.min) return nope(t('আর একটু লম্বা শব্দ চাই', 'Too short'));
             if (d.centre && !word.includes(d.centre)) return nope(t('লাল অক্ষরটা (' + d.centre + ') লাগবে', 'The red letter (' + d.centre + ') is needed'));
-            if (found.has(k)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
-            if (!byKey.has(k)) return nope(t('এই শব্দটা আমাদের তালিকায় নেই', 'Not in our word list'));
+            const plain = word.join('');
+            if (found.has(k) || more.has(plain)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
+            if (!byKey.has(k)) {
+                if (!extras.has(sum(plain))) return nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
+                // a real word that the day does not ask for (a verb form, a rare word): it counts, one point, outside the tally
+                more.add(plain); last = plain;
+                shown.classList.add('is-good');
+                ctx.sound('good'); ctx.haptic(15);
+                ctx.toast(t('বাড়তি শব্দ · +' + digits(1), 'Extra word · +1'), 'is-good');
+                ctx.announce(plain + t(', বাড়তি শব্দ', ', extra word'));
+                word = []; ctx.later(drawWord, 450);
+                save(); drawList();
+                return;
+            }
             found.add(k); last = k;
-            const p = points(word), left = answers.length - found.size;
+            const p = points(word), left = answers.length - found.size, root = isRoot(word);
             shown.classList.add('is-good');
             ctx.sound(p >= 10 ? 'win' : 'good'); ctx.haptic(p >= 10 ? [15, 30, 15] : 15);
             // honest near-miss: how many are left is said only when it is few
-            ctx.toast('+' + digits(p) + (left && left <= 3 ? t(' · আর মাত্র ' + digits(left) + 'টা বাকি!', ' · only ' + left + ' to go!') : ''), 'is-good');
+            ctx.toast((root ? t('★ মূল শব্দ! ', '★ Root word! ') : '') + '+' + digits(p) + (left && left <= 3 ? t(' · আর মাত্র ' + digits(left) + 'টা বাকি!', ' · only ' + left + ' to go!') : ''), 'is-good');
             ctx.announce(word.join('') + ', +' + digits(p));
             word = []; ctx.later(drawWord, 450);
             save(); drawList();
@@ -124,13 +172,15 @@ hpArcade.mount('pakha-shobdo', {
         }
         function end() {
             if (over) return;
-            if (!found.size) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; }
             over = true; save(); drawFan(); drawList(true);
-            const s = score(), all = found.size === answers.length;
+            [del, mix, send, endBtn].forEach((b) => { b.disabled = true; });
+            const s = score(), a = asked(), all = found.size === answers.length, short = Math.max(0, d.full - a);
             ctx.finish({
-                score: s, won: s >= d.full, quality: Math.min(1, s / d.full), detail: { words: found.size, of: answers.length },
+                score: s, won: a >= d.full, quality: Math.min(1, a / d.full), stars: all ? 3 : a >= d.full ? (found.size >= answers.length * .8 ? 2 : 1) : 0, detail: { words: found.size, of: answers.length, extra: more.size },
                 title: all ? t('সব ক\'টা শব্দ!', 'Every word!') : s >= d.full ? t('দারুণ শব্দ-শিকার!', 'A fine haul of words!') : t('আজ এই পর্যন্ত', 'That is it for today'),
-                text: t(digits(answers.length) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ পেয়েছেন', 'You found ' + found.size + ' of ' + answers.length + ' words'),
+                text: t(digits(answers.length) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ পেয়েছেন', 'You found ' + found.size + ' of ' + answers.length + ' words')
+                    + (more.size ? t(', সঙ্গে ' + digits(more.size) + 'টা বাড়তি', ', and ' + more.size + ' extra') : '')
+                    + (short ? t(' · লক্ষ্য থেকে ' + digits(short) + ' পয়েন্ট দূরে', ' · ' + short + ' points short of the target') : !all ? t(' · বাকিগুলো নিচে দেখুন', ' · the rest are below') : ''),
                 share: t(digits(answers.length) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ', found.size + ' of ' + answers.length + ' words'),
                 card: t(digits(found.size) + 'টা শব্দ পেয়েছি', found.size + ' words found'),
             });

@@ -56,7 +56,8 @@ const play = (stage, ctx, short) => {
     const last = el('p', { class: 'el-last' });
     stage.append(el('div', { class: 'el' }, [el('div', { class: 'el-top' }, [runBox, clock, secs]), tag, slotBox, tileBox, el('div', { class: 'el-acts' }, [hintBtn, skipBtn]), last]));
 
-    const bonus = () => (short ? 0 : solved < 10 ? 3 : solved < 20 ? 2 : 1);
+    const bonus = () => (short ? 0 : solved < 5 ? 3 : solved < 15 ? 2 : 1);      // the clock bites from the sixth word (D496: a quick reader felt none for two minutes)
+    const bestKey = 'best-' + ctx.level, best = Number(ctx.store.get(bestKey, 0)) || 0;
     const labels = () => {
         hintBtn.textContent = t('ইঙ্গিত (−' + digits(5) + ' সে.)', 'Hint (−5 s)');
         skipBtn.textContent = t('বাদ দিন (−' + digits(3) + ' সে.)', 'Skip (−3 s)');
@@ -121,6 +122,9 @@ const play = (stage, ctx, short) => {
         run = 0; busy = true;
         ctx.sound('bad'); ctx.haptic(35);
         slotBox.classList.remove('hp-arc-shake'); void slotBox.offsetWidth; slotBox.classList.add('hp-arc-shake');
+        // said in words too: a beginner must know the word was read and refused, not mis-tapped
+        last.replaceChildren(t('“' + made + '” নয়: অক্ষরগুলো অন্য ক্রমে বসান', '“' + made + '” is not it: try another order'));
+        ctx.announce(last.textContent);
         ctx.later(() => { busy = false; clear(); draw(); drawClock(); }, 380);
     }
     function right(made) {
@@ -133,7 +137,7 @@ const play = (stage, ctx, short) => {
         ctx.score(score); hit(score);
         ctx.sound(gold ? 'win' : 'good'); ctx.haptic(gold ? [15, 30, 15] : 15);
         ctx.announce(made + ', +' + digits(gain));
-        last.replaceChildren('✓ ', el('b', { text: made }), ' · +' + digits(gain));
+        last.replaceChildren('✓ ', el('b', { text: made }), ' · +' + digits(gain), best > 0 && !short ? (solved > best ? t(' · নতুন সেরা: ' + digits(solved) + 'টা!', ' · new best: ' + solved + '!') : t(' · সেরা ' + digits(best) + 'টা, এখন ' + digits(solved), ' · best ' + best + ', now ' + solved)) : '');
         drawClock();
         ctx.later(deal, 420);
     }
@@ -162,12 +166,13 @@ const play = (stage, ctx, short) => {
     function end() {
         if (over) return;
         over = true; left = 0; drawClock(); draw();
+        if (!short && solved > best) ctx.store.set(bestKey, solved);
         last.replaceChildren(t('শব্দটা ছিল: ', 'The word was: '), el('b', { text: word }));
         ctx.finish({
-            score, won: solved >= 5, stars: solved >= 22 ? 3 : solved >= 12 ? 2 : solved >= 5 ? 1 : 0, detail: { words: solved, run: bestRun },
-            title: solved >= 22 ? t('শব্দের জাদুকর!', 'Word wizard!') : solved >= 5 ? t('বেশ সাজালেন!', 'Nicely sorted!') : t('সময় শেষ', 'Time is up'),
+            score, won: solved >= 5, stars: solved >= 20 ? 3 : solved >= 12 ? 2 : solved >= 5 ? 1 : 0, detail: { words: solved, run: bestRun },
+            title: solved >= 20 ? t('শব্দের জাদুকর!', 'Word wizard!') : solved >= 5 ? t('বেশ সাজালেন!', 'Nicely sorted!') : t('সময় শেষ', 'Time is up'),
             text: t(digits(solved) + 'টা শব্দ সাজিয়েছেন · টানা সবচেয়ে বেশি ' + digits(bestRun) + 'টা · শেষ শব্দটা ছিল "' + word + '"', solved + ' words · best run ' + bestRun + ' · the last word was "' + word + '"')
-                + (solved < 5 ? t(' · আর ' + digits(5 - solved) + 'টা শব্দে প্রথম তারা', '') : solved < 12 ? t(' · আর ' + digits(12 - solved) + 'টায় দুটো তারা', '') : solved < 22 ? t(' · আর ' + digits(22 - solved) + 'টায় তিনটে তারা', '') : ''),
+                + (solved < 5 ? t(' · আর ' + digits(5 - solved) + 'টা শব্দে প্রথম তারা', '') : solved < 12 ? t(' · আর ' + digits(12 - solved) + 'টায় দুটো তারা', '') : solved < 20 ? t(' · আর ' + digits(20 - solved) + 'টায় তিনটে তারা', '') : ''),
             share: t(digits(solved) + 'টা এলোমেলো শব্দ সাজিয়েছি', solved + ' jumbled words sorted'),
             card: t(digits(solved) + 'টা শব্দ সাজিয়েছি', solved + ' words sorted'),
         });
