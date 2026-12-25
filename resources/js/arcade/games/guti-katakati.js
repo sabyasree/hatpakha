@@ -198,6 +198,7 @@ const hopper = (v, ctx, G, s, LV, cells, paint, stop) => {
     const done = (m) => {
         s = G.play(s, m); sel = -1; path = []; tb = s.b.slice();
         paint(s.b, m);
+        G.count(s);
         const e = G.end(s);
         if (e !== null) { over = true; marks(); return v.end(e > 0 ? 0 : e < 0 ? 1 : -1, G.note(s, e)); }
         next();
