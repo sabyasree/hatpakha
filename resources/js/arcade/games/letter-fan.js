@@ -34,7 +34,7 @@ hpArcade.mount('letter-fan', {
             .lfan-blade::after { content: ''; position: absolute; left: 50%; top: 46%; bottom: 0; border-left: 2px solid var(--color-peach-deep); }
             .lfan-blade:active, .lfan-blade.is-hit { transform: rotate(var(--a)) scale(1.06); background: var(--color-pink); }
             .lfan-blade:focus-visible { background: var(--color-sky-light); }
-            .lfan-blade[disabled] { opacity: .5; }
+            .lfan-blade[disabled] { opacity: .62; }
             .lfan-rivet { position: absolute; left: 50%; bottom: 0; width: 4.2rem; height: 4.2rem; margin-left: -2.1rem; border: 3px solid #fff; border-radius: 50%; background: var(--color-red); color: #fff; font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; text-transform: uppercase; box-shadow: 0 0 0 3px var(--color-navy); }
             .lfan-rivet:active { transform: scale(.93); }
             .lfan-acts { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: .5rem; }

@@ -181,7 +181,7 @@ const play = (secs) => (stage, ctx) => {
         });
     }
     const pick = (n) => () => { const i = n - 1; if (slots[i]) tap(i); };
-    ctx.keys({ 1: pick(1), 2: pick(2), 3: pick(3), 4: pick(4), '+': () => setOp('+'), '-': () => setOp('-'), '*': () => setOp('*'), x: () => setOp('*'), '/': () => setOp('/'), Backspace: back, s: pass, h: showHint });
+    ctx.keys({ 1: pick(1), 2: pick(2), 3: pick(3), 4: pick(4), '+': () => setOp('+'), '-': () => setOp('-'), '*': (e) => e.key === '*' && setOp('*'), x: () => setOp('*'), '/': () => setOp('/'), Backspace: back, s: pass, h: showHint });
     fill.style.transform = 'scaleX(1)';
     deal();
     return { redraw: () => draw() };

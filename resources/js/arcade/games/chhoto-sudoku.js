@@ -60,7 +60,7 @@ const play = (stage, ctx, puzzle) => {
         .cs-pad { display: grid; width: 100%; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
         .cs-pad .hp-arc-k { position: relative; min-height: 54px; padding: 0; font-family: var(--font-display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
         .cs-pad .hp-arc-k small { position: absolute; right: 5px; bottom: 2px; font-family: var(--font-sans); font-size: .7rem; font-weight: 700; opacity: .7; }
-        .cs-pad .hp-arc-k[disabled] { opacity: .35; }
+        .cs-pad .hp-arc-k[disabled] { opacity: .62; }
         @media (max-width: 359px) { .cs-pad.is-6 { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } .cs-pad.is-6 .hp-arc-k { min-height: 46px; } }
         .cs-b i { border-radius: 2px; background: var(--color-navy); }
         @media (max-width: 359px) { .cs-b.is-6 { width: calc(100% + 1.2rem); margin-inline: -.6rem; } }

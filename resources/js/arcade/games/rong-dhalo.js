@@ -31,7 +31,7 @@ const play = (stage, ctx, short) => {
         .rd-keys { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
         .rd-keys .hp-arc-k { min-width: 0; min-height: 54px; padding: 0; font-size: 1.5rem; border-color: var(--color-paper); }
         .rd-keys .hp-arc-k.rd-0 { background: var(--color-red); color: #fff; }
-        .rd-keys .hp-arc-k[aria-disabled="true"] { opacity: .3; }
+        .rd-keys .hp-arc-k[aria-disabled="true"] { opacity: .62; }
         @media (max-width: 359px) { .rd-keys.is-many { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } }
         .rd-hint { text-align: center; color: var(--color-peach-light); }
         @media (prefers-reduced-motion: reduce) { .rd-c.is-new, .rd-left.is-low { animation: none; } .rd-pct i { transition: none; } }

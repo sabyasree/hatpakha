@@ -130,7 +130,7 @@ const play = (short) => (stage, ctx) => {
         .tg-p { position: relative; display: grid; min-width: 0; place-items: center; border: 2px solid var(--color-navy); background: var(--bg); padding: 0; color: var(--color-navy); font-family: var(--font-display); font-size: 1.15rem; font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 rgba(0,0,0,.45); }
         .tg-p.is-coin { width: 58px; height: 58px; border-radius: 50%; outline: 2px dashed var(--color-navy); outline-offset: -7px; }
         .tg-p.is-note { width: 100%; max-width: 86px; height: 58px; border-radius: .5rem; background-image: linear-gradient(90deg, rgba(19,33,44,.18) 0 7px, transparent 7px calc(100% - 7px), rgba(19,33,44,.18) calc(100% - 7px)); }
-        .tg-p[disabled] { opacity: .3; box-shadow: none; }
+        .tg-p[disabled] { opacity: .62; box-shadow: none; }
         .tg-p small { position: absolute; top: -8px; right: -6px; min-width: 1.6rem; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 .2rem; font-family: var(--font-sans); font-size: .85rem; font-weight: 800; line-height: 1.3; color: var(--color-navy); }
         .tg-plate .tg-p.is-coin { width: 46px; height: 46px; font-size: .95rem; outline-offset: -6px; }
         .tg-plate .tg-p.is-note { width: 66px; height: 46px; font-size: .95rem; }

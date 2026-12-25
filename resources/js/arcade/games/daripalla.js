@@ -55,7 +55,7 @@ const play = (short) => (stage, ctx) => {
         .dl-q { text-align: center; font-weight: 700; color: var(--color-peach-light); min-height: 3rem; }
         .dl-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
         .dl-pick .hp-arc-k { min-height: 64px; font-family: var(--font-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
-        .dl-pick .hp-arc-k[disabled] { opacity: .4; }
+        .dl-pick .hp-arc-k[disabled] { opacity: .62; }
         .dl-pick .hp-arc-k.is-good { opacity: 1; border-color: #fff; background: var(--color-sky-light); }
         .dl-pick .hp-arc-k.is-bad { opacity: 1; }
         @media (prefers-reduced-motion: reduce) { .dl-beam, .dl-pan { transition: none; } }
@@ -156,7 +156,7 @@ const play = (short) => (stage, ctx) => {
         const marks = MARKS[level] || MARKS.majhari, stars = marks.filter((m) => score >= m).length, need = stars < 3 ? marks[stars] - score : 0;
         ctx.finish({
             score, won: right > 0, stars, detail: { right, asked: i },
-            title: lives > 0 && !short && right === i ? t(digits(i) + 'টাই ঠিক!', 'All ' + i + ' right!') : lives > 0 ? t('পাল্লা আপনার হাতে!', 'You have the knack!') : right ? t(digits(right) + 'টা পাল্লা মিলিয়েছেন', right + ' scales balanced') : t('এ বার হল না', 'Not this time'),
+            title: lives > 0 && !short && right === i ? t(digits(i) + 'টাই ঠিক!', 'All ' + i + ' right!') : lives > 0 ? t('পাল্লা আপনার হাতে!', 'You have the knack!') : right ? t(digits(right) + 'টা পাল্লা মিলিয়েছেন', right + ' scales balanced') : t('এবার হল না', 'Not this time'),
             text: need ? t('আর ' + digits(need) + ' পয়েন্টে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more points for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!'),
             share: t(digits(right) + 'টা পাল্লার অজানা ওজন বার করলাম ⚖', 'I found the unknown weight on ' + right + ' scales ⚖'),
             card: right ? t(digits(right) + 'টা পাল্লা', right + ' scales') : null,

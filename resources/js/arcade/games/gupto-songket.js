@@ -55,11 +55,11 @@ const play = (stage, ctx, rule, rnd) => {
         .gs-pal { display: grid; grid-template-columns: repeat(var(--gs-n), minmax(0, 3.4rem)); justify-content: center; gap: .45rem; }
         .gs-p { position: relative; aspect-ratio: 1; min-width: 44px; border: 2px solid #fff; border-radius: 999px; background: var(--color-paper); padding: 0; box-shadow: 0 3px 0 var(--color-sky-light); }
         .gs-p:active { transform: translateY(2px); box-shadow: none; }
-        .gs-p[disabled] { opacity: .3; }
+        .gs-p[disabled] { opacity: .62; }
         .gs-p svg { display: block; width: 100%; height: 100%; padding: 16%; }
         .gs-s:focus-visible, .gs-p:focus-visible { outline: 3px solid var(--color-pink); outline-offset: 2px; }
         .gs-acts { display: grid; grid-template-columns: 1fr 2fr; gap: .5rem; }
-        .gs-acts .hp-arc-k[disabled] { opacity: .45; }
+        .gs-acts .hp-arc-k[disabled] { opacity: .62; }
         .gs-pal[hidden], .gs-acts[hidden] { display: none; }
         .gs-code { display: grid; grid-template-columns: repeat(4, 2.6rem); justify-content: center; gap: .4rem; }
         .gs-say { min-height: 1.4rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }

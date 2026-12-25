@@ -121,7 +121,7 @@ hpArcade.mount('lokkho-songkhya', {
                 // stars: on target 1; within one step of the shortest way 2; by the shortest way 3
                 stars: exact ? (lines.length <= puzzle.steps ? 3 : lines.length <= puzzle.steps + 1 ? 2 : 1) : 0,
                 // "so close" only when it was: within ten of the target
-                title: exact ? t('ঠিক লক্ষ্যে!', 'Exactly on target!') : gap <= 10 ? t('খুব কাছে গিয়েছিলেন', 'So close') : t('এ বার হল না', 'Not this time'),
+                title: exact ? t('ঠিক লক্ষ্যে!', 'Exactly on target!') : gap <= 10 ? t('খুব কাছে গিয়েছিলেন', 'So close') : t('এবার হল না', 'Not this time'),
                 text: exact ? t(digits(lines.length) + ' ধাপে মিলিয়েছেন', 'Solved in ' + lines.length + ' steps') + (lines.length > puzzle.steps ? t(' · ' + digits(puzzle.steps) + ' ধাপেও হয়!', ' · it can be done in ' + puzzle.steps + '!') : '') : t('লক্ষ্য থেকে ' + digits(gap) + ' দূরে থেমেছেন।', 'You stopped ' + gap + ' away.'),
                 share: exact ? t(digits(lines.length) + ' ধাপে লক্ষ্যে 🎯', 'On target in ' + lines.length + ' steps 🎯') : t('লক্ষ্য থেকে ' + digits(gap) + ' দূরে', gap + ' away from the target'),
                 card: exact ? t(digits(lines.length) + ' ধাপে লক্ষ্যে', 'On target in ' + lines.length + ' steps') : null,
@@ -130,7 +130,7 @@ hpArcade.mount('lokkho-songkhya', {
 
         ctx.keys({
             Backspace: () => back(), Escape: () => { first = op = null; draw(); },
-            '+': () => setOp('+'), '-': () => setOp('-'), '*': () => setOp('*'), x: () => setOp('*'), '/': () => setOp('/'),
+            '+': () => setOp('+'), '-': () => setOp('-'), '*': (e) => e.key === '*' && setOp('*'), x: () => setOp('*'), '/': () => setOp('/'),
         });
         function setOp(o) { if (first === null || !puzzle.ops.includes(o)) return false; op = o; draw(); return true; }
 

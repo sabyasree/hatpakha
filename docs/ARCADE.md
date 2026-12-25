@@ -106,6 +106,8 @@ draws those and never talks to the server.
 | `near(text)`, `toast(text, kind, where?)` | a near-miss or a note over the stage (`where` `'bottom'`: at the foot, for a game whose top row must stay readable). **Only what is true** ("আর ২ পয়েন্ট!" when it is 2). `ctx.near(2, { within: 5, unit: ['পয়েন্ট', 'point'] })` writes the line itself and says nothing when the number is over `within` |
 | `announce(text)`, `haptic(ms)`, `sound(name)`, `tone(hz, secs)` | screen-reader line; a buzz; `tap good bad win tick`; a note of the game's own pitch (all silent until the player's switch is on) |
 | `adBreak()`, `reward()` | ad hooks. Both resolve `false` today (config off); call `adBreak()` only between rounds |
+| `redraw(fn)` | D503: run a redraw and keep the keyboard's focus. **The shell does this for every stage anyway** (a watcher: when the focused control is removed, hidden or switched off, focus goes to the control with the same `data-key`/label, else the one at the same place in the same box, else it waits on the stage until controls come back). Call it only to say so in the code |
+| `tools({ undo, hint, restart, stop })`, `word(name)` | D503: the shared row of helper buttons with the one wording (undo "এক চাল পিছোন", hint "ইশারা", restart "গোড়া থেকে", stop "এখানেই থামি", start "শুরু"): `const bar = ctx.tools({ undo: back, stop: end }); stage.append(bar.el); bar.set('undo', { disabled: true })`. `ctx.word('undo')` is the word alone, for a game with its own button |
 
 ### `ctx.finish({ score, won, quality, stars, detail, title, text, share, miss, close })`
 - `score`: the number for the board. `won`: did they complete it. `quality` 0-1: how well (league points).
@@ -114,8 +116,8 @@ draws those and never talks to the server.
 - `detail`: small JSON kept with the score (moves, steps). Never the answer.
 - `miss`, `close`: on a lost round, how far from the goal it ended and how near counts as close (`close` may also sit in
   the detail file). Only then does the sheet say "খুব কাছে গিয়েছিলেন" and "লক্ষ্য থেকে মাত্র N দূরে"; a `title` that
-  claims closeness (কাছে, "so close", "almost"…) without that proof is replaced by the plain "এ বার হল না".
-- The sheet's own lines: a first score says "প্রথম বার খেললেন: এটাই এখন আপনার সেরা" (never "beat your best of 0");
+  claims closeness (কাছে, "so close", "almost"…) without that proof is replaced by the plain "এবার হল না".
+- The sheet's own lines: a first score says "প্রথম বার: এটাই এখন সেরা" in its "আপনার সেরা" box (never "beat your best of 0");
   counts are singular at one ("1 point"); a children's game says "তোমার".
 
 ### Building blocks (in `resources/css/arcade.css`)
@@ -341,3 +343,53 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 - **Small things:** Letter Fan's "Finish for today" asks once more; টাকা গোনো keeps one price per thing in a run;
   ঘড়ি মেলাও's minute buttons and drag carry the hour, reading and setting take turns; রঙের ধারা's easy level takes its
   kinds of rule by turns after two plain repeats, and its reason lines use the page's digits.
+
+## 13. After the three UX reviews (D503): the result moment, the share card, the wide page, focus
+
+**The result sheet** (`finish()` → `drawSheet()` in shell.js; styles `.hp-arc-sheet*`, `.hp-arc-coin`, `.hp-arc-boxes`,
+`.hp-arc-acts`). One model, six tones (`data-tone` on the sheet):
+
+| tone | when | what it shows |
+|---|---|---|
+| `big` | a new best, or three stars | ribbon, struck coin with the score counting up, stars, 90 pieces of confetti |
+| `win` | any other won round | the same with 40 pieces |
+| `kid` | a children's game | stars and praise, 24 pieces; no boxes, no rank, no streak, no share |
+| `calm` | a lost round, or a score of 0 where more is better | no confetti, no ray pattern, a quiet coin; "আবার খেলুন" is the red button |
+| `plain` | two players | the headline and the game's line; no coin |
+| `kept` | a finished daily game opened again that day | "আজকের খেলা হয়ে গেছে", the kept score and stars, Share, "অনুশীলন করুন" |
+
+- Boxes (never for children or two players): **টানা খেলা** (days in a row, seven dots for the week), **আপনার সেরা**
+  (or the পথ's stars), and the place: a member gets "এ সপ্তাহে আপনি N নম্বরে · M জনের মধ্যে · সেরাদের তালিকায় +P পয়েন্ট"
+  from the score post's own answer (`rank`, `count`, `league`, `today`, `streak`); a guest gets a kind line with the
+  way in. A post that failed is said ("ফলটা জমা পড়ল না…"); one the server refused (422) or saw twice (409) is silent.
+- Confetti is `resources/js/arcade/cheer.js`: fetched only when a won sheet is drawn, palette colours, 1.9 seconds,
+  never under reduced motion (then the score is also shown at once, not counted up).
+- A score of 0 where more is better is never a win: no star, the calm sheet.
+- **The day's result is kept in the browser** (`hp.arc.<slug>` → `day.levels[level]`: score, stars, headline, the
+  game's `text`, `share`, `card`). A game needs nothing for it. A game that draws its own finished board
+  (`replay: false`) gets the quiet sheet under its board.
+
+**The share card** (`share.js`): dark, with the player's name (a member's display name from `config.me`, or what a
+guest typed; an empty name is simply left out: never an invented one), the game, the score in the coin, stars, the
+day, "আমাকে হারাতে পারবেন?" and the game's short address. Four looks, all from the palette. The panel shows the card
+before anything is sent. Offline, or when the phone's share sheet fails, it says so in words and offers the link to
+copy; if share.js itself cannot be fetched the shell does the same. The card sends nothing anywhere by itself.
+
+**The wide page** (≥ 1024px): two columns on the header's content width (1320px): `.hp-arc-main` (bar, level row,
+stage, sheet, ad) and `.hp-arc-side` (how to play, "আপনার সেরা" with the way to আমার খেলা, the board); the questions and
+the next games run across both. Under 1024px it is one column in the same order as before.
+
+**The stage fits the screen** (`fit()`): on a wide screen (or a phone on its side) a stage taller than the room under
+the bar is first narrowed, then drawn smaller with `zoom`, never under 70%. So: read pointer positions as ratios of
+`getBoundingClientRect()` (as `ctx.drag` does), never as raw pixels of `clientWidth`; and give a tall board a
+`max-width` in `rem`, not `vh`.
+
+**Keys.** `'*'` in `ctx.keys` is "any other key": a handler there must `return false` for a key it does not use, or
+Tab is swallowed and the keyboard is trapped (three maths games did this with their multiply key; a test guards it).
+
+**Faded states.** A switched-off `.hp-arc-k` is 62% with a dashed border (still readable on navy); no game sets a
+lower opacity on `[disabled]` (a test checks every game file).
+
+**Words** (one per thing; the full table is in the UX-fix contract): সেরাদের তালিকা (the league and its page), আজকের
+খেলা (a daily game; ধাঁধা is one game's name), স্তর (easy/medium/hard), ধাপ (a numbered stage of the পথ), ফল / পয়েন্ট /
+নিজের সেরা (never স্কোর in Bengali), আওয়াজ (the sound switch). On an English game's page every shell line is English.

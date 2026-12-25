@@ -110,7 +110,7 @@ const play = (limit) => (stage, ctx) => {
         .dp-msg { min-height: 3rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
         .dp-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
         .dp-pick .hp-arc-k { min-height: 68px; font-family: var(--font-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
-        .dp-pick .hp-arc-k[disabled] { opacity: .4; }
+        .dp-pick .hp-arc-k[disabled] { opacity: .62; }
         .dp-pick .hp-arc-k.is-good { opacity: 1; border-color: #fff; background: var(--color-sky-light); }
         .dp-pick .hp-arc-k.is-bad { opacity: 1; }
     `);
@@ -195,7 +195,7 @@ const play = (limit) => (stage, ctx) => {
         const kindsLine = got.size ? t(' ধারার ধরন চিনেছেন ' + digits(got.size) + '/' + digits(all) + (got.size < all ? ': দৌড় লম্বা হলে নতুন ধরন আসে।' : ': সব ক\'টা!'), ' Kinds of row cracked: ' + got.size + '/' + all + (got.size < all ? ': a longer run brings new kinds.' : ': all of them!')) : '';
         ctx.finish({
             score, won: right > 0, stars, detail: { right, asked: i },
-            title: lives > 0 ? t('দারুণ দৌড়!', 'A fine run!') : right ? t(digits(right) + 'টা ধারা ধরেছেন', right + ' rows cracked') : t('এ বার হল না', 'Not this time'),
+            title: lives > 0 ? t('দারুণ দৌড়!', 'A fine run!') : right ? t(digits(right) + 'টা ধারা ধরেছেন', right + ' rows cracked') : t('এবার হল না', 'Not this time'),
             text: (need ? t('আর ' + digits(need) + ' পয়েন্টে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more points for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!')) + kindsLine,
             share: t(digits(right) + 'টা ধারার নিয়ম ধরে ফেললাম', 'I cracked ' + right + ' number rows'),
             card: right ? t(digits(right) + 'টা ধারা', right + ' rows') : null,

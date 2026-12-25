@@ -147,7 +147,7 @@ const play = (lines) => (stage, ctx) => {
         if (open.length) { at = open[(k + d + open.length) % open.length]; draw(); }
     };
     ctx.keys({
-        '+': () => put('+'), '-': () => put('-'), '*': () => (puzzle.ops.includes('*') ? put('*') : false), x: () => (puzzle.ops.includes('*') ? put('*') : false),
+        '+': () => put('+'), '-': () => put('-'), '*': (e) => (e.key === '*' && puzzle.ops.includes('*') ? put('*') : false), x: () => (puzzle.ops.includes('*') ? put('*') : false),
         '/': () => (puzzle.ops.includes('/') ? put('/') : false), Backspace: wipe, Delete: wipe,
         ArrowRight: move(1), ArrowDown: move(1), ArrowLeft: move(-1), ArrowUp: move(-1),
     });
