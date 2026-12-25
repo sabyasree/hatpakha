@@ -21,6 +21,8 @@ Chosen direction: **"পাখা খুলুক" (Design 1.0) in the logo pale
 | `paper` | `#FFFBF4` | Page background |
 | `ink2`, `rule`, `sky-tint` | `#4D5A63`, `#E8DCCB`, `#DDF1FA` | Derived neutrals: secondary text, hairlines, pale sky panels |
 
+**One exception (D502, owner):** the children's colour game রং চেনো, and nothing else, may paint a true green `#3FA34D` and a true yellow `#F7D038` as teaching colours (only in `resources/js/arcade/games/rong-cheno.js`; `ArcadeKidsTest` fails if either appears in another arcade file or a stylesheet). They are not tokens and are never used for UI.
+
 Tokens are defined once in `resources/css/app.css` (`@theme`). **White text only on red or navy.** Gradients must start from red when they carry white text.
 
 ## Type

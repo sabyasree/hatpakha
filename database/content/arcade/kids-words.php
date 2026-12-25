@@ -7,9 +7,11 @@
  *
  *  letters: the alphabet list (bornomala.php) with each letter's picture word, and its sound from the বাংলা শিখি course.
  *  numbers: এক … দশ from the বাংলা শিখি word groups.
- *  colours: only colours of the logo (docs/DESIGN.md), each called by the plain name a child would give it: লাল, নীল,
- *           সাদা, কালো (the logo's navy, the site's black) from the বাংলা শিখি groups and গোলাপি from the word-game
- *           list. The logo's peach is not used: it is no colour a child can name (it was wrongly called সোনালি).
+ *  colours: each called by the plain name a parent would say for that swatch: লাল, নীল, সবুজ, হলুদ, সাদা, কালো (the
+ *           logo's navy: the darkest ink the palette has, and black to the eye) from the বাংলা শিখি groups and গোলাপি
+ *           from the word-game list. সবুজ and হলুদ are painted in a true green and yellow in রং চেনো alone (D502, the
+ *           one exception to the logo palette). The logo's peach is not used: it is no colour a child can name (it
+ *           was wrongly called সোনালি), and its darker peach is not an honest কমলা.
  *           The Roman reading is given only where a list gives it.
  *  shapes:  names from the one-word and বাংলা শিখি lists; two are two listed words put together.
  */
@@ -48,7 +50,7 @@ foreach ($groups['রং'] ?? [] as [$word, $roman, $english]) {
     $byWord[$word] = [$roman, $english];
 }
 $colours = [];
-foreach ([['lal', 'লাল', 'red'], ['nil', 'নীল', 'blue'], ['shada', 'সাদা', 'white'], ['golapi', 'গোলাপি', 'pink'], ['kalo', 'কালো', 'black']] as [$id, $word, $english]) {
+foreach ([['lal', 'লাল', 'red'], ['nil', 'নীল', 'blue'], ['sobuj', 'সবুজ', 'green'], ['holud', 'হলুদ', 'yellow'], ['shada', 'সাদা', 'white'], ['golapi', 'গোলাপি', 'pink'], ['kalo', 'কালো', 'black']] as [$id, $word, $english]) {
     $colours[] = [$id, $word, $byWord[$word][1] ?? $english, $byWord[$word][0] ?? ''];
 }
 

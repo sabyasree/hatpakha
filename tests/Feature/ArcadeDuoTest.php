@@ -13,8 +13,8 @@ class ArcadeDuoTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** The nine games of the shelf, in shelf order. */
-    private const SHELF = ['katakuti', 'ghor-dokhol', 'ke-age', 'char-sari', 'baghbondi', 'sholo-guti', 'guti-katakati', 'ulte-dokhol', 'pashar-dour'];
+    /** The nine games of the shelf, in shelf order (D501: ভেলাডুবি, a game of our own rules, where বাঘবন্দি was planned). */
+    private const SHELF = ['katakuti', 'ghor-dokhol', 'ke-age', 'char-sari', 'bhela-dubi', 'sholo-guti', 'guti-katakati', 'ulte-dokhol', 'pashar-dour'];
 
     protected function setUp(): void
     {
@@ -45,7 +45,8 @@ class ArcadeDuoTest extends TestCase
             $this->assertSame('versus', $all[$slug]['kind'], $slug);
             $this->assertFalse(Arcade::hasBoard($all[$slug]), $slug.': a versus game has no board');
         }
-        $this->assertGreaterThanOrEqual(8, count($this->ready()));
+        $this->assertSame(self::SHELF, array_keys(array_filter(Arcade::all(), fn ($g) => $g['group'] === 'duo' && ! $g['classic'])), 'the shelf is these nine, in this order');
+        $this->assertCount(9, $this->ready());
     }
 
     public function test_each_ready_game_has_its_page_with_the_how_to_and_the_three_strengths(): void
@@ -113,9 +114,42 @@ class ArcadeDuoTest extends TestCase
             $this->assertStringContainsString('কাটা বাধ্যতামূলক নয়', implode(' ', $ready['sholo-guti']['how']));
             $this->assertStringContainsString('৩৭', implode(' ', $ready['sholo-guti']['how']));
         }
-        if (isset($ready['baghbondi'])) {
-            $this->assertStringContainsString('ছাগল', implode(' ', $ready['baghbondi']['how']));
+    }
+
+    /**
+     * D501: ভেলাডুবি. The rules are ours and the page says so; node plays whole games against a second writing of the
+     * rules (no hop allowed that they forbid, none refused that they allow, no level game, no endless one) and
+     * measures the three strengths against a beginner.
+     */
+    public function test_bhela_dubi_plays_by_its_stated_rules_and_its_levels_are_set_by_play(): void
+    {
+        $g = Arcade::all()['bhela-dubi'];
+        $d = Arcade::detail('bhela-dubi');
+        $how = implode(' ', $d['how']);
+        foreach (['ছ\'টা করে সাত সারিতে', 'কোনাকুনি, এক ঘর', 'সেটা ডুবে যায়', 'দ্বিতীয়বারে ডোবে', 'সেখানে লাফ দেওয়া যায় না', 'সে হারে', 'সমান-সমান হয় না'] as $rule) {
+            $this->assertStringContainsString($rule, $how, 'the page states the rule: '.$rule);
         }
+        // our own rules, said to be ours: no old name, no tradition
+        $this->assertStringContainsString('আমাদের নিজেদের বানানো', $d['qa'][0][1]);
+        $said = implode(' ', [$g['bn'], $g['en'], $g['pitch'], $g['pitch_en'], $how, ...$d['levels'], ...array_merge(...array_slice($d['qa'], 1))]);
+        $this->assertDoesNotMatchRegularExpression('/পুরোনো|প্রাচীন|ঐতিহ্য|লোকখেলা|বাংলার|tradition|ancient|classic|old game/iu', $said);
+        $this->assertSame('ভেলাডুবি', $g['bn']);
+        $this->assertLessThanOrEqual(Arcade::SLUG_MAX, strlen('bhela-dubi'));
+        $html = $this->get('/khela/bhela-dubi/')->assertOk()->getContent();
+        $this->assertStringContainsString(e($g['pitch']), $html);
+
+        $js = (string) file_get_contents(Arcade::scriptPath('bhela-dubi'));
+        $this->assertStringContainsString('sohoj: { d: 1, near: 1, blind: .8 }, majhari: { d: 3, near: 1, blind: .33 }, kothin: { d: 14, ms: 900, deep: 1 }', $js);
+        $this->assertStringContainsString('(W = 6, H = 7, NH = 4, NS = 4)', $js, 'the pond the page describes');
+        $this->assertStringNotContainsString('short(', $js, 'a versus game stays out of the mix');
+        $node = (new \Symfony\Component\Process\ExecutableFinder)->find('node');
+        if (! $node) {
+            $this->markTestSkipped('node is not installed here');
+        }
+        $p = new \Symfony\Component\Process\Process([$node, base_path('tests/js/bhela-dubi.check.mjs')], base_path());
+        $p->setTimeout(180);
+        $p->run();
+        $this->assertSame('ok', trim($p->getOutput()), $p->getOutput().$p->getErrorOutput());
     }
 
     /** D499 (the blind re-test): ষোলো গুটি's easy level was a walkover (13-0) and its middle level a wall (0-6): both set by play. */
@@ -141,7 +175,7 @@ class ArcadeDuoTest extends TestCase
     {
         $got = ArcadeKidsTest::play($this, 'duo');
         $this->assertSame([], $got['bad'], 'a text that reads null/undefined, or a rule that does not hold');
-        $this->assertCount(8, $got['games']);
+        $this->assertCount(9, $got['games']);
         foreach ($got['games'] as $slug => $played) {
             $this->assertGreaterThan(0, $played, $slug.': games played to the end by tapping');
         }

@@ -14,7 +14,7 @@ use Tests\TestCase;
 /**
  * D496: the two games that took the place of the fact quizzes: রঙের ধারা (Pattern Line) and ঘড়ি মেলাও (Set the
  * Clock). Both are made wholly in the browser, with no list and no outside fact, so node runs their generators and
- * checkers here. Also: বাঘবন্দি stays planned (the owner decides its rule), and the count of games is the ready count.
+ * checkers here. Also: বাঘবন্দি is left out for good (D501: ভেলাডুবি has its place), and the count of games is the ready count.
  */
 class ArcadeNewTest extends TestCase
 {
@@ -151,23 +151,29 @@ class ArcadeNewTest extends TestCase
         $this->assertContains('read:pm', array_keys($got['out']['forms']['kothin']), 'the 24-hour clock is asked on the hard level');
     }
 
-    /** D496: বাঘবন্দি waits for the owner's word on its winning rule; the count people see is the count they can play. */
-    public function test_the_tiger_game_stays_planned_and_the_count_is_the_ready_count(): void
+    /**
+     * D501: বাঘবন্দি is left out (owner, 2026-12-27) and ভেলাডুবি, a game of our own rules, has its place: still 100
+     * tiles planned, and the count people see is the count they can play.
+     */
+    public function test_the_tiger_game_is_gone_and_the_count_is_the_ready_count(): void
     {
         $all = Arcade::all();
         $this->assertCount(Arcade::PLANNED, $all);
-        $this->assertFalse($all['baghbondi']['ready']);
+        $this->assertArrayNotHasKey('baghbondi', $all);
         $this->assertFileDoesNotExist(Arcade::scriptPath('baghbondi'));
+        $this->assertFileDoesNotExist(Arcade::detailPath('baghbondi'));
         $this->get('/khela/baghbondi/')->assertNotFound();
+        $this->assertTrue($all['bhela-dubi']['ready']);
+        $this->assertSame(['duo', 'versus'], [$all['bhela-dubi']['group'], $all['bhela-dubi']['kind']]);
         // every other new game has its two files; only কার লেখা? may wait (it needs enough published pieces)
         $waiting = array_keys(array_filter($all, fn ($g) => ! $g['classic'] && ! $g['ready']));
         // D500: শব্দ-শিকল is held back by the lead after two play-tests (its files stay; no page)
-        $this->assertSame([], array_values(array_diff($waiting, ['baghbondi', 'kar-lekha', 'shobdo-shikol'])));
+        $this->assertSame([], array_values(array_diff($waiting, ['kar-lekha', 'shobdo-shikol'])));
         $this->assertContains('shobdo-shikol', $waiting);
         $this->assertTrue($all['shobdo-shikol']['held']);
         $this->get('/khela/shobdo-shikol/')->assertNotFound();
         foreach ($all as $slug => $g) {
-            if (! $g['classic'] && $slug !== 'baghbondi') {
+            if (! $g['classic']) {
                 $this->assertFileExists(Arcade::scriptPath($slug));
                 $this->assertFileExists(Arcade::detailPath($slug));
             }

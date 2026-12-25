@@ -398,7 +398,7 @@ class ArcadePlatformTest extends TestCase
         $row = DB::table('word_reports')->first();
         $this->assertSame([WordReports::ARCADE, 'পাখা-শব্দ: কলম', 'spelling', 'new'], [$row->game, $row->word, $row->reason, $row->status]);
         $this->postJson('/khela/arcade/report/', ['slug' => 'lokkho-songkhya', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);
-        $this->postJson('/khela/arcade/report/', ['slug' => 'baghbondi', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);   // not built
+        $this->postJson('/khela/arcade/report/', ['slug' => 'shobdo-shikol', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);   // held back: no page
         $this->postJson('/khela/arcade/report/', ['slug' => 'shobdo', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);    // the older games keep their own
         $this->postJson('/khela/arcade/report/', ['slug' => 'pakha-shobdo', 'word' => 'x', 'reason' => 'nonsense'])->assertStatus(422);
         // the hourly AI review leaves it for a person

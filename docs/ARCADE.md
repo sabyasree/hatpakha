@@ -208,8 +208,8 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 
 ## 9. What changed at integration (D496)
 - **The count is the ready count.** 100 tiles are planned (`Arcade::PLANNED`); every number a visitor sees comes from
-  `count(Arcade::ready())`. Today (D500): 98 with enough published pieces for কার লেখা?, 97 without. বাঘবন্দি stays in the
-  registry, not ready and without files, until the owner settles its winning rule.
+  `count(Arcade::ready())`. Today (D501): 98 with enough published pieces for কার লেখা?, 97 without (শব্দ-শিকল is held
+  back). বাঘবন্দি is no longer in the registry (D501, section 13): ভেলাডুবি has its place.
 - **পার্বণ কুইজ and মানচিত্র are gone** (their facts could not be vouched for). In their place, two games that need
   no outside fact: **ঘড়ি মেলাও** (`ghori-melao`, math: read a clock, set its hands) and **রঙের ধারা**
   (`ronger-dhara`, logic: which tile carries the pattern on). Both are generated and checked by brute force in
@@ -341,3 +341,39 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 - **Small things:** Letter Fan's "Finish for today" asks once more; টাকা গোনো keeps one price per thing in a run;
   ঘড়ি মেলাও's minute buttons and drag carry the hour, reading and setting take turns; রঙের ধারা's easy level takes its
   kinds of rule by turns after two plain repeats, and its reason lines use the page's digits.
+
+
+## 13. A game of our own in place of বাঘবন্দি, and two teaching colours (D501, D502)
+- **বাঘবন্দি is left out** (owner, 2026-12-27). The recorded game has no stated winning number for the tigers, and
+  played by the computer it is endless or one-sided; a fix would be an invented rule under a traditional name.
+- **ভেলাডুবি (`bhela-dubi`, Sinking Rafts) has its place** on the দু'জনে shelf: kind versus, computer at three
+  strengths or two people on one phone, no `short()`. **The rules are ours and the page says so** (first question
+  on the page); no old name or tradition is claimed for them, and a test keeps such words out of its texts.
+  - A pond of rafts, 6 across and 7 down; each game 4 are missing and 4 are strong (marked ২), placed by chance,
+    never beside a starting raft, all rafts joined, and neither side better placed at the start.
+  - A turn is one hop to a raft next to yours (eight directions). The raft you leave sinks; a strong raft sinks the
+    second time it is left. You cannot hop onto or over the other piece.
+  - The side that must hop and cannot has lost. A level game is impossible, and a game is over in 42 hops at most.
+  - Why chance and not a fixed pond: on a pond that mirrors itself the second player wins by copying.
+  - The computer: সহজ looks one hop ahead at the rafts right around it and makes four hops in five anywhere at all;
+    মাঝারি looks three hops ahead the same way and makes one hop in three without looking; কঠিন counts which rafts
+    each side reaches first, as deep as 900 ms allows, and once the two are cut apart counts each side's longest walk.
+  - **Measured** (`node tests/js/bhela-dubi.check.mjs --say`, seeded; the test `ArcadeDuoTest` runs it): a beginner
+    who takes a win that is there and otherwise steps where the most rafts lie around wins 65 in 100 on সহজ, 37 on
+    মাঝারি, 0 of 30 on কঠিন; a player who counts the water two hops ahead wins 35 in 100 on কঠিন (searched 6 deep
+    in the test; on the page it searches deeper). The side that hops first wins 48 in 100 of games played by chance.
+    The same script plays 600 whole games against a second writing of the rules: no hop allowed that they forbid,
+    none refused that they allow, the loser is always the side that cannot move.
+  - A game takes one to two minutes (20 to 30 hops), shorter than the 3-5 minutes first aimed at. Cells are 50px at
+    390 wide and 45px at 360 and 320; the stage is 562px tall at 390 × 844 and 600px at 360 × 740.
+- **রং চেনো has seven colours**, each with the name a parent would say for that very swatch, judged from a screenshot:
+  লাল `#CB1B32`, নীল `#1A86C2` (the deeper logo blue; the lighter `#2DAAE2` is nearer আকাশি), সবুজ `#3FA34D`,
+  হলুদ `#F7D038`, সাদা `#FFFFFF`, গোলাপি `#F08D90`, কালো `#13212C` (the navy: the palette has no darker ink, and beside
+  the other paints it is black to the eye). No কমলা: the darker peach `#E39A6A` looks tan, not orange.
+  - **Green and yellow are the one exception to the logo palette (D502)**, for this game only. They are written
+    once, in `rong-cheno.js`; `ArcadeKidsTest::TEACHING` names them and a test fails if either appears in any other
+    game, the shell, a stylesheet, an arcade view or a detail file. Do not use them anywhere else, and do not add a
+    third colour without the owner.
+  - **Colour is never the only cue:** every swatch (paint pot, coloured picture, painted picture) carries a small
+    everyday thing of that colour: apple, water drop, leaf, sun, cloud, flower, umbrella. The colour word itself
+    stays in navy ink on paper and carries no mark.

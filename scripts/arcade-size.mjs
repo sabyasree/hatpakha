@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 const KB = 1024;
-const BOARD = new Set(['baghbondi', 'sholo-guti', 'guti-katakati', 'ulte-dokhol', 'char-sari', 'katakuti', 'ghor-dokhol', 'pashar-dour', 'ke-age']);   // a computer opponent: 25 KB
+const BOARD = new Set(['bhela-dubi', 'sholo-guti', 'guti-katakati', 'ulte-dokhol', 'char-sari', 'katakuti', 'ghor-dokhol', 'pashar-dour', 'ke-age']);   // a computer opponent: 25 KB
 const manifest = JSON.parse(readFileSync('public/build/manifest.json', 'utf8'));
 const size = (file) => gzipSync(readFileSync('public/build/' + file)).length;
 const rows = [];

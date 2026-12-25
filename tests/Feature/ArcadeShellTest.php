@@ -172,7 +172,9 @@ class ArcadeShellTest extends TestCase
 
         $games = [];
         foreach (glob(resource_path('js/arcade/games/*.js')) ?: [] as $file) {
-            if ($off((string) file_get_contents($file))) {
+            // D502: রং চেনো alone may paint its teaching green and yellow (ArcadeKidsTest keeps them from leaking)
+            $allowed = basename($file) === 'rong-cheno.js' ? ArcadeKidsTest::TEACHING : [];
+            if (array_udiff($off((string) file_get_contents($file)), $allowed, 'strcasecmp')) {
                 $games[] = basename($file, '.js');
             }
         }
@@ -262,7 +264,9 @@ class ArcadeShellTest extends TestCase
         }
         $this->assertStringContainsString('held back', $held);
         $this->assertStringNotContainsString('pakha-shobdo', $held);
-        $this->assertFalse($rows['baghbondi']['built']);
+        $this->assertArrayNotHasKey('baghbondi', $rows, 'D501: left out, replaced by ভেলাডুবি');
+        $this->assertTrue($rows['bhela-dubi']['built']);
+        $this->assertNull($rows['bhela-dubi']['fun'], 'a new game has no mark until a tester gives one');
         $this->assertSame('daily', $rows['pakha-shobdo']['kind']);
         $this->assertIsInt($rows['pakha-shobdo']['days']);
         $this->assertNull($rows['aam-kuro']['days'], 'an endless game has no days to run out of');

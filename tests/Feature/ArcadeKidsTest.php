@@ -22,6 +22,12 @@ class ArcadeKidsTest extends TestCase
     private const SLUGS = ['borno-cheno', 'chhobi-shobdo', 'gunte-shikhi', 'ki-diye-shuru', 'rong-cheno', 'akar-melao', 'chhaya-melao', 'bindu-joro'];
 
     /** The logo palette (docs/DESIGN.md): the only colours a drawing may use. */
+    /**
+     * D502: the one exception to the logo palette. রং চেনো may paint a true green and a true yellow, as a teaching
+     * set needs them; no other arcade file or stylesheet may hold these two (test below).
+     */
+    public const TEACHING = ['#3FA34D', '#F7D038'];
+
     private const PALETTE = ['#13212C', '#2DAAE2', '#7CCBEE', '#1A86C2', '#12304A', '#CB1B32', '#B0162B', '#7A1022', '#F08D90', '#EFC08D', '#FBEBD8', '#E39A6A', '#FFFBF4', '#DDF1FA', '#FFFFFF'];
 
     protected function setUp(): void
@@ -115,9 +121,47 @@ class ArcadeKidsTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/setInterval|requestAnimationFrame|addEventListener|ctx\.timer\(/', $js, $slug.': no clock, and listeners only through the shell');
             preg_match_all('/#[0-9A-Fa-f]{6}\b/', $js, $m);
             foreach (array_unique($m[0]) as $hex) {
-                $this->assertContains(strtoupper($hex), self::PALETTE, $slug.': '.$hex.' is not a logo colour');
+                $this->assertContains(strtoupper($hex), $slug === 'rong-cheno' ? [...self::PALETTE, ...self::TEACHING] : self::PALETTE, $slug.': '.$hex.' is not a logo colour');
             }
         }
+    }
+
+    /** D502: green and yellow live in রং চেনো's own file and nowhere else in the arcade, its stylesheets or its pages. */
+    public function test_the_teaching_green_and_yellow_do_not_leak_out_of_rong_cheno(): void
+    {
+        $own = $this->js('rong-cheno');
+        foreach (self::TEACHING as $hex) {
+            $this->assertSame(1, substr_count(strtoupper($own), $hex), $hex.' is written once, in the game\'s colour table');
+        }
+        $this->assertStringContainsString("sobuj: '#3FA34D', holud: '#F7D038'", $own);
+        $files = [
+            ...(glob(resource_path('js/arcade/games/*.js')) ?: []), ...(glob(resource_path('js/arcade/*.js')) ?: []), ...(glob(resource_path('css/*.css')) ?: []),
+            ...(glob(resource_path('views/arcade/*.blade.php')) ?: []), ...(glob(resource_path('views/components/arcade/*.blade.php')) ?: []),
+            ...(glob(database_path('arcade/*.php')) ?: []), ...(glob(database_path('content/arcade/*.php')) ?: []),
+            app_path('Support/Arcade.php'), resource_path('views/game-hub.blade.php'),
+        ];
+        $this->assertGreaterThan(150, count($files));
+        foreach ($files as $file) {
+            if (realpath($file) === realpath(resource_path('js/arcade/games/rong-cheno.js'))) {
+                continue;
+            }
+            $text = strtoupper((string) file_get_contents($file));
+            foreach ([...self::TEACHING, '3FA34D', 'F7D038', 'RGB(63, 163, 77)', 'RGB(63,163,77)', 'RGB(247, 208, 56)', 'RGB(247,208,56)'] as $colour) {
+                $this->assertStringNotContainsString($colour, $text, basename($file).' holds the teaching colour '.$colour);
+            }
+        }
+        // the colour word is printed in navy on paper, never in the colour it names
+        $this->assertMatchesRegularExpression('/\.rc-word \{[^}]*background: var\(--color-paper\);[^}]*color: var\(--color-navy\);/', $own);
+        // colour is never the only cue: every colour has its everyday thing, drawn on each swatch
+        foreach (array_column((require database_path('content/arcade/kids-words.php'))['colours'], 0) as $id) {
+            $this->assertMatchesRegularExpression('/\b'.$id.": 'x:/", $own, $id.': a mark for this colour');
+        }
+        $this->assertSame([2, 1, 1], [substr_count($own, 'mark(x)'), substr_count($own, 'mark(d.c)'), substr_count($own, 'mark(c)')], 'the mark is on the paint pots, the coloured pictures and the painted picture');
+        $how = implode(' ', (require database_path('arcade/rong-cheno.php'))['how']);
+        foreach (['সবুজে পাতা', 'হলুদে সূর্য', 'লালে আপেল', 'কালোয় ছাতা'] as $pair) {
+            $this->assertStringContainsString($pair, $how);
+        }
+        $this->assertStringContainsString('D502', (string) file_get_contents(base_path('docs/DESIGN.md')));
     }
 
     public function test_every_picture_word_is_one_the_site_teaches(): void
@@ -346,7 +390,7 @@ class ArcadeKidsTest extends TestCase
             report.out.dots = G['bindu-joro'].dots; report.out.bands = G['bindu-joro'].bands;
         }
         if (shelf === 'duo') {
-            const DUO = ['katakuti', 'ghor-dokhol', 'ke-age', 'char-sari', 'sholo-guti', 'guti-katakati', 'ulte-dokhol', 'pashar-dour'];
+            const DUO = ['katakuti', 'ghor-dokhol', 'ke-age', 'char-sari', 'bhela-dubi', 'sholo-guti', 'guti-katakati', 'ulte-dokhol', 'pashar-dour'];
             for (const slug of DUO) {
                 load(slug); report.games[slug] = 0;
                 const slow = ['sholo-guti', 'guti-katakati', 'ulte-dokhol'].includes(slug);          // their computer thinks for real: fewer games against it
@@ -472,10 +516,13 @@ class ArcadeKidsTest extends TestCase
         $this->assertSame(['এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ'], array_column($w['numbers'], 0));
         $this->assertSame(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], array_column($w['numbers'], 1));
 
-        // play-test: the logo's peach was called সোনালি. Each colour now has the name a child would give it, and
-        // every one is a colour of the logo (no colour is added: the owner decides that)
-        $this->assertSame(['lal' => 'লাল', 'nil' => 'নীল', 'shada' => 'সাদা', 'golapi' => 'গোলাপি', 'kalo' => 'কালো'], array_column($w['colours'], 1, 0));
-        $this->assertSame(1, preg_match("/const HEX = \{ lal: '#CB1B32', nil: '#2DAAE2', shada: '#FFFFFF', golapi: '#F08D90', kalo: '#13212C' \};/", $this->js('rong-cheno')));
+        // play-test: the logo's peach was called সোনালি. Each colour has the name a parent would say for that swatch.
+        // D502 (owner): a true green and yellow are added in this game alone; নীল is the deeper logo blue; কালো is the
+        // navy, the darkest ink there is; no কমলা, because the darker peach is not honestly orange
+        $this->assertSame(['lal' => 'লাল', 'nil' => 'নীল', 'sobuj' => 'সবুজ', 'holud' => 'হলুদ', 'shada' => 'সাদা', 'golapi' => 'গোলাপি', 'kalo' => 'কালো'], array_column($w['colours'], 1, 0));
+        $this->assertSame(['green', 'yellow'], [$w['colours'][2][2], $w['colours'][3][2]]);
+        $this->assertSame(1, preg_match("/const HEX = \{ lal: '#CB1B32', nil: '#1A86C2', sobuj: '#3FA34D', holud: '#F7D038', shada: '#FFFFFF', golapi: '#F08D90', kalo: '#13212C' \};/", $this->js('rong-cheno')));
+        $this->assertStringNotContainsString('কমলা', implode(' ', (require database_path('arcade/rong-cheno.php'))['how']));
         $this->assertStringNotContainsString('সোনালি', implode(' ', (require database_path('arcade/rong-cheno.php'))['how']));
         foreach ($w['colours'] as [$id, $word]) {
             $this->assertArrayHasKey($word, $listed, $word.' is not in the site\'s lists');

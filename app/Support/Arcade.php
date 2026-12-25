@@ -230,7 +230,7 @@ final class Arcade
         'ghor-dokhol' => ['ঘর দখল', 'Dots and Boxes', 'duo', 'both', 'versus', 'free', false, 'দাগ টেনে ঘর বন্ধ করুন, ঘর আপনার', 'Draw a line, close a box, keep it', 'peach', '⊡', 4],
         'ke-age' => ['কে আগে', 'Who\'s First', 'duo', 'both', 'versus', 'free', false, 'প্রতি দানে নতুন নিয়ম: গুনে গুনে কে জেতে?', 'A new rule each game: who counts their way to the win?', 'red', '+৩', 1],
         'char-sari' => ['চার সারি', 'Four in a Row', 'duo', 'both', 'versus', 'member', false, 'ঘুঁটি ফেলে চারটে এক সারিতে', 'Drop discs to get four in a row', 'navy', '●', 3],
-        'baghbondi' => ['বাঘবন্দি', 'Tigers and Goats', 'duo', 'both', 'versus', 'member', false, 'বাংলার পুরোনো ছকের খেলা: বাঘ না ছাগল?', 'Bengal\'s old board game: tigers against goats', 'gold', 'বাঘ', 6],
+        'bhela-dubi' => ['ভেলাডুবি', 'Sinking Rafts', 'duo', 'both', 'versus', 'member', false, 'পাশের ভেলায় লাফ, ছেড়ে আসা ভেলা ডোবে: যে আটকায় সে হারে', 'Hop to the next raft; the one you leave sinks. Get stuck and you lose', 'gold', '≈', 3],
         'sholo-guti' => ['ষোলো গুটি', 'Sixteen Pieces', 'duo', 'both', 'versus', 'member', false, 'বাংলার পুরোনো গুটি-কাটার খেলা', 'Bengal\'s old capture game on a lined board', 'peach', '১৬', 6],
         'guti-katakati' => ['গুটি কাটাকাটি', 'Draughts', 'duo', 'both', 'versus', 'free', false, 'লাফিয়ে গুটি কাটুন', 'Jump over the other side\'s pieces to take them', 'navy', '◉', 6],
         'ulte-dokhol' => ['উল্টে দখল', 'Flip and Capture', 'duo', 'both', 'versus', 'member', false, 'আট ঘরের ছকে ঘিরে ধরে দখল', 'Capture by flanking on an eight-by-eight board', 'blue', '◒', 6],
