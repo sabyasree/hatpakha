@@ -336,7 +336,9 @@ class ArcadeTest extends TestCase
             $this->assertNotFalse($at, $name);
             $this->assertLessThan(strpos($html, 'data-arc-daily'), $at, $name.' comes before the new daily games');
         }
-        $this->assertLessThan(strpos($html, 'data-arc-hub'), strpos($html, 'data-arc-daily'));
+        // D499: the hub is one wrapper; the older games stand before the first shelf and before the new daily row
+        $this->assertLessThan(strpos($html, 'id="ajker-khela"'), strpos($html, 'data-arc-hub'));
+        $this->assertLessThan(strpos($html, 'id="tak-'), strpos($html, 'data-arc-daily'));
         $this->assertStringContainsString('data-arc-yours', $html);
         $this->assertStringContainsString('/khela/lokkho-songkhya/', $html);
         $this->assertStringNotContainsString('সদস্য', strip_tags(substr($html, (int) strpos($html, 'data-arc-hub'), 20000)));

@@ -98,7 +98,7 @@ const scene = (R, which) => {
 /* the differences: `count` parts at least 2 × HIT + 4 apart, each changed in one way the part and the level allow. Returns [[index, changed part]…]. */
 const differ = (R, items, count, kinds, grow, shift) => {
     let best = [];
-    for (let tries = 0; tries < 40 && best.length < count; tries++) {
+    for (let tries = 0; tries < 80 && best.length < count; tries++) {
         const out = [];
         for (const i of R.shuffle([...items.keys()])) {
             if (out.length === count) break;
@@ -119,18 +119,22 @@ const differ = (R, items, count, kinds, grow, shift) => {
     }
     return best;
 };
-const LV = { sohoj: [3, 75, 'ooccs'], majhari: [5, 90, 'occsnx'], kothin: [6, 80, 'ocsnnxx'] };
+/* a level: how many differences, the seconds, the kinds of change it draws from, how much a changed size differs and how
+   far a moved thing moves (of 200 across). D499 (the blind re-test: "hard is not hard, five of six in twenty seconds"):
+   the hard level has seven differences in a minute, mostly the quiet kinds (a count, a facing, a place, a size), a
+   changed size differs by a third and a moved thing moves 12: still far more than the 8-16px of the first build. */
+const LV = { sohoj: [3, 75, 'ooccs', 1.5, 16], majhari: [5, 90, 'occsnx', 1.5, 16], kothin: [7, 60, 'ocssnnxx', 1.35, 12] };
 
 const play = (stage, ctx, short) => {
     const { t, el, digits } = ctx;
-    const [K0, time, kinds] = short ? [3, 45, 'ooccs'] : LV[ctx.level] || LV.sohoj;
+    const [K0, time, kinds, grow, shift] = short ? [3, 45, 'ooccs', 1.5, 16] : LV[ctx.level] || LV.sohoj;
     const path = ctx.mode === 'path', R = path ? ctx.rng() : ctx.random();
     // the পথ: ten stages to a scene, and every tenth with the second picture in a mirror
     const which = path ? Math.floor((ctx.stage - 1) / 10) % SCENES.length : R.int(SCENES.length), mirror = path && ctx.stage % 10 === 0;
     const NAME = { sun: t('সূর্য বা চাঁদ', 'sun or moon'), cloud: t('মেঘ', 'cloud'), bird: t('পাখি', 'bird'), kite: t('ঘুড়ি', 'kite'), house: t('বাড়ি', 'house'), tree: t('গাছ', 'tree'), boat: t('নৌকা', 'boat'), flower: t('ফুল', 'flower'), picket: t('বেড়া', 'fence'), stone: t('পাথর', 'stone'), balloon: t('বেলুন', 'balloon'), flag: t('পতাকা', 'flag'), tent: t('তাঁবু', 'tent'), star: t('তারা', 'star'), diya: t('প্রদীপ', 'lamp'), fish: t('মাছ', 'fish'), palm: t('নারকেল গাছ', 'palm'), pot: t('কলসি', 'pot') };
     const PLACE = [t('গ্রাম', 'A village'), t('নদীর ঘাট', 'A river ghat'), t('মেলা', 'A fair'), t('প্রদীপের রাত', 'A night of lamps')][which];
     const { items, back } = scene(R, which);
-    const pairs = differ(R, items, K0, kinds, 1.5, 16), K = pairs.length, picked = pairs.map(([i]) => i), changed = new Map(pairs);
+    const pairs = differ(R, items, K0, kinds, grow, shift), K = pairs.length, picked = pairs.map(([i]) => i), changed = new Map(pairs);
     const paint = (second) => back + items.map((a, i) => { const it = second && changed.get(i) || a; return it.o ? `<g transform="translate(${it.x} ${it.y}) scale(${it.s * BIG})">${DRAW[it.k](it)}</g>` : ''; }).join('');
 
     ctx.css(`
@@ -142,12 +146,12 @@ const play = (stage, ctx, short) => {
         .mk-bar i { display: block; height: 100%; background: var(--color-peach); transform-origin: 0 50%; transition: transform 1s linear; }
         .mk-bar.is-low i { background: var(--color-red); }
         .mk svg { display: block; width: 100%; height: auto; border: 3px solid var(--color-paper); border-radius: .8rem; touch-action: manipulation; cursor: pointer; }
-        .mk-pics { position: relative; display: grid; gap: .4rem; }
+        .mk-pics { position: relative; display: grid; gap: .7rem; padding-top: .45rem; }
         .mk-pics.is-wait svg { visibility: hidden; }
         .mk-pics.is-wait .mk-pic { border: 3px dashed var(--color-peach); border-radius: .8rem; }
         .mk-pics .hp-arc-go { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); white-space: nowrap; }
         .mk-pic { position: relative; }
-        .mk-pic span { position: absolute; top: .3rem; left: .3rem; border-radius: 999px; background: var(--color-navy); padding: 0 .55rem; font-size: .8rem; font-weight: 700; pointer-events: none; }
+        .mk-pic span { position: absolute; top: -.55rem; left: .6rem; border: 2px solid var(--color-paper); border-radius: 999px; background: var(--color-navy); padding: 0 .5rem; font-size: .72rem; font-weight: 700; line-height: 1.35; pointer-events: none; }
         .mk-ring { fill: none; stroke: var(--color-red); stroke-width: 2.4; animation: hp-arc-pop .3s ease-out; transform-box: fill-box; transform-origin: center; }
         .mk-ring.is-in { stroke: #fff; stroke-width: 1; animation: none; }
         .mk-ring.is-late { stroke-dasharray: 4 3; }
@@ -155,6 +159,8 @@ const play = (stage, ctx, short) => {
         .mk-hit { fill: transparent; outline: none; }
         .mk-hit:focus-visible { stroke: var(--color-red); stroke-width: 1.5; stroke-dasharray: 2 2; }
         .mk-say { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
+        /* a wide screen: the two pictures side by side, so the second is never under the fold while the clock runs */
+        @media (min-width: 768px) { .mk { width: 100%; } .mk-pics { grid-template-columns: 1fr 1fr; gap: .6rem; } }
         @media (prefers-reduced-motion: reduce) { .mk-ring { animation: none; } .mk-bar i { transition: none; } }
     `);
 

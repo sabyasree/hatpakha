@@ -161,8 +161,10 @@ const rongCheno = (steps) => (stage, ctx) => {
             .rc-pot:active { transform: scale(.9); }
             .rc-pot.is-no { opacity: .3; box-shadow: none; }
             .rc-pot.is-yes { outline: 4px solid var(--color-red); outline-offset: 3px; }
-            .rc-word { font-family: var(--font-serif); font-size: 2.4rem; font-weight: 700; line-height: 1.2; text-align: center; color: var(--color-peach); }
-            .rc-word small { display: block; font-family: var(--font-sans); font-size: .9rem; font-weight: 600; color: var(--color-peach-light); }
+            /* D499: the colour word is written in navy ink on a paper card. It was printed in peach, a colour the game
+               never names, which is a small trap for a child learning colour words. */
+            .rc-word { justify-self: center; margin-inline: auto; width: fit-content; min-width: 7rem; border: 3px solid var(--color-navy); border-radius: 1rem; background: var(--color-paper); padding: .15rem 1.3rem .25rem; font-family: var(--font-serif); font-size: 2.3rem; font-weight: 700; line-height: 1.2; text-align: center; color: var(--color-navy); box-shadow: 0 4px 0 var(--color-sky-light); }
+            .rc-word small { display: block; font-family: var(--font-sans); font-size: .9rem; font-weight: 600; color: var(--color-ink2); }
             .kd-o.rc-pic { background: var(--color-sky-tint); }
             .kd-shelf .rc-show { box-shadow: none; }
             @media (prefers-reduced-motion: reduce) { .rc-pot, .rc-show .m { transition: none; } }

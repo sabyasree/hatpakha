@@ -87,10 +87,11 @@ class ArcadeShellTest extends TestCase
     {
         // the older daily games are compact rows on a phone (all of them inside a screen and a half at 390×844, measured in a browser)
         $hub = $this->get('/khela/aaj/')->assertOk()->getContent();
-        $this->assertSame(2, substr_count($hub, '<ul class="hp-arc-old '), 'আজকের তিন and আরও খেলা');
-        $this->assertLessThan(strpos($hub, 'data-arc-hub'), strpos($hub, 'hp-arc-old'), 'the older games stand before the shelves');
+        // D499: one list of the older daily games, two to a row on a phone, before the first shelf
+        $this->assertSame(1, substr_count($hub, '<ul class="hp-arc-old"'));
+        $this->assertLessThan(strpos($hub, 'id="tak-'), strpos($hub, 'hp-arc-old'), 'the older games stand before the shelves');
         $css = (string) file_get_contents(resource_path('css/arcade.css'));
-        $this->assertStringContainsString('.hp-arc-old > li > a { min-height: 4.75rem;', $css);
+        $this->assertStringContainsString('.hp-arc-old { display: grid; grid-template-columns: 1fr 1fr;', $css);
         $this->assertStringContainsString('.hp-arc-shelf.is-lazy { content-visibility: auto;', $css);
         // সেরাদের মঞ্চ: a grid child may not push the page wider than a phone (it did: 711px at 390)
         $board = $this->get('/khela/board/')->assertOk()->getContent();

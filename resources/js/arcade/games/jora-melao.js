@@ -40,7 +40,8 @@ const play = (stage, ctx, short) => {
         .jm-top b { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
         .jm-top span:last-child b { color: var(--color-pink); }
         .jm-chain { color: var(--color-peach); }
-        .jm-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: .4rem; perspective: 600px; }
+        .jm-grid { position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: .4rem; perspective: 600px; }
+        .jm-go { position: absolute; inset: 50% auto auto 50%; z-index: 3; transform: translate(-50%, -50%); white-space: nowrap; }
         .jm-card { position: relative; aspect-ratio: 1; border-radius: .8rem; transition: transform .4s ease-in-out; }
         .jm-card.is-wind { z-index: 2; }
         .jm-card.is-wind .jm-back { border-color: var(--color-peach); box-shadow: 0 0 0 3px var(--color-peach); }
@@ -92,9 +93,18 @@ const play = (stage, ctx, short) => {
         grid.style.setProperty('--cols', cols);
         grid.replaceChildren(...cards);
         const news = of === 3 ? t('এ বার তিনটে করে: একই ছবির তিনটে তাস খুঁজুন।', 'Threes now: find three cards with the same picture.') : wind ? t('হাওয়া উঠেছে: ভুল হলে দুটো উল্টো তাস জায়গা বদলাবে, চোখ রাখুন।', 'The wind is up: after a mistake two face-down cards change places. Watch them.') : t('দুটো করে তাস উল্টে জোড়া খুঁজুন।', 'Turn two cards at a time and find the pairs.');
-        say.textContent = t('ভালো করে দেখে নিন… ', 'Take a good look… ') + news;
-        draw();
-        ctx.later(() => { peeking = false; lock = false; draw(); say.textContent = news; }, peek + (boardNo ? 0 : 400) + deck.length * 40);
+        const look = () => {
+            peeking = true; say.textContent = t('ভালো করে দেখে নিন… ', 'Take a good look… ') + news;
+            draw();
+            ctx.later(() => { peeking = false; lock = false; draw(); say.textContent = news; }, peek + (boardNo ? 0 : 400) + deck.length * 40);
+        };
+        // D499: the first look waits for the player (it used to begin as the page opened, or the moment a level was
+        // tapped, and a newcomer reading the name missed it). Later boards follow at once: the player is in the game.
+        if (boardNo || short) { look(); return; }
+        peeking = false; draw();
+        say.textContent = t('তৈরি হলে "তাস দেখান" টিপুন। তাসগুলো কয়েক সেকেন্ড খোলা থাকবে, তারপর উল্টে যাবে: কোনটা কোথায়, মনে রাখুন।', 'Tap "Show the cards" when you are ready. They stay open for a few seconds, then turn over: remember where each one is.');
+        const go = el('button', { type: 'button', class: 'hp-arc-go jm-go', text: t('তাস দেখান', 'Show the cards'), onclick: () => { go.remove(); ctx.sound('tap'); look(); } });
+        grid.append(go);
     }
 
     /* the fan's wind: two face-down cards change places, in plain sight */

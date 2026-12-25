@@ -473,12 +473,18 @@ class ArcadeLogicATest extends TestCase
             // every scene and level: the number of differences promised, each on its own thing, none so close to another
             // that one tap could mean both, and all inside the picture
             const { SCENES, scene, differ, LV, HIT } = defs['mil-khojo'];
-            for (let w = 0; w < SCENES.length; w++) for (const [lv, [count, , kinds]] of Object.entries(LV)) for (let seed = 1; seed <= 120; seed++) {
-                const R = rng(seed * 13 + w), { items } = scene(R, w), d = differ(R, items, count, kinds, 1.5, 16);
-                must(d.length === count && new Set(d.map((x) => x[0])).size === count, 'mil ' + w + ' ' + lv + ' ' + seed + ': ' + d.length + ' differences of ' + count);
+            let short7 = 0;
+            for (let w = 0; w < SCENES.length; w++) for (const [lv, [count, , kinds, grow, shift]] of Object.entries(LV)) for (let seed = 1; seed <= 120; seed++) {
+                const R = rng(seed * 13 + w), { items } = scene(R, w), d = differ(R, items, count, kinds, grow, shift);
+                // seven on the hard level; a scene with few things far enough apart may hold six (the page says so, and the game counts what it drew)
+                must((d.length === count || (count === 7 && d.length === 6)) && new Set(d.map((x) => x[0])).size === d.length, 'mil ' + w + ' ' + lv + ' ' + seed + ': ' + d.length + ' differences of ' + count);
+                short7 += count === 7 && d.length === 6 ? 1 : 0;
                 for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) must(Math.hypot(items[d[i][0]].x - items[d[j][0]].x, items[d[i][0]].y - items[d[j][0]].y) >= 2 * HIT, 'mil: two differences under one finger');
             }
             must(HIT >= 17, 'mil: the tap circle is under 44px on a phone');
+            // D499: the hard level is harder in number and time, and its changes stay large enough to see
+            must(short7 <= 5, 'mil: the hard level drew six instead of seven ' + short7 + ' times in 480');
+            must(LV.kothin[0] > LV.majhari[0] && LV.kothin[1] < LV.majhari[1] && LV.kothin[3] >= 1.3 && LV.kothin[4] >= 12, 'mil: the hard level');
             out.mil = 'ok';
         }
         if (defs['setu-bandho']) {

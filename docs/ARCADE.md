@@ -9,6 +9,11 @@ no sitemap line.
 Three finished games to copy from: `lokkho-songkhya` (daily, server-made puzzle, levels, পথ of stages),
 `pakha-shobdo` (daily, real word list kept on the server), `aam-kuro` (endless, canvas, loop).
 
+**The home's order (D499):** hero, the chip row (`Arcade::HUB`, sticky), the old dailies (two columns, old names),
+"আপনার খেলা" or "নতুন? এখান থেকে শুরু" (`Arcade::STARTERS`), today's box, one sideways row per shelf
+(`Arcade::hubShelves()`), then "সব খেলা" with the search. `/khela/` is still শব্দ-খেলা, with a banner to the home.
+A new shelf needs a line in `Arcade::HUB`; `ArcadeHubTest` checks the order.
+
 ## 1. What you write
 
 | File | What |

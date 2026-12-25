@@ -36,36 +36,89 @@
     $mine = $month['mine'] ?? null;
 @endphp
 <x-layouts.app :seo="$seo">
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6">
-        @include('partials.game-nav', ['on' => 'hub'])
-        {{-- D494: the games home is the খেলাঘর: a navy arcade sign, today's games on top, every game on its shelf below.
-             The count is of the games that can be played NOW, never of the planned ones. --}}
-        @push('head')
-            @vite('resources/css/arcade.css')
-        @endpush
+    @push('head')
+        @vite('resources/css/arcade.css')
+    @endpush
+    {{-- D494, D499: the games home is the খেলাঘর. One page, from the top: the sign, a row of shelf chips that stays
+         with the reader, today's games (the older daily games first, under their old names, two to a row on a phone),
+         the player's own games (or, on a first visit, six to start with), what is new today, then one row a shelf.
+         The count is of the games that can be played NOW, never of the planned ones. --}}
+    <div class="hp-arc-hubpage" data-arc-hub>
+        <div class="hp-arc-hubnav">@include('partials.game-nav', ['on' => 'hub'])</div>
         <div class="hp-arc-hero">
             <p class="font-hand text-2xl">রোজ নতুন ধাঁধা, রোজ নতুন খেলা</p>
             <h1><span>খেলাঘর</span></h1>
             <p class="hp-arc-hero-n" data-arc-count>{{ Bn::num((string) count(\App\Support\Arcade::ready())) }}টি খেলা: বাংলায়, ইংরেজিতে, অঙ্কে।</p>
             @if ($playedToday >= \App\Support\Arcade::TELL_FROM)<p class="hp-arc-hero-t" data-arc-today>আজ {{ Bn::num(number_format($playedToday)) }} বার খেলা শুরু হয়েছে</p>@endif
         </div>
-        <h2 id="ajker-khela" class="mt-5 scroll-mt-24 font-display text-2xl font-extrabold leading-tight">আজকের খেলা <span class="block text-base font-bold text-ink2">রোজ তিনটে খেলায় পুরো দিন</span></h2>
+        {{-- D499: the shelves, one tap away from the first screen; the row stays at the top while the page is read --}}
+        <nav class="hp-arc-jump" data-arc-jump aria-label="খেলার তাক">
+            <a href="#ajker-khela" class="is-day"><i aria-hidden="true">★</i>আজকের</a>
+            @foreach (\App\Support\Arcade::hubShelves() as $jumpKey => $jumpGames)
+                @php $jump = \App\Support\Arcade::HUB[$jumpKey] ?? [\App\Support\Arcade::GROUPS[$jumpKey][0], '', 'paper']; @endphp
+                <a href="#tak-{{ $jumpKey }}" data-arc-jump-to="{{ $jumpKey }}" @if ($jumpKey === 'english') lang="en" @endif><i aria-hidden="true" lang="bn" style="background:{{ \App\Support\Arcade::COLOURS[$jump[2]][0] }};color:{{ \App\Support\Arcade::COLOURS[$jump[2]][1] }}">{{ $jump[1] }}</i>{{ $jump[0] }}</a>
+            @endforeach
+            <a href="#shob-khela" class="is-all" data-arc-jump-to="all">সব {{ Bn::num((string) count(\App\Support\Arcade::ready())) }}টি খেলা</a>
+            <a href="#shob-khela" class="is-find" data-arc-find><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>খুঁজুন</a>
+        </nav>
 
+        <div class="hp-arc-dayhead">
+            <h2 id="ajker-khela">আজকের খেলা <span>@if ($doneCount >= 3 && ($today['total'] ?? 0) >= GameScores::DAY_MAX)আজকের দিন পূর্ণ ✓ পুরো ৩০০; আরও খেললে শুধু মজা @elseif ($doneCount >= 3)আজকের দিন পূর্ণ ✓ আরও খেললে সেরা তিনটে বদলাতে পারে @elseif ($doneCount)আর {{ Bn::num((string) (3 - $doneCount)) }}টা খেললেই পুরো দিন @else ★ দেওয়া তিনটে খেললেই পুরো দিন, সাত-আট মিনিটে @endif</span></h2>
+            @if ($startAt && $doneCount < 3)<a href="{{ $startAt[3] }}" class="hp-arc-daygo">{{ $doneCount ? 'পরেরটা খেলুন →' : 'শুরু করুন →' }}</a>@endif
+        </div>
+
+        {{-- PLAN 4 (2): every older daily game, under its own name, before anything new: today's three (★) first, then
+             the rest, then the weekly quiz. Two to a row on a phone, so the block ends inside the first screen. --}}
+        <ul class="hp-arc-old" data-arc-dailies>
+            @foreach (array_merge(array_map(fn ($c) => [$c, true], $top), array_map(fn ($c) => [$c, false], $others)) as [[$key, $name, $line, $href, $max, $open, $tiles], $isTop])
+                @php
+                    $g = $groups[$key] ?? null;
+                    $isDone = (bool) ($g['done'] ?? false);
+                    $needsAccount = ! $me && ! $open;
+                    // ধাঁধা and শব্দজব্দ have more than one part a day: say how much is still to be had
+                    $more = $isDone && $g['points'] < 100 && in_array($key, ['riddle', 'cross'], true)
+                        && count(array_intersect_key($got, array_flip(GameScores::GROUPS[$key][1]))) < count(GameScores::GROUPS[$key][1]);
+                @endphp
+                <li>
+                    <a href="{{ $href }}" class="{{ $isDone && ! $more ? 'is-done' : '' }} {{ $isTop ? 'is-top' : '' }}" data-old="{{ $key }}">
+                        <span class="hp-arc-old-t" aria-hidden="true">@foreach ($tiles as $t)<span>{{ $t }}</span>@endforeach</span>
+                        <span class="hp-arc-old-b">
+                            <b>{{ $name }}</b>
+                            <span>@if ($isDone)হয়ে গেছে · {{ Bn::num((string) $g['points']) }} পয়েন্ট@if ($more) · আরও বাকি@endif @elseif ($needsAccount)@include('partials.lock-icon') সাইন ইন করে খেলুন @else{{ $line }}@endif</span>
+                        </span>
+                        @if ($isDone && ! $more)<span class="hp-arc-old-ok" aria-hidden="true">✓</span>@elseif ($isTop)<span class="hp-arc-old-star" title="আজকের তিন"><span class="sr-only">আজকের তিনের একটা</span><span aria-hidden="true">★</span></span>@endif
+                    </a>
+                </li>
+            @endforeach
+            {{-- D328: the weekly quiz --}}
+            <li>
+                <a href="{{ Url::to('/khela/quiz') }}" class="is-week {{ $quizDone ? 'is-done' : '' }}" data-old="quiz">
+                    <span class="hp-arc-old-t" aria-hidden="true"><span>কু</span><span>ইজ</span></span>
+                    <span class="hp-arc-old-b">
+                        <b>পত্রিকা-কুইজ</b>
+                        <span>@if ($quizDone)এ সপ্তাহে হয়ে গেছে @elseif ($quiz)সাপ্তাহিক · এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন @else সাপ্তাহিক · নতুন কুইজ আসবে রবিবার @endif</span>
+                    </span>
+                    @if ($quizDone)<span class="hp-arc-old-ok" aria-hidden="true">✓</span>@endif
+                </a>
+            </li>
+        </ul>
         @if ($me)
-            <a href="{{ Url::to('/account/profile') }}#games" class="mt-4 grid grid-cols-3 items-center rounded-3xl border-2 border-navy bg-white px-2 py-3 text-center shadow-[4px_4px_0_#13212C]">
+            <div class="hp-arc-me">
+            <a href="{{ Url::to('/account/profile') }}#games" class="grid grid-cols-3 items-center rounded-3xl border-2 border-navy bg-white px-2 py-2 text-center shadow-[4px_4px_0_#13212C]">
                 @php
                     $weekDays = GameScores::weekDays($me);
                 @endphp
                 @if ($streak['now'] >= 2)
-                    <span><span class="block font-display text-3xl font-extrabold leading-none">{{ Bn::num((string) $streak['now']) }}</span><span class="text-sm font-bold text-ink2">দিন টানা খেলছেন</span></span>
+                    <span><span class="block font-display text-2xl font-extrabold leading-none">{{ Bn::num((string) $streak['now']) }}</span><span class="text-sm font-bold text-ink2">দিন টানা খেলছেন</span></span>
                 @else
                     {{-- D330: no "০ দিন টানা": the week's days instead --}}
-                    <span><span class="block font-display text-3xl font-extrabold leading-none">{{ Bn::num((string) count(array_filter($weekDays))) }}</span><span class="text-sm font-bold text-ink2">দিন এ সপ্তাহে</span></span>
+                    <span><span class="block font-display text-2xl font-extrabold leading-none">{{ Bn::num((string) count(array_filter($weekDays))) }}</span><span class="text-sm font-bold text-ink2">দিন এ সপ্তাহে</span></span>
                 @endif
                 <span class="border-x-2 border-rule"><span class="block whitespace-nowrap font-display text-2xl font-extrabold leading-none text-red">{{ Bn::num((string) $today['total']) }}<span class="text-base text-navy"> / {{ Bn::num((string) GameScores::DAY_MAX) }}</span></span><span class="text-sm font-bold text-ink2">আজকের পয়েন্ট</span></span>
-                <span><span class="block font-display text-xl font-extrabold leading-tight">{{ $level['name'] }}</span><span class="text-sm font-bold text-ink2">আপনার স্তর</span></span>
+                <span><span class="block font-display text-lg font-extrabold leading-tight">{{ $level['name'] }}</span><span class="text-sm font-bold text-ink2">আপনার স্তর</span></span>
             </a>
-            <div class="mt-3 rounded-2xl border-2 border-navy bg-white px-3 py-2">@include('partials.game-week', ['days' => $weekDays])</div>
+            <div class="rounded-2xl border-2 border-navy bg-white px-3 py-2">@include('partials.game-week', ['days' => $weekDays])</div>
+            </div>
             @if (now('Asia/Kolkata')->day <= 7)
                 @include('partials.game-month', ['user' => $me])
             @endif
@@ -74,120 +127,78 @@
                 <p class="mt-3 rounded-2xl bg-sky-tint px-4 py-3 font-bold text-sky-night">কাল খেলা হয়নি। আজ {{ Bn::num((string) GameScores::MEND_GAMES) }}টা খেলা খেললেই টানা {{ Bn::num((string) $streak['now']) }} দিনের ধারা জোড়া লাগবে।</p>
             @endif
         @endif
-
-        <div class="mt-5 flex items-end justify-between gap-2">
-            <h2 class="font-display text-2xl font-extrabold leading-tight">আজকের তিন <span class="block text-base font-bold text-ink2">@if ($doneCount >= 3 && ($today['total'] ?? 0) >= GameScores::DAY_MAX)আজকের দিন পূর্ণ ✓ পুরো ৩০০; আরও খেললে শুধু মজা @elseif ($doneCount >= 3)আজকের দিন পূর্ণ ✓ আরও খেললে সেরা তিনটে বদলাতে পারে @elseif ($doneCount)আর {{ Bn::num((string) (3 - $doneCount)) }}টা খেললেই পুরো দিন @else সাত-আট মিনিটে পুরো দিন @endif</span></h2>
-            @if ($startAt && $doneCount < 3)<a href="{{ $startAt[3] }}" class="flex h-12 flex-none items-center rounded-full bg-red px-5 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">{{ $doneCount ? 'পরেরটা খেলুন →' : 'শুরু করুন →' }}</a>@endif
-        </div>
-        {{-- on a phone the older daily games are compact rows (arcade.css, .hp-arc-old): all eight within a screen and a half --}}
-        <ul class="hp-arc-old mt-3 grid gap-3">
-            @foreach ($top as [$key, $name, $line, $href, $max, $open, $tiles])
-                @php
-                    $g = $groups[$key] ?? null;
-                    $isDone = (bool) ($g['done'] ?? false);
-                    $needsAccount = ! $me && ! $open;
-                    // ধাঁধা and শব্দজব্দ have more than one part a day: say how much is still to be had
-                    $more = $isDone && $g['points'] < 100 && in_array($key, ['riddle', 'cross'], true)
-                        && count(array_intersect_key($got, array_flip(GameScores::GROUPS[$key][1]))) < count(GameScores::GROUPS[$key][1]);
-                @endphp
-                <li>
-                    <a href="{{ $href }}" class="flex min-h-[8rem] sm:min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $isDone && ! $more ? 'bg-peach-light' : 'bg-white shadow-[4px_4px_0_#13212C]' }}">
-                        <span class="flex flex-none gap-0.5 max-[359px]:[&>*:nth-child(n+2)]:hidden" aria-hidden="true">@foreach ($tiles as $t)<span class="flex h-11 w-10 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold {{ $loop->even ? '-rotate-3' : 'rotate-2' }}">{{ $t }}</span>@endforeach</span>
-                        <span class="min-w-0 flex-1 leading-tight">
-                            <span class="block font-display text-[22px] font-extrabold">{{ $name }}@if (in_array($key, ['banan', 'ekshobde', 'jal'], true) && $day < '2026-12-15') <span class="ms-1 rounded-full bg-red px-2 py-0.5 align-middle font-sans text-sm font-bold text-white">নতুন</span>@endif</span>
-                            <span class="block text-base text-ink2">@if ($isDone)হয়ে গেছে · {{ Bn::num((string) $g['points']) }} পয়েন্ট@if ($more) · আরও বাকি@endif @elseif ($needsAccount)বিনামূল্যে অ্যাকাউন্ট খুললে খেলা যাবে @else{{ $line }}@if (! $me && in_array($key, ['riddle', 'cross'], true))। সহজটা সবার জন্য খোলা@endif @endif</span>
-                        </span>
-                        @if ($isDone && ! $more)
-                            <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-navy text-2xl font-extrabold text-white" aria-hidden="true">✓</span>
-                        @elseif ($needsAccount)
-                            <span class="flex h-12 flex-none items-center gap-1.5 rounded-full border-2 border-navy bg-white px-4 font-bold">@include('partials.lock-icon') সাইন ইন</span>
-                        @else
-                            <span class="flex h-12 flex-none items-center rounded-full bg-red px-5 font-bold text-white">খেলুন</span>
-                        @endif
-                    </a>
-                </li>
-            @endforeach
-        </ul>
-        <h2 class="mt-7 font-display text-xl font-extrabold">আরও খেলা <span class="text-base font-bold text-ink2">· যেটা ইচ্ছে</span></h2>
-        <ul class="hp-arc-old mt-3 grid gap-3">
-            @foreach ($others as [$key, $name, $line, $href, $max, $open, $tiles])
-                @php
-                    $g = $groups[$key] ?? null;
-                    $isDone = (bool) ($g['done'] ?? false);
-                    $needsAccount = ! $me && ! $open;
-                    // ধাঁধা and শব্দজব্দ have more than one part a day: say how much is still to be had
-                    $more = $isDone && $g['points'] < 100 && in_array($key, ['riddle', 'cross'], true)
-                        && count(array_intersect_key($got, array_flip(GameScores::GROUPS[$key][1]))) < count(GameScores::GROUPS[$key][1]);
-                @endphp
-                <li>
-                    <a href="{{ $href }}" class="flex min-h-[8rem] sm:min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $isDone && ! $more ? 'bg-peach-light' : 'bg-white shadow-[4px_4px_0_#13212C]' }}">
-                        <span class="flex flex-none gap-0.5 max-[359px]:[&>*:nth-child(n+2)]:hidden" aria-hidden="true">@foreach ($tiles as $t)<span class="flex h-11 w-10 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold {{ $loop->even ? '-rotate-3' : 'rotate-2' }}">{{ $t }}</span>@endforeach</span>
-                        <span class="min-w-0 flex-1 leading-tight">
-                            <span class="block font-display text-[22px] font-extrabold">{{ $name }}@if (in_array($key, ['banan', 'ekshobde', 'jal'], true) && $day < '2026-12-15') <span class="ms-1 rounded-full bg-red px-2 py-0.5 align-middle font-sans text-sm font-bold text-white">নতুন</span>@endif</span>
-                            <span class="block text-base text-ink2">@if ($isDone)হয়ে গেছে · {{ Bn::num((string) $g['points']) }} পয়েন্ট@if ($more) · আরও বাকি@endif @elseif ($needsAccount)বিনামূল্যে অ্যাকাউন্ট খুললে খেলা যাবে @else{{ $line }}@if (! $me && in_array($key, ['riddle', 'cross'], true))। সহজটা সবার জন্য খোলা@endif @endif</span>
-                        </span>
-                        @if ($isDone && ! $more)
-                            <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-navy text-2xl font-extrabold text-white" aria-hidden="true">✓</span>
-                        @elseif ($needsAccount)
-                            <span class="flex h-12 flex-none items-center gap-1.5 rounded-full border-2 border-navy bg-white px-4 font-bold">@include('partials.lock-icon') সাইন ইন</span>
-                        @else
-                            <span class="flex h-12 flex-none items-center rounded-full bg-red px-5 font-bold text-white">খেলুন</span>
-                        @endif
-                    </a>
-                </li>
-            @endforeach
-        </ul>
         @guest
-            <p class="mt-3 text-lg text-ink2">অ্যাকাউন্ট ছাড়াও সহজ খেলাগুলো খেলা যায়। পয়েন্ট জমাতে, সেরাদের তালিকায় নাম তুলতে আর খেতাব পেতে অ্যাকাউন্ট লাগে (বিনামূল্যে)।</p>
+            <p class="hp-arc-dayfoot">সহজ খেলাগুলো অ্যাকাউন্ট ছাড়াই খেলা যায় (ধাঁধা আর শব্দজব্দের সহজটাও)। পয়েন্ট, সেরাদের তালিকা আর খেতাবের জন্য অ্যাকাউন্ট লাগে (বিনামূল্যে)।</p>
         @endguest
-        {{-- D328: the weekly quiz, then playing with others --}}
-        <a href="{{ Url::to('/khela/quiz') }}" class="mt-3 flex min-h-[8rem] sm:min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $quizDone ? 'bg-peach-light' : 'bg-sky-tint shadow-[4px_4px_0_#13212C]' }}">
-            <span class="flex flex-none gap-0.5" aria-hidden="true"><span class="flex h-11 w-10 rotate-2 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold">কু</span><span class="flex h-11 w-10 -rotate-3 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold">ইজ</span></span>
-            <span class="min-w-0 flex-1 leading-tight">
-                <span class="block font-display text-[22px] font-extrabold">পত্রিকা-কুইজ <span class="text-base font-bold text-red">সাপ্তাহিক</span>@if ($day < '2026-12-15') <span class="ms-1 rounded-full bg-red px-2 py-0.5 align-middle font-sans text-xs font-bold text-white">নতুন</span>@endif</span>
-                <span class="block text-base text-ink2">@if ($quizDone)এ সপ্তাহে হয়ে গেছে @elseif ($quiz)এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন @else নতুন কুইজ আসবে রবিবার @endif</span>
-            </span>
-            @if ($quizDone)<span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-navy text-2xl font-extrabold text-white" aria-hidden="true">✓</span>
-            @elseif ($quiz)<span class="flex h-12 flex-none items-center rounded-full bg-red px-5 font-bold text-white">খেলুন</span>@endif
-        </a>
-        {{-- PLAN 4 (3): "আপনার খেলা": for a player with a history (the account's scores, or an older game's marks in
-             this browser): the games they really play, most played first, one tap away. A new visitor never sees it. --}}
-        <div class="mt-7" data-arc-yours data-games="{{ json_encode($yours['games'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}" data-played="{{ json_encode($yours['played']) }}" hidden>
-            <h2 class="font-display text-xl font-extrabold">আপনার খেলা <span class="text-base font-bold text-ink2">· যেগুলো আপনি খেলেন</span></h2>
-            <p class="mt-2 flex flex-wrap gap-2 text-[15px] font-bold" data-arc-yours-run></p>
+
+        {{-- PLAN 4 (3), D499: "আপনার খেলা" right under today's games, for a player with a history (the account's scores,
+             or marks in this browser): the last one played first, then the most played, then two to try next. A first
+             visit shows six games to start with instead, one from each of six shelves. The page is the same for every
+             guest (it is kept by the CDN); the browser decides which of the two rows is shown, before the first paint. --}}
+        @php
+            $mineAll = \App\Support\Arcade::all();
+            $mineOld = ['word' => 'shobdo', 'riddle' => 'dhadha', 'cross' => 'shobdojobdo', 'probad' => 'probad', 'banan' => 'banan', 'ekshobde' => 'ek-shobde', 'jal' => 'akshorjal', 'quiz' => 'quiz'];
+            $mineGames = [];
+            foreach ($yours['games'] as $mineKey => [$mineName, $mineUrl]) {
+                $mineG = $mineAll[$mineOld[$mineKey] ?? $mineKey] ?? null;
+                if ($mineG) {
+                    $mineGames[$mineKey] = [$mineName, $mineUrl, $mineG['tile'], \App\Support\Arcade::COLOURS[$mineG['colour']][0], \App\Support\Arcade::COLOURS[$mineG['colour']][1], $mineG['kids'] ? 'kids' : $mineG['group'], isset($mineOld[$mineKey]) ? 1 : 0];
+                }
+            }
+            $starters = \App\Support\Arcade::starters();
+        @endphp
+        <div class="hp-arc-shelf hp-arc-yours" data-arc-yours data-played="{{ json_encode($yours['played']) }}" hidden>
+            <h2>আপনার খেলা <small>চালিয়ে যান</small></h2>
+            <div class="hp-arc-own" data-arc-yours-run data-arc-continue></div>
         </div>
+        @if ($starters)
+            <div class="hp-arc-shelf hp-arc-starter" data-arc-starter @if ($yours['played']) hidden @endif>
+                <h2>নতুন? এখান থেকে শুরু <small>ছ'রকম ছ'টা খেলা</small></h2>
+                <div class="hp-arc-run">
+                    @foreach ($starters as $arcGame)
+                        @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
+                    @endforeach
+                </div>
+            </div>
+        @endif
+        <script type="application/json" data-arc-yours-games>{!! json_encode($mineGames, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         (function () {
-            var box = document.querySelector('[data-arc-yours]'), games = JSON.parse(box.dataset.games), n = JSON.parse(box.dataset.played) || {};
+            var box = document.querySelector('[data-arc-yours]'), games = JSON.parse(document.querySelector('[data-arc-yours-games]').textContent), n = JSON.parse(box.dataset.played) || {};
             var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
             // the older games' own marks in this browser count as "played" for a guest
-            var old = { word: 'hp-khela', cross: 'hp-jobdo', probad: 'hp-probad', jal: 'hp-jal', firstlines: 'hp.firstlines' };
+            var old = { word: 'hp-khela', cross: 'hp-jobdo', probad: 'hp-probad', jal: 'hp-jal', firstlines: 'hp.firstlines' }, a = {};
             Object.keys(old).forEach(function (k) { if (get(old[k]) !== null) n[k] = (n[k] || 0) + 1; });
-            try { var a = JSON.parse(get('hp.arc') || '{}'); Object.keys(a.plays || {}).forEach(function (k) { n[k] = (n[k] || 0) + a.plays[k]; }); } catch (e) { /* none */ }
-            var keys = Object.keys(n).filter(function (k) { return games[k]; }).sort(function (x, y) { return n[y] - n[x]; }).slice(0, 8);
+            try { a = JSON.parse(get('hp.arc') || '{}') || {}; Object.keys(a.plays || {}).forEach(function (k) { n[k] = (n[k] || 0) + a.plays[k]; }); } catch (e) { a = {}; }
+            var last = (a.recent || []).filter(function (k) { return games[k]; })[0];
+            var keys = Object.keys(n).filter(function (k) { return games[k] && k !== last; }).sort(function (x, y) { return n[y] - n[x]; });
+            if (last) keys.unshift(last);
+            keys = keys.slice(0, 8);
             if (!keys.length) return;
             var run = box.querySelector('[data-arc-yours-run]');
-            keys.forEach(function (k) { var l = document.createElement('a'); l.href = games[k][1]; l.textContent = games[k][0]; l.className = 'flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 hover:bg-peach-light'; run.appendChild(l); });
+            var add = function (k, note) {
+                var g = games[k], l = document.createElement('a'), t = document.createElement('span'), tt = document.createElement('span'), b = document.createElement('b');
+                l.href = g[1]; t.className = 'hp-arc-tile'; t.style.background = g[3]; t.style.color = g[4]; t.setAttribute('aria-hidden', 'true');
+                tt.className = 'hp-arc-tile-t'; tt.textContent = g[2]; t.appendChild(tt); b.textContent = g[0]; l.appendChild(t); l.appendChild(b);
+                if (note) { var s = document.createElement('small'); s.textContent = note; b.appendChild(s); l.className = 'is-next'; l.setAttribute('data-arc-suggest', ''); }
+                run.appendChild(l);
+            };
+            keys.forEach(function (k) { add(k, ''); });
+            // PLAN 3 (6): "এরপর এটা": one from the shelf this player finishes most, one from a shelf they have not tried
+            var taste = a.taste || {}, mine = {}, shelves = Object.keys(taste).sort(function (x, y) { return taste[y] - taste[x]; });
+            Object.keys(n).forEach(function (k) { mine[k] = 1; }); (a.recent || []).forEach(function (k) { mine[k] = 1; });
+            if (shelves.length) {
+                var day = Math.floor(Date.now() / 864e5), pick = function (ok) { var list = Object.keys(games).filter(function (k) { return !games[k][6] && games[k][5] !== 'kids' && !mine[k] && ok(games[k]); }); return list.length ? list[day % list.length] : null; };
+                var known = pick(function (g) { return g[5] === shelves[0]; }), fresh = pick(function (g) { return !taste[g[5]]; });
+                if (known) add(known, 'এরপর এটা'); if (fresh) add(fresh, 'নতুন তাক');
+            }
             box.hidden = false;
+            var st = document.querySelector('[data-arc-starter]'); if (st) st.hidden = true;
         })();
         </script>
-        @if ($arcadeDaily)
-            {{-- D494: the new daily puzzles: one more way to a full day (each is worth 100 a day in the league, like every game) --}}
-            <h2 class="mt-7 font-display text-xl font-extrabold">নতুন দৈনিক ধাঁধা <span class="text-base font-bold text-ink2">· রোজ একটা করে, সবার একই</span></h2>
-            <div class="hp-arc-grid" data-arc-daily>
-                {{-- D495: with many daily games, six a day here in turn (every one has its days); the rest one tap away --}}
-                @foreach (array_slice($arcadeDaily, 0, 6) as $arcGame)
-                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
-                @endforeach
-            </div>
-            @if (count($arcadeDaily) > 6)
-                <p class="mt-2"><a href="#shob-khela" class="inline-flex min-h-11 items-center font-bold text-sky-night underline" data-arc-show="rhythm:daily">সব {{ Bn::num((string) count($arcadeDaily)) }}টি নতুন দৈনিক ধাঁধা দেখুন →</a></p>
-            @endif
-        @endif
-        <p class="mt-3 rounded-2xl bg-white px-4 py-3 text-ink2"><b class="text-navy">পয়েন্টের নিয়ম:</b> প্রতিটি খেলায় দিনে ১০০ পর্যন্ত। দিনের সেরা তিনটে খেলা মিলে ৩০০। সপ্তাহে সেরা ছ'দিন গোনা হয়। যেগুলো ভালো লাগে, সেগুলোই খেলুন।</p>
 
-    </section>
-    @include('arcade.hub-shelves')
+        @include('arcade.hub-shelves')
+    </div>
     <section class="mx-auto max-w-[560px] px-5 pb-12 pt-2">
         <div class="mt-6 grid grid-cols-2 gap-3">
             <a href="{{ Url::to('/khela/lorai') }}" class="rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C]">
@@ -199,6 +210,8 @@
                 <span class="block mt-1 text-ink2">স্কুল, ক্লাব, পরিবার: দল বেঁধে পয়েন্ট</span>
             </a>
         </div>
+
+        <p class="mt-6 rounded-2xl bg-white px-4 py-3 text-ink2"><b class="text-navy">পয়েন্টের নিয়ম:</b> প্রতিটি খেলায় দিনে ১০০ পর্যন্ত। দিনের সেরা তিনটে খেলা মিলে ৩০০। সপ্তাহে সেরা ছ'দিন গোনা হয়। যেগুলো ভালো লাগে, সেগুলোই খেলুন।</p>
 
         {{-- who is ahead this month --}}
         <div class="mt-6 rounded-3xl border-2 border-navy bg-sky-tint p-4">

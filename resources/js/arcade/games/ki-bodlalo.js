@@ -48,6 +48,8 @@ const play = (stage, ctx, short) => {
         .kb-clip { position: relative; overflow: hidden; border-radius: 1rem; }
         .kb-curtain.is-down { transform: none; }
         .kb .hp-arc-go { justify-self: center; }
+        /* a short phone (360 × 740): the start button under the tray stays whole on the first screen (it was cut by 5px on মাঝারি) */
+        @media (max-height: 780px) { .kb { gap: .4rem; } .kb-say { min-height: 2.6rem; font-size: 1.05rem; } .kb .hp-arc-go { min-height: 48px; } }
         @media (prefers-reduced-motion: reduce) { .kb-curtain { transition: none; } .kb-c { animation: none !important; } }
     `);
 

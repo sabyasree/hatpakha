@@ -7,6 +7,12 @@
    look-alike letters, TWO letters called at once (60 s), a cloud that hides the top of the sky (90 s), vowel signs,
    wind, conjuncts: in an order and from a second that depends on the level (LEVELS below). Ten in a row starts a
    five-second storm of double points; fifteen in a row gives a lost chance back.
+   D499 (the blind re-test): the called letter never falls alone. Half the time the next call is a letter that is
+   ALREADY falling among the others; otherwise one or two other drops come first and the called one enters together
+   with another drop. Before the first tap three drops wait in three columns (the called one among them). So tapping
+   whatever appeared last, unread, loses the three chances at once (tests/js/okkhor-brishti.check.mjs plays that).
+   A tap goes to the drop whose middle is nearest the finger, and the wind sways all drops together, so a neighbour
+   cannot take a tap.
    Finger or mouse: tap the drop. Keys: 1-5 pops the lowest drop of that column; a Bengali keyboard can type the letter. */
 
 hpArcade.mount('okkhor-brishti', (() => {
@@ -44,7 +50,7 @@ hpArcade.mount('okkhor-brishti', (() => {
             .ob-d.is-wrong { background: var(--color-pink); }
             .ob-d.is-wrong::before { border-bottom-color: var(--color-pink); }
             .ob-d.is-splash { transition: opacity .3s, transform .3s; opacity: 0; transform-origin: bottom; pointer-events: none; }
-            .ob-hint { position: absolute; inset: 40% 0 auto; margin: 0 auto; width: fit-content; max-width: 86%; border-radius: 999px; background: var(--color-paper); padding: .4rem 1rem; text-align: center; font-weight: 700; color: var(--color-navy); pointer-events: none; }
+            .ob-hint { position: absolute; inset: 66% 0 auto; margin: 0 auto; width: fit-content; max-width: 86%; border-radius: 999px; background: var(--color-paper); padding: .4rem 1rem; text-align: center; font-weight: 700; color: var(--color-navy); pointer-events: none; }
             .ob-plus { position: absolute; font-weight: 800; color: var(--color-peach); pointer-events: none; animation: hp-arc-rise .6s ease-out forwards; }
             .ob-sky.is-storm { box-shadow: inset 0 0 0 4px var(--color-peach); }
             .ob-say { position: absolute; inset: auto 0 22px; z-index: 3; margin: 0 auto; width: fit-content; max-width: 92%; border: 2px solid var(--color-navy); border-radius: 999px; background: var(--color-paper); padding: .3rem .9rem; text-align: center; font-weight: 700; color: var(--color-navy); pointer-events: none; animation: hp-arc-rise .25s ease-out; }
@@ -89,8 +95,12 @@ hpArcade.mount('okkhor-brishti', (() => {
             const kind = kindNow(), busy = new Set([...S.drops.map((d) => d.text), ...S.calls.map((c) => c.text), ...recent]);
             let text = '';
             for (let k = 0; k < 40 && (!text || busy.has(text)); k++) text = kind === 'joined' ? pick(JOINED) : kind === 'kar' ? pick([...HEADS]) + pick(KARS) : pick(letters);
+            // half the time the call is for a letter that is already falling, high up among the others: it has to be found
+            const up = S.started ? S.drops.filter((d) => !d.target && d.p < .3 && !recent.includes(d.text)) : [];
+            const old = up.length && S.drops.length >= 3 && rnd() < .5 ? pick(up) : null;
+            if (old) { text = old.text; old.target = true; }
             recent = [...recent, text].slice(-12);
-            S.calls[i] = { text, kind, need: true };
+            S.calls[i] = { text, kind: old ? (JOINED.includes(text) ? 'joined' : ctx.clusters(text).length === 1 && [...text].length > 1 ? 'kar' : 'plain') : kind, need: !old, hold: 1 + Math.floor(rnd() * 2) };
             coins[i].hidden = false; coins[i].textContent = text; coins[i].classList.remove('is-new'); void coins[i].offsetWidth; coins[i].classList.add('is-new');
             ctx.announce(t('ধরুন: ' + S.calls.map((c) => c.text).join(', '), 'Catch: ' + S.calls.map((c) => c.text).join(', ')));
             wait = Math.min(wait, .3);
@@ -105,20 +115,51 @@ hpArcade.mount('okkhor-brishti', (() => {
             for (let i = 0; i < 20; i++) { const x = pick(letters); if (!busy.has(x)) return x; }
             return null;
         };
-        const spawn = () => {
-            const open = [0, 1, 2, 3, 4].filter((c) => !S.drops.some((d) => d.col === c && d.p < .24));
-            if (!open.length || S.drops.length >= 8) return;
-            const need = S.calls.find((c) => c.need), text = need ? need.text : other();
-            if (!text) return;
-            const d = { text, col: pick(open), p: 0, ph: rnd() * 6, target: Boolean(need), el: el('button', { type: 'button', class: 'ob-d', text, 'aria-label': text }) };
-            if (need) need.need = false;
-            ctx.on(d.el, 'pointerdown', (e) => { e.preventDefault(); tap(d); });
+        const add = (text, col, target, stop = 1) => {
+            const d = { text, col, p: 0, stop, target, el: el('button', { type: 'button', class: 'ob-d', text, 'aria-label': text }) };
             ctx.on(d.el, 'click', (e) => { if (!e.detail) tap(d); });          // a keyboard's Enter on the focused drop
             S.drops.push(d); place(d); sky.append(d.el);
         };
+        const openCols = () => [0, 1, 2, 3, 4].filter((c) => !S.drops.some((d) => d.col === c && d.p < .24));
+        /* the called letter never comes alone: one or two others fall first (c.hold), at least two others are in the
+           sky when it enters, and another drop enters with it, so "the newest drop" is not the answer */
+        const spawn = () => {
+            const open = openCols();
+            if (!open.length || S.drops.length >= 8) return;
+            const others = S.drops.filter((d) => !d.target).length;
+            const need = S.calls.find((c) => c.need && c.hold <= 0);
+            if (need && others >= 2 && open.length >= 2) {
+                const a = pick(open), b = pick(open.filter((c) => c !== a)), mate = other();
+                need.need = false;
+                if (mate && rnd() < .5) add(mate, b, false);
+                add(need.text, a, true);
+                if (mate && S.drops[S.drops.length - 1].target) add(mate, b, false);
+                return;
+            }
+            const text = other();
+            if (!text) return;
+            S.calls.forEach((c) => { if (c.need) c.hold--; });
+            add(text, pick(open), false);
+        };
+        /* before the first tap: three drops in three columns, the called one among them, each waiting at its own height */
+        const opening = () => {
+            const cols = [0, 1, 2, 3, 4].sort(() => rnd() - .5).slice(0, 3), stops = [.3, .4, .5].sort(() => rnd() - .5), at = Math.floor(rnd() * 3);
+            cols.forEach((col, k) => { const text = k === at ? S.calls[0].text : other(); if (text) add(text, col, k === at, stops[k]); });
+            S.calls[0].need = false;
+        };
+        // a tap goes to the drop whose middle is nearest the finger (a little beyond its edge still counts)
+        ctx.on(sky, 'pointerdown', (e) => {
+            const r = sky.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+            let near = null, far = 1e9;
+            for (const d of S.drops) {
+                const [dx, dy] = xy(d), q = (x - dx - 27) ** 2 + (y - dy - 29) ** 2;
+                if (Math.abs(x - dx - 27) <= 33 && Math.abs(y - dy - 29) <= 37 && q < far) { far = q; near = d; }
+            }
+            if (near) { e.preventDefault(); tap(near); }
+        });
         // a drop is whole from the moment it shows (never a sliver at the top edge to hit)
         const xy = (d) => {
-            const sway = on('wind') ? Math.sin(S.clock * 1.7 + d.ph) * Math.min(18, size[0] / 5 / 2 - 27 + 10) : 0;
+            const sway = on('wind') ? Math.sin(S.clock * 1.7) * Math.min(18, size[0] / 5 / 2 - 27 + 10) : 0;      // all together: neighbours never cross
             return [(d.col + .5) / 5 * size[0] - 27 + sway, 10 + d.p * (size[1] - 14 - 58 - 10)];
         };
         const place = (d) => { const [x, y] = xy(d); d.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; };
@@ -201,15 +242,17 @@ hpArcade.mount('okkhor-brishti', (() => {
             }
             if (noteFor > 0 && (noteFor -= dt) <= 0) note.textContent = '';
             if (bar) bar.style.transform = 'scaleX(' + Math.max(0, 1 - S.clock / limit) + ')';
-            if ((wait -= dt) <= 0) { spawn(); wait = S.started ? gap() * (.8 + rnd() * .4) : 1.1; }
+            // while a called letter is still to come, the others ahead of it come quickly: the wait for it stays short
+            if (!S.started) { if (!S.drops.length) opening(); }
+            else if ((wait -= dt) <= 0) { spawn(); wait = S.calls.some((c) => c.need) ? .32 : gap() * (.8 + rnd() * .4); }
             // before the first tap the rain is slow and the called letter waits near the middle: nobody loses before they begin
             const v = dt / fallSecs() * (S.started ? 1 : .55);
             for (const d of [...S.drops]) {
-                d.p += S.started || d.p < .5 || !d.target ? v : 0;
+                d.p += S.started || d.p < d.stop ? v : 0;
                 if (d.p >= 1) {
                     drop(d, 'is-splash');
                     const c = S.calls.find((q) => q.text === d.text);
-                    if (c) c.need = true;                 // it is still called: it falls again
+                    if (c) { c.need = true; c.hold = 1; }                 // it is still called: it falls again, among others
                     if (c && S.started) slip(t('“' + d.text + '” মাটিতে পড়ে গেল', '“' + d.text + '” reached the ground'));
                 } else place(d);
             }

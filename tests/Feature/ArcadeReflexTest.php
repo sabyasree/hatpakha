@@ -211,6 +211,23 @@ class ArcadeReflexTest extends TestCase
         $this->assertSame(3, preg_match_all('/cloud: 90\b/', $js));
     }
 
+    /** D499 (the blind re-test): tapping the newest drop without reading earns nothing; a reading player is not hurt. */
+    public function test_letter_rain_cannot_be_played_blind(): void
+    {
+        $js = $this->js('okkhor-brishti');
+        $this->assertStringContainsString('const opening = () =>', $js, 'three drops wait before the first tap, the called one among them');
+        $this->assertStringContainsString("ctx.on(sky, 'pointerdown'", $js, 'a tap goes to the nearest drop under the finger');
+        $this->assertStringNotContainsString('d.ph', $js, 'the wind sways every drop together: neighbours never cross');
+        $node = (new \Symfony\Component\Process\ExecutableFinder)->find('node');
+        if (! $node) {
+            $this->markTestSkipped('node is not installed here');
+        }
+        $p = new \Symfony\Component\Process\Process([$node, base_path('tests/js/okkhor-brishti.check.mjs')], base_path());
+        $p->setTimeout(120);
+        $p->run();
+        $this->assertSame('ok', trim($p->getOutput()), $p->getOutput().$p->getErrorOutput());
+    }
+
     public function test_the_other_play_test_fixes_stay(): void
     {
         // আম কুড়োও: "ঝুড়ি ভরল!" only for a full basket (60 points), never at 1

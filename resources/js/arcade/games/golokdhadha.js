@@ -91,12 +91,14 @@ const play = (stage, ctx, short) => {
         .gd-say { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
         .gd svg { display: block; width: 100%; height: auto; border-radius: .6rem; background: rgba(255,255,255,.06); touch-action: none; }
         .gd-me { transition: transform .14s ease-out; }
+        .gd-hit { animation: gd-hit .42s ease-out forwards; }
+        @keyframes gd-hit { 0% { stroke-width: 4; opacity: 1; } 100% { stroke-width: 2; opacity: 0; } }
         .gd-fog { fill: var(--color-navy); transition: opacity .3s ease-out; }
         .gd-fog.is-off { opacity: 0; }
         .gd-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
         .gd-keys .hp-arc-k { min-height: 52px; font-size: 1.5rem; }
         .gd-pulse { animation: hp-arc-pop .8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-        @media (prefers-reduced-motion: reduce) { .gd-me, .gd-fog { transition: none; } .gd-pulse { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .gd-me, .gd-fog { transition: none; } .gd-pulse, .gd-hit { animation: none; } }
     `);
 
     const S = 10, at = (c) => [(c % W) * S + S / 2, Math.floor(c / W) * S + S / 2];
@@ -154,9 +156,13 @@ const play = (stage, ctx, short) => {
             // a bump: the marker leans into the wall and comes back
             ctx.sound('bad'); ctx.haptic(20);
             const [x, y] = at(pos);
-            me.style.transform = `translate(${x + DX[d] * 2.2}px, ${y + DY[d] * 2.2}px)`;
-            ctx.later(() => { if (!over) me.style.transform = `translate(${x}px, ${y}px)`; }, 110);
-            if (open[pos] & (1 << d)) say.textContent = t('ফটকে তালা: আগে চাবিটা আনুন।', 'The gate is locked: fetch the key first.');
+            me.style.transform = `translate(${x + DX[d] * 3.4}px, ${y + DY[d] * 3.4}px)`;
+            ctx.later(() => { if (!over) me.style.transform = `translate(${x}px, ${y}px)`; }, 130);
+            // D499: the wall that stopped the piece shows red for a moment, and a line says so (the lean alone was easy to miss)
+            const wx = x + DX[d] * S / 2, wy = y + DY[d] * S / 2;
+            const flash = sv('path', { class: 'gd-hit', d: DX[d] ? `M${wx} ${wy - S / 2}v${S}` : `M${wx - S / 2} ${wy}h${S}`, fill: 'none', stroke: 'var(--color-red)', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+            svg.append(flash); ctx.later(() => flash.remove(), 420);
+            say.textContent = open[pos] & (1 << d) ? t('ফটকে তালা: আগে চাবিটা আনুন।', 'The gate is locked: fetch the key first.') : t(NAME[d] + ' দেওয়াল: ওদিকে যাওয়া যায় না।', 'A wall ' + NAME[d].toLowerCase() + ': no way through.');
             return true;
         }
         ctx.start();

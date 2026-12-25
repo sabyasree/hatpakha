@@ -351,31 +351,120 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-arc-skip { text-align: end; }
 .hp-arc-skip .hp-arc-link { color: var(--color-sky-night); }
 
-/* A phone's first screen and a half holds the sign and every older daily game (the players who were here before the
-   খেলাঘর find their games where they were): a lower sign, and the older games as compact rows. */
+/* ---- D499: the games home (/khela/aaj/) ----
+   One page: the sign, a row of shelf chips that stays at the top while the page is read, today's games two to a row
+   (every older daily game inside a phone's first screen), the player's own row, then one row a shelf. */
+.hp-arc-hubpage { margin-inline: auto; max-width: 1040px; padding: 1.25rem 1.25rem 1rem; }
+.hp-arc-hubnav { max-width: 560px; }
 @media (max-width: 639px) {
     .hp-arc-hero { padding: .55rem .9rem .6rem; }
     .hp-arc-hero > .font-hand { display: none; }
     .hp-arc-hero h1 { margin: 0 0 .35rem; }
     .hp-arc-hero h1 span { border-width: 2px; padding: 0 .8rem .1rem; font-size: 1.8rem; box-shadow: 3px 3px 0 var(--color-navy); }
     .hp-arc-hero::after { right: -3.6rem; bottom: -3.6rem; }
-    #ajker-khela > span { display: none; }
-    ul.hp-arc-old + h2 { margin-top: 1rem; }
-    .hp-arc-old { gap: .5rem; }
-    .hp-arc-old > li > a { min-height: 4.75rem; gap: .55rem; border-radius: 1.2rem; padding: .45rem .6rem; }
-    .hp-arc-old > li > a > span:first-child > span { width: 2.1rem; height: 2.5rem; font-size: 1rem; }
-    .hp-arc-old > li > a > span:nth-child(2) > span:first-child { font-size: 1.2rem; }
-    .hp-arc-old > li > a > span:nth-child(2) > span:last-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .9rem; }
-    .hp-arc-old > li > a > span:last-child { height: 2.5rem; padding-inline: .9rem; }
-    .hp-arc-old > li > a > span:last-child:not([class*="px-"]) { width: 2.5rem; padding: 0; font-size: 1.2rem; }
 }
-/* a small phone (360 wide, 740 tall): the same list must still end within a screen and a half, so each row is two lines
-   (the name, one line about it) and the page's own gaps are a little tighter */
-@media (max-width: 380px) {
-    .hp-arc-hero { padding-block: .4rem .45rem; }
-    .hp-arc-hero + h2, .hp-arc-old + h2 { margin-top: .75rem; }
-    .hp-arc-old { margin-top: .5rem; gap: .4rem; }
-    .hp-arc-old > li > a { min-height: 3.9rem; padding-block: .3rem; }
-    .hp-arc-old > li > a > span:nth-child(2) > span:last-child { -webkit-line-clamp: 1; }
-    .hp-arc-old > li > a > span:first-child > span:nth-child(n+2) { display: none; }   /* one letter tile: the line about the game gets the room */
+@media (max-width: 380px) { .hp-arc-hero { padding-block: .4rem .45rem; } }
+@media (min-width: 768px) { .hp-arc-hero { padding: 1.4rem 1.6rem 1.5rem; } .hp-arc-hero::after { right: -3rem; bottom: -5rem; width: 15rem; height: 15rem; } .hp-arc-hero h1 span { font-size: 3.2rem; } .hp-arc-hero-n { font-size: 1.15rem; } }
+
+.hp-arc-jump { position: sticky; top: 0; z-index: 20; display: flex; gap: .4rem; overflow-x: auto; overscroll-behavior-x: contain; margin: .55rem -1.25rem 0; padding: .45rem 1.25rem; background: var(--color-paper); scrollbar-width: none; }
+.hp-arc-jump::-webkit-scrollbar { display: none; }
+.hp-arc-jump a { display: inline-flex; flex: none; min-height: 44px; align-items: center; gap: .4rem; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 .85rem 0 .45rem; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.hp-arc-jump a i { display: inline-flex; width: 1.7rem; height: 1.7rem; align-items: center; justify-content: center; border: 1.5px solid var(--color-navy); border-radius: .55rem; font-family: var(--font-display); font-size: .8rem; font-style: normal; font-weight: 800; line-height: 1; transform: rotate(-5deg); }
+.hp-arc-jump a:nth-child(even) i { transform: rotate(4deg); }
+.hp-arc-jump a:hover { background: var(--color-peach-light); }
+.hp-arc-jump a[aria-current] { background: var(--color-navy); color: #fff; }
+.hp-arc-jump .is-day i { background: var(--color-red); color: #fff; }
+.hp-arc-jump .is-all { border-color: var(--color-red); background: var(--color-red); padding-inline: 1rem; color: #fff; }
+.hp-arc-jump .is-all[aria-current] { border-color: var(--color-navy); }
+.hp-arc-jump .is-find { padding-inline: .8rem .95rem; }
+@media (min-width: 900px) { .hp-arc-jump { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; } }
+
+.hp-arc-dayhead { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; margin-top: .7rem; }
+.hp-arc-dayhead h2 { scroll-margin-top: 4.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.hp-arc-dayhead h2 span { display: block; margin-top: .15rem; font-family: var(--font-sans); font-size: .88rem; font-weight: 700; line-height: 1.35; color: var(--color-ink2); }
+.hp-arc-daygo { display: inline-flex; flex: none; height: 44px; align-items: center; border-radius: 999px; background: var(--color-red); padding: 0 1.1rem; font-weight: 800; white-space: nowrap; color: #fff; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-arc-me { display: grid; gap: .5rem; margin-top: .7rem; }
+@media (min-width: 768px) { .hp-arc-me { grid-template-columns: 1fr 1fr; align-items: stretch; } .hp-arc-me > div { display: flex; align-items: center; } .hp-arc-me > div > * { flex: 1; } }
+/* the older daily games: two to a row on a phone, four on a wide screen */
+.hp-arc-old { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-top: .75rem; }
+.hp-arc-old > li > a { position: relative; display: flex; height: 100%; min-height: 4.5rem; align-items: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1.1rem; background: #fff; padding: .4rem .5rem; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-arc-old > li > a:hover { background: var(--color-peach-light); }
+.hp-arc-old > li > a.is-week { background: var(--color-sky-tint); }
+.hp-arc-old > li > a.is-done { background: var(--color-peach-light); box-shadow: none; }
+.hp-arc-old-t { display: flex; flex: none; gap: 1px; }
+.hp-arc-old-t span { display: flex; width: 2.15rem; height: 2.5rem; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: .65rem; background: var(--color-paper); font-family: var(--font-serif); font-size: 1rem; font-weight: 700; transform: rotate(3deg); }
+.hp-arc-old-t span:nth-child(n+2) { display: none; }
+.hp-arc-old > li:nth-child(even) .hp-arc-old-t span { transform: rotate(-4deg); }
+.hp-arc-old-b { min-width: 0; flex: 1; line-height: 1.2; }
+.hp-arc-old-b b { display: block; font-family: var(--font-display); font-size: 1.06rem; font-weight: 800; }
+.hp-arc-old-b > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: .1rem; font-size: .78rem; line-height: 1.3; color: var(--color-ink2); }
+.hp-arc-old-b svg { width: 12px; height: 12px; }
+.hp-arc-old-ok, .hp-arc-old-star { position: absolute; top: -.5rem; right: -.4rem; display: flex; width: 1.55rem; height: 1.55rem; align-items: center; justify-content: center; border: 2px solid var(--color-paper); border-radius: 999px; background: var(--color-red); font-size: .8rem; font-weight: 800; line-height: 1; color: #fff; }
+.hp-arc-old-ok { background: var(--color-navy); }
+.hp-arc-dayfoot { margin-top: .55rem; font-size: .85rem; line-height: 1.45; color: var(--color-ink2); }
+@media (min-width: 768px) {
+    .hp-arc-old { grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+    .hp-arc-old > li > a { min-height: 5rem; gap: .65rem; padding: .5rem .7rem; }
+    .hp-arc-old-t span:nth-child(n+2) { display: flex; transform: rotate(-3deg); }
+    .hp-arc-old-b b { font-size: 1.2rem; }
+    .hp-arc-old-b > span { font-size: .88rem; }
 }
+/* the player's own row: small tiles with the names, one tap to play */
+.hp-arc-hubpage .hp-arc-shelf { margin-top: 1.15rem; }
+.hp-arc-hubpage .hp-arc-shelf[id] { scroll-margin-top: 4.25rem; }
+.hp-arc-hubpage #shob-khela { scroll-margin-top: 4.5rem; }
+.hp-arc-own { display: flex; gap: .55rem; overflow-x: auto; overscroll-behavior-x: contain; margin: .5rem -1.25rem 0; padding: 0 1.25rem .45rem; scrollbar-width: none; }
+.hp-arc-own::-webkit-scrollbar { display: none; }
+.hp-arc-own a { display: flex; flex: none; min-height: 3.5rem; align-items: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1rem; background: #fff; padding: .3rem .85rem .3rem .35rem; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-arc-own a:hover { background: var(--color-peach-light); }
+.hp-arc-own .hp-arc-tile { width: 2.7rem; height: 2.7rem; border-radius: .7rem; font-size: .95rem; }
+.hp-arc-own b { font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.hp-arc-own b small { display: block; font-family: var(--font-sans); font-size: .72rem; font-weight: 700; color: var(--color-red-dark); }
+.hp-arc-own a.is-next { border-style: dashed; background: var(--color-sky-tint); box-shadow: none; }
+@media (min-width: 768px) { .hp-arc-own { flex-wrap: wrap; margin-inline: 0; overflow: visible; padding-inline: 0; } }
+/* a shelf: its small tilted letter, its name, "সব দেখুন", and ONE row of cards (tile and name; the line about the game
+   shows on a wide screen, and in "নতুন? এখান থেকে শুরু") */
+.hp-arc-shelf > h2 > span { display: inline-flex; align-items: center; gap: .5rem; }
+.hp-arc-shelf-i { display: inline-flex; flex: none; width: 1.9rem; height: 1.9rem; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: .6rem; font-size: .95rem; font-style: normal; line-height: 1; transform: rotate(-5deg); box-shadow: 2px 2px 0 var(--color-navy); }
+.hp-arc-shelf:nth-of-type(even) .hp-arc-shelf-i { transform: rotate(4deg); }
+.hp-arc-shelf > h2 small button, .hp-arc-shelf > h2 small a { display: inline-flex; min-height: 44px; align-items: center; margin-block: -.5rem; color: var(--color-sky-night); }
+.hp-arc-run.is-slim { grid-auto-columns: min(30.5vw, 8.4rem); gap: .6rem; margin-top: .45rem; }
+.hp-arc-run.is-slim .hp-arc-card { gap: .3rem; }
+.hp-arc-run.is-slim .hp-arc-card .hp-arc-tile { aspect-ratio: 1.42; border-radius: 1rem; font-size: 1.7rem; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-arc-run.is-slim .hp-arc-card-n { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .98rem; line-height: 1.2; }
+.hp-arc-run.is-slim .hp-arc-card-p, .hp-arc-run.is-slim .hp-arc-card-m, .hp-arc-run.is-slim .hp-arc-new { display: none; }
+.hp-arc-hubpage .hp-arc-shelf.is-lazy { contain-intrinsic-size: auto 180px; }
+@media (max-width: 639px) {
+    .hp-arc-hubpage .hp-arc-shelf > h2 { font-size: 1.3rem; }
+    /* the day's special and the mix side by side, the three tasks under them */
+    .hp-arc-day { grid-template-columns: 1fr 1fr; gap: 9px; }
+    .hp-arc-day > .hp-arc-tasks, .hp-arc-day > a.hp-arc-special:only-of-type { grid-column: 1 / -1; }
+    .hp-arc-special { min-height: 76px; gap: 8px; padding: 7px 8px; border-radius: 16px; box-shadow: 3px 3px 0 #13212C; }
+    .hp-arc-special b { font-size: 15.5px; line-height: 1.2; }
+    .hp-arc-special-k { font-size: 11.5px; line-height: 1.25; }
+    .hp-arc-special-p, .hp-arc-special-go { display: none; }
+    .hp-arc-special .hp-arc-tile { width: 2.6rem; height: 2.6rem; border-radius: .7rem; font-size: 1rem; }
+    .hp-arc-starter .hp-arc-run { grid-auto-columns: min(39vw, 10rem); }
+    .hp-arc-starter .hp-arc-run .hp-arc-card .hp-arc-tile { font-size: 2.2rem; }
+    .hp-arc-starter .hp-arc-card-m { display: none; }
+    .hp-arc-starter .hp-arc-card-n { font-size: 1.08rem; }
+    .hp-arc-starter .hp-arc-card-p { font-size: .86rem; }
+    .hp-arc-tasks { padding: 8px 12px 4px; }
+}
+@media (min-width: 768px) {
+    .hp-arc-run.is-slim { grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+    .hp-arc-run.is-slim > :nth-child(n+6) { display: none; }
+    .hp-arc-run.is-slim .hp-arc-card .hp-arc-tile { aspect-ratio: 1.3; font-size: 2.3rem; box-shadow: 4px 4px 0 var(--color-navy); }
+    .hp-arc-run.is-slim .hp-arc-card-n { font-size: 1.12rem; }
+    .hp-arc-run.is-slim .hp-arc-card-p { display: -webkit-box; font-size: .88rem; }
+    .hp-arc-starter .hp-arc-run { grid-template-columns: repeat(6, 1fr); }
+}
+@media (min-width: 1024px) {
+    .hp-arc-run.is-slim { grid-template-columns: repeat(6, 1fr); }
+    .hp-arc-run.is-slim > :nth-child(6) { display: flex; }
+    .hp-arc-run.is-slim > :nth-child(n+7) { display: none; }
+}
+/* the month's stamp card is folded under the day's three tasks */
+.hp-arc-stampbook summary { display: flex; min-height: 44px; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; cursor: pointer; }
+.hp-arc-stampbook summary span { font-weight: 700; color: var(--color-ink2); }
+.hp-arc-stampbook[open] { padding-bottom: 8px; }

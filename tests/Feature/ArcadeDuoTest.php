@@ -118,6 +118,21 @@ class ArcadeDuoTest extends TestCase
         }
     }
 
+    /** D499 (the blind re-test): ষোলো গুটি's easy level was a walkover (13-0) and its middle level a wall (0-6): both set by play. */
+    public function test_sholo_guti_levels_are_set_by_play(): void
+    {
+        $js = (string) file_get_contents(resource_path('js/arcade/games/sholo-guti.js'));
+        $this->assertStringContainsString('sohoj: { d: 1, blind: .15 }, majhari: { d: 2, blind: .3 }', $js);
+        $node = (new \Symfony\Component\Process\ExecutableFinder)->find('node');
+        if (! $node) {
+            $this->markTestSkipped('node is not installed here');
+        }
+        $p = new \Symfony\Component\Process\Process([$node, base_path('tests/js/sholo-guti.check.mjs')], base_path());
+        $p->setTimeout(180);
+        $p->run();
+        $this->assertSame('ok', trim($p->getOutput()), $p->getOutput().$p->getErrorOutput());
+    }
+
     /**
      * The play-test's faults, each checked on the game's own rules (the same code the page plays with), by the
      * stand-in page of ArcadeKidsTest::play().

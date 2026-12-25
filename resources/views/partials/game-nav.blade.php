@@ -22,6 +22,14 @@
         <a href="{{ $games['arcade'][1] }}" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">খেলাঘর</a>
         <a href="{{ $top['board'][1] }}" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">সেরাদের তালিকা</a>
     </nav>
+    @if ($on === 'word')
+        {{-- D499: /khela/ is শব্দ-খেলা, as it always was; the খেলাঘর (every game) lives at /khela/aaj/. Someone who lands
+             here looking for "the games" is told so in one line. --}}
+        <a href="{{ $top['hub'][1] }}" class="mb-3 flex min-h-11 items-center justify-between gap-2 rounded-2xl border-2 border-navy bg-sky-light px-3 py-1 text-[15px] font-bold leading-tight" data-arc-door>
+            <span><span class="me-1 inline-block -rotate-2 rounded-lg bg-red px-2 py-0.5 text-white">খেলাঘর</span> সব {{ \App\Support\Bn::num((string) count(\App\Support\Arcade::ready())) }}টি খেলা এক জায়গায়</span>
+            <span class="flex-none whitespace-nowrap underline">দেখুন →</span>
+        </a>
+    @endif
     {{-- once a player taps inside the game, the site's bottom bar steps aside (it covered the letter keys) --}}
     <style>html[data-playing] [data-bottom-nav] { display: none; }</style>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-khela],[data-jobdo],[data-probad],[data-choice],[data-jal]')) document.documentElement.dataset.playing = '1'; });</script>
@@ -32,11 +40,14 @@
             <a href="{{ $href }}" @if ($on === $key) aria-current="page" @endif class="flex min-h-12 items-center justify-center px-1 leading-tight {{ $on === $key ? 'bg-navy text-white' : 'hover:bg-peach-light' }} {{ $loop->index ? 'border-l-2 border-navy' : '' }}">{{ $label }}</a>
         @endforeach
     </div>
+    {{-- D499: on the games home the same games stand right below as "আজকের খেলা", and the row under the sign is the shelves' --}}
+    @if ($on !== 'hub')
     <ul class="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 text-[15px] font-bold [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0" aria-label="সব খেলা">
         @foreach ($games as $key => [$label, $href, $wide])
             <li class="flex-none"><a href="{{ $href }}" @if ($on === $key) aria-current="page" data-nav-on @endif class="flex min-h-11 {{ $wide }} items-center justify-center whitespace-nowrap rounded-full border-2 border-navy px-4 {{ $on === $key ? 'bg-red text-white border-red' : 'bg-white hover:bg-peach-light' }}">{{ $label }}</a></li>
         @endforeach
     </ul>
+    @endif
 </nav>
 @endif
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){var a=document.querySelector('[data-nav-on]');if(!a)return;var u=a.closest('ul');u.scrollLeft=a.parentElement.offsetLeft-u.clientWidth/2+a.offsetWidth/2;})();</script>

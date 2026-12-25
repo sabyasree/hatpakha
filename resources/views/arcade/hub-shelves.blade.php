@@ -1,18 +1,18 @@
-{{-- D494, D495: the খেলাঘর's shelves on the games home (/khela/aaj/). From the top: what is new today (the day's
-     special, three small tasks with the month's stamp card, the mix when five games offer a short round), চালিয়ে যান
-     (from this browser), the search box and the filter chips (দৈনিক/অফুরান, level, language, shelf), every game in
-     one compact grid when a filter is on, then নতুন, সবাই খেলছে (real counts, or not shown), a shelf for each group,
-     and the week's leaders. Every number is a real one; a shelf with nothing on it is not drawn. Nothing about
-     membership is shown while the locks are off. Built to stay light with all hundred games ready: shelves below
-     the fold are drawn by the browser only when they come near (content-visibility), a long shelf shows its first
-     cards and the rest sit in the compact grid. --}}
+{{-- D494, D495, D499: the খেলাঘর's shelves on the games home (/khela/aaj/), inside the hub's own wrapper. From the
+     top: what is new today (the day's special, the mix when five games offer a short round, three small tasks with the
+     month's stamp card folded away), the new daily puzzles as one row, then ONE ROW A SHELF (the first cards and
+     "সব দেখুন"), সবাই খেলছে (real counts, or not shown), the week's leaders, and last "সব খেলা": the search box, the
+     filter chips (দৈনিক/অফুরান, level, language, shelf) and every game in one compact grid. Every number is a real
+     one; a shelf with nothing on it is not drawn. Nothing about membership is shown while the locks are off. Built
+     to stay light with all hundred games ready: shelves below the fold are drawn by the browser only when they come
+     near (content-visibility). --}}
 @php
     use App\Support\Arcade;
     use App\Support\ArcadeDaily;
     use App\Support\ArcadeScores;
     use App\Support\Bn;
     use App\Support\Url;
-    $arcShelves = Arcade::shelves();
+    $arcShelves = Arcade::hubShelves();
     $arcReady = Arcade::ready();
     $arcToday = ArcadeScores::day();
     $arcNew = array_values(array_filter($arcReady, fn ($g) => Arcade::isNew($g)));
@@ -39,7 +39,6 @@
     // a shelf shows this many cards; the rest are one tap away in the compact grid
     $arcShelfMax = 12;
 @endphp
-<section class="mx-auto max-w-[1040px] px-5 pb-4" data-arc-hub aria-label="সব খেলা">
     @if ($arcSpecial || $arcTasks || $arcMix)
         <div class="hp-arc-shelf" data-arc-today-box>
             <h2 id="aj-khelaghore" class="scroll-mt-24">আজ খেলাঘরে <small>{{ Bn::date($arcMonth) }}</small></h2>
@@ -75,32 +74,81 @@
                                 <li data-arc-task="{{ $arcTask['key'] }}"><a href="{{ $arcTask['url'] }}"><span class="hp-arc-task-box" aria-hidden="true"></span><span>{{ $arcTask['text'] }}</span></a></li>
                             @endforeach
                         </ol>
-                        <p class="hp-arc-stamps-h">{{ Bn::MONTHS[$arcMonth->month - 1] }}-এর ছাপের খাতা <span data-arc-stamps-n>{{ $arcStamps ? Bn::num((string) $arcStamps['count']).'টি ছাপ' : '' }}</span></p>
-                        <ol class="hp-arc-stamps" aria-label="এ মাসের ছাপ" data-arc-stamps>
-                            @for ($arcD = 1; $arcD <= $arcMonth->daysInMonth; $arcD++)
-                                <li data-d="{{ $arcD }}" class="{{ $arcStamps && in_array($arcD, $arcStamps['days'], true) ? 'is-on' : '' }} {{ $arcD === $arcMonth->day ? 'is-today' : '' }}">{{ Bn::num((string) $arcD) }}</li>
-                            @endfor
-                        </ol>
-                        <p class="hp-arc-note">কাজগুলো রোজ বদলায়, সবার একই। ছাপের খাতা মাসের প্রথম দিনে নতুন করে শুরু হয়। @guest ছাপ থাকে এই ফোনেই। @endguest</p>
+                        <details class="hp-arc-stampbook">
+                            <summary>{{ Bn::MONTHS[$arcMonth->month - 1] }}-এর ছাপের খাতা <span data-arc-stamps-n>{{ $arcStamps ? Bn::num((string) $arcStamps['count']).'টি ছাপ' : '' }}</span></summary>
+                            <ol class="hp-arc-stamps" aria-label="এ মাসের ছাপ" data-arc-stamps>
+                                @for ($arcD = 1; $arcD <= $arcMonth->daysInMonth; $arcD++)
+                                    <li data-d="{{ $arcD }}" class="{{ $arcStamps && in_array($arcD, $arcStamps['days'], true) ? 'is-on' : '' }} {{ $arcD === $arcMonth->day ? 'is-today' : '' }}">{{ Bn::num((string) $arcD) }}</li>
+                                @endfor
+                            </ol>
+                            <p class="hp-arc-note">কাজগুলো রোজ বদলায়, সবার একই। ছাপের খাতা মাসের প্রথম দিনে নতুন করে শুরু হয়। @guest ছাপ থাকে এই ফোনেই। @endguest</p>
+                        </details>
                     </div>
                 @endif
             </div>
         </div>
     @endif
 
-    <div class="hp-arc-shelf hp-arc-continue" data-arc-continue hidden>
-        <h2>চালিয়ে যান</h2>
-        <div class="hp-arc-run" data-arc-continue-run></div>
-    </div>
-    <div class="hp-arc-shelf" data-arc-suggest hidden>
-        <h2>এরপর এটা <small>আপনার পছন্দের তাক থেকে একটা, নতুন তাক থেকে একটা</small></h2>
-        <div class="hp-arc-run" data-arc-suggest-run></div>
+    <div data-arc-shelves>
+    @if (! empty($arcadeDaily))
+        {{-- D494: the new daily puzzles: one more way to a full day (each is worth 100 a day in the league, like every
+             game). D495: with many of them, six a day here in turn (every one has its days); the rest one tap away. --}}
+        <div class="hp-arc-shelf" data-arc-shelf>
+            <h2><span><i class="hp-arc-shelf-i" style="background:#CB1B32;color:#fff" aria-hidden="true">১</i>নতুন দৈনিক ধাঁধা</span> <small><span class="max-[479px]:hidden">রোজ একটা করে, সবার একই · </span><a href="#shob-khela" class="underline" data-arc-show="rhythm:daily">সব {{ Bn::num((string) count($arcadeDaily)) }}টি →</a></small></h2>
+            <div class="hp-arc-run is-slim" data-arc-daily>
+                @foreach (array_slice($arcadeDaily, 0, 6) as $arcGame)
+                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
+                @endforeach
+            </div>
+        </div>
+    @endif
+    @if ($arcNew && count($arcNew) <= $arcShelfMax)
+        {{-- a "new" shelf only while a few games are new: on the opening month nearly every game is, and each card says so --}}
+        <div class="hp-arc-shelf" data-arc-shelf>
+            <h2>নতুন <small>{{ count($arcNew) > $arcShelfMax ? Bn::num((string) count($arcNew)).'টির মধ্যে '.Bn::num((string) $arcShelfMax).'টি' : Bn::num((string) count($arcNew)).'টি' }}</small></h2>
+            <div class="hp-arc-run is-slim">
+                @foreach (array_slice($arcNew, 0, $arcShelfMax) as $arcGame)
+                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
+                @endforeach
+            </div>
+        </div>
+    @endif
+    @if (count($arcPopular) >= 3)
+        <div class="hp-arc-shelf" data-arc-shelf data-arc-popular>
+            <h2>সবাই খেলছে <small>এ সপ্তাহে সবচেয়ে বেশি খেলা হয়েছে</small></h2>
+            <div class="hp-arc-run is-slim">
+                @foreach (array_slice($arcPopular, 0, 6) as $arcGame)
+                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    @foreach ($arcShelves as $arcKey => $arcGames)
+        @php
+            $arcShelfNo++;
+        @endphp
+        @php $arcHub = Arcade::HUB[$arcKey] ?? [Arcade::GROUPS[$arcKey][0], '', 'paper']; @endphp
+        <div class="hp-arc-shelf {{ $arcKey === 'kids' ? 'is-kids' : '' }} {{ $arcShelfNo > 1 ? 'is-lazy' : '' }}" id="tak-{{ $arcKey }}" data-arc-shelf data-arc-group="{{ $arcKey }}">
+            <h2><span @if ($arcKey === 'english') lang="en" @endif><i class="hp-arc-shelf-i" lang="bn" style="background:{{ Arcade::COLOURS[$arcHub[2]][0] }};color:{{ Arcade::COLOURS[$arcHub[2]][1] }}" aria-hidden="true">{{ $arcHub[1] }}</i>{{ Arcade::GROUPS[$arcKey][0] }}</span> <small lang="bn"><button type="button" class="underline" data-arc-more="{{ $arcKey }}">সব {{ Bn::num((string) count($arcGames)) }}টি দেখুন →</button></small></h2>
+            <div class="hp-arc-run is-slim">
+                @foreach (array_slice($arcGames, 0, $arcShelfMax) as $arcGame)
+                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
+                @endforeach
+            </div>
+        </div>
+        @if ($arcShelfNo === 2)
+            {{-- one ad place, after the second shelf (D111 rules: the component shows nothing off the live site or without a slot) --}}
+            <x-ad-slot spot="games" :height="250" class="!my-10" />
+        @endif
+    @endforeach
+
     </div>
 
     <div class="hp-arc-shelf">
         @if (filled(config('arcade.opened')) && now('Asia/Kolkata')->toDateString() <= \Illuminate\Support\Carbon::parse((string) config('arcade.opened'))->addDays(29)->toDateString())
             {{-- PLAN 4 (10): for the first 30 days --}}
-            <p class="mb-3 font-bold" data-arc-where>পুরোনো খেলাগুলো কোথায়? <a href="#ajker-khela" class="text-sky-night underline">সবার উপরে, "আজকের খেলা"-য়: আগের মতোই ↑</a></p>
+            <p class="mb-3 font-bold" data-arc-where>পুরোনো খেলাগুলো কোথায়? <a href="#ajker-khela" class="inline-flex min-h-11 items-center text-sky-night underline">সবার উপরে, "আজকের খেলা"-য়: আগের মতোই ↑</a></p>
         @endif
         <h2 id="shob-khela" class="scroll-mt-24">সব খেলা <small>{{ Bn::num((string) count($arcReady)) }}টি</small></h2>
         <form class="hp-arc-search" role="search" data-arc-search>
@@ -141,47 +189,7 @@
         </div>
         <p class="mt-3 hidden font-bold" data-arc-none>এই বাছাইয়ে এখন কোনো খেলা নেই। <button type="button" class="text-sky-night underline" data-arc-clear>সব খেলা দেখান</button></p>
     </div>
-
-    <div data-arc-shelves>
-    @if ($arcNew)
-        <div class="hp-arc-shelf" data-arc-shelf>
-            <h2>নতুন <small>{{ count($arcNew) > $arcShelfMax ? Bn::num((string) count($arcNew)).'টির মধ্যে '.Bn::num((string) $arcShelfMax).'টি' : Bn::num((string) count($arcNew)).'টি' }}</small></h2>
-            <div class="hp-arc-run">
-                @foreach (array_slice($arcNew, 0, $arcShelfMax) as $arcGame)
-                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
-                @endforeach
-            </div>
-        </div>
-    @endif
-    @if (count($arcPopular) >= 3)
-        <div class="hp-arc-shelf" data-arc-shelf data-arc-popular>
-            <h2>সবাই খেলছে <small>এ সপ্তাহে সবচেয়ে বেশি খেলা হয়েছে</small></h2>
-            <div class="hp-arc-run">
-                @foreach (array_slice($arcPopular, 0, 6) as $arcGame)
-                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
-                @endforeach
-            </div>
-        </div>
-    @endif
-
-    @foreach ($arcShelves as $arcKey => $arcGames)
-        @php
-            $arcShelfNo++;
-        @endphp
-        <div class="hp-arc-shelf {{ $arcKey === 'kids' ? 'is-kids' : '' }} {{ $arcShelfNo > 1 ? 'is-lazy' : '' }}" id="tak-{{ $arcKey }}" data-arc-shelf data-arc-group="{{ $arcKey }}">
-            <h2 @if ($arcKey === 'english') lang="en" @endif>{{ Arcade::GROUPS[$arcKey][0] }} <small lang="bn">@if (count($arcGames) > $arcShelfMax)<button type="button" class="underline" data-arc-more="{{ $arcKey }}">সব {{ Bn::num((string) count($arcGames)) }}টি দেখুন →</button>@else{{ Bn::num((string) count($arcGames)) }}টি@endif</small></h2>
-            <div class="hp-arc-run">
-                @foreach (array_slice($arcGames, 0, $arcShelfMax) as $arcGame)
-                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
-                @endforeach
-            </div>
-        </div>
-        @if ($arcShelfNo === 2)
-            {{-- one ad place, after the second shelf (D111 rules: the component shows nothing off the live site or without a slot) --}}
-            <x-ad-slot spot="games" :height="250" class="!my-10" />
-        @endif
-    @endforeach
-
+    {{-- D499: the week's leaders stand after the shelves and the list of every game --}}
     @if ($arcChamps)
         <div class="hp-arc-shelf is-lazy">
             <h2>এ সপ্তাহে এগিয়ে <small><a href="{{ Url::to('/khela/board') }}#khela-dhore" class="underline">সেরাদের মঞ্চ →</a></small></h2>
@@ -195,8 +203,6 @@
             </ul>
         </div>
     @endif
-    </div>
-</section>
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
 (function () {
     var hub = document.querySelector('[data-arc-hub]');
@@ -212,40 +218,9 @@
         if (d && d.date === today && d.levels && Object.keys(d.levels).length) c.setAttribute('data-done', '');
         if (s.mastery) { c.style.setProperty('--arc-mastery', Math.min(100, s.mastery) + '%'); c.setAttribute('data-mastery', s.mastery >= 100 ? 'full' : 'some'); }
     });
-    // a card for any ready game, made from its small tile in the compact grid (a shelf shows only its first cards)
-    var mini = function (slug) { return hub.querySelector('[data-arc-mini="' + slug + '"]'); };
-    var cardOf = function (slug) {
-        var c = hub.querySelector('[data-arc-shelf] [data-arc-card="' + slug + '"]');
-        if (c) return c.cloneNode(true);
-        var m = mini(slug); if (!m) return null;
-        var a = document.createElement('a'); a.href = m.href; a.className = 'hp-arc-card'; if (m.lang) a.lang = m.lang;
-        a.appendChild(m.querySelector('.hp-arc-tile').cloneNode(true));
-        var b = document.createElement('span'); b.className = 'hp-arc-card-b';
-        var n = document.createElement('span'); n.className = 'hp-arc-card-n'; n.textContent = m.querySelector('b').textContent; b.appendChild(n);
-        a.appendChild(b); return a;
-    };
-    var recent = (all.recent || []).slice(0, 4), run = hub.querySelector('[data-arc-continue-run]');
-    recent.forEach(function (slug) { var c = cardOf(slug); if (c) run.appendChild(c); });
-    if (run.children.length) hub.querySelector('[data-arc-continue]').hidden = false;
-
-    // PLAN 3 (6): "এরপর এটা": one from the shelf this player finishes most, one from a shelf they have not tried
-    (function () {
-        var taste = all.taste || {}, minis = [].slice.call(hub.querySelectorAll('[data-arc-mini]')), played = {};
-        (all.recent || []).forEach(function (s) { played[s] = 1; });
-        Object.keys(all.log && all.log.games || {}).forEach(function (s) { played[s] = 1; });
-        var groups = Object.keys(taste).sort(function (a, b) { return taste[b] - taste[a]; });
-        if (!groups.length) return;
-        var pick = function (ok) { var list = minis.filter(function (m) { return m.dataset.group !== 'kids' && !played[m.dataset.arcMini] && ok(m); }); return list.length ? list[(Date.parse(today) / 864e5 | 0) % list.length] : null; };
-        var known = pick(function (m) { return m.dataset.group === groups[0]; });
-        var fresh = pick(function (m) { return !taste[m.dataset.group]; });
-        var box = hub.querySelector('[data-arc-suggest-run]');
-        [known, fresh].forEach(function (m) { var c = m && cardOf(m.dataset.arcMini); if (c) box.appendChild(c); });
-        if (box.children.length) hub.querySelector('[data-arc-suggest]').hidden = false;
-    })();
-
     // ---- the search box and the chips: each chip narrows its own kind (rhythm, level, language, shelf); they add up
     var buttons = [].slice.call(hub.querySelectorAll('[data-arc-filters] button')), none = hub.querySelector('[data-arc-none]');
-    var grid = hub.querySelector('[data-arc-all]'), shelves = hub.querySelector('[data-arc-shelves]'), q = hub.querySelector('#hp-arc-q'), toggle = hub.querySelector('[data-arc-all-toggle]');
+    var grid = hub.querySelector('[data-arc-all]'), q = hub.querySelector('#hp-arc-q'), toggle = hub.querySelector('[data-arc-all-toggle]');
     var minis = [].slice.call(grid.querySelectorAll('[data-arc-mini]')), on = {}, open = false;
     var apply = function () {
         var text = (q.value || '').trim().toLowerCase(), any = text !== '' || Object.keys(on).length > 0, shown = 0;
@@ -257,7 +232,6 @@
             m.hidden = !ok; if (ok) shown++;
         });
         grid.hidden = !(any || open);
-        shelves.hidden = any;
         none.classList.toggle('hidden', !any || shown > 0);
         toggle.setAttribute('aria-expanded', String(!grid.hidden));
         buttons.forEach(function (b) { var f = b.dataset.filter.split(':'); b.setAttribute('aria-pressed', String(f[0] ? on[f[0]] === f[1] : !any)); });
@@ -276,8 +250,30 @@
     toggle.addEventListener('click', function () { open = grid.hidden; apply(); });
     hub.querySelector('[data-arc-clear]').addEventListener('click', clear);
     [].forEach.call(hub.querySelectorAll('[data-arc-more]'), function (b) { b.addEventListener('click', function () { on = { group: b.dataset.arcMore }; q.value = ''; apply(); document.getElementById('shob-khela').scrollIntoView(); }); });
+    // D499: the chip row under the sign. "সব খেলা" opens the whole grid; "খুঁজুন" also puts the cursor in the search box;
+    // the chip of the shelf being read is marked, and kept in sight in the row
+    var jump = hub.querySelector('[data-arc-jump]');
+    if (jump) {
+        jump.querySelector('.is-all').addEventListener('click', function () { open = true; apply(); });
+        jump.querySelector('[data-arc-find]').addEventListener('click', function (e) { e.preventDefault(); open = true; apply(); document.getElementById('shob-khela').scrollIntoView(); q.focus({ preventScroll: true }); });
+        if ('IntersectionObserver' in window) {
+            var chips = {}, seen = {};
+            [].forEach.call(jump.querySelectorAll('[data-arc-jump-to]'), function (c) { chips[c.dataset.arcJumpTo] = c; });
+            var mark = function () {
+                var now = null;
+                [].forEach.call(hub.querySelectorAll('[data-arc-group]'), function (sh) { if (!now && seen[sh.dataset.arcGroup]) now = sh.dataset.arcGroup; });
+                if (!now && seen.all) now = 'all';
+                Object.keys(chips).forEach(function (k) { if (k === now) { if (!chips[k].hasAttribute('aria-current')) { chips[k].setAttribute('aria-current', 'true'); jump.scrollTo({ left: chips[k].offsetLeft - jump.clientWidth / 2 + chips[k].offsetWidth / 2, behavior: 'smooth' }); } } else chips[k].removeAttribute('aria-current'); });
+            };
+            var io = new IntersectionObserver(function (es) { es.forEach(function (e) { seen[e.target.dataset.arcGroup || 'all'] = e.isIntersecting; }); mark(); }, { rootMargin: '-64px 0px -55% 0px' });
+            [].forEach.call(hub.querySelectorAll('[data-arc-group]'), function (sh) { io.observe(sh); });
+            io.observe(document.getElementById('shob-khela').parentNode);
+        }
+    }
     // a link to a kind from elsewhere on the page: #doinik shows the daily games
     [].forEach.call(document.querySelectorAll('[data-arc-show]'), function (a) { a.addEventListener('click', function () { var f = a.dataset.arcShow.split(':'); on = {}; on[f[0]] = f[1]; q.value = ''; apply(); }); });
+    // a search starts from every game: a chip left on from before does not hide what is typed (it did: "গোলক" found nothing under দু'জনে)
+    q.addEventListener('focus', function () { if (Object.keys(on).length && !q.value) { on = {}; apply(); } });
 
     // ---- আজকের তিন কাজ: ticked from what this browser (and, signed in, the account) finished today
     var box = hub.querySelector('[data-arc-tasks]');

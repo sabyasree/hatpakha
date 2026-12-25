@@ -25,7 +25,8 @@ hpArcade.mount('it-sajao', (() => {
         const cv = el('canvas', { width: W * dpr, height: H * dpr, role: 'img', tabindex: '0', 'aria-label': t('ইট ভাঙার খেলা: তীর-চিহ্নের বোতামে ব্যাট সরান, স্পেসে বল ছাড়ুন', 'Brick game: move the bat with the arrow keys, Space to serve') });
         const g = cv.getContext('2d');
         g.scale(dpr, dpr);
-        const hint = el('p', { class: 'is-hint', text: t('আঙুল টেনে ব্যাট সরান, বল ফেরান', 'Drag to move the bat and return the ball') });
+        // how the ball leaves is said before the first ball: on a phone it goes when the finger lifts (or by itself after a moment)
+        const hint = el('p', { class: 'is-hint', text: t('আঙুল টেনে ব্যাট সরান। আঙুল তুললেই বল ছোটে (কি-বোর্ডে স্পেস)।', 'Drag to move the bat. Lift your finger and the ball goes (Space on a keyboard).') });
         stage.append(el('div', { class: 'is' }, [cv, hint]));
 
         const rnd = ctx.random();
@@ -38,7 +39,8 @@ hpArcade.mount('it-sajao', (() => {
         const letter = () => wall().ch;
         const word = () => WORDS[wall().wi];
         // quicker with each letter, and quicker as the wall thins: the last bricks never drag
-        const pace = () => Math.min(580, 410 + Math.min(8, S.level) * 12 + (1 - S.left / S.total) * 70);
+        // D499 (the blind re-test: "fast for a first-timer"): the first letter of a run is a gentler wall, the ball a fifth slower
+        const pace = () => Math.min(580, (S.level ? 410 : 330) + Math.min(8, S.level) * 12 + (1 - S.left / S.total) * 70);
         const puff = (x, y, text, colour = C.gold) => puffs.push({ x, y, text, colour, life: .9 });
         const burst = (x, y, colour, n = 6) => { if (!ctx.reduced) for (let i = 0; i < n; i++) sparks.push({ x, y, vx: (rnd() - .5) * 200, vy: (rnd() - .7) * 200, life: .45, colour }); };
 
@@ -81,9 +83,9 @@ hpArcade.mount('it-sajao', (() => {
             intro = S.level ? 1.1 : 0;
         };
         const serve = () => { S.balls = [{ x: S.x, y: BY - R - 1, vx: 0, vy: 0, stuck: true }]; serveIn = .9; combo = 0; fire = 0; };
-        const launch = () => S.balls.forEach((b) => { if (b.stuck) { b.stuck = false; const a = (rnd() - .5) * .9; b.vx = Math.sin(a) * pace(); b.vy = -Math.cos(a) * pace(); ctx.sound('tap'); } });
+        const launch = () => S.balls.forEach((b) => { if (b.stuck) { hint.remove(); b.stuck = false; const a = (rnd() - .5) * .9; b.vx = Math.sin(a) * pace(); b.vy = -Math.cos(a) * pace(); ctx.sound('tap'); } });
 
-        const begin = () => { if (!S.started && !S.over) { S.started = true; hint.remove(); ctx.start(); } };
+        const begin = () => { if (!S.started && !S.over) { S.started = true; serveIn = 2.2; ctx.start(); } };        // the first ball waits a little longer: time to read the line
         ctx.drag(cv, (px) => { begin(); target = px * W; });
         ctx.on(cv, 'pointerup', () => { if (S.started) launch(); });
         const down = (d) => () => { begin(); dir = d; };

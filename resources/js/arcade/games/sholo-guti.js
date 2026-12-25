@@ -65,7 +65,7 @@ const versus = (stage, ctx, o) => {
         sides(list) {
             sides = list;
             const w = tally().w;
-            chips = list.map(([name, cls], i) => el('div', { class: 'dv-chip' }, [el('i', { class: 'dv-pc ' + cls, 'aria-hidden': 'true' }), el('span', {}, [el('b', { text: name }), el('small')]), el('em', { text: ctx.digits(w[i] || 0), 'aria-label': 'জেতা দান ' + ctx.digits(w[i] || 0) })]));
+            chips = list.map(([name, cls], i) => el('div', { class: 'dv-chip' }, [el('i', { class: 'dv-pc ' + cls, 'aria-hidden': 'true' }), el('span', {}, [el('b', { text: name }), el('small')]), el('em', { text: ctx.digits(w[i] || 0), 'aria-label': (api.ai ? 'এই স্তরে জেতা দান ' : 'জেতা দান ') + ctx.digits(w[i] || 0) })]));
             who.replaceChildren(...chips);
             who.classList.toggle('is-many', list.length > 2);
         },
@@ -89,7 +89,8 @@ const versus = (stage, ctx, o) => {
             chips.forEach((c, j) => { c.classList.toggle('is-on', j === winner); c.querySelector('em').textContent = ctx.digits(tl.w[j] || 0); });
             if (!draw) chips[winner].classList.add('dv-pop');
             const title = draw ? 'সমান সমান!' : api.bot(winner) ? sides[winner][0] + ' জিতল' : api.ai ? 'আপনি জিতেছেন!' : sides[winner][0] + ' জিতেছে!';
-            const line = 'এ পর্যন্ত: ' + sides.map(([n], i) => n + ' ' + ctx.digits(tl.w[i] || 0)).join(' · ') + (tl.d ? ' · সমান ' + ctx.digits(tl.d) : '') + '।';
+            // the tally is kept apart for each level (and for two players): the line says whose tally this is
+            const line = (api.ai && { sohoj: 'সহজ', majhari: 'মাঝারি', kothin: 'কঠিন' }[ctx.level] ? { sohoj: 'সহজ', majhari: 'মাঝারি', kothin: 'কঠিন' }[ctx.level] + ' স্তরে এ পর্যন্ত: ' : 'এ পর্যন্ত: ') + sides.map(([n], i) => n + ' ' + ctx.digits(tl.w[i] || 0)).join(' · ') + (tl.d ? ' · সমান ' + ctx.digits(tl.d) : '') + '।';
             const opener = sides[S.get('n', 0) % sides.length][0];
             const more = ' পরের দানে আগে ' + (opener === 'আপনি' ? 'চালবেন আপনি।' : 'চালবে ' + opener + '।');
             api.say(title);
@@ -305,8 +306,11 @@ const sholoGutiRules = (small) => {
     };
     return G;
 };
-/* সহজ looks one move ahead and makes about half its moves without looking (it leaves pieces to be taken) */
-const SHOLO_LV = { sohoj: { d: 1, blind: .4 }, majhari: { d: 2, slip: .12 }, kothin: { d: 6, ms: 900 } };
+/* সহজ looks one move ahead and makes about one move in seven without looking (it leaves pieces to be taken); মাঝারি
+   looks two ahead and makes about one move in three without looking. D499, set by play (tests/js/sholo-guti.check.mjs,
+   600 games a level on each board): a beginner who only takes what can be taken wins about 61-66 games in a hundred on
+   সহজ (it was 80-92: "13-0") and about 32-37 on মাঝারি (it was 2-12: "0-6"). */
+const SHOLO_LV = { sohoj: { d: 1, blind: .15 }, majhari: { d: 2, blind: .3 }, kothin: { d: 6, ms: 900 } };
 
 hpArcade.mount('sholo-guti', {
     lab: { rules: sholoGutiRules, levels: SHOLO_LV, think },
@@ -314,7 +318,7 @@ hpArcade.mount('sholo-guti', {
         return versus(stage, ctx, {
             css: `
 .sg-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 4.6rem; align-items: center; gap: .4rem; }
-.sg { position: relative; margin-inline: auto; width: min(100%, 15rem); aspect-ratio: 5 / 9; }
+.sg { position: relative; margin-inline: auto; width: min(100%, 15rem, calc((100dvh - 264px) * 5 / 9)); aspect-ratio: 5 / 9; }
 .sg.is-small { width: min(100%, 15.5rem); aspect-ratio: 1; }
 .sg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sg line { stroke: var(--color-peach); stroke-width: .05; stroke-linecap: round; }
@@ -335,7 +339,9 @@ hpArcade.mount('sholo-guti', {
 .sg-left.is-low b { color: var(--color-peach); }
 .sg-side .hp-arc-k { min-height: 46px; padding: 0 .2rem; font-family: var(--font-sans); font-size: .9rem; }
 .sg-side .hp-arc-row { display: grid; gap: .35rem; }
-@media (max-width: 359px) { .sg-wrap { grid-template-columns: minmax(0, 1fr); } .sg-side { grid-auto-flow: column; grid-auto-columns: auto; align-items: center; } .sg-side .hp-arc-row { grid-auto-flow: column; } .sg-side .hp-arc-k { padding: 0 .5rem; } .sg-left b { display: inline; font-size: 1.1rem; } }
+/* a small phone (320 × 640): the board is as tall as the screen lets it be and the choices stay beside it, so the
+   line under the board and the three buttons are on the first screen (they were 126px under it) */
+@media (max-width: 359px) { .sg-wrap { grid-template-columns: minmax(0, 1fr) 4.2rem; gap: .3rem; } .sg-side .hp-arc-k { font-size: .8rem; } }
 `,
             play(v) {
                 const { el } = v, d = ctx.digits;

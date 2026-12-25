@@ -324,6 +324,59 @@ final class Arcade
         return $fun === null ? $gate !== 'strict' : $fun >= self::FUN_MIN;
     }
 
+    /**
+     * D499: the hub's order of shelves and the short word on each shelf's chip under the sign, with the letter on the
+     * shelf's small tile. The Bengali shelves first, English last (one tap away on the chip row).
+     * group => [chip, letter, colour].
+     */
+    public const HUB = [
+        'word' => ['শব্দ', 'অ', 'peach'], 'math' => ['অঙ্ক', '৭', 'navy'], 'logic' => ['বুদ্ধি', '৯', 'blue'], 'memory' => ['স্মৃতি', '?', 'pink'],
+        'reflex' => ['ঝটপট', '!', 'red'], 'quiz' => ['কুইজ', 'ক?', 'gold'], 'kids' => ['ছোটদের', 'ক', 'sky'], 'duo' => ['দু\'জনে', '২', 'pink'],
+        'english' => ['English', 'A', 'sky'],
+    ];
+
+    /**
+     * D499: "নতুন? এখান থেকে শুরু": six games for a first visit, one from each of six shelves, so that the row is
+     * not six word games. The named game of a shelf is the one the play-testers marked highest that needs no reading
+     * of rules (a round starts at once); if it is not ready, the shelf's best-marked endless game stands in.
+     * shelf => the game asked for.
+     */
+    public const STARTERS = ['reflex' => 'aam-kuro', 'math' => 'dosh-melao', 'word' => 'elomelo', 'logic' => 'joler-nol', 'duo' => 'char-sari', 'memory' => 'ek-theke-pochish'];
+
+    /** @return list<array<string, mixed>> */
+    public static function starters(): array
+    {
+        $ready = self::playable();
+        $out = [];
+        foreach (self::STARTERS as $group => $slug) {
+            $g = $ready[$slug] ?? null;
+            if (! $g) {
+                $rest = array_filter($ready, fn ($x) => $x['group'] === $group && $x['kind'] !== 'daily');
+                uasort($rest, fn ($a, $b) => ($b['fun'] ?? 0) <=> ($a['fun'] ?? 0));
+                $g = reset($rest) ?: null;
+            }
+            if ($g) {
+                $out[] = $g;
+            }
+        }
+
+        return $out;
+    }
+
+    /** The shelves in the hub's order (HUB), empty ones left out. @return array<string, list<array<string, mixed>>> */
+    public static function hubShelves(): array
+    {
+        $shelves = self::shelves();
+        $out = [];
+        foreach (array_keys(self::HUB) as $group) {
+            if (isset($shelves[$group])) {
+                $out[$group] = $shelves[$group];
+            }
+        }
+
+        return $out + $shelves;
+    }
+
     /** One game that can be played now, or null. */
     public static function find(string $slug): ?array
     {
