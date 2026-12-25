@@ -342,7 +342,6 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
   ঘড়ি মেলাও's minute buttons and drag carry the hour, reading and setting take turns; রঙের ধারা's easy level takes its
   kinds of rule by turns after two plain repeats, and its reason lines use the page's digits.
 
-<<<<<<< HEAD
 
 ## 13. A game of our own in place of বাঘবন্দি, and two teaching colours (D501, D502)
 - **বাঘবন্দি is left out** (owner, 2026-12-27). The recorded game has no stated winning number for the tigers, and
@@ -446,7 +445,6 @@ Only the lines under the names were changed in D503, so that each says what the 
 | the site menu's "শব্দের খেলা" (opens শব্দ-খেলা) | শব্দ-খেলা | the shelf of 21 games is also called শব্দের খেলা |
 | ধাপে ধাপে | সংখ্যার পথ | "ধাপ" is the shell's word for a stage |
 
-=======
 ## 15. The home after the UX reviews (D504): tiles, the page grid, the chip row
 
 - **Tiles.** Every ready game has a drawing: `public/images/arcade/tiles/{slug}.svg`, made by `node scripts/arcade-tiles.mjs`
@@ -464,4 +462,3 @@ Only the lines under the names were changed in D503, so that each says what the 
 - **The chip row** (`[data-arc-jumpbar]`) is a direct child of `.hp-kg` so it stays pinned for the whole page; `--kg-top`
   follows the site's small header (`[data-dnav-compact][data-shown]`). A new shelf gets its chip from `Arcade::HUB`.
 - **Menus.** `Doors::arcade()` names the খেলাঘর and its shelves for every menu; the খেলুন panel lists them.
->>>>>>> worktree-agent-ae5428f986734656e
