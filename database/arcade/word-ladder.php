@@ -38,10 +38,10 @@ return [
     'how' => [
         'Turn the top word into the bottom word. Tap a letter of your word, then tap the new letter on the keys: one letter changes at a time.',
         'Every step must be a real word. If it is, a new rung is added to the ladder; if not, the letter jumps back.',
-        'A dot under a letter means it already matches the last word. The line above the keys tells you the fewest steps that can do it.',
+        'A dot under a letter means it already matches the last word. The line above the keys tells you the fewest steps that can do it. At Easy the ladder also says how many steps are still needed from where you stand; at Medium and Hard it says so only after you take a hint.',
         'Undo takes back a rung and costs nothing. A hint gives the next word of a shortest way, but takes 10 points.',
         'The shortest climb scores 100 points and three stars. Each extra step takes 15 points (never below 40); one or two extra steps still earn two stars.',
-        'Open "The path" for sixty more ladders at each level.',
+        'Open "The path" for sixty more ladders at each level. A stage where you asked to be shown a way comes back with a new ladder of the same length.',
     ],
     'levels' => [
         'sohoj' => 'Three-letter words, three or four steps. The keys that would make a real word light up.',

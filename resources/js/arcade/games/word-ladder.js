@@ -19,6 +19,25 @@ const route = (from, to, words) => {
     return null;
 };
 
+/* A new ladder with the same number of steps, for a stage of the পথ whose way has been shown: a first word picked by
+   the seeded dice, and a last word exactly `steps` away (by the same search) that shares at most one letter in place. */
+const fresh = (words, steps, rng) => {
+    const all = [...words].sort();
+    for (let t = 0; t < 60; t++) {
+        const from = all[rng.int(all.length)], dist = new Map([[from, 0]]), queue = [from], ends = [];
+        for (let i = 0; i < queue.length; i++) {
+            const w = queue[i], n = dist.get(w);
+            if (n === steps) { if ([...w].filter((c, k) => c === from[k]).length <= 1) ends.push(w); continue; }
+            for (let p = 0; p < w.length; p++) for (let c = 97; c < 123; c++) {
+                const v = w.slice(0, p) + String.fromCharCode(c) + w.slice(p + 1);
+                if (!dist.has(v) && words.has(v)) { dist.set(v, n + 1); queue.push(v); }
+            }
+        }
+        if (ends.length) return [from, ends[rng.int(ends.length)]];
+    }
+    return null;
+};
+
 hpArcade.mount('word-ladder', {
     init(stage, ctx) {
         const { el } = ctx;
@@ -26,8 +45,15 @@ hpArcade.mount('word-ladder', {
         for (const len of [3, 4]) {
             if (d['w' + len] && !books[len]) { const s = [...atob(d['w' + len])].reverse().join(''); books[len] = new Set(s.match(new RegExp('.{' + len + '}', 'g'))); }
         }
-        const from = d.a, goal = d.b, best = d.n, len = from.length, words = books[len];
         const easy = ctx.level === 'sohoj', daily = ctx.mode === 'daily';
+        if (!books[3] || !books[4]) {
+            const lists = Object.values(ctx.shared || {}).find((x) => x && x.w3);
+            for (const len of [3, 4]) if (lists && !books[len]) { const s = [...atob(lists['w' + len])].reverse().join(''); books[len] = new Set(s.match(new RegExp('.{' + len + '}', 'g'))); }
+        }
+        // a stage of the পথ whose way was shown comes back as another ladder of the same length (the shown one would be copied)
+        const shownKey = 'g' + ctx.level + ctx.stage, shownTimes = daily ? 0 : ctx.store.get(shownKey, 0);
+        const other = shownTimes ? fresh(books[d.a.length], d.n, ctx.rng((ctx.stage * 7919 + shownTimes * 104729 + ctx.level.length * 1000003) >>> 0)) : null;
+        const from = other ? other[0] : d.a, goal = other ? other[1] : d.b, best = d.n, len = from.length, words = books[len];
 
         ctx.css(`
             .wld { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; justify-items: center; }
@@ -76,13 +102,16 @@ hpArcade.mount('word-ladder', {
             const past = rungs.slice(0, -1), shown = past.slice(-3), w = now();
             const parts = [rung(from, 'is-from')];
             if (!rungs.length) parts.pop();
-            if (past.length > shown.length) parts.push(el('p', { class: 'wld-gap', text: (past.length - shown.length) + ' more rungs' }));
+            if (past.length > shown.length) parts.push(el('p', { class: 'wld-gap', text: (past.length - shown.length) + (past.length - shown.length === 1 ? ' more rung' : ' more rungs') }));
             shown.forEach((x) => parts.push(rung(x, '')));
             const live = rung(w, 'is-now' + (fresh && !ctx.reduced ? ' hp-arc-pop' : ''), over ? 'span' : 'button');
             parts.push(live);
             if (w !== goal) {
+                // how far it still is: always at Easy; above Easy only once a hint has been taken (it would say at
+                // once that a step went the wrong way, and the climb would be "follow the number down")
                 const left = route(w, goal, words).length - 1;
-                parts.push(el('p', { class: 'wld-gap', text: left === 1 ? 'one step away!' : 'at least ' + left + ' steps to go' }));
+                if (easy || hints) parts.push(el('p', { class: 'wld-gap', text: left === 1 ? 'one step away!' : 'at least ' + left + ' steps to go' }));
+                else parts.push(el('p', { class: 'wld-gap', text: rungs.length ? rungs.length + (rungs.length === 1 ? ' step taken' : ' steps taken') : '· · ·' }));
                 parts.push(rung(goal, 'is-goal'));
             }
             ladder.replaceChildren(...parts);
@@ -112,7 +141,7 @@ hpArcade.mount('word-ladder', {
             draw(true);
             const left = route(v, goal, words).length - 1;
             // an honest near-miss: said only when it is one step
-            if (left === 1 && !viaHint) ctx.near('One step away!');
+            if (left === 1 && !viaHint && (easy || hints || ctx.level === 'majhari')) ctx.near('One step away!');
             if (viaHint) say('Hint: ' + v.toUpperCase() + ' (10 points off)'); else status();
         }
         function put(c) {
@@ -148,7 +177,7 @@ hpArcade.mount('word-ladder', {
             rungs = way.slice(1, -1); draw();
             ladder.replaceChildren(...way.map((w, i) => rung(w, i === 0 ? 'is-from' : i === way.length - 1 ? 'is-goal' : '')));
             say('One shortest way, in ' + best + ' steps');
-            if (daily) ctx.store.set('d' + ctx.level, null);
+            if (daily) ctx.store.set('d' + ctx.level, null); else ctx.store.set(shownKey, shownTimes + 1);
             ctx.later(() => end(false), 600);
         }
         function end(won) {
@@ -159,8 +188,8 @@ hpArcade.mount('word-ladder', {
             ctx.finish({
                 score, won, quality: score / 100, stars: won ? (extra === 0 && !hints ? 3 : extra <= 2 && hints <= 1 ? 2 : 1) : 0, detail: { steps, best, hints },
                 title: !won ? 'Not this time' : extra === 0 && !hints ? 'The shortest climb!' : extra <= 2 ? 'Up the ladder!' : 'You made it',
-                text: won ? from.toUpperCase() + ' to ' + goal.toUpperCase() + ' in ' + steps + ' steps' + (extra > 0 ? '; it can be done in ' + best + '.' : ', the fewest there are.') + (hints ? ' Hints used: ' + hints + '.' : '')
-                    : 'The ladder above shows one way from ' + from.toUpperCase() + ' to ' + goal.toUpperCase() + ' in ' + best + ' steps.',
+                text: won ? from.toUpperCase() + ' to ' + goal.toUpperCase() + ' in ' + steps + (steps === 1 ? ' step' : ' steps') + (extra > 0 ? '; it can be done in ' + best + '.' : ', the fewest there are.') + (hints ? ' Hints used: ' + hints + '.' : '')
+                    : 'The ladder above shows one way from ' + from.toUpperCase() + ' to ' + goal.toUpperCase() + ' in ' + best + ' steps.' + (daily ? '' : ' Play the stage again for a new ladder.'),
                 share: won ? 'climbed in ' + steps + ' steps (shortest: ' + best + ')' : 'not climbed today',
                 card: won ? 'Climbed in ' + steps + ' steps' : null,
             });

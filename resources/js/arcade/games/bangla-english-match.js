@@ -15,7 +15,8 @@ function play(stage, ctx, shortRound) {
         pairs: w < 2 ? 3 : w < 4 ? 4 : 5,
         mix: w < 3 ? [0] : w < 5 ? [0, 0, 1] : [0, 1, 1, 2],
         secs: Math.max(2.2, 4.5 - Math.max(0, w - 5) * .3),
-        news: { 2: 'Four pairs now', 3: 'New: everyday ideas', 4: 'Five pairs now', 5: 'New: bookish words', 6: 'The bar gets shorter' }[w],
+        extra: w >= 7 && !shortRound,                          // one English card with no partner
+        news: { 2: 'Four pairs now', 3: 'New: everyday ideas', 4: 'Five pairs now', 5: 'New: bookish words', 6: 'The bar gets shorter', 7: 'New: one English card has no partner' }[w],
     });
 
     ctx.css(`
@@ -57,17 +58,20 @@ function play(stage, ctx, shortRound) {
     stage.append(box);
 
     function deal() {
-        const p = plan(wave), seen = new Set();
+        const p = plan(wave), seen = new Set(), groups = new Set();
         cards = [];
-        while (cards.length < p.pairs) {
+        let decoy = null;
+        // two words whose meanings overlap (the row names their groups) never share a board
+        for (let guard = 0; (cards.length < p.pairs || (p.extra && !decoy)) && guard < 80; guard++) {
             const tier = chance.pick(p.mix), row = tiers[tier][bags[tier]()];
-            if (seen.has(row[1])) continue;
-            seen.add(row[1]);
-            cards.push({ bn: row[0], en: row[1], done: false });
+            if (seen.has(row[1]) || seen.has(row[0]) || (row[2] || []).some((g) => groups.has(g))) continue;
+            seen.add(row[1]); seen.add(row[0]);
+            (row[2] || []).forEach((g) => groups.add(g));
+            if (cards.length < p.pairs) cards.push({ bn: row[0], en: row[1], done: false }); else decoy = { bn: row[0], en: row[1], done: false, decoy: true };
         }
         total = left = p.pairs * p.secs + 2;
         pickBn = pickEn = null; lock = false;
-        const order = (side) => chance.shuffle(cards).map((c) => {
+        const order = (side) => chance.shuffle(side === 'en' && decoy ? [...cards, decoy] : cards).map((c) => {
             const b = el('button', { type: 'button', class: 'hp-arc-k' + (ctx.reduced ? '' : ' hp-arc-pop'), text: c[side], lang: side === 'bn' ? 'bn' : null, 'aria-pressed': 'false', onclick: () => tap(side, c, b) });
             c[side + 'El'] = b;
             return b;
@@ -125,19 +129,20 @@ function play(stage, ctx, shortRound) {
         } else {
             if (!missed.some((m) => m[0] === a.bn)) missed.push([a.bn, a.en]);
             [a.bnEl, e.enEl].forEach((x) => { x.classList.remove('hp-arc-shake'); void x.offsetWidth; x.classList.add('hp-arc-shake'); });
-            loseLife(a.bn + ' is not "' + e.en + '".');
+            loseLife(a.bn + ' is not "' + e.en + '".' + (e.decoy ? ' That card has no partner here.' : ''));
         }
     }
     function end() {
         if (over) return;
         over = true;
         cards.forEach((c) => { if (!c.done && !missed.some((m) => m[0] === c.bn) && missed.length < 6) missed.push([c.bn, c.en]); c.bnEl.disabled = c.enEl.disabled = true; });
+        if (missed.length) box.append(el('p', { class: 'bem-msg', text: 'Worth another look' }));
         if (missed.length) box.append(el('ul', { class: 'bem-miss', 'aria-label': 'Worth another look' }, missed.slice(0, 6).map(([bn, en]) => el('li', {}, [el('b', { lang: 'bn', text: bn }), en]))));
         const stars = STARS.filter((s) => score >= s).length, to = STARS.find((s) => score < s);
         ctx.finish({
             score, won: score >= STARS[0], stars, quality: Math.min(1, score / STARS[2]), detail: { pairs: matched, waves: wave, run: bestRun },
             title: stars === 3 ? 'A true bilingual!' : stars === 2 ? 'Well matched!' : stars === 1 ? 'A good start' : 'Out of lives',
-            text: matched + (matched === 1 ? ' pair' : ' pairs') + ' matched, ' + wave + (wave === 1 ? ' wave' : ' waves') + ' cleared.' + (to ? ' ' + (to - score) + ' more points for the next star.' : ''),
+            text: matched + (matched === 1 ? ' pair' : ' pairs') + ' matched, ' + wave + (wave === 1 ? ' wave' : ' waves') + ' cleared.' + (to ? ' ' + (to - score) + (to - score === 1 ? ' more point' : ' more points') + ' for the next star.' : ''),
             share: matched + ' Bengali words matched to their English meanings',
             card: matched + ' pairs matched',
         });

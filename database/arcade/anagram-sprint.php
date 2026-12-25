@@ -8,7 +8,7 @@
  * The phone gets a slice of 150 words a level, never the list: the list in a fixed mixed order, the day's window of it
  * (the next 150 every day, so two days in a row share no word). Inside the slice the shell's bag deals them: no word
  * twice until all 150 have come. A word goes with its anagram twins ("least|slate|stale|steal"), so any real word
- * made of the same letters is accepted: twins come from words-en.php and the guess list of five-letter-en.php.
+ * made of the same letters is accepted: twins come from words-en.php, the guess list of five-letter-en.php and the wide list english/accept-en.txt.
  */
 $lists = static function (): array {
     static $out = null;
@@ -24,7 +24,10 @@ $lists = static function (): array {
         return implode('', $c);
     };
     $twins = [];
-    foreach (array_unique(array_merge($en['sohoj'], $en['majhari'], $en['kothin'], $five['allowed'])) as $w) {
+    // after the play-test: twins of every length come from the wide accept list too (english/accept-en.txt), so a real
+    // word made of the same letters is never refused
+    $wide = array_filter(file(database_path('content/arcade/english/accept-en.txt'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES), fn ($w) => strlen($w) >= 4 && strlen($w) <= 7);
+    foreach (array_unique(array_merge($en['sohoj'], $en['majhari'], $en['kothin'], $five['allowed'], $wide)) as $w) {
         $twins[$key($w)][] = $w;
     }
     $out = [];
@@ -53,9 +56,9 @@ return [
         'The letters of a word are mixed up. Tap them in the right order to spell the word; tap a placed letter to take it back. On a computer, just type.',
         'When the last letter is placed the word is checked by itself. Right: the next word comes at once. Wrong: the letters jump back.',
         'Each word scores 10 points. Words in a row without a skip add a streak bonus: 2 more for the second, 4 for the third, up to 10 more a word.',
-        'After 8 seconds on one word its first letter is shown. Shuffle mixes the letters again for free; Skip shows the word and moves on, but ends your streak.',
+        'After 8 seconds on one word its first letter is shown: that word scores its 10 points without the streak bonus, and your streak stays where it was. Shuffle mixes the letters again for free; Skip shows the word and moves on, but ends your streak.',
         'What changes as the minute runs: the last 15 seconds count double.',
-        'One star for 30 points, two for 90, three for 160.',
+        'At Easy and Medium: one star for 40 points, two for 120, three for 220. At Hard, where the words are long: 30, 90 and 160.',
     ],
     'levels' => [
         'sohoj' => 'Four-letter everyday words, such as "boat" or "milk".',

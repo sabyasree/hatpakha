@@ -3,7 +3,7 @@
 /**
  * D494: Letter Fan. Seven letters on a hand-fan; make English words that use the letter on the rivet.
  * Words: database/content/arcade/words-en.php (all three lists) and the answers of five-letter-en.php; the other
- * five-letter guesses of five-letter-en.php are accepted as "bonus" words (real words, not counted in the total).
+ * words of english/accept-en.txt are accepted as "bonus" words (real words, not counted in the total).
  * The game itself: resources/js/arcade/games/letter-fan.js.
  *
  * A day's fan is made from the day's seed (ArcadeDeal::puzzle, so the same seven letters with the same rivet letter
@@ -22,12 +22,17 @@ $dict = static function (): array {
     sort($words);
     $bases = array_values(array_filter($en['kothin'], fn ($w) => in_array(count(array_unique(str_split($w))), [6, 7], true)));
 
-    return $d = ['words' => $words, 'extra' => array_values(array_diff($five['allowed'], $words)), 'bases' => $bases];
+    // after the play-test: every other real word of the wide accept list (english/accept-en.txt, about 104,000 words of
+    // a standard public-domain list, rude words struck out) is taken as a bonus word, so BOMB, REMEMBER, MISSILE and
+    // SEEP are never refused
+    $wide = file(database_path('content/arcade/english/accept-en.txt'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
+    return $d = ['words' => $words, 'extra' => array_values(array_diff($wide, $words)), 'bases' => $bases];
 };
 $rules = [
     'sohoj' => ['min' => 3, 'lo' => 20, 'hi' => 40, 'aim' => 28, 'full' => 0.4],
     'majhari' => ['min' => 4, 'lo' => 14, 'hi' => 30, 'aim' => 20, 'full' => 0.5],
-    'kothin' => ['min' => 4, 'lo' => 10, 'hi' => 18, 'aim' => 13, 'full' => 0.65],
+    'kothin' => ['min' => 5, 'lo' => 6, 'hi' => 16, 'aim' => 10, 'full' => 0.6],
 ];
 $points = static fn (string $w): int => ([3 => 1, 4 => 2, 5 => 4, 6 => 6][strlen($w)] ?? 9) + (count(array_unique(str_split($w))) === 7 ? 7 : 0);
 $make = static function (int $seed, string $level) use ($dict, $rules, $points): array {
@@ -61,7 +66,7 @@ $make = static function (int $seed, string $level) use ($dict, $rules, $points):
         }
         $centre = $best[0];
         $words = array_values(array_filter($can, fn ($w) => str_contains($w, $centre)));
-        $extra = array_values(array_filter($d['extra'], fn ($w) => $fits($w, $set) && str_contains($w, $centre)));
+        $extra = array_values(array_filter($d['extra'], fn ($w) => strlen($w) >= $rule['min'] && str_contains($w, $centre) && $fits($w, $set)));
         $total = array_sum(array_map($points, $words));
         $outer = $r->shuffle(array_values(array_diff($letters, [$centre])));
         sort($letters);
@@ -84,22 +89,23 @@ return [
         'Tap the blades of the fan to spell a word, then press Enter. A letter may be used as often as you like.',
         'Every word must use the red letter on the rivet of the fan.',
         'Three letters score 1 point, four score 2, five score 4, six score 6, seven or more score 9. A word that uses all seven letters scores 7 more.',
-        'The meter shows how far you are; the mark on it is the day\'s goal. Reach it for a win, find every word for three stars.',
+        'The fan\'s own words are everyday ones. The meter shows what share of their points you have; the mark on it is the day\'s goal, and the number beside it counts the words. Reach the goal for a win, find every word for three stars.',
+        'Any other real English word is a bonus word: 1 point, 2 for six letters, 3 for seven or more. Bonus points add to your score but not to the meter.',
         'Stuck? Press Shuffle to turn the fan, or come back later: your words are kept all day.',
         'When you have had enough, press "Finish for today" to see the words you missed.',
     ],
     'levels' => [
-        'sohoj' => 'Words of three letters or more count, the fan holds 20 to 40 words, and the goal is four tenths of the points. A Hint button shows how a missing word begins.',
+        'sohoj' => 'Words of three letters or more count, the fan holds 20 to 40 words, and the goal is four tenths of the points. A Hint button shows how a missing word begins; using it costs the third star.',
         'majhari' => 'Words need four letters or more, the fan holds 14 to 30 words, and the goal is half of the points. No hints.',
-        'kothin' => 'Four letters or more, a sparse fan of 10 to 18 words, and the goal is two thirds of the points. No hints.',
+        'kothin' => 'Only words of five letters or more count, bonus words too: a fan of 6 to 16 long words, and the goal is six tenths of the points. No hints.',
     ],
     'qa' => [
-        ['Which words count?', 'About 3,500 common English words in US spelling: no names, no abbreviations, nothing rude, and no plain plural or -ed and -ing forms. Because the list is kept to everyday words, a rarer real word may not be on it. Other real five-letter words are accepted as bonus words for one point.'],
+        ['Which words count?', 'About 3,500 common English words in US spelling: no names, no abbreviations, nothing rude, and no plain plural or -ed and -ing forms. A rarer real word, a plural or a British spelling (RUMOUR beside RUMOR) is taken as a bonus word from a standard list of about 104,000 English words, with the rude ones struck out. If a word is one letter away from one you have not found, the fan says so.'],
         ['Is there always a word with all seven letters?', 'Not always. The line above the fan says how many such words today\'s fan holds, so you never hunt for one that is not there.'],
         ['Does everyone get the same fan?', 'Yes: one fan a day at each level, the same for every player, new at midnight India time.'],
     ],
-    // a day never holds more than 40 words of at most 16 points
-    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 500, 'min_secs' => 4, 'per_sec' => 8, 'base' => 20],
+    // a day never holds more than 40 words of at most 16 points, and a few hundred bonus words of at most 3
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 1500, 'min_secs' => 4, 'per_sec' => 8, 'base' => 20],
     'pool' => 'generated',
     'data' => fn (string $day, string $level) => \App\Support\ArcadeDeal::puzzle('letter-fan', $level, $day, fn (int $seed) => $make($seed, $level)),
     // for the test: the maker and the point rule

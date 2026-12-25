@@ -11,7 +11,10 @@ function play(stage, ctx, secs) {
     const next = ctx.bag('w' + ctx.level, pool.length);
     const chance = ctx.random();
     const hit = ctx.milestones([50, 100, 150, 200, 300]);
-    const STARS = [30, 90, 160];
+    // three stars took nine easy words at an unhurried pace: the marks at Easy and Medium are higher now; long words keep theirs
+    const full = ctx.level === 'kothin' ? [30, 90, 160] : [40, 120, 220];
+    const STARS = secs < 60 ? full.map((s) => Math.round(s * .7 / 5) * 5) : full;
+    let dealtAt = 0, quick = null, longest = '';
 
     ctx.css(`
         .asp { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; min-height: 27rem; align-content: space-evenly; }
@@ -68,7 +71,7 @@ function play(stage, ctx, secs) {
         item = pool[next()];
         letters = []; hinted = false; busy = false;
         mixUp();
-        hintAt = ctx.elapsed() + 8;
+        hintAt = ctx.elapsed() + 8; dealtAt = ctx.elapsed();
         draw();
         ctx.announce('Letters: ' + letters.map((x) => x.c).join(' '));
     }
@@ -105,15 +108,19 @@ function play(stage, ctx, secs) {
             return;
         }
         solved++;
-        run = hinted ? 1 : run + 1;
+        // a word whose first letter had to be shown scores its 10 points without the streak bonus, and the streak stands where it was
+        if (!hinted) run++;
         bestRun = Math.max(bestRun, run);
-        const double = left <= 15, gain = (10 + Math.min(10, (run - 1) * 2)) * (double ? 2 : 1);
+        const took = clock ? ctx.elapsed() - dealtAt : 99;
+        if (!hinted && clock && solved > 1 && (!quick || took < quick[1])) quick = [made, took];
+        if (made.length > longest.length) longest = made;
+        const double = left <= 15, gain = (10 + (hinted ? 0 : Math.min(10, (run - 1) * 2))) * (double ? 2 : 1);
         score += gain;
         ctx.score(score);
         busy = true;
         slots.classList.add('is-good', 'hp-arc-pop');
         ctx.sound('good'); ctx.haptic(15);
-        msg.textContent = '+' + gain + (run > 2 ? ' · ' + run + ' in a row!' : double ? ' · double points' : '');
+        msg.textContent = '+' + gain + (hinted ? ' · first letter shown: no streak bonus' : run > 2 ? ' · ' + run + ' in a row!' : double ? ' · double points' : '');
         hit(score);
         ctx.later(() => { slots.classList.remove('hp-arc-pop'); if (!over) deal(); }, 260);
     }
@@ -150,7 +157,7 @@ function play(stage, ctx, secs) {
             score, won: score >= STARS[0], stars, quality: Math.min(1, score / STARS[2]), detail: { words: solved, run: bestRun },
             title: stars === 3 ? 'Lightning fingers!' : stars === 2 ? 'A fine sprint!' : stars === 1 ? 'Off the mark!' : 'Time is up',
             // the next star, said only as it is
-            text: solved + (solved === 1 ? ' word' : ' words') + ' in ' + secs + ' seconds' + (bestRun > 1 ? ', best streak ' + bestRun : '') + '.' + (word ? ' The last one was ' + word.toUpperCase() + '.' : '') + (to ? ' ' + (to - score) + ' more points for the next star.' : ''),
+            text: solved + (solved === 1 ? ' word' : ' words') + ' in ' + secs + ' seconds' + (bestRun > 1 ? ', best streak ' + bestRun : '') + '.' + (quick ? ' Quickest: ' + quick[0].toUpperCase() + ' in ' + (Math.round(quick[1] * 10) / 10) + ' seconds.' : '') + (word ? ' The last one was ' + word.toUpperCase() + '.' : '') + (to ? ' ' + (to - score) + (to - score === 1 ? ' more point' : ' more points') + ' for the next star.' : ''),
             share: solved + ' words unscrambled in ' + secs + ' seconds',
             card: solved + ' words in ' + secs + ' seconds',
         });
