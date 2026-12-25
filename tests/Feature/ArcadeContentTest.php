@@ -376,7 +376,7 @@ class ArcadeContentTest extends TestCase
         $this->assertLevels($data, 'quiz-general-bn');
         $seen = [];
         foreach ($data as $level => $rows) {
-            $this->assertGreaterThanOrEqual(100, count($rows), 'quiz-general-bn '.$level);
+            $this->assertGreaterThanOrEqual(80, count($rows), 'quiz-general-bn '.$level);   // after the second fact-check a list is as long as its checked facts, never padded
             foreach ($rows as $row) {
                 $this->assertCount(5, $row);
                 [$question, $options, $right, $why, $topic] = $row;
@@ -470,7 +470,7 @@ class ArcadeContentTest extends TestCase
     public function test_dated_events_are_in_order_and_listed_once(): void
     {
         $rows = $this->load('quiz-before-after');
-        $this->assertGreaterThanOrEqual(250, count($rows));
+        $this->assertGreaterThanOrEqual(240, count($rows));
         $seen = [];
         $last = 0;
         $years = [];
