@@ -1,0 +1,370 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Support\Arcade;
+use App\Support\ArcadeDeal;
+use App\Support\WordGame;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
+
+/**
+ * D494: the second shelf of Bengali word games in the খেলাঘর: যুক্তাক্ষর গড়ো, শব্দ-শিকল, বিপরীত জোড়, ছন্দ মেলাও,
+ * বাক্য সাজাও, এক অক্ষর বদল, বানান-গোয়েন্দা. Their pages answer, their detail files are complete, and what the server
+ * sends a browser is made only of the checked lists (database/content/arcade), with every puzzle proved.
+ */
+class ArcadeWordBTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SLUGS = ['juktakkhor-goro', 'shobdo-shikol', 'biporit-jor', 'chhondo-melao', 'bakyo-sajao', 'ek-okkhor-bodol', 'banan-goyenda'];
+
+    private const DAY = '2026-12-28';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow(Carbon::parse(self::DAY.' 10:00:00', 'Asia/Kolkata'));
+        Cache::flush();
+        Arcade::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function detail(string $slug): array
+    {
+        return Arcade::detail($slug);
+    }
+
+    private function content(string $file): array
+    {
+        return require database_path('content/arcade/'.$file.'.php');
+    }
+
+    private function nfc(mixed $data): void
+    {
+        array_walk_recursive($data, function ($v) {
+            if (is_string($v)) {
+                $this->assertTrue(\Normalizer::isNormalized($v, \Normalizer::FORM_C), $v.' is not NFC');
+            }
+        });
+    }
+
+    public function test_each_ready_game_has_its_page_with_the_how_to(): void
+    {
+        foreach (self::SLUGS as $slug) {
+            $g = Arcade::all()[$slug];
+            if (! $g['ready']) {
+                $this->get('/khela/'.$slug.'/')->assertNotFound();
+
+                continue;
+            }
+            $this->get('/khela/'.$slug.'/')->assertOk()->assertSee($g['bn'])->assertSee($g['how'][0])->assertSee('data-arcade', false);
+        }
+        $this->assertNotEmpty(array_filter(self::SLUGS, fn ($s) => Arcade::all()[$s]['ready']));
+    }
+
+    public function test_the_detail_files_are_complete_and_honest_about_levels_and_pools(): void
+    {
+        foreach (self::SLUGS as $slug) {
+            $d = $this->detail($slug);
+            foreach (['ready', 'fun', 'since', 'how', 'qa', 'score', 'pool', 'pool_kind', 'data'] as $key) {
+                $this->assertArrayHasKey($key, $d, $slug.': '.$key);
+            }
+            $this->assertNull($d['fun'], $slug.': the play-tester sets the mark');
+            $this->assertGreaterThanOrEqual(4, count($d['how']), $slug);
+            $this->assertGreaterThanOrEqual(2, count($d['qa']), $slug);
+            $this->assertSame('high', $d['score']['dir']);
+            $this->assertTrue(is_file(resource_path('js/arcade/games/'.$slug.'.js')), $slug);
+            $g = Arcade::all()[$slug];
+            $need = $g['kind'] === 'daily' ? ArcadeDeal::MIN_DAILY_DAYS : ArcadeDeal::MIN_ENDLESS_ITEMS;
+            foreach (Arcade::levels($g) as $level) {
+                $this->assertGreaterThanOrEqual($need, $d['pool']($level === '' ? 'sohoj' : $level), $slug.' '.$level);
+                if ($level !== '') {
+                    $this->assertGreaterThan(20, mb_strlen($d['levels'][$level]), $slug.' '.$level);
+                }
+            }
+        }
+        // only the ladder game has levels; the lists of the others are too short to be cut in three (PLAN 2, D3)
+        $this->assertSame(['sohoj', 'majhari', 'kothin'], array_keys($this->detail('ek-okkhor-bodol')['levels']));
+        foreach (array_diff(self::SLUGS, ['ek-okkhor-bodol']) as $slug) {
+            $this->assertArrayNotHasKey('levels', $this->detail($slug), $slug);
+        }
+        // the pools are what the lists really hold
+        $this->assertSame(array_sum(array_map(fn ($r) => count($r[2]), $this->content('juktakkhor-bn'))), $this->detail('juktakkhor-goro')['pool'](''));
+        $this->assertSame(array_sum(array_map('count', $this->content('antonyms-bn'))), $this->detail('biporit-jor')['pool'](''));
+        $this->assertSame(array_sum(array_map('count', $this->content('sentences-bn'))), $this->detail('bakyo-sajao')['pool'](''));
+        $this->assertSame(378, $this->detail('banan-goyenda')['pool'](''));
+    }
+
+    public function test_the_days_part_moves_on_and_is_never_the_whole_list(): void
+    {
+        foreach (['juktakkhor-goro', 'shobdo-shikol', 'biporit-jor', 'chhondo-melao', 'bakyo-sajao'] as $slug) {
+            $d = $this->detail($slug);
+            $today = $d['data'](self::DAY, '');
+            $this->assertSame($today, $d['data'](self::DAY, ''), $slug.': a day is the same for everyone');
+            $this->assertNotSame($today, $d['data']('2026-12-29', ''), $slug.': the next day brings other items');
+            $this->nfc($today);
+            $this->assertLessThan(30 * 1024, strlen(gzencode(json_encode($today))), $slug.': the day\'s part is small');
+        }
+    }
+
+    public function test_conjuncts_come_from_the_checked_list(): void
+    {
+        $known = [];
+        foreach ($this->content('juktakkhor-bn') as [$c, $parts, $words]) {
+            $known[$c] = $words;
+            $this->assertSame($c, implode("\u{09CD}", $parts), 'the game reads the parts from the conjunct itself');
+        }
+        $items = $this->detail('juktakkhor-goro')['data'](self::DAY, '')['items'];
+        $this->assertCount(100, $items);
+        $this->assertLessThan(count($known), count($items));
+        foreach ($items as $row) {
+            $c = array_shift($row);
+            $this->assertSame($known[$c], $row);
+            foreach ($row as $word) {
+                $this->assertStringContainsString($c, $word);
+                $this->assertNotEmpty(array_filter(WordGame::letters($word), fn ($l) => str_contains($l, $c)), $word.': the conjunct sits inside one letter');
+            }
+        }
+        $this->assertCount(100, array_unique(array_column($items, 0)));
+    }
+
+    public function test_the_word_chain_can_always_go_on(): void
+    {
+        $index = $this->content('word-chain-bn')['words'];
+        $by = $this->detail('shobdo-shikol')['data'](self::DAY, '')['by'];
+        $plainStarts = [];
+        $all = [];
+        foreach ($by as $first => $list) {
+            foreach ($list as $s) {
+                $bits = explode('|', $s);
+                $this->assertArrayHasKey($bits[0], $index, 'only words of the checked chain list');
+                $this->assertSame([$first, $bits[1]], array_slice($index[$bits[0]], 0, 2));
+                $all[$bits[0]] = $bits[1];
+                $letters = WordGame::letters($bits[0]);
+                $plain = ! str_contains(end($letters), "\u{09CD}");
+                $this->assertSame($plain, ! isset($bits[2]), $bits[0].': marked when it ends in a conjunct');
+                if ($plain) {
+                    $plainStarts[$first] = ($plainStarts[$first] ?? 0) + 1;
+                }
+            }
+        }
+        $this->assertGreaterThan(300, count($all));
+        $this->assertLessThan(count($index), count($all));
+        foreach ($all as $word => $last) {
+            $this->assertGreaterThanOrEqual(3, $plainStarts[$last] ?? 0, $word.': at least three partner words start with '.$last);
+        }
+    }
+
+    public function test_opposites_rhymes_and_sentences_are_the_checked_ones(): void
+    {
+        // opposites: 50 + 60 + 40 pairs, each a row of the file, no word twice
+        $known = [];
+        foreach ($this->content('antonyms-bn') as $rows) {
+            foreach ($rows as [$a, $b]) {
+                $known[$a] = $b;
+            }
+        }
+        $pairs = $this->detail('biporit-jor')['data'](self::DAY, '')['pairs'];
+        $this->assertSame([50, 60, 40], array_map('count', $pairs));
+        $seen = [];
+        foreach (array_merge(...$pairs) as [$a, $b]) {
+            $this->assertSame($known[$a] ?? null, $b);
+            $seen[] = $a;
+            $seen[] = $b;
+        }
+        $this->assertCount(300, array_unique($seen));
+
+        // rhymes: 70 groups as stored, every word in one group only
+        $groups = [];
+        foreach ($this->content('rhymes-bn') as [$end, $words]) {
+            $groups[$end] = $words;
+        }
+        $sent = $this->detail('chhondo-melao')['data'](self::DAY, '')['groups'];
+        $this->assertCount(70, $sent);
+        $words = [];
+        foreach ($sent as $row) {
+            $end = array_shift($row);
+            $this->assertSame($groups[$end], $row);
+            $this->assertGreaterThanOrEqual(3, count($row), 'a group can make a question');
+            array_push($words, ...$row);
+        }
+        $this->assertSame(count($words), count(array_unique($words)));
+
+        // sentences: the stored words in the stored order, and no word with a space in it (the browser splits on spaces)
+        $stored = [];
+        foreach ($this->content('sentences-bn') as $tier => $rows) {
+            foreach ($rows as [$text, $parts]) {
+                $this->assertSame($parts, explode(' ', implode(' ', $parts)), $text);
+                $stored[$tier][implode(' ', $parts)] = true;
+            }
+        }
+        $lists = $this->detail('bakyo-sajao')['data'](self::DAY, '')['lists'];
+        $this->assertSame([45, 45, 45], array_map('count', $lists));
+        foreach (['sohoj', 'majhari', 'kothin'] as $i => $tier) {
+            foreach ($lists[$i] as $s) {
+                $this->assertArrayHasKey($s, $stored[$tier]);
+            }
+        }
+        $this->assertSame(4, count(explode(' ', $lists[0][0])));
+    }
+
+    public function test_every_ladder_is_solvable_in_exactly_the_steps_it_says(): void
+    {
+        // the graph again, built here on its own: two words are neighbours when one letter (অক্ষর) differs
+        $letters = [];
+        foreach ($this->content('words-bn') as $rows) {
+            foreach ($rows as [$word]) {
+                $letters[$word] = WordGame::letters($word);
+            }
+        }
+        $buckets = [];
+        foreach ($letters as $word => $cl) {
+            foreach ($cl as $i => $_) {
+                $key = $cl;
+                $key[$i] = '*';
+                $buckets[implode('|', $key)][] = $word;
+            }
+        }
+        $adj = [];
+        foreach ($buckets as $group) {
+            foreach ($group as $a) {
+                foreach ($group as $b) {
+                    if ($a !== $b) {
+                        $adj[$a][$b] = true;
+                    }
+                }
+            }
+        }
+        $far = function (string $from) use ($adj): array {
+            $dist = [$from => 0];
+            $queue = [$from];
+            for ($i = 0; $i < count($queue); $i++) {
+                foreach ($adj[$queue[$i]] as $next => $_) {
+                    if (! isset($dist[$next])) {
+                        $dist[$next] = $dist[$queue[$i]] + 1;
+                        $queue[] = $next;
+                    }
+                }
+            }
+
+            return $dist;
+        };
+        $memo = [];
+        $d = $this->detail('ek-okkhor-bodol');
+        $steps = ['sohoj' => [2], 'majhari' => [3], 'kothin' => [4, 5]];
+        $sentWords = explode(' ', $d['data'](self::DAY, 'sohoj')['words']);
+        sort($sentWords);
+        $nodes = array_keys($adj);
+        sort($nodes);
+        $this->assertSame($nodes, $sentWords, 'the browser gets exactly the words that have a neighbour');
+        $this->assertArrayNotHasKey('words', $d['data'](self::DAY, 'kothin'), 'the words travel once');
+        foreach ($steps as $level => $allowed) {
+            $path = $d['stages']($level);
+            $this->assertCount(60, $path, $level.': sixty stages');
+            $this->assertSame(300, $d['pool']($level));
+            // every puzzle of the level: the path, and the 300 the daily windows walk through
+            $all = $path;
+            for ($day = 0; $day < 10; $day++) {
+                $slice = $d['data'](Carbon::parse(self::DAY)->addDays($day)->toDateString(), $level)['puzzles'];
+                $this->assertCount(30, $slice);
+                array_push($all, ...$slice);
+            }
+            $keys = array_map(fn ($p) => $p[0].'|'.$p[1], $all);
+            $this->assertCount(360, array_unique($keys), $level.': 60 on the path and 300 others, none twice');
+            foreach ($all as [$from, $to, $n]) {
+                $this->assertArrayHasKey($from, $adj);
+                $this->assertArrayHasKey($to, $adj);
+                $this->assertSame(count($letters[$from]), count($letters[$to]));
+                $this->assertLessThanOrEqual(5, count($letters[$from]), 'fits a phone');
+                $memo[$from] ??= $far($from);
+                $this->assertSame($n, $memo[$from][$to] ?? null, $from.' → '.$to.': the fewest steps');
+                $this->assertContains($n, $allowed, $level);
+                $this->assertGreaterThanOrEqual(5, count($adj[$from]), $from.': a start with turnings to choose from');
+            }
+        }
+    }
+
+    public function test_the_detective_lines_have_exactly_one_checked_misspelling(): void
+    {
+        $right = [];
+        $wrongOf = [];
+        foreach ($this->content('misspellings-bn') as $rows) {
+            foreach ($rows as [$r, $wrong, $note]) {
+                $right[$r] = $note;
+                foreach ($wrong as $w) {
+                    $wrongOf[$w] = $r;
+                    $this->assertArrayNotHasKey($w, $right);
+                }
+            }
+        }
+        $check = function (array $case, int $size) use ($right, $wrongOf) {
+            $this->assertCount($size, $case['w']);
+            $this->assertCount($size, array_unique($case['w']));
+            $bad = array_values(array_filter($case['w'], fn ($w) => ! isset($right[$w])));
+            $this->assertCount(1, $bad, 'one word only is misspelt: '.implode(' ', $case['w']));
+            $this->assertSame($bad[0], $case['w'][$case['i']]);
+            $this->assertSame($wrongOf[$bad[0]] ?? null, $case['r'], 'the wrong spelling is one stored for that word');
+            $this->assertSame($right[$case['r']], $case['n']);
+            $this->assertNotContains($case['r'], $case['w'], 'the right spelling is not in the same line');
+
+            return $case['r'];
+        };
+        $d = $this->detail('banan-goyenda');
+        $culprits = [];
+        for ($i = 0; $i < 40; $i++) {
+            $day = Carbon::parse(self::DAY)->addDays($i)->toDateString();
+            $cases = $d['data']($day, '')['cases'];
+            $this->assertCount(3, $cases);
+            foreach ($cases as $n => $case) {
+                $this->assertArrayNotHasKey('i', $case, 'the day\'s answer is not in plain sight');
+                $culprits[] = $check(['w' => $case['w']] + json_decode(base64_decode($case['k']), true), [5, 6, 7][$n]);
+            }
+            $this->assertSame($cases, $d['data']($day, '')['cases'], 'a day never changes');
+        }
+        $this->assertCount(120, array_unique($culprits), 'no culprit twice in forty days');
+
+        $stages = $d['stages']('');
+        $this->assertCount(60, $stages);
+        $onPath = [];
+        foreach ($stages as $s => $stage) {
+            $this->assertCount(3, $stage['cases']);
+            foreach ($stage['cases'] as $n => $case) {
+                $onPath[] = $check($case, [5, 6, 7][$n] + intdiv($s, 20));
+            }
+        }
+        $this->assertCount(180, array_unique($onPath), 'a word is the culprit once on the path');
+        $this->assertLessThan(30 * 1024, strlen(gzencode(json_encode($stages))));
+        $this->nfc($stages);
+    }
+
+    public function test_an_honest_best_run_is_taken_and_an_impossible_one_refused(): void
+    {
+        // [slug, level, a strong honest score, the seconds it took, a score nobody can reach in ten seconds]
+        $runs = [
+            ['juktakkhor-goro', '', 770, 75, 2000], ['shobdo-shikol', '', 420, 110, 1500], ['biporit-jor', '', 900, 100, 2000],
+            ['chhondo-melao', '', 1190, 80, 3000], ['bakyo-sajao', '', 1200, 120, 2000], ['ek-okkhor-bodol', 'kothin', 150, 60, 151],
+            ['banan-goyenda', '', 100, 20, 101],
+        ];
+        foreach ($runs as [$slug, $level, $score, $secs, $never]) {
+            $u = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+            $send = function (int $score, int $secs) use ($u, $slug, $level) {
+                $token = $this->actingAs($u)->postJson('/khela/arcade/start/', ['slug' => $slug, 'level' => $level])->assertOk()->json('token');
+                Carbon::setTestNow(now()->addSeconds($secs));
+
+                return $this->postJson('/khela/arcade/score/', ['token' => $token, 'score' => $score, 'won' => true]);
+            };
+            $this->assertNotTrue($send($never, 10)->json('ok'), $slug.': an impossible score is refused');
+            $r = $send($score, $secs)->assertOk();
+            $this->assertTrue($r->json('ok'), $slug.': an honest best run is taken');
+            $this->assertSame($score, $r->json('best'), $slug);
+        }
+    }
+}
