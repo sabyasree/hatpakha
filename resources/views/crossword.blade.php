@@ -83,6 +83,8 @@
             </ul>
         </details>
         @unless ($locked)<script type="application/json" data-jobdo-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endunless
+        {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif   {{-- D237: far below the grid; D361: otherwise in the result card --}}
     </section>
     @unless ($locked)

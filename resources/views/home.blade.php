@@ -19,14 +19,26 @@
         </section>
     @endif
 
-    {{-- D288: one home page for everyone; on a phone the poster is a compact band (partials.home-hero) --}}
+    {{-- D288: one home page for everyone. D487: the banner's five turns, then "আজ হাতপাখায়" (four cards from live data:
+         the day's piece, games, পাঠকের কলম and lesson; the separate games box and পাঠকের কলম box of the rail are now
+         these cards), then the six doors, "হাতপাখায় যা আছে" (they replace "কাজের টুল" and "কী পড়বেন আজ?"). --}}
     @include('partials.home-hero')
+    @php $htPiece = \App\Support\HomeToday::piece($newest); @endphp
+    @include('partials.home-today')
+    @include('partials.home-doors', ['drLang' => 'bn'])
+    {{-- D487: the first ad place of the page, after "আজ হাতপাখায়" and the doors: below the first screen on a phone and on
+         a computer (D111). It closes up when it gets no ad (D361, resources/js/ad-collapse.js). --}}
+    <x-ad-slot spot="home_3" :height="250" class="mx-auto max-w-[1100px] px-5 lg:max-w-[970px] lg:px-0" />
 
     @php
-        $bnToday = rescue(fn () => \App\Http\Controllers\BanglaCalendarController::todayLine(), null, false);
-        $hasDateline = $bnToday || $onThisDay;
-        // the front grid's columns on a computer: the pick 1–8 and the rail 9–12; from 1280px with an issue: pick 1–6, issue 7–9, rail 10–12
-        $pickCols = $issue ? 'lg:col-span-8 xl:col-span-6' : 'lg:col-span-8';
+        // D487: today's date is in the heading of "আজ হাতপাখায়"; the line under it keeps "এই দিনে"
+        $hasDateline = (bool) $onThisDay;
+        // the front grid's columns on a computer. With a rail (a piece to go back to, or the readers' choice): the pick 1–8
+        // and the rail 9–12; from 1280px with an issue: pick 1–6, issue 7–9, rail 10–12. D487: the games and পাঠকের কলম
+        // left the rail for the today cards, so without a rail the pick takes its room (with an issue from 1280px: pick 1–8, issue 9–12).
+        $hasRail = $resume || $readersChoice;
+        $pickCols = $hasRail ? ($issue ? 'lg:col-span-8 xl:col-span-6' : 'lg:col-span-8') : ($issue ? 'lg:col-span-12 xl:col-span-8' : 'lg:col-span-12');
+        $issueCols = $hasRail ? 'xl:col-[7/10]' : 'xl:col-[9/13]';
         $rail = $issue ? 'lg:col-[9/13] xl:col-[10/13]' : 'lg:col-[9/13]';
         if ($issue) {
             $nowIn = now('Asia/Kolkata');
@@ -45,17 +57,10 @@
     <div class="lg:overflow-x-clip">
     <div class="contents lg:mx-auto lg:grid lg:max-w-[1320px] lg:grid-cols-12 lg:grid-rows-[auto_auto_auto_auto_auto_auto_auto_1fr_auto] lg:gap-x-5 lg:px-8 xl:gap-x-6 xl:px-10 {{ $hasDateline ? 'lg:before:col-span-full lg:before:row-start-2 lg:before:-mx-[50vw] lg:before:mb-7 lg:before:h-0.5 lg:before:bg-navy' : 'lg:pt-7' }}" data-home="front">
 
-    @if ($bnToday)
-    {{-- D303: today's Bengali date, a slim line under the poster (a computer: one dateline with এই দিনে) --}}
-    <a href="{{ \App\Support\BanglaDate::url() }}" class="block border-b-2 border-navy bg-peach-light lg:row-start-1 lg:border-0 lg:bg-transparent {{ $onThisDay ? 'lg:col-span-5 xl:col-span-4' : 'lg:col-span-12' }}" data-home="date">
-        <span class="mx-auto flex min-h-11 max-w-[1320px] items-center gap-2 px-5 text-sm font-bold lg:min-h-[50px] lg:max-w-none lg:gap-2.5 lg:px-0 lg:text-[15px]"><svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="#13212C" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> <span class="lg:truncate">{{ $bnToday[0] }}</span> <span class="hidden font-semibold sm:inline lg:hidden">{{ $bnToday[1] }}</span> <span class="ml-auto whitespace-nowrap text-sky-night underline lg:ml-0">ক্যালেন্ডার →</span></span>
-    </a>
-    @endif
-
     @if ($issue)
     {{-- The month's issue, as a magazine on the stand: cover, name, editorial, and "পত্রিকা খুলুন" (owner, 2026-11-12).
          A computer: a navy card in the front grid (columns 7–9), at 1024px a slim strip under the pick. --}}
-    <section class="border-b-2 border-navy bg-navy text-paper lg:col-span-12 lg:row-start-9 lg:mt-5 lg:rounded-2xl lg:border-0 xl:col-[7/10] xl:row-[4/9] xl:mt-0 xl:rounded-[18px]" aria-labelledby="issue-h" data-home="issue">
+    <section class="border-b-2 border-navy bg-navy text-paper lg:col-span-12 lg:row-start-9 lg:mt-5 lg:rounded-2xl lg:border-0 {{ $issueCols }} xl:row-[4/9] xl:mt-0 xl:rounded-[18px]" aria-labelledby="issue-h" data-home="issue">
         <div class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-5 px-5 py-6 sm:flex-nowrap lg:max-w-none lg:gap-4 lg:px-[18px] lg:py-3.5 xl:h-full xl:flex-wrap xl:content-between xl:items-start xl:gap-3.5 xl:p-[18px]">
             <a href="{{ \App\Support\Url::to('/sonkha/'.$issue->slug.'/boi') }}" class="relative block aspect-[1/1.41] w-24 flex-none overflow-hidden rounded-md border-2 border-paper bg-navy shadow-[4px_4px_0_#CB1B32] sm:w-28 lg:hidden xl:block xl:w-[100px]" aria-hidden="true" tabindex="-1">
                 @if ($issue->cover_path)<picture class="contents">{!! \App\Support\Images::source($issue->cover_path, '112px') !!}<img src="{{ asset(ltrim($issue->cover_path, '/')) }}" alt="{{ $issue->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy"></picture>@else<x-fan class="absolute -bottom-3 -right-6 w-28" stroke="#FFFBF4" />@endif
@@ -86,8 +91,8 @@
     @endif
 
     @if ($onThisDay)
-    <section class="border-b-2 border-dashed border-navy lg:row-start-1 lg:border-0 {{ $bnToday ? 'lg:col-span-7 xl:col-span-8' : 'lg:col-span-12' }}" data-home="on-this-day">
-        <div class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 lg:min-h-[50px] lg:max-w-none lg:flex-nowrap lg:gap-x-2.5 lg:py-0 lg:pr-0 {{ $bnToday ? 'lg:border-l lg:border-rule lg:pl-6' : 'lg:pl-0' }}">
+    <section class="border-b-2 border-dashed border-navy lg:col-span-12 lg:row-start-1 lg:border-0" data-home="on-this-day">
+        <div class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 lg:min-h-[50px] lg:max-w-none lg:flex-nowrap lg:gap-x-2.5 lg:py-0 lg:pl-0 lg:pr-0">
             <span class="font-hand text-2xl text-red lg:flex-none lg:text-[19px]">এই দিনে, {{ \App\Support\Bn::num(now()->year - $onThisDay->published_at->year) }} বছর আগে</span>
             <span class="text-lg lg:min-w-0 lg:truncate lg:text-[15px]">হাতপাখায় ছাপা হয়েছিল <a href="{{ $onThisDay->url() }}" class="border-b-2 border-red font-serif font-bold lg:border-b">“{{ $onThisDay->title }}”</a> — <x-byline :post="$onThisDay" /></span>
         </div>
@@ -95,7 +100,7 @@
     @endif
 
     {{-- the rail's top line up with the pick's card (below its label) --}}
-    <span class="hidden lg:block lg:h-12 lg:row-start-3 {{ $rail }}" aria-hidden="true"></span>
+    @if ($hasRail)<span class="hidden lg:block lg:h-12 lg:row-start-3 {{ $rail }}" aria-hidden="true"></span>@endif
 
     @if ($resume)
         {{-- C1 on a computer: the top of the rail --}}
@@ -105,81 +110,6 @@
             <span class="text-sm text-ink2">{{ $resume->authors->first()?->publicName() }} · {{ \App\Support\Bn::num((string) $resume->progress) }}% পড়েছেন</span>
             <span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-white" aria-hidden="true"><span class="block h-full rounded-full bg-red" style="width: {{ $resume->progress }}%"></span></span>
         </a>
-    @endif
-
-    {{-- D174: the daily word game, one tap from the front page (a computer: one compact row in the rail) --}}
-    <section class="border-b-2 border-navy bg-peach-light {{ $rail }} lg:row-start-6 lg:mb-3 lg:overflow-hidden lg:rounded-2xl lg:border-2" data-home="game">
-        {{-- D330 (UX panel): to the games' own page, not one game; a signed-in player sees how today stands --}}
-        @php
-            $gToday = auth()->check() ? \App\Support\GameScores::today(auth()->user()) : null;
-            $gDone = $gToday ? collect($gToday['groups'])->where('done', true)->count() : 0;
-        @endphp
-        <a href="{{ \App\Support\Url::to('/khela/aaj') }}" class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 hover:bg-white sm:flex-nowrap lg:max-w-none lg:gap-x-2.5 lg:px-3.5 lg:py-2.5">
-            {{-- D485: beside this month's cover the rail is three columns wide from 1280px: the two tiles, the label and the
-                 button did not fit and "খেলুন" sat on the label. The tiles (decoration) step aside there. --}}
-            <span class="flex flex-none gap-1 {{ $issue ? 'xl:hidden' : '' }}" aria-hidden="true" data-game-tiles>@foreach (['খে', 'লা'] as $t)<span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-navy bg-white font-serif text-lg font-bold shadow-[2px_2px_0_#13212C] lg:h-[34px] lg:w-[34px] lg:rounded-lg lg:text-base {{ $loop->even ? '-rotate-3' : 'rotate-2' }}">{{ $t }}</span>@endforeach</span>
-            <span class="order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-0"><span class="block text-lg font-extrabold leading-tight lg:whitespace-nowrap lg:text-base">আজকের খেলা</span>
-                @if ($gToday && $gDone)<span class="block text-sm text-ink2 lg:text-xs">@if ($gDone >= 3)আজকের দিন পূর্ণ ✓ · {{ \App\Support\Bn::num((string) $gToday['total']) }} / ৩০০ @else আজ {{ \App\Support\Bn::num((string) $gToday['total']) }} / ৩০০ · আর {{ \App\Support\Bn::num((string) (3 - $gDone)) }}টা খেলা বাকি @endif</span>
-                @else<span class="block text-sm text-ink2 lg:hidden">রোজ নতুন শব্দ-খেলা, ধাঁধা, শব্দজব্দ, বানান আর আরও কয়েকটা খেলা। মিনিট দশেক লাগে।</span>@endif</span>
-            <span class="flex h-11 flex-none items-center rounded-full bg-red px-5 font-bold text-white lg:h-[38px] lg:px-4">খেলুন</span>
-        </a>
-    </section>
-
-    {{-- D175: পাঠকের কলম. D266 (UX reviews): two states. While the week's picks are fresh (Sunday 8am to Monday
-         afternoon) the best one is quoted with "দশটি লেখা পড়ুন"; the rest of the week the theme invites with its deadline.
-         A computer: a sky card in the rail. --}}
-    @php
-        $kolom = \App\Models\ReaderPrompt::current();
-        $kolomLast = \App\Models\ReaderPrompt::where('status', 'published')->where('published_at', '>', now()->subHours(30))->latest('published_at')->first();
-        $kolomTop = $kolomLast?->picked()->first();
-        $kolomRail = $rail.' lg:row-start-5 lg:mb-3 lg:overflow-hidden lg:rounded-2xl lg:border-2 lg:bg-sky-tint';
-    @endphp
-    @if ($kolomTop)
-    <section class="border-b-2 border-navy bg-sky-tint {{ $kolomRail }}" data-home="kolom">
-        <a href="{{ $kolomLast->url() }}" class="mx-auto block max-w-[1320px] px-5 py-5 hover:bg-white lg:max-w-none lg:px-4 lg:py-3.5">
-            <span class="font-hand text-2xl text-red lg:font-sans lg:text-[13px] lg:font-extrabold">পাঠকের কলম · এ সপ্তাহের সেরা</span>
-            <span class="mt-2 block font-serif text-xl leading-relaxed sm:text-2xl lg:mt-1 lg:line-clamp-3 lg:text-lg">“{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', $kolomTop->body), 70) }}”</span>
-            <span class="mt-1 block text-base font-bold lg:text-sm">— {{ $kolomTop->shownName() }}</span>
-            <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">দশটি লেখা পড়ুন →</span>
-        </a>
-    </section>
-    @elseif ($kolom && $kolom->isOpen())
-    <section class="border-b-2 border-navy bg-peach-light {{ $kolomRail }}" data-home="kolom">
-        <a href="{{ \App\Support\Url::to('/kolom') }}#form" class="mx-auto block max-w-[1320px] px-5 py-5 hover:bg-peach lg:max-w-none lg:px-4 lg:py-3.5 lg:hover:bg-white">
-            <span class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-hand text-2xl text-red lg:font-sans lg:text-[13px] lg:font-extrabold">পাঠকের কলম</span>
-                @if ($kolom->closes_at)<span class="rounded-full bg-navy px-3 py-1 text-sm font-bold text-white lg:px-2 lg:py-0.5 lg:text-xs">শেষ {{ $kolom->deadlineLabel() }}</span>@endif
-            </span>
-            <span class="mt-1 block font-serif text-3xl font-extrabold leading-tight lg:line-clamp-2 lg:text-xl">“{{ $kolom->title }}”</span>
-            <span class="mt-1 block text-lg text-navy lg:line-clamp-2 lg:text-sm">{{ \App\Models\ReaderPrompt::KINDS[$kolom->kind] }}। এ সপ্তাহের বিষয়ে এক মিনিটে লিখুন, সেরা দশটি {{ \App\Support\Kolom::RESULT_WHEN }} ছাপা হবে।</span>
-            <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">এক মিনিটে লিখুন →</span>
-        </a>
-    </section>
-    @else
-    {{-- D449: Saturday evening to Monday morning, when the week's theme is closed and no fresh picks are out, the slot
-         was empty (a computer: the rail held only the game). It now says when the next theme comes and, when an earlier
-         week has chosen entries, quotes the best one. Real entries only. --}}
-    @php
-        $kolomPast = \App\Models\ReaderPrompt::where('status', 'published')->latest('published_at')->first();
-        $kolomPastTop = $kolomPast?->picked()->first();
-    @endphp
-    <section class="border-b-2 border-navy bg-sky-tint {{ $kolomRail }}" data-home="kolom" data-kolom="between">
-        <a href="{{ $kolomPastTop ? $kolomPast->url() : \App\Support\Url::to('/kolom') }}" class="mx-auto block max-w-[1320px] px-5 py-5 hover:bg-white lg:max-w-none lg:px-4 lg:py-3.5">
-            <span class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-hand text-2xl text-red lg:font-sans lg:text-[13px] lg:font-extrabold">পাঠকের কলম</span>
-                <span class="rounded-full bg-navy px-3 py-1 text-sm font-bold text-white lg:px-2 lg:py-0.5 lg:text-xs">নতুন বিষয় সোমবার সকালে</span>
-            </span>
-            @if ($kolomPastTop)
-                <span class="mt-2 block font-serif text-xl leading-relaxed sm:text-2xl lg:mt-1 lg:line-clamp-3 lg:text-lg">“{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', $kolomPastTop->body), 70) }}”</span>
-                <span class="mt-1 block text-base font-bold lg:text-sm">— {{ $kolomPastTop->shownName() }} · “{{ $kolomPast->title }}”</span>
-                <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">পাঠকদের লেখা পড়ুন →</span>
-            @else
-                <span class="mt-1 block font-serif text-3xl font-extrabold leading-tight lg:text-xl">এ সপ্তাহের লেখা নেওয়া শেষ</span>
-                <span class="mt-1 block text-lg text-navy lg:text-sm">প্রতি সোমবার একটি নতুন বিষয়। এক মিনিটে লিখুন, লগ-ইন লাগে না।</span>
-                <span class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C] lg:mt-2.5 lg:h-10 lg:px-4 lg:text-base lg:shadow-none">পাঠকের কলম দেখুন →</span>
-            @endif
-        </a>
-    </section>
     @endif
 
     {{-- D368 (owner approved the phone mock-up, "build all of it", 2026-12-02): everything below পাঠকের কলম is built
@@ -244,7 +174,10 @@
 
     @php
         // D485: for a guest, two gated episodes of one serial would be two cards with the same name and link: one card a serial
-        $todayPieces = $newest->reject(fn ($p) => $p->id === $poemOfDay?->id)
+        // D487 (UX review): the piece on the "আজ হাতপাখায়" card is not the lead here again, while three others are left
+        $todayPool = $newest->reject(fn ($p) => $p->id === $poemOfDay?->id);
+        $todayRest = $todayPool->reject(fn ($p) => $p->id === ($htPiece['post']->id ?? null));
+        $todayPieces = ($todayRest->count() >= 3 ? $todayRest : $todayPool)
             ->unique(fn ($p) => ($sr = $fromStart($p)) ? 'serial-'.$sr->id : 'piece-'.$p->id)->take(4)->values();
     @endphp
     <div class="contents lg:mx-auto lg:mt-16 lg:grid lg:max-w-[1320px] lg:grid-cols-12 lg:gap-x-5 lg:gap-y-16 lg:px-8 lg:pb-4 xl:gap-x-6 xl:px-10" data-home="bands">
@@ -297,9 +230,6 @@
         </section>
     @endif
 
-    {{-- D361 (B1): the third ad, about three phone screens down, between two whole sections (a computer: its own row after the first band) --}}
-    <x-ad-slot spot="home_3" :height="250" class="mx-auto max-w-[1100px] px-5 lg:order-3 lg:col-span-12 lg:my-0 lg:w-full lg:max-w-[970px] lg:px-0" />
-
     @if ($serials->isNotEmpty())
         {{-- D108: running serials, each card straight to its newest episode; a row to swipe on a phone, three rows beside
              আজকের লেখা on a computer (a row of three cards at 1024px) --}}
@@ -331,48 +261,6 @@
             </ul>
         </section>
     @endif
-
-    {{-- কী পড়বেন আজ? (D368): picture tiles to the sections, live topics and the children's pages, then topic chips
-         (a computer: the chips on the heading row, the tiles in one row) --}}
-    @php
-        $topicsLive = \App\Support\Topics::live();
-        $chips = collect(['bhuter-golpo', 'birohor-kobita'])->filter(fn ($t) => isset($topicsLive[$t]))->map(fn ($t) => [\App\Support\Topics::name($t), \App\Support\Topics::url($t)])->values();
-        $debutFirst = $debutIds ? \App\Models\Post::published()->whereKey($debutIds[0])->first() : null;
-        $tileTints = ['bg-sky-tint', 'bg-peach-light', 'bg-sky-light', 'bg-pink/25', 'bg-peach', 'bg-sky-tint'];
-        // one row of tiles from 1280px: six tiles take two columns each, fewer tiles widen
-        $tileCols = [1 => 'xl:grid-cols-1', 2 => 'xl:grid-cols-2', 3 => 'xl:grid-cols-3', 4 => 'xl:grid-cols-4', 5 => 'xl:grid-cols-5', 6 => 'xl:grid-cols-6'][min(6, max(1, count($tiles)))];
-    @endphp
-    <section class="mx-auto max-w-[1320px] px-4 py-6 sm:px-5 lg:order-4 lg:col-span-12 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-[1fr_auto] lg:items-baseline lg:gap-x-6 lg:border-t-2 lg:border-navy lg:p-0 lg:pt-3" aria-labelledby="choose-h" data-home="choose">
-        <h2 id="choose-h" class="font-display text-[26px] font-extrabold md:text-4xl lg:col-start-1 lg:row-start-1 {{ $bandH2 }}">কী পড়বেন আজ?</h2>
-        @if ($tiles)
-            <ul class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:col-span-2 lg:row-start-2 lg:mt-5 {{ $tileCols }}">
-                @foreach ($tiles as $i => $t)
-                    <li>
-                        <a href="{{ $t['url'] }}" class="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-navy bg-white hover:shadow-[4px_4px_0_#13212C]">
-                            @if ($t['img'])
-                                @include('partials.home-cover', ['path' => $t['img'][0], 'w' => $t['img'][1], 'h' => $t['img'][2], 'alt' => '', 'sizes' => '(max-width: 768px) 50vw, 420px',
-                                    'class' => 'block h-24 w-full border-b-2 border-navy object-cover md:h-40 lg:aspect-[4/3] lg:h-auto'])
-                            @else
-                                <span class="relative block h-24 overflow-hidden border-b-2 border-navy md:h-40 lg:aspect-[4/3] lg:h-auto {{ $tileTints[$i % 6] }}" aria-hidden="true"><x-fan class="absolute -bottom-6 -right-6 w-28 opacity-30 md:w-40" :colors="['#13212C', '#CB1B32']" :hub="null" /></span>
-                            @endif
-                            <span class="px-3 py-2 text-lg font-extrabold group-hover:text-red lg:px-3.5 lg:py-2.5 lg:text-[19px]">{{ $t['label'] }}</span>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-        <div class="mt-3 flex flex-wrap gap-2 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:justify-end">
-            @foreach ($chips as [$name, $url])
-                <a href="{{ $url }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-3.5 font-bold hover:bg-peach-light lg:text-[15px]">{{ $name }}</a>
-            @endforeach
-            @if ($debutFirst)
-                <a href="{{ ($dS = $fromStart($debutFirst)) ? $dS->url() : $debutFirst->url() }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-3.5 font-bold hover:bg-peach-light lg:text-[15px]" title="{{ $dS ? $dS->title : $debutFirst->title }}">নতুন কলম</a>
-            @endif
-            <a href="{{ \App\Support\Url::to('/bishoy') }}" class="inline-flex min-h-11 items-center rounded-full bg-navy px-3.5 font-bold text-white lg:text-[15px]">সব বিষয় →</a>
-        </div>
-    </section>
-
-    @include('partials.home-tools')
 
     @if ($collection && $collectionPosts->isNotEmpty())
         {{-- D97: the collection in season. D289: three of a pool shown per visit; the first of them large (D368).

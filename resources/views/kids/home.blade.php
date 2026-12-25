@@ -130,6 +130,7 @@
                 </ul>
             </nav>
         @endif
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forEnglish('kids')])   {{-- D487 --}}
         @include('printables.partials.about')
     </article>
 </x-layouts.app>

@@ -256,14 +256,12 @@ class PrintablesTest extends TestCase
 
     public function test_the_free_tools_are_on_the_home_page_and_first_in_the_more_menu(): void
     {
-        // D433 (UX review): a light strip of tools on the home page; বাংলা টুলস and Free printables near the top of আরও
+        // D433 (UX review): বাংলা টুলস and Free printables near the top of আরও. D487: the home page's strip of tools
+        // gave way to the "বানিয়ে ছাপুন" door, one of the six, which opens the tools page
         $html = $this->get('/')->assertOk()->getContent();
-        $at = strpos($html, 'data-home="tools"');
-        $strip = substr($html, $at, strpos($html, '</section>', $at) - $at);
-        foreach (['bangla-application-letter', 'bijoy-converter', 'bangla-typing', 'bangla-invitation-card'] as $s) {
-            $this->assertStringContainsString(url('/'.$s).'/', $strip, $s);
-        }
-        $this->assertStringContainsString('href="'.url('/free-printables').'/" lang="en"', $strip);
+        $this->assertStringNotContainsString('data-home="tools"', $html);
+        $this->assertStringNotContainsString('কাজের টুল', $html);
+        $this->assertMatchesRegularExpression('~<a [^>]*href="'.preg_quote(url('/tools').'/', '~').'"[^>]*data-door="make"|<a [^>]*data-door="make"[^>]*href="'.preg_quote(url('/tools').'/', '~').'"~', $html);
         $more = substr($html, strpos($html, 'id="more-sheet"'));
         $this->assertLessThan(strpos($more, 'পড়ুন ও খুঁজুন'), strpos($more, 'data-more-tools'), 'before the long lists');
         $this->assertStringContainsString(url('/tools').'/', substr($more, strpos($more, 'data-more-tools'), 1500));

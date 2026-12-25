@@ -29,6 +29,9 @@
             </div>
         </header>
 
+        {{-- D487: the six doors, the same as on the Bengali home page, in English (App\Support\Doors) --}}
+        @include('partials.home-doors', ['drLang' => 'en'])
+
         <div class="mx-auto max-w-[1320px] px-5 pb-16">
             @if ($lead)
                 <section class="pt-10" aria-labelledby="en-latest-h" data-en-block="latest">

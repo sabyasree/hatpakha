@@ -93,8 +93,9 @@ class NavigationFlowTest extends TestCase
         $this->assertSame(3, substr_count($tools, '<a href='));
         $this->assertStringContainsString('href="'.$kids.'"', $tools);
         $this->assertStringContainsString('Bingo, calendars, kids', $tools);
-        // the home page's tool strip and the footer's bottom line
-        $this->assertStringContainsString('Kids worksheets, bingo, calendars', $this->part($home, '/<section[^>]*data-home="tools">.*?<\/section>/s'));
+        // D487: the home page's tool strip is gone (the six doors are there); the footer's bottom line stays
+        $this->assertStringNotContainsString('data-home="tools"', $home);
+        $this->assertSame(6, substr_count($this->part($home, '/<section[^>]*data-home="doors".*?<\/section>/s'), 'data-door="'));
         $foot = $this->part($home, '/<footer.*?<\/footer>/s');
         $this->assertMatchesRegularExpression('~Free printables</a>.*?<a href="'.preg_quote($kids, '~').'"[^>]*lang="en"[^>]*>Kids printables</a>~s', $foot);
 

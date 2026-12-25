@@ -243,15 +243,20 @@ class LiveCheckFixesTest extends TestCase
         $this->assertStringContainsString("if (!words.every((w) => holds(hay, w))) return false;", file_get_contents(resource_path('js/tools/list-filter.js')));
     }
 
-    // 8. the games card beside the month's cover
-    public function test_the_home_games_card_drops_its_tiles_where_the_rail_is_narrow(): void
+    // 8. the games card: D487 moved it out of the rail beside the month's cover into "আজ হাতপাখায়", so it has room
+    // at every width and its letter tiles are never dropped
+    public function test_the_home_games_card_is_a_today_card_with_or_without_an_issue(): void
     {
         $this->makePost(['slug' => 'ekta-kobita']);
-        $this->assertStringNotContainsString('xl:hidden" aria-hidden="true" data-game-tiles', $this->get('/')->assertOk()->getContent());
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('data-game-tiles', $html);
+        $this->assertSame(1, substr_count($html, 'data-today-card="games"'));
         $issue = \App\Models\Issue::create(['slug' => '2026-12', 'title' => 'পৌষ সংখ্যা', 'kind' => 'monthly', 'status' => 'published', 'published_at' => '2026-12-20 03:00:00']);
         \App\Models\Post::where('slug', 'ekta-kobita')->update(['issue_id' => $issue->id]);
         \Illuminate\Support\Facades\Cache::flush();
-        $this->assertStringContainsString('xl:hidden" aria-hidden="true" data-game-tiles', $this->get('/')->assertOk()->getContent());
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('data-game-tiles', $html);
+        $this->assertSame(1, substr_count($html, 'data-today-card="games"'));
     }
 
     // 9. a guest is not sent into the middle of a gated serial

@@ -21,6 +21,8 @@
                 </li>
             @endforeach
         </ul>
+        {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         <x-ad-slot spot="games" :height="250" class="!mt-12" />
     </section>
 </x-layouts.app>
