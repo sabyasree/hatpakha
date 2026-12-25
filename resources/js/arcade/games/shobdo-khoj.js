@@ -7,7 +7,7 @@
 
 const DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];      // → ↓ ↘ ↗ ← ↑ ↖ ↙
 const PLAIN = 'কখগঘচছজটডতদনপবমরলশসহ';
-const INK = ['#7CCBEE', '#EFC08D', '#F08D90', '#E39A6A', '#2DAAE2', '#FBEBD8', '#DDF1FA'];   // the logo palette, for the found words
+const INK = ['#7CCBEE', '#EFC08D', '#F08D90', '#E39A6A', '#2DAAE2'];   // the logo palette, for the found words
 
 /* how often a word stands in the grid, over all eight directions */
 const count = (grid, S, tiles) => {
