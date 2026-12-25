@@ -176,6 +176,90 @@ class ArcadeLogicATest extends TestCase
         $this->assertSame($d['make'](77, 'majhari'), $d['make'](77, 'majhari'));
     }
 
+    public function test_picture_grids_have_one_answer_and_need_no_guess(): void
+    {
+        $d = Arcade::detail('chhobi-chhok');
+        // a second, independent count of the answers: lay the rows out one by one, drop a branch when a column can no longer fit
+        $answers = function (array $rc, array $cc) use ($d): int {
+            $n = count($cc);
+            $layouts = fn (array $clue) => array_values(array_filter(array_map(fn ($m) => array_map(fn ($b) => ($m >> $b) & 1, range(0, $n - 1)), range(0, (1 << $n) - 1)),
+                fn ($line) => $d['clues']([$line])[0][0] === $clue));
+            $perRow = array_map($layouts, $rc);
+            $fits = function (array $rows) use ($cc, $d, $n): bool {
+                foreach ($cc as $c => $clue) {
+                    $runs = $d['clues']([array_column($rows, $c)])[0][0];
+                    $last = count($runs) - 1;
+                    if (count($runs) > count($clue)) {
+                        return false;
+                    }
+                    foreach ($runs as $k => $len) {
+                        if ($k < $last ? $len !== $clue[$k] : $len > $clue[$k]) {
+                            return false;
+                        }
+                    }
+                    if (count($rows) === $n && $runs !== $clue) {
+                        return false;
+                    }
+                }
+
+                return true;
+            };
+            $walk = function (array $rows) use (&$walk, $perRow, $fits, $n): int {
+                if (count($rows) === $n) {
+                    return 1;
+                }
+                $found = 0;
+                foreach ($perRow[count($rows)] as $line) {
+                    if ($fits([...$rows, $line])) {
+                        $found += $walk([...$rows, $line]);
+                    }
+                }
+
+                return $found;
+            };
+
+            return $walk([]);
+        };
+        $sizes = ['sohoj' => 5, 'majhari' => 7, 'kothin' => 9];
+        foreach (self::LEVELS as $level) {
+            $pics = $d['pictures']($level);
+            $this->assertCount(12, $pics, $level);
+            $this->assertCount(12, array_unique(array_column($pics, 0)), $level.': a picture twice');
+            foreach ($pics as [$bn, $en, $rows]) {
+                $this->assertSame($bn, \Normalizer::normalize($bn, \Normalizer::FORM_C));
+                $this->assertCount($sizes[$level], $rows, $en);
+                foreach ($rows as $row) {
+                    $this->assertCount($sizes[$level], $row, $en);
+                }
+                [$rc, $cc] = $d['clues']($rows);
+                $this->assertSame($rows, $d['solve']($rc, $cc), $level.' '.$en.': line logic must finish the picture');
+                if ($level !== 'kothin' || in_array($en, ['House', 'Fish'], true)) {
+                    $this->assertSame(1, $answers($rc, $cc), $level.' '.$en.': one answer');
+                }
+            }
+            $seen = [];
+            for ($seed = 1; $seed <= ($level === 'kothin' ? 120 : 200); $seed++) {
+                [$p, $sig] = $d['make']($seed, $level);
+                $rows = array_map(fn ($row) => array_map('intval', str_split($row)), $p['rows']);
+                $this->assertCount($sizes[$level], $rows);
+                [$rc, $cc] = $d['clues']($rows);
+                $this->assertSame($rows, $d['solve']($rc, $cc), $level.' seed '.$seed);
+                $this->assertSame($rows, array_map('array_reverse', $rows), $level.' seed '.$seed.': a নকশা is mirrored');
+                if ($level === 'sohoj' || $seed <= 12) {
+                    $this->assertSame(1, $answers($rc, $cc), $level.' seed '.$seed.': one answer');
+                }
+                $seen[$sig] = true;
+            }
+            $this->assertGreaterThan($level === 'sohoj' ? 60 : 110, count($seen), $level);
+            // the পথ: twelve pictures, each named
+            $this->assertCount(12, array_filter($d['stages']($level), fn ($st) => $st['name'] !== null), $level);
+        }
+        // the solver refuses a grid with two answers (the two diagonals of a 2×2) and one with none
+        $this->assertNull($d['solve']([[1], [1]], [[1], [1]]));
+        $this->assertNull($d['solve']([[2], [2]], [[1], [1]]));
+        $this->assertSame(2, $answers([[1], [1]], [[1], [1]]));
+    }
+
     /** The browser-made games, run in Node with a stand-in for the shell. */
     public function test_the_browser_made_puzzles_are_sound(): void
     {
