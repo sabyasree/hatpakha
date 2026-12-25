@@ -1,8 +1,10 @@
 /* D494: নৌকা বাও (Row the Boat). A country boat goes up a winding river; steer it between the two banks and past
    what floats in the way. Three knocks sink it. Endless. One canvas, shapes only, logo palette only.
    The curve is fixed and the same for everyone (said on the page): the river narrows and the boat quickens with the
-   distance; drifting logs from 30 s, whirlpools that pull from 60 s, boats coming the other way from 90 s, side
-   currents from 120 s. Finger or mouse: drag anywhere, the boat follows. Keys: ← → or A D. */
+   distance; something new every twenty seconds: drifting logs from 20 s, whirlpools that pull from 40 s, boats coming
+   the other way from 60 s, side currents from 80 s. Every ten lotuses a heron lands on the bow: it takes the next knock and flies off.
+   A play-test page (ctx.test only) may start the run later on the curve with window.hpArcadeFrom = seconds.
+   Finger or mouse: drag anywhere, the boat follows. Keys: ← → or A D. */
 
 hpArcade.mount('nouka-bao', (() => {
     const play = (limit) => (stage, ctx) => {
@@ -22,16 +24,20 @@ hpArcade.mount('nouka-bao', (() => {
         stage.append(el('div', { class: 'nb' }, [cv, hint]));
 
         const rnd = ctx.random();
-        const S = { x: 180, d: 0, score: 0, clock: 0, lives: 3, items: [], started: false, over: false };
+        const S = { x: 180, d: 0, score: 0, clock: 0, lives: 3, items: [], heron: false, started: false, over: false };
         if (ctx.test) cv.hp = S;                 // a play-test bot reads the run's state here; never set for a player
-        let target = 180, dir = 0, lean = 0, safe = 0, shake = 0, nextAt = 420, lotus = 0, puffs = [], rings = [], bankSaid = 0, said = 0, bestSaid = false, nearSaid = false, sink = 0, bonus = 0;
+        let target = 180, dir = 0, lean = 0, safe = 0, shake = 0, nextAt = 420, lotus = 0, herons = 0, puffs = [], rings = [], bankSaid = 0, said = 0, bestSaid = false, nearSaid = false, sink = 0, bonus = 0;
         const best = ctx.best();
         const hit = ctx.milestones([25, 50, 100, 200, 400, 800]);
-        const speed = () => Math.min(300, 150 + S.clock * 1.25);
+        const speed = () => Math.min(270, 140 + S.clock * .9);
+        // a play-test only: begin at a later second of the curve (the distance that goes with it), to see what comes then
+        const from = ctx.test && window.hpArcadeFrom ? Number(window.hpArcadeFrom) : 0, d0 = 140 * from + .45 * from * from;
+        if (from) { S.clock = from; S.d = d0; }
         /* the river at distance d: how wide (half), and where its middle lies; the same river for everyone */
-        const half = (d) => Math.max(62, 108 - d / 420);
+        const half = (d) => Math.max(70, 108 - d / 700);
         const mid = (d) => 180 + Math.min(180 - half(d) - 14, 22 + d / 200) * (.75 * Math.sin(d / 240) + .25 * Math.sin(d / 90 + 1));
         S.half = half; S.mid = mid;
+        if (from) target = S.x = mid(S.d);
         const sy = (d) => BY - (d - S.d);
         const puff = (x, y, text, colour = C.navy) => puffs.push({ x, y, text, colour, life: .9 });
 
@@ -41,7 +47,7 @@ hpArcade.mount('nouka-bao', (() => {
         ctx.keys({ ArrowLeft: down(-1), ArrowRight: down(1), a: down(-1), d: down(1) });
         ctx.on(document, 'keyup', (e) => { if (['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D'].includes(e.key)) dir = 0; });
 
-        const total = () => Math.floor(S.d / 150) + bonus;
+        const total = () => Math.floor((S.d - d0) / 150) + bonus;
         const tally = () => {
             const n = total();
             if (n === S.score) return;
@@ -58,7 +64,7 @@ hpArcade.mount('nouka-bao', (() => {
             if (!timeUp) sink = .001;
             ctx.later(() => ctx.finish({
                 score: S.score, won: S.score > 0, detail: { lotus, secs: Math.round(S.clock) },
-                stars: S.score >= 150 ? 3 : S.score >= 60 ? 2 : S.score >= 20 ? 1 : 0,
+                stars: limit ? (S.score >= 75 ? 3 : S.score >= 45 ? 2 : S.score >= 15 ? 1 : 0) : S.score >= 130 ? 3 : S.score >= 50 ? 2 : S.score >= 15 ? 1 : 0,
                 title: timeUp ? t('সময় শেষ!', 'Time!') : best !== null && S.score > best ? null : t('নৌকা ডুবল!', 'The boat went down!'),
                 text: t(digits(Math.round(S.clock)) + ' সেকেন্ড বেয়েছেন, ' + digits(lotus) + 'টা পদ্ম তুলেছেন', Math.round(S.clock) + ' seconds on the river, ' + lotus + ' lotuses picked'),
                 card: t('নৌকা বেয়েছি', 'Boat rowed'),
@@ -66,6 +72,14 @@ hpArcade.mount('nouka-bao', (() => {
         };
         const knock = (text) => {
             if (safe > 0 || S.over) return;
+            if (S.heron) {
+                // the heron takes this knock: it flies off and the boat is spared
+                S.heron = false; safe = 1.5; shake = .15; herons = 0;
+                const saved = t('বক উড়ে গেল: এ যাত্রা নৌকা বাঁচল', 'The heron flew off: the boat is spared this once');
+                ctx.sound('tick'); ctx.haptic(25); ctx.toast(saved, 'is-good'); ctx.announce(saved);
+                target = mid(S.d);
+                return;
+            }
             S.lives--; safe = 1.5; shake = .3;
             ctx.sound('bad'); ctx.haptic(60);
             ctx.toast(text); ctx.announce(text + ' ' + t('আর ' + digits(S.lives) + 'টা সুযোগ', S.lives + ' chances left'));
@@ -75,15 +89,15 @@ hpArcade.mount('nouka-bao', (() => {
         const spawn = () => {
             const d = S.d + BY + 60, hw = half(d), c = mid(d);
             const kinds = ['weed', 'weed', 'weed', 'lotus', 'lotus'];
-            if (S.clock > 30) kinds.push('log', 'log');
-            if (S.clock > 60) kinds.push('whirl');
-            if (S.clock > 90) kinds.push('boat', 'boat');
-            if (S.clock > 120) kinds.push('flow', 'flow');
+            if (S.clock > 20) kinds.push('log', 'log');
+            if (S.clock > 40) kinds.push('whirl');
+            if (S.clock > 60) kinds.push('boat', 'boat');
+            if (S.clock > 80) kinds.push('flow', 'flow');
             const kind = kinds[Math.floor(rnd() * kinds.length)];
             const o = { kind, d, x: c + (rnd() * 2 - 1) * (hw - 26), near: 99, vx: kind === 'log' ? (rnd() < .5 ? -26 : 26) : 0, vd: kind === 'boat' ? -110 : 0, r: { weed: 14, lotus: 16, log: 9, whirl: 12, boat: 10, flow: 0 }[kind], w: kind === 'log' ? 24 : 0, push: rnd() < .5 ? -1 : 1 };
             if (kind === 'whirl') o.x = c + (rnd() < .5 ? -1 : 1) * (hw - 40) * rnd();
             S.items.push(o);
-            nextAt = Math.max(120, 230 - S.clock * .7) * (.8 + rnd() * .5) + (kind === 'whirl' || kind === 'flow' ? 90 : 0);
+            nextAt = Math.max(140, 230 - S.clock * .5) * (.8 + rnd() * .5) + (kind === 'whirl' || kind === 'flow' ? 90 : 0);
         };
 
         const boat = (x, y, hull, tilt, scale = 1) => {
@@ -150,6 +164,16 @@ hpArcade.mount('nouka-bao', (() => {
             // the wake, and the boat (it blinks while it cannot be hurt)
             if (S.started && !sink) { g.strokeStyle = C.sky; g.lineWidth = 2; g.beginPath(); g.moveTo(S.x - 7, BY + 22); g.lineTo(S.x - 16, BY + 50); g.moveTo(S.x + 7, BY + 22); g.lineTo(S.x + 16, BY + 50); g.stroke(); }
             if (!(safe > 0 && Math.sin(safe * 24) > 0) || ctx.reduced) { g.globalAlpha = sink ? Math.max(0, 1 - sink * 1.6) : 1; boat(S.x, BY, C.deep, lean * .35 + (sink ? sink * 2 : 0), sink ? 1 - sink * .5 : 1); g.globalAlpha = 1; }
+            if (S.heron && !sink) {
+                // the heron on the bow: white, long neck, red beak
+                g.lineWidth = 2; g.strokeStyle = C.navy; g.fillStyle = C.paper;
+                g.beginPath(); g.ellipse(S.x, BY - 30, 6, 8, 0, 0, 7); g.fill(); g.stroke();
+                g.beginPath(); g.moveTo(S.x + 2, BY - 36); g.quadraticCurveTo(S.x + 8, BY - 44, S.x + 3, BY - 49); g.lineWidth = 4; g.strokeStyle = C.navy; g.stroke(); g.lineWidth = 2; g.strokeStyle = C.paper; g.stroke();
+                g.beginPath(); g.arc(S.x + 3, BY - 50, 3.5, 0, 7); g.fillStyle = C.paper; g.fill(); g.strokeStyle = C.navy; g.stroke();
+                g.beginPath(); g.moveTo(S.x + 6, BY - 51); g.lineTo(S.x + 14, BY - 49); g.lineTo(S.x + 6, BY - 48); g.closePath(); g.fillStyle = C.red; g.fill();
+            }
+            // lotuses towards the heron: ten small petals at the top
+            if (!S.heron && herons) { for (let i = 0; i < 10; i++) { g.beginPath(); g.arc(92 + i * 11, 20, 4, 0, 7); g.fillStyle = i < herons ? C.pink : 'rgba(19,33,44,.18)'; g.fill(); g.lineWidth = 1; g.strokeStyle = C.navy; g.stroke(); } }
             puffs.forEach((p) => { g.globalAlpha = Math.max(0, p.life / .9); g.font = '800 18px "Anek Bangla", sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = C.paper; g.strokeText(p.text, p.x, p.y); g.fillStyle = p.colour; g.fillText(p.text, p.x, p.y); });
             g.globalAlpha = 1;
             // the top: knocks left
@@ -168,10 +192,10 @@ hpArcade.mount('nouka-bao', (() => {
             S.clock += dt;
             const s = S.clock, v = speed();
             S.d += v * dt;
-            if (s >= 30 && said < 30) { said = 30; ctx.toast(t('গাছের গুঁড়ি ভেসে আসছে', 'Logs drift across now')); }
-            if (s >= 60 && said < 60) { said = 60; ctx.toast(t('ঘূর্ণি! কাছে গেলে টেনে নেয়', 'Whirlpools! They pull you in')); }
-            if (s >= 90 && said < 90) { said = 90; ctx.toast(t('উল্টো দিক থেকে নৌকা আসছে', 'Boats are coming the other way')); }
-            if (s >= 120 && said < 120) { said = 120; ctx.toast(t('আড়াআড়ি স্রোত: তীর যেদিকে, ঠেলা সেদিকে', 'Side currents: they push the way the arrows point')); }
+            if (s >= 20 && said < 20) { said = 20; ctx.toast(t('গাছের গুঁড়ি ভেসে আসছে', 'Logs drift across now')); }
+            if (s >= 40 && said < 40) { said = 40; ctx.toast(t('ঘূর্ণি! কাছে গেলে টেনে নেয়', 'Whirlpools! They pull you in')); }
+            if (s >= 60 && said < 60) { said = 60; ctx.toast(t('উল্টো দিক থেকে নৌকা আসছে', 'Boats are coming the other way')); }
+            if (s >= 80 && said < 80) { said = 80; ctx.toast(t('আড়াআড়ি স্রোত: তীর যেদিকে, ঠেলা সেদিকে', 'Side currents: they push the way the arrows point')); }
             // steering: the boat makes for the finger, but only as fast as a boat turns
             if (dir) target = S.x + dir * 80;
             let push = 0;
@@ -185,7 +209,8 @@ hpArcade.mount('nouka-bao', (() => {
                 const gapX = Math.abs(dx) - HALF - o.r - o.w, gapY = Math.abs(dy) - 20 - (o.kind === 'boat' ? 20 : o.r);
                 if (gapY < 0) o.near = Math.min(o.near, gapX);
                 if (o.kind === 'lotus') {
-                    if (!o.got && gapX < 6 && gapY < 6) { o.got = true; lotus++; bonus += 2; puff(o.x, BY - 30, '+' + digits(2), C.red); rings.push({ x: o.x, d: o.d, life: .5 }); ctx.sound('pop'); ctx.haptic(10); }
+                    if (!o.got && gapX < 6 && gapY < 6) { o.got = true; lotus++; bonus += 2;
+                        if (!S.heron && ++herons >= 10) { S.heron = true; const came = t(digits(10) + 'টা পদ্ম: একটা বক এসে বসল। পরের ধাক্কাটা ও নেবে', '10 lotuses: a heron has landed. It takes the next knock'); ctx.toast(came, 'is-good'); ctx.announce(came); ctx.sound('win'); } puff(o.x, BY - 30, '+' + digits(2), C.red); rings.push({ x: o.x, d: o.d, life: .5 }); ctx.sound('pop'); ctx.haptic(10); }
                 } else if (!o.hit && gapX < 0 && gapY < 0) {
                     o.hit = true;
                     knock({ weed: t('কচুরিপানায় আটকাল!', 'Caught in the water weed!'), log: t('গুঁড়িতে ধাক্কা!', 'Hit a log!'), whirl: t('ঘূর্ণিতে পড়ল!', 'Into the whirlpool!'), boat: t('নৌকায় নৌকায় ধাক্কা!', 'Boats bumped!') }[o.kind]);

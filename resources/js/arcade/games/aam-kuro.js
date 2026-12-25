@@ -1,11 +1,12 @@
 /* D494: আম কুড়োও (Mango Catch): mangoes fall from the tree; move the basket under them. Endless: three mangoes on
    the ground end the run. Drawn on one canvas with shapes only (no pictures to download), logo palette only.
    The run gets harder on a fixed curve, the same for everyone (said on the page): every ten mangoes the fall is 8%
-   faster (up to 2.5 times) and the gap between mangoes 6% shorter (down to 0.45 s).
+   faster (up to 2.5 times) and the gap between mangoes 6% shorter (down to 0.45 s). From the 10th mango a parrot
+   flies across now and then and lets a red mango go (worth five); ten catches in a row and the basket glows.
    Finger: drag anywhere on the stage. Keys: ← → or A D. */
 
-hpArcade.mount('aam-kuro', {
-    init(stage, ctx) {
+hpArcade.mount('aam-kuro', (() => {
+    const play = (limit) => (stage, ctx) => {
         const { t, el, digits } = ctx;
         const C = { sky: '#DDF1FA', navy: '#13212C', red: '#CB1B32', gold: '#EFC08D', deep: '#E39A6A', peach: '#FBEBD8', pink: '#F08D90', paper: '#FFFBF4', leaf: '#1A86C2' };
         ctx.css(`
@@ -33,7 +34,8 @@ hpArcade.mount('aam-kuro', {
 
         const rnd = ctx.random();
         let x = W / 2, target = W / 2, dir = 0, score = 0, streak = 0, missed = 0, dropped = 0, over = false, started = false;
-        let gap = 0, since = 0, shake = 0, items = [], puffs = [];
+        let gap = 0, since = 0, shake = 0, items = [], puffs = [], clock = 0, bird = null, birdIn = 0, top = 0;
+        if (ctx.test) cv.hp = { get items() { return items; }, get x() { return x; }, get over() { return over; }, get score() { return score; }, get clock() { return clock; }, get bird() { return bird; } };   // a play-test bot reads the run here; never set for a player
         const speedAt = () => Math.min(2.5, 1.08 ** Math.floor(dropped / 10));
         const gapAt = () => Math.max(.45, 1.05 * .94 ** Math.floor(dropped / 10));
         const mult = () => (streak >= 10 ? 3 : streak >= 5 ? 2 : 1);
@@ -57,13 +59,15 @@ hpArcade.mount('aam-kuro', {
             const wind = dropped > 40 ? (rnd() - .5) * 70 : 0;
             if (dropped === 41) ctx.toast(t('হাওয়া উঠেছে! আম এবার বেঁকে পড়বে', 'The wind is up! Mangoes drift now'));
             if (dropped === 81) ctx.toast(t('এবার জোড়ায় জোড়ায়!', 'Two at a time now!'));
+            // the parrot: first with the 10th mango (about ten seconds in), then every 8 to 13 seconds
+            if (dropped === 10) { birdIn = .1; ctx.toast(t('টিয়া লাল আম ফেলে: ধরলে ৫', 'The parrot drops a red mango: 5 if caught')); }
             items.push({ x: 24 + rnd() * (W - 48), y: 46, v: (120 + rnd() * 30) * speedAt(), kind, spin: rnd() * 6, wind });
             if (dropped > 80 && rnd() < .25) items.push({ x: 24 + rnd() * (W - 48), y: 30, v: (110 + rnd() * 30) * speedAt(), kind: 'ripe', spin: rnd() * 6, wind: -wind });
         };
         const puff = (px, py, text, colour) => puffs.push({ x: px, y: py, text, colour, life: .8 });
         const hud = () => {
             lives.textContent = '●'.repeat(3 - missed) + '○'.repeat(missed);
-            combo.textContent = mult() > 1 ? '×' + digits(mult()) : '';
+            combo.textContent = (streak >= 3 ? t('টানা ' + digits(streak), streak + ' in a row') : '') + (mult() > 1 ? ' · ×' + digits(mult()) : '');
             ctx.score(score);
         };
         const lose = (why) => {
@@ -74,13 +78,16 @@ hpArcade.mount('aam-kuro', {
             if (missed >= 3) end();
         };
         const end = () => {
+            if (over) return;
             over = true;
-            const best = ctx.best();
+            const best = ctx.best(), timeUp = limit && clock >= limit;
             ctx.finish({
-                score, won: score > 0, detail: { dropped },
-                title: best !== null && score > best ? null : t('ঝুড়ি ভরল!', 'Basket full!'),
+                score, won: score > 0, detail: { dropped, streak: top },
+                // the headline says what happened: a full basket only when it is one (60 points: two stars)
+                title: timeUp ? t('সময় শেষ!', 'Time!') : best !== null && score > best ? null
+                    : score >= 60 ? t('ঝুড়ি ভরল!', 'Basket full!') : score >= 20 ? t('আধ ঝুড়ি আম', 'Half a basket') : score > 0 ? t('ঝুড়ির তলায় ক’টা আম', 'A few mangoes in the basket') : t('ঝুড়ি খালি রইল', 'The basket stayed empty'),
                 stars: score >= 150 ? 3 : score >= 60 ? 2 : score >= 20 ? 1 : 0,           // a basket, a full basket, a cartload
-                text: t(digits(dropped) + 'টা আম পড়েছিল', dropped + ' mangoes fell'),
+                text: t(digits(dropped) + 'টা আম পড়েছিল · সেরা টানা ধরা ' + digits(top), dropped + ' mangoes fell · best run of catches ' + top),
                 card: t('আম কুড়িয়েছি', 'Mangoes caught'),
             });
         };
@@ -104,8 +111,23 @@ hpArcade.mount('aam-kuro', {
             for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(20 + i * 40, 28 + (i % 2) * 6, 26, 12, (i % 2 ? .3 : -.3), 0, Math.PI * 2); g.fillStyle = i % 2 ? C.leaf : '#7CCBEE'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = C.navy; g.stroke(); }
             g.fillStyle = C.peach; g.fillRect(0, GROUND, W, H - GROUND); g.fillStyle = C.navy; g.fillRect(0, GROUND, W, 3);
             items.forEach(mango);
+            if (bird) {
+                // the parrot: sky-blue body, red beak, a red mango in its claws until it lets go
+                const f = Math.sin(clock * 16) * 7;
+                g.save(); g.translate(bird.x, 62); g.scale(bird.v > 0 ? 1 : -1, 1);
+                g.lineWidth = 2; g.strokeStyle = C.navy; g.fillStyle = C.leaf;
+                g.beginPath(); g.moveTo(-4, -2); g.lineTo(-16, -8 - f); g.lineTo(6, -2); g.closePath(); g.fill(); g.stroke();
+                g.beginPath(); g.ellipse(0, 0, 13, 7, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+                g.beginPath(); g.moveTo(-12, 0); g.lineTo(-24, 4); g.lineTo(-11, 4); g.closePath(); g.fill(); g.stroke();
+                g.fillStyle = C.red; g.beginPath(); g.moveTo(12, -3); g.lineTo(19, 1); g.lineTo(12, 3); g.closePath(); g.fill(); g.stroke();
+                g.fillStyle = C.paper; g.beginPath(); g.arc(7, -2, 2, 0, 7); g.fill();
+                g.restore();
+                if (!bird.let) mango({ x: bird.x, y: 78, kind: 'red', spin: 0 });
+            }
             // the basket
             g.save(); g.translate(x, BASKET_Y);
+            // ten in a row: the basket glows
+            if (streak >= 10) { g.beginPath(); g.ellipse(0, 14, BASKET_W / 2 + 12, 28, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(203,27,50,' + (ctx.reduced ? .22 : .16 + Math.sin(clock * 8) * .08) + ')'; g.fill(); }
             g.beginPath(); g.moveTo(-BASKET_W / 2, 0); g.lineTo(BASKET_W / 2, 0); g.lineTo(BASKET_W / 2 - 10, 30); g.lineTo(-BASKET_W / 2 + 10, 30); g.closePath();
             g.fillStyle = C.deep; g.fill(); g.lineWidth = 2.5; g.strokeStyle = C.navy; g.stroke();
             g.lineWidth = 1.5; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 13, 2); g.lineTo(i * 11, 28); g.stroke(); }
@@ -114,6 +136,7 @@ hpArcade.mount('aam-kuro', {
             g.restore();
             puffs.forEach((p) => { g.globalAlpha = Math.max(0, p.life / .8); g.fillStyle = p.colour; g.font = '800 20px "Anek Bangla", sans-serif'; g.textAlign = 'center'; g.fillText(p.text, p.x, p.y); });
             g.globalAlpha = 1;
+            if (limit) { g.fillStyle = C.red; g.fillRect(0, 0, W * Math.max(0, 1 - clock / limit), 4); }
             g.restore();
         };
 
@@ -124,7 +147,14 @@ hpArcade.mount('aam-kuro', {
             x += (Math.min(W - BASKET_W / 2, Math.max(BASKET_W / 2, target)) - x) * Math.min(1, dt * (dir ? 9 : 30));
             shake = Math.max(0, shake - dt);
             if (started) {
-                since += dt;
+                since += dt; clock += dt;
+                if (birdIn > 0 && !bird && (birdIn -= dt) <= 0) { const v = rnd() < .5 ? 110 : -110; bird = { x: v > 0 ? -30 : W + 30, v, at: 50 + rnd() * (W - 100), let: false }; }
+                if (bird) {
+                    bird.x += bird.v * dt;
+                    if (!bird.let && (bird.v > 0 ? bird.x >= bird.at : bird.x <= bird.at)) { bird.let = true; items.push({ x: bird.x, y: 78, v: 150 * Math.min(1.6, speedAt()), kind: 'red', spin: rnd() * 6, wind: 0 }); }
+                    if (bird.x < -40 || bird.x > W + 40) { bird = null; birdIn = 8 + rnd() * 5; }
+                }
+                if (limit && clock >= limit) { end(); return; }
                 if (since >= gap) { since = 0; gap = gapAt() * (.8 + rnd() * .4); spawn(); }
                 for (const m of items) {
                     m.y += m.v * dt;
@@ -132,7 +162,8 @@ hpArcade.mount('aam-kuro', {
                     if (!m.hit && m.y >= BASKET_Y - 4 && m.y <= BASKET_Y + 22 && Math.abs(m.x - x) <= BASKET_W / 2 + 4) {
                         m.hit = true;
                         if (m.kind === 'bad') { puff(m.x, BASKET_Y - 12, t('পচা!', 'Rotten!'), C.navy); lose(t('পচা আম!', 'A rotten mango!')); } else {
-                            streak++;
+                            streak++; top = Math.max(top, streak);
+                            if (streak === 10) ctx.haptic(25);
                             const got = (m.kind === 'red' ? 5 : 1) * mult();
                             score += got;
                             puff(m.x, BASKET_Y - 12, '+' + digits(got), C.red);
@@ -158,6 +189,7 @@ hpArcade.mount('aam-kuro', {
             draw();
         });
         hud(); draw();
-        return {};
-    },
-});
+        return { redraw: () => { hud(); draw(); } };
+    };
+    return { init: play(0), short: play(50) };
+})());

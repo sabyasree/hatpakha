@@ -1,7 +1,7 @@
 /* D494: ঘুড়ি ওড়াও (Fly the Kite). Hold to let the kite climb, let go and it sinks; fly it through the gap between
    the storm cloud above and the rooftop or the wire-pole below. Endless; one snag ends the run ("ভোকাট্টা!").
    One canvas, shapes only, logo palette only. The curve is fixed and the same for everyone (said on the page):
-   the gap narrows and the wind quickens with time; gusts from 30 s, bobbing clouds from 60 s, crows from 90 s,
+   the gap narrows and the wind quickens with time (the first gates are wide, the first three seconds forgive a fall); gusts from 30 s, bobbing clouds from 60 s, crows from 90 s,
    twin gates from 120 s. Finger or mouse: hold anywhere on the stage. Keys: Space or ↑ held. */
 
 hpArcade.mount('ghuri-orao', (() => {
@@ -28,7 +28,8 @@ hpArcade.mount('ghuri-orao', (() => {
         const best = ctx.best();
         const hit = ctx.milestones([10, 25, 50, 100, 200, 400]);
         const speed = () => Math.min(235, 130 + S.clock * .7);
-        const gapH = () => Math.max(116, 176 - S.clock * .4);
+        // the first gates are wide open: a first-timer gets the feel of the kite before it matters
+        const gapH = () => Math.max(116, (S.clock < 7 ? 216 : 176) - S.clock * .4);
         const puff = (x, y, text, colour = C.red) => puffs.push({ x, y, text, colour, life: .9 });
         const burst = (x, y, colour) => { if (!ctx.reduced) for (let i = 0; i < 8; i++) sparks.push({ x, y, vx: Math.cos(i * .785) * 90, vy: Math.sin(i * .785) * 90, life: .4, colour }); };
 
@@ -132,10 +133,12 @@ hpArcade.mount('ghuri-orao', (() => {
             if (shake > 0 && !ctx.reduced) g.translate((rnd() - .5) * 8, (rnd() - .5) * 6);
             g.fillStyle = C.sky; g.fillRect(-8, -8, W + 16, H + 16);
             g.fillStyle = C.gold; g.beginPath(); g.arc(300, 64, 26, 0, 7); g.fill();
-            for (let i = 0; i < 4; i++) cloud(((i * 130 - scroll * .15) % 520 + 520) % 520 - 90, 60 + (i * 67) % 150, 70 + (i % 2) * 24, C.paper);
+            // what is only scenery is pale: far clouds and far roofs never look like something to dodge
+            g.globalAlpha = .6; for (let i = 0; i < 4; i++) cloud(((i * 130 - scroll * .15) % 520 + 520) % 520 - 90, 60 + (i * 67) % 150, 70 + (i % 2) * 24, C.paper);
             // the far roofs
-            g.fillStyle = C.blue;
+            g.globalAlpha = .35; g.fillStyle = C.blue;
             for (let i = 0; i < 9; i++) { const bx = ((i * 52 - scroll * .35) % 468 + 468) % 468 - 54; g.fillRect(bx, FLOOR - 34 - (i * 37) % 46, 46, 90); }
+            g.globalAlpha = 1;
             S.gusts.forEach((u) => {
                 g.strokeStyle = C.navy; g.globalAlpha = .55; g.lineWidth = 2.5;
                 for (let i = 0; i < 9; i++) {
@@ -145,6 +148,9 @@ hpArcade.mount('ghuri-orao', (() => {
                 g.globalAlpha = 1;
             });
             S.gates.forEach(drawGate);
+            // the gate that beats the player's own best carries a flag: something to fly past
+            const flagged = best && !bestSaid && S.score >= best - 1 ? S.gates.find((q) => !q.passed) : null;
+            if (flagged) { const fx = flagged.x + GW / 2, fy = edges(flagged)[1]; g.fillStyle = C.paper; g.strokeStyle = C.navy; g.lineWidth = 2; g.beginPath(); g.moveTo(fx - 34, fy + 14); g.lineTo(fx + 34, fy + 14); g.lineTo(fx + 34, fy + 36); g.lineTo(fx - 34, fy + 36); g.closePath(); g.fill(); g.stroke(); g.fillStyle = C.red; g.font = '800 13px "Anek Bangla", sans-serif'; g.textAlign = 'center'; g.fillText(t('সেরা ' + digits(best), 'Best ' + best), fx, fy + 30); }
             S.stars.forEach((s) => {
                 g.save(); g.translate(s.x, s.y + Math.sin(S.clock * 3 + s.x) * 3); g.rotate(S.clock);
                 g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 5 : 11; g.lineTo(Math.sin(i * .628) * r, -Math.cos(i * .628) * r); } g.closePath();
@@ -184,6 +190,8 @@ hpArcade.mount('ghuri-orao', (() => {
             let push = 0;
             S.gusts.forEach((u) => { u.x -= dx; if (KX > u.x && KX < u.x + u.w) push = u.up ? -520 : 420; });
             S.vy = Math.max(-270, Math.min(300, S.vy + ((S.hold ? -980 : 720) + push) * dt));
+            // the first three seconds forgive: a kite let go too long is lifted off the tree tops by a breath of wind
+            if (S.clock < 3 && S.y > FLOOR - 110 && S.vy > -80) S.vy = -80;
             S.y += S.vy * dt;
             if (S.y < R + 2) { S.y = R + 2; S.vy = Math.max(0, S.vy); }
             if (S.y > FLOOR - R + 2) { end(); }
