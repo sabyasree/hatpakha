@@ -62,8 +62,8 @@
             @endif
 
             <div class="mt-4 grid grid-cols-2 gap-2.5">
-                <a href="{{ Url::to('/submit') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl bg-red p-3 text-white shadow-[3px_3px_0_#13212C]">{!! $icon($I['pen']) !!}<span class="text-lg font-extrabold">{{ __('লেখা পাঠান') }}</span><span class="text-sm">{{ __('গল্প, কবিতা, প্রবন্ধ · বিনামূল্যে') }}</span></a>
-                <a href="{{ Url::to('/lekhar-dak') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl border-2 border-navy bg-sky-tint p-3 text-sky-night">{!! $icon('<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>') !!}<span class="text-lg font-extrabold">{{ __('লেখার ডাক') }}</span><span class="text-sm">{{ __('চলতি বিষয় ও আহ্বান') }}</span></a>
+                <a href="{{ Url::to('/submit') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl bg-red p-3 text-white shadow-[3px_3px_0_#13212C]">{!! $icon($I['pen']) !!}<span class="text-lg font-extrabold">{{ __(\App\Support\Doors::nav('/submit')) }}</span><span class="text-sm">{{ __('গল্প, কবিতা, প্রবন্ধ · বিনামূল্যে') }}</span></a>
+                <a href="{{ Url::to('/lekhar-dak') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl border-2 border-navy bg-sky-tint p-3 text-sky-night">{!! $icon('<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>') !!}<span class="text-lg font-extrabold">{{ __(\App\Support\Doors::nav('/lekhar-dak')) }}</span><span class="text-sm">{{ __('চলতি বিষয় ও আহ্বান') }}</span></a>
             </div>
             {{-- Signed in (UX review, 2026-12-02): "আমার হাতপাখা" right under the writing cards, not at the bottom. --}}
             @auth
@@ -85,8 +85,8 @@
             @endauth
             <div class="mt-2.5 grid grid-cols-3 gap-2">
                 {{-- D453 (UX review): the adda takes this tile; পাঠকের কলম keeps its row below (it was listed twice) --}}
-                <a href="{{ Url::to('/adda') }}" class="relative flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2" data-news-item="adda-2026-12" data-news-until="2027-01-31" data-news-path="/adda"><span class="text-xs font-bold text-ink2">{{ __('সবাই মিলে') }}</span><span class="font-extrabold leading-tight">{{ __('হাতপাখা আড্ডা') }}</span><span data-news-pill hidden class="absolute -top-2 right-2 rounded-full bg-red px-2 text-xs font-extrabold text-white">{{ __('নতুন') }}</span></a>
-                <a href="{{ \App\Support\BanglaDate::url() }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('আজ') }}</span><span class="font-extrabold leading-tight">{{ $bnToday ? preg_replace('/^আজ\s*/u', '', \Illuminate\Support\Str::before($bnToday[0], ' (')) : __('বাংলা ক্যালেন্ডার') }}</span></a>
+                <a href="{{ Url::to('/adda') }}" class="relative flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2" data-news-item="adda-2026-12" data-news-until="2027-01-31" data-news-path="/adda"><span class="text-xs font-bold text-ink2">{{ __('সবাই মিলে') }}</span><span class="font-extrabold leading-tight">{{ __(\App\Support\Doors::nav('/adda')) }}</span><span data-news-pill hidden class="absolute -top-2 right-2 rounded-full bg-red px-2 text-xs font-extrabold text-white">{{ __('নতুন') }}</span></a>
+                <a href="{{ \App\Support\BanglaDate::url() }}" data-nav-other class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('আজ') }}</span><span class="font-extrabold leading-tight">{{ $bnToday ? preg_replace('/^আজ\s*/u', '', \Illuminate\Support\Str::before($bnToday[0], ' (')) : __('বাংলা ক্যালেন্ডার') }}</span></a>
                 @if ($issue)
                     <a href="{{ $issue->url() }}" class="flex min-h-16 flex-col justify-center rounded-2xl bg-peach-light px-2.5 py-2"><span class="text-xs font-bold text-ink2">{{ __('এই মাসের') }}</span><span class="font-extrabold leading-tight">{{ \Illuminate\Support\Str::limit($issue->title, 18) }}</span></a>
                 @else
@@ -97,38 +97,38 @@
             {{-- D433 (UX review): the free tools on the first screen of the sheet, not twelve rows down --}}
             {{-- D484 (UX review 2026-12-24): three tiles; the children's pages were three taps and two scrolls away, inside the closed "সব বিভাগ" list --}}
             <div class="mt-2.5 grid grid-cols-3 gap-2" data-more-tools>
-                <a href="{{ \App\Support\Tools::url() }}" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-2xl border-2 border-navy bg-white px-2.5 py-2 hover:bg-peach-light"><span class="block font-extrabold leading-tight">{{ __('বাংলা টুলস') }}</span><span class="block text-xs font-bold leading-tight text-ink2">{{ __('বিজয়, দরখাস্ত, টাইপিং') }}</span></a>
+                <a href="{{ \App\Support\Tools::url() }}" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-2xl border-2 border-navy bg-white px-2.5 py-2 hover:bg-peach-light"><span class="block font-extrabold leading-tight">{{ __(\App\Support\Doors::nav('/tools')) }}</span><span class="block text-xs font-bold leading-tight text-ink2">{{ __('বিজয়, দরখাস্ত, টাইপিং') }}</span></a>
                 <a href="{{ \App\Support\KidsHub::url() }}" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-2xl border-2 border-navy bg-white px-2.5 py-2 hover:bg-peach-light"><span class="block font-extrabold leading-tight">{{ __('ছোটদের ছাপার পাতা') }}</span><span class="block text-xs font-bold leading-tight text-ink2">{{ __('রং করা, লেখা, অঙ্ক') }}</span></a>
                 <a href="{{ \App\Support\Printables::url() }}" lang="en" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-2xl border-2 border-navy bg-white px-2.5 py-2 hover:bg-peach-light"><span class="block font-extrabold leading-tight">Free printables</span><span class="block text-xs font-bold leading-tight text-ink2">Bingo, calendars, kids</span></a>
             </div>
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>
-            {!! $rowLink(Url::to('/dharabahik'), 'serial', __('ধারাবাহিক'), __('পর্বে পর্বে গল্প ও উপন্যাস')) !!}
+            {!! $rowLink(Url::to('/dharabahik'), 'serial', __(\App\Support\Doors::nav('/dharabahik')), __('পর্বে পর্বে গল্প ও উপন্যাস')) !!}
             @if ($genreLinks = \App\Support\Genres::links())
                 {{-- D435: the genre pages --}}
                 <div class="flex flex-wrap gap-1.5 border-b border-rule py-2" data-more-genres>
                     @foreach ($genreLinks as $gSlug => $gName)<a href="{{ \App\Support\Genres::url($gSlug) }}" class="inline-flex min-h-11 items-center rounded-full bg-peach-light px-3 text-sm font-bold">{{ $gName }}</a>@endforeach
                 </div>
             @endif
-            @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
-            {!! $rowLink(Url::to('/lekhok'), 'person', __('লেখক পরিচিতি'), __('সব লেখক, নাম ধরে')) !!}
-            {!! $rowLink(Url::to('/pathoker-pochhondo'), 'heart', __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')) !!}
-            {!! $rowLink(Url::to('/notun-lekha'), 'archive', __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')) !!}
-            {!! $rowLink(Url::to('/archive'), 'archive', __('পুরোনো লেখার ভাণ্ডার'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])) !!}
+            @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __(\App\Support\Doors::nav('/bishoy')), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
+            {!! $rowLink(Url::to('/lekhok'), 'person', __(\App\Support\Doors::nav('/lekhok')), __('সব লেখক, নাম ধরে')) !!}
+            {!! $rowLink(Url::to('/pathoker-pochhondo'), 'heart', __(\App\Support\Doors::nav('/pathoker-pochhondo')), __('পাঠকের ভালো লাগা লেখা')) !!}
+            {!! $rowLink(Url::to('/notun-lekha'), 'archive', __(\App\Support\Doors::nav('/notun-lekha')), __('গত পাঁচ দিনের, দিন ধরে')) !!}
+            {!! $rowLink(Url::to('/archive'), 'archive', __(\App\Support\Doors::nav('/archive')), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])) !!}
 
-            <p class="mt-5 text-sm font-bold text-ink2">{{ __('লিখুন ও অংশ নিন') }}</p>
+            <p class="mt-5 text-sm font-bold text-ink2">{{ __(\App\Support\Doors::ALL['write'][0]) }}</p>   {{-- D493: a group that is a door carries the door's name --}}
             {{-- D484: the adda has its tile above; its second row here is gone --}}
-            {!! $rowLink(Url::to('/kolom'), 'note', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
-            {!! $rowLink(Url::to('/submissions'), 'help', __('লেখা পাঠানোর নিয়ম'), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
-            {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('হাতপাখা ঘুরে দেখুন'), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
-            @if (filled(config('services.support.upi'))){!! $rowLink(Url::to('/pashe-thakun'), 'heart', __('পাশে থাকুন'), __('ভালো লাগলে, নিজের ইচ্ছেমতো')) !!}@endif   {{-- D454 --}}
+            {!! $rowLink(Url::to('/kolom'), 'note', __(\App\Support\Doors::nav('/kolom')), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
+            {!! $rowLink(Url::to('/submissions'), 'help', __(\App\Support\Doors::nav('/submissions')), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
+            {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __(\App\Support\Doors::nav('/hatpakhay-ki-ache')), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
+            @if (filled(config('services.support.upi'))){!! $rowLink(Url::to('/pashe-thakun'), 'heart', __(\App\Support\Doors::nav('/pashe-thakun')), __('ভালো লাগলে, নিজের ইচ্ছেমতো')) !!}@endif   {{-- D454 --}}
 
-            <p class="mt-5 text-sm font-bold text-ink2">{{ __('জেনে রাখুন ও শিখুন') }}</p>
-            {!! $rowLink(Url::to('/aaj'), 'clock', __('আজকের হাতপাখা'), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')) !!}
-            {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __('বাংলা ক্যালেন্ডার ও পুজোর তিথি'), __('তারিখ, উৎসব, সময়')) !!}
-            {!! $rowLink(Url::to('/janun'), 'note', __('জেনে রাখুন'), __('মন্ত্র, প্রবাদ, বানান')) !!}
-            {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __('বাংলা শিখি'), __('ছোটদের জন্য, বিনামূল্যে')) !!}
-            {!! $rowLink(Url::to('/poribar'), 'person', __('পরিবারের হাতপাখা'), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')) !!}
+            <p class="mt-5 text-sm font-bold text-ink2">{{ __(\App\Support\Doors::ALL['learn'][0]) }}</p>
+            {!! $rowLink(Url::to('/aaj'), 'clock', __(\App\Support\Doors::nav('/aaj')), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')) !!}
+            {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __(\App\Support\Doors::nav('/janun/bangla-calendar')), __('তারিখ, উৎসব, সময়')) !!}
+            {!! $rowLink(Url::to('/janun'), 'note', __(\App\Support\Doors::nav('/janun')), __('মন্ত্র, প্রবাদ, বানান')) !!}
+            {!! $rowLink(Url::to('/janun/learn-bengali'), 'cap', __(\App\Support\Doors::nav('/janun/learn-bengali')), __('ছোটদের জন্য, বিনামূল্যে')) !!}
+            {!! $rowLink(Url::to('/poribar'), 'person', __(\App\Support\Doors::nav('/poribar')), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')) !!}
             @if (\App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB)){!! $rowLink(\App\Support\ColoringPages::url(), 'star', __('রং করার পাতা'), __('ছোটদের জন্য, ছেপে রং করুন · ইংরেজিতে')) !!}@endif
             {{-- D484: the English pages are a full row (they were a small link in the last line) --}}
             <a href="{{ \App\Support\EnglishMenu::englishHome() }}" lang="en" class="{{ $row }}">{!! $icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">English Pages<span class="block text-sm font-medium text-ink2">Poems, stories, Gitanjali, Learn Bengali</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
@@ -145,7 +145,7 @@
                     </ul>
                 @endforeach
                 @if (\App\Models\Collection::live())
-                    <a href="{{ Url::to('/sonkolon') }}" class="mb-3 flex min-h-12 items-center rounded-xl border border-rule bg-white px-3 font-bold">{{ __('সংকলন') }} · {{ __('বিষয় ধরে বাছাই করা লেখা') }}</a>
+                    <a href="{{ Url::to('/sonkolon') }}" class="mb-3 flex min-h-12 items-center rounded-xl border border-rule bg-white px-3 font-bold">{{ __(\App\Support\Doors::nav('/sonkolon')) }} · {{ __('বিষয় ধরে বাছাই করা লেখা') }}</a>
                 @endif
             </details>
 
@@ -165,8 +165,8 @@
                 @if (auth()->check() || request()->is(...\App\Http\Middleware\SiteLocale::OWN_PAGES))
                     @include('partials.language-switch', ['class' => 'inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline'])<span aria-hidden="true">·</span>
                 @endif
-                <a href="{{ Url::to('/contact-us') }}" class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('সাহায্য ও যোগাযোগ') }}</a><span data-app-link aria-hidden="true">·</span>
-                <a href="{{ Url::to('/app') }}" data-app-link class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __('অ্যাপ ইনস্টল') }}</a>
+                <a href="{{ Url::to('/contact-us') }}" class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __(\App\Support\Doors::nav('/contact-us')) }}</a><span data-app-link aria-hidden="true">·</span>
+                <a href="{{ Url::to('/app') }}" data-app-link class="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{{ __(\App\Support\Doors::nav('/app')) }}</a>
             </p>
         </div>
     </section>

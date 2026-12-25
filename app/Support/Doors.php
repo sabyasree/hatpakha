@@ -17,10 +17,10 @@ class Doors
     public const ALL = [
         'read' => ['পড়ুন', 'Read', '/notun-lekha', '/english', 'গল্প, কবিতা, ধারাবাহিক, পুরোনো সংখ্যা', 'Poems, stories, essays, Gitanjali'],
         'write' => ['লেখা ও আড্ডা', 'Write', '/submissions', '/author-profile', 'লেখা পাঠান, পাঠকের কলম, আড্ডা', 'Send a poem or a story'],
-        'play' => ['খেলুন', 'Play', '/khela/aaj', '/first-lines', 'শব্দ-খেলা, ধাঁধা, কুইজ, দলের লড়াই', 'A daily book puzzle; Bengali word games'],
+        'play' => ['খেলুন', 'Play', '/khela/aaj', '/first-lines', 'শব্দের খেলা, ধাঁধা, কুইজ, দলের লড়াই', 'A daily book puzzle; Bengali word games'],
         'learn' => ['জানুন ও শিখুন', 'Learn Bengali', '/janun', '/janun/learn-bengali/english', 'বাংলা শিখি, বর্ণমালা, পঞ্জিকা, উৎসব', 'Lessons, the alphabet, numbers, phrases'],
-        'make' => ['টুলস ও ছাপার পাতা', 'Make & print', '/tools', '/free-printables', 'কার্ড, চিঠি, ক্যালেন্ডার, বাংলা টুল', 'Bingo, calendars, cards, classroom sheets'],
-        'kids' => ['ছোটদের জন্য', 'Kids', '/category/chhotoder', '/kids', 'ছোটদের লেখা, রং করার পাতা, ওয়ার্কশিট', 'Coloring, tracing, worksheets, packs'],
+        'make' => ['টুলস ও ছাপার পাতা', 'Make & print', '/tools', '/free-printables', 'কার্ড, চিঠি, ক্যালেন্ডার, বাংলা টুলস', 'Bingo, calendars, cards, classroom sheets'],
+        'kids' => ['ছোটদের জন্য', 'Kids', '/category/chhotoder', '/kids', 'ছোটদের লেখা, রং করার পাতা, বাংলা অনুশীলনপত্র', 'Coloring, tracing, worksheets, packs'],
     ];
 
     /** D492 (owner's wording): the last line of a door's panel and of its phone tile, in place of "সব দেখুন: …". */
@@ -36,12 +36,53 @@ class Doors
     public const MENU_WORDS = [
         'আরও' => 'অন্যান্য বিভাগ', '৫ মিনিটের লেখা' => '৫ মিনিটের পাঠ',
         'সংখ্যা কথায়' => 'সংখ্যাকে কথায় লিখুন', 'জমির মাপ' => 'জমির মাপজোক', 'ক্যালেন্ডার PDF' => 'ক্যালেন্ডার (PDF)', 'ছবিতে বাংলা লেখা' => 'ছবিতে বাংলা লিখুন',
+        'শব্দ-খেলা' => 'শব্দের খেলা', 'বানান-যাচাই' => 'বানান যাচাই', 'পত্রিকা-কুইজ' => 'পত্রিকার কুইজ',   // D493: the games, where a menu or a card names them
         'Christmas' => 'বড়দিন (Christmas)', 'Independence Day (15 August)' => 'স্বাধীনতা দিবস (Independence Day, 15 August)', 'Republic Day (26 January)' => 'প্রজাতন্ত্র দিবস (Republic Day, 26 January)',
     ];
 
     public static function menuWord(string $name): string
     {
         return self::MENU_WORDS[$name] ?? $name;
+    }
+
+    /**
+     * D493 (owner: "keep the menu names identical across the homepage cards, header, mobile navigation and footer"):
+     * the one name a page has wherever a menu links it: the computer's panels, the phone's sheets and the footer all
+     * read it here (Doors::nav), so they cannot drift apart again. Path => name; the words are the owner's (D492).
+     * Menu names only: a page's own title and h1 are its own. `NavLabelsTest` reads the three places.
+     */
+    public const NAV = [
+        // পড়ুন
+        '/notun-lekha' => 'নতুন লেখা', '/dharabahik' => 'ধারাবাহিক', '/bishoy' => 'বিষয় ধরে', '/lekhok' => 'লেখক পরিচিতি',
+        '/pathoker-pochhondo' => 'পাঠকের পছন্দ', '/sonkolon' => 'সংকলন', '/archive' => 'পুরোনো লেখার ভাণ্ডার',
+        // লেখা ও আড্ডা
+        '/submit' => 'লেখা পাঠান', '/submissions' => 'লেখা পাঠানোর নিয়ম', '/lekhar-dak' => 'লেখার ডাক', '/golpo-kobita-likhun' => 'গল্প-কবিতা লিখুন',
+        '/protisruti' => 'লেখকদের প্রতি আমাদের বার্তা', '/kolom' => 'পাঠকের কলম', '/adda' => 'হাতপাখা আড্ডা', '/adda/lekhok' => 'লেখকের আড্ডা', '/adda/niyom' => 'আড্ডার নিয়ম',
+        '/poribar' => 'পরিবারের হাতপাখা', '/lekhoker-pata' => 'লেখকের ব্যক্তিগত পাতা', '/lekhok/somman' => 'লেখক সম্মাননা', '/bangla-typing' => 'বাংলা টাইপিং',
+        // হাতপাখা সম্পর্কে
+        '/about-hatpakha' => 'আমাদের কথা', '/hatpakhay-ki-ache' => 'হাতপাখা ঘুরে দেখুন', '/contact-us' => 'সাহায্য ও যোগাযোগ', '/advertise' => 'বিজ্ঞাপন',
+        '/pashe-thakun' => 'পাশে থাকুন', '/app' => 'মোবাইলে হাতপাখা',
+        // খেলুন
+        '/khela/aaj' => 'আজকের খেলা', '/khela' => 'শব্দের খেলা', '/khela/dhadha' => 'ধাঁধা', '/khela/quiz' => 'পত্রিকার কুইজ', '/khela/probad' => 'প্রবাদ পূরণ',
+        '/khela/banan' => 'বানান যাচাই', '/khela/ek-shobde' => 'এক শব্দে প্রকাশ', '/khela/akshorjal' => 'অক্ষরজাল', '/khela/lorai' => 'সাপ্তাহিক লড়াই', '/khela/dol' => 'দল',
+        '/khela/board' => 'সেরাদের তালিকা', '/khela/purono' => 'খেলার সংগ্রহশালা', '/khela/dhadha/uttor' => 'ধাঁধার উত্তর',
+        // জানুন ও শিখুন
+        '/aaj' => 'আজকের হাতপাখা', '/janun' => 'জেনে রাখুন', '/janun/learn-bengali' => 'বাংলা শিখি', '/bornomala' => 'বর্ণমালা',
+        '/janun/learn-bengali/worksheets' => 'বাংলা অনুশীলনপত্র', '/janun/learn-bengali/parents' => 'বাবা-মায়ের জন্য', '/janun/bangla-calendar' => 'বাংলা ক্যালেন্ডার ও তিথি',
+        // টুলস ও ছাপার পাতা (a tool's menu name is Doors::menuWord of its short name)
+        '/tools' => 'বাংলা টুলস',
+    ];
+
+    /** The menu name of a page, by its path ("/lekhok"). A path that is not in the list is a mistake in the code. */
+    public static function nav(string $path): string
+    {
+        return self::NAV['/'.trim($path, '/')];
+    }
+
+    /** [menu name, address] of a page: the pair the footer and the sheets list. */
+    public static function navLink(string $path): array
+    {
+        return [self::nav($path), Url::to($path)];
     }
 
     /** @return list<array{key:string,name:string,url:string,line:string,all:string}> */

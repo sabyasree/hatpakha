@@ -38,7 +38,7 @@ class FooterTest extends TestCase
 
         // five groups (D375b), each a <details> whose <summary> holds the heading; sent open, so without JavaScript nothing is hidden
         $this->assertSame(5, substr_count($f, '<details data-foot-sec open'));
-        foreach (['পড়ুন', 'খুঁজে পড়ুন', 'লিখুন', 'প্রতিদিন', 'হাতপাখা সম্পর্কে'] as $h) {
+        foreach (['পড়ুন', 'খুঁজে পড়ুন', 'লেখা ও আড্ডা', 'প্রতিদিন', 'হাতপাখা সম্পর্কে'] as $h) {   // D493: লিখুন → the door's name
             $this->assertMatchesRegularExpression('~<summary[^>]*>\s*<h2[^>]*>'.$h.'</h2>~u', $f, $h);
         }
         $this->assertStringContainsString('[&::-webkit-details-marker]:hidden', $f);

@@ -6,39 +6,44 @@
 @php
     $U = fn (string $p) => \App\Support\Url::to($p);
     $legal = [['গোপনীয়তা', $U('/privacy-policy')], ['শর্তাবলি', $U('/terms-conditions')], ['RSS', $U('/feed')]];
-    $about = [['আমাদের কথা', $U('/about-hatpakha')], ['হাতপাখায় কী কী আছে', $U('/hatpakhay-ki-ache')], ['যোগাযোগ', $U('/contact-us')], ['বিজ্ঞাপন', $U('/advertise')]];
-    $write = [['লেখা পাঠান', $U('/submit')], ['লেখার ডাক', $U('/lekhar-dak')], ['পাঠকের কলম', $U('/kolom')], ['গল্প-কবিতা লিখুন', $U('/golpo-kobita-likhun')], ['লেখা পাঠানোর নিয়ম', $U('/submissions')], ['বাংলা টাইপিং', $U('/bangla-typing')], ['বিজয় থেকে ইউনিকোড', $U('/bijoy-converter')], ['বাংলা টাইপিং টেস্ট', $U('/bangla-typing-test')], ['দরখাস্ত ও চিঠি', $U('/bangla-application-letter')], ['সব বাংলা টুলস', $U('/tools')]];   // D376, D379
+    // D493 (owner: "keep the menu names identical across the homepage cards, header, mobile navigation and footer"): a
+    // page's name here is the one the header's panels and the phone's sheets use (App\Support\Doors::NAV; a tool's short
+    // name through Doors::menuWord), and the লেখা ও আড্ডা column carries the door's name
+    $N = fn (string $p) => \App\Support\Doors::navLink($p);
+    $T = fn (string $slug) => [\App\Support\Doors::menuWord(\App\Support\Tools::LIST[$slug]['short']), \App\Support\Tools::url($slug)];
+    $about = [$N('/about-hatpakha'), $N('/hatpakhay-ki-ache'), $N('/contact-us'), $N('/advertise')];
+    $write = [$N('/submit'), $N('/lekhar-dak'), $N('/kolom'), $N('/golpo-kobita-likhun'), $N('/submissions'), $N('/bangla-typing'), $T('bijoy-converter'), ['বাংলা টাইপিং টেস্ট', $U('/bangla-typing-test')], $T('bangla-application-letter'), ['সব '.\App\Support\Doors::nav('/tools'), $U('/tools')]];   // D376, D379
     $taken = array_column(array_merge($legal, $about, $write), 1);
     $issueLabel = $hpIssue && $hpIssue->slug === now('Asia/Kolkata')->format('Y-m') ? 'এই মাসের সংখ্যা' : 'সাম্প্রতিক সংখ্যা';
     $groups = [
         'পড়ুন' => array_merge(
                 array_map(fn ($l) => [$l[0], $l[1], $l[2] ?? 'bn'], array_values(array_filter($menu['top'], fn ($l) => $l[1] !== $U('/dharabahik')))),
-                [['ধারাবাহিক', $U('/dharabahik')], [$hpIssue ? $issueLabel : 'পত্রিকার সংখ্যা', $hpIssueUrl]],
+                [$N('/dharabahik'), [$hpIssue ? $issueLabel : 'পত্রিকার সংখ্যা', $hpIssueUrl]],
             ),
         // D375b (second review): its own column, not a sub-list under পড়ুন
         'খুঁজে পড়ুন' => array_merge(
-                \App\Support\Topics::live() !== [] ? [['বিষয় ধরে পড়ুন', $U('/bishoy')]] : [],   // D293
-                [['লেখকেরা', $U('/lekhok')]],
-                rescue(fn () => \App\Models\Collection::where('status', 'approved')->whereNotNull('slug')->exists(), false, false) ? [['সংকলন', $U('/sonkolon')]] : [],
-                collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [$t, $U('/tak/'.$slug)])->values()->all(),
-                [['পাঠকের পছন্দ', $U('/pathoker-pochhondo')], ['নতুন লেখা', $U('/notun-lekha')], ['পুরনো লেখা', $U('/archive')]],   // D383: নতুন লেখা
+                \App\Support\Topics::live() !== [] ? [$N('/bishoy')] : [],   // D293
+                [$N('/lekhok')],
+                rescue(fn () => \App\Models\Collection::where('status', 'approved')->whereNotNull('slug')->exists(), false, false) ? [$N('/sonkolon')] : [],
+                collect(\App\Http\Controllers\ShelfController::live())->map(fn ($t, $slug) => [\App\Support\Doors::menuWord($t), $U('/tak/'.$slug)])->values()->all(),
+                [$N('/pathoker-pochhondo'), $N('/notun-lekha'), $N('/archive')],   // D383: নতুন লেখা
             ),
-        'লিখুন' => $write,
+        \App\Support\Doors::ALL['write'][0] => $write,
         // D375b: named for what it holds (the header's menu is still "আরও", which holds more than this)
         'প্রতিদিন' => [
-            ['আজকের হাতপাখা', $U('/aaj')],   // D441
-            ['হাতপাখা আড্ডা', $U('/adda')],   // D453
-            ['বাংলা ক্যালেন্ডার', \App\Support\BanglaDate::url()],   // D303
-            ['জেনে রাখুন', $U('/janun')],   // D301
-            ['বাংলা শিখি', $U('/janun/learn-bengali')],
-            ['পরিবারের হাতপাখা', $U('/poribar')],   // D443
-            ['আজকের খেলা', $U('/khela/aaj')],
-            ['পুরনো খেলা', $U('/khela/purono')],
+            $N('/aaj'),   // D441
+            $N('/adda'),   // D453
+            $N('/janun/bangla-calendar'),   // D303
+            $N('/janun'),   // D301
+            $N('/janun/learn-bengali'),
+            $N('/poribar'),   // D443
+            $N('/khela/aaj'),
+            $N('/khela/purono'),
         ],
         'হাতপাখা সম্পর্কে' => array_merge($about,
             // pages the owner chose for the footer in /desk, that are not shown already
             array_values(array_filter(\App\Models\Page::footerLinks(), fn ($l) => ! in_array($l[1], $taken, true))),
-            filled(config('services.support.upi')) ? [['পাশে থাকুন', $U('/pashe-thakun')]] : []),
+            filled(config('services.support.upi')) ? [$N('/pashe-thakun')] : []),
     ];
     // D484 (UX review 2026-12-24): the English doors were three small links at the very end of the bottom line; they are a
     // named line of their own now (as the genres' line), with the coloring pages added

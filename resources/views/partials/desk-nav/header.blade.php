@@ -48,7 +48,7 @@
     // under 1024px: "আরও" opens the other three doors together
     $dnRest = fn (bool $compact) => '<a href="'.e(Url::to('/hatpakhay-ki-ache')).'" class="'.$dnItem.' '.$dnNoJs.'">'.e(__('আরও'))
         // "More" alone tells a search engine or a screen reader nothing: name where it leads
-        .'<span class="sr-only"> — '.e(__('হাতপাখায় কী কী আছে')).'</span></a>'
+        .'<span class="sr-only"> — '.e(__(\App\Support\Doors::nav('/hatpakhay-ki-ache'))).'</span></a>'
         .'<button type="button" id="dnav-rest-btn'.($compact ? '-c' : '').'" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-rest" class="'.$dnItem.' '.$dnJsOnly.'">'.e(__('আরও')).$dnCaret.'</button>';
     $dnBar = fn (bool $compact) => $dnDoor('read', $compact).$dnDoor('write', $compact).$dnDoor('play', $compact)
         .'<span class="hidden lg:contents">'.$dnDoor('learn', $compact).$dnDoor('make', $compact).$dnDoor('kids', $compact).'</span>'
@@ -85,7 +85,7 @@
         {{-- D492: the search field itself, where the row has room ("/" goes to it); under that the round button opens the search row --}}
         <form method="GET" action="{{ Url::to('/search') }}" role="search" data-dnav-inline-search class="relative hidden {{ $dnEnglish ? 'xl:block' : 'lg:block' }}">
             <label for="dnav-q" class="sr-only">{{ __('খুঁজুন') }}</label>
-            <input id="dnav-q" name="q" type="search" data-dnav-q placeholder="{{ $dnSearchWords }}" title="{{ __('খুঁজুন') }} ( / )" class="h-11 w-[17rem] rounded-full border-2 border-navy bg-white pl-4 pr-11 text-base outline-none placeholder:text-ink2 focus:ring-0 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sky-deep xl:w-[19rem] min-[1440px]:w-[23rem]">
+            <input id="dnav-q" name="q" type="search" data-dnav-q value="{{ request()->is('search') && is_string(request()->query('q')) ? request()->query('q') : '' }}" placeholder="{{ $dnSearchWords }}" title="{{ __('খুঁজুন') }} ( / )" class="h-11 w-[17rem] rounded-full border-2 border-navy bg-white pl-4 pr-11 text-base outline-none placeholder:text-ink2 focus:ring-0 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sky-deep xl:w-[19rem] min-[1440px]:w-[23rem]">
             @if ($dnEnglish)<input type="hidden" name="en" value="1">@endif
             <button class="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full hover:bg-peach-light" aria-label="{{ __('খুঁজুন') }}">{!! $dnSearchIcon !!}</button>
         </form>

@@ -77,11 +77,12 @@ final class HomeToday
     public static function games(?User $user): array
     {
         $names = collect(rescue(fn () => GameScores::suggest($user), ['word', 'banan', 'riddle'], false))
-            ->map(fn ($k) => GameScores::GROUPS[$k][0] ?? GameScores::GAMES[$k] ?? null)->filter()->values()->all();
+            ->map(fn ($k) => GameScores::GROUPS[$k][0] ?? GameScores::GAMES[$k] ?? null)->filter()
+            ->map(fn ($name) => Doors::menuWord($name))->values()->all();   // D493: a card names a game as the menu does
         $today = $user ? rescue(fn () => GameScores::today($user), null, false) : null;
 
         return [
-            'names' => $names ?: ['শব্দ-খেলা', 'ধাঁধা', 'শব্দজব্দ'],
+            'names' => $names ?: [Doors::nav('/khela'), 'ধাঁধা', 'শব্দজব্দ'],
             'total' => $today ? (int) $today['total'] : null,
             'done' => $today ? collect($today['groups'])->where('done', true)->count() : 0,
         ];
