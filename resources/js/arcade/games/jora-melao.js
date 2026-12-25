@@ -92,7 +92,7 @@ const play = (stage, ctx, short) => {
         ])]));
         grid.style.setProperty('--cols', cols);
         grid.replaceChildren(...cards);
-        const news = of === 3 ? t('এ বার তিনটে করে: একই ছবির তিনটে তাস খুঁজুন।', 'Threes now: find three cards with the same picture.') : wind ? t('হাওয়া উঠেছে: ভুল হলে দুটো উল্টো তাস জায়গা বদলাবে, চোখ রাখুন।', 'The wind is up: after a mistake two face-down cards change places. Watch them.') : t('দুটো করে তাস উল্টে জোড়া খুঁজুন।', 'Turn two cards at a time and find the pairs.');
+        const news = of === 3 ? t('এবার তিনটে করে: একই ছবির তিনটে তাস খুঁজুন।', 'Threes now: find three cards with the same picture.') : wind ? t('হাওয়া উঠেছে: ভুল হলে দুটো উল্টো তাস জায়গা বদলাবে, চোখ রাখুন।', 'The wind is up: after a mistake two face-down cards change places. Watch them.') : t('দুটো করে তাস উল্টে জোড়া খুঁজুন।', 'Turn two cards at a time and find the pairs.');
         const look = () => {
             peeking = true; say.textContent = t('ভালো করে দেখে নিন… ', 'Take a good look… ') + news;
             draw();

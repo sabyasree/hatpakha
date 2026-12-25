@@ -16,7 +16,7 @@ export const open = ({ cfg, el, t, host, button }) => {
             const tk = await fetch('/csrf-token', { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => r.json());
             const res = await fetch(cfg.report, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': tk.token },
                 body: JSON.stringify({ slug: cfg.slug, word: what.value, reason: why.value, note: note.value }) });
-            msg.textContent = res.ok ? t('ধন্যবাদ! দেখে ঠিক করে নেওয়া হবে।', 'Thank you! We will look and put it right.') : res.status === 429 ? t('একটু পরে আবার চেষ্টা করুন।', 'Please try again in a little while.') : t('এটা নেওয়া গেল না।', 'That could not be taken.');
+            msg.textContent = res.ok ? t('ধন্যবাদ! আমরা দেখে নেব।', 'Thank you! We will look at it.') : res.status === 429 ? t('একটু পরে আবার চেষ্টা করুন।', 'Please try again in a little while.') : t('এটা নেওয়া গেল না।', 'That could not be taken.');
             if (res.ok) { what.value = ''; note.value = ''; }
         } catch (err) { msg.textContent = t('এখন নেওয়া গেল না। নেট আছে কি না দেখুন।', 'Could not send now. Please check your connection.'); }
         send.disabled = false;

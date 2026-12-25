@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Only signed-in players have rows. Guests keep their bests in their own browser and are counted as totals (count()).
  *
- * PLAN 2 (A): three kinds of standing, nothing of the old reset. (1) The সেরা ফলক league (GameScores, 300 a day) stays as
+ * PLAN 2 (A): three kinds of standing, nothing of the old reset. (1) The league (সেরাদের তালিকা) (GameScores, 300 a day) stays as
  * it is; a finished DAILY game here adds league points through GameScores::recordArcade. (2) Endless and two-player
  * games never feed the league. (3) Every game, old and new, has its own weekly board (ranking()): the older games'
  * from game_scores, the new ones' from arcade_scores, weighted by level.
@@ -229,7 +229,7 @@ final class ArcadeScores
     }
 
     /**
-     * D495 (সেরাদের মঞ্চ): every game's week at once, for the page that shows them all: two reads of the scores (the
+     * D495 (the board page, সেরাদের তালিকা): every game's week at once, for the page that shows them all: two reads of the scores (the
      * older games' and the new ones'), two of the people, whatever the number of games; kept two minutes like every
      * board. The same rows and the same order as ranking() gives game by game. Games nobody played are left out.
      *

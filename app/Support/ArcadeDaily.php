@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * D495 (PLAN 3: "something new every day"): what changes on the games home each day, the same for everyone:
  *  - আজকের বিশেষ: one ready game, chosen by the date; its stars count double that day;
- *  - আজকের তিন কাজ: three small tasks from ready games (never a children's game, never a purchase or an invitation);
+ *  - ছাপের কাজ (till 2026-12-25 "আজকের তিন কাজ", which read as the older "আজকের তিন"): three small tasks from ready games (never a children's game, never a purchase or an invitation);
  *    finishing all three is a stamp on the month's stamp card. A guest's card is kept in their browser; a signed-in
  *    player's also in `arcade_stamps`;
  *  - পাঁচমিশালি: five short rounds from five ready games that offer one (`short()` in the game's file), with one
@@ -54,7 +54,7 @@ final class ArcadeDaily
     }
 
     /**
-     * আজকের তিন কাজ. Each: key (what the browser checks), text, where to go. Only from games that can be played now.
+     * ছাপের কাজ. Each: key (what the browser checks), text, where to go. Only from games that can be played now.
      *  shelf:{group}  finish any game of that shelf today (a shelf with a new game on it, chosen by date)
      *  special        finish today's special game
      *  daily          finish one of today's daily puzzles
@@ -81,10 +81,11 @@ final class ArcadeDaily
         // the special on even days, a daily puzzle on odd days (when there is one)
         $tasks[] = $special && ($n % 2 === 0 || ! $hasDaily)
             ? ['key' => 'special', 'text' => 'আজকের বিশেষ খেলা "'.$special['bn'].'" একবার খেলুন', 'url' => $special['url']]
-            : ['key' => 'daily', 'text' => 'আজকের একটা দৈনিক ধাঁধা মেলান', 'url' => $hub.'#ajker-khela'];
+            : ['key' => 'daily', 'text' => 'আজকের একটা দৈনিক খেলা শেষ করুন', 'url' => $hub.'#ajker-khela'];
         $tasks[] = count($new) >= 20 && $n % 3 === 0
-            ? ['key' => 'new', 'text' => 'আগে খেলেননি এমন একটা খেলা চেষ্টা করুন', 'url' => $hub.'#shob-khela']
-            : ['key' => 'three', 'text' => 'আজ তিনটে আলাদা খেলা শেষ করুন', 'url' => $hub.'#shob-khela'];
+            ? ['key' => 'new', 'text' => 'আগে খেলেননি এমন একটা খেলা চেষ্টা করুন', 'url' => $hub.'#notun']
+            // (a task's link lands on games to play: the new ones, or the day's own; never on the closed list of all)
+            : ['key' => 'three', 'text' => 'আজ তিনটে আলাদা খেলা শেষ করুন', 'url' => $hub.'#ajker-khela'];
 
         return $tasks;
     }

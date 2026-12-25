@@ -95,7 +95,7 @@ class KidsFindabilityTest extends TestCase
             $this->assertContains($path, array_map(fn ($r) => parse_url($r['url'], PHP_URL_PATH), PageSearch::find($q)), '"'.$q.'" should find '.$path);
         }
         $this->assertSame('/kids/', parse_url(PageSearch::find('ছোটদের')[0]['url'], PHP_URL_PATH));
-        $this->assertSame('search.pages.v4', PageSearch::CACHE, 'new words need a new key, or the old list is served for ten minutes');
+        $this->assertSame('search.pages.v6', PageSearch::CACHE, 'new words need a new key, or the old list is served for ten minutes');
     }
 
     public function test_the_results_page_shows_them_in_english_under_both_menus(): void

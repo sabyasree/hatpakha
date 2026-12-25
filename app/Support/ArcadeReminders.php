@@ -32,8 +32,8 @@ class ArcadeReminders
         $due = DB::table('arcade_scores')->where('day', '>=', now('Asia/Kolkata')->subDays(7)->toDateString())->where('day', '<', $today)
             ->whereNotIn('user_id', $busy)->distinct()->limit(3000)->pluck('user_id');
         $message = [
-            'title' => 'খেলাঘরে আজকের ধাঁধা এসে গেছে',
-            'body' => 'আজকের নতুন ধাঁধাগুলো এখনও বাকি। দু মিনিটের খেলা।',
+            'title' => 'খেলাঘরে আজকের খেলা এসে গেছে',
+            'body' => 'আজকের নতুন খেলাগুলো এখনও বাকি। দু\'মিনিটের খেলা।',
             'url' => Url::to('/khela/aaj').'?utm_source=hatpakha-push&utm_medium=push&utm_campaign=arcade-daily',
             'tag' => 'arcade', 'kind' => 'arcade',
         ];

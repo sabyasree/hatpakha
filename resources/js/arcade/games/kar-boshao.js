@@ -138,7 +138,7 @@ const play = (stage, ctx, short) => {
         const stars = MARKS.filter((m) => done >= m).length, to = stars < 3 ? MARKS[stars] - done : 0;
         ctx.finish({
             score, won: done >= 10, stars, detail: { words: done, run: bestRun },
-            title: stars >= 3 ? t('কারের কারিগর!', 'Master of the signs!') : done >= 10 ? t('বেশ বসালেন!', 'Well placed!') : t('এ বার এই পর্যন্ত', 'That is it this time'),
+            title: stars >= 3 ? t('কারের কারিগর!', 'Master of the signs!') : done >= 10 ? t('বেশ বসালেন!', 'Well placed!') : t('এবার এই পর্যন্ত', 'That is it this time'),
             text: t(digits(done) + 'টা শব্দ পুরো করেছেন · টানা সবচেয়ে বেশি ' + digits(bestRun) + 'টা', done + ' words completed · best run ' + bestRun)
                 + (lastMiss ? t(' · শেষ শব্দটা ছিল "' + lastMiss + '"', ' · the last word was "' + lastMiss + '"') : '')
                 + (to ? t(' · আর ' + digits(to) + 'টায় ' + (stars ? 'আর একটা' : 'প্রথম') + ' তারা', ' · ' + to + ' more for the next star') : ''),

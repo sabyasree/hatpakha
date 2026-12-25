@@ -6,9 +6,11 @@
     use App\Support\Url;
     $top = ['hub' => ['আজকের খেলা', Url::to('/khela/aaj')], 'board' => ['সেরাদের তালিকা', Url::to('/khela/board')], 'social' => ['লড়াই ও দল', Url::to('/khela/lorai')]];
     // D494: one new first item, the খেলাঘর (every game); the rest is where it always was
+    // 2026-12-25: it lands on the new games (#notun), not on the closed "সব খেলা" list where no game was in view;
+    // "← আজকের খেলা" beside it goes to the top of the same page, the player's own dailies
     // the third value keeps a chip as wide as it is once the Bengali font has come (measured, in em), so the row does not
     // slide sideways when the font arrives (a layout shift on a slow line)
-    $games = ['arcade' => ['খেলাঘর', Url::to('/khela/aaj').'#shob-khela', 'min-w-[5.8em]'], 'word' => ['শব্দ-খেলা', Url::to('/khela'), 'min-w-[6.65em]'], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha'), 'min-w-[4.3em]'],
+    $games = ['arcade' => ['খেলাঘর', Url::to('/khela/aaj').'#notun', 'min-w-[5.8em]'], 'word' => ['শব্দ-খেলা', Url::to('/khela'), 'min-w-[6.65em]'], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha'), 'min-w-[4.3em]'],
         'cross' => ['শব্দজব্দ', \App\Support\WordGame::crosswordUrl(auth()->check() ? 'medium' : 'easy'), 'min-w-[6.1em]'], 'probad' => ['প্রবাদ পূরণ', Url::to('/khela/probad'), 'min-w-[6.8em]']];
     if (\App\Support\WordChoice::open()) {
         $games += ['banan' => ['বানান-যাচাই', Url::to('/khela/banan'), 'min-w-[7.65em]'], 'ekshobde' => ['এক শব্দে প্রকাশ', Url::to('/khela/ek-shobde'), 'min-w-[9.05em]'], 'jal' => ['অক্ষরজাল', Url::to('/khela/akshorjal'), 'min-w-[7.1em]']];
@@ -51,7 +53,14 @@
 </nav>
 @endif
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){var a=document.querySelector('[data-nav-on]');if(!a)return;var u=a.closest('ul');u.scrollLeft=a.parentElement.offsetLeft-u.clientWidth/2+a.offsetWidth/2;})();</script>
-@include('arcade.welcome')
+{{-- 2026-12-25: the welcome line never stands above a game: an older game's page prints it under the game itself
+     (@include('arcade.welcome') before the cross links). The games home, the board and the "with others" pages keep it
+     here, slim, unless the page places it itself (['welcome' => false]). The browser's older marks are read on every
+     page (window.hpArc). --}}
+@include('arcade.marks')
+@if (in_array($on, ['hub', 'board', 'social'], true) && ($welcome ?? true))
+    @include('arcade.welcome', ['arcWelcomeTop' => true])
+@endif
 @php $hpFest = \App\Support\GameFestival::current(); @endphp
 @if ($hpFest)
     {{-- D331: a festival's week --}}

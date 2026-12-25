@@ -190,10 +190,10 @@ const play = (stage, ctx, short) => {
         ctx.later(() => ctx.finish({
             score, won, quality: score / 100, stars,
             detail: { moves: count, par, rings: n, hints },
-            title: won ? (stars === 3 ? t('একটাও বাড়তি চাল নয়!', 'Not one move wasted!') : t('চাকতি সব জায়গামতো!', 'Every ring is home!')) : t('এ বার হল না', 'Not this time'),
+            title: won ? (stars === 3 ? t('একটাও বাড়তি চাল নয়!', 'Not one move wasted!') : t('চাকতি সব জায়গামতো!', 'Every ring is home!')) : t('এবার হল না', 'Not this time'),
             text: won ? (extra <= 0 ? t(digits(n) + 'টা চাকতি ঠিক ' + digits(par) + ' চালে: এর কমে হয়ই না।', n + ' rings in exactly ' + par + ' moves: it cannot be done in fewer.') + (hints ? t(' চাল না দেখে পারলে তিন তারা!', ' Without a shown move it is three stars!') : '') : t(digits(count) + ' চাল লেগেছে; ' + digits(par) + ' চালেই হয়। আর ' + digits(extra) + ' চাল কমাতে পারবেন?', count + ' moves; ' + par + ' is enough. Can you save ' + extra + '?'))
                 : t(digits(n) + 'টার মধ্যে ' + digits(homeNow) + 'টা চাকতি নিজের খুঁটিতে ছিল; সবচেয়ে কম ' + digits(par) + ' চালে হত।', homeNow + ' of ' + n + ' rings were on their peg; ' + par + ' moves would have done it.'),
-            share: won ? t(digits(n) + ' চাকতির ধাঁধা ' + digits(count) + ' চালে মেলালাম (সবচেয়ে কম ' + digits(par) + ')', 'Solved a ' + n + '-ring peg puzzle in ' + count + ' moves (fewest ' + par + ')') : t('তিন খুঁটিতে হাত পাকাচ্ছি', 'Practising Three Pegs'),
+            share: won ? t(digits(n) + ' চাকতির খেলা ' + digits(count) + ' চালে মেলালাম (সবচেয়ে কম ' + digits(par) + ')', 'Solved a ' + n + '-ring peg puzzle in ' + count + ' moves (fewest ' + par + ')') : t('তিন খুঁটিতে হাত পাকাচ্ছি', 'Practising Three Pegs'),
         }), won ? 450 : 0);
     }
 

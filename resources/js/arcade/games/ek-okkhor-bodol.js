@@ -155,7 +155,7 @@ const game = (short) => function (stage, ctx) {
         const marks = [50, 90, 125], got = marks.filter((m) => score >= m).length, to = marks.find((m) => score < m);
         ctx.finish({
             score, won: solved >= Math.min(4, RUN), stars: got, quality: Math.min(1, score / 125), detail: { solved, best },
-            title: got >= 3 ? t('শব্দ-সিঁড়ির ওস্তাদ!', 'A master of word ladders!') : solved ? t(digits(RUN) + 'টার মধ্যে ' + digits(solved) + 'টা সিঁড়ি', solved + ' of ' + RUN + ' ladders') : t('এ বার হল না', 'Not this time'),
+            title: got >= 3 ? t('শব্দ-সিঁড়ির ওস্তাদ!', 'A master of word ladders!') : solved ? t(digits(RUN) + 'টার মধ্যে ' + digits(solved) + 'টা সিঁড়ি', solved + ' of ' + RUN + ' ladders') : t('এবার হল না', 'Not this time'),
             text: t(digits(best) + 'টা সবচেয়ে কম ধাপে।', best + ' in the fewest steps.') + (to && to - score <= 12 && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
             share: t(digits(RUN) + 'টার মধ্যে ' + digits(solved) + 'টা শব্দ-সিঁড়ি', solved + ' of ' + RUN + ' word ladders'),
             card: t(digits(solved) + 'টা শব্দ-সিঁড়ি', solved + ' word ladders'),
@@ -163,7 +163,7 @@ const game = (short) => function (stage, ctx) {
     }
 
     ctx.keys({ '*': (e) => { const b = /^[1-9]$/.test(e.key) && tray.children[e.key - 1]; if (!b) return false; b.click(); } });
-    if (!g.letters.size || !list.length || !list[0]) { msg.textContent = t('আজকের ধাঁধা পাওয়া গেল না।', 'Today\'s puzzles did not arrive.'); return {}; }
+    if (!g.letters.size || !list.length || !list[0]) { msg.textContent = t('আজকের সিঁড়ি পাওয়া গেল না।', 'Today\'s puzzles did not arrive.'); return {}; }
     ctx.score(0);
     next();
     return {};

@@ -194,7 +194,7 @@ function play(stage, ctx, brief) {
         ctx.finish({
             score, won: path ? stars > 0 : score >= full * .6, stars, quality: full ? score / full : 0, detail: { right, of: steps },
             title: perfect ? t('সব ক\'টা ঠিক!', 'A perfect round!') : score >= full * .6 ? t('সময়ের হিসেব পাকা!', 'You know your dates!') : t('আজ একটু গুলিয়ে গেল', 'A muddle of dates today'),
-            text: t(digits(steps) + 'টা প্রশ্নের ' + digits(right) + 'টা ঠিক' + (near ? ' · আর একটা ঠিক হলেই পুরো নম্বর ছিল!' : toNext > 0 && stars < 2 && toNext <= 2 * PAIR ? ' · আর ' + digits(toNext) + ' পয়েন্টে ' + (stars === 1 ? 'দুটো তারা' : 'একটা তারা') : ''), right + ' of ' + steps + ' right' + (near ? ' · one more and it was a full score!' : '')),
+            text: t(digits(steps) + 'টা প্রশ্নের ' + digits(right) + 'টা ঠিক' + (near ? ' · আর একটা ঠিক হলেই পুরো পয়েন্ট ছিল!' : toNext > 0 && stars < 2 && toNext <= 2 * PAIR ? ' · আর ' + digits(toNext) + ' পয়েন্টে ' + (stars === 1 ? 'দুটো তারা' : 'একটা তারা') : ''), right + ' of ' + steps + ' right' + (near ? ' · one more and it was a full score!' : '')),
             share: t(digits(steps) + 'টার মধ্যে ' + digits(right) + 'টা ঠিক', right + ' of ' + steps + ' right'),
             card: t(digits(score) + ' পয়েন্ট', score + ' points'),
         });

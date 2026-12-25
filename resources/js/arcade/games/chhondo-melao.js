@@ -130,7 +130,7 @@ const game = (short) => function (stage, ctx) {
         const marks = [100, 300, 800], stars = marks.filter((m) => score >= m).length, to = marks.find((m) => score < m);
         ctx.finish({
             score, won: score > 0, stars, quality: Math.min(1, score / 800), detail: { right, top },
-            title: stars >= 3 ? t('ছন্দের জাদুকর!', 'A wizard of rhyme!') : right ? t(digits(right) + 'টা মিল ধরেছেন', right + ' rhymes found') : t('এ বার হল না', 'Not this time'),
+            title: stars >= 3 ? t('ছন্দের জাদুকর!', 'A wizard of rhyme!') : right ? t(digits(right) + 'টা মিল ধরেছেন', right + ' rhymes found') : t('এবার হল না', 'Not this time'),
             text: t('পরপর সবচেয়ে বেশি ' + digits(top) + 'টা ঠিক।', 'Best run: ' + top + ' in a row.') + (to && to - score <= 40 ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
             share: t(digits(right) + 'টা ছন্দের মিল ধরেছি', right + ' rhymes found'),
             card: t(digits(right) + 'টা ছন্দের মিল', right + ' rhymes'),

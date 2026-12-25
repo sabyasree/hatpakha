@@ -75,7 +75,7 @@ const play = (secs) => (stage, ctx) => {
     const work = el('p', { class: 'c24-work' });
     const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('ফেরাও', 'Undo'), onclick: () => back() });
     const hint = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('ইশারা', 'Hint'), onclick: () => showHint() });
-    const skip = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('অন্যটা দাও', 'Skip'), onclick: () => pass() });
+    const skip = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('অন্যটা দিন', 'Skip'), onclick: () => pass() });
     stage.append(el('div', { class: 'c24' }, [
         el('div', { class: 'c24-top' }, [el('div', { class: 'c24-coin', 'aria-label': t('লক্ষ্য ২৪', 'Target 24') }, [el('span')]), el('div', { class: 'c24-side' }, [info, el('div', { class: 'c24-bar', 'aria-hidden': 'true' }, [fill])])]),
         nums, opsRow, work, el('div', { class: 'c24-acts' }, [undo, hint, skip]),

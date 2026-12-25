@@ -114,7 +114,7 @@ draws those and never talks to the server.
 - `detail`: small JSON kept with the score (moves, steps). Never the answer.
 - `miss`, `close`: on a lost round, how far from the goal it ended and how near counts as close (`close` may also sit in
   the detail file). Only then does the sheet say "খুব কাছে গিয়েছিলেন" and "লক্ষ্য থেকে মাত্র N দূরে"; a `title` that
-  claims closeness (কাছে, "so close", "almost"…) without that proof is replaced by the plain "এ বার হল না".
+  claims closeness (কাছে, "so close", "almost"…) without that proof is replaced by the plain "এবার হল না".
 - The sheet's own lines: a first score says "প্রথম বার খেললেন: এটাই এখন আপনার সেরা" (never "beat your best of 0");
   counts are singular at one ("1 point"); a children's game says "তোমার".
 
@@ -129,7 +129,7 @@ Logo palette only (`var(--color-…)`), white text only on red or navy.
 - Levels: `sohoj` সহজ, `majhari` মাঝারি, `kothin` কঠিন (`Arcade::LEVELS`), one segmented control; a daily game has
   one puzzle per level per day; the level chosen is remembered. The sheet suggests moving up after 3 wins in a row
   and down after 2 fails.
-- **League (সেরা ফলক), unchanged for players:** best three games a day, 300 at most, titles and messages as before.
+- **League (the points behind সেরাদের তালিকা), unchanged for players:** best three games a day, 300 at most, titles and messages as before.
   A new **daily** game gives points on the same scale as the older ones, by number of levels (`Arcade::LEAGUE`):
   one level 100; two 40/60; three 20/30/50, each times `quality`, at most 100 a day per game. Endless and versus
   games, kids' games and পথ stages never give league points.
@@ -161,7 +161,7 @@ Logo palette only (`var(--color-…)`), white text only on red or navy.
 ### The day's extras (D495, `App\Support\ArcadeDaily`)
 - **আজকের বিশেষ**: one ready game a day by date rotation (never a children's or two-player game). Its page gets
   `cfg.special`; the shell doubles the stars gained that day. Nothing for a game to do.
-- **আজকের তিন কাজ** and the stamp card: the shell writes what was finished today in this browser (`hp.arc` → `log`)
+- **ছাপের কাজ** (the three tasks; called "আজকের তিন কাজ" until D501) and the stamp card: the shell writes what was finished today in this browser (`hp.arc` → `log`)
   and which shelves the player finishes (`taste`); the games home ticks the tasks from that. Children's games are
   never written there.
 - **পাঁচমিশালি** (`/khela/panchmishali/`): opt in by exporting `short(stage, ctx)` beside `init`. A short round lasts
@@ -341,3 +341,72 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 - **Small things:** Letter Fan's "Finish for today" asks once more; টাকা গোনো keeps one price per thing in a run;
   ঘড়ি মেলাও's minute buttons and drag carry the hour, reading and setting take turns; রঙের ধারা's easy level takes its
   kinds of rule by turns after two plain repeats, and its reason lines use the page's digits.
+
+## 13. After the UX reviews (D501): scores with a detail, words, search, the welcome line
+
+### A score's `detail`
+`ctx.finish({ detail })` is sent to the server with a signed-in player's score and kept beside it. It must be a
+**flat object of at most 12 named values**: each name letters, digits or `_` (24 at most, a letter first), each value a
+number, `true`/`false`, `null` or a word of 60 letters at most (`App\Rules\GameDetail`). A list or an object inside
+it, a longer word or a thirteenth value is refused with 422 and the score is not saved, so write
+`detail: { right, asked: i }`, never `detail: { rounds: [...] }`. Write the object out after `detail:` (not a
+variable): `ArcadeScoreDetailTest` reads the names from each game's script and posts a result shaped like it for every
+ready game. (Until D501 the rule was `scalar`, which Laravel 13 does not have: every signed-in score with a detail
+answered 500 and no test sent one. `ValidationRulesExistTest` now checks every rule name written in `app/`.)
+
+### Words: one word per thing
+| Thing | The word | Never |
+|---|---|---|
+| the board: the page, a link to it, the result sheet's line | **সেরাদের তালিকা** | সেরা ফলক, লিডারবোর্ড (kept only in the page's search title and the search words) |
+| the top three on that page | সেরাদের মঞ্চ (that block only) | as a name for the page or a link |
+| the roll of past winners | সম্মান-ফলক | |
+| a game that changes every day | **আজকের খেলা** (a "দৈনিক খেলা") | আজকের ধাঁধা, দৈনিক ধাঁধা, নতুন ধাঁধা |
+| ধাঁধা | the older game of that name, and nothing else | "puzzle" in general: say ছক, অঙ্ক, সিঁড়ি, পিরামিড, বর্গ |
+| the three ★ games that make a full day | **আজকের তিন** | |
+| the three small tasks that give the day's stamp | **ছাপের কাজ** | আজকের তিন কাজ; "আজকের কাজ" (the desk's page) |
+| easy, medium, hard | **স্তর** | ধাপ |
+| a numbered stage on the পথ | **ধাপ** | স্তর |
+| shelf `logic` / `math` / `reflex` | **বুদ্ধির খেলা** / **অঙ্কের খেলা** / ঝটপট | সংখ্যা ও বুদ্ধি, অঙ্কের ধাঁধা |
+| what a round gave | ফল, পয়েন্ট, নিজের সেরা | স্কোর; "পুরো নম্বর" (say পুরো পয়েন্ট) |
+| the sound switch | আওয়াজ | শব্দ (it means "word" on these pages) |
+| "not this time" | এবার হল না | এ বার |
+| where a guest's marks are kept | এই ফোন বা কম্পিউটারেই | এই ফোনেই |
+
+`ArcadeUxFixTest` fails on a retired word in the registry, a detail file, a task, a reminder, a game's script, the
+report form or the welcome line. "ধাপ" for a step of a solution ("সবচেয়ে কম ধাপে") and "ধাপে ধাপে" stay ordinary
+Bengali; in সুর মনে রাখো a "ধাপ" is a round of the tune (its board's unit).
+
+### Search
+- The games home: `Arcade::searchText($g)` is a tile's `data-q`: names, slug, both lines, the shelf's names, the
+  rhythm, and the other names in `Arcade::SEARCH_GAMES` (শব্দছক, ক্রসওয়ার্ড, sudoku, ludo…) and
+  `Arcade::SEARCH_SHELVES` (kids, math, puzzle, দুজন…), folded by `Arcade::fold()` and joined by `|`. What is typed
+  is folded by the same steps in the browser (`Arcade::FOLD_JS`) and looked for inside it: spaces, hyphens and
+  apostrophes do not matter, ঁ is ignored, ঙ্ = ং. `Arcade::search('অংক')` gives the same answer on the server.
+  A new game needs nothing; a nickname is one entry in `SEARCH_GAMES`.
+- The site's box (`PageSearch`): "খেলাঘর", "খেলা", "games", "arcade" find the games home (shown as
+  "খেলাঘর (আজকের খেলা)"); each game is found by its two names and its `SEARCH_GAMES` words.
+
+### The welcome line and a guest's older games
+- `arcade.marks` (in `partials.game-nav`, so on every games page) reads the older games' own marks in the browser
+  once (`Arcade::OLD_KEYS`: every older game, ধাঁধা and the choice games too) into `window.hpArc`:
+  `old` (really played an older game here; a page only opened does not count), `before` (played before
+  `config('arcade.opened')`, or the account did; remembered in `hp.arc.before`), `done` (older games finished today).
+  The finished ones are also written into `hp.arc` → `log`, so a guest's older games tick the day's ছাপের কাজ.
+- `arcade.welcome` is one line with a close mark (56px at most at 390), for `Arcade::WELCOME_DAYS` (14) days from the
+  opening day, only when `hpArc.before`; on an older game's page it stands under the game, never above it; its link
+  goes to `/khela/aaj/#notun`. Closed once, it is gone (browser, and the account's `arcade_welcomed_at`).
+- **Release step:** set `ARCADE_OPENED=YYYY-MM-DD` (the real day) in ENV_FILE; `php artisan hatpakha:arcade-status`
+  warns while it is the default.
+
+### Proposed renames (the owner decides; slugs and addresses would not change)
+Only the lines under the names were changed in D501, so that each says what the game does.
+| Now | Proposed | Why |
+|---|---|---|
+| মিল খোঁজো | অমিল খোঁজো | the player finds differences, not matches |
+| ইট সাজাও | ইট ভাঙো | the bricks are broken, not arranged |
+| বাক্য সাজাও | প্রবাদ সাজাও | since D500 it is sayings only |
+| গুটি কাটাকাটি (beside কাটাকুটি) | গুটি কাটা | one vowel apart on the same shelf |
+| শব্দ-ছক (beside শব্দজব্দ, once "শব্দছক") | অক্ষর-ছক, or keep (শব্দজব্দ's line no longer says শব্দছক) | two letter-grid games a hyphen apart |
+| the site menu's "শব্দের খেলা" (opens শব্দ-খেলা) | শব্দ-খেলা | the shelf of 21 games is also called শব্দের খেলা |
+| ধাপে ধাপে | সংখ্যার পথ | "ধাপ" is the shell's word for a stage |
+

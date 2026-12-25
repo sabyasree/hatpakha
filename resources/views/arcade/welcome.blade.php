@@ -1,30 +1,38 @@
-{{-- D494 (PLAN 4, point 7): a one-time word for players who were here before the খেলাঘর opened: a paper strip, never
-     a popup, on the games home and on each older game's page for 14 days from the release day (ARCADE_OPENED in
-     config/arcade.php; empty = not shown). Shown only in a browser that holds an older game's own marks; closed once,
-     it never comes back: remembered in the browser and, signed in, on the account too (users.arcade_welcomed_at, D495),
-     so it stays closed on the player's other devices. Nothing is e-mailed or pushed about the opening. --}}
-@php
-    $arcOpened = (string) config('arcade.opened');
-    $arcWelcome = $arcOpened !== '' && now('Asia/Kolkata')->toDateString() <= \Illuminate\Support\Carbon::parse($arcOpened)->addDays(13)->toDateString();
-    $arcNewCount = count(\App\Support\Arcade::playable());
-@endphp
-@if ($arcWelcome && $arcNewCount > 0 && ! auth()->user()?->arcade_welcomed_at)
-    <div class="mb-4 hidden rounded-2xl border-2 border-navy bg-white px-4 py-3" data-arc-welcome role="note">
-        <p class="font-bold">খেলাঘর খুলেছে: আপনার রোজের খেলা আগের জায়গাতেই আছে, সঙ্গে {{ \App\Support\Bn::num((string) $arcNewCount) }}টি নতুন খেলা। আপনার পয়েন্ট, ধারা আর খেতাব যেমন ছিল তেমনই আছে।</p>
-        <p class="mt-2 flex flex-wrap gap-2 text-[15px] font-bold">
-            <a href="{{ \App\Support\Url::to('/khela/aaj') }}#ajker-khela" class="flex min-h-11 items-center rounded-full bg-red px-4 text-white" data-arc-welcome-go>আমার খেলায় যান</a>
-            <a href="{{ \App\Support\Url::to('/khela/aaj') }}#shob-khela" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4" data-arc-welcome-go>নতুন কী দেখুন</a>
-            <button type="button" class="flex min-h-11 items-center px-3 underline" data-arc-welcome-x>বন্ধ করুন</button>
-        </p>
+{{-- D494 (PLAN 4, point 7), made slim on 2026-12-25 (three UX reviews): a one-time word for players who were here
+     before the খেলাঘর opened: ONE line of paper with a close mark (56px at most on a 390px phone), never a popup and
+     never above a game: on an older game's page it stands BELOW the game, on the games home and the board under the
+     tabs (or where that page puts it). Shown for Arcade::WELCOME_DAYS days from the opening day (ARCADE_OPENED in
+     config/arcade.php; empty = not shown), only to someone who really played before that day (arcade.marks: this
+     browser's older marks dated before the opening, or the account's scores); closed once, it never comes back:
+     remembered in the browser and, signed in, on the account (users.arcade_welcomed_at, D495), so it stays closed on
+     the player's other devices. Nothing is e-mailed or pushed about the opening.
+     "নতুন কী দেখুন" lands on #notun of the games home: the row of new games (the hub's own anchor). --}}
+@include('arcade.marks')
+@once
+@if (\App\Support\Arcade::welcoming() && count(\App\Support\Arcade::playable()) > 0 && ! auth()->user()?->arcade_welcomed_at)
+    {{-- its own few rules, written here: the site's stylesheet must not change for the arcade (the size test) --}}
+    <style>
+        .hp-arc-wl { display: none; align-items: stretch; margin: 1rem 0 0; min-height: 44px; max-height: 56px; overflow: hidden; border: 2px solid var(--color-navy); border-radius: 16px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1.25; }
+        .hp-arc-wl.is-top { margin: -0.25rem 0 1rem; }
+        .hp-arc-wl.is-on { display: flex; }
+        .hp-arc-wl a { display: flex; flex: 1; align-items: center; padding: 4px 4px 4px 12px; }
+        .hp-arc-wl a u { white-space: nowrap; color: var(--color-sky-night); }
+        .hp-arc-wl button { display: flex; flex: none; width: 44px; align-items: center; justify-content: center; border-left: 2px solid var(--color-rule); font-size: 18px; }
+        @media (max-width: 359px) { .hp-arc-wl { font-size: 13px; max-height: none; } }
+    </style>
+    <div class="hp-arc-wl {{ ($arcWelcomeTop ?? false) ? 'is-top' : '' }}" data-arc-welcome role="note">
+        <a href="{{ \App\Support\Url::to('/khela/aaj') }}#notun" data-arc-welcome-go>
+            <span>খেলাঘর খুলেছে। আপনার খেলা, পয়েন্ট আর খেতাব আগের মতোই আছে। <u>নতুন কী দেখুন →</u></span>
+        </a>
+        <button type="button" data-arc-welcome-x aria-label="বন্ধ করুন"><span aria-hidden="true">✕</span></button>
     </div>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     (function () {
         var box = document.querySelector('[data-arc-welcome]'), s;
         try { s = localStorage; if (s.getItem('hp.arc.welcome')) return; } catch (e) { return; }
-        // a returning player: this browser holds an older game's marks (or is signed in to an account that has played)
-        var old = ['hp-khela', 'hp-jobdo', 'hp-probad', 'hp-jal', 'hp.firstlines'].some(function (k) { return s.getItem(k) !== null; }) || {{ auth()->check() && \Illuminate\Support\Facades\DB::table('game_scores')->where('user_id', auth()->id())->exists() ? 'true' : 'false' }};
-        if (!old) return;
-        box.classList.remove('hidden');
+        // only someone who played before the opening day (this browser's older marks, or the account's scores)
+        if (!window.hpArc || !window.hpArc.before) return;
+        box.classList.add('is-on');
         var done = function () {
             try { s.setItem('hp.arc.welcome', '1'); } catch (e) { /* private window */ }
             @auth
@@ -32,7 +40,8 @@
             @endauth
         };
         box.querySelector('[data-arc-welcome-x]').addEventListener('click', function () { done(); box.remove(); });
-        [].forEach.call(box.querySelectorAll('[data-arc-welcome-go]'), function (a) { a.addEventListener('click', done); });
+        box.querySelector('[data-arc-welcome-go]').addEventListener('click', done);
     })();
     </script>
 @endif
+@endonce

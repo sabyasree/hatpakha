@@ -202,13 +202,13 @@ const play = (limit) => (stage, ctx) => {
         if (path) {
             const slips = 3 - lives, won = lives > 0;
             return ctx.finish({ score, won, stars: won ? 3 - slips : 0, detail: { right, asked: i },
-                title: won ? (slips ? t('ধাপ পার!', 'Stage cleared!') : t('একটাও ভুল নয়!', 'Not one mistake!')) : t('এ বার হল না', 'Not this time'),
+                title: won ? (slips ? t('ধাপ পার!', 'Stage cleared!') : t('একটাও ভুল নয়!', 'Not one mistake!')) : t('এবার হল না', 'Not this time'),
                 text: won ? (slips ? t(digits(slips) + 'টা ভুল। ভুল ছাড়া পার হলে তিন তারা।', slips + ' wrong. Clear it without a mistake for three stars.') : t('পাঁচে পাঁচ: তিন তারা।', 'Five out of five: three stars.')) : t('তিনটে ভুল হয়ে গেল। আবার চেষ্টা করুন।', 'Three mistakes. Try the stage again.') });
         }
         const marks = [50, 120, 250], stars = marks.filter((m) => score >= m).length, need = stars < 3 ? marks[stars] - score : 0;
         ctx.finish({
             score, won: right > 0, stars, detail: { right, asked: i },
-            title: right ? t(digits(right) + 'টা ঘড়ি মিলিয়েছেন', right + ' clocks right') : t('এ বার হল না', 'Not this time'),
+            title: right ? t(digits(right) + 'টা ঘড়ি মিলিয়েছেন', right + ' clocks right') : t('এবার হল না', 'Not this time'),
             text: need ? t('আর ' + digits(need) + ' পয়েন্টে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more points for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!'),
             share: t(digits(right) + 'টা ঘড়ির সময় মেলালাম ◷', 'I got ' + right + ' clocks right ◷'),
             card: right ? t(digits(right) + 'টা ঘড়ি', right + ' clocks') : null,

@@ -110,6 +110,8 @@
         @unless ($locked)<script type="application/json" data-khela-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endunless
         {{-- D237: far below the letters a player taps, so no ad is touched by mistake; D361: only when there is no result card (it carries the ad) --}}
         {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        {{-- the one-time welcome line for returning players: under the game, never above it --}}
+        @include('arcade.welcome')
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif
         {{-- D331: a riddle sent by a reader, one a day, with their name (no points); and a way to send one --}}

@@ -380,7 +380,7 @@ class ArcadeTest extends TestCase
     public function test_the_welcome_strip_shows_for_fourteen_days_only(): void
     {
         config(['arcade.opened' => '2026-12-26']);
-        $this->get('/khela/aaj/')->assertOk()->assertSee('data-arc-welcome', false)->assertSee('আপনার পয়েন্ট, ধারা আর খেতাব যেমন ছিল তেমনই আছে')->assertSee('data-arc-where', false);
+        $this->get('/khela/aaj/')->assertOk()->assertSee('data-arc-welcome', false)->assertSee('আপনার খেলা, পয়েন্ট আর খেতাব আগের মতোই আছে')->assertSee('data-arc-where', false);
         $this->get('/khela/')->assertOk()->assertSee('data-arc-welcome', false);
         Carbon::setTestNow(Carbon::parse('2027-01-09 10:00:00', 'Asia/Kolkata'));   // day 15
         $this->get('/khela/aaj/')->assertOk()->assertDontSee('data-arc-welcome', false)->assertSee('data-arc-where', false);

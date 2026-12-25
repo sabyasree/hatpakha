@@ -7,7 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * D495: সেরাদের মঞ্চ, the recognition side of the খেলাঘর (PLAN 2, A; PLAN 4, point 8). The league (GameScores,
+ * D495: the board page (সেরাদের তালিকা; its top-three block is the সেরাদের মঞ্চ), the recognition side of the খেলাঘর (PLAN 2, A; PLAN 4, point 8). The league (GameScores,
  * GameTitles) is untouched: this only gathers what the page /khela/board/ shows beside it (each game's own week)
  * and gives every winner a page of their own, /khela/bijoyi/{token}/.
  *
@@ -77,7 +77,7 @@ final class ArcadeStage
             $name = ['year' => 'বছরের সেরা', 'month' => 'মাসের সেরা', 'week' => 'সপ্তাহের সেরা'][$t->kind] ?? 'সেরা';
             $when = GameTitles::label((string) $t->kind, (string) $t->period);
 
-            return ['user_id' => (int) $t->user_id, 'name' => $who, 'title' => $place === 1 ? $name : $name.' তিনে', 'when' => $when.($t->kind === 'week' ? '-এর সপ্তাহে' : '-এ'),
+            return ['user_id' => (int) $t->user_id, 'name' => $who, 'title' => $place === 1 ? $name : $name.' তিনে', 'when' => $t->kind === 'week' ? self::weekOf((string) $t->period) : $when.'-এ',
                 'line' => 'সব খেলা মিলিয়ে '.$n($t->points).' পয়েন্ট পেয়ে '.GameTitles::PLACES[$place].' হয়েছেন।', 'place' => $place, 'kind' => (string) $t->kind, 'game' => null,
                 'token' => $token, 'first' => $place === 1];
         }
@@ -96,8 +96,21 @@ final class ArcadeStage
             return null;
         }
 
-        return ['user_id' => $userId, 'name' => $first['name'], 'title' => $g['bn'].'-এ সপ্তাহের সেরা', 'when' => GameTitles::label('week', $week).'-এর সপ্তাহে',
+        return ['user_id' => $userId, 'name' => $first['name'], 'title' => '“'.$g['bn'].'” খেলায় সপ্তাহের সেরা', 'when' => self::weekOf($week),
             'line' => $g['bn'].' খেলায় '.ArcadeScores::say($g, $first['score']).' নিয়ে প্রথম হয়েছেন।', 'place' => 1, 'kind' => 'game', 'game' => $g, 'token' => $token, 'first' => true];
+    }
+
+    /**
+     * "১৩–১৯ ডিসেম্বরের সপ্তাহে", as a person writes it on a certificate (till 2026-12-25 it was joined by machine:
+     * "১৩ – ১৯ ডিসেম্বর-এর সপ্তাহে"). Each month's own "of" form is written out.
+     */
+    public static function weekOf(string $week): string
+    {
+        $of = ['জানুয়ারির', 'ফেব্রুয়ারির', 'মার্চের', 'এপ্রিলের', 'মে মাসের', 'জুনের', 'জুলাইয়ের', 'আগস্টের', 'সেপ্টেম্বরের', 'অক্টোবরের', 'নভেম্বরের', 'ডিসেম্বরের'];
+        $a = \Illuminate\Support\Carbon::parse($week, 'Asia/Kolkata');
+        $b = $a->copy()->addDays(6);
+
+        return Bn::num((string) $a->day).($a->month === $b->month ? '' : ' '.Bn::MONTHS[$a->month - 1]).'–'.Bn::num((string) $b->day).' '.$of[$b->month - 1].' সপ্তাহে';
     }
 
     /** The name a board would show for this player, or null when they are not to be named. */
@@ -125,7 +138,7 @@ final class ArcadeStage
     }
 
     /**
-     * "খেলা ধরে সেরা": this week in every game that has a board, shelf by shelf. Children's and two-player games have
+     * "প্রতিটি খেলার সেরা": this week in every game that has a board, shelf by shelf. Children's and two-player games have
      * none. For each game: the first rows, the signed-in player's own line, and last week's first (with the address of
      * their page when it is the player looking). Two cached reads for all the games together (ArcadeScores::rankings).
      *
