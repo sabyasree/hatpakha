@@ -68,7 +68,7 @@ class DesktopNavigationTest extends TestCase
         $this->assertLessThan(strpos($header, '>লেখা পাঠান</a>'), strpos($header, '>সাইন ইন</a>'));
         $this->assertStringContainsString('href="'.url('/submit').'/"', $header);
         // the old desktop menu is gone (the phone sheets keep their own "সব বিভাগ")
-        foreach (['সব বিভাগ', 'data-menu', '📱', '>অ্যাকাউন্ট<'] as $gone) {
+        foreach (['>সব বিভাগ', 'data-menu', '📱', '>অ্যাকাউন্ট<'] as $gone) {   // ("লেখা ও আড্ডার সব বিভাগ" is a panel's last line, D492)
             $this->assertStringNotContainsString($gone, substr($header, strpos($header, 'data-dnav-full')), $gone);
         }
     }
@@ -94,7 +94,7 @@ class DesktopNavigationTest extends TestCase
         foreach (['/category/short-stories/', '/category/poetry/', '/dharabahik/', '/archive/', '/lekhok/', '/pathoker-pochhondo/', '/sonkha/'] as $p) {
             $this->assertStringContainsString(url($p === '/archive/' ? '/archive' : rtrim($p, '/')).'/', $porun, $p);
         }
-        $this->assertStringContainsString('পুরনো লেখা', $porun);
+        $this->assertStringContainsString('পুরোনো লেখার ভাণ্ডার', $porun);   // D492: the owner's wording
         $this->assertStringContainsString('এই মাসের সংখ্যা', $porun);
         $this->assertStringContainsString('ডিসেম্বর সংখ্যা', $porun);
         $this->assertStringContainsString('১টি লেখা', $porun);
@@ -163,7 +163,7 @@ class DesktopNavigationTest extends TestCase
             $this->assertSame(1, substr_count($header, 'id="'.$id.'"'), $id);
         }
         $rest = substr($header, strpos($header, 'id="dnav-rest"'));
-        foreach (['জানুন ও শিখুন', 'বানিয়ে ছাপুন', 'ছোটদের', 'বাংলা ক্যালেন্ডার ও তিথি', 'বাংলা শিখি', 'সব দেখুন'] as $text) {
+        foreach (['জানুন ও শিখুন', 'টুলস ও ছাপার পাতা', 'ছোটদের জন্য', 'বাংলা ক্যালেন্ডার ও তিথি', 'বাংলা শিখি', 'সব টুলস ও ছাপার পাতা দেখুন'] as $text) {
             $this->assertStringContainsString($text, $rest, $text);
         }
         foreach (['/janun/learn-bengali', '/aaj', '/poribar', '/janun/learn-bengali/parents', '/tools', '/free-printables', '/bornomala'] as $p) {

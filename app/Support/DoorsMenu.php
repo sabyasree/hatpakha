@@ -55,7 +55,7 @@ class DoorsMenu
     }
 
     /**
-     * The link groups of a Bengali door. পড়ুন and লিখুন ও আড্ডা keep their own drawn panels and sheets (D369, D370);
+     * The link groups of a Bengali door. পড়ুন and লেখা ও আড্ডা keep their own drawn panels and sheets (D369, D370);
      * here they give the short lists the "আরও" sheet, the band and the tests use.
      *
      * @return list<array{0:string,1:list<array{0:string,1:string,2:string}>}>
@@ -73,44 +73,44 @@ class DoorsMenu
         return self::tidy(match ($door) {
             'read' => [
                 ['নতুন', [$l('নতুন লেখা', '/notun-lekha'), $l('আজকের হাতপাখা', '/aaj'), $l('পত্রিকার সংখ্যা', '/sonkha'), $l('ধারাবাহিক', '/dharabahik')]],
-                ['বিভাগ', [$l('গল্প', '/category/short-stories'), $l('কবিতা', '/category/poetry'), Topics::live() !== [] ? $l('বিষয় ধরে', '/bishoy') : null, $l('লেখকেরা', '/lekhok')]],
-                ['বাছাই ও পুরনো', [\App\Models\Collection::live() ? $l('সংকলন', '/sonkolon') : null, $l('পাঠকের পছন্দ', '/pathoker-pochhondo'), $l('পুরনো লেখা', '/archive')]],
+                ['বিভাগ', [$l('গল্প', '/category/short-stories'), $l('কবিতা', '/category/poetry'), Topics::live() !== [] ? $l('বিষয় ধরে', '/bishoy') : null, $l('লেখক পরিচিতি', '/lekhok')]],
+                ['বাছাই ও পুরনো', [\App\Models\Collection::live() ? $l('সংকলন', '/sonkolon') : null, $l('পাঠকের পছন্দ', '/pathoker-pochhondo'), $l('পুরোনো লেখার ভাণ্ডার', '/archive')]],
                 ['English', [$live['english'] ? $l('English writing', EnglishMenu::englishHome(), 'en') : null, $l('Gitanjali, song by song', Gitanjali::url(), 'en')]],
             ],
             'write' => [
-                ['লেখা পাঠান', [$l('লেখা পাঠান', '/submit'), $l('লেখা পাঠানোর নিয়ম', '/submissions'), $l('লেখার ডাক', '/lekhar-dak'), $l('গল্প-কবিতা লিখুন', '/golpo-kobita-likhun'), $l('লেখকদের কাছে আমাদের কথা', WriterPromise::PATH)]],
+                ['লেখা পাঠান', [$l('লেখা পাঠান', '/submit'), $l('লেখা পাঠানোর নিয়ম', '/submissions'), $l('লেখার ডাক', '/lekhar-dak'), $l('গল্প-কবিতা লিখুন', '/golpo-kobita-likhun'), $l('লেখকদের প্রতি আমাদের বার্তা', WriterPromise::PATH)]],
                 ['সবাই মিলে', [$l('পাঠকের কলম', '/kolom'), $l('হাতপাখা আড্ডা', '/adda'), $l('আড্ডার নিয়ম', '/adda/niyom'), $l('পরিবারের হাতপাখা', '/poribar')]],
-                ['লেখকের জন্য', [$l('লেখকের নিজের পাতা', '/lekhoker-pata'), $l('বাংলা টাইপিং', '/bangla-typing'), $l('লেখকেরা', '/lekhok'), $l('লেখকদের সম্মান-ফলক', WallOfHonour::PATH)]],
+                ['লেখকের জন্য', [$l('লেখকের ব্যক্তিগত পাতা', '/lekhoker-pata'), $l('বাংলা টাইপিং', '/bangla-typing'), $l('লেখক পরিচিতি', '/lekhok'), $l('লেখক সম্মাননা', WallOfHonour::PATH)]],
             ],
             'play' => [
-                ['আজ', [$l('আজকের খেলা', '/khela/aaj'), $l('শব্দ-খেলা', '/khela'), $l('ধাঁধা', '/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $l('পত্রিকা-কুইজ', '/khela/quiz')]],
-                ['আরও খেলা', [$l('প্রবাদ পূরণ', '/khela/probad'), $choice ? $l('বানান-যাচাই', '/khela/banan') : null, $choice ? $l('এক শব্দে প্রকাশ', '/khela/ek-shobde') : null,
+                ['আজকের আয়োজন', [$l('আজকের খেলা', '/khela/aaj'), $l('শব্দের খেলা', '/khela'), $l('ধাঁধা', '/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $l('পত্রিকার কুইজ', '/khela/quiz')]],
+                ['আরও খেলা', [$l('প্রবাদ পূরণ', '/khela/probad'), $choice ? $l('বানান যাচাই', '/khela/banan') : null, $choice ? $l('এক শব্দে প্রকাশ', '/khela/ek-shobde') : null,
                     $choice ? $l('অক্ষরজাল', '/khela/akshorjal') : null, $l('First Lines: a daily book puzzle', Printables::link('first-lines'), 'en')]],
-                ['দল ও ফলাফল', [$l('সাপ্তাহিক লড়াই', '/khela/lorai'), $l('দল', '/khela/dol'), $l('সেরা তালিকা', '/khela/board'),
-                    $has('game.practice') ? $l('পুরনো খেলা', '/khela/purono') : null, $l('ধাঁধার উত্তর', '/khela/dhadha/uttor')]],
+                ['প্রতিযোগিতা ও ফলাফল', [$l('সাপ্তাহিক লড়াই', '/khela/lorai'), $l('দল', '/khela/dol'), $l('সেরাদের তালিকা', '/khela/board'),
+                    $has('game.practice') ? $l('খেলার সংগ্রহশালা', '/khela/purono') : null, $l('ধাঁধার উত্তর', '/khela/dhadha/uttor')]],
             ],
             'learn' => [
-                ['বাংলা শিখুন', [$l('বাংলা শিখি', '/janun/learn-bengali'), $l('বর্ণমালা', '/bornomala'), $l('বাংলা ওয়ার্কশিট', '/janun/learn-bengali/worksheets'),
+                ['বাংলা শেখার আসর', [$l('বাংলা শিখি', '/janun/learn-bengali'), $l('বর্ণমালা', '/bornomala'), $l('বাংলা অনুশীলনপত্র', '/janun/learn-bengali/worksheets'),
                     $l('বাবা-মায়ের জন্য', '/janun/learn-bengali/parents'), $l('Learn Bengali (in English)', '/janun/learn-bengali/english', 'en')]],
                 ['দিনপঞ্জি ও উৎসব', [$l('বাংলা ক্যালেন্ডার ও তিথি', BanglaDate::url()), $live['pujaTimes'] ? $l('পুজোর তিথি ও সময়', '/janun/puja/pujor-somoy') : null,
                     JanunController::sectionLive('puja') || $live['pujaTimes'] || $live['festivals'] ? $l('পুজো-পার্বণ', '/janun/puja') : null,
                     $live['greetings'] ? $l('শুভেচ্ছা বার্তা', '/janun/greetings') : null, $l('আজকের হাতপাখা', '/aaj')]],
-                ['জেনে রাখুন', [$janun ? $l('জেনে রাখুন', '/janun') : null,
+                ['জ্ঞান ও সাহিত্য', [$janun ? $l('জেনে রাখুন', '/janun') : null,
                     ...array_map(fn ($s) => JanunController::sectionLive($s) ? $l(JanunPlan::SECTIONS[$s][0], '/janun/'.$s) : null, ['bhasha', 'sahityo', 'pathshala']),
                     $live['names'] ? $l('নাম ও অর্থ', '/janun/names') : null]],
             ],
             'make' => [
-                ['বাংলা টুল', [...array_map(fn ($s) => $l(Tools::LIST[$s]['short'], Tools::url($s)), ['bangla-typing', 'bijoy-converter', 'bangla-number-to-words', 'land-measurement-converter']), $l('সব বাংলা টুল', Tools::url())]],
-                ['ছাপার জিনিস', array_map(fn ($s) => $l(Tools::LIST[$s]['short'], Tools::url($s)), ['bangla-invitation-card', 'bangla-application-letter', 'bangla-calendar-pdf', 'bangla-handwriting-sheet', 'bangla-text-on-photo'])],
+                ['বাংলা টুলস', [...array_map(fn ($s) => $l(Doors::menuWord(Tools::LIST[$s]['short']), Tools::url($s)), ['bangla-typing', 'bijoy-converter', 'bangla-number-to-words', 'land-measurement-converter']), $l('সব বাংলা টুলস', Tools::url())]],
+                ['ছাপার উপকরণ', array_map(fn ($s) => $l(Doors::menuWord(Tools::LIST[$s]['short']), Tools::url($s)), ['bangla-invitation-card', 'bangla-application-letter', 'bangla-calendar-pdf', 'bangla-handwriting-sheet', 'bangla-text-on-photo'])],
                 ['Printables (English)', [$l('All free printables', Printables::url(), 'en'), $l('Bingo cards', Printables::link('bingo-card-generator'), 'en'),
                     $l('Printable calendar', Printables::link('printable-calendar'), 'en'), EnglishMenu::live('/teacher-printables') ? $l('Teacher printables', '/teacher-printables', 'en') : null]],
             ],
             'kids' => [
-                ['পড়া', [...array_map(fn ($x) => [$x[0], $x[1], $x[2] ?? 'bn'], array_slice(self::kidsSections(), 0, 5)),
+                ['গল্প ও ছড়া', [...array_map(fn ($x) => [$x[0], $x[1], $x[2] ?? 'bn'], array_slice(self::kidsSections(), 0, 5)),
                     JanunController::sectionLive('chhora') ? $l(JanunPlan::SECTIONS['chhora'][0], '/janun/chhora') : null]],
                 ['ছাপার পাতা', [$kidsHome ? $l('ছোটদের ছাপার পাতা', KidsHub::url()) : null, $coloring ? $l('রং করার পাতা', ColoringPages::url()) : null,
-                    $l('বাংলা ওয়ার্কশিট', '/janun/learn-bengali/worksheets'), $l('হাতের লেখার পাতা', Tools::url('bangla-handwriting-sheet')), $l('Activity packs', ActivityPacks::url(), 'en')]],
-                ['শেখা ও খেলা', [$l('বাংলা শিখি', '/janun/learn-bengali'), $l('বর্ণমালা', '/bornomala'), $l('পরিবারের হাতপাখা', '/poribar'), $l('ধাঁধা', '/khela/dhadha')]],
+                    $l('বাংলা অনুশীলনপত্র', '/janun/learn-bengali/worksheets'), $l('হাতের লেখার পাতা', Tools::url('bangla-handwriting-sheet')), $l('Activity Packs', ActivityPacks::url(), 'en')]],
+                ['খেলতে খেলতে শেখা', [$l('বাংলা শিখি', '/janun/learn-bengali'), $l('বর্ণমালা', '/bornomala'), $l('পরিবারের হাতপাখা', '/poribar'), $l('ধাঁধা', '/khela/dhadha')]],
             ],
             default => [],
         });
@@ -133,14 +133,27 @@ class DoorsMenu
      */
     public static function liveItem(string $door): ?array
     {
+        // D492: a Bengali card always has Bengali digits and month names. The read and write items are cached: one made
+        // while an English page was being drawn (Bn::$latin) used to say "পর্ব 9 · 25 December 2026" to everyone.
+        $latin = Bn::$latin;
+        Bn::$latin = false;
+        try {
+            return self::liveItemNow($door);
+        } finally {
+            Bn::$latin = $latin;
+        }
+    }
+
+    private static function liveItemNow(string $door): ?array
+    {
         $item = match ($door) {
             // the serial with the newest episode. It leads to the serial's own page, never into the middle of it: a guest
             // is not sent to an episode they would have to sign in for (SerialGate), and the page lists every episode
-            'read' => Cache::remember('doors.live.read', 600, fn () => rescue(function () {
+            'read' => Cache::remember('doors.live.read.v2', 600, fn () => rescue(function () {
                 $serial = \App\Models\Serial::live()->first();
                 $ep = $serial?->latestEpisode();
 
-                return $ep ? ['kicker' => 'ধারাবাহিকে নতুন পর্ব', 'title' => (string) $serial->title,
+                return $ep ? ['kicker' => 'ধারাবাহিকের নতুন পর্ব', 'title' => (string) $serial->title,
                     'sub' => ($ep->episode_no ? 'পর্ব '.Bn::num((string) $ep->episode_no).' · ' : '').Bn::date($ep->published_at?->timezone('Asia/Kolkata')), 'path' => Url::path($serial->url()), 'lang' => 'bn'] : false;
             }, false, false)),
             // this week's পাঠকের কলম question, while it takes entries
@@ -166,7 +179,7 @@ class DoorsMenu
             'kids' => rescue(function () {
                 $it = KidsHub::seasonal(now('America/New_York'))[0] ?? null;
 
-                return $it ? ['kicker' => 'এ মরসুমে', 'title' => (string) $it['label'], 'sub' => 'ছেপে নিন, বিনামূল্যে', 'path' => Url::path((string) $it['url']), 'lang' => 'en'] : false;
+                return $it ? ['kicker' => 'বিশেষ আয়োজন', 'title' => Doors::menuWord((string) $it['label']), 'sub' => 'ছেপে নিন, বিনামূল্যে', 'path' => Url::path((string) $it['url']), 'lang' => isset(Doors::MENU_WORDS[(string) $it['label']]) ? 'bn' : 'en'] : false;
             }, false, false),
             default => false,
         };

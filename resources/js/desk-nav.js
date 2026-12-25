@@ -38,7 +38,7 @@
         if (returnFocus) (visible(trigger) ? trigger : [...root.querySelectorAll('[data-dnav-item]')].find(visible))?.focus();
     };
     const show = (trigger, focusFirst) => {
-        // D487: a door's button may name a part of a shared panel (জানুন ও শিখুন, বানিয়ে ছাপুন, ছোটদের sit together in the
+        // D487: a door's button may name a part of a shared panel (জানুন ও শিখুন, টুলস ও ছাপার পাতা, ছোটদের জন্য sit together in the
         // "আরও" panel): the panel opens with that part alone; "আরও" itself opens it with all three
         const target = document.getElementById(trigger.getAttribute('aria-controls'));
         const panel = target?.closest('[data-dnav-panel]');
@@ -130,7 +130,7 @@
         if (open.panel.contains(e.target) || e.target === open.trigger) close(false);
     });
     wide.addEventListener?.('change', () => close(false));
-    matchMedia('(min-width: 1280px)').addEventListener?.('change', () => close(false));   // D487: six doors ⇄ three and "আরও"
+    matchMedia('(min-width: 1024px)').addEventListener?.('change', () => close(false));   // D487, D492: six doors ⇄ three and "আরও"
     addEventListener('resize', () => { if (open) place(open.panel, open.trigger); });
 
     // the small bar

@@ -12,7 +12,7 @@
     // what the way in says on a computer (the tile itself leads to the door's hub)
     $drMore = $drEn
         ? ['read' => 'Read in English', 'write' => 'How to send it', 'play' => 'Today\'s puzzle', 'learn' => 'Start learning', 'make' => 'All printables', 'kids' => 'Kids pages']
-        : ['read' => 'নতুন লেখা', 'write' => 'লেখা পাঠানোর নিয়ম', 'play' => 'আজকের খেলা', 'learn' => 'জেনে রাখুন', 'make' => 'সব টুল', 'kids' => 'ছোটদের পাতা'];
+        : ['read' => 'নতুন লেখা', 'write' => 'লেখা পাঠানোর নিয়ম', 'play' => 'আজকের খেলা', 'learn' => 'জেনে রাখুন', 'make' => 'সব টুলস', 'kids' => 'ছোটদের পাতা'];
 @endphp
 <section class="dr {{ $drEn ? 'dr-en' : '' }}" id="{{ $drEn ? 'doors' : 'ja-ache' }}" aria-labelledby="{{ $drEn ? 'doors' : 'ja-ache' }}-h" data-home="doors" @if ($drEn) lang="en" @endif>
     <div class="dr-in">

@@ -12,7 +12,7 @@
     $lsPlain = match (true) {
         $lsOwn => null,
         (bool) ($hpEnglish ?? false) => [url('/').'/', 'বাংলা পত্রিকা', 'bn'],
-        ! auth()->check() => [\App\Support\EnglishMenu::englishHome(), 'English pages', 'en'],
+        ! auth()->check() => [\App\Support\EnglishMenu::englishHome(), 'English Pages', 'en'],
         default => null,
     };
     $lsClass = $class ?? 'inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-navy bg-white px-4 text-sm font-bold hover:bg-peach-light';

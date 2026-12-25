@@ -84,13 +84,13 @@ class DoorsMenuTest extends TestCase
             $this->assertGreaterThan($at, $m[0][1], 'in the order of Doors: '.$door['key']);
             $at = $m[0][1];
             $this->assertSame(1, substr_count($header, 'id="'.$m[1][0].'"'), 'one panel: '.$m[1][0]);
-            // without JavaScript the door is a plain link to its hub, and the panel ends with "সব দেখুন" to the same place
+            // without JavaScript the door is a plain link to its hub, and the panel ends with the door's own last line (D492) to the same place
             $this->assertStringContainsString('<a href="'.$door['url'].'" class="', $nav, $door['key']);
-            $this->assertMatchesRegularExpression('~<a href="'.preg_quote($door['url'], '~').'"[^>]*>সব দেখুন: '.preg_quote($door['name'], '~').' →</a>~u', $header, $door['key']);
+            $this->assertMatchesRegularExpression('~<a href="'.preg_quote($door['url'], '~').'"[^>]*>'.preg_quote(Doors::ALL_LINK[$door['key']], '~').' →</a>~u', $header, $door['key']);
         }
-        // under 1280px: পড়ুন, লিখুন ও আড্ডা, খেলুন, then "আরও", which holds the other three doors
-        $this->assertStringContainsString('<span class="hidden xl:contents">', $nav);
-        $rest = $this->part($nav, '~<span class="contents xl:hidden">.*?</span></a><button[^>]*>~s');
+        // D492: the doors are a row of their own under the logo; all six from 1024px. Under it: পড়ুন, লেখা ও আড্ডা, খেলুন, then "আরও", which holds the other three doors
+        $this->assertStringContainsString('<span class="hidden lg:contents">', $nav);
+        $rest = $this->part($nav, '~<span class="contents lg:hidden">.*?</span></a><button[^>]*>~s');
         $this->assertStringContainsString('aria-controls="dnav-rest"', $rest);
         $restPanel = substr($header, strpos($header, 'id="dnav-rest"'));
         foreach (['dnav-door-learn', 'dnav-door-make', 'dnav-door-kids'] as $id) {
@@ -182,7 +182,7 @@ class DoorsMenuTest extends TestCase
         // no twin: one plain link to the other side's front door, never a pair
         $home = $this->header($this->get('/')->assertOk()->getContent());
         $this->assertStringNotContainsString('data-lang-twin', $home);
-        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/english').'/', '~').'" lang="en" data-lang-link[^>]*>(?:(?!</a>).)*English pages\s*</a>~s', $home);
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/english').'/', '~').'" lang="en" data-lang-link[^>]*>(?:(?!</a>).)*English Pages\s*</a>~s', $home);
         $explore = $this->header($this->get('/explore/')->assertOk()->getContent());
         $this->assertStringNotContainsString('data-lang-twin', $explore);
         $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/').'/', '~').'" lang="bn" data-lang-link[^>]*>(?:(?!</a>).)*বাংলা পত্রিকা\s*</a>~su', $explore);
@@ -222,7 +222,7 @@ class DoorsMenuTest extends TestCase
         $sheet = $this->part($home, '/<div data-sheet="more".*?<nav aria-label="প্রধান" data-bottom-nav/s');
         $tiles = $this->part($sheet, '~<div class="dn-tiles" data-door-tiles>.*?</details>\s*</div>~s');
         $this->assertLessThan(strpos($sheet, 'id="more-q"'), strpos($sheet, 'data-door-tiles'), 'the tiles come first');
-        foreach (['learn' => 'জানুন ও শিখুন', 'make' => 'বানিয়ে ছাপুন', 'kids' => 'ছোটদের', 'english' => 'English'] as $key => $name) {
+        foreach (['learn' => 'জানুন ও শিখুন', 'make' => 'টুলস ও ছাপার পাতা', 'kids' => 'ছোটদের জন্য', 'english' => 'English'] as $key => $name) {
             $tile = $this->part($tiles, '~<details class="dn-tile" name="more-doors" data-door-tile="'.$key.'".*?</details>~s');
             $this->assertMatchesRegularExpression('~<summary><span class="dn-tile-name">'.preg_quote($name, '~').'<svg~u', $tile);
             $this->assertGreaterThanOrEqual(4, substr_count($tile, '<a href="'), $key.' opens its own links');
@@ -327,6 +327,90 @@ class DoorsMenuTest extends TestCase
             'partials/sheets/porun.blade.php', 'partials/sheets/likhun.blade.php', 'partials/doors/band.blade.php', 'partials/doors/tiles.blade.php', 'partials/doors/lang.blade.php',
             'partials/desk-nav/header.blade.php', 'partials/desk-nav/door.blade.php', 'partials/desk-nav/porun.blade.php', 'partials/desk-nav/likhun.blade.php', 'partials/desk-nav/all-en.blade.php', 'explore.blade.php'] as $file) {
             $this->assertStringNotContainsString('সব বিনামূল্যে', file_get_contents(resource_path('views/'.$file)), $file);
+        }
+    }
+
+    /** D492 (owner's wording, 2026-12-25): the names and the panels' last lines, one list, and every label in English too. */
+    public function test_the_owners_menu_wording_is_the_one_list_and_no_old_word_is_left_in_the_menus(): void
+    {
+        $this->assertSame(['পড়ুন', 'লেখা ও আড্ডা', 'খেলুন', 'জানুন ও শিখুন', 'টুলস ও ছাপার পাতা', 'ছোটদের জন্য'], array_column(Doors::list(), 'name'));
+        $this->assertSame(['সব লেখা দেখুন', 'লেখা ও আড্ডার সব বিভাগ', 'সব খেলা দেখুন', 'আরও জানুন ও শিখুন', 'সব টুলস ও ছাপার পাতা দেখুন', 'ছোটদের সব আয়োজন দেখুন'], array_column(Doors::list(), 'all'));
+        $html = $this->get('/')->assertOk()->getContent();
+        $header = $this->header($html);
+        $sheets = substr($html, strpos($html, 'id="more-sheet"'));
+        foreach (['লেখক পরিচিতি', 'পুরোনো লেখার ভাণ্ডার', 'লেখকদের জন্য', 'লেখকদের প্রতি আমাদের বার্তা', 'লেখক সম্মাননা', 'হাতপাখা সম্পর্কে', 'হাতপাখা ঘুরে দেখুন', 'মোবাইলে হাতপাখা',
+            'আজকের আয়োজন', 'শব্দের খেলা', 'পত্রিকার কুইজ', 'বানান যাচাই', 'প্রতিযোগিতা ও ফলাফল', 'সেরাদের তালিকা', 'খেলার সংগ্রহশালা', 'বাংলা শেখার আসর', 'বাংলা অনুশীলনপত্র',
+            'বাংলা টুলস', 'ছাপার উপকরণ', 'সংখ্যাকে কথায় লিখুন', 'জমির মাপজোক', 'ক্যালেন্ডার (PDF)', 'ছবিতে বাংলা লিখুন', 'সব বাংলা টুলস', 'গল্প ও ছড়া', 'খেলতে খেলতে শেখা', 'Activity Packs', 'English Pages'] as $word) {
+            $this->assertStringContainsString($word, $header, $word);
+        }
+        foreach (['বানিয়ে ছাপুন', 'লিখুন ও আড্ডা', 'সব দেখুন:', 'English pages', 'সম্মান-ফলক', 'শব্দ-খেলা<', 'পত্রিকা-কুইজ<', 'বানান-যাচাই<', 'Activity packs', 'এ মরসুমে', '>ছাপার জিনিস', '>সেরা তালিকা'] as $old) {
+            $this->assertStringNotContainsString($old, $header, $old);
+            $this->assertStringNotContainsString($old, $sheets, $old);
+        }
+        // the same door names on the home page's tiles and in the band above the footer
+        foreach (Doors::list() as $door) {
+            $this->assertGreaterThanOrEqual(3, substr_count($html, '>'.$door['name'].'<'), $door['name']);
+        }
+        $en = json_decode(file_get_contents(base_path('lang/en.json')), true);
+        foreach (Doors::list() as $door) {
+            $this->assertArrayHasKey($door['all'], $en, $door['all']);
+        }
+    }
+
+    /** D492: a card made while an English page was being drawn must not carry "পর্ব 9 · 25 December 2026" into a Bengali menu. */
+    public function test_the_menus_live_card_is_in_bengali_digits_whoever_asked_first(): void
+    {
+        $src = file_get_contents(app_path('Support/DoorsMenu.php'));
+        $this->assertMatchesRegularExpression('/function liveItem\(.*?Bn::\$latin = false;.*?finally.*?Bn::\$latin = \$latin;/s', $src);
+    }
+
+    /** D492 (owner: "an extra navigation bar below the top bar, below the logo"): row 1 is the logo, search and account; row 2 is the six doors. */
+    public function test_the_desktop_header_has_two_rows_and_the_doors_have_a_row_of_their_own(): void
+    {
+        $header = $this->header($this->get('/')->assertOk()->getContent());
+        $full = substr($header, strpos($header, 'data-dnav-full'));
+        $full = substr($full, 0, strpos($full, 'data-dnav-compact') ?: null);
+        $row1 = strpos($full, 'data-dnav-row="1"');
+        $row2 = strpos($full, 'data-dnav-row="2"');
+        $this->assertNotFalse($row1);
+        $this->assertGreaterThan($row1, $row2);
+        $first = substr($full, $row1, $row2 - $row1);
+        // row 1: the logo, the search field with its old words, the language link, sign in, the red button; no door
+        foreach (['data-logo', 'data-dnav-inline-search', 'placeholder="লেখা, লেখক বা বিষয় খুঁজুন"', 'data-lang-link', '>সাইন ইন</a>', '>লেখা পাঠান</a>'] as $part) {
+            $this->assertStringContainsString($part, $first, $part);
+        }
+        $this->assertStringNotContainsString('data-dnav-door=', $first);
+        // row 2: a nav of its own, with a navy rule above it, holding all six doors; the tab order is the source order
+        $this->assertMatchesRegularExpression('~<nav aria-label="প্রধান মেনু" data-dnav-bar data-dnav-doors class="border-t border-navy">\s*<div data-dnav-row="2" class="[^"]*\bh-\[3\.25rem\][^"]*max-w-\[1320px\]~u', $full);
+        $second = substr($full, $row2);
+        foreach (Doors::list() as $door) {
+            $this->assertSame(1, substr_count($second, 'data-dnav-door="'.$door['key'].'"'), $door['key']);
+        }
+        // the doors' text is not shrunk to make room, and each is 44px tall
+        $this->assertMatchesRegularExpression('~data-dnav-door="read"[^>]*class="dn-item [^"]*\bh-11\b[^"]*\btext-\[17px\][^"]*\blg:text-lg\b~', $second);
+        // six doors from 1024px, in the page and in the script that moves focus
+        $this->assertStringContainsString("matchMedia('(min-width: 1024px)')", file_get_contents(resource_path('js/desk-nav.js')));
+        // an English page keeps its own bar (D460): the same first row, no door row
+        $en = $this->header($this->get('/free-printables/')->assertOk()->getContent());
+        $this->assertStringContainsString('data-dnav-row="1"', $en);
+        $this->assertStringNotContainsString('data-dnav-row="2"', $en);
+        $this->assertStringContainsString('id="dnav-all-en-btn"', $en);
+    }
+
+    /** D492 (owner: "the banner right side image went too far"): the fan and book sit in a box of the page's width. */
+    public function test_the_banners_scene_stays_inside_the_pages_column(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~<div class="hp-scene-box" data-hero-scene>\s*<svg class="hp-scene" ~', $html);
+        $this->assertSame(1, substr_count($html, 'class="hp-scene"'));
+        $css = file_get_contents(resource_path('css/platform.css'));
+        $this->assertStringContainsString('.hp-scene-box { position: absolute; z-index: 1; inset: 0; max-width: 1320px; margin-inline: auto; pointer-events: none; }', $css);
+        $this->assertMatchesRegularExpression('/\.hp-in \{[^}]*max-width: 1320px; margin-inline: auto;/', $css, 'the words keep the same column');
+        $this->assertMatchesRegularExpression('/\.hp-proof-in \{ max-width: 1320px; margin-inline: auto;/', $css);
+        // the fan has a fixed height at each step: it does not grow with the window
+        preg_match_all('/\.hp-scene \{[^}]*\}/', $css, $m);
+        foreach ($m[0] as $rule) {
+            $this->assertDoesNotMatchRegularExpression('/\d(vw|vh|%)/', $rule, $rule);
         }
     }
 

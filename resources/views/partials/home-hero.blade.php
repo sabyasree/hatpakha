@@ -24,7 +24,7 @@
         ['abc', 'শিখুন', 'বাংলা শিখুন,', 'শেখান ছোটদের', 'অক্ষর থেকে গল্প, ধাপে ধাপে বাংলা শেখা।',
             ['শেখা শুরু করুন', \App\Support\LearnCourse::url()], ['ছোটদের জন্য', $hpDoors['kids']['url']]],
         ['sheets', 'বানিয়ে ছাপুন', 'নিজের হাতে,', 'নিজের মতো', 'নিমন্ত্রণপত্র, ক্যালেন্ডার আর ছাপার পাতা বানিয়ে নিন।',
-            ['বানানো শুরু করুন', \App\Support\Tools::url('bangla-invitation-card')], ['সব টুল', $hpDoors['make']['url']]],
+            ['বানানো শুরু করুন', \App\Support\Tools::url('bangla-invitation-card')], ['সব টুলস', $hpDoors['make']['url']]],
     ];
     $hpN = \App\Support\Bn::num((string) count($hpTurns));
     // the fan: sixteen blades, each with its angle and when it opens (the middle ones first)
@@ -52,6 +52,9 @@
                 @endforeach
             </div>
         </div>
+        {{-- D492 (owner: "the banner right side image went too far"): the scene sits in a box of the page's own width, so on a wide
+             screen its right edge is the content's right edge; the blue and the dots still run to both sides --}}
+        <div class="hp-scene-box" data-hero-scene>
         <svg class="hp-scene" viewBox="130 80 690 580" aria-hidden="true" focusable="false">
 <g class="book"><polygon points="152,652 480,640 808,652 808,662 152,662" fill="#CB1B32" stroke="#13212C" stroke-width="2" stroke-linejoin="round"/><polygon points="160,642 480,630 800,642 800,652 480,640 160,652" fill="#FBEBD8" stroke="#13212C" stroke-width="2" stroke-linejoin="round"/><polygon points="176,566 480,552 480,630 160,642" fill="#FFFBF4" stroke="#13212C" stroke-width="2" stroke-linejoin="round"/><path d="M200 584 L440 574" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M200 599 L440 589" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M200 614 L440 604" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M200 629 L440 619" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><polygon points="480,552 784,566 800,642 480,630" fill="#FFFBF4" stroke="#13212C" stroke-width="2" stroke-linejoin="round"/><path d="M520 574 L760 584" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M520 589 L760 599" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M520 604 L760 614" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M520 619 L760 629" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M480 552V630" stroke="#13212C" stroke-width="2"/><polygon points="474,630 486,630 486,656 480,650 474,656" fill="#CB1B32" stroke="#13212C" stroke-width="2" stroke-linejoin="round"/></g>
 <g class="pop"><g class="rock">@foreach ($hpBlades as $b => [$a, $bd])<polygon class="blade" points="469,484 491,484 511,278 449,278" fill="{{ $b % 2 ? '#F08D90' : '#CB1B32' }}" stroke="#13212C" stroke-width="2" stroke-linejoin="round" style="--a:{{ $a }}deg;--bd:{{ $bd }}"/>@endforeach<path d="M368 596 A112 112 0 0 1 592 596 Z" fill="#EFC08D" stroke="#13212C" stroke-width="2" stroke-linejoin="round"/></g></g>
@@ -86,6 +89,7 @@
 </g>
 <g class="turn"><polygon points="480,552 784,566 800,642 480,630" fill="#FFFBF4" stroke="#13212C" stroke-width="2" stroke-linejoin="round"/><path d="M520 574 L760 584" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M520 589 L760 599" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M520 604 L760 614" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/><path d="M520 619 L760 629" stroke="#EFC08D" stroke-width="3" stroke-linecap="round"/></g>
         </svg>
+        </div>
     </div>
     {{-- the proof line: what it is (the page's one heading, D406), then the live numbers --}}
     <div class="hp-proof"><div class="hp-proof-in"><h1 id="hp-h1" class="hp-h1">বাংলা অনলাইন সাহিত্য পত্রিকা</h1> <span>· ISSN 2321-3035 · {{ \App\Support\Bn::num($counts['writers']) }} জন লেখক, {{ \App\Support\Bn::num($counts['pieces']) }}টি লেখা · পড়া ও লেখা প্রকাশ বিনামূল্যে</span></div></div>

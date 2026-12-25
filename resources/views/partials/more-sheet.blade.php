@@ -103,7 +103,7 @@
             </div>
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('পড়ুন ও খুঁজুন') }}</p>
-            {!! $rowLink(Url::to('/dharabahik'), 'serial', __('ধারাবাহিক'), __('পর্বে পর্বে চলা লেখা')) !!}
+            {!! $rowLink(Url::to('/dharabahik'), 'serial', __('ধারাবাহিক'), __('পর্বে পর্বে গল্প ও উপন্যাস')) !!}
             @if ($genreLinks = \App\Support\Genres::links())
                 {{-- D435: the genre pages --}}
                 <div class="flex flex-wrap gap-1.5 border-b border-rule py-2" data-more-genres>
@@ -111,16 +111,16 @@
                 </div>
             @endif
             @if ($topicsLive){!! $rowLink(Url::to('/bishoy'), 'grid', __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')) !!}@endif
-            {!! $rowLink(Url::to('/lekhok'), 'person', __('লেখকেরা'), __('সব লেখক, নাম ধরে')) !!}
+            {!! $rowLink(Url::to('/lekhok'), 'person', __('লেখক পরিচিতি'), __('সব লেখক, নাম ধরে')) !!}
             {!! $rowLink(Url::to('/pathoker-pochhondo'), 'heart', __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')) !!}
             {!! $rowLink(Url::to('/notun-lekha'), 'archive', __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')) !!}
-            {!! $rowLink(Url::to('/archive'), 'archive', __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])) !!}
+            {!! $rowLink(Url::to('/archive'), 'archive', __('পুরোনো লেখার ভাণ্ডার'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])) !!}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('লিখুন ও অংশ নিন') }}</p>
             {{-- D484: the adda has its tile above; its second row here is gone --}}
             {!! $rowLink(Url::to('/kolom'), 'note', __('পাঠকের কলম'), __('প্রতি সপ্তাহে নতুন বিষয়')) !!}
             {!! $rowLink(Url::to('/submissions'), 'help', __('লেখা পাঠানোর নিয়ম'), __('বিষয়, মাপ, কী ছাপা হয়')) !!}
-            {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('হাতপাখায় কী কী আছে'), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
+            {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __('হাতপাখা ঘুরে দেখুন'), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
             @if (filled(config('services.support.upi'))){!! $rowLink(Url::to('/pashe-thakun'), 'heart', __('পাশে থাকুন'), __('ভালো লাগলে, নিজের ইচ্ছেমতো')) !!}@endif   {{-- D454 --}}
 
             <p class="mt-5 text-sm font-bold text-ink2">{{ __('জেনে রাখুন ও শিখুন') }}</p>
@@ -131,12 +131,12 @@
             {!! $rowLink(Url::to('/poribar'), 'person', __('পরিবারের হাতপাখা'), __('ছোট-বড় সবাই মিলে, প্রতি সপ্তাহে')) !!}
             @if (\App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB)){!! $rowLink(\App\Support\ColoringPages::url(), 'star', __('রং করার পাতা'), __('ছোটদের জন্য, ছেপে রং করুন · ইংরেজিতে')) !!}@endif
             {{-- D484: the English pages are a full row (they were a small link in the last line) --}}
-            <a href="{{ \App\Support\EnglishMenu::englishHome() }}" lang="en" class="{{ $row }}">{!! $icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">English pages<span class="block text-sm font-medium text-ink2">Poems, stories, Gitanjali, Learn Bengali</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+            <a href="{{ \App\Support\EnglishMenu::englishHome() }}" lang="en" class="{{ $row }}">{!! $icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">English Pages<span class="block text-sm font-medium text-ink2">Poems, stories, Gitanjali, Learn Bengali</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
 
             <details class="mt-5 rounded-2xl border-2 border-navy px-3">
                 <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-extrabold [&::-webkit-details-marker]:hidden">{{ __('সব বিভাগ') }} <span aria-hidden="true">▾</span></summary>
                 @foreach ($menu['groups'] as $g)
-                    <p class="pb-1 pt-2 text-sm font-extrabold text-ink2">{{ __($g['label']) }}</p>
+                    <p class="pb-1 pt-2 text-sm font-extrabold text-ink2">{{ __(\App\Support\Doors::menuWord($g['label'])) }}</p>
                     <ul class="grid grid-cols-2 gap-1.5 pb-2">
                         @foreach ($g['links'] as [$name, $href, $lang])
                             @continue(rtrim($href, '/') === rtrim(\App\Support\KidsHub::url(), '/'))   {{-- D484: it has its tile above --}}

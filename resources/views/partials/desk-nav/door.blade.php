@@ -1,5 +1,5 @@
-{{-- D487: the panel of one door in the computer's header (খেলুন, জানুন ও শিখুন, বানিয়ে ছাপুন, ছোটদের): three or four link
-     groups from App\Support\DoorsMenu, one live item on the right where a real one exists, and "সব দেখুন" to the door's hub.
+{{-- D487: the panel of one door in the computer's header (খেলুন, জানুন ও শিখুন, টুলস ও ছাপার পাতা, ছোটদের জন্য): three or four link
+     groups from App\Support\DoorsMenu, one live item on the right where a real one exists, and the door's own last line (Doors::ALL_LINK) to its hub.
      $doorKey: the door; $doorSub: true when it sits inside the "আরও" panel (#dnav-rest) with the other two.
      A disclosure region, not a menu: plain lists of links. Layout: resources/css/doors.css. --}}
 @php
@@ -34,6 +34,6 @@
                 </a>
             @endif
         </div>
-        <p class="dn-door-all"><a href="{{ $dd['url'] }}" class="inline-flex min-h-11 items-center font-extrabold text-red hover:underline">{{ __('সব দেখুন') }}: {{ __($dd['name']) }} →</a></p>
+        <p class="dn-door-all"><a href="{{ $dd['url'] }}" class="inline-flex min-h-11 items-center font-extrabold text-red hover:underline">{{ __($dd['all']) }} →</a></p>
     </div>
 </section>

@@ -37,7 +37,9 @@
     @media (prefers-reduced-motion: reduce) { .hp-pause { display: none; } }   /* nothing moves, so nothing to pause */
 
     /* the scene: the fan and the book, and each turn's things rising out of the book */
-    .hp-scene { position: absolute; z-index: 1; right: -34px; bottom: 0; height: 190px; width: auto; pointer-events: none; }
+    /* D492: the scene's box is the page's content column (as .hp-in and the header), so the fan never leaves it on a wide screen */
+    .hp-scene-box { position: absolute; z-index: 1; inset: 0; max-width: 1320px; margin-inline: auto; pointer-events: none; }
+    .hp-scene { position: absolute; right: -34px; bottom: 0; height: 190px; width: auto; pointer-events: none; }
     @media (max-width: 359px) { .hp-scene { height: 160px; right: -30px; } }
     .hp-scene .blade { transform-box: view-box; transform-origin: 480px 596px; transform: rotate(var(--a)); }
     .hp-scene .turn { display: none; }

@@ -43,7 +43,7 @@
     // D484 (UX review 2026-12-24): the English doors were three small links at the very end of the bottom line; they are a
     // named line of their own now (as the genres' line), with the coloring pages added
     $printLinks = array_values(array_filter([
-        ['English pages', \App\Support\EnglishMenu::englishHome()],
+        ['English Pages', \App\Support\EnglishMenu::englishHome()],
         ['Free printables', \App\Support\Printables::url()],   // D393: the English printables, for the USA
         ['Kids printables', \App\Support\KidsHub::url()],
         \App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB) ? ['Coloring pages', \App\Support\ColoringPages::url()] : null,

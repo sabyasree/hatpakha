@@ -1,5 +1,5 @@
 {{-- D487 (UX reviews, decision 4): the doors the phone's bottom bar has no tab for, on top of the "আরও" sheet: জানুন ও শিখুন,
-     বানিয়ে ছাপুন, ছোটদের and English. A tile opens its own short list in place (<details>: works without JavaScript, the
+     টুলস ও ছাপার পাতা, ছোটদের জন্য and English. A tile opens its own short list in place (<details>: works without JavaScript, the
      browser says "expanded"; one open at a time where the browser knows name=""); the list ends with the door's hub.
      Links from App\Support\DoorsMenu, so the sheet and the computer's panels never disagree. --}}
 @php
@@ -28,7 +28,7 @@
                         @endforeach
                     </ul>
                 @endforeach
-                <a href="{{ $dt['url'] }}" class="dn-tile-all">{{ __('সব দেখুন') }}: {{ __($dt['name']) }} →</a>
+                <a href="{{ $dt['url'] }}" class="dn-tile-all">{{ __($dt['all']) }} →</a>
             </div>
         </details>
     @endforeach

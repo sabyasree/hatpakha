@@ -1,4 +1,4 @@
-{{-- The computer's "লিখুন ও আড্ডা" panel (board DNav2; D487: the second of the six doors, full width): the phone's লিখুন
+{{-- The computer's "লেখা ও আড্ডা" panel (board DNav2; D487: the second of the six doors, full width): the phone's লিখুন
      sheet (D369) side by side. A returning writer's unfinished draft first, then the red "লেখা পাঠান" card (the account is
      mentioned once, under its button, for guests); beside them the rooms and the writer's pages, the site's own pages
      (the old "আরও" menu held them), and this week's পাঠকের কলম question when one is open. --}}
@@ -15,7 +15,7 @@
     $lkLive = \App\Support\DoorsMenu::liveItem('write');
     $lkDoor = collect(\App\Support\Doors::list())->firstWhere('key', 'write');
     $lkSite = array_merge(
-        [[Url::to('/about-hatpakha'), __('আমাদের কথা')], [Url::to('/hatpakhay-ki-ache'), __('হাতপাখায় কী কী আছে')], [Url::to('/contact-us'), __('সাহায্য ও যোগাযোগ')], [Url::to('/advertise'), __('বিজ্ঞাপন')]],
+        [[Url::to('/about-hatpakha'), __('আমাদের কথা')], [Url::to('/hatpakhay-ki-ache'), __('হাতপাখা ঘুরে দেখুন')], [Url::to('/contact-us'), __('সাহায্য ও যোগাযোগ')], [Url::to('/advertise'), __('বিজ্ঞাপন')]],
         filled(config('services.support.upi')) ? [[Url::to('/pashe-thakun'), __('পাশে থাকুন')]] : [],
     );
 @endphp
@@ -46,8 +46,8 @@
             <a href="{{ Url::to('/kolom') }}" class="block rounded-2xl border-2 border-navy bg-peach-light px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[19px] font-extrabold">{{ __('পাঠকের কলম') }}</span><span class="block text-sm text-navy">{{ __('এ সপ্তাহের বিষয়ে এক মিনিটে, সাইন ইন ছাড়াই') }}</span></a>
         </div>
         <div>
-            <p class="{{ $lkHead }}">{{ __('আড্ডা ও লেখকের ঘর') }}</p>
-            <ul aria-label="{{ __('আড্ডা ও লেখকের ঘর') }}">
+            <p class="{{ $lkHead }}">{{ __('লেখকদের জন্য') }}</p>
+            <ul aria-label="{{ __('লেখকদের জন্য') }}">
                 <li><a href="{{ Url::to('/adda') }}" class="{{ $lkRow }}">{{ __('হাতপাখা আড্ডা') }}</a></li>
                 @if ($lkAcct && $lkAcct['author'] && $lkAcct['author']->published_count > 0)
                     <li><a href="{{ Url::to('/adda/lekhok') }}" class="{{ $lkRow }}">{{ __('লেখকের আড্ডা') }}</a></li>
@@ -57,22 +57,22 @@
                         @if ($lkAcct['act'] > 0)<span class="flex-none rounded-full bg-red px-2 text-sm font-extrabold text-white">{{ \App\Support\Bn::num((string) $lkAcct['act']) }}<span class="sr-only"> {{ __('টি লেখায় সম্পাদকের নতুন কথা') }}</span></span>@endif</a></li>
                 @endif
                 <li><a href="{{ Url::to('/submissions') }}" class="{{ $lkRow }}">{{ __('লেখা পাঠানোর নিয়ম') }}</a></li>
-                <li><a href="{{ \App\Support\WriterPromise::url() }}" class="{{ $lkRow }}">{{ __('লেখকদের কাছে আমাদের কথা') }}</a></li>
+                <li><a href="{{ \App\Support\WriterPromise::url() }}" class="{{ $lkRow }}">{{ __('লেখকদের প্রতি আমাদের বার্তা') }}</a></li>
                 <li><a href="{{ Url::to('/golpo-kobita-likhun') }}" class="{{ $lkRow }}">{{ __('গল্প-কবিতা লিখুন') }}</a></li>
-                <li><a href="{{ \App\Support\WallOfHonour::url() }}" class="{{ $lkRow }}">{{ __('লেখকদের সম্মান-ফলক') }}</a></li>
-                <li><a href="{{ Url::to('/lekhoker-pata') }}" class="{{ $lkRow }}">{{ __('লেখকের নিজের পাতা') }}</a></li>
+                <li><a href="{{ \App\Support\WallOfHonour::url() }}" class="{{ $lkRow }}">{{ __('লেখক সম্মাননা') }}</a></li>
+                <li><a href="{{ Url::to('/lekhoker-pata') }}" class="{{ $lkRow }}">{{ __('লেখকের ব্যক্তিগত পাতা') }}</a></li>
                 <li><a href="{{ Url::to('/bangla-typing') }}" class="{{ $lkRow }}">{{ __('বাংলা টাইপিং') }}</a></li>
                 <li><a href="{{ Url::to('/poribar') }}" class="{{ $lkRow }}">{{ __('পরিবারের হাতপাখা') }}</a></li>
             </ul>
         </div>
         <div>
-            <p class="{{ $lkHead }}">{{ __('হাতপাখা') }}</p>
-            <ul aria-label="{{ __('হাতপাখা') }}">
+            <p class="{{ $lkHead }}">{{ __('হাতপাখা সম্পর্কে') }}</p>
+            <ul aria-label="{{ __('হাতপাখা সম্পর্কে') }}">
                 @foreach ($lkSite as [$lkHref, $lkName])
                     <li><a href="{{ $lkHref }}" class="{{ $lkRow }}">{{ $lkName }}</a></li>
                 @endforeach
                 <li><a href="{{ \App\Support\Tools::url() }}" class="{{ $lkRow }}">{{ __('বাংলা টুলস') }}</a></li>
-                <li data-app-link><a href="{{ Url::to('/app') }}" class="{{ $lkRow }}">{{ __('ফোনে হাতপাখা') }}</a></li>
+                <li data-app-link><a href="{{ Url::to('/app') }}" class="{{ $lkRow }}">{{ __('মোবাইলে হাতপাখা') }}</a></li>
             </ul>
             @guest
                 <p class="mt-2 flex flex-wrap items-center gap-x-1.5 rounded-2xl bg-peach-light px-4"><a href="{{ Url::to('/login') }}" class="inline-flex min-h-11 items-center font-extrabold">{{ __('সাইন ইন') }}</a><span aria-hidden="true">/</span><a href="{{ Url::to('/register') }}" class="inline-flex min-h-11 items-center font-extrabold">{{ __('নতুন অ্যাকাউন্ট') }}</a></p>
@@ -87,6 +87,6 @@
                 <span class="mt-2 block font-bold underline underline-offset-2" aria-hidden="true">{{ __('লিখুন') }} →</span>
             </a>
         @endif
-        <p class="col-span-full -mt-1 border-t-2 border-navy pt-1"><a href="{{ $lkDoor['url'] }}" class="inline-flex min-h-11 items-center font-extrabold text-red hover:underline">{{ __('সব দেখুন') }}: {{ __($lkDoor['name']) }} →</a></p>
+        <p class="col-span-full -mt-1 border-t-2 border-navy pt-1"><a href="{{ $lkDoor['url'] }}" class="inline-flex min-h-11 items-center font-extrabold text-red hover:underline">{{ __($lkDoor['all']) }} →</a></p>
     </div>
 </section>

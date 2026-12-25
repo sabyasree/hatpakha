@@ -44,7 +44,7 @@ class NavigationFlowTest extends TestCase
         $home = $this->get('/')->assertOk()->getContent();
         $this->assertSame(url('/english').'/', EnglishMenu::englishHome(), 'one place says where the English pages are: the English home page (EnglishHomeTest)');
         $this->assertStringNotContainsString('/language/en', $home, 'guests\' public pages stay Bengali, so the switch is not offered there');
-        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(EnglishMenu::englishHome(), '~').'" lang="en"[^>]*>(?:(?!</a>).)*English pages~s', $home), 'in the phone sheet and in the computer\'s panel');
+        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(EnglishMenu::englishHome(), '~').'" lang="en"[^>]*>(?:(?!</a>).)*English Pages~s', $home), 'in the phone sheet and in the computer\'s panel');
 
         // the sign-in page still follows the person's own choice (D169)
         $this->get('/login/')->assertOk()->assertSee('/language/en', false);
