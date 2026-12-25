@@ -1,13 +1,13 @@
 /* D494: চার সারি (Four in a Row). Drop a কড়ি into one of seven columns; it falls to the lowest free place.
    Four of your own in a line, any way, win. Two players on one phone, or the computer at three strengths:
-   it searches the game tree (minimax with alpha-beta cuts), two plies deep at সহজ and as deep as the clock
-   allows at কঠিন. Own look: a navy rack with paper holes, red and peach কড়ি. */
+   it searches the game tree (minimax with alpha-beta cuts): one move ahead and often carelessly at সহজ, as deep
+   as the clock allows at কঠিন. Own look: a navy rack with paper holes, red and peach কড়ি. */
 
 /* ---- the two-player kit. A game file may not share a module with another (each is its own small chunk), so these
    lines are the same in every game of the দু'জনে shelf: the two name chips with the running tally, the choice
    "with the computer / two players", a new-game button, arrow keys over the board, and the end of a game. ---- */
 const KIT_CSS = `
-.dv { display: grid; gap: .55rem; max-width: 26rem; margin-inline: auto; }
+.dv { display: grid; gap: .5rem; max-width: 26rem; margin-inline: auto; }
 .dv-who { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
 .dv-chip { display: flex; align-items: center; gap: .4rem; min-width: 0; border: 2px solid rgba(255,255,255,.28); border-radius: .9rem; padding: .3rem .5rem; line-height: 1.2; transition: transform .15s; }
 .dv-who.is-many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
@@ -30,6 +30,7 @@ const KIT_CSS = `
 .dv-body button { -webkit-tap-highlight-color: transparent; }
 .dv-pop { animation: hp-arc-pop .28s ease-out; }
 .dv-shake { animation: hp-arc-shake .25s; }
+@media (max-width: 359px) { .dv-chip { gap: .25rem; padding: .25rem .3rem; } .dv-chip b { font-size: .8rem; } .dv-chip small { font-size: .72rem; } .dv-chip em { font-size: 1.1rem; } .dv-pc { width: 1.15rem; height: 1.15rem; } .dv-opts .hp-arc-k, .dv-foot .hp-arc-k { padding: 0 .55rem; font-size: .88rem; } }
 @media (prefers-reduced-motion: reduce) { .dv * { animation: none !important; transition: none !important; } }
 `;
 const versus = (stage, ctx, o) => {
@@ -128,7 +129,7 @@ const versus = (stage, ctx, o) => {
    The first moves are searched a few milliseconds at a time between frames, so the page never hangs.
    G.moves(s) → the legal moves of the side to move (s.t: 0 or 1; never empty while the game goes on),
    G.play(s, m) → the next position, G.end(s) → null while it goes on, else the result for side 0 (±1e6, 0 a draw),
-   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move }. ---- */
+   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move, blind: chance of a move made without looking }. ---- */
 const think = (G, s, lv, later, done) => {
     const moves = G.moves(s), sign = s.t ? -1 : 1, t0 = performance.now(), stop = t0 + (lv.ms || 400);
     let n = 0;
@@ -146,10 +147,13 @@ const think = (G, s, lv, later, done) => {
         best = best || order;
         const top = best[0].v;
         let from = best.filter((x) => x.v === top);
-        // a loose move now and then at the lower levels: never when a win is in hand, never one that loses at once
-        if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
+        // সহজ plays some moves without looking at all (lv.blind): it may miss its own win or leave yours open, so a
+        // beginner can see the slip and use it. A loose move (lv.slip) is milder: never when a win is in hand, never
+        // one that loses at once.
+        if (lv.blind && Math.random() < lv.blind) from = best;
+        else if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
         const m = from[Math.floor(Math.random() * from.length)].m;
-        later(() => done(m), Math.max(0, 450 - (performance.now() - t0)));
+        later(() => done(m), Math.max(0, (lv.wait ?? 450) - (performance.now() - t0)));
     };
     const step = () => {
         const t1 = performance.now();
@@ -165,12 +169,35 @@ const think = (G, s, lv, later, done) => {
         } catch (e) { if (e !== 0) throw e; return pick(); }
         later(step, 0);
     };
-    if (moves.length < 2) return later(() => done(moves[0]), 450);
+    if (moves.length < 2) return later(() => done(moves[0]), lv.wait ?? 450);
     later(step, 0);
 };
 
 
+/* the rules, apart from the page (a test plays them): seven columns, six rows, four in a line */
+const charSariRules = () => {
+    const C = 7, R = 6;
+    const lines = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        const er = r + dr * 3, ec = c + dc * 3;
+        if (er < R && ec >= 0 && ec < C) lines.push([0, 1, 2, 3].map((k) => (r + dr * k) * C + c + dc * k));
+    }
+    const through = Array.from({ length: R * C }, (_, i) => lines.filter((l) => l.includes(i)));
+    const W = [0, 1, 5, 30, 0], ORDER = [3, 2, 4, 1, 5, 0, 6];
+    const G = {
+        moves: (s) => ORDER.filter((c) => s.h[c] < R),
+        play: (s, c) => { const b = s.b.slice(), h = s.h.slice(), i = (R - 1 - h[c]) * C + c; b[i] = s.t; h[c]++; return { b, h, t: 1 - s.t, n: s.n + 1, l: i }; },
+        end: (s) => { if (s.l < 0) return null; const a = s.b[s.l]; for (const l of through[s.l]) if (s.b[l[0]] === a && s.b[l[1]] === a && s.b[l[2]] === a && s.b[l[3]] === a) return a ? -1e6 : 1e6; return s.n === R * C ? 0 : null; },
+        val: (s) => { let x = 0; for (const l of lines) { let a = 0, b = 0; for (const i of l) { const q = s.b[i]; if (q === 0) a++; else if (q === 1) b++; } if (!b) x += W[a]; else if (!a) x -= W[b]; } for (let r = 0; r < R; r++) { const q = s.b[r * C + 3]; if (q === 0) x += 3; else if (q === 1) x -= 3; } return x; },
+    };
+    G.start = (t) => ({ b: new Int8Array(R * C).fill(-1), h: new Int8Array(C), t, n: 0, l: -1 });
+    return { lines, through, G };
+};
+/* সহজ looks one move ahead and plays two moves in five without looking: it misses a block often enough for a beginner to win */
+const CHAR_SARI_LV = { sohoj: { d: 1, blind: .6 }, majhari: { d: 3, slip: .12 }, kothin: { d: 9, ms: 800 } };
+
 hpArcade.mount('char-sari', {
+    lab: { rules: () => charSariRules().G, levels: CHAR_SARI_LV, think },
     init(stage, ctx) {
         return versus(stage, ctx, {
             css: `
@@ -196,21 +223,8 @@ hpArcade.mount('char-sari', {
             play(v) {
                 const { el } = v, C = 7, R = 6, d = ctx.digits;
                 v.pair('লাল', 'dv-a', 'সোনালি', 'dv-b');
-                const lines = [];
-                for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-                    const er = r + dr * 3, ec = c + dc * 3;
-                    if (er < R && ec >= 0 && ec < C) lines.push([0, 1, 2, 3].map((k) => (r + dr * k) * C + c + dc * k));
-                }
-                const through = Array.from({ length: R * C }, (_, i) => lines.filter((l) => l.includes(i)));
-                const W = [0, 1, 5, 30, 0], ORDER = [3, 2, 4, 1, 5, 0, 6];
-                const G = {
-                    moves: (s) => ORDER.filter((c) => s.h[c] < R),
-                    play: (s, c) => { const b = s.b.slice(), h = s.h.slice(), i = (R - 1 - h[c]) * C + c; b[i] = s.t; h[c]++; return { b, h, t: 1 - s.t, n: s.n + 1, l: i }; },
-                    end: (s) => { if (s.l < 0) return null; const a = s.b[s.l]; for (const l of through[s.l]) if (s.b[l[0]] === a && s.b[l[1]] === a && s.b[l[2]] === a && s.b[l[3]] === a) return a ? -1e6 : 1e6; return s.n === R * C ? 0 : null; },
-                    val: (s) => { let x = 0; for (const l of lines) { let a = 0, b = 0; for (const i of l) { const q = s.b[i]; if (q === 0) a++; else if (q === 1) b++; } if (!b) x += W[a]; else if (!a) x -= W[b]; } for (let r = 0; r < R; r++) { const q = s.b[r * C + 3]; if (q === 0) x += 3; else if (q === 1) x -= 3; } return x; },
-                };
-                const LV = { sohoj: { d: 2, slip: .3 }, majhari: { d: 4, slip: .04 }, kothin: { d: 9, ms: 800 } };
-                let s = { b: new Int8Array(R * C).fill(-1), h: new Int8Array(C), t: v.first(), n: 0, l: -1 }, busy = false, over = false;
+                const { lines, through, G } = charSariRules(), LV = CHAR_SARI_LV;
+                let s = G.start(v.first()), busy = false, over = false;
                 const arrows = [...Array(C).keys()].map(() => el('i'));
                 const holes = [...Array(R * C).keys()].map(() => el('i'));
                 const cols = [...Array(C).keys()].map((c) => el('button', { type: 'button', 'aria-label': 'খাড়া সারি ' + d(c + 1), onclick: () => tap(c) }));

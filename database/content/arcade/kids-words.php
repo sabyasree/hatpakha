@@ -7,8 +7,10 @@
  *
  *  letters: the alphabet list (bornomala.php) with each letter's picture word, and its sound from the বাংলা শিখি course.
  *  numbers: এক … দশ from the বাংলা শিখি word groups.
- *  colours: only colours of the logo (docs/DESIGN.md), named with words from the বাংলা শিখি groups (লাল, নীল, সাদা)
- *           and the word-game list (গোলাপি, সোনালি). The Roman reading is given only where a list gives it.
+ *  colours: only colours of the logo (docs/DESIGN.md), each called by the plain name a child would give it: লাল, নীল,
+ *           সাদা, কালো (the logo's navy, the site's black) from the বাংলা শিখি groups and গোলাপি from the word-game
+ *           list. The logo's peach is not used: it is no colour a child can name (it was wrongly called সোনালি).
+ *           The Roman reading is given only where a list gives it.
  *  shapes:  names from the one-word and বাংলা শিখি lists; two are two listed words put together.
  */
 $content = dirname(__DIR__);
@@ -24,11 +26,15 @@ foreach ($learn as $lesson) {
 }
 
 // signs that cannot stand alone as a tile (ং ঃ ঁ) are left to the alphabet page
+// where the alphabet page's word is not one a small child meets (its "যাদুকর" is also an older spelling of জাদুকর,
+// which no longer begins with য), the game shows another word of the বাংলা শিখি lists that begins with the letter
+$everyday = ['য' => ['যন্ত্র', 'machine']];
 $letters = [];
 foreach (require $content.'/bornomala.php' as [$letter, $word, $english]) {
     if (in_array($letter, ['ং', 'ঃ', 'ঁ'], true)) {
         continue;
     }
+    [$word, $english] = $everyday[$letter] ?? [$word, $english];
     $letters[] = [$letter, $word, $english, (string) ($course['sounds'][$letter] ?? '')];
 }
 
@@ -42,13 +48,13 @@ foreach ($groups['রং'] ?? [] as [$word, $roman, $english]) {
     $byWord[$word] = [$roman, $english];
 }
 $colours = [];
-foreach ([['lal', 'লাল', 'red'], ['nil', 'নীল', 'blue'], ['shada', 'সাদা', 'white'], ['golapi', 'গোলাপি', 'pink'], ['sonali', 'সোনালি', 'golden']] as [$id, $word, $english]) {
+foreach ([['lal', 'লাল', 'red'], ['nil', 'নীল', 'blue'], ['shada', 'সাদা', 'white'], ['golapi', 'গোলাপি', 'pink'], ['kalo', 'কালো', 'black']] as [$id, $word, $english]) {
     $colours[] = [$id, $word, $byWord[$word][1] ?? $english, $byWord[$word][0] ?? ''];
 }
 
 $shapes = [
     'circle' => ['বৃত্ত', 'circle'], 'triangle' => ['ত্রিভুজ', 'triangle'], 'square' => ['বর্গ', 'square'], 'rectangle' => ['আয়তক্ষেত্র', 'rectangle'],
-    'star' => ['তারা', 'star'], 'heart' => ['হৃদয়', 'heart'], 'moon' => ['চাঁদ', 'crescent moon'],
+    'star' => ['তারা', 'star'], 'egg' => ['ডিম', 'egg shape'], 'moon' => ['চাঁদ', 'crescent moon'],
     'half' => ['অর্ধেক বৃত্ত', 'half circle'], 'plus' => ['যোগ চিহ্ন', 'plus sign'], 'arrow' => ['তীর', 'arrow'],
 ];
 

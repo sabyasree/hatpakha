@@ -1,7 +1,9 @@
-/* D494: রং চেনো (Know the Colours), for ages 3 to 6. Two kinds of question take turns: a colour is named and the child
-   taps that paint (the picture is then painted with it); or a painted picture is shown and the child taps the colour's
-   name. Five colours, all from the logo: লাল, নীল, সাদা, গোলাপি, সোনালি. Three choices at first, then all five.
-   No clock, nothing to lose. The colour words are the site's own (database/arcade/rong-cheno.php). */
+/* D494: রং চেনো (Know the Colours), for ages 3 to 6. Three kinds of question take turns: a colour is named and the
+   child taps that paint (the picture is then painted with it and kept on a small shelf); a painted picture is shown
+   and the child taps the colour's name; or the same picture stands in several colours and the child taps the one
+   that was named. Five colours, all from the logo and each called by its plain name: লাল, নীল, সাদা, গোলাপি, কালো.
+   Three choices at first, then more. No clock, nothing to lose. The colour words are the site's own
+   (database/arcade/rong-cheno.php). */
 
 /* The children's kit (copied into each of the eight ছোটদের games; a game file must stand alone): a round of a few
    small questions, a row of stars, gentle praise, no clock, no way to lose. A wrong tap only dims that choice.
@@ -38,19 +40,23 @@ const kidsKit = (stage, ctx, o) => {
         .kd-art * { fill: #fff; stroke: #13212C; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
         .kd-art .r { fill: #CB1B32; } .kd-art .p { fill: #F08D90; } .kd-art .g { fill: #EFC08D; } .kd-art .l { fill: #FBEBD8; } .kd-art .o { fill: #E39A6A; }
         .kd-art .s { fill: #2DAAE2; } .kd-art .k { fill: #7CCBEE; } .kd-art .t { fill: #DDF1FA; } .kd-art .n { fill: #13212C; } .kd-art .x { fill: none; }
-        .kd-art .z { fill: none; stroke-width: 17; } .kd-art .y { fill: none; stroke: #F08D90; stroke-width: 11; }
+        .kd-art .z { fill: none; stroke-width: 17; } .kd-art .y { fill: none; stroke: #F08D90; stroke-width: 11; } .kd-art .v { fill: none; stroke: #E39A6A; stroke-width: 11; }
         .kd-art.is-sh * { fill: #13212C; stroke: #13212C; }
-        .kd-art.is-sh .x, .kd-art.is-sh .z, .kd-art.is-sh .y { fill: none; }
+        .kd-art.is-sh .x, .kd-art.is-sh .z, .kd-art.is-sh .y, .kd-art.is-sh .v { fill: none; }
+        .kd-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+        .kd-shelf:empty { display: none; }
+        .kd-shelf > * { width: 2.7rem; height: 2.7rem; border: 2px solid var(--color-peach); border-radius: .7rem; background: var(--color-paper); padding: .2rem; }
         @media (prefers-reduced-motion: reduce) { .kd-o { transition: none; } }
     ` + (o.css || ''));
     const PRAISE = [['বাহ্!', 'Yes!'], ['খুব ভালো!', 'Well done!'], ['ঠিক!', 'That is right!'], ['দারুণ!', 'Lovely!'], ['সাবাশ!', 'Bravo!']];
     const dots = el('ol', { class: 'kd-dots', 'aria-hidden': 'true' }, [...Array(o.n)].map(() => el('li', { text: '★' })));
     const lang = el('button', { type: 'button', class: 'kd-lang', onclick: () => { en = !en; ctx.store.set('en', en); ctx.sound('tap'); draw(); } });
     const ask = el('p', { class: 'kd-ask' }), body = el('div', { class: 'kd-body' }), say = el('p', { class: 'kd-say', role: 'status' });
-    stage.append(el('div', { class: 'kd' }, [el('div', { class: 'kd-top' }, [dots, ctx.lang === 'en' ? null : lang]), ask, body, say]));
+    const shelf = el('div', { class: 'kd-shelf', 'aria-hidden': 'true' });        // what the child has made this round stays here
+    stage.append(el('div', { class: 'kd' }, [el('div', { class: 'kd-top' }, [dots, ctx.lang === 'en' ? null : lang]), ask, body, say, shelf]));
 
     const q = {
-        el, rnd, tr, body, num: (n) => ctx.digits(n),
+        el, rnd, tr, body, shelf, num: (n) => ctx.digits(n),
         get en() { return en; }, get busy() { return busy; },
         /* a drawing by its name, as an <svg>; cls 'is-sh' makes it a shadow */
         art: (shapes, cls = '') => el('svg', { viewBox: '0 0 100 100', class: 'kd-art ' + cls, 'aria-hidden': 'true', html: shapes.split('|').map((part) => {
@@ -60,6 +66,9 @@ const kidsKit = (stage, ctx, o) => {
             return `<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
         }).join('') }),
         put: (...nodes) => body.append(...nodes.filter(Boolean)),
+        /* new children for a node; an empty place in the list (null) is left out, never printed as the word "null" */
+        fill: (node, kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false)),
+        keep: (node) => shelf.append(node),
         say: (text) => { say.textContent = text; },
         keys: (list) => { keys = list; },
         miss: () => { tries++; },
@@ -135,9 +144,10 @@ const ART = {
 };
 
 const rongCheno = (steps) => (stage, ctx) => {
-    const HEX = { lal: '#CB1B32', nil: '#2DAAE2', shada: '#FFFFFF', golapi: '#F08D90', sonali: '#EFC08D' };
+    const HEX = { lal: '#CB1B32', nil: '#2DAAE2', shada: '#FFFFFF', golapi: '#F08D90', kalo: '#13212C' };
     const C = ctx.data.colours.filter((c) => HEX[c[0]]), K = Object.keys(ART);
     const bag = ctx.bag('c', C.length), pic = ctx.bag('p', K.length);
+    const KINDS = ['paint', 'name', 'find'];
     return kidsKit(stage, ctx, {
         n: steps, steps,
         more: ['পরের বার অন্য ছবি রাঙাবে।', 'Next time there are other pictures to paint.'],
@@ -145,42 +155,52 @@ const rongCheno = (steps) => (stage, ctx) => {
             .rc-show { background: var(--color-sky-tint); }
             .rc-show .m { fill: var(--m, transparent); transition: fill .3s; }
             .rc-show.is-blank .m { stroke-dasharray: 5 5; }
-            .rc-pots { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; }
-            .rc-pot { width: 4.4rem; height: 4.4rem; border: 4px solid #fff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: 0 4px 0 rgba(255,255,255,.35); cursor: pointer; transition: transform .12s; }
+            .rc-show.is-kalo .x { stroke: #fff; }
+            .rc-pots { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; border-radius: 1.2rem; background: var(--color-paper); padding: .7rem .5rem; }
+            .rc-pot { width: 4.2rem; height: 4.2rem; border: 3px solid var(--color-navy); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: 0 4px 0 var(--color-peach); cursor: pointer; transition: transform .12s; }
             .rc-pot:active { transform: scale(.9); }
             .rc-pot.is-no { opacity: .3; box-shadow: none; }
-            .rc-pot.is-yes { outline: 4px solid var(--color-peach); outline-offset: 3px; }
+            .rc-pot.is-yes { outline: 4px solid var(--color-red); outline-offset: 3px; }
             .rc-word { font-family: var(--font-serif); font-size: 2.4rem; font-weight: 700; line-height: 1.2; text-align: center; color: var(--color-peach); }
             .rc-word small { display: block; font-family: var(--font-sans); font-size: .9rem; font-weight: 600; color: var(--color-peach-light); }
+            .kd-o.rc-pic { background: var(--color-sky-tint); }
+            .kd-shelf .rc-show { box-shadow: none; }
             @media (prefers-reduced-motion: reduce) { .rc-pot, .rc-show .m { transition: none; } }
         `,
         make(i, q) {
-            const c = C[bag()], n = i / steps < .5 ? 3 : C.length;
+            const c = C[bag()], kind = KINDS[i % 3], n = i / steps < .5 ? 3 : kind === 'find' ? 4 : C.length;
             const others = q.rnd.shuffle(C.filter((x) => x !== c)).slice(0, n - 1);
-            return { c, key: K[pic()], paint: i % 2 === 0, opts: q.rnd.shuffle([c, ...others]), no: [], done: false };
+            return { c, key: K[pic()], kind, opts: q.rnd.shuffle([c, ...others]), no: [], done: false };
         },
         draw(d, q) {
-            const [id, word, english, roman] = d.c, note = word + (q.en ? ' · ' + english : '');
-            const show = q.el('div', { class: 'kd-tile kd-show rc-show' + (d.paint && !d.done ? ' is-blank' : ''), role: 'img', 'aria-label': q.tr('একটা ছবি', 'A picture'), style: d.paint && !d.done ? null : '--m:' + HEX[id] }, [q.art(ART[d.key])]);
+            const [id, word, english, roman] = d.c, note = word + (q.en ? ' · ' + english : ''), paint = d.kind === 'paint', find = d.kind === 'find';
+            const painted = (c, cls) => q.el('div', { class: cls + ' rc-show' + (c ? ' is-' + c[0] : ' is-blank'), style: c ? '--m:' + HEX[c[0]] : null }, [q.art(ART[d.key])]);
+            const show = find ? null : painted(paint && !d.done ? null : d.c, 'kd-tile kd-show');
+            if (show) { show.setAttribute('role', 'img'); show.setAttribute('aria-label', q.tr('একটা ছবি', 'A picture')); }
             const tap = (x, i) => (e) => {
                 if (q.busy) return;
                 if (x !== d.c) { d.no.push(i); return q.wrong(e.currentTarget); }
                 d.done = true;
-                show.classList.remove('is-blank'); show.style.setProperty('--m', HEX[id]);
-                if (!ctx.reduced) show.classList.add('hp-arc-pop');
+                if (show) { show.classList.remove('is-blank'); show.classList.add('is-' + id); show.style.setProperty('--m', HEX[id]); if (!ctx.reduced) show.classList.add('hp-arc-pop'); }
+                if (paint) q.keep(painted(d.c, ''));                  // the painted picture goes on the shelf
                 q.right(e.currentTarget, note);
             };
-            const buttons = d.opts.map((x, i) => (d.paint
-                ? q.el('button', { type: 'button', class: 'rc-pot' + (d.no.includes(i) ? ' is-no' : d.done && x === d.c ? ' is-yes' : ''), style: 'background:' + HEX[x[0]], disabled: d.no.includes(i), 'aria-label': q.tr('রং ' + q.num(i + 1), 'Paint ' + (i + 1)), onclick: tap(x, i) })
-                : q.el('button', { type: 'button', class: 'kd-tile kd-o' + (d.no.includes(i) ? ' is-no' : d.done && x === d.c ? ' is-yes' : ''), lang: 'bn', disabled: d.no.includes(i), onclick: tap(x, i) }, [q.el('span', { text: x[1] }), q.en && x[3] ? q.el('small', { text: x[3] }) : null])));
+            const state = (x, i) => (d.no.includes(i) ? ' is-no' : d.done && x === d.c ? ' is-yes' : '');
+            const buttons = d.opts.map((x, i) => (paint
+                ? q.el('button', { type: 'button', class: 'rc-pot' + state(x, i), style: 'background:' + HEX[x[0]], disabled: d.no.includes(i), 'aria-label': q.tr('রং ' + q.num(i + 1), 'Paint ' + (i + 1)), onclick: tap(x, i) })
+                : find
+                    ? q.el('button', { type: 'button', class: 'kd-tile kd-o is-art rc-pic rc-show is-' + x[0] + state(x, i), style: '--m:' + HEX[x[0]], disabled: d.no.includes(i), 'aria-label': q.tr('ছবি ' + q.num(i + 1), 'Picture ' + (i + 1)), onclick: tap(x, i) }, [q.art(ART[d.key])])
+                    : q.el('button', { type: 'button', class: 'kd-tile kd-o' + state(x, i), lang: 'bn', disabled: d.no.includes(i), onclick: tap(x, i) }, [q.el('span', { text: x[1] }), q.en && x[3] ? q.el('small', { text: x[3] }) : null])));
             q.keys(buttons);
             q.put(
-                d.paint ? q.el('p', { class: 'rc-word', lang: 'bn' }, [q.el('span', { text: word }), q.en && roman ? q.el('small', { text: roman }) : null]) : null,
-                show, d.paint ? q.speak(word) : null,
-                q.el('div', { class: d.paint ? 'rc-pots' : 'kd-opts' + (d.opts.length === 3 ? ' is-3' : '') }, buttons),
+                paint || find ? q.el('p', { class: 'rc-word', lang: 'bn' }, [q.el('span', { text: word }), q.en && roman ? q.el('small', { text: roman }) : null]) : null,
+                show, paint || find ? q.speak(word) : null,
+                q.el('div', { class: paint ? 'rc-pots' : 'kd-opts' + (d.opts.length === 3 ? ' is-3' : '') }, buttons),
             );
-            return d.paint ? ['কোনটা ' + word + ' রং? টোকা দিয়ে ছবিটা রাঙাও', 'Which paint is this colour? Tap it to paint the picture'] : ['ছবিটা কী রঙের? নামে টোকা দাও', 'What colour is the picture? Tap its name'];
+            return paint ? ['কোনটা ' + word + ' রং? টোকা দিয়ে ছবিটা রাঙাও', 'Which paint is this colour? Tap it to paint the picture']
+                : find ? ['কোন ছবিটা ' + word + '? টোকা দাও', 'Which picture has this colour? Tap it']
+                    : ['ছবিটা কী রঙের? নামে টোকা দাও', 'What colour is the picture? Tap its name'];
         },
     });
 };
-hpArcade.mount('rong-cheno', { init: rongCheno(8), short: rongCheno(5) });
+hpArcade.mount('rong-cheno', { init: rongCheno(9), short: rongCheno(6) });

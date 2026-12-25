@@ -3,14 +3,16 @@
    starts empty. Rules used (the commonly recorded ones): a piece moves one step along a line, in any direction, to
    an empty point; it captures by jumping over a neighbouring enemy piece along a line to the empty point behind;
    one piece may go on jumping in the same turn and may stop when it likes; capturing is not compulsory. The side
-   that loses every piece, or cannot move, has lost. Our own addition, said on the page: sixty moves in a row
-   without a capture end the game level. The computer searches the game tree (minimax, alpha-beta). */
+   that loses every piece, or cannot move, has lost. Our own addition, said on the page: each side has a fixed
+   number of moves (40; 25 on the small board); when they are used up the side with MORE pieces left wins, and
+   only an equal count is level. A second, quicker board: the five-by-five square alone with twelve pieces a side.
+   The computer searches the game tree (minimax, alpha-beta). */
 
 /* ---- the two-player kit. A game file may not share a module with another (each is its own small chunk), so these
    lines are the same in every game of the দু'জনে shelf: the two name chips with the running tally, the choice
    "with the computer / two players", a new-game button, arrow keys over the board, and the end of a game. ---- */
 const KIT_CSS = `
-.dv { display: grid; gap: .55rem; max-width: 26rem; margin-inline: auto; }
+.dv { display: grid; gap: .5rem; max-width: 26rem; margin-inline: auto; }
 .dv-who { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
 .dv-chip { display: flex; align-items: center; gap: .4rem; min-width: 0; border: 2px solid rgba(255,255,255,.28); border-radius: .9rem; padding: .3rem .5rem; line-height: 1.2; transition: transform .15s; }
 .dv-who.is-many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
@@ -33,6 +35,7 @@ const KIT_CSS = `
 .dv-body button { -webkit-tap-highlight-color: transparent; }
 .dv-pop { animation: hp-arc-pop .28s ease-out; }
 .dv-shake { animation: hp-arc-shake .25s; }
+@media (max-width: 359px) { .dv-chip { gap: .25rem; padding: .25rem .3rem; } .dv-chip b { font-size: .8rem; } .dv-chip small { font-size: .72rem; } .dv-chip em { font-size: 1.1rem; } .dv-pc { width: 1.15rem; height: 1.15rem; } .dv-opts .hp-arc-k, .dv-foot .hp-arc-k { padding: 0 .55rem; font-size: .88rem; } }
 @media (prefers-reduced-motion: reduce) { .dv * { animation: none !important; transition: none !important; } }
 `;
 const versus = (stage, ctx, o) => {
@@ -131,7 +134,7 @@ const versus = (stage, ctx, o) => {
    The first moves are searched a few milliseconds at a time between frames, so the page never hangs.
    G.moves(s) → the legal moves of the side to move (s.t: 0 or 1; never empty while the game goes on),
    G.play(s, m) → the next position, G.end(s) → null while it goes on, else the result for side 0 (±1e6, 0 a draw),
-   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move }. ---- */
+   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move, blind: chance of a move made without looking }. ---- */
 const think = (G, s, lv, later, done) => {
     const moves = G.moves(s), sign = s.t ? -1 : 1, t0 = performance.now(), stop = t0 + (lv.ms || 400);
     let n = 0;
@@ -149,10 +152,13 @@ const think = (G, s, lv, later, done) => {
         best = best || order;
         const top = best[0].v;
         let from = best.filter((x) => x.v === top);
-        // a loose move now and then at the lower levels: never when a win is in hand, never one that loses at once
-        if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
+        // সহজ plays some moves without looking at all (lv.blind): it may miss its own win or leave yours open, so a
+        // beginner can see the slip and use it. A loose move (lv.slip) is milder: never when a win is in hand, never
+        // one that loses at once.
+        if (lv.blind && Math.random() < lv.blind) from = best;
+        else if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
         const m = from[Math.floor(Math.random() * from.length)].m;
-        later(() => done(m), Math.max(0, 450 - (performance.now() - t0)));
+        later(() => done(m), Math.max(0, (lv.wait ?? 450) - (performance.now() - t0)));
     };
     const step = () => {
         const t1 = performance.now();
@@ -168,7 +174,7 @@ const think = (G, s, lv, later, done) => {
         } catch (e) { if (e !== 0) throw e; return pick(); }
         later(step, 0);
     };
-    if (moves.length < 2) return later(() => done(moves[0]), 450);
+    if (moves.length < 2) return later(() => done(moves[0]), lv.wait ?? 450);
     later(step, 0);
 };
 
@@ -231,99 +237,144 @@ const hopper = (v, ctx, G, s, LV, cells, paint, stop) => {
 };
 
 
+/* the rules, apart from the page (a test plays them). small = the 5 × 5 square alone, twelve pieces a side */
+const sholoGutiRules = (small) => {
+    const pts = [], id = {}, H = small ? 5 : 9, Y0 = small ? 0 : 2, MID = Y0 + 2;
+    const add = (x, y) => { id[x + ',' + y] = pts.length; pts.push([x, y]); };
+    if (!small) { [0, 2, 4].forEach((x) => add(x, 0)); [1, 2, 3].forEach((x) => add(x, 1)); }
+    for (let y = Y0; y <= Y0 + 4; y++) for (let x = 0; x <= 4; x++) add(x, y);
+    if (!small) { [1, 2, 3].forEach((x) => add(x, 7)); [0, 2, 4].forEach((x) => add(x, 8)); }
+    const N = pts.length, adj = pts.map(() => []), lines = [];
+    const link = (x1, y1, x2, y2) => { const a = id[x1 + ',' + y1], b = id[x2 + ',' + y2]; if (a === undefined || b === undefined || adj[a].includes(b)) return; adj[a].push(b); adj[b].push(a); lines.push([x1, y1, x2, y2]); };
+    for (let y = Y0; y <= Y0 + 4; y++) for (let x = 0; x <= 4; x++) {
+        if (x < 4) link(x, y, x + 1, y);
+        if (y < Y0 + 4) link(x, y, x, y + 1);
+        if ((x + y) % 2 === 0 && y < Y0 + 4) { if (x < 4) link(x, y, x + 1, y + 1); if (x > 0) link(x, y, x - 1, y + 1); }
+    }
+    if (!small) for (const f of [(y) => y, (y) => 8 - y]) {
+        link(0, f(0), 2, f(0)); link(2, f(0), 4, f(0)); link(1, f(1), 2, f(1)); link(2, f(1), 3, f(1));
+        link(0, f(0), 1, f(1)); link(1, f(1), 2, f(2)); link(2, f(0), 2, f(1)); link(2, f(1), 2, f(2)); link(4, f(0), 3, f(1)); link(3, f(1), 2, f(2));
+    }
+    // a jump: over a neighbour to the next point straight on along the same line
+    const jumps = pts.map(([x, y], a) => adj[a].map((o) => [o, id[(2 * pts[o][0] - x) + ',' + (2 * pts[o][1] - y)]]).filter(([o, l]) => l !== undefined && adj[o].includes(l)));
+    const midOf = {};
+    jumps.forEach((js, a) => js.forEach(([o, l]) => { midOf[a * 64 + l] = o; }));
+    const CAP = small ? 50 : 80;                        // moves of both sides together
+    const G = {
+        E: -1, pts, lines, H, N, CAP, each: CAP / 2,
+        start(t) {
+            const b = new Int8Array(N).fill(-1);
+            pts.forEach(([x, y], i) => { if (y < MID) b[i] = 1; else if (y > MID) b[i] = 0; else if (small && x !== 2) b[i] = x < 2 ? 1 : 0; });
+            const n = small ? 12 : 16;
+            return { b, c: [n, n], t, n: 0, hot: false };
+        },
+        mid: (a, b) => (adj[a].includes(b) ? -1 : midOf[a * 64 + b] ?? -1),
+        mine: (s, i) => s.b[i] === s.t,
+        moves(s) {
+            if (s.m) return s.m;
+            const b = s.b, me = s.t, caps = [], steps = [];
+            const chain = (f, cur, path, taken) => {
+                if (path.length > 7) return;
+                for (const [o, l] of jumps[cur]) {
+                    if (b[o] !== 1 - me || taken.includes(o) || (b[l] !== -1 && l !== f)) continue;
+                    const p = [...path, l], x = [...taken, o];
+                    caps.push({ f, p, x });
+                    chain(f, l, p, x);
+                }
+            };
+            for (let i = 0; i < N; i++) if (b[i] === me) { chain(i, i, [], []); for (const n of adj[i]) if (b[n] === -1) steps.push({ f: i, p: [n], x: [] }); }
+            caps.sort((m, n) => n.x.length - m.x.length);
+            return (s.m = [...caps, ...steps]);
+        },
+        play(s, m) {
+            const b = s.b.slice(), c = s.c.slice();
+            b[m.f] = -1; for (const o of m.x) { b[o] = -1; c[1 - s.t]--; } b[m.p[m.p.length - 1]] = s.t;
+            return { b, c, t: 1 - s.t, n: s.n + 1, hot: m.x.length > 0 };
+        },
+        /* null while the game goes on; else > 0 the first side has won, < 0 the second, 0 level.
+           No pieces or no move: lost. The moves used up: the side with more pieces wins; only equal counts are level. */
+        end(s) {
+            if (!s.c[s.t] || !G.moves(s).length) return s.t ? 1e6 : -1e6;
+            if (s.n < CAP) return null;
+            return s.c[0] > s.c[1] ? 1e6 : s.c[0] < s.c[1] ? -1e6 : 0;
+        },
+        hot: (s) => s.hot,
+        val(s) { let x = (s.c[0] - s.c[1]) * 100; for (let i = 0; i < N; i++) { const q = s.b[i]; if (q < 0) continue; const w = 4 - Math.abs(pts[i][0] - 2) - Math.abs(pts[i][1] - MID) / 2; x += q ? -w : w; } return x; },
+    };
+    return G;
+};
+/* সহজ looks one move ahead and makes about half its moves without looking (it leaves pieces to be taken) */
+const SHOLO_LV = { sohoj: { d: 1, blind: .4 }, majhari: { d: 2, slip: .12 }, kothin: { d: 6, ms: 900 } };
+
 hpArcade.mount('sholo-guti', {
+    lab: { rules: sholoGutiRules, levels: SHOLO_LV, think },
     init(stage, ctx) {
         return versus(stage, ctx, {
             css: `
-.sg { position: relative; margin-inline: auto; width: min(100%, 16.2rem); aspect-ratio: 5 / 9; }
+.sg-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 4.6rem; align-items: center; gap: .4rem; }
+.sg { position: relative; margin-inline: auto; width: min(100%, 15rem); aspect-ratio: 5 / 9; }
+.sg.is-small { width: min(100%, 15.5rem); aspect-ratio: 1; }
 .sg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sg line { stroke: var(--color-peach); stroke-width: .05; stroke-linecap: round; }
-.sg button { position: absolute; width: 17.5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 99px; }
-.sg button::before { content: ''; position: absolute; inset: 34%; border-radius: 99px; background: var(--color-peach); }
-.sg button.is-0::before, .sg button.is-1::before { inset: 7%; border: 2px solid #fff; }
+.sg button { position: absolute; width: 20%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 99px; }
+.sg button::before { content: ''; position: absolute; inset: 36%; border-radius: 99px; background: var(--color-peach); }
+.sg button.is-0::before, .sg button.is-1::before { inset: 11%; border: 2px solid #fff; }
 .sg button.is-0::before { background: var(--color-red); }
 .sg button.is-1::before { background: radial-gradient(circle, var(--color-navy) 0 26%, var(--color-peach) 29%); }
 .sg button.is-can::before { box-shadow: 0 0 0 2px var(--color-navy), 0 0 0 4px rgba(255,255,255,.55); }
 .sg button.is-sel::before { box-shadow: 0 0 0 3px var(--color-navy), 0 0 0 6px var(--color-sky-light); transform: scale(1.08); }
-.sg button.is-to::before { inset: 22%; border: 3px dashed #fff; background: var(--color-sky-deep); }
-.sg button.is-from::after { content: ''; position: absolute; inset: 14%; border: 2px dashed rgba(255,255,255,.6); border-radius: 99px; }
+.sg button.is-to::before { inset: 24%; border: 3px dashed #fff; background: var(--color-sky-deep); }
+.sg button.is-from::after { content: ''; position: absolute; inset: 18%; border: 2px dashed rgba(255,255,255,.6); border-radius: 99px; }
 .sg button:focus-visible { outline: 3px solid var(--color-sky-light); outline-offset: -2px; }
-.sg-bar { display: flex; min-height: 44px; justify-content: center; margin-top: .3rem; }
+.sg-side { display: grid; gap: .5rem; justify-items: stretch; text-align: center; }
+.sg-left { border: 2px solid rgba(255,255,255,.28); border-radius: .8rem; padding: .3rem .2rem; font-size: .78rem; line-height: 1.25; color: var(--color-peach-light); }
+.sg-left b { display: block; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: #fff; }
+.sg-left.is-low { border-color: var(--color-peach); }
+.sg-left.is-low b { color: var(--color-peach); }
+.sg-side .hp-arc-k { min-height: 46px; padding: 0 .2rem; font-family: var(--font-sans); font-size: .9rem; }
+.sg-side .hp-arc-row { display: grid; gap: .35rem; }
+@media (max-width: 359px) { .sg-wrap { grid-template-columns: minmax(0, 1fr); } .sg-side { grid-auto-flow: column; grid-auto-columns: auto; align-items: center; } .sg-side .hp-arc-row { grid-auto-flow: column; } .sg-side .hp-arc-k { padding: 0 .5rem; } .sg-left b { display: inline; font-size: 1.1rem; } }
 `,
             play(v) {
                 const { el } = v, d = ctx.digits;
+                const size = v.opt('b', [['f', d(16) + ' গুটি'], ['s', d(12) + ' গুটি']], 'f', 'কোন ছক: ষোলো গুটি, না ছোট ছকে বারো গুটি');
+                const sizes = v.body.parentNode.querySelector('.dv-opts').lastChild;           // the choice sits beside the board, to save a row
+                const G = sholoGutiRules(size === 's'), { pts, lines, H } = G;
                 v.pair('লাল', 'dv-a', 'সোনালি', 'dv-b');
-                // the 37 points and the lines between them
-                const pts = [], id = {};
-                const add = (x, y) => { id[x + ',' + y] = pts.length; pts.push([x, y]); };
-                [0, 2, 4].forEach((x) => add(x, 0)); [1, 2, 3].forEach((x) => add(x, 1));
-                for (let y = 2; y <= 6; y++) for (let x = 0; x <= 4; x++) add(x, y);
-                [1, 2, 3].forEach((x) => add(x, 7)); [0, 2, 4].forEach((x) => add(x, 8));
-                const N = pts.length, adj = pts.map(() => []), lines = [];
-                const link = (x1, y1, x2, y2) => { const a = id[x1 + ',' + y1], b = id[x2 + ',' + y2]; if (a === undefined || b === undefined || adj[a].includes(b)) return; adj[a].push(b); adj[b].push(a); lines.push([x1, y1, x2, y2]); };
-                for (let y = 2; y <= 6; y++) for (let x = 0; x <= 4; x++) {
-                    if (x < 4) link(x, y, x + 1, y);
-                    if (y < 6) link(x, y, x, y + 1);
-                    if ((x + y) % 2 === 0 && y < 6) { if (x < 4) link(x, y, x + 1, y + 1); if (x > 0) link(x, y, x - 1, y + 1); }
-                }
-                for (const f of [(y) => y, (y) => 8 - y]) {
-                    link(0, f(0), 2, f(0)); link(2, f(0), 4, f(0)); link(1, f(1), 2, f(1)); link(2, f(1), 3, f(1));
-                    link(0, f(0), 1, f(1)); link(1, f(1), 2, f(2)); link(2, f(0), 2, f(1)); link(2, f(1), 2, f(2)); link(4, f(0), 3, f(1)); link(3, f(1), 2, f(2));
-                }
-                // a jump: over a neighbour to the next point straight on along the same line
-                const jumps = pts.map(([x, y], a) => adj[a].map((o) => [o, id[(2 * pts[o][0] - x) + ',' + (2 * pts[o][1] - y)]]).filter(([o, l]) => l !== undefined && adj[o].includes(l)));
-                const midOf = {};
-                jumps.forEach((js, a) => js.forEach(([o, l]) => { midOf[a * 64 + l] = o; }));
-                const G = {
-                    E: -1,
-                    mid: (a, b) => (adj[a].includes(b) ? -1 : midOf[a * 64 + b] ?? -1),
-                    mine: (s, i) => s.b[i] === s.t,
-                    moves(s) {
-                        if (s.m) return s.m;
-                        const b = s.b, me = s.t, caps = [], steps = [];
-                        const chain = (f, cur, path, taken) => {
-                            if (path.length > 7) return;
-                            for (const [o, l] of jumps[cur]) {
-                                if (b[o] !== 1 - me || taken.includes(o) || (b[l] !== -1 && l !== f)) continue;
-                                const p = [...path, l], x = [...taken, o];
-                                caps.push({ f, p, x });
-                                chain(f, l, p, x);
-                            }
-                        };
-                        for (let i = 0; i < N; i++) if (b[i] === me) { chain(i, i, [], []); for (const n of adj[i]) if (b[n] === -1) steps.push({ f: i, p: [n], x: [] }); }
-                        caps.sort((m, n) => n.x.length - m.x.length);
-                        return (s.m = [...caps, ...steps]);
+                const left = el('p', { class: 'sg-left', role: 'status' }, [el('b'), el('span')]);
+                const mine = (s) => Math.ceil((G.CAP - s.n) / 2);       // moves the side about to play still has
+                Object.assign(G, {
+                    note(s, e) {
+                        const cnt = ' গুটি বাকি ' + d(s.c[0]) + '–' + d(s.c[1]) + '।';
+                        if (s.c[s.t] && G.moves(s).length) return d(G.each) + ' চাল ফুরোল। ' + (e ? 'যার গুটি বেশি, জিত তার।' : 'দু\'পক্ষের গুটি সমান।') + cnt;
+                        return (!s.c[s.t] ? 'সব গুটি কাটা পড়ল।' : 'আর চাল নেই।') + cnt;
                     },
-                    play(s, m) {
-                        const b = s.b.slice(), c = s.c.slice();
-                        b[m.f] = -1; for (const o of m.x) { b[o] = -1; c[1 - s.t]--; } b[m.p[m.p.length - 1]] = s.t;
-                        return { b, c, t: 1 - s.t, q: m.x.length ? 0 : s.q + 1, hot: m.x.length > 0 };
+                    count(s) {
+                        [0, 1].forEach((i) => v.count(i, d(s.c[i]) + 'টা গুটি'));
+                        const n = Math.max(0, mine(s));
+                        left.firstChild.textContent = d(n); left.lastChild.textContent = 'চাল বাকি';
+                        left.classList.toggle('is-low', n <= 5);
+                        left.setAttribute('aria-label', 'চাল বাকি ' + d(n));
                     },
-                    end(s) { if (!s.c[s.t] || !G.moves(s).length) return s.t ? 1e6 : -1e6; return s.q >= 120 ? 0 : null; },
-                    hot: (s) => s.hot,
-                    val(s) { let x = (s.c[0] - s.c[1]) * 100; for (let i = 0; i < N; i++) { const q = s.b[i]; if (q < 0) continue; const w = 4 - Math.abs(pts[i][0] - 2) - Math.abs(pts[i][1] - 4) / 2; x += q ? -w : w; } return x; },
-                    note: (s, e) => (!e ? d(60) + ' চালে কেউ কাটতে পারল না।' : !s.c[s.t] ? 'সব গুটি কাটা পড়ল।' : 'আর চাল নেই।') + ' গুটি বাকি ' + d(s.c[0]) + '–' + d(s.c[1]) + '।',
-                    count: (s) => [0, 1].forEach((i) => v.count(i, d(s.c[i]) + 'টা গুটি')),
-                };
-                const b0 = new Int8Array(N).fill(-1);
-                pts.forEach(([, y], i) => { if (y < 4) b0[i] = 1; else if (y > 4) b0[i] = 0; });
-                const s = { b: b0, c: [16, 16], t: v.first(), q: 0, hot: false };
-                const svg = el('svg', { viewBox: '0 0 5 9', 'aria-hidden': 'true' });
+                });
+                const s = G.start(v.first());
+                const svg = el('svg', { viewBox: '0 0 5 ' + H, 'aria-hidden': 'true' });
                 lines.forEach(([x1, y1, x2, y2]) => svg.append(el('line', { svg: 1, x1: x1 + .5, y1: y1 + .5, x2: x2 + .5, y2: y2 + .5 })));
                 let ui = null;
-                const cells = pts.map(([x, y], i) => el('button', { type: 'button', style: `left:${(x + .5) * 20}%;top:${(y + .5) / 9 * 100}%`, onclick: () => ui.tap(i) }));
+                const cells = pts.map(([x, y], i) => el('button', { type: 'button', style: `left:${(x + .5) * 20}%;top:${(y + .5) / H * 100}%`, onclick: () => ui.tap(i) }));
                 const NAME = ['লাল গুটি', 'সোনালি গুটি'];
                 const paint = (b, m) => cells.forEach((c, i) => {
                     c.classList.toggle('is-0', b[i] === 0); c.classList.toggle('is-1', b[i] === 1);
                     c.classList.toggle('is-from', Boolean(m) && i === m.f && b[i] < 0);
                     c.setAttribute('aria-label', 'সারি ' + d(pts[i][1] + 1) + ', ঘর ' + d(pts[i][0] + 1) + ': ' + (b[i] < 0 ? 'ফাঁকা' : NAME[b[i]]));
                 });
-                const bar = el('div', { class: 'sg-bar' });
-                v.body.append(el('div', { class: 'sg' }, [svg, ...cells]), bar);
-                const LV = { sohoj: { d: 1, slip: .3 }, majhari: { d: 3, slip: .05 }, kothin: { d: 6, ms: 900 } };
-                ui = hopper(v, ctx, G, s, LV, cells, paint, true);
-                bar.append(ui.stopBtn);
-                if (!v.bot(s.t)) v.say((v.ai ? 'আপনি আগে: ' : v.name(s.t) + ' আগে: ') + 'নিজের গুটি ছুঁয়ে, তারপর পাশের ফাঁকা ঘর ছুঁন');
+                const side = el('div', { class: 'sg-side' }, [sizes, left]);
+                const board = el('div', { class: 'sg' + (size === 's' ? ' is-small' : '') }, [svg, ...cells]);
+                v.body.append(el('div', { class: 'sg-wrap' }, [board, side]));
+                if (ctx.test) board.hp = { G };
+                ui = hopper(v, ctx, G, s, SHOLO_LV, cells, paint, true);
+                side.append(ui.stopBtn);
+                if (!v.bot(s.t)) v.say((v.ai ? 'আপনি আগে: ' : v.name(s.t) + ' আগে: ') + 'নিজের গুটি ছুঁয়ে পাশের ফাঁকা ঘর ছুঁন');
             },
         });
     },

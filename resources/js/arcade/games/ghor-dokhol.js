@@ -2,13 +2,14 @@
    moves again. Two players on one phone, or the computer at three strengths. The computer plays by the game's
    known ideas, not by luck: take what is free, never give a box while a safe line is left, open the shortest
    chain when it must, and at কঠিন leave the last two boxes of a chain to keep the upper hand.
-   A tap anywhere picks the nearest free line, so the thin lines are easy to hit; the keyboard walks line to line. */
+   A tap picks the nearest free line, so the thin lines are easy to hit, but a tap on a line already drawn does
+   nothing; the keyboard walks line to line. */
 
 /* ---- the two-player kit. A game file may not share a module with another (each is its own small chunk), so these
    lines are the same in every game of the দু'জনে shelf: the two name chips with the running tally, the choice
    "with the computer / two players", a new-game button, arrow keys over the board, and the end of a game. ---- */
 const KIT_CSS = `
-.dv { display: grid; gap: .55rem; max-width: 26rem; margin-inline: auto; }
+.dv { display: grid; gap: .5rem; max-width: 26rem; margin-inline: auto; }
 .dv-who { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
 .dv-chip { display: flex; align-items: center; gap: .4rem; min-width: 0; border: 2px solid rgba(255,255,255,.28); border-radius: .9rem; padding: .3rem .5rem; line-height: 1.2; transition: transform .15s; }
 .dv-who.is-many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
@@ -31,6 +32,7 @@ const KIT_CSS = `
 .dv-body button { -webkit-tap-highlight-color: transparent; }
 .dv-pop { animation: hp-arc-pop .28s ease-out; }
 .dv-shake { animation: hp-arc-shake .25s; }
+@media (max-width: 359px) { .dv-chip { gap: .25rem; padding: .25rem .3rem; } .dv-chip b { font-size: .8rem; } .dv-chip small { font-size: .72rem; } .dv-chip em { font-size: 1.1rem; } .dv-pc { width: 1.15rem; height: 1.15rem; } .dv-opts .hp-arc-k, .dv-foot .hp-arc-k { padding: 0 .55rem; font-size: .88rem; } }
 @media (prefers-reduced-motion: reduce) { .dv * { animation: none !important; transition: none !important; } }
 `;
 const versus = (stage, ctx, o) => {
@@ -236,15 +238,30 @@ hpArcade.mount('ghor-dokhol', {
                     busy = v.bot(turn);
                     if (busy) v.later(() => { busy = false; draw(choose()); }, got ? 450 : 650);
                 };
+                /* a tap draws the free line it is nearest to (the whole line, not only its middle). A tap ON a line that
+                   is already drawn does nothing: it must never draw the neighbour instead. */
+                const dist = (l, x, y) => { const [mx, my] = mid[l], flat = l < HN; const along = Math.max(0, Math.abs((flat ? x : y) - (flat ? mx : my)) - .5), off = Math.abs((flat ? y : x) - (flat ? my : mx)); return Math.hypot(along, off); };
+                const lineAt = (x, y, u) => {
+                    let best = -1, bd = 9, taken = 9;
+                    for (let l = 0; l < E; l++) {
+                        const q = dist(l, x, y);
+                        if (on[l]) { if (q < taken) taken = q; continue; }
+                        const q2 = q + Math.hypot(mid[l][0] - x, mid[l][1] - y) / 1000;      // equal distance at a dot: the nearer middle
+                        if (q2 < bd) { bd = q2; best = l; }
+                    }
+                    if (taken * u <= 14 && taken <= bd) return -2;                             // the finger is on a drawn line
+                    return bd <= .5 ? best : -1;
+                };
+                if (ctx.test) board.hp = { lineAt, on, mid };
                 ctx.on(board, 'click', (e) => {
                     if (over || busy) return;
                     const btn = e.target.closest('button');
                     if (btn) { const l = lineEls.indexOf(btn); if (l >= 0 && !on[l]) draw(l); return; }       // the keyboard
                     const r = board.getBoundingClientRect(), u = r.width * step / 100;
                     const x = (e.clientX - r.left - r.width * pad / 100) / u, y = (e.clientY - r.top - r.height * pad / 100) / u;
-                    let best = -1, bd = .75;
-                    for (let l = 0; l < E; l++) if (!on[l]) { const d = Math.hypot(mid[l][0] - x, mid[l][1] - y); if (d < bd) { bd = d; best = l; } }
-                    if (best >= 0) draw(best);
+                    const l = lineAt(x, y, u);
+                    if (l === -2) { ctx.sound('bad'); return v.say('এই দাগটা টানা হয়ে গেছে: ফাঁকা দাগ ছুঁন'); }
+                    if (l >= 0) draw(l);
                 });
                 counts();
                 next(0);

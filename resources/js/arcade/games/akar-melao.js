@@ -38,19 +38,23 @@ const kidsKit = (stage, ctx, o) => {
         .kd-art * { fill: #fff; stroke: #13212C; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
         .kd-art .r { fill: #CB1B32; } .kd-art .p { fill: #F08D90; } .kd-art .g { fill: #EFC08D; } .kd-art .l { fill: #FBEBD8; } .kd-art .o { fill: #E39A6A; }
         .kd-art .s { fill: #2DAAE2; } .kd-art .k { fill: #7CCBEE; } .kd-art .t { fill: #DDF1FA; } .kd-art .n { fill: #13212C; } .kd-art .x { fill: none; }
-        .kd-art .z { fill: none; stroke-width: 17; } .kd-art .y { fill: none; stroke: #F08D90; stroke-width: 11; }
+        .kd-art .z { fill: none; stroke-width: 17; } .kd-art .y { fill: none; stroke: #F08D90; stroke-width: 11; } .kd-art .v { fill: none; stroke: #E39A6A; stroke-width: 11; }
         .kd-art.is-sh * { fill: #13212C; stroke: #13212C; }
-        .kd-art.is-sh .x, .kd-art.is-sh .z, .kd-art.is-sh .y { fill: none; }
+        .kd-art.is-sh .x, .kd-art.is-sh .z, .kd-art.is-sh .y, .kd-art.is-sh .v { fill: none; }
+        .kd-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+        .kd-shelf:empty { display: none; }
+        .kd-shelf > * { width: 2.7rem; height: 2.7rem; border: 2px solid var(--color-peach); border-radius: .7rem; background: var(--color-paper); padding: .2rem; }
         @media (prefers-reduced-motion: reduce) { .kd-o { transition: none; } }
     ` + (o.css || ''));
     const PRAISE = [['বাহ্!', 'Yes!'], ['খুব ভালো!', 'Well done!'], ['ঠিক!', 'That is right!'], ['দারুণ!', 'Lovely!'], ['সাবাশ!', 'Bravo!']];
     const dots = el('ol', { class: 'kd-dots', 'aria-hidden': 'true' }, [...Array(o.n)].map(() => el('li', { text: '★' })));
     const lang = el('button', { type: 'button', class: 'kd-lang', onclick: () => { en = !en; ctx.store.set('en', en); ctx.sound('tap'); draw(); } });
     const ask = el('p', { class: 'kd-ask' }), body = el('div', { class: 'kd-body' }), say = el('p', { class: 'kd-say', role: 'status' });
-    stage.append(el('div', { class: 'kd' }, [el('div', { class: 'kd-top' }, [dots, ctx.lang === 'en' ? null : lang]), ask, body, say]));
+    const shelf = el('div', { class: 'kd-shelf', 'aria-hidden': 'true' });        // what the child has made this round stays here
+    stage.append(el('div', { class: 'kd' }, [el('div', { class: 'kd-top' }, [dots, ctx.lang === 'en' ? null : lang]), ask, body, say, shelf]));
 
     const q = {
-        el, rnd, tr, body, num: (n) => ctx.digits(n),
+        el, rnd, tr, body, shelf, num: (n) => ctx.digits(n),
         get en() { return en; }, get busy() { return busy; },
         /* a drawing by its name, as an <svg>; cls 'is-sh' makes it a shadow */
         art: (shapes, cls = '') => el('svg', { viewBox: '0 0 100 100', class: 'kd-art ' + cls, 'aria-hidden': 'true', html: shapes.split('|').map((part) => {
@@ -60,6 +64,9 @@ const kidsKit = (stage, ctx, o) => {
             return `<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
         }).join('') }),
         put: (...nodes) => body.append(...nodes.filter(Boolean)),
+        /* new children for a node; an empty place in the list (null) is left out, never printed as the word "null" */
+        fill: (node, kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false)),
+        keep: (node) => shelf.append(node),
         say: (text) => { say.textContent = text; },
         keys: (list) => { keys = list; },
         miss: () => { tries++; },
@@ -120,7 +127,7 @@ const kidsKit = (stage, ctx, o) => {
 const akarMelao = (sizes) => (stage, ctx) => {
     const S = {
         circle: '@50,50,40', triangle: 'M50 12L92 86H8Z', square: 'M14 14H86V86H14Z', rectangle: 'M6 28H94V72H6Z',
-        star: 'M50 8L61 38H93L67 56L77 88L50 69L23 88L33 56L7 38H39Z', heart: 'M50 86C8 56 10 20 33 18 44 18 50 30 50 30S56 18 67 18C90 20 92 56 50 86Z',
+        star: 'M50 8L61 38H93L67 56L77 88L50 69L23 88L33 56L7 38H39Z', egg: 'M50 8C70 8 84 38 84 58 84 78 70 92 50 92S16 78 16 58C16 38 30 8 50 8Z',
         moon: 'M60 10A41 41 0 1 0 90 62 34 34 0 1 1 60 10Z', half: 'M8 70A42 42 0 0 1 92 70Z', plus: 'M37 8H63V37H92V63H63V92H37V63H8V37H37Z', arrow: 'M6 38H54V16L94 50L54 84V62H6Z',
     };
     const NAMES = ctx.data.shapes, K = Object.keys(S), INK = 'rpgsko';
