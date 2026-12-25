@@ -12,6 +12,8 @@ const make = (rnd, level, i) => {
     const rows = rnd.shuffle(nums).slice(0, size), cols = rnd.shuffle(nums).slice(0, size);
     return { rows, cols, queue: rnd.shuffle(rows.flatMap((r) => cols.map((c) => r * c))) };
 };
+/* cells for one, two and three stars: what a person can reach at each level (bigger tables take longer a cell) */
+const MARKS = { sohoj: [15, 30, 45], majhari: [10, 20, 30], kothin: [8, 15, 22] };
 const fits = (g) => { const a = g.rows.flatMap((r) => g.cols.map((c) => r * c)).sort((x, y) => x - y), b = [...g.queue].sort((x, y) => x - y); return g.rows.length === g.cols.length && new Set(g.rows).size === g.rows.length && new Set(g.cols).size === g.cols.length && a.length === b.length && a.every((v, k) => v === b[k]); };
 
 const play = (secs) => (stage, ctx) => {
@@ -36,7 +38,7 @@ const play = (secs) => (stage, ctx) => {
     `);
     const rnd = ctx.random();
     const hit = ctx.milestones([100, 250, 500, 1000]);
-    let board = 0, g = null, filled = [], at = 0, left = secs, score = 0, cells = 0, chain = 0, wrong = 0, over = false, clock = null, busy = false;
+    let board = 0, g = null, filled = [], at = 0, left = secs, score = 0, cells = 0, chain = 0, wrong = 0, missed = [], over = false, clock = null, busy = false;
     const info = el('span');
     const fill = el('i', { style: 'transform: scaleX(1)' });
     const call = el('div', { class: 'gc-call', 'aria-live': 'polite' });
@@ -77,9 +79,15 @@ const play = (secs) => (stage, ctx) => {
         begin();
         const n = g.rows.length, r = g.rows[Math.floor(k / n)], c = g.cols[k % n], want = g.queue[at];
         if (r * c !== want) {
-            chain = 0; wrong++; left -= 2;
+            // the easy level takes no time for a mistake (it is where the tables are learnt); the others take two seconds
+            const cut = level === 'sohoj' ? 0 : 2;
+            chain = 0; wrong++; left -= cut;
+            // the fact that was wanted, kept for the result sheet
+            const home = g.queue.findIndex((_, j) => !filled[j] && g.rows[Math.floor(j / n)] * g.cols[j % n] === want);
+            const fact = home < 0 ? '' : digits(g.rows[Math.floor(home / n)]) + ' × ' + digits(g.cols[home % n]) + ' = ' + digits(want);
+            if (fact && !missed.includes(fact)) missed.push(fact);
             ctx.sound('bad'); ctx.haptic(40);
-            msg.textContent = t(digits(r) + ' × ' + digits(c) + ' = ' + digits(r * c) + ', ' + digits(want) + ' নয় · −২ সে.', r + ' × ' + c + ' = ' + (r * c) + ', not ' + want + ' · −2 s').replace('−২', '−' + digits(2));
+            msg.textContent = t(digits(r) + ' × ' + digits(c) + ' = ' + digits(r * c) + ', ' + digits(want) + ' নয়' + (cut ? ' · −' + digits(cut) + ' সে.' : ''), r + ' × ' + c + ' = ' + (r * c) + ', not ' + want + (cut ? ' · −' + cut + ' s' : ''));
             ctx.announce(msg.textContent);
             const node = grid.querySelector('[data-k="' + k + '"]');
             node.classList.remove('hp-arc-shake'); void node.offsetWidth; node.classList.add('hp-arc-shake');
@@ -107,11 +115,12 @@ const play = (secs) => (stage, ctx) => {
     function end() {
         if (over) return;
         over = true;
-        const marks = [15, 35, 60], stars = marks.filter((m) => cells >= m).length, need = stars < 3 ? marks[stars] - cells : 0, rest = g.queue.length - at;
+        const marks = MARKS[level] || MARKS.sohoj, stars = marks.filter((m) => cells >= m).length, need = stars < 3 ? marks[stars] - cells : 0, rest = g.queue.length - at;
         ctx.finish({
             score, won: cells > 0, stars, detail: { cells, wrong, boards: board },
             title: cells ? t(digits(cells) + 'টা ঘর ভরেছেন', cells + ' cells filled') : t('সময় শেষ', 'Time is up'),
-            text: (rest <= 2 && cells ? t('ছকটা ভরতে আর ' + digits(rest) + 'টা ঘর বাকি ছিল! ', 'Only ' + rest + ' more to fill the grid! ') : '') + (need ? t('আর ' + digits(need) + 'টা ঘরে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more cells for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!')),
+            text: (rest <= 2 && cells ? t('ছকটা ভরতে আর ' + digits(rest) + 'টা ঘর বাকি ছিল! ', 'Only ' + rest + ' more to fill the grid! ') : '') + (need ? t('আর ' + digits(need) + 'টা ঘরে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more cells for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!'))
+                + (missed.length ? t(' ফসকেছিল: ', ' Missed: ') + missed.slice(-2).join(', ') + t('। পরের বার এগুলো ধরুন।', '. Catch these next time.') : wrong === 0 && cells ? t(' একটাও ভুল ঘর নয়!', ' Not one wrong cell!') : ''),
             share: t('গুণের ছকে ' + digits(cells) + 'টা ঘর ভরলাম, ' + digits(board) + 'টা ছক পুরো ×', cells + ' cells of the times grid filled, ' + board + ' grids complete ×'),
             card: cells ? t(digits(cells) + 'টা ঘর', cells + ' cells') : null,
         });
@@ -128,4 +137,4 @@ const play = (secs) => (stage, ctx) => {
     return { redraw: () => { const k = document.activeElement?.dataset?.k; draw(); if (k !== undefined) grid.querySelector('[data-k="' + k + '"]')?.focus(); } };
 };
 
-hpArcade.mount('guner-chhok', { init: play(60), short: play(45), make, fits });
+hpArcade.mount('guner-chhok', { init: play(60), short: play(45), make, fits, MARKS });

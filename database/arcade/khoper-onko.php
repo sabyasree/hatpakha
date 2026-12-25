@@ -76,16 +76,33 @@ $count = function (array $p, int $stop = 2) use ($holds): int {
     return $found;
 };
 
+/** Do the numbers of a shuffled 0…n-1 go up by one same step all the way (counted round)? */
+$even = function (array $order, int $n): bool {
+    $step = (($order[1] - $order[0]) % $n + $n) % $n;
+    for ($i = 2; $i < $n; $i++) {
+        if ((($order[$i] - $order[$i - 1]) % $n + $n) % $n !== $step) {
+            return false;
+        }
+    }
+
+    return true;
+};
+
 /** @return array{0: array{n: int, cages: list<array{cells: list<int>, op: string, v: int}>}, 1: string} */
-$make = function (int $seed, string $level) use ($count): array {
+$make = function (int $seed, string $level) use ($count, $even): array {
     $rand = new \App\Arcade\Rand($seed);
     // size, the largest cage, the signs for a cage of two, how many single cells (given numbers) at most
     [$n, $big, $ops, $singles] = ['sohoj' => [3, 3, ['+', '-'], 2], 'majhari' => [4, 3, ['+', '-', '*'], 2], 'kothin' => [5, 4, ['+', '-', '*', '/'], 1]][$level] ?? [3, 2, ['+'], 2];
-    for ($try = 0; $try < 400; $try++) {
+    for ($try = 0; $try < 900; $try++) {
         // a full grid: the cyclic square with its rows, columns and numbers shuffled
         $rows = $rand->shuffle(range(0, $n - 1));
         $cols = $rand->shuffle(range(0, $n - 1));
         $sym = $rand->shuffle(range(1, $n));
+        // not a give-away: a square whose rows (or columns) are each the one before moved along by the same step
+        // (12345 / 51234 / 45123 …) is read off at a glance. A 3×3 is always of that kind, so the rule starts at 4.
+        if ($n >= 4 && ($even($rows, $n) || $even($cols, $n))) {
+            continue;
+        }
         $grid = [];
         for ($r = 0; $r < $n; $r++) {
             for ($c = 0; $c < $n; $c++) {
@@ -161,8 +178,9 @@ return [
         'ছকের প্রতিটা সারিতে আর প্রতিটা কলামে প্রতিটা সংখ্যা ঠিক একবার বসবে: ৩×৩ ছকে ১, ২, ৩; ৪×৪ ছকে ১ থেকে ৪; ৫×৫ ছকে ১ থেকে ৫।',
         'ছকটা কয়েকটা খোপে ভাগ করা। খোপের কোণে একটা সংখ্যা আর একটা চিহ্ন লেখা: খোপের ঘরগুলোর সংখ্যা দিয়ে সেই হিসেবে ওই ফল হতে হবে। যেমন "৭+" মানে খোপের সংখ্যাগুলোর যোগফল ৭।',
         '"−" আর "÷" খোপে সব সময় দুটো ঘর: বড়টা থেকে ছোটটা বিয়োগ, বা বড়টাকে ছোটটা দিয়ে ভাগ। এক ঘরের খোপে সংখ্যাটা আগে থেকেই বসানো থাকে।',
-        'ঘরে টোকা দিন, তারপর নিচের বোতাম থেকে সংখ্যা। একই সারি বা কলামে একই সংখ্যা দু\'বার বসলে দুটোই গোলাপি হয়; খোপ ভরে হিসেব মিললে খোপের লেখায় ✓ পড়ে।',
-        'পয়েন্ট সময় ধরে: সহজে ১ মিনিট, মাঝারিতে ৩ মিনিট, কঠিনে ৭ মিনিটের মধ্যে মেলালে ১০০ পয়েন্ট আর তিনটে তারা; তার দ্বিগুণ সময়ের মধ্যে দুটো তারা, আরও দেরিতে একটা। পয়েন্ট ৪০-এর নিচে নামে না।',
+        'ঘরে টোকা দিন, তারপর নিচের বোতাম থেকে সংখ্যা। একই সারি বা কলামে একই সংখ্যা দু\'বার বসলে দুটোর নিচেই লাল ঢেউ-দাগ পড়ে; খোপ ভরে হিসেব মিললে খোপের লেখায় ✓ পড়ে, না মিললে লেখাটা লাল হয়।',
+        'প্রতিটা খোপ মোটা দাগে ঘেরা একটা টুকরো: ভেতরের ঘরগুলো গায়ে গায়ে লাগা, মাঝে শুধু সরু ফুটকি-দাগ; দুটো খোপের মাঝে ফাঁক থাকে।',
+        'পয়েন্ট সময় ধরে: সহজে ১ মিনিট, মাঝারিতে ৩ মিনিট, কঠিনে ৭ মিনিটের মধ্যে মেলালে ১০০ পয়েন্ট আর তিনটে তারা; তার দ্বিগুণ সময়ের মধ্যে দুটো তারা, আরও দেরিতে একটা। পয়েন্ট ৪০-এর নিচে নামে না। পথে একবারও লাল দাগ না পড়লে শেষে লেখা থাকে "নিখুঁত ছক"।',
         'রোজকার ধাঁধার পরে "পথ" খুলুন: প্রতি ধাপে ষাটটা করে ছক।',
     ],
     'levels' => [
@@ -178,6 +196,7 @@ return [
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 100, 'min_secs' => 4],
     'pool' => 'generated',
     'make' => $make,
+    'even' => $even,
     'count' => $count,
     'stages' => fn (string $level) => array_map(fn (int $n) => $make(crc32('khop-path|'.$level.'|'.$n) % 2147483647, $level)[0], range(1, 60)),
     'data' => fn (string $day, string $level) => \App\Support\ArcadeDeal::puzzle('khoper-onko', $level, $day, fn (int $seed) => $make($seed, $level)),

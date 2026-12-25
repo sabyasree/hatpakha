@@ -1,11 +1,21 @@
 /* D494: জাদু-বর্গ (Magic Square): every row, every column and both diagonals add up to the same number. Some cells
-   are given; fill the rest. A square is made from a known magic square (turned, flipped, shifted, scaled), cells are
-   blanked, and solve() then proves by elimination that the blanks have exactly one filling; for সহজ and কঠিন,
-   stepwise() also proves it can be done one line at a time. The answer is not kept: the square is right when every
-   line adds up. Tap a cell, type. Keys: digits, Backspace, arrows. */
+   are given; the numbers that are missing lie in a tray under the square, and each goes into one empty cell.
+   Reworked after the play-test (it was "sum minus the others" with a keypad, the same motion every time):
+   - the tray: a line with two holes is now a real question (which two of the tray make what is left?), and the
+     hard level is built so that single subtractions run out before the square is full: lines have to be weighed together;
+   - জাদু দৌড়: three minutes, square after square, each a little fuller of holes; a square finished without one pink
+     line is "নির্ভুল": it pays more, builds a chain and gives seconds back; an ইশারা fills one cell and breaks the chain;
+   - the পথ: one square a stage against its own time, growing over the sixty stages.
+   A square is made from a known magic square (turned, flipped, its rows and columns swapped in the ways that keep it
+   magic, shifted, scaled), cells are blanked, and count() then tries every way of laying the tray out: the square
+   is kept only when exactly one way works. stepwise() says whether single subtractions are enough.
+   Tap an empty cell, tap a number in the tray; tap a filled cell to take its number back.
+   Keys: arrows move, digits type a tray number, Backspace takes back, h = hint. */
 
 const BASE3 = [8, 1, 6, 3, 5, 7, 4, 9, 2];
 const BASE4 = [[16, 3, 2, 13, 5, 10, 11, 8, 9, 6, 7, 12, 4, 15, 14, 1], [1, 15, 14, 4, 12, 6, 7, 9, 8, 10, 11, 5, 13, 3, 2, 16], [7, 12, 1, 14, 2, 13, 8, 11, 16, 3, 10, 5, 9, 6, 15, 4]];
+/* swaps of rows and columns together that leave both diagonals of a 4×4 square as diagonals */
+const SWAPS4 = [[0, 1, 2, 3], [3, 1, 2, 0], [0, 2, 1, 3], [3, 2, 1, 0], [1, 0, 3, 2], [2, 0, 3, 1], [1, 3, 0, 2], [2, 3, 0, 1]];
 /* the lines of an n×n square as lists of cell numbers: rows, columns, the two diagonals */
 const lines = (n) => {
     const out = [], ix = [...Array(n).keys()];
@@ -15,27 +25,30 @@ const lines = (n) => {
     return out;
 };
 const isMagic = (n, cells, sum) => cells.every((v) => Number.isInteger(v)) && lines(n).every((l) => l.reduce((a, i) => a + cells[i], 0) === sum);
-/* the one filling of the blanks (null cells), or null when there is none or more than one: Gaussian elimination over the blanks */
-const solve = (p) => {
-    const blanks = p.cells.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0), u = blanks.length;
-    const rows = lines(p.n).map((l) => [...blanks.map((b) => (l.includes(b) ? 1 : 0)), p.sum - l.reduce((a, i) => a + (p.cells[i] ?? 0), 0)]);
-    let rank = 0;
-    for (let col = 0; col < u; col++) {
-        let piv = -1;
-        for (let i = rank; i < rows.length; i++) if (Math.abs(rows[i][col]) > 1e-9) { piv = i; break; }
-        if (piv < 0) return null;                                   // a blank that the lines leave free: not one answer
-        [rows[rank], rows[piv]] = [rows[piv], rows[rank]];
-        const d = rows[rank][col];
-        rows[rank] = rows[rank].map((x) => x / d);
-        rows.forEach((row, i) => { if (i !== rank && Math.abs(row[col]) > 1e-9) { const f = row[col]; rows[i] = row.map((x, j) => x - f * rows[rank][j]); } });
-        rank++;
-    }
-    if (rows.slice(rank).some((row) => Math.abs(row[u]) > 1e-6)) return null;   // the lines contradict each other
-    const full = [...p.cells];
-    blanks.forEach((b, k) => { full[b] = Math.round(rows[k][u]); });
-    return isMagic(p.n, full, p.sum) ? full : null;
+/* in how many ways the tray can be laid into the holes so that every line adds up (counted up to `stop`); with
+   `keep` the first full square found is written into it */
+const count = (p, stop = 2, keep = null) => {
+    const ls = lines(p.n), cells = [...p.cells], holes = cells.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0), used = p.tray.map(() => false);
+    const of = holes.map((h) => ls.filter((l) => l.includes(h)));
+    let found = 0;
+    const go = (k) => {
+        if (found >= stop) return;
+        if (k === holes.length) { found++; if (keep && found === 1) keep.push(...cells); return; }
+        for (let j = 0; j < p.tray.length; j++) {
+            if (used[j]) continue;
+            cells[holes[k]] = p.tray[j];
+            // every line through this cell: full and right, or still open and under the sum
+            const ok = of[k].every((l) => { let s = 0, open = 0; for (const i of l) { if (cells[i] === null) open++; else s += cells[i]; } return open ? s < p.sum : s === p.sum; });
+            if (ok) { used[j] = true; go(k + 1); used[j] = false; }
+            cells[holes[k]] = null;
+        }
+    };
+    go(0);
+    return found;
 };
-/* can it be finished one line at a time (a line with a single blank gives that blank)? */
+/* the one filling, or null when there is none or more than one */
+const solve = (p) => { const full = []; return count(p, 2, full) === 1 ? full : null; };
+/* can it be finished one line at a time (a line with a single hole gives that hole)? */
 const stepwise = (p) => {
     const cells = [...p.cells], ls = lines(p.n);
     for (let moved = true; moved;) {
@@ -44,136 +57,273 @@ const stepwise = (p) => {
     }
     return cells.every((v) => v !== null);
 };
-const make = (rnd, level) => {
-    const n = level === 'kothin' ? 4 : 3;
-    for (let guard = 0; guard < 500; guard++) {
+/* square number i (0…) of a level's run: [size, holes, must single steps be enough? (true / false / either), scale] */
+const plan = (level, i) => {
+    if (level === 'sohoj') return [3, i < 2 ? 3 : i < 5 ? 4 : 5, true, i >= 7 ? 2 : 1];
+    if (level === 'majhari') return i < 3 ? [3, i < 1 ? 5 : 6, false, 1 + (i % 3)] : [4, i < 5 ? 6 : i < 8 ? 7 : 8, true, 1];
+    return [4, i < 1 ? 7 : i < 2 ? 8 : i < 4 ? 9 : 10, false, 1];
+};
+/* { n, sum, cells (null = hole), tray (the missing numbers, smallest first) } */
+const make = (rnd, level, i = 0) => {
+    const [n, holes, single, scale] = plan(level, i);
+    for (let guard = 0; guard < 3000; guard++) {
         let sq = n === 3 ? [...BASE3] : [...rnd.pick(BASE4)];
         // turn and flip: all eight ways
-        const turn = (s) => s.map((_, i) => s[(n - 1 - (i % n)) * n + Math.floor(i / n)]);
+        const turn = (s) => s.map((_, k) => s[(n - 1 - (k % n)) * n + Math.floor(k / n)]);
         for (let k = rnd.int(4); k > 0; k--) sq = turn(sq);
-        if (rnd.int(2)) sq = sq.map((_, i) => sq[Math.floor(i / n) * n + n - 1 - (i % n)]);
+        if (rnd.int(2)) sq = sq.map((_, k) => sq[Math.floor(k / n) * n + n - 1 - (k % n)]);
+        if (n === 4) { const w = rnd.pick(SWAPS4), from = sq; sq = from.map((_, k) => from[w[Math.floor(k / n)] * n + w[k % n]]); }
         // shift and scale: still magic, different numbers
-        const add = level === 'sohoj' ? rnd.int(6) : rnd.int(12), mul = level === 'majhari' ? 1 + rnd.int(3) : 1;
-        sq = sq.map((v) => (v - 1) * mul + 1 + add);
+        const add = rnd.int(level === 'sohoj' ? 6 : 12);
+        sq = sq.map((v) => (v - 1) * scale + 1 + add);
         const sum = sq.slice(0, n).reduce((a, b) => a + b, 0);
-        const blank = level === 'sohoj' ? 4 : level === 'majhari' ? 6 : 8;
-        const hide = new Set(rnd.shuffle([...Array(n * n).keys()]).slice(0, blank));
-        const p = { n, sum, cells: sq.map((v, i) => (hide.has(i) ? null : v)) };
-        const full = solve(p);
-        if (!full || full.some((v, i) => v !== sq[i])) continue;
-        if (level !== 'majhari' && !stepwise(p)) continue;
-        if (level === 'majhari' && stepwise(p)) continue;            // মাঝারি needs the centre rule, not only single steps
+        const hide = new Set(rnd.shuffle([...Array(n * n).keys()]).slice(0, holes));
+        const p = { n, sum, cells: sq.map((v, k) => (hide.has(k) ? null : v)), tray: sq.filter((_, k) => hide.has(k)).sort((a, b) => a - b) };
+        if (stepwise(p) !== single) continue;
+        if (count(p) !== 1) continue;
         return p;
     }
     return null;
 };
+/* squares for one, two and three stars in a three-minute run: what a person can reach at each level */
+const MARKS = { sohoj: [5, 10, 15], majhari: [3, 5, 7], kothin: [1, 2, 3] };
+/* seconds a hole on the পথ: three stars inside holes × this */
+const PACE = { sohoj: 6, majhari: 10, kothin: 18 };
 
-hpArcade.mount('jadu-borgo', {
-    make, solve, stepwise, isMagic,
-    init(stage, ctx) {
-        const { t, el, digits } = ctx;
-        const level = ctx.level || 'sohoj';
-        const p = make(ctx.mode === 'path' ? ctx.rng() : ctx.random(), level);
-        const n = p.n, par = { sohoj: 40, majhari: 120, kothin: 180 }[level];
-        const LS = lines(n);
-        ctx.css(`
-            .jb { display: grid; gap: .6rem; max-width: 25rem; margin-inline: auto; }
-            .jb-goal { display: flex; align-items: center; justify-content: center; gap: .6rem; font-weight: 700; color: var(--color-peach-light); }
-            .jb-goal b { border-radius: 999px; background: var(--color-peach); padding: .1rem .9rem; color: var(--color-navy); font-family: var(--font-display); font-size: 1.7rem; }
-            .jb-tip { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach); }
-            .jb-grid { display: grid; gap: .3rem; margin-inline: auto; width: min(100%, var(--gw)); }
-            .jb-c { aspect-ratio: 1; min-width: 0; border: 2px solid var(--color-navy); border-radius: .6rem; background: var(--color-peach); padding: 0; color: var(--color-navy); font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; display: grid; place-items: center; }
-            .jb-c.is-open { border-style: dashed; border-color: var(--color-peach); background: rgba(255,255,255,.08); color: #fff; }
-            .jb-c.is-open.is-set { border-style: solid; border-color: var(--color-navy); background: var(--color-paper); color: var(--color-navy); }
-            .jb-c[aria-pressed="true"], .jb-c.is-open.is-set[aria-pressed="true"] { border: 3px solid #fff; background: var(--color-red); color: #fff; }
-            .jb-s { display: grid; place-items: center; white-space: nowrap; font-weight: 800; font-size: .95rem; color: var(--color-sky-light); font-variant-numeric: tabular-nums; }
-            .jb-s.is-ok { color: #fff; }
-            .jb-s.is-ok::before { content: '✓'; color: var(--color-sky-light); line-height: 1; }
-            .jb-s.is-bad { color: var(--color-pink); }
-            .jb-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; }
-            .jb-keys .hp-arc-k { min-width: 0; min-height: 50px; padding: 0; font-family: var(--font-display); font-size: 1.5rem; }
-            .jb-keys .hp-arc-k.is-soft { font-size: .9rem; }
-        `);
-        const vals = [...p.cells];
-        let at = vals.indexOf(null), over = false, fresh = true, secs = 0, clock = null;
-        // start on a blank whose line has no other blank, when there is one
+const play = (runSecs) => (stage, ctx) => {
+    const { t, el, digits } = ctx;
+    const level = ctx.level || 'sohoj';
+    const path = ctx.mode === 'path', short = ctx.mode === 'short';
+    const rnd = path ? ctx.rng() : ctx.random();
+    ctx.css(`
+        .jb { display: grid; gap: .5rem; max-width: 25rem; margin-inline: auto; }
+        .jb-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .jb-goal { display: flex; align-items: center; gap: .45rem; color: var(--color-peach-light); }
+        .jb-goal b { border-radius: 999px; background: var(--color-peach); padding: .05rem .8rem; color: var(--color-navy); font-family: var(--font-display); font-size: 1.6rem; line-height: 1.25; }
+        .jb-bar { flex: 1; height: .6rem; overflow: hidden; border: 2px solid #fff; border-radius: 999px; }
+        .jb-bar i { display: block; height: 100%; background: var(--color-red); transform-origin: left; transition: transform .4s linear; }
+        .jb-tip { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach); }
+        .jb-grid { display: grid; gap: .3rem; margin-inline: auto; width: min(100%, var(--gw)); }
+        .jb-c { aspect-ratio: 1; min-width: 0; border: 2px solid var(--color-navy); border-radius: .6rem; background: var(--color-peach); padding: 0; color: var(--color-navy); font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; display: grid; place-items: center; }
+        .jb-c.is-open { border-style: dashed; border-color: var(--color-peach); background: rgba(255,255,255,.08); color: #fff; }
+        .jb-c.is-open.is-set { border-style: solid; border-color: var(--color-navy); background: var(--color-paper); color: var(--color-navy); }
+        .jb-c[aria-pressed="true"] { outline: 3px solid var(--color-red); outline-offset: 1px; border: 3px solid #fff; }
+        .jb-s { display: grid; min-height: 30px; place-items: center; white-space: nowrap; font-weight: 800; font-size: 1rem; color: var(--color-sky-light); font-variant-numeric: tabular-nums; opacity: .55; }
+        .jb-s.is-ok { opacity: 1; color: #fff; }
+        .jb-s.is-bad { opacity: 1; border-radius: .5rem; background: var(--color-pink); color: var(--color-navy); }
+        .jb-tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: .35rem; }
+        .jb-tray .hp-arc-k { min-width: 0; min-height: 48px; padding: 0; font-family: var(--font-display); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+        .jb-tray .hp-arc-k[disabled] { visibility: hidden; }
+        .jb-tray .hp-arc-k.is-soft { font-family: var(--font-sans); font-size: .9rem; }
+    `);
+    const hit = ctx.milestones([100, 250, 500]);
+    let p = null, n = 0, LS = [], vals = [], answer = [], at = -1, over = false, busy = false;
+    let board = 0, done = 0, score = 0, chain = 0, top = 0, cleanSquares = 0, hints = 0, slips = 0, pinkSeen = false, hinted = false;
+    let left = runSecs, clock = null, buf = '', bufDue = 0;
+    const seen = new Set();
+    const goal = el('b');
+    const info = el('span');
+    const fill = el('i', { style: 'transform: scaleX(1)' });
+    const tip = el('p', { class: 'jb-tip', 'aria-live': 'polite' });
+    // the tip is kept as a function, so the digits switch writes it again at once
+    let said = () => '';
+    const say = (f, loud) => { said = f; tip.textContent = f(); if (loud) ctx.announce(tip.textContent); };
+    const grid = el('div', { class: 'jb-grid' });
+    const tray = el('div', { class: 'jb-tray', role: 'group', 'aria-label': t('বাকি সংখ্যা', 'The numbers left') });
+    stage.append(el('div', { class: 'jb' }, [
+        el('div', { class: 'jb-top' }, [el('span', { class: 'jb-goal' }, [t('প্রতি লাইনে', 'Every line'), goal]), path ? null : el('div', { class: 'jb-bar', 'aria-hidden': 'true' }, [fill]), info]),
+        grid, tip, tray,
+    ]));
+
+    const mmss = (s) => digits(Math.floor(s / 60)) + ':' + digits(String(Math.max(0, s) % 60).padStart(2, '0'));
+    const holesOf = () => p.cells.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
+    const sumOf = (l) => (l.some((i) => vals[i] === null) ? null : l.reduce((a, i) => a + vals[i], 0));
+    const pink = () => LS.filter((l) => { const s = sumOf(l); return s !== null && s !== p.sum; }).length;
+    const par = () => holesOf().length * PACE[level];
+    const opening = () => (level === 'kothin' ? t('দুটো ফাঁকা ঘরের লাইন: নিচের কোন দুটোয় বাকিটা হয়?', 'A line with two holes: which two below make what is left?')
+        : level === 'majhari' && n === 3 ? t('মনে রাখুন: মাঝের ঘর = যোগফলের তিন ভাগের এক ভাগ', 'Remember: the centre is a third of the sum')
+            : t('নিচের সংখ্যা ফাঁকা ঘরে বসান: সব লাইন সমান', 'Put the numbers below into the holes: every line the same'));
+
+    function deal() {
+        for (let k = 0; k < 20; k++) { p = make(rnd, level, path ? Math.floor((Math.max(1, ctx.stage) - 1) / 6) : board); if (!seen.has(p.cells.join())) break; }
+        seen.add(p.cells.join());
+        n = p.n; LS = lines(n); vals = [...p.cells]; answer = solve(p);
+        pinkSeen = false; hinted = false; buf = '';
+        // start on a hole whose line has no other hole, when there is one
         const easy = LS.map((l) => l.filter((i) => vals[i] === null)).find((o) => o.length === 1);
-        if (easy) at = easy[0];
-        const tip = el('p', { class: 'jb-tip', 'aria-live': 'polite', text: level === 'majhari' ? t('মনে রাখুন: মাঝের ঘর = যোগফলের তিন ভাগের এক ভাগ', 'Remember: the centre is a third of the sum') : t('প্রতিটা সারি, কলাম আর দুই কোনাকুনি: সব সমান', 'Every row, column and both diagonals: all the same') });
-        const goal = el('b');
-        const grid = el('div', { class: 'jb-grid', style: 'grid-template-columns: repeat(' + (n + 1) + ', 1fr); --gw: ' + (n + 1) * 4.2 + 'rem' });
-        const keys = el('div', { class: 'jb-keys', role: 'group', 'aria-label': t('সংখ্যা', 'Digits') });
-        stage.append(el('div', { class: 'jb' }, [el('p', { class: 'jb-goal' }, [t('প্রতিটা লাইনের যোগফল', 'Every line adds up to'), goal]), grid, tip, keys]));
-
-        const sumOf = (l) => (l.some((i) => vals[i] === null) ? null : l.reduce((a, i) => a + vals[i], 0));
-        const chip = (l, name) => { const s = sumOf(l); return el('span', { class: 'jb-s' + (s === null ? '' : s === p.sum ? ' is-ok' : ' is-bad'), 'aria-label': name + ': ' + (s === null ? t('বাকি', 'open') : digits(s)), text: s === null ? '·' : digits(s) }); };
-        const clockText = () => digits(Math.floor(secs / 60)) + ':' + digits(String(secs % 60).padStart(2, '0'));
-        function draw() {
-            goal.textContent = digits(p.sum);
-            const kids = [];
-            for (let r = 0; r < n; r++) {
-                for (let c = 0; c < n; c++) {
-                    const i = r * n + c, v = vals[i], sel = !over && at === i;
-                    kids.push(p.cells[i] !== null ? el('span', { class: 'jb-c', text: digits(v) }) : el('button', {
-                        type: 'button', class: 'jb-c is-open' + (v !== null ? ' is-set' : ''), 'aria-pressed': String(sel), 'data-i': i,
-                        'aria-label': t('সারি ' + digits(r + 1) + ', ঘর ' + digits(c + 1), 'Row ' + (r + 1) + ', cell ' + (c + 1)) + ': ' + (v === null ? t('ফাঁকা', 'empty') : digits(v)),
-                        text: v === null ? (sel ? '?' : '') : digits(v), onclick: () => { at = i; fresh = true; ctx.sound('tap'); draw(); },
-                    }));
-                }
-                kids.push(chip(LS[r], t('সারি ' + digits(r + 1), 'Row ' + (r + 1))));
+        at = easy ? easy[0] : vals.indexOf(null);
+        grid.style.gridTemplateColumns = 'repeat(' + n + ', 1fr) 3.3rem';
+        grid.style.setProperty('--gw', (n === 3 ? 16.5 : 19.5) + 'rem');
+        say(opening);
+        draw(true);
+    }
+    const chip = (l, name, arrow) => {
+        const s = sumOf(l), state = s === null ? '' : s === p.sum ? ' is-ok' : ' is-bad';
+        // an open line shows what it must make; a full one its ✓, or what it makes with ✗
+        return el('span', { class: 'jb-s' + state, 'aria-label': name + ': ' + (s === null ? t('বাকি', 'open') : digits(s) + (s === p.sum ? t(', মিলেছে', ', right') : t(', মেলেনি', ', wrong'))), text: (arrow || '') + (s === null ? digits(p.sum) : s === p.sum ? '✓' : digits(s) + '✗') });
+    };
+    function draw(fresh) {
+        goal.textContent = digits(p.sum);
+        const kids = [];
+        // the top row holds only the mark of the diagonal that climbs to the right; the other diagonal's mark is bottom right
+        for (let c = 0; c < n; c++) kids.push(el('span'));
+        kids.push(chip(LS[2 * n + 1], t('ডান দিকে ওঠা কোনাকুনি', 'The diagonal rising to the right'), '↗'));
+        for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+                const i = r * n + c, v = vals[i], sel = !over && at === i;
+                kids.push(p.cells[i] !== null ? el('span', { class: 'jb-c', text: digits(v) }) : el('button', {
+                    type: 'button', class: 'jb-c is-open' + (v !== null ? ' is-set' : ''), 'aria-pressed': String(sel), 'data-i': i,
+                    'aria-label': t('সারি ' + digits(r + 1) + ', ঘর ' + digits(c + 1), 'Row ' + (r + 1) + ', cell ' + (c + 1)) + ': ' + (v === null ? t('ফাঁকা', 'empty') : digits(v)),
+                    text: v === null ? (sel ? '?' : '') : digits(v), onclick: () => tapCell(i),
+                }));
             }
-            for (let c = 0; c < n; c++) kids.push(chip(LS[n + c], t('কলাম ' + digits(c + 1), 'Column ' + (c + 1))));
-            const d1 = sumOf(LS[2 * n]), d2 = sumOf(LS[2 * n + 1]);
-            kids.push(el('span', { class: 'jb-s' + (d1 === null || d2 === null ? '' : d1 === p.sum && d2 === p.sum ? ' is-ok' : ' is-bad'), 'aria-label': t('কোনাকুনি', 'Diagonals'), text: d1 === null || d2 === null ? '⤡' : d1 === p.sum && d2 === p.sum ? '⤡' : '⤡✗' }));
-            grid.replaceChildren(...kids);
-            keys.replaceChildren(
-                ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => el('button', { type: 'button', class: 'hp-arc-k', text: digits(d), onclick: () => type(d) })),
-                el('button', { type: 'button', class: 'hp-arc-k is-soft', style: 'grid-column: 1 / -1', text: t('মুছুন', 'Erase'), onclick: () => erase() }),
-            );
-            if (clock) ctx.score(clockText());
+            kids.push(chip(LS[r], t('সারি ' + digits(r + 1), 'Row ' + (r + 1))));
         }
-        function begin() {
-            if (clock) return;
-            ctx.start();
-            clock = ctx.timer(3600, (left) => { secs = 3600 - left; if (!over) ctx.score(clockText()); });
+        for (let c = 0; c < n; c++) kids.push(chip(LS[n + c], t('কলাম ' + digits(c + 1), 'Column ' + (c + 1))));
+        kids.push(chip(LS[2 * n], t('ডান দিকে নামা কোনাকুনি', 'The diagonal falling to the right'), '↘'));
+        grid.replaceChildren(...kids);
+        if (fresh) { grid.classList.remove('hp-arc-pop'); void grid.offsetWidth; grid.classList.add('hp-arc-pop'); }
+        const onBoard = holesOf().map((i) => vals[i]).filter((v) => v !== null);
+        tray.replaceChildren(
+            ...p.tray.map((v) => el('button', { type: 'button', class: 'hp-arc-k', text: digits(v), 'data-v': v, disabled: onBoard.includes(v), 'aria-label': digits(v), onclick: () => place(v) })),
+            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'data-hint': 1, text: t('ইশারা', 'Hint'), onclick: () => hint() }),
+        );
+        tip.textContent = said();
+        if (path) { info.textContent = clock ? mmss(ctx.elapsed()) : '★★★ ' + mmss(par()); ctx.score(clock ? mmss(ctx.elapsed()) : digits(onBoard.length) + '/' + digits(p.tray.length)); }
+        else { info.textContent = mmss(left); fill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / runSecs)) + ')'; ctx.score(score); }
+    }
+    function begin() {
+        if (clock || over) return;
+        ctx.start();
+        clock = ctx.timer(36000, () => {
+            if (over) return;
+            if (path) { info.textContent = mmss(ctx.elapsed()); ctx.score(mmss(ctx.elapsed())); return; }
+            left--;
+            info.textContent = mmss(left); fill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / runSecs)) + ')';
+            if (left <= 5 && left > 0) ctx.sound('tick');
+            if (left <= 0) end();
+        });
+    }
+    function tapCell(i) {
+        if (over || busy) return;
+        // a tap on a filled cell takes its number back to the tray
+        if (vals[i] !== null) { vals[i] = null; ctx.sound('tap'); say(() => t('সংখ্যাটা ফেরত গেল', 'The number went back to the tray')); }
+        else ctx.sound('tap');
+        at = i; buf = '';
+        draw();
+    }
+    const nextHole = () => { const open = holesOf().filter((i) => vals[i] === null); return open.length ? (open.find((i) => i > at) ?? open[0]) : at; };
+    function place(v, byHint) {
+        if (over || busy || at < 0 || p.cells[at] !== null) return;
+        begin();
+        const was = pink();
+        const from = vals.indexOf(v);
+        if (from > -1 && p.cells[from] === null) vals[from] = null;       // typed while it sat elsewhere: it moves
+        vals[at] = v;
+        ctx.sound('tap'); ctx.haptic(8);
+        const here = at, bad = pink();
+        if (isMagic(n, vals.map((x) => x ?? NaN), p.sum)) { draw(); return solved(); }
+        const rest = vals.filter((x) => x === null).length;
+        if (bad > was) { pinkSeen = true; slips++; ctx.sound('bad'); ctx.haptic(40); }
+        const okLine = LS.some((l) => l.includes(here) && sumOf(l) === p.sum);
+        // what is said is what the square shows: lines that do not add up are counted before anything is cheered
+        if (bad) say(() => t((bad === 1 ? 'একটা' : digits(bad) + 'টা') + ' লাইন মিলছে না: ঘরে টোকা দিলে সংখ্যা ফেরে', (bad === 1 ? 'One line does' : bad + ' lines do') + ' not add up: tap a cell to take its number back'), true);
+        else if (okLine && !byHint) { ctx.sound('good'); say(() => t('একটা লাইন মিলল!', 'A line adds up!') + (rest ? t(' বাকি ' + digits(rest) + 'টা ঘর', ' ' + rest + ' to go') : ''), true); }
+        else if (!byHint) say(() => (rest === 1 ? t('আর একটা ঘর!', 'One cell to go!') : t('বাকি ' + digits(rest) + 'টা ঘর', rest + ' cells to go')));
+        if (rest) at = nextHole();
+        draw();
+    }
+    function hint() {
+        if (over || busy) return;
+        // a wrong number on the square is lifted first; otherwise the chosen hole (or the first) is filled
+        const wrong = holesOf().find((i) => vals[i] !== null && vals[i] !== answer[i]);
+        if (wrong !== undefined) {
+            begin(); hinted = true; hints++;
+            vals[wrong] = null; at = wrong;
+            say(() => t('এই ঘরের সংখ্যাটা ঠিক ছিল না: তুলে দেওয়া হল', 'The number in this cell was not right: it has been lifted'), true);
+            ctx.sound('tap'); draw(); return;
         }
-        function type(d) {
-            if (over || at < 0 || p.cells[at] !== null) return;
-            begin();
-            const now = vals[at];
-            vals[at] = fresh || now === null || now > 9 ? d : now * 10 + d;
-            fresh = false;
-            ctx.sound('tap'); ctx.haptic(8);
-            const before = grid.querySelectorAll('.jb-s.is-ok').length;
-            draw();
-            if (isMagic(n, vals.map((v) => v ?? NaN), p.sum)) return end();
-            const okNow = grid.querySelectorAll('.jb-s.is-ok').length;
-            if (okNow > before) { ctx.sound('good'); tip.textContent = t('একটা লাইন মিলল!', 'A line adds up!'); }
-            else if (grid.querySelector('.jb-s.is-bad')) tip.textContent = t('গোলাপি লাইনটার যোগফল ' + digits(p.sum) + ' হচ্ছে না', 'The pink line does not make ' + p.sum);
-            else { const left = vals.filter((v) => v === null).length; tip.textContent = left === 1 ? t('আর একটা ঘর!', 'One cell to go!') : left ? t('বাকি ' + digits(left) + 'টা ঘর', left + ' cells to go') : ''; }
-        }
-        function erase() { if (over || at < 0 || p.cells[at] !== null) return; vals[at] = null; fresh = true; draw(); }
-        function end() {
-            over = true; draw();
-            tip.textContent = t('সব লাইন মিলেছে!', 'Every line adds up!');
+        const open = holesOf().filter((i) => vals[i] === null);
+        if (!open.length) return;
+        if (!open.includes(at)) at = open[0];
+        hinted = true; hints++;
+        const v = answer[at];
+        say(() => t('ইশারা: এখানে ' + digits(v) + ' বসে', 'Hint: ' + v + ' goes here'), true);
+        place(v, true);
+    }
+    function solved() {
+        const clean = !pinkSeen && !hinted, holes = p.tray.length;
+        ctx.sound('good'); ctx.haptic([15, 30, 15]);
+        if (path) return end(true);
+        done++; board++;
+        chain = clean ? chain + 1 : 0; top = Math.max(top, chain);
+        if (clean) cleanSquares++;
+        // only the hard level gives seconds back (its squares are slow); the others are a plain three minutes
+        const back = clean && level === 'kothin' ? 10 : 0;
+        const gain = holes * 5 + (clean ? 10 + Math.min(25, (chain - 1) * 5) : 0);
+        score += gain; left += back;
+        ctx.score(score);
+        ctx.toast(clean ? t('নির্ভুল বর্গ! +' + digits(gain) + (back ? ' · সময় +' + digits(back) : '') + (chain >= 2 ? ' · টানা ' + digits(chain) : ''), 'A clean square! +' + gain + (back ? ' · +' + back + ' s' : '') + (chain >= 2 ? ' · chain of ' + chain : '')) : t('বর্গ মিলেছে! +' + digits(gain), 'The square adds up! +' + gain), 'is-good');
+        hit(score);
+        busy = true;
+        const size = n;
+        ctx.later(() => {
+            busy = false;
+            if (over) return;
+            deal();
+            if (n > size) ctx.toast(t('এবার ৪×৪ বর্গ!', 'A 4×4 square now!').replace('৪×৪', digits(4) + '×' + digits(4)));
+            else if (p.tray.length > holes) ctx.toast(t('এবার ' + digits(p.tray.length) + 'টা ঘর ফাঁকা!', p.tray.length + ' holes now!'));
+        }, ctx.reduced ? 200 : 650);
+    }
+    function end(won) {
+        if (over) return;
+        over = true; clearTimeout(bufDue);
+        draw();
+        if (path) {
+            const time = Math.max(1, ctx.elapsed()), goalSecs = par();
+            const score1 = Math.max(40, (time <= goalSecs ? 100 : 100 - Math.round((time - goalSecs) / goalSecs * 60)) - hints * 10);
+            const stars = time <= goalSecs && !hints ? 3 : time <= goalSecs * 2 ? 2 : 1;
             grid.classList.add('hp-arc-pop');
-            const time = Math.max(1, ctx.elapsed());
-            const score = time <= par ? 100 : Math.max(40, 100 - Math.round((time - par) / par * 60));
-            const stars = time <= par ? 3 : time <= par * 2 ? 2 : 1;
             ctx.later(() => ctx.finish({
-                score, won: true, stars, detail: { secs: time },
+                score: score1, won: true, stars, detail: { secs: time, hints, slips },
                 title: stars === 3 ? t('জাদু মিলে গেল!', 'The magic works!') : t('বর্গ মিলেছে', 'The square adds up'),
-                text: t(digits(time) + ' সেকেন্ডে মিলিয়েছেন', 'Done in ' + time + ' seconds') + (stars < 3 ? t(' · ' + digits(par) + ' সেকেন্ডে হলে তিনটে তারা', ' · three stars inside ' + par + ' seconds') : ''),
+                text: t(digits(time) + ' সেকেন্ডে মিলিয়েছেন', 'Done in ' + time + ' seconds') + (hints ? t(' · ইশারা ' + digits(hints) + ' বার', ' · ' + hints + ' hints') : '') + (stars < 3 ? t(' · ইশারা ছাড়া ' + digits(goalSecs) + ' সেকেন্ডে হলে তিনটে তারা', ' · three stars inside ' + goalSecs + ' seconds without a hint') : slips ? '' : t(' · একটা লাইনও ভুল হয়নি!', ' · not one line wrong!')),
                 share: t(digits(n) + '×' + digits(n) + ' জাদু-বর্গ ' + digits(time) + ' সেকেন্ডে ▦', 'A ' + n + '×' + n + ' magic square in ' + time + ' seconds ▦'),
                 card: t(digits(time) + ' সেকেন্ডে জাদু-বর্গ', 'Magic square in ' + time + ' s'),
             }), ctx.reduced ? 100 : 500);
+            return;
         }
-        const move = (d) => () => { const open = p.cells.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0); const k = open.indexOf(at); at = open[(k + d + open.length) % open.length]; fresh = true; draw(); };
-        const map = { Backspace: erase, Delete: erase, ArrowRight: move(1), ArrowDown: move(1), ArrowLeft: move(-1), ArrowUp: move(-1) };
-        for (let d = 0; d <= 9; d++) { map[d] = () => type(d); map['০১২৩৪৫৬৭৮৯'[d]] = () => type(d); }
-        ctx.keys(map);
-        draw();
-        return { redraw: draw };
-    },
-    short(stage, ctx) { return this.init(stage, ctx); },
-});
+        const marks = MARKS[level] || MARKS.sohoj, stars = marks.filter((m) => done >= m).length, need = stars < 3 ? marks[stars] - done : 0;
+        const rest = vals.filter((x) => x === null).length;
+        const was = Number(ctx.store.get('chain-' + level)) || 0;
+        if (!short && top > was) ctx.store.set('chain-' + level, top);
+        ctx.finish({
+            score: short ? Math.min(100, score) : score, won: done > 0, stars, detail: { squares: done, clean: cleanSquares, hints },
+            title: done ? t(digits(done) + 'টা জাদু-বর্গ!', done + ' magic squares!') : t('সময় শেষ', 'Time is up'),
+            text: (rest && rest <= 2 && !won ? t('শেষ বর্গে আর ' + digits(rest) + 'টা ঘর বাকি ছিল! ', 'The last square was ' + rest + ' short! ') : '')
+                + (need ? t('আর ' + digits(need) + 'টা বর্গে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!'))
+                + (done ? t(' নির্ভুল ' + digits(cleanSquares) + '/' + digits(done) + (top >= 2 ? ', সেরা টানা ' + digits(top) + (was > top ? ' (আপনার সেরা ' + digits(was) + ')' : '') : '') + '।', ' Clean ' + cleanSquares + '/' + done + (top >= 2 ? ', best chain ' + top + (was > top ? ' (your best ' + was + ')' : '') : '') + '.') : ''),
+            share: t('জাদু দৌড়ে ' + digits(done) + 'টা জাদু-বর্গ মেলালাম, ' + digits(cleanSquares) + 'টা নির্ভুল ▦', done + ' magic squares in a run, ' + cleanSquares + ' clean ▦'),
+            card: done ? t(digits(done) + 'টা জাদু-বর্গ', done + ' magic squares') : null,
+        });
+    }
+    // typing a tray number digit by digit: it goes in as soon as no other tray number could still be meant
+    function typeDigit(d) {
+        if (over || busy) return;
+        clearTimeout(bufDue);
+        const free = p.tray.filter((v) => !holesOf().some((i) => vals[i] === v && i !== at)).map(String);
+        buf = free.some((s) => s.startsWith(buf + d)) ? buf + d : String(d);
+        const exact = free.includes(buf), longer = free.some((s) => s !== buf && s.startsWith(buf));
+        if (exact && !longer) { const v = Number(buf); buf = ''; place(v); } else if (exact) bufDue = ctx.later(() => { const v = Number(buf); buf = ''; if (v) place(v); }, 700);
+    }
+    const move = (d) => () => { const open = holesOf(); const k = open.indexOf(at); at = open[(k + d + open.length) % open.length]; buf = ''; draw(); };
+    const back = () => { if (!over && !busy && at >= 0 && p.cells[at] === null && vals[at] !== null) { vals[at] = null; draw(); } };
+    const map = { Backspace: back, Delete: back, ArrowRight: move(1), ArrowDown: move(1), ArrowLeft: move(-1), ArrowUp: move(-1), h: hint };
+    for (let d = 0; d <= 9; d++) { map[d] = () => typeDigit(d); map['০১২৩৪৫৬৭৮৯'[d]] = () => typeDigit(d); }
+    ctx.keys(map);
+    deal();
+    if (ctx.test) stage.hp = { answer: () => answer, p: () => p };
+    return { redraw: () => draw() };
+};
+
+hpArcade.mount('jadu-borgo', { init: play(180), short: play(50), make, solve, count, stepwise, isMagic, plan, MARKS });

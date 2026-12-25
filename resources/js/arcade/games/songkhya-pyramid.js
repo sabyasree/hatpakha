@@ -17,9 +17,11 @@ hpArcade.mount('songkhya-pyramid', {
             .sp-b { width: var(--w); min-width: 0; height: var(--h); border: 2px solid var(--color-navy); border-radius: .55rem; background: var(--color-peach); padding: 0; color: var(--color-navy); font-family: var(--font-display); font-size: 1.35rem; font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
             .sp-b.is-open { border-style: dashed; border-color: var(--color-peach); background: rgba(255,255,255,.08); color: #fff; box-shadow: none; }
             .sp-b.is-open.is-set { border-style: solid; border-color: var(--color-navy); background: var(--color-paper); color: var(--color-navy); }
-            .sp-b.is-open.is-bad { background: var(--color-pink); color: var(--color-navy); }
-            .sp-b[aria-pressed="true"] { border: 3px solid #fff; background: var(--color-red); color: #fff; }
-            .sp-b.is-open.is-set[aria-pressed="true"] { background: var(--color-red); color: #fff; }
+            .sp-b { position: relative; }
+            .sp-b.is-bad, .sp-b.is-open.is-bad { border-style: solid; border-color: var(--color-navy); background: var(--color-pink); color: var(--color-navy); }
+            .sp-b.is-bad::after { content: '≠'; position: absolute; top: -9px; right: -7px; display: grid; width: 22px; height: 22px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--color-red); color: #fff; font-family: var(--font-sans); font-size: .95rem; font-weight: 800; line-height: 1; }
+            .sp-b[aria-pressed="true"] { border: 3px solid #fff; outline: 3px solid var(--color-red); outline-offset: 2px; }
+            .sp-par { text-align: center; font-size: .95rem; font-weight: 700; color: var(--color-peach-light); font-variant-numeric: tabular-nums; }
             .sp-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; }
             .sp-keys .hp-arc-k { min-width: 0; min-height: 50px; padding: 0; font-family: var(--font-display); font-size: 1.5rem; }
             .sp-keys .hp-arc-k.is-soft { font-size: .9rem; }
@@ -34,10 +36,15 @@ hpArcade.mount('songkhya-pyramid', {
         const ready = open.find(([r, c]) => (r < n - 1 && vals[r + 1][c] !== null && vals[r + 1][c + 1] !== null));
         if (ready) at = ready;
 
-        const tip = el('p', { class: 'sp-tip', 'aria-live': 'polite', text: t('প্রতিটা ইট = নিচের দুটো ইটের যোগফল', 'Each brick = the two below it, added') });
+        const tip = el('p', { class: 'sp-tip', 'aria-live': 'polite' });
+        // the tip is kept as a function, so the digits switch can write it again
+        let said = () => t('প্রতিটা ইট = নিচের দুটো ইটের যোগফল', 'Each brick = the two below it, added');
+        const say = (f) => { said = f; tip.textContent = f(); };
+        const mmss = (s) => digits(Math.floor(s / 60)) + ':' + digits(String(s % 60).padStart(2, '0'));
+        const parEl = el('p', { class: 'sp-par' });
         const pyr = el('div', { class: 'sp-pyr', style: '--h: ' + (n > 4 ? 46 : n > 3 ? 52 : 58) + 'px; --w: min(' + (n > 4 ? 3.6 : n > 3 ? 4.6 : 5.4) + 'rem, calc((100% - ' + (n - 1) * 0.3 + 'rem) / ' + n + '))' });
         const keys = el('div', { class: 'sp-keys', role: 'group', 'aria-label': t('সংখ্যা', 'Digits') });
-        stage.append(el('div', { class: 'sp' }, [tip, pyr, keys]));
+        stage.append(el('div', { class: 'sp' }, [tip, pyr, parEl, keys]));
 
         // a three (top, left, right) that is complete and does not add up
         const wrongAt = (r, c) => r < n - 1 && vals[r][c] !== null && vals[r + 1][c] !== null && vals[r + 1][c + 1] !== null && vals[r][c] !== vals[r + 1][c] + vals[r + 1][c + 1];
@@ -47,7 +54,7 @@ hpArcade.mount('songkhya-pyramid', {
         function draw() {
             pyr.replaceChildren(...vals.map((row, r) => el('div', { class: 'sp-row' }, row.map((v, c) => {
                 const sel = !over && at[0] === r && at[1] === c;
-                if (fixed[r][c]) return el('span', { class: 'sp-b', style: 'display:grid;place-items:center', text: digits(v) });
+                if (fixed[r][c]) return el('span', { class: 'sp-b' + (wrongAt(r, c) ? ' is-bad' : ''), style: 'display:grid;place-items:center', 'aria-label': digits(v) + (wrongAt(r, c) ? t(': নিচের দুটোর যোগফল মিলছে না', ': the two below do not add up to it') : ''), text: digits(v) });
                 return el('button', {
                     type: 'button', class: 'sp-b is-open' + (v !== null ? ' is-set' : '') + (wrongAt(r, c) ? ' is-bad' : ''), 'aria-pressed': String(sel),
                     'aria-label': t('সারি ' + digits(r + 1) + ', ইট ' + digits(c + 1), 'Row ' + (r + 1) + ', brick ' + (c + 1)) + ': ' + (v === null ? t('ফাঁকা', 'empty') : digits(v)),
@@ -58,6 +65,8 @@ hpArcade.mount('songkhya-pyramid', {
                 ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => el('button', { type: 'button', class: 'hp-arc-k', text: digits(d), onclick: () => type(d) })),
                 el('button', { type: 'button', class: 'hp-arc-k is-soft', style: 'grid-column: 1 / -1', text: t('মুছুন', 'Erase'), onclick: () => erase() }),
             );
+            tip.textContent = said();
+            parEl.textContent = t('★★★ ' + mmss(par) + '-এর মধ্যে · ★★ ' + mmss(par * 2), '★★★ inside ' + mmss(par) + ' · ★★ ' + mmss(par * 2));
             ctx.score(clock ? clockText() : open.length - vals.flat().filter((v) => v === null).length + '/' + open.length);
         }
         function begin() {
@@ -78,11 +87,14 @@ hpArcade.mount('songkhya-pyramid', {
             if (solved()) return end();
             const bad = wrongAt(r, c) || (r > 0 && ((c <= r - 1 && wrongAt(r - 1, c)) || (c > 0 && wrongAt(r - 1, c - 1))));
             const left = vals.flat().filter((v) => v === null).length;
-            tip.textContent = bad ? t('এই তিনটের হিসেব মিলছে না', 'These three do not add up') : left === 1 ? t('আর একটা ইট!', 'One brick to go!') : left ? t('বাকি ' + digits(left) + 'টা ইট', left + ' bricks to go') : t('কোথাও একটা হিসেব মিলছে না: গোলাপি ইট দেখুন', 'Something does not add up: look for a pink brick');
+            // a brick that is not the sum of the two under it is pink and carries ≠, whether it was given or typed
+            say(() => (bad ? t('এই তিনটের হিসেব মিলছে না: ≠ দাগের ইটটা নিচের দুটোর যোগফল নয়', 'These three do not add up: the brick marked ≠ is not the sum of the two under it') : left === 1 ? t('আর একটা ইট!', 'One brick to go!') : left ? t('বাকি ' + digits(left) + 'টা ইট', left + ' bricks to go') : t('কোথাও হিসেব মিলছে না: ≠ দাগ দেওয়া ইট দেখুন', 'Something does not add up: look for a brick marked ≠')));
         }
         function erase() {
             if (over || fixed[at[0]][at[1]]) return;
-            vals[at[0]][at[1]] = null; fresh = true; draw();
+            vals[at[0]][at[1]] = null; fresh = true;
+            say(() => t('প্রতিটা ইট = নিচের দুটো ইটের যোগফল', 'Each brick = the two below it, added'));
+            draw();
         }
         function end() {
             over = true;

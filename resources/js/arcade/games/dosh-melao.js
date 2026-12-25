@@ -7,11 +7,16 @@
 const SIZE = 20;
 const match = (a, b) => a + b === 10 || a + b === 100;
 const partner = (v) => (v < 10 ? 10 - v : 100 - v);
-/* a number of the level: সহজ 1-9; মাঝারি 1-9 and the round tens; কঠিন any number from 11 to 89 */
-const one = (rnd, level) => (level === 'sohoj' ? 1 + rnd.int(9) : level === 'majhari' ? (rnd.int(2) ? 1 + rnd.int(9) : 10 * (1 + rnd.int(9))) : 11 + rnd.int(79));
+/* a number of the level: সহজ 1-9; মাঝারি 1-9 and the round tens 20-80 (never 10 itself: under a badge that says
+   "১০" a tile of 10 that wants 90 misleads); কঠিন any number from 11 to 89 */
+const one = (rnd, level) => (level === 'sohoj' ? 1 + rnd.int(9) : level === 'majhari' ? (rnd.int(2) ? 1 + rnd.int(9) : 10 * (2 + rnd.int(7))) : 11 + rnd.int(79));
+/* pairs for one, two and three stars: what a person can reach in a minute at each level */
+const MARKS = { sohoj: [12, 22, 32], majhari: [10, 18, 26], kothin: [7, 13, 19] };
 /* how many separate pairs the table holds (each tile used once) */
 const pairsIn = (board) => { const used = new Set(); let n = 0; board.forEach((a, i) => { if (used.has(i)) return; const j = board.findIndex((b, k) => k > i && !used.has(k) && match(a, b)); if (j > -1) { used.add(i); used.add(j); n++; } }); return n; };
-const deal = (rnd, level) => { const half = Array.from({ length: SIZE / 2 }, () => one(rnd, level)); return rnd.shuffle([...half, ...half.map(partner)]); };
+const most = (board) => Math.max(...board.map((v) => board.filter((w) => w === v).length));
+/* ten numbers and their partners, shuffled; dealt again while one number lies there more than four times */
+const deal = (rnd, level) => { for (let k = 0; ; k++) { const half = Array.from({ length: SIZE / 2 }, () => one(rnd, level)), board = rnd.shuffle([...half, ...half.map(partner)]); if (most(board) <= 4 || k > 30) return board; } };
 /* new numbers for the two emptied places: often the partner of a tile that has none, and always enough to keep three pairs */
 const refill = (rnd, board, slots, level) => {
     const next = [...board];
@@ -19,11 +24,18 @@ const refill = (rnd, board, slots, level) => {
     for (const s of slots) {
         const rest = next.filter((v) => v !== null);
         const lonely = rest.filter((v, i) => !rest.some((w, k) => k !== i && match(v, w)));
-        next[s] = lonely.length && rnd.int(3) ? partner(rnd.pick(lonely)) : one(rnd, level);
+        // never a number the table already holds three of (it used to silt up with 7s and 3s late in a run)
+        const many = (v) => rest.filter((w) => w === v).length >= 3;
+        const wanted = lonely.map(partner).filter((v) => !many(v));
+        if (wanted.length && rnd.int(3)) { next[s] = rnd.pick(wanted); continue; }
+        let v = one(rnd, level);
+        for (let k = 0; k < 8 && many(v); k++) v = one(rnd, level);
+        next[s] = v;
     }
     for (let guard = 0; pairsIn(next) < 3 && guard < 10; guard++) {
         const others = next.map((v, i) => i).filter((i) => !slots.includes(i));
-        const base = next[rnd.pick(others)];
+        const few = others.filter((i) => next.filter((w) => w === partner(next[i])).length < 3);
+        const base = next[rnd.pick(few.length ? few : others)];
         next[slots[guard % slots.length]] = partner(base);
     }
     return next;
@@ -54,7 +66,7 @@ const play = (secs) => (stage, ctx) => {
     `);
     const rnd = ctx.random();
     const hit = ctx.milestones([100, 250, 500, 1000]);
-    let board = deal(rnd, level), fresh = new Set(board.map((_, i) => i)), star = -1, first = -1, score = 0, pairs = 0, chain = 0, lastAt = 0, over = false, clock = null, left = secs, idle = 0;
+    let board = deal(rnd, level), fresh = new Set(board.map((_, i) => i)), star = -1, first = -1, score = 0, pairs = 0, chain = 0, top = 0, lastAt = 0, over = false, clock = null, left = secs, idle = 0;
     const info = el('span');
     const fill = el('i', { style: 'transform: scaleX(1)' });
     const msg = el('p', { class: 'dm-msg', 'aria-live': 'polite' });
@@ -62,8 +74,10 @@ const play = (secs) => (stage, ctx) => {
     const goals = el('span', { class: 'dm-goal', 'aria-hidden': 'true' }, [level !== 'kothin' ? el('b', { 'data-g': 10 }) : null, level !== 'sohoj' ? el('b', { class: 'is-big', 'data-g': 100 }) : null]);
     const wrap = el('div', { class: 'dm' }, [el('div', { class: 'dm-top' }, [goals, el('div', { class: 'dm-bar', 'aria-hidden': 'true' }, [fill]), info]), msg, grid]);
     stage.append(wrap);
-    msg.textContent = level === 'sohoj' ? t('যে দুটো মিলে ১০ হয়, সে দুটোয় টোকা দিন', 'Tap two numbers that make 10') : level === 'majhari' ? t('ছোট দুটোয় ১০, বড় দুটোয় ১০০', 'Small ones make 10, big ones make 100') : t('যে দুটো মিলে ১০০ হয়, সে দুটোয় টোকা দিন', 'Tap two numbers that make 100');
-    msg.textContent = digits(msg.textContent);
+    // the line is kept as a function, so the digits switch writes it again at once
+    let said = () => (level === 'sohoj' ? t('যে দুটো মিলে ' + digits(10) + ' হয়, সে দুটোয় টোকা দিন', 'Tap two numbers that make 10') : level === 'majhari' ? t('ছোট দুটোয় ' + digits(10) + ', বড় দুটোয় ' + digits(100), 'Small ones make 10, big ones make 100') : t('যে দুটো মিলে ' + digits(100) + ' হয়, সে দুটোয় টোকা দিন', 'Tap two numbers that make 100'));
+    const say = (f) => { said = f; msg.textContent = f(); ctx.announce(msg.textContent); };
+    msg.textContent = said();
 
     function draw() {
         goals.querySelectorAll('b').forEach((b) => { b.textContent = digits(b.dataset.g); });
@@ -72,6 +86,7 @@ const play = (secs) => (stage, ctx) => {
             'aria-label': digits(v) + (i === star ? t(', তারা', ', starred') : ''), text: digits(v), onclick: () => tap(i),
         })));
         fresh = new Set();
+        msg.textContent = said();
         info.textContent = digits(left) + t(' সে.', ' s');
         ctx.score(score);
     }
@@ -103,22 +118,21 @@ const play = (secs) => (stage, ctx) => {
             chain = 0;
             ctx.sound('bad'); ctx.haptic(40);
             const want = a < 10 && b < 10 ? 10 : 100;
-            msg.textContent = t(digits(a) + ' + ' + digits(b) + ' = ' + digits(a + b) + (a + b === want - 1 || a + b === want + 1 ? ': এক-এর জন্য হল না!' : ', ' + digits(want) + ' নয়'), a + ' + ' + b + ' = ' + (a + b) + (Math.abs(a + b - want) === 1 ? ': one off!' : ', not ' + want));
-            ctx.announce(msg.textContent);
+            say(() => t(digits(a) + ' + ' + digits(b) + ' = ' + digits(a + b) + (a + b === want - 1 || a + b === want + 1 ? ': এক-এর জন্য হল না!' : ', ' + digits(want) + ' নয়'), a + ' + ' + b + ' = ' + (a + b) + (Math.abs(a + b - want) === 1 ? ': one off!' : ', not ' + want)));
             draw();
             [j, i].forEach((k) => grid.children[k].classList.add('hp-arc-shake'));
             return;
         }
         const now = Date.now();
         chain = lastAt && now - lastAt < 2500 ? chain + 1 : 1;
-        lastAt = now;
+        lastAt = now; top = Math.max(top, chain);
         pairs++;
         let gain = (5 + Math.min(5, chain - 1)) * (left <= 15 ? 2 : 1);
         if (j === star || i === star) { gain += 10; star = -1; ctx.toast(t('তারা! +১০', 'Star! +10').replace('১০', digits(10)), 'is-good'); }
         score += gain;
         ctx.sound('pop'); ctx.haptic(12);
-        msg.textContent = t(digits(a) + ' + ' + digits(b) + ' = ' + digits(a + b) + ' · +' + digits(gain) + (chain >= 3 ? ' · টানা ' + digits(chain) : ''), a + ' + ' + b + ' = ' + (a + b) + ' · +' + gain + (chain >= 3 ? ' · chain of ' + chain : ''));
-        ctx.announce(msg.textContent);
+        const run = chain;
+        say(() => t(digits(a) + ' + ' + digits(b) + ' = ' + digits(a + b) + ' · +' + digits(gain) + (run >= 3 ? ' · টানা ' + digits(run) : ''), a + ' + ' + b + ' = ' + (a + b) + ' · +' + gain + (run >= 3 ? ' · chain of ' + run : '')));
         board = refill(rnd, board, [j, i], level);
         fresh = new Set([j, i]);
         if (pairs % 8 === 0 && star < 0) star = rnd.pick([j, i]);            // every eighth pair brings a starred tile
@@ -128,11 +142,15 @@ const play = (secs) => (stage, ctx) => {
     function end() {
         if (over) return;
         over = true; clearTimeout(idle);
-        const marks = [12, 24, 36], stars = marks.filter((m) => pairs >= m).length, need = stars < 3 ? marks[stars] - pairs : 0;
+        const marks = MARKS[level] || MARKS.sohoj, stars = marks.filter((m) => pairs >= m).length, need = stars < 3 ? marks[stars] - pairs : 0;
+        // the longest chain of the run, and the player's longest ever at this level (kept in the browser)
+        const was = Number(ctx.store.get('chain-' + level)) || 0;
+        if (top > was) ctx.store.set('chain-' + level, top);
+        const chainLine = top >= 3 ? t(' সেরা টানা ' + digits(top) + (top > was && was ? ': নিজের নতুন সেরা!' : was > top ? ' (আপনার সেরা ' + digits(was) + ')' : '') + '।', ' Longest chain ' + top + (top > was && was ? ': your new best!' : was > top ? ' (your best ' + was + ')' : '') + '.') : '';
         ctx.finish({
-            score, won: pairs > 0, stars, detail: { pairs },
+            score, won: pairs > 0, stars, detail: { pairs, chain: top },
             title: pairs ? t(digits(pairs) + ' জোড়া সাফ!', pairs + ' pairs cleared!') : t('সময় শেষ', 'Time is up'),
-            text: need ? t('আর ' + digits(need) + ' জোড়ায় ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more pairs for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!'),
+            text: (need ? t('আর ' + digits(need) + ' জোড়ায় ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more pairs for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!')) + chainLine,
             share: t(digits(secs) + ' সেকেন্ডে ' + digits(pairs) + ' জোড়া মিলিয়ে ' + (level === 'kothin' ? '১০০' : '১০') + ' বানালাম', pairs + ' pairs made in ' + secs + ' seconds').replace(/১০০?/, (m) => digits(m === '১০০' ? 100 : 10)),
             card: pairs ? t(digits(pairs) + ' জোড়া', pairs + ' pairs') : null,
         });
@@ -143,4 +161,4 @@ const play = (secs) => (stage, ctx) => {
     return { redraw: () => { const f = Number(document.activeElement?.dataset?.i ?? -1); draw(); if (f >= 0) grid.children[f]?.focus(); } };
 };
 
-hpArcade.mount('dosh-melao', { init: play(60), short: play(45), deal, refill, pairsIn, match });
+hpArcade.mount('dosh-melao', { init: play(60), short: play(45), deal, refill, pairsIn, match, one, MARKS });
