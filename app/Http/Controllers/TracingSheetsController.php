@@ -32,7 +32,7 @@ class TracingSheetsController extends Controller
         $url = TracingSheets::url($slug);
         $crumbs = $bn
             ? [['হাতপাখা', Url::to('/')], ['বাংলা টুলস', Tools::url()], ['বর্ণমালা লেখার পাতা', $url]]
-            : [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [self::CRUMB[$slug] ?? $p['h1'], $url]];
+            : [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [self::CRUMB[$slug] ?? $p['h1'], $url]];
         $alternates = match ($slug) {   // the Bengali alphabet page in its two languages
             TracingSheets::BENGALI_EN => ['bn' => TracingSheets::url(TracingSheets::BENGALI_BN)],
             TracingSheets::BENGALI_BN => ['en' => TracingSheets::url(TracingSheets::BENGALI_EN)],
@@ -54,7 +54,7 @@ class TracingSheetsController extends Controller
         abort_unless(in_array($letter, TracingSheets::letters(), true), 404);
         $p = TracingSheets::letterPage($letter);
         $url = TracingSheets::url($p['slug']);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Alphabet tracing', TracingSheets::url(TracingSheets::ALPHABET)], ['Letter '.$p['letter'], $url]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Alphabet tracing', TracingSheets::url(TracingSheets::ALPHABET)], ['Letter '.$p['letter'], $url]];
         $p['teaches'] = 'Writing the capital and small letter '.$p['letter'];
 
         return $this->page($p, $url, $crumbs, TracingSheets::forScript(TracingSheets::ALPHABET, strtoupper($letter)), false);
@@ -65,7 +65,7 @@ class TracingSheetsController extends Controller
         abort_unless($number >= 1 && $number <= 10, 404);
         $p = TracingSheets::numberPage($number);
         $url = TracingSheets::url($p['slug']);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Number tracing', TracingSheets::url(TracingSheets::NUMBERS)], ['Number '.$number, $url]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Number tracing', TracingSheets::url(TracingSheets::NUMBERS)], ['Number '.$number, $url]];
 
         return $this->page($p, $url, $crumbs, TracingSheets::forScript(TracingSheets::NUMBERS, null, $number), false);
     }
@@ -78,6 +78,7 @@ class TracingSheetsController extends Controller
         if (! $bn) {   // English pages: English labels and the English footer
             app()->setLocale('en');
             request()->attributes->set('hp.usa-footer', true);
+            \App\Support\KidsDoor::mark($seo, 'sheet', $p['slug'], ['type' => 'Worksheet', 'name' => $p['h1'], 'teaches' => $p['teaches']]);   // D488: trust line, facts; replaces the plainer LearningResource above
         }
         Ads::allow();
 

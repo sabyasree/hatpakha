@@ -23,13 +23,14 @@ class PuzzlePagesController extends Controller
         $c = Printables::content($slug);
         $w = $c['words'];
         $url = PuzzlePages::url($slug);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', \App\Support\KidsHub::url()], [$t['short'], $url]];   // the bar lights Kids here, so the trail says so too
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', \App\Support\KidsHub::url()], [$t['short'], $url]];   // the bar lights Kids here, so the trail says so too
         $seo = new Seo(title: $w['title'], description: $w['description'], canonical: $url, usa: true,
             image: asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::webApp($t['name'], $url, $t['what'], '', 'en'), JsonLd::faq($c['faq'])]);
         app()->setLocale('en');
         request()->attributes->set('hp.usa-footer', true);
         Ads::allow();
+        \App\Support\KidsDoor::mark($seo, 'sheet', $slug, ['type' => 'Puzzle', 'name' => $t['name']]);   // D488: trust line, facts, LearningResource
 
         return view('puzzles.'.$slug, ['seo' => $seo, 'slug' => $slug, 'tool' => $t, 'crumbs' => $crumbs, 'w' => $w] + $c);
     }

@@ -5,7 +5,7 @@
     <p id="dnav-all-en-h" class="sr-only">All of Hatpakha</p>
     <div class="mx-auto max-w-[1320px] px-5 pb-6 pt-7">
         <div class="grid grid-cols-3 gap-x-8 gap-y-6 xl:grid-cols-6 xl:gap-x-6">
-            @foreach (\App\Support\DoorsMenu::english() as $enDoor)
+            @foreach (\App\Support\KidsDoor::doors(\App\Support\DoorsMenu::english()) as $enDoor)   {{-- D488: on a kids page, Kids and Make & print first --}}
                 <div>
                     <p class="mb-1.5 border-b-2 border-navy pb-2 text-lg font-extrabold"><a href="{{ $enDoor['url'] }}" class="hover:text-red">{{ $enDoor['name'] }}</a></p>
                     <ul aria-label="{{ $enDoor['name'] }}">

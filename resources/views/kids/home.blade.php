@@ -20,6 +20,10 @@
     $types = array_filter($PC::TYPES, fn ($k) => collect($cards)->contains(fn ($c) => in_array($k, $c['types'], true)) || ($k === 'packs' && $packs), ARRAY_FILTER_USE_KEY);
     $skills = array_filter($K::SKILLS, fn ($k) => collect($cards)->contains(fn ($c) => in_array($k, $c['skills'], true)), ARRAY_FILTER_USE_KEY);
     $bengali = $K::bengaliLinks();
+    // D488: the other ways in (App\Support\KidsDoor): by skill, for teachers and daycare, by season or holiday
+    $waySkills = \App\Support\KidsDoor::skills($cards);
+    $wayDaycare = \App\Support\KidsDoor::daycare();
+    $waySeasons = \App\Support\KidsDoor::seasons(now('America/New_York'));
     $popular = array_slice(array_values(array_filter($cards, fn ($c) => ! str_contains($c['url'], '#'))), 0, 4);
 @endphp
 <x-layouts.app :seo="$seo">
@@ -61,6 +65,56 @@
                         @include('printables.partials.card', ['card' => $PC::card($it, ['name' => $it['label'], 'tags' => array_values(array_filter([$PC::ageTag($it), ['us' => 'USA', 'in' => 'India'][$it['for']] ?? null]))]), 'pcShelf' => true, 'pcEager' => false, 'pcHref' => null])
                     @endforeach
                 </ul>
+            </section>
+        @endif
+
+        {{-- D488: the ways in a searcher looks for, beside "by age" above: by skill (sets the filter of the list below), for
+             teachers and daycare (the forms by name), and by season or holiday (packs, bingo and the themed sheets of each,
+             the next one first). Links to pages and named parts of pages that exist (App\Support\KidsDoor); away while a filter is on. --}}
+        @if ($waySkills || $wayDaycare || $waySeasons)
+            <section class="kd-sec" id="browse" aria-labelledby="browse-h" data-lf-shelf data-kd-ways>
+                <h2 class="kd-h2" id="browse-h">Browse another way <small>By skill, for a classroom, by season</small></h2>
+                <div class="kd-ways">
+                    @if ($waySkills)
+                        <div class="kd-way" data-kd-way="skill">
+                            <h3 id="way-skill">By skill</h3>
+                            <p>Shows the matching sheets in the list below.</p>
+                            <ul class="kd-way-links" aria-labelledby="way-skill">
+                                @foreach ($waySkills as [$wsName, $wsHref])<li><a href="{{ $wsHref }}">{{ $wsName }}</a></li>@endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    @if ($wayDaycare)
+                        <div class="kd-way kd-way-teach" data-kd-way="daycare">
+                            <h3 id="way-daycare">For teachers and daycare</h3>
+                            <p>Forms to fill in by hand or on screen, black and white, ready to copy.</p>
+                            <ul class="kd-way-links" aria-labelledby="way-daycare">
+                                @foreach ($wayDaycare as [$wdName, $wdHref])<li><a href="{{ $wdHref }}">{{ $wdName }}</a></li>@endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    @if ($waySeasons)
+                        <div class="kd-way kd-way-wide" data-kd-way="season">
+                            <h3 id="way-season">By season and holiday</h3>
+                            <p>What is coming next is first. Each link opens a page, or the part of a page, made for that day.</p>
+                            <ul class="kd-seasons" aria-labelledby="way-season">
+                                @foreach (array_slice($waySeasons, 0, 5) as $ws)
+                                    <li><b>{{ $ws['name'] }}</b><ul aria-label="{{ $ws['name'] }}">@foreach ($ws['links'] as [$wlName, $wlHref])<li><a href="{{ $wlHref }}">{{ $wlName }}</a></li>@endforeach</ul></li>
+                                @endforeach
+                            </ul>
+                            @if (count($waySeasons) > 5)
+                                <details class="kd-seasons-more">
+                                    <summary>The rest of the year ({{ count($waySeasons) - 5 }} more)</summary>
+                                    <ul class="kd-seasons" aria-label="The rest of the year">
+                                        @foreach (array_slice($waySeasons, 5) as $ws)
+                                            <li><b>{{ $ws['name'] }}</b><ul aria-label="{{ $ws['name'] }}">@foreach ($ws['links'] as [$wlName, $wlHref])<li><a href="{{ $wlHref }}">{{ $wlName }}</a></li>@endforeach</ul></li>
+                                        @endforeach
+                                    </ul>
+                                </details>
+                            @endif
+                        </div>
+                    @endif
+                </div>
             </section>
         @endif
 

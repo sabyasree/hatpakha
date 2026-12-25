@@ -24,7 +24,7 @@ class KidsPlayController extends Controller
         abort_unless(in_array($slug, KidsPlay::slugs(), true), 404);
         $p = KidsPlay::load($slug);
         $url = KidsPlay::url($slug);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$p['short'], $url]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$p['short'], $url]];
         // the choices the page lists under the tool, each a section of the page with its own address
         $choices = array_map(fn ($t) => ['name' => $t['h'], 'url' => $url.'#'.$t['id']], $p['topics']);
         $seo = new Seo(title: $p['title'], description: $p['description'], canonical: $url, usa: true,
@@ -33,6 +33,7 @@ class KidsPlayController extends Controller
         app()->setLocale('en');
         request()->attributes->set('hp.usa-footer', true);
         Ads::allow();
+        \App\Support\KidsDoor::mark($seo, 'sheet', $slug, ['type' => 'Activity sheet', 'name' => $p['h1']]);   // D488: trust line, facts, LearningResource
 
         return view('learn-sheets.show', ['seo' => $seo, 'crumbs' => $crumbs, 'p' => $p, 'slug' => $slug, 'catalogue' => KidsPlay::class]);
     }

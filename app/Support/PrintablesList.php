@@ -85,8 +85,8 @@ final class PrintablesList
             'go' => ['print' => 'যোগ দিয়ে ছাপুন', 'download' => 'যোগ দিয়ে নামান'], 'skip' => ['print' => 'না, শুধু ছাপব', 'download' => 'না, শুধু নামাব'],
             'close' => 'বন্ধ করুন', 'wait' => 'একটু অপেক্ষা করুন…', 'error' => 'পাঠানো গেল না। আবার চেষ্টা করুন।',
         ] : [
-            'h' => ['print' => 'Before you print: want new free printables by e-mail?', 'download' => 'Before you download: want new free printables by e-mail?'], 'p' => 'About twice a month: new worksheets, charts and coloring pages. Free.',
-            'go' => ['print' => 'Sign up and print', 'download' => 'Sign up and download'], 'skip' => ['print' => 'No thanks, just print', 'download' => 'No thanks, just download'],
+            'h' => ['print' => 'Before you print: want new free printables by e-mail?', 'download' => 'Before you download: want new free printables by e-mail?'], 'p' => 'Optional: the page prints either way. About twice a month we send new worksheets, charts and coloring pages. Free.',
+            'go' => ['print' => 'E-mail me new sheets, and print', 'download' => 'E-mail me new sheets, and download'], 'skip' => ['print' => 'No thanks, just print', 'download' => 'No thanks, just download'],
             'close' => 'Close', 'wait' => 'One moment…', 'error' => 'That did not go through. Please try again.',
         ];
     }

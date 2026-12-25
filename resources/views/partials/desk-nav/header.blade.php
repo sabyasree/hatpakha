@@ -61,7 +61,7 @@
     <button type="button" data-back data-app-back hidden aria-label="{{ __('ফিরে যান') }}" class="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy bg-paper">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
-    <a href="{{ url('/') }}/" class="relative flex flex-none flex-col items-end" aria-label="{{ __('হাতপাখা — প্রথম পাতা') }}">
+    <a href="{{ $hpLogoHref }}" class="relative flex flex-none flex-col items-end" aria-label="{{ $hpLogoLabel }}" data-logo>
         <img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-9 w-auto lg:h-12"><span class="absolute -right-3 top-0 text-[10px] font-bold leading-none" aria-hidden="true">™</span>
         <span class="-mt-1 text-[11px] font-bold">ISSN: 2321-3035</span>
     </a>
@@ -126,7 +126,7 @@
      scroll up), and away again on the way down. Fixed, so nothing on the page moves. The same menus open under it. --}}
 <div data-dnav-compact inert aria-hidden="true" class="fixed inset-x-0 top-0 z-20 hidden h-14 -translate-y-full border-b-2 border-navy bg-paper transition-transform duration-200 ease-out motion-reduce:transition-none data-[shown]:translate-y-0 md:block">
     <div class="mx-auto flex h-full max-w-[1320px] items-center gap-3 px-5 lg:gap-5">
-        <a href="{{ url('/') }}/" class="relative flex-none" aria-label="{{ __('হাতপাখা — প্রথম পাতা') }}"><img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-7 w-auto"><span class="absolute -right-3 top-0 text-[10px] font-bold leading-none" aria-hidden="true">™</span></a>
+        <a href="{{ $hpLogoHref }}" class="relative flex-none" aria-label="{{ $hpLogoLabel }}" data-logo><img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-7 w-auto"><span class="absolute -right-3 top-0 text-[10px] font-bold leading-none" aria-hidden="true">™</span></a>
         @if ($dnEnglish)
             <nav aria-label="Hatpakha" data-dnav-bar class="flex min-w-0 items-center gap-0.5 lg:gap-1 [&_.dn-item]:h-10">
                 <a href="{{ \App\Support\Printables::url() }}" data-dnav-item class="{{ $dnItem }}">Free printables</a>

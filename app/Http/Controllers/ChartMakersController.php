@@ -22,13 +22,14 @@ class ChartMakersController extends Controller
         abort_unless(isset(ChartMakers::PAGES[$slug]), 404);
         $p = ChartMakers::load($slug);
         $url = ChartMakers::url($slug);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$p['title'], $url]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$p['title'], $url]];
         $seo = new Seo(title: $p['seoTitle'], description: $p['description'], canonical: $url, usa: true,
             image: \App\Support\KidsPreviews::share($slug) ?? asset('images/og/card-english.jpg'),   // the picture of this page's own sheet, when it has been made
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::webApp($p['h1'], $url, $p['description'], '', 'en'), JsonLd::faq($p['faq'])]);
         app()->setLocale('en');
         request()->attributes->set('hp.usa-footer', true);
         Ads::allow();
+        \App\Support\KidsDoor::mark($seo, 'sheet', $slug, ['type' => 'Printable chart', 'name' => $p['h1']]);   // D488: trust line, facts, LearningResource
 
         return view('chart.show', ['seo' => $seo, 'crumbs' => $crumbs, 'p' => $p, 'slug' => $slug]);
     }

@@ -5,6 +5,7 @@
 @php
     $bdEn = ($bandLang ?? 'bn') === 'en';
     $bdDoors = \App\Support\Doors::list($bdEn ? 'en' : 'bn');
+    $bdDoors = $bdEn ? \App\Support\KidsDoor::doors($bdDoors) : $bdDoors;   // D488: on a kids page, Kids and Make & print first
 @endphp
 <aside data-doors-band class="hp-band" lang="{{ $bdEn ? 'en' : 'bn' }}" aria-label="{{ $bdEn ? 'What is on Hatpakha' : 'হাতপাখায় যা আছে' }}">
     <div class="hp-band-in">

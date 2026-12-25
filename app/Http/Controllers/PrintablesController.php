@@ -22,9 +22,10 @@ class PrintablesController extends Controller
         $seo = new Seo(title: 'Free Printables & Calculators: Calendars, GPA, Worksheets', usa: true,
             description: 'Free printable calendars, GPA calculators, bingo cards for showers and classrooms, raffle tickets, a seating chart maker and word searches.',
             image: asset('images/og/card-english.jpg'),
-            jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Free Printables', $url]]),
+            jsonLd: [JsonLd::breadcrumbs([\App\Support\KidsDoor::root(), ['Free Printables', $url]]),
                 ['@type' => 'ItemList', 'itemListElement' => collect(Printables::LIST)->keys()->values()->map(fn ($s, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => Printables::url($s), 'name' => Printables::LIST[$s]['name']])->all()]]);
         $this->english();
+        \App\Support\KidsDoor::mark($seo);   // D488: the trust line
 
         return view('printables.hub', compact('seo'));
     }
@@ -184,7 +185,7 @@ class PrintablesController extends Controller
         $seo = new Seo(title: 'Classic Poems & Short Stories: Summaries, Analysis, Quizzes', usa: true,
             description: 'Full text and study guides for poems and stories taught in US schools: Frost, Poe, Chopin, O. Henry, Jack London. Summaries, meaning, Q&A and quizzes.',
             image: asset('images/og/card-english.jpg'),
-            jsonLd: array_values(array_filter([JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], [$t['short'], $url]]),
+            jsonLd: array_values(array_filter([JsonLd::breadcrumbs([\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], [$t['short'], $url]]),
                 ['@type' => 'ItemList', 'itemListElement' => array_map(fn ($p, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => Classics::url($p['slug']), 'name' => $p['title']], $pages, array_keys($pages))],
                 $c['faq'] ? JsonLd::faq($c['faq']) : null])));
         $this->english();
@@ -206,7 +207,7 @@ class PrintablesController extends Controller
                 $p['title'].' by '.$p['author'].' ('.$p['year'].'): the full '.$what.', summary, '.$meaning.', themes, literary devices and a quiz.',
                 $p['title'].' by '.$p['author'].': the full '.$what.', summary, '.$meaning.', themes and a quiz.'),
             image: asset('images/og/card-english.jpg'),
-            jsonLd: [JsonLd::breadcrumbs([['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Classics', Printables::url('classic-poems-and-stories')], [$p['title'], $url]]),
+            jsonLd: [JsonLd::breadcrumbs([\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Classics', Printables::url('classic-poems-and-stories')], [$p['title'], $url]]),
                 array_merge(JsonLd::learningResource($p['title'].' by '.$p['author'].': study guide', $url, $p['title'].' by '.$p['author'], $p['about'], 'en'),
                     ['educationalLevel' => 'High school', 'dateModified' => Classics::VERSION, 'about' => JsonLd::literaryWork($p['title'], $p['author'], $p['year'], $p['kind'])]),
                 JsonLd::faq($p['qa'])]);
@@ -289,7 +290,7 @@ class PrintablesController extends Controller
         // a page of the children's section (the bar lights Kids on it) says so in its trail too
         $kids = in_array($slug, ['word-search-maker', 'name-tracing-worksheet'], true) ? [['Kids', \App\Support\KidsHub::url()]] : [];
         // D482: the trail links the indexed page (this year's calendar or holiday list), never the address that redirects or names another as its original
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ...$kids, [$t['short'], Printables::link($slug)]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ...$kids, [$t['short'], Printables::link($slug)]];
         if ($crumb !== null && $url !== Printables::link($slug)) {
             $crumbs[] = [$crumb, $url];
         }
@@ -302,6 +303,10 @@ class PrintablesController extends Controller
                 JsonLd::itemList($list, $title),
             ])));
         $this->english();
+        if (! in_array($slug, \App\Support\KidsDoor::NOT_SHEETS, true)) {   // D488: the trust line on pages that print a sheet; facts and LearningResource where the children's catalogue knows the page's ages
+            $kd = \App\Support\KidsDoor::known($slug);
+            \App\Support\KidsDoor::mark($seo, $kd && $kd['from'] !== null ? 'sheet' : 'hub', $slug, ['name' => $t['name']]);
+        }
 
         return view($view ?? 'printables.'.$slug, ['seo' => $seo, 'slug' => $slug, 'tool' => $t, 'crumbs' => $crumbs] + $c + $data);
     }

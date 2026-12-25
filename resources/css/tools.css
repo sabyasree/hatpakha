@@ -75,6 +75,15 @@
     @media (min-width: 1024px) { .tl-facts { display: flex; } }
     .tl-facts li { padding-right: var(--tl-s4); margin-right: var(--tl-s4); border-right: 1px solid var(--color-rule); line-height: 1.3; }
     .tl-facts li:last-child { border: 0; margin: 0; padding: 0; }
+    /* D488: what is known about a sheet (ages, grade, skill, paper) and the line that says who makes it, under the lede */
+    .kd-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; font-size: var(--tl-hint); line-height: 1.3; }
+    .kd-facts > div { display: flex; gap: 5px; padding: 4px 10px; border: 1px solid var(--color-rule); border-radius: 999px; background: #fff; color: var(--color-navy); }
+    .kd-facts dt { font-weight: 800; }
+    .kd-facts dt::after { content: ":"; }
+    .kd-facts dd { margin: 0; }
+    .kd-trust { margin: 2px 0 0; max-width: 62ch; font-size: var(--tl-hint); line-height: 1.5; color: var(--color-navy); }
+    .kd-trust a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+    .kd-trust a:hover { color: var(--color-red-dark, var(--color-red)); }
     .tl-facts b { display: block; color: var(--color-navy); font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 
     /* ---------- the bench: controls beside the desk ---------- */

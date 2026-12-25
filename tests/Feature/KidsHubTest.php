@@ -67,7 +67,8 @@ class KidsHubTest extends TestCase
         $head = substr($html, strpos($html, '<h1'), strpos($html, '<div class="lf ') - strpos($html, '<h1'));   // D484: then the find box and its chips (buttons, no prose)
         $this->assertLessThan($at[0], strpos($html, '<div class="lf '));
         $this->assertSame(0, substr_count($head, 'tl-body-p'));
-        $this->assertLessThan(260, mb_strlen(trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace('#<(label|svg)\b.*?</\1>#s', '', $head))))), 'a heading and a line, no more');
+        $this->assertSame(1, substr_count($head, 'data-kd-trust'), 'D488: and the one line that says the sheets are free to use, with its link');
+        $this->assertLessThan(260, mb_strlen(trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace(['#<(label|svg)\b.*?</\1>#s', '#<p class="kd-trust".*?</p>#s'], '', $head))))), 'a heading and a line, no more');
         // the filter works in the browser on the tiles; nothing is an address of its own
         $this->assertStringContainsString('data-tl-filter', $html);
         $this->assertStringContainsString('data-tl-hub', $html);

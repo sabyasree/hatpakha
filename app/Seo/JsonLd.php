@@ -279,6 +279,30 @@ final class JsonLd
             'description' => $description, 'author' => self::org(), 'publisher' => self::org()], fn ($v) => $v !== null);
     }
 
+    /**
+     * D488: a free printable sheet for a child or a class (a worksheet, a coloring page, a form for teachers), for
+     * search engines and AI answers. Only what the page itself says: ages and levels where its catalogue entry has
+     * them (App\Support\KidsDoor), never a standards claim. $o: type, ages [from, to]|null, levels, teaches, adults,
+     * image, license (the "About these printables" page).
+     */
+    public static function printable(string $name, string $url, ?string $description, array $o): array
+    {
+        $ages = $o['ages'] ?? null;
+
+        return array_filter(['@type' => 'LearningResource', '@id' => $url.'#printable', 'name' => $name, 'url' => $url, 'inLanguage' => 'en',
+            'description' => $description,
+            'learningResourceType' => $o['type'] ?? 'Worksheet',
+            'educationalLevel' => ($o['levels'] ?? []) ?: null,
+            'typicalAgeRange' => $ages ? $ages[0].'-'.$ages[1] : null,
+            'teaches' => $o['teaches'] ?? null,
+            'audience' => ['@type' => 'EducationalAudience', 'educationalRole' => ($o['adults'] ?? false) ? 'teacher' : ['teacher', 'parent']],
+            'isAccessibleForFree' => true,
+            'isFamilyFriendly' => true,
+            'license' => $o['license'] ?? null,
+            'image' => $o['image'] ?? null,
+            'author' => self::org(), 'publisher' => self::org()], fn ($v) => $v !== null);
+    }
+
     /** D393: the poem or short story a classics study page is about (public domain in the USA, published before 1931). */
     public static function literaryWork(string $title, string $author, int $year, string $kind): array
     {

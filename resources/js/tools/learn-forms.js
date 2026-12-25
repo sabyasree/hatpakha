@@ -154,6 +154,36 @@ function dailyReport(st, ctx) {
     return { orient: 'portrait', pages: one(`${AGE[age]} daily report`, build), info: `One ${AGE[age].toLowerCase()} daily report to a page: copy it once for each child.` };
 }
 
+// ---------- incident report (D488) ----------
+/** One child, one incident: what happened, what was done, who was told, the signatures. Describes; decides nothing. */
+function incident(st, ctx) {
+    const kinds = rowsOf(st.kinds, 10, 30);
+    const care = rowsOf(st.care, 10, 30);
+    const build = () => {
+        const { p, body, room } = formPage(ctx, 'portrait', { title: 'Incident Report', org: clean(st.org),
+            meta: [[field("Child's name", '', 2), field('Age', '', 0.6), field('Room / class', clean(st.room, 30), 1)], [field('Date of incident', '', 1), field('Time', '', 0.7), field('Where it happened', '', 1.6)]] });
+        const kindList = [...(kinds.length ? kinds : ['Fall', 'Bump or bruise', 'Cut or scrape', 'Bite', 'Illness', 'Behaviour']), 'Other: ____________'];
+        const careList = [...(care.length ? care : ['Comforted', 'Cleaned with soap and water', 'Ice or cold pack', 'Bandage', 'Rest']), 'Other: ____________'];
+        const told = ['Phone call', 'Message', 'In person at pickup'];
+        const rowsFor = (n) => Math.ceil(n / 4) * 8;
+        const fixed = (3.5 + 6 + rowsFor(kindList.length)) + (3.5 + 6 + rowsFor(careList.length)) + (3.5 + 6 + 9 + 8) + 3 * (3.5 + 6) + 2 * 12 - 23;   // measured on the drawn page: the boxes sit closer than their sum
+        const each = clamp(Math.floor((room - fixed) / 9 / 3), 2, 3);
+        body.append(box(heading('Type of incident'), checks(kindList)));
+        body.append(box(heading('What happened'), lines(each + 1)));
+        body.append(box(heading('Injury or symptoms seen, and where on the body'), lines(each - 1)));
+        body.append(box(heading('What staff did'), checks(careList)));
+        const tell = box(heading('Parent or guardian told'));
+        const row = el('div', 'lnf-meta');
+        row.append(field('Name', '', 1.6), field('Time', '', 0.7), field('By', '', 1));
+        tell.append(row, checks(told));
+        body.append(tell);
+        body.append(box(heading('Follow-up or notes'), lines(each)));
+        body.append(signs('Staff member', 'Witness, if any'), signs('Parent or guardian', 'Date'));
+        return p;
+    };
+    return { orient: 'portrait', pages: one('Incident report', build), info: 'One incident report to a page, for one child: print a few and keep them where staff can reach them.' };
+}
+
 // ---------- sign-in sheet ----------
 function signIn(st, ctx) {
     const week = st.layout === 'week';
@@ -577,4 +607,4 @@ function newsletter(st, ctx) {
     }) : [], info: parts.length ? `${plural(parts.length, 'section')} on one page; a section with no text gets lines to write on.` : '' };
 }
 
-export const BUILDERS = { dailyReport, signIn, attendance, lessonPlan, circleTime, jobChart, scheduleCards, ptm, diary, comments, newsletter };
+export const BUILDERS = { dailyReport, signIn, incident, attendance, lessonPlan, circleTime, jobChart, scheduleCards, ptm, diary, comments, newsletter };

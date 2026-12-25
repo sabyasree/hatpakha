@@ -47,7 +47,7 @@
     @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => null])
     <article class="tl-page" lang="en" data-tl-hub>
-        <x-tool.head :crumbs="[['Hatpakha', \App\Support\Url::to('/')], ['Free Printables', $P::url()]]" h1="Free Printables & Calculators"
+        <x-tool.head :crumbs="[\App\Support\KidsDoor::root(), ['Free Printables', $P::url()]]" h1="Free Printables & Calculators"
             lead="Bingo cards for showers and classrooms, raffle tickets, seating charts, calendars with US holidays, school calculators and worksheets for kids. Free, no sign-up needed, and what you type stays in your browser."
             :facts="[[number_format($total), 'free printables'], ['Letter & A4', 'paper sizes'], ['No sign-up needed', 'nothing sent to us']]" />
         @include('printables.partials.filter-bar', ['lfId' => 'hub-find', 'lfLabel' => 'Find a printable', 'lfPlaceholder' => 'Find: bingo, tracing, christmas, GPA…', 'lfSticky' => true,

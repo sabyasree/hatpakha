@@ -45,7 +45,7 @@ class ColoringPagesController extends Controller
         $listed = ColoringPages::listed();
         $covers = ColoringPages::covers(array_keys($listed));
         $cats = ColoringPages::categories();
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', $url]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', $url]];
         $items = array_map(fn ($s) => ['name' => $cats[$s]['title'], 'url' => ColoringPages::url($s), 'image' => $covers[$s]?->webp(400)], array_keys($listed));
         $seo = new Seo(title: 'Free Printable Coloring Pages for Kids', usa: true, noindex: $listed === [],
             description: 'Free printable coloring pages for kids: animals, dinosaurs, unicorns, vehicles and holiday coloring sheets. Black-and-white outlines to print or download.',
@@ -54,6 +54,7 @@ class ColoringPagesController extends Controller
                 JsonLd::coloringCollection('Free Printable Coloring Pages for Kids', $url, 'Black-and-white coloring sheets to print, by theme and holiday.', $items),
                 JsonLd::faq(self::FAQ)]);
         $this->english();
+        \App\Support\KidsDoor::mark($seo);   // D488: the trust line
         // D484: what the hub's find box and age chips read, per listed set: the pictures' names, their age bands and the day the last one was approved
         $facts = [];
         foreach (\App\Models\ColoringPage::query()->approved()->whereIn('category', array_keys($listed))->get(['category', 'title', 'age_band', 'approved_at']) as $row) {
@@ -92,7 +93,7 @@ class ColoringPagesController extends Controller
 
         $listed = ColoringPages::listed();
         $url = ColoringPages::url($category, null, $page);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', ColoringPages::url()], [$c['name'], ColoringPages::url($category)]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', ColoringPages::url()], [$c['name'], ColoringPages::url($category)]];
         $title = $c['title'].': Free Printable'.($page > 1 ? ' (Page '.$page.')' : '');
         $seo = new Seo(title: $title, usa: true,
             description: ColoringPages::describe(['Free printable '.$c['title'].'. '.$c['lead'], 'Print or download, no sign-up.']),
@@ -102,6 +103,7 @@ class ColoringPagesController extends Controller
             jsonLd: [JsonLd::breadcrumbs($crumbs),
                 JsonLd::coloringCollection($c['title'], $url, $c['lead'], $pics->map(fn ($p) => ['name' => $p->title, 'url' => $p->url(), 'image' => $p->webp(400)])->all(), $pics->max('approved_at')?->toAtomString())]);
         $this->english();
+        \App\Support\KidsDoor::mark($seo);   // D488: the trust line
         $others = array_values(array_filter(array_keys($listed), fn ($s) => $s !== $category && $cats[$s]['group'] === $c['group']));
 
         return view('coloring.category', ['seo' => $seo, 'crumbs' => $crumbs, 'c' => $c, 'category' => $category, 'pics' => $pics, 'total' => $total,
@@ -116,13 +118,16 @@ class ColoringPagesController extends Controller
         $p = ColoringPage::approved()->inCategory($category)->where('slug', $slug)->first();
         abort_unless($p, 404);   // planned, drawn-but-unapproved and rejected pictures do not exist for readers
         $c = $cats[$category];
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', ColoringPages::url()], [$c['name'], ColoringPages::url($category)], [$p->name(), $p->url()]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', ColoringPages::url()], [$c['name'], ColoringPages::url($category)], [$p->name(), $p->url()]];
         $seo = new Seo(title: $p->title.': Free Printable', usa: true,
             description: ColoringPages::describe(['Free printable '.$p->name().' coloring page: '.rtrim($p->subject, '. ').'.', 'Black-and-white outline, '.strtolower($p->ageLabel()).'.', 'Print or download.']),
             canonical: $p->url(), image: $p->shareImage() ?? asset('images/og/card-english.jpg'), imageAlt: $p->shareImage() ? $p->alt() : null,
             noindex: ! ColoringPages::isListed($category),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::coloringPicture($p)]);
         $this->english();
+        // D488: trust line, facts (the stored age band; one page) and LearningResource
+        \App\Support\KidsDoor::mark($seo, 'sheet', null, ['type' => 'Coloring page', 'name' => $p->title, 'pages' => 1, 'skills' => [], 'image' => $p->shareImage('pin') ?? $p->png()]
+            + (preg_match('/^(\d+)-(\d+)$/', (string) $p->age_band, $ab) ? ['from' => (int) $ab[1], 'to' => (int) $ab[2]] : []));
         // the same category's other pictures, starting after this one (so every picture is somebody's neighbor), and the
         // one before and after it in the set's order, for the Previous and Next links under the buttons
         $all = ColoringPages::ordered($category);

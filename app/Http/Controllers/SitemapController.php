@@ -96,6 +96,7 @@ class SitemapController extends Controller
             ...(\App\Support\KidsHub::live(\App\Support\KidsHub::url()) ? [$md('Free printables for kids', \App\Support\KidsHub::url(), 'tracing, alphabet and number worksheets, math sheets with answer keys, reward and chore charts, teacher and daycare forms; USA and India (Nursery, LKG, UKG, Class 1)')] : []),
             ...(\App\Support\ColoringPages::listed() !== [] ? [$md('Coloring pages', \App\Support\ColoringPages::url(), 'original black-and-white line art, one picture to a page, to print or download')] : []),
             $md('বাংলা টুলস (Bengali tools)', \App\Support\Tools::url(), 'Bijoy to Unicode, typing, date and number converters'),
+            ...self::llmsKids($md),   // D488: the children's printables by grade, kind and season, and how they may be used
             '',
             '## Recent pieces',
             ...$recent->all(),
@@ -106,6 +107,60 @@ class SitemapController extends Controller
         ];
 
         return response(implode("\n", $out)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /**
+     * D488: the children's printables for an AI assistant answering a parent or a teacher: the hubs by age and class, the
+     * main kinds, the forms for teachers and daycare, the seasons, and the page that says how the sheets may be used.
+     * Only pages that open today (App\Support\KidsHub, App\Support\KidsDoor); empty when the section cannot be read.
+     */
+    private static function llmsKids(\Closure $md): array
+    {
+        return (array) rescue(function () use ($md) {
+            $K = \App\Support\KidsHub::class;
+            if (! $K::live($K::url())) {
+                return [];
+            }
+            $all = collect($K::catalogue())->keyBy('key');
+            $out = ['', '## Printables for kids, by age and grade (English; free to print for home, classroom and daycare; US Letter or A4)'];
+            foreach ($K::ageRow() as $band) {
+                foreach ($band['links'] as $l) {
+                    $out[] = $md($l['name'], $l['url'], 'ages '.$band['ages'][0].' to '.$band['ages'][1].($l['country'] === 'in' ? ', Indian classes' : ($l['country'] === 'us' ? ', US grades' : '')));
+                }
+            }
+            $out[] = '';
+            $out[] = '## Printables for kids, by kind';
+            foreach (['alphabet-tracing-worksheets', 'number-tracing-worksheets', 'pre-writing-worksheets', 'cutting-practice-worksheets', 'name-tracing-worksheet', 'kindergarten-math-worksheets', 'counting-worksheets', 'addition-worksheets',
+                'count-and-clip-cards', 'dot-marker-printables', 'i-spy-printables', 'roll-and-cover-printables', 'dot-to-dot-printables', 'color-by-number', 'printable-mazes', 'reward-chart-printable'] as $key) {
+                if (isset($all[$key])) {
+                    $out[] = $md($all[$key]['title'], $all[$key]['url'], rtrim($all[$key]['blurb'], '.'));
+                }
+            }
+            foreach (['tracing-worksheets', 'math-worksheets-for-kids'] as $hub) {
+                if ($h = $K::hub($hub)) {
+                    $out[] = $md($h['name'], $h['url'], 'the whole list');
+                }
+            }
+            if ($daycare = \App\Support\KidsDoor::daycare()) {
+                $out[] = '';
+                $out[] = '## For teachers, daycare and preschool (forms to print)';
+                foreach ($daycare as [$name, $href]) {
+                    $out[] = $md($name, $href);
+                }
+            }
+            if ($seasons = \App\Support\KidsDoor::seasons(now('America/New_York'))) {
+                $out[] = '';
+                $out[] = '## Printables by season and holiday (the next one first)';
+                foreach ($seasons as $s) {
+                    $out[] = $md($s['name'].': '.lcfirst($s['links'][0][0]), $s['links'][0][1], count($s['links']) > 1 ? 'also '.implode(', ', array_map(fn ($l) => lcfirst($l[0]), array_slice($s['links'], 1, 3))).'; all listed at '.$K::url().'#browse' : '');
+                }
+            }
+            $out[] = '';
+            $out[] = '## Using the printables';
+            $out[] = $md('About these printables', \App\Support\KidsDoor::termsUrl(), 'free for home, classroom and daycare use, no sign-up; no resale or re-hosting of the files; ads are never on the printed sheet');
+
+            return $out;
+        }, [], false);
     }
 
     /** D348: ids of live pieces that are only a picture (short bodies are checked, long ones always have words). */
@@ -227,8 +282,9 @@ class SitemapController extends Controller
         foreach (\App\Support\Dorkhasto::sitemapUrls() as $loc) {   // D432: one page per kind of letter
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
+        $pin = fn (string $loc) => \App\Support\PinterestPrintables::picture(trim((string) parse_url($loc, PHP_URL_PATH), '/'));   // D488: the page's own picture (the 1000 x 1500 pin), where one is made
         foreach (\App\Support\ActivityPacks::sitemapUrls() as $loc) {   // the English activity packs and their hub
-            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc)];
         }
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\DotsAndDays::sitemapUrls()) as $entry) {   // dot-to-dot printables and India's two national-day drawing kits; each with the picture of its sheet
             $other[] = $entry;
@@ -248,11 +304,12 @@ class SitemapController extends Controller
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\KidsPlay::sitemapUrls()) as $entry) {   // D483: the print-and-play pages (dice mats, mini-book, clip cards …); each with the picture of its sheet
             $other[] = $entry;
         }
+        $other[] = ['loc' => \App\Support\KidsDoor::termsUrl(), 'lastmod' => null, 'image' => null];   // D488: about these printables (who makes them, how they may be used)
         foreach (\App\Support\KidsHub::sitemapUrls() as $loc) {   // the children's section: /kids/ and the hubs that have enough real items today
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
         foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA
-            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc)];
         }
         $namePages = \App\Models\NamePage::where('status', 'live')->get()->filter->isLive();   // D316
         foreach ($namePages as $np) {

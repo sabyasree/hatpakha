@@ -281,6 +281,8 @@ Route::get('/{slug}/amp', [LegacyController::class, 'amp'])->where('slug', '[^/]
 Route::get('/english', [\App\Http\Controllers\EnglishHomeController::class, 'show'])->name('english.home');
 // D487: "What is on Hatpakha": the six doors in English on one page; 'explore' is reserved from pieces (Post).
 Route::get('/explore', \App\Http\Controllers\ExploreController::class)->name('explore');
+// D488: "About these printables": who makes the English printables and how they may be used; reserved from pieces (Post).
+Route::get(\App\Support\KidsDoor::TERMS, \App\Http\Controllers\PrintableTermsController::class)->name('printables.terms');
 // D455: the English page of a Bengali tool (App\Support\ToolsEnglish): the same tool, the words in English
 Route::get('/{tool}/en', fn (string $tool) => \App\Support\ToolPage::draw(\App\Support\ToolsEnglish::method($tool), \App\Support\ToolsEnglish::variant($tool)))
     ->whereIn('tool', \App\Support\ToolsEnglish::SLUGS ?: ['-']);

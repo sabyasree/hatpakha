@@ -152,17 +152,24 @@ export async function init(root, h) {
         msg.textContent = 'The usual list is back.';
     }));
     // a link in the reading part that sets the tool ("Make the square sheet"): data-ln-set="shape=square"
-    document.querySelectorAll('[data-ln-set]').forEach((a) => a.addEventListener('click', () => {
-        for (const pair of a.dataset.lnSet.split('&')) {
+    const applySet = (pairs) => {
+        for (const pair of pairs.split('&')) {
             const [name, v] = pair.split('=');
             if (!fields[name]) continue;
             write(name, v);
             st[name] = read(name);
         }
         ui.view = 0;
+    };
+    document.querySelectorAll('[data-ln-set]').forEach((a) => a.addEventListener('click', () => {
+        applySet(a.dataset.lnSet);
         showWhen();
         draw();
     }));
+    // D488: a visitor who arrives at a named part of the page (/count-and-clip-cards/#heart-count-and-clip-cards, from the
+    // kids page's seasons or a search result) finds the tool already set to it
+    const arrived = /^#[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1))?.querySelector('[data-ln-set]') : null;
+    if (arrived) applySet(arrived.dataset.lnSet);
     $$('[data-ln-new]').forEach((b) => b.addEventListener('click', () => {
         ui.seed = newSeed();
         draw();

@@ -17,7 +17,7 @@
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
             {{-- D487: the six doors in English (App\Support\Doors), each to its front page; /explore/ lists what is behind each --}}
             <ul class="dn-tiles" data-door-tiles aria-label="The six doors of Hatpakha">
-                @foreach (\App\Support\Doors::list('en') as $enDoor)
+                @foreach (\App\Support\KidsDoor::doors(\App\Support\Doors::list('en')) as $enDoor)   {{-- D488: on a kids page, Kids and Make & print first --}}
                     <li class="dn-tile"><a href="{{ $enDoor['url'] }}" class="flex min-h-[4.5rem] flex-col justify-center gap-0.5 rounded-[0.875rem] px-3 py-2 hover:bg-peach-light"><span class="dn-tile-name">{{ $enDoor['name'] }}</span><span class="dn-tile-line">{{ $enDoor['line'] }}</span></a></li>
                 @endforeach
             </ul>

@@ -90,7 +90,7 @@ class PrintablesListController extends Controller
         PrintablesList::count('pack_open', (string) parse_url(ColoringPages::url($category), PHP_URL_PATH));
         $c = $cats[$category];
         $this->english();
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', ColoringPages::url()], [$c['name'], ColoringPages::url($category)], ['All pictures', PrintablesList::packUrl($category)]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], ['Coloring pages', ColoringPages::url()], [$c['name'], ColoringPages::url($category)], ['All pictures', PrintablesList::packUrl($category)]];
 
         return $this->unshared(response()->view('coloring.pack', [
             'seo' => new Seo(title: $c['title'].': the full pack', usa: true, noindex: true, canonical: PrintablesList::packUrl($category),

@@ -106,6 +106,10 @@
     // D484 (UX review 2026-12-24): a printable page brings the printables' own menu (printables.partials.bar); the other
     // English pages get the small magazine menu. The header drops the red "Send writing" on a printable page only.
     $hpOwnEnNav = $hpEnglish && str_contains((string) $slot, 'data-en-nav');
+    // D488: on an English page the logo leads to an English page, never to the all-Bengali home page: the printables'
+    // hub on a printable, coloring or kids page, the English home page on the other English pages
+    $hpLogoHref = $hpOwnEnNav ? \App\Support\Printables::url() : ($hpEnglish ? \App\Support\EnglishMenu::englishHome() : url('/').'/');
+    $hpLogoLabel = $hpOwnEnNav ? 'Hatpakha: all free printables' : ($hpEnglish ? 'Hatpakha in English: home' : __('হাতপাখা — প্রথম পাতা'));
 @endphp
 <body class="min-h-screen bg-paper text-navy antialiased {{ $hpBottomPad && $hpCompactFoot ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : '' }} md:pb-0" @auth data-member @endauth>
     @if ($va = request()->attributes->get('view_as'))
@@ -143,7 +147,7 @@
             <button type="button" data-back data-app-back hidden aria-label="{{ __('ফিরে যান') }}" class="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy bg-paper max-[359px]:-mr-1">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
             </button>
-            <a href="{{ url('/') }}/" class="relative flex flex-none flex-col items-end" aria-label="{{ __('হাতপাখা — প্রথম পাতা') }}">
+            <a href="{{ $hpLogoHref }}" class="relative flex flex-none flex-col items-end" aria-label="{{ $hpLogoLabel }}" data-logo>
                 <img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-9 w-auto max-[359px]:h-7"><span class="absolute -right-3 top-0 text-[10px] font-bold leading-none" aria-hidden="true">™</span>
                 <span class="-mt-1 text-[11px] font-bold max-[359px]:text-[9px]">ISSN: 2321-3035</span>
             </a>

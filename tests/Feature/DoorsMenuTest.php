@@ -251,7 +251,7 @@ class DoorsMenuTest extends TestCase
         $this->assertStringNotContainsString('<span>More</span>', $bar);
         $sheet = $this->part($html, '/<div data-sheet="more".*?<nav aria-label="Main"/s');
         $this->assertStringContainsString('>All of Hatpakha</p>', $sheet);
-        foreach (Doors::list('en') as $door) {
+        foreach (\App\Support\KidsDoor::doors(Doors::list('en')) as $door) {   // D488: on a printable page Kids comes first and "Play" is "Word games & puzzles" (KidsDoorTest)
             $this->assertMatchesRegularExpression('~<li class="dn-tile"><a href="'.preg_quote($door['url'], '~').'"[^>]*><span class="dn-tile-name">'.preg_quote(e($door['name']), '~').'</span>~', $sheet, $door['key']);
         }
         $this->assertStringContainsString('href="'.url('/explore').'/"', $sheet);
@@ -263,7 +263,7 @@ class DoorsMenuTest extends TestCase
         $this->assertStringNotContainsString('>Bengali magazine</a>', $header, 'the lone link is gone');
         $this->assertStringContainsString('aria-controls="dnav-all-en"', $header);
         $panel = $this->part($header, '~<section id="dnav-all-en".*?</section>~s');
-        foreach (Doors::list('en') as $door) {
+        foreach (\App\Support\KidsDoor::doors(Doors::list('en')) as $door) {   // D488
             $this->assertStringContainsString('<a href="'.$door['url'].'" class="hover:text-red">'.e($door['name']).'</a>', $panel, $door['key']);
         }
         // the Bengali six doors are not drawn on an English page
@@ -310,7 +310,7 @@ class DoorsMenuTest extends TestCase
             $html = $this->get($path)->assertOk()->getContent();
             $band = $this->part($html, '~<aside data-doors-band class="hp-band" lang="en".*?</aside>\s*<footer lang="en"~s');
             $this->assertStringContainsString('Free to read and free to publish, since 2012.', $band, $path);
-            foreach (Doors::list('en') as $door) {
+            foreach (\App\Support\KidsDoor::doors(Doors::list('en')) as $door) {   // D488: the same six doors; on a kids page in the kids' order (KidsDoorTest)
                 $this->assertStringContainsString('<li><a href="'.$door['url'].'">'.e($door['name']).'</a></li>', $band, $path.' '.$door['key']);
             }
             $this->assertStringContainsString('<li><a href="'.url('/').'/" lang="bn">বাংলা পত্রিকা</a></li>', $band, $path);
