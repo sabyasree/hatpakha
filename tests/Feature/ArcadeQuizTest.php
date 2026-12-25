@@ -82,6 +82,11 @@ class ArcadeQuizTest extends TestCase
                 $shuffled += $sorted === $years ? 0 : 1;
                 $texts = [...$texts, ...array_column($round['order'], 0)];
                 $this->assertCount(16, array_unique($texts), "$level $day: no event twice in a round");
+                if ($level === 'kothin') {
+                    // Hard's four to order are as tight as its pairs, and no event with a soft date is asked there
+                    $this->assertLessThanOrEqual(45, max($years) - min($years), "$level $day");
+                    $this->assertSame([], array_intersect($texts, ['জোব চার্নকের সুতানুটিতে কুঠি পাতা', 'বঙ্গভঙ্গ রদ']), "$level $day");
+                }
                 // an event rests: nothing of today was asked in the last three days
                 foreach (array_slice($seenLately, -4) as $earlier) {
                     $this->assertLessThanOrEqual(2, count(array_intersect($texts, $earlier)), "$level $day: too much of a recent round again");
@@ -95,6 +100,40 @@ class ArcadeQuizTest extends TestCase
         $this->assertSame($data('2027-01-03', 'kothin'), $again('2027-01-03', 'kothin'));
     }
 
+    /** After the play-test: an event must name one year; the পথ gives three kinds of stage from the same checked list. */
+    public function test_before_or_after_names_one_year_and_has_a_path(): void
+    {
+        $file = require database_path('content/arcade/quiz-before-after.php');
+        $names = array_column($file, 0);
+        $this->assertNotContains('ভারত শাসন আইন', $names, 'there were Acts of 1858, 1919 and 1935');
+        $this->assertNotContains('জার্মানির একীকরণ', $names, '1871 or 1990');
+        $this->assertContains('বিসমার্কের আমলে জার্মানির একীকরণ', $names);
+        $this->assertContains('ঢাকায় একুশে ফেব্রুয়ারির ভাষা আন্দোলন', $names);
+        $g = Arcade::find('age-pore');
+        $this->assertSame(60, $g['path']);
+        $easy = ($g['data'])('2026-12-25', 'sohoj');
+        $this->assertArrayNotHasKey('ev', ($g['data'])('2026-12-25', 'kothin'), 'the list travels once');
+        // the events of the পথ: every event of the file with its year; the texts are not in order of time
+        $years = json_decode(base64_decode($easy['ev']['y']), true);
+        $this->assertCount(count($file), $easy['ev']['t']);
+        $want = array_column($file, 1, 0);
+        $soft = 0;
+        foreach ($easy['ev']['t'] as $i => $text) {
+            $this->assertSame($want[$text], abs($years[$i]), $text);
+            $soft += $years[$i] < 0 ? 1 : 0;
+        }
+        $this->assertSame(2, $soft, 'two events are kept out of Hard');
+        $sorted = array_map('abs', $years);
+        sort($sorted);
+        $this->assertNotSame($sorted, array_map('abs', $years));
+        $this->assertStringNotContainsString('1947', json_encode($easy['ev']['t']).$easy['ev']['y'], 'no year to read in the page source');
+        $js = file_get_contents(resource_path('js/arcade/games/age-pore.js'));
+        $this->assertStringContainsString('Math.ceil(full * .72)', $js, 'five pairs and two placed (74) is two stars');
+        $this->assertStringContainsString("kothin: [2, 19, 3, 45]", $js, 'the পথ keeps the level rule of the day\'s round');
+        $this->assertStringContainsString("ctx.store.set('t' + ctx.level + ctx.stage, tries + 1)", $js, 'a stage played again asks new questions');
+        $this->get('/khela/age-pore/')->assertOk()->assertSee('data-mode="path"', false);
+    }
+
     public function test_more_or_less_deals_a_mixed_slice_of_clear_pairs(): void
     {
         $g = Arcade::find('beshi-na-kom');
@@ -103,23 +142,61 @@ class ArcadeQuizTest extends TestCase
         $two = ($g['data'])('2026-12-26', '');
         $this->assertSame($one, ($g['data'])('2026-12-25', ''), 'the same slice all day');
         $this->assertNotSame($one['p'], $two['p'], 'another slice the next day');
-        $this->assertSame([60, 50, 40], array_map('count', $one['p']));
+        // three tiers of pairs, then the "more than double?" questions that the top of the ramp alternates with
+        $this->assertSame([60, 50, 30, 40], array_map('count', $one['p']));
         $this->assertLessThan(30000, strlen(gzencode(json_encode($one))), 'a slice, not the list');
+        $file = require database_path('content/arcade/quiz-higher-lower.php');
+        $cats = array_keys($file['categories']);
+        $value = [];
+        foreach ($file['pairs'] as $rows) {
+            foreach ($rows as [$cat, $a, $va, $b, $vb]) {
+                $value[$cat][$a] = $va;
+                $value[$cat][$b] = $vb;
+            }
+        }
         foreach ($one['p'] as $tier => $rows) {
             $per = [];
-            foreach ($rows as [$cat, $a, $va, $b, $vb]) {
-                $this->assertArrayHasKey($cat, $one['c']);
+            foreach ($rows as $row) {
+                [$c, $a, $figA, $b, $figB, $bMore] = $row;
+                $this->assertArrayHasKey($c, $one['c']);
+                $cat = $cats[$c];
                 $this->assertNotSame($a, $b);
+                $va = $value[$cat][$a];
+                $vb = $value[$cat][$b];
+                $this->assertSame($vb > $va ? 1 : 0, $bMore, "$a / $b");
+                // what the player reads after answering must show the difference: two figures that read the same
+                // would make a right answer look like a coin flip
+                $this->assertNotSame($figA, $figB, "$a / $b read the same: $figA");
                 $ratio = max($va, $vb) / min($va, $vb);
-                $this->assertTrue([$ratio >= 2, $ratio >= 1.3 && $ratio < 2, $ratio < 1.3 && $ratio > 1][$tier], "$a / $b in tier $tier");
+                if ($tier < 3) {
+                    $this->assertTrue([$ratio >= 2, $ratio >= 1.3 && $ratio < 2, $ratio < 1.3 && $ratio > 1][$tier], "$a / $b in tier $tier");
+                } else {
+                    // "more than double?": far from the line either way
+                    $this->assertSame($ratio > 2 ? 1 : 0, $row[6], "$a / $b");
+                    $this->assertTrue($ratio >= 2.5 || $ratio <= 1.6, "$a / $b: $ratio is too near double");
+                    $this->assertSame(1, $bMore, 'the larger one is the lower card');
+                }
+                // after the play-test: no coin flips. Atomic numbers that are neighbours are not asked (gold 79, platinum 78)
+                if ($cat === 'atom') {
+                    $this->assertGreaterThanOrEqual(8, abs($va - $vb), "$a / $b");
+                }
                 $per[$cat] = ($per[$cat] ?? 0) + 1;
             }
             $this->assertLessThanOrEqual(intdiv(count($rows), 3) + 1, max($per), 'a run is a mix of subjects');
+            if ($tier < 3) {
+                $this->assertLessThanOrEqual(intdiv(count($rows), 5) + 1, $per['atom'] ?? 0, 'the top of the ramp is not a table of elements');
+            }
         }
-        // only atomic numbers are shown without "প্রায়"
-        $exact = array_values(array_filter($one['c'], fn (array $c) => $c[2] === 0));
-        $this->assertCount(1, $exact);
-        $this->assertSame('পারমাণবিক সংখ্যা', $exact[0][1]);
+        $this->assertFalse(($g['fair'])(['atom', 'সোনা', 79, 'প্ল্যাটিনাম', 78]));
+        $this->assertTrue(($g['fair'])(['atom', 'লোহা', 26, 'সোনা', 79]));
+        // the headline and the buttons ask the same thing: the measure above, "more or less" on the card
+        $js = file_get_contents(resource_path('js/arcade/games/beshi-na-kom.js'));
+        $this->assertStringContainsString('বেশি, না কম?', $js);
+        $this->assertStringContainsString('দ্বিগুণের বেশি', $js);
+        foreach ($one['c'] as [$headline, $noun]) {
+            $this->assertStringNotContainsString('?', $headline, 'the headline names the measure; the card asks');
+            $this->assertNotSame('', $noun);
+        }
     }
 
     private function piece(Author $author, int $n, array $with = []): Post

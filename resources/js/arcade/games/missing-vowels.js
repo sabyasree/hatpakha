@@ -35,7 +35,6 @@ function play(stage, ctx, secs) {
         .mvw-msg { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach); }
         .mvw-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; }
         .mvw-keys .hp-arc-k { min-width: 0; height: 4rem; border-radius: 50%; aspect-ratio: 1; height: auto; max-height: 4.6rem; justify-self: center; width: 100%; max-width: 4.6rem; background: var(--color-peach-light); font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; }
-        .mvw-keys .hp-arc-k:nth-child(even) { background: var(--color-peach); }
         .mvw-keys .hp-arc-k:active { transform: scale(.9); }
         .mvw-acts { display: flex; justify-content: center; }
         @media (prefers-reduced-motion: reduce) { .mvw-bar i { transition: none; } }
@@ -139,7 +138,7 @@ function play(stage, ctx, secs) {
         ctx.finish({
             score, won: score >= STARS[0], stars, quality: Math.min(1, score / STARS[2]), detail: { phrases: done, wrong, run: bestRun },
             title: stars === 3 ? 'Every vowel in its place!' : stars === 2 ? 'Well read!' : stars === 1 ? 'A good start' : 'Time is up',
-            text: done + (done === 1 ? ' phrase' : ' phrases') + ' restored, ' + wrong + (wrong === 1 ? ' wrong vowel' : ' wrong vowels') + '.' + (to ? ' ' + (to - score) + ' more points for the next star.' : ''),
+            text: done + (done === 1 ? ' phrase' : ' phrases') + ' restored, ' + wrong + (wrong === 1 ? ' wrong vowel' : ' wrong vowels') + '.' + (to ? ' ' + (to - score) + (to - score === 1 ? ' more point' : ' more points') + ' for the next star.' : ''),
             share: done + ' sayings restored in ' + secs + ' seconds',
             card: done + ' sayings restored',
         });

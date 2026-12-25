@@ -2,7 +2,8 @@
 
 /**
  * D494: Five Tries. Guess the day's five-letter English word in five tries; each guess is marked letter by letter.
- * Words: database/content/arcade/five-letter-en.php (520 daily answers, 8,467 guesses that are accepted).
+ * Words: database/content/arcade/five-letter-en.php (520 daily answers) and, as guesses, its 8,467 words together with
+ * every five-letter word of english/accept-en.txt (about 8,600 in all).
  * The game itself: resources/js/arcade/games/five-tries.js.
  *
  * The day's answer is dealt through the ledger (ArcadeDeal: no word game of the site uses it again for 180 days).
@@ -12,9 +13,22 @@
  */
 $words = static function (): array {
     static $list = null;
+    if ($list !== null) {
+        return $list;
+    }
+    $list = require database_path('content/arcade/five-letter-en.php');
+    // after the play-test: every five-letter word of the wide accept list is a guess too, so an everyday word that the
+    // first list had struck out with the rude ones (death, adult, naked, fatal, crack) is not refused
+    $wide = array_filter(file(database_path('content/arcade/english/accept-en.txt'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES), fn ($w) => strlen($w) === 5);
+    // fifteen words of the first list are slurs or crude; they are not taken as guesses (the wide list has none of them)
+    $crude = ['dykey', 'frigs', 'hebes', 'honky', 'jewed', 'jisms', 'kafir', 'kraut', 'nooky', 'poons', 'porns', 'porny', 'sambo', 'spick', 'squaw'];
+    $list['allowed'] = array_values(array_unique(array_merge(array_diff($list['allowed'], $crude), $wide, $list['answers'])));
+    sort($list['allowed']);
 
-    return $list ??= require database_path('content/arcade/five-letter-en.php');
+    return $list;
 };
+// words spelled the US way: the stage says so on the day one of them is the answer
+$us = ['color', 'favor', 'fiber', 'honor', 'humor', 'labor', 'meter', 'liter', 'rumor', 'vapor', 'armor', 'savor', 'tumor', 'valor', 'rigor', 'vigor', 'odor', 'harbor'];
 $hide = static fn (string $word): string => base64_encode(strrev($word));
 $pack = static function () use ($words): string {
     static $packed = null;
@@ -55,7 +69,7 @@ return [
         'The keys below wear the same marks, so you can see at a glance which letters are still worth trying.',
         'Use the marks to close in on the word. Fewer tries score more: 100 points for the first try, then 90, 75, 60 and 45.',
         'Three stars for three tries or fewer, two stars for four, one star for five.',
-        'Done for today? Open "The path" for sixty more words at each level, one after another.',
+        'Done for today? Open "The path" for sixty more words at each level, one after another. A stage you did not solve comes back with a new word.',
     ],
     'levels' => [
         'sohoj' => 'The first letter is given before you start, and letters you have placed stay shown in the next row.',
@@ -64,24 +78,32 @@ return [
     ],
     'qa' => [
         ['Does everyone get the same word?', 'Yes. Each level (Easy, Medium, Hard) has one word a day, the same for every player. A new word arrives at midnight, India time.'],
-        ['Which words can I guess?', 'Any of about 8,500 five-letter English words from a standard word list, with names and rude words left out. The hidden word itself is always one of 520 common, everyday words in US spelling.'],
+        ['Which words can I guess?', 'Any of about 8,600 five-letter English words from a standard word list, British spellings included; rude words are left out. The hidden word itself is always one of 520 common, everyday words in US spelling, and when the US and British spellings of it differ (COLOR, HONOR) the game says so before you start.'],
         ['Can a letter be in the word twice?', 'Yes. If your guess has a letter twice and the word has it once, only one of the two gets a red circle or a peach diamond; the other gets the dashed square.'],
         ['Will the same word come back?', 'Not soon. A word that has been the answer is kept out of every word game on Hatpakha for at least six months.'],
     ],
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 100, 'min_secs' => 3],
     'pool' => fn (string $level) => count($words()['answers']),
     'pool_kind' => 'word',
-    'data' => fn (string $day, string $level) => [
-        'w' => $hide((string) (\App\Support\ArcadeDeal::daily('five-tries', $level, $day, 'word', $words()['answers'])[0] ?? 'world')),
-        'n' => count($words()['allowed']),
-        'g' => $pack(),
-    ],
-    // the পথ: sixty answers a level, in an order that never changes (the list sorted by a hash), no word at two levels
-    'stages' => function (string $level) use ($words, $hide) {
+    'data' => function (string $day, string $level) use ($words, $hide, $pack, $us) {
+        $word = (string) (\App\Support\ArcadeDeal::daily('five-tries', $level, $day, 'word', $words()['answers'])[0] ?? 'world');
+
+        return ['w' => $hide($word), 'n' => count($words()['allowed']), 'g' => $pack()] + (in_array($word, $us, true) ? ['us' => 1] : []);
+    },
+    // the পথ: sixty answers a level, in an order that never changes (the list sorted by a hash), no word at two levels.
+    // Each stage also carries two spare words (from the words that are no stage's own): a stage that was lost has
+    // shown its word, so the next go at it asks the next spare, and a replay never earns stars for a word just read.
+    'stages' => function (string $level) use ($words, $hide, $us) {
         $list = $words()['answers'];
         usort($list, fn ($a, $b) => strcmp(sha1('five-path|'.$a), sha1('five-path|'.$b)));
         $from = ['sohoj' => 0, 'majhari' => 60, 'kothin' => 120][$level] ?? 0;
+        $spare = array_slice($list, 180);
+        $at = intdiv($from, 60) * 113;
 
-        return array_map(fn ($w) => ['w' => $hide($w)], array_slice($list, $from, 60));
+        return array_map(function ($w, $i) use ($hide, $spare, $at, $us) {
+            $x = [$spare[($at + $i * 2) % count($spare)], $spare[($at + $i * 2 + 1) % count($spare)]];
+
+            return ['w' => $hide($w), 'x' => array_map($hide, $x)] + (array_intersect([$w, ...$x], $us) ? ['us' => array_values(array_map($hide, array_intersect([$w, ...$x], $us)))] : []);
+        }, array_slice($list, $from, 60), range(0, 59));
     },
 ];

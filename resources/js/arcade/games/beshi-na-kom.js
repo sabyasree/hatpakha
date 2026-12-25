@@ -1,11 +1,13 @@
 /* D494: বেশি না কম (More or Less): the first thing is shown with its figure; is the second one more or less?
    An endless run with three lives over the day's slice of checked pairs (database/arcade/beshi-na-kom.php).
-   It gets harder as it goes: far-apart figures (8 pairs), closer ones (to the 18th), then the closest; a clock from
-   the 11th answer, 12 seconds shrinking to 6. Five right in a row gives a lost life back. */
+   It gets harder as it goes: far-apart figures (8 pairs), closer ones (to the 18th), then the closest by turns with
+   a second question ("more than double, or less?"); a clock from the 11th answer, 12 seconds shrinking to 6.
+   Five right in a row gives a lost life back. The headline names what is measured; the lower card asks what the
+   buttons answer. A row: [category, first thing, its figure, second thing, its figure, is the second more?, (double?)]. */
 
 function play(stage, ctx, brief) {
     const { t, el, digits } = ctx;
-    const d = ctx.data || { c: [], p: [[], [], []] };
+    const d = ctx.data || { c: [], p: [[], [], [], []] };
     const bags = d.p.map((tier, i) => (tier.length ? ctx.bag('t' + i, tier.length) : null));
     const hit = ctx.milestones([10, 30, 60, 100, 150]);
     const LIVES = 3, LIMIT = brief ? 12 : Infinity;
@@ -17,7 +19,7 @@ function play(stage, ctx, brief) {
         .bk-lives { letter-spacing: .15rem; color: var(--color-pink); font-size: 1.2rem; }
         .bk-lives i { font-style: normal; opacity: .25; }
         .bk-tier { border: 1.5px solid var(--color-peach); border-radius: 999px; padding: .05rem .7rem; font-size: .85rem; color: var(--color-peach); }
-        .bk-q { text-align: center; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; }
+        .bk-q { text-align: center; font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; line-height: 1.3; color: var(--color-peach); }
         .bk-card { display: grid; min-height: 5.6rem; place-content: center; gap: .1rem; border: 2px solid #fff; border-radius: 1.1rem; background: #fff; color: var(--color-navy); padding: .6rem .9rem; text-align: center; }
         .bk-card b { font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.25; }
         .bk-card span { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-red); }
@@ -31,6 +33,7 @@ function play(stage, ctx, brief) {
         .bk-time i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--color-peach); }
         .bk-acts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
         .bk-acts .hp-arc-k { min-height: 60px; font-size: 1.3rem; gap: .4rem; }
+        .bk-acts .hp-arc-k.is-long { font-size: 1.02rem; }
         .bk-why { min-height: 2.8rem; text-align: center; line-height: 1.4; }
         .bk-why b { color: var(--color-peach); }
     `);
@@ -40,31 +43,40 @@ function play(stage, ctx, brief) {
     const q = el('p', { class: 'bk-q' });
     const cardA = el('div', { class: 'bk-card' }), cardB = el('div', { class: 'bk-card is-ask', 'aria-live': 'polite' });
     const bar = el('i'), time = el('div', { class: 'bk-time', 'aria-hidden': 'true' }, [bar]);
-    const more = el('button', { type: 'button', class: 'hp-arc-k', onclick: () => answer(true) }, ['▲ ', t('বেশি', 'More')]);
-    const less = el('button', { type: 'button', class: 'hp-arc-k', onclick: () => answer(false) }, ['▼ ', t('কম', 'Less')]);
+    const more = el('button', { type: 'button', class: 'hp-arc-k', onclick: () => answer(true) });
+    const less = el('button', { type: 'button', class: 'hp-arc-k', onclick: () => answer(false) });
     const why = el('p', { class: 'bk-why', 'aria-live': 'polite' });
-    stage.append(el('div', { class: 'bk' }, [el('div', { class: 'bk-top' }, [livesBox, tier]), q, cardA, el('p', { class: 'bk-vs', text: t('এর চেয়ে…', 'Compared with that…') }), cardB, time, el('div', { class: 'bk-acts' }, [more, less]), why]));
+    const vs = el('p', { class: 'bk-vs' });
+    stage.append(el('div', { class: 'bk' }, [el('div', { class: 'bk-top' }, [livesBox, tier]), q, cardA, vs, cardB, time, el('div', { class: 'bk-acts' }, [more, less]), why]));
 
-    const fig = (cat, v) => (cat[2] ? t('প্রায় ', 'about ') : '') + digits(v.toLocaleString('en-IN')) + ' ' + cat[1];
+    const fig = (text) => String(text).replace(/[0-9]+/g, (m) => digits(m));
     const drawLives = () => { livesBox.replaceChildren(...Array.from({ length: LIVES }, (_, i) => (i < lives ? '♥' : el('i', { text: '♥' })))); livesBox.setAttribute('aria-label', t('সুযোগ বাকি ' + digits(lives), lives + ' lives left')); };
     const tierOf = (k) => (k < 8 ? 0 : k < 18 ? 1 : 2);
     const TIERS = [t('সহজ জোড়া', 'Easy pairs'), t('কাছাকাছি', 'Closer'), t('খুব কাছাকাছি', 'Very close')];
 
     function ask() {
         let k = tierOf(n);
+        // late in a run the closest pairs take turns with the other question: more than double, or less?
+        const twice = k === 2 && n % 2 === 1 && bags[3];
+        if (twice) k = 3;
         while (k > 0 && !bags[k]) k--;
         if (!bags[k]) { q.textContent = t('আজকের জোড়াগুলো এখনও তৈরি হয়নি।', 'Today\'s pairs are not ready yet.'); more.disabled = less.disabled = true; return; }
         const row = d.p[k][bags[k]()];
-        // which of the two is shown with its figure is chance
-        const flip = ctx.random().int(2) === 1;
-        cur = { cat: d.c[row[0]], a: flip ? row[3] : row[1], va: flip ? row[4] : row[2], b: flip ? row[1] : row[3], vb: flip ? row[2] : row[4], points: k + 1 };
+        // which of the two is shown with its figure is chance (for "double?" it is always the smaller one)
+        const flip = !twice && ctx.random().int(2) === 1;
+        cur = { cat: d.c[row[0]], a: flip ? row[3] : row[1], fa: fig(flip ? row[4] : row[2]), b: flip ? row[1] : row[3], fb: fig(flip ? row[2] : row[4]), isMore: twice ? row[6] === 1 : (row[5] === 1) !== flip, twice, points: Math.min(3, k + 1) };
         if (n === 8 || n === 18) ctx.toast(n === 8 ? t('এবার ফারাক কম!', 'Closer now!') : t('এবার খুব কাছাকাছি: ৩ পয়েন্ট করে', 'Very close now: 3 points each'), 'is-good');
         if (n === 10) ctx.toast(t('ঘড়ি চালু!', 'The clock is on!'), 'is-near');
-        tier.textContent = TIERS[k] + ' · +' + digits(k + 1);
+        if (n === 19 && twice) ctx.toast(t('নতুন প্রশ্ন: দ্বিগুণের বেশি, না কম?', 'New question: more than double, or less?'), 'is-near');
+        tier.textContent = (twice ? t('দ্বিগুণ?', 'Double?') : TIERS[k]) + ' · +' + digits(cur.points);
         q.textContent = cur.cat[0];
-        cardA.replaceChildren(el('b', { text: cur.a }), el('span', { text: fig(cur.cat, cur.va) }));
+        cardA.replaceChildren(el('b', { text: cur.a }), el('span', { text: cur.fa }));
         cardB.className = 'bk-card is-ask' + (ctx.reduced ? '' : ' hp-arc-pop');
-        cardB.replaceChildren(el('b', { text: cur.b }), el('span', { text: t('বেশি, না কম?', 'more or less?') }));
+        cardB.replaceChildren(el('b', { text: cur.b }), el('span', { text: twice ? t('উপরেরটার দ্বিগুণের বেশি, না কম?', 'more than double that, or less?') : t('এর ' + cur.cat[1] + ' বেশি, না কম?', 'more or less?') }));
+        vs.textContent = twice ? t('এর দ্বিগুণের চেয়ে…', 'Compared with double that…') : t('এর চেয়ে…', 'Compared with that…');
+        more.replaceChildren('▲ ', twice ? t('দ্বিগুণের বেশি', 'More than double') : t('বেশি', 'More'));
+        less.replaceChildren('▼ ', twice ? t('দ্বিগুণের কম', 'Less than double') : t('কম', 'Less'));
+        more.classList.toggle('is-long', Boolean(twice)); less.classList.toggle('is-long', Boolean(twice));
         why.textContent = '';
         more.disabled = less.disabled = false;
         locked = false;
@@ -86,11 +98,11 @@ function play(stage, ctx, brief) {
         if (locked || !cur) return;
         locked = true; ctx.start();
         stopClock?.(); stopClock = null;
-        const isMore = cur.vb > cur.va, ok = saidMore !== null && saidMore === isMore;
+        const isMore = cur.isMore, ok = saidMore !== null && saidMore === isMore;
         more.disabled = less.disabled = true;
         cardB.className = 'bk-card ' + (ok ? 'is-good' : 'is-bad hp-arc-shake');
-        cardB.replaceChildren(el('b', { text: (ok ? '✓ ' : '✗ ') + cur.b }), el('span', { class: ctx.reduced ? '' : 'hp-arc-pop', text: fig(cur.cat, cur.vb) }));
-        const line = cur.b + (isMore ? t(' বেশি: ', ' is more: ') : t(' কম: ', ' is less: ')) + fig(cur.cat, cur.vb) + t(', আর ', ' against ') + cur.a + ' ' + fig(cur.cat, cur.va) + t('।', '.');
+        cardB.replaceChildren(el('b', { text: (ok ? '✓ ' : '✗ ') + cur.b }), el('span', { class: ctx.reduced ? '' : 'hp-arc-pop', text: cur.fb }));
+        const line = cur.b + (cur.twice ? (isMore ? t(' দ্বিগুণের বেশি: ', ' is more than double: ') : t(' দ্বিগুণের কম: ', ' is less than double: ')) : (isMore ? t(' বেশি: ', ' is more: ') : t(' কম: ', ' is less: '))) + cur.fb + t(', আর ', ' against ') + cur.a + ' ' + cur.fa + t('।', '.');
         why.replaceChildren(el('b', { text: ok ? t('ঠিক! ', 'Right! ') : saidMore === null ? t('সময় শেষ। ', 'Out of time. ') : t('না। ', 'No. ') }), line);
         ctx.announce((ok ? t('ঠিক। ', 'Right. ') : t('ভুল। ', 'Wrong. ')) + line);
         n++;
@@ -131,6 +143,7 @@ function play(stage, ctx, brief) {
     ctx.on(stage, 'click', (e) => { if (locked && skip && !e.target.closest('button')) skip(); });
     drawLives();
     ask();
+    if (ctx.test) stage.hp = { jump: (to) => { n = to; ask(); } };
     return {};
 }
 

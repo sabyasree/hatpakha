@@ -2,7 +2,7 @@
 
 /**
  * D494: Missing Vowels. A well-known English saying has lost its vowels; put them back, gap by gap, against the clock.
- * Phrases: database/content/arcade/english/phrases-en.php (398 proverbs, idioms, similes and everyday phrases).
+ * Phrases: database/content/arcade/english/phrases-en.php (384 proverbs, idioms, similes and everyday phrases, in the form they are said in the US).
  * The game itself: resources/js/arcade/games/missing-vowels.js.
  *
  * The three levels use the same list and differ in how a phrase is shown and what a wrong vowel costs. The phone
@@ -52,7 +52,7 @@ return [
         'kothin' => 'The words run together with no spaces, and every wrong vowel takes 3 seconds.',
     ],
     'qa' => [
-        ['What kind of phrases are they?', 'About 400 proverbs, idioms, similes and everyday phrases that English speakers know well, such as "better late than never" or "as busy as a bee". Nothing is made up for the game.'],
+        ['What kind of phrases are they?', 'Nearly 400 proverbs, idioms, similes and everyday phrases that English speakers know well, such as "better late than never" or "as busy as a bee", in the wording used in the United States ("a tempest in a teapot", "all\'s well that ends well"). An apostrophe stays in its place. Nothing is made up for the game.'],
         ['Does Y count as a vowel?', 'No. Only A, E, I, O and U are taken out; Y always stays where it is.'],
         ['Will the same phrases keep coming?', 'Each day brings a different set of 115 phrases, and inside a day a phrase does not come back until you have seen the others of its length.'],
     ],

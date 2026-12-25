@@ -2,7 +2,7 @@
 
 /**
  * D494: Odd Word Out. Four words, three belong together: tap the one that does not, and see why.
- * Sets: database/content/arcade/odd-one-out.php, its English sets (336 / 394 / 336 at the three levels), each with
+ * Sets: database/content/arcade/odd-one-out.php, its English sets (336 / 412 / 332 at the three levels), each with
  * the index of the odd one and a one-line reason. The game itself: resources/js/arcade/games/odd-word-out.js.
  *
  * The phone gets the day's slice of 100 sets a level (the next window of a fixed mixed order every day), never the
@@ -15,7 +15,32 @@ $sets = static function (): array {
         return $out;
     }
     $out = [];
+    // the data file holds lower-case words only: a name gets its capital back here, a single letter is shown as a capital
+    $names = array_flip([
+        'asia', 'africa', 'europe', 'antarctica', 'india', 'china', 'brazil', 'egypt', 'france', 'japan', 'canada', 'kenya', 'mexico', 'italy',
+        'spain', 'germany', 'russia', 'nepal', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sun', 'moon',
+        'sirius', 'polaris', 'vega', 'paris', 'tokyo', 'cairo', 'london', 'rome', 'beijing', 'moscow', 'madrid', 'berlin', 'dhaka', 'kathmandu',
+        'nairobi', 'nile', 'amazon', 'ganges', 'danube', 'thames', 'volga', 'yangtze', 'indus', 'seine', 'rhine', 'sahara', 'gobi', 'thar',
+        'kalahari', 'atacama', 'mojave',
+    ]);
+    $shown = static function (array $row) use ($names): array {
+        [$items, $odd, $why] = $row;
+        // names are capitalised only in a set about places or the sky (mercury among metals, china among cups stay small)
+        $proper = count(array_filter($items, fn ($w) => isset($names[$w]))) === 4;
+        foreach ($items as $i => $w) {
+            if (strlen($w) === 1) {
+                $items[$i] = strtoupper($w);
+                $why = str_replace('"'.$w.'"', strtoupper($w), $why);
+            } elseif ($proper) {
+                $items[$i] = ucfirst($w);
+                $why = preg_replace('/\b'.$w.'\b/', ucfirst($w), $why);
+            }
+        }
+
+        return [$items, $odd, $why];
+    };
     foreach ((require database_path('content/arcade/odd-one-out.php'))['en'] as $level => $rows) {
+        $rows = array_map($shown, $rows);
         usort($rows, fn ($a, $b) => strcmp(sha1('odd|'.implode(',', $a[0])), sha1('odd|'.implode(',', $b[0]))));
         $out[$level] = $rows;
     }
@@ -37,15 +62,16 @@ return [
         'Right or wrong, the game tells you why: what the three have in common and what the odd one is.',
         'A right answer scores 10 points, plus up to 5 for speed. Three wrong answers (or three times out of time) end the run.',
         'It speeds up as you go: 10 seconds a set for the first five, then 8, then 6 and a half, and 5 seconds from the sixteenth set. From the eleventh set every right answer counts double.',
-        'One star for 60 points, two for 160, three for 320.',
+        'One star for 60 points, two for 160, three for 320. At Hard, where the sets take knowing: 50, 130 and 260.',
+        'In a hurry? While the reason of a right answer is shown, tap any card to move on at once.',
     ],
     'levels' => [
         'sohoj' => 'The odd one comes from far away: a vehicle among fruits, a color among animals.',
-        'majhari' => 'The odd one is a neighbor: a flower among fruits, a vowel among consonants, an odd number among even ones.',
-        'kothin' => 'The odd one is easy to mix up: a vegetable among fruits, a drum among string instruments, a number that is not prime.',
+        'majhari' => 'The odd one is a neighbor: a flower among fruits, a vegetable among fruits, a vowel among consonants, an odd number among even ones.',
+        'kothin' => 'The odd one is easy to mix up, and you have to know the two kinds apart: a newt among reptiles, a starfish among fish, a drum among string instruments, a star among planets, a capital among countries.',
     ],
     'qa' => [
-        ['Could two answers be right?', 'The sets are built so that only one is: three words come from one plain kind (fruits, birds, months, even numbers) and the fourth from a kind none of the three can belong to. Fruits and vegetables follow kitchen usage, so a tomato counts as a vegetable.'],
+        ['Could two answers be right?', 'The sets are built so that only one is: three words come from one plain kind (fruits, birds, planets, even numbers) and the fourth from a kind none of the three can belong to. A word that fits both kinds of a set is kept out of it, and any set a player could fairly argue with has been taken out. If you still meet one, tell us with the link under the result.'],
         ['Is it good for children?', 'Yes, the Easy level suits school children who can read English; the reason after every set makes it a small lesson in sorting things into kinds. There are no ads before a round and no chat.'],
         ['Will I get the same sets again?', 'Each day brings a different 100 sets at every level, and inside a day a set does not come back until you have seen the others.'],
     ],

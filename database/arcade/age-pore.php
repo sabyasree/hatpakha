@@ -9,13 +9,20 @@ use Illuminate\Support\Facades\DB;
  * (database/content/arcade/quiz-before-after.php: fact-checked 2026-12-25): six "which came first?" pairs and one
  * "put these four in order". Levels differ by how far apart the years are. No two events of a question share a year,
  * so every question has one answer. The game itself: resources/js/arcade/games/age-pore.js.
+ *
+ * After the play-test: a পথ of sixty stages a level (three kinds by turns), made in the browser from the event list,
+ * which travels packed with the day's data; Hard's "put in order" question is as tight as its pairs (four events
+ * inside 45 years); two stars from 72 points (five pairs and two placed is 74).
  */
-$make = function (string $day, string $level, int $seed): array {
+$soft = ['জোব চার্নকের সুতানুটিতে কুঠি পাতা', 'বঙ্গভঙ্গ রদ'];
+$make = function (string $day, string $level, int $seed) use ($soft): array {
     $all = require database_path('content/arcade/quiz-before-after.php');
     $n = count($all);
     [$min, $max] = ['sohoj' => [100, 9999], 'majhari' => [20, 99], 'kothin' => [2, 19]][$level];
     // the "put in order" question: neighbours at least this far apart, the four within this span
-    [$sep, $span] = ['sohoj' => [60, 9999], 'majhari' => [12, 400], 'kothin' => [3, 90]][$level];
+    [$sep, $span] = ['sohoj' => [60, 9999], 'majhari' => [12, 400], 'kothin' => [3, 45]][$level];
+    // an event whose date is soft (a traditional year, or announced one year and in force the next) stays out of Hard
+    $bar = $level === 'kothin' ? array_flip($soft) : [];
     // an event rests: the rounds of the last two weeks are read from the ledger (their event numbers are the signature
     // ArcadeDeal::puzzle keeps), and the events asked longest ago, or never, come first. Past days never change, so a
     // day's round is the same whenever it is made again.
@@ -36,9 +43,9 @@ $make = function (string $day, string $level, int $seed): array {
     $order = range(0, $n - 1);
     usort($order, fn (int $a, int $b) => [$last[$a] ?? '', sha1("age-pore|$level|$seed|$a")] <=> [$last[$b] ?? '', sha1("age-pore|$level|$seed|$b")]);
     $used = [];
-    $next = function (callable $fits) use (&$used, $order, $all): ?int {
+    $next = function (callable $fits) use (&$used, $order, $all, $bar): ?int {
         foreach ($order as $id) {
-            if (! isset($used[$id]) && $fits($all[$id][1], $id)) {
+            if (! isset($used[$id]) && ! isset($bar[$all[$id][0]]) && $fits($all[$id][1], $id)) {
                 $used[$id] = true;
 
                 return $id;
@@ -87,6 +94,22 @@ $make = function (string $day, string $level, int $seed): array {
     return [['q' => base64_encode(json_encode($puzzle, JSON_UNESCAPED_UNICODE))], implode(',', $ids)];
 };
 
+/* The events for the পথ: the texts in a mixed order (so their order says nothing), the years and the soft-date marks
+   packed beside them, so a glance at the page source does not give the years away. */
+$events = static function () use ($soft): array {
+    static $out = null;
+    if ($out !== null) {
+        return $out;
+    }
+    $all = require database_path('content/arcade/quiz-before-after.php');
+    usort($all, fn (array $a, array $b) => strcmp(sha1('age-pore-ev|'.$a[0]), sha1('age-pore-ev|'.$b[0])));
+
+    return $out = [
+        't' => array_column($all, 0),
+        'y' => base64_encode(json_encode(array_map(fn (array $e) => in_array($e[0], $soft, true) ? -$e[1] : $e[1], $all))),
+    ];
+};
+
 return [
     'ready' => true,
     'fun' => null,   // PLAN 3 (9): the play-tester's mark (1-5) goes here; 4 or more keeps the game live
@@ -97,7 +120,8 @@ return [
         'দুটো ঘটনা দেখানো হবে। যেটা আগে ঘটেছিল, সেটায় টোকা দিন। উত্তর দিলেই দুটোরই সাল আর ক\'বছরের ফারাক, তা দেখা যাবে।',
         'এভাবে ছ\'টা প্রশ্ন, প্রতিটা ঠিক উত্তরে ১২ পয়েন্ট।',
         'শেষ প্রশ্নে চারটে ঘটনা: পুরোনো থেকে নতুন, এই ক্রমে একটা একটা করে টোকা দিন। ভুল হলে "শেষটা ফেরান"। ঠিক জায়গায় বসা প্রতিটা ঘটনায় ৭ পয়েন্ট।',
-        'মোট ১০০ পয়েন্ট। শেষ করলে একটা তারা, ৭৫ বা তার বেশি পেলে দুটো, পুরো ১০০ পেলে তিনটে।',
+        'মোট ১০০ পয়েন্ট। শেষ করলে একটা তারা, ৭২ বা তার বেশি পেলে দুটো, পুরো ১০০ পেলে তিনটে।',
+        'আজকের প্রশ্নমালা হয়ে গেলে "পথ" খুলুন: প্রতি ধাপে ষাটটা করে ধাপ। পালা করে তিন রকম: রোজকার মতো প্রশ্নমালা, চারটে করে ঘটনা সাজানোর ধাপ, আর "এক ভুলেই শেষ" (দশটা প্রশ্ন, প্রথম ভুলে থামে)। একটা ধাপ আবার খেললে নতুন প্রশ্ন আসে।',
         'কম্পিউটারে ১ আর ২ বোতামে উত্তর, Enter-এ পরের প্রশ্ন।',
     ],
     'levels' => [
@@ -113,7 +137,11 @@ return [
     // exact: 6 × 12 + 4 × 7 = 100. A round takes seven taps and seven readings: never under ten seconds.
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 100, 'min_secs' => 10],
     'pool' => 'generated',
-    'data' => fn (string $day, string $level) => ArcadeDeal::puzzle('age-pore', $level, $day, fn (int $seed) => $make($day, $level, $seed)),
+    // the day's round, and (once, with the first level) the events the পথ is made from
+    'data' => fn (string $day, string $level) => ArcadeDeal::puzzle('age-pore', $level, $day, fn (int $seed) => $make($day, $level, $seed)) + ($level === 'sohoj' ? ['ev' => $events()] : []),
+    // the পথ: sixty stages a level, made in the browser from the stage's own seed (the same for everyone): by turns a
+    // round like the day's, a round of putting four in order, and a run that one mistake ends
+    'path' => 60,
     // for tests: the round of a day without the ledger
     'make' => $make,
 ];

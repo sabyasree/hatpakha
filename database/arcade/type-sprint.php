@@ -16,6 +16,8 @@ $words = static function (): array {
     }
     $out = [];
     foreach (require database_path('content/arcade/words-en.php') as $list) {
+        // after the play-test: no meats to type (some readers would rather not)
+        $list = array_values(array_diff($list, ['beef', 'pork', 'ham', 'bacon', 'mutton', 'veal', 'steak', 'sausage']));
         usort($list, fn ($a, $b) => strcmp(sha1('type|'.$a), sha1('type|'.$b)));
         $out[] = $list;
     }
@@ -43,7 +45,8 @@ return [
         'A wrong letter is not typed: the word shakes, the mistake is counted, and you carry on from the same place. Nothing to delete.',
         'Your score is words a minute, counted the standard way: every five right letters make one word. Accuracy is the share of your key presses that were right.',
         'The words grow as you go: three- and four-letter words first, five-letter words after eight words, six- and seven-letter words after twenty.',
-        'One star for 15 words a minute, two for 30, three for 50.',
+        'On a computer keyboard: one star for 15 words a minute, two for 30, three for 50. On a phone\'s own keyboard, where thumbs are slower: 12, 22 and 32.',
+        'From your second run on, a line under the score says how far ahead of or behind your own best run you are at that second.',
     ],
     'qa' => [
         ['Does it work with a phone keyboard?', 'Yes. Tap the word and your phone\'s own keyboard opens. Suggestions and auto-correct are switched off where the phone allows it, and a letter only counts when it is the right one.'],

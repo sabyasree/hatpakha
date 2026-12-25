@@ -34,8 +34,13 @@ hpArcade.mount('five-tries', {
     init(stage, ctx) {
         const { el } = ctx;
         const d = ctx.data || {};
-        if (d.g && !book) book = unpack(d.g, d.n);
-        const answer = [...atob(d.w)].reverse().join('');
+        const lists = d.g ? d : Object.values(ctx.shared || {}).find((x) => x && x.g);
+        if (lists && !book) book = unpack(lists.g, lists.n);
+        const open = (w) => [...atob(w)].reverse().join('');
+        // on the path a stage that was lost has shown its word: the next go asks the stage's next spare word
+        const lostKey = 'l' + ctx.level + ctx.stage, lost = ctx.mode === 'path' ? ctx.store.get(lostKey, 0) : 0;
+        const answer = open([d.w, ...(d.x || [])][lost % (1 + (d.x || []).length)]);
+        const usWord = Array.isArray(d.us) ? d.us.map(open).includes(answer) : Boolean(d.us);
         const TRIES = 5, POINTS = [100, 90, 75, 60, 45];
         const daily = ctx.mode === 'daily';
         const NAME = ['not in the word', 'in the word, another place', 'right place'];
@@ -128,7 +133,7 @@ hpArcade.mount('five-tries', {
         const hint = () => {
             if (over) return;
             const left = TRIES - guesses.length;
-            say(!guesses.length ? (ctx.level === 'sohoj' ? 'The word starts with ' + answer[0].toUpperCase() + '. Type your first guess.' : 'Type a five-letter word, then Enter.')
+            say(!guesses.length ? (ctx.level === 'sohoj' ? 'The word starts with ' + answer[0].toUpperCase() + '. Type your first guess.' : 'Type a five-letter word, then Enter.') + (usWord ? ' This word is in US spelling.' : '')
                 : left === 1 ? 'Last try: make it count!' : left + ' tries left');
         };
 
@@ -151,11 +156,17 @@ hpArcade.mount('five-tries', {
             const row = rows.children[guesses.length];
             if (row) { row.classList.remove('hp-arc-shake'); void row.offsetWidth; row.classList.add('hp-arc-shake'); }
         }
+        /* a guess that is refused is cleared by itself after a moment (it was five taps on Delete), unless the player has already changed it */
+        function refuse(text) {
+            const was = cur;
+            nope(text);
+            ctx.later(() => { if (!over && cur === was) { cur = ''; draw(); } }, 900);
+        }
         function enter() {
             if (over) return;
             if (cur.length < 5) return nope('Five letters, please');
-            if (book && !book.has(num(cur))) return nope('"' + cur.toUpperCase() + '" is not in our word list');
-            if (guesses.includes(cur)) return nope('You have tried that word already');
+            if (book && !book.has(num(cur))) return refuse('"' + cur.toUpperCase() + '" is not in our word list');
+            if (guesses.includes(cur)) return refuse('You have tried that word already');
             if (ctx.level === 'kothin') {
                 const k = known(), at = k.place.findIndex((c, i) => c && cur[i] !== c), lost = [...k.need].find((c) => !cur.includes(c));
                 if (at >= 0) return nope('Strict rule: keep ' + k.place[at].toUpperCase() + ' in place ' + (at + 1));
@@ -179,13 +190,14 @@ hpArcade.mount('five-tries', {
         }
         function end(won) {
             const n = guesses.length, score = won ? POINTS[n - 1] : 0;
+            if (!won && ctx.mode === 'path') ctx.store.set(lostKey, lost + 1);
             const grid = guesses.map((g) => marks(g, answer).map((x) => SIGN[x]).join('')).join(' ');
             const best = Math.max(0, ...guesses.map((g) => marks(g, answer).filter((x) => x === 2).length));
             ctx.finish({
                 score, won, quality: score / 100, stars: won ? (n <= 3 ? 3 : n === 4 ? 2 : 1) : 0, detail: { tries: n },
                 title: won ? ['First try!', 'In two. Brilliant!', 'Solved in three!', 'Solved in four', 'Phew, on the last try!'][n - 1] : 'Not this time',
                 text: won ? (n === 1 ? 'A perfect first guess.' : n < TRIES ? 'You found the word with ' + (TRIES - n) + (TRIES - n === 1 ? ' try' : ' tries') + ' to spare.' : 'You found the word on your fifth and last try.')
-                    : 'The word was ' + answer.toUpperCase() + '. Your closest guess had ' + best + ' of 5 letters in place.',
+                    : 'The word was ' + answer.toUpperCase() + '. Your closest guess had ' + best + ' of 5 letters in place.' + (ctx.mode === 'path' ? ' Play the stage again for a new word.' : ''),
                 share: (won ? n + ' of 5 tries' : 'not solved') + '  ' + grid,
                 card: won ? 'Found the word in ' + n + (n === 1 ? ' try' : ' tries') : null,
             });

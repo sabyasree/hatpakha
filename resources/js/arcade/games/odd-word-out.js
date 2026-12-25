@@ -7,7 +7,7 @@ function play(stage, ctx, shortRound) {
     const sets = JSON.parse([...atob(ctx.data.sets)].reverse().join('')).map(([words, odd, why]) => ({ words: words.split('|'), odd, why }));
     const next = ctx.bag('s' + ctx.level, sets.length);
     const hit = ctx.milestones([50, 100, 200, 300, 500, 1000]);
-    const STARS = shortRound ? [40, 80, 115] : [60, 160, 320];
+    const STARS = shortRound ? [40, 80, 115] : ctx.level === 'kothin' ? [50, 130, 260] : [60, 160, 320];
     const secsFor = (n) => (n < 5 ? 10 : n < 10 ? 8 : n < 15 ? 6.5 : 5);
     const NEWS = { 5: '8 seconds a set now', 10: 'Faster, and right answers count double', 15: '5 seconds a set from here' };
 
@@ -40,13 +40,13 @@ function play(stage, ctx, shortRound) {
     `);
 
     let asked = 0, right = 0, run = 0, bestRun = 0, score = 0, lives = 3, over = false, begun = false;
-    let set = null, left = 10, total = 10, open = false, waiting = null;
+    let set = null, left = 10, total = 10, open = false, waiting = null, shownAt = 0;
 
     const count = el('span', { class: 'owo-n' });
     const fill = el('i'), bar = el('div', { class: 'owo-bar', role: 'img', 'aria-label': 'Time for this set' }, [fill]);
     const livesBox = el('span', { class: 'owo-lives', role: 'img' });
     const grid = el('div', { class: 'owo-grid', role: 'group', 'aria-label': 'Four words' });
-    const why = el('div', { class: 'owo-why', 'aria-live': 'polite' });
+    const why = el('div', { class: 'owo-why', 'aria-live': 'polite', onclick: () => { if (!open && waiting) answer(0); } });
     stage.append(el('div', { class: 'owo' }, [el('div', { class: 'owo-top' }, [count, bar, livesBox]), el('p', { class: 'owo-q', text: 'Which one does not belong?' }), grid, why]));
 
     function top() {
@@ -64,11 +64,13 @@ function play(stage, ctx, shortRound) {
         top();
     }
     function answer(i) {
-        if (over || !open) return;
+        if (over) return;
+        // a tap while the reason of a right answer is up moves on at once
+        if (!open) { if (waiting && i >= 0 && Date.now() - shownAt > 300) { const w = waiting; waiting = null; w(); } return; }
         if (!begun) { begun = true; ctx.start(); ctx.score(0); }
         open = false; asked++;
         const ok = i === set.odd, cards = [...grid.children];
-        cards.forEach((b, j) => { b.disabled = true; b.classList.remove('hp-arc-pop'); b.classList.add(j === set.odd ? 'is-odd' : j === i ? 'is-miss' : 'is-kin'); });
+        cards.forEach((b, j) => { b.disabled = !ok; b.classList.remove('hp-arc-pop'); b.classList.add(j === set.odd ? 'is-odd' : j === i ? 'is-miss' : 'is-kin'); });
         let head;
         if (ok) {
             right++; run++; bestRun = Math.max(bestRun, run);
@@ -89,7 +91,7 @@ function play(stage, ctx, shortRound) {
         const btn = el('button', { type: 'button', text: lives <= 0 ? 'See my score' : 'Next', onclick: () => { ctx.sound('tap'); go(); } });
         why.replaceChildren(el('p', {}, [el('b', { text: head + ' ' }), set.why]), ...(ok ? [] : [btn]));
         ctx.announce(head + ' ' + set.why);
-        if (ok) { hit(score); waiting = ctx.later(go, 1500); } else btn.focus({ preventScroll: true });
+        if (ok) { hit(score); let gone = false; const on = () => { if (!gone) { gone = true; go(); } }; waiting = on; shownAt = Date.now(); ctx.later(on, 1500); } else btn.focus({ preventScroll: true });
     }
     function end() {
         if (over) return;
@@ -98,9 +100,9 @@ function play(stage, ctx, shortRound) {
         ctx.finish({
             score, won: score >= STARS[0], stars, quality: Math.min(1, score / STARS[2]), detail: { right, asked, run: bestRun },
             title: stars === 3 ? 'Nothing gets past you!' : stars === 2 ? 'A sharp eye!' : stars === 1 ? 'Well spotted' : 'Out of lives',
-            text: right + ' of ' + asked + ' sets right' + (bestRun > 2 ? ', best streak ' + bestRun : '') + '.' + (to ? ' ' + (to - score) + ' more points for the next star.' : ''),
-            share: right + ' odd words spotted',
-            card: right + ' odd words spotted',
+            text: right + ' of ' + asked + (asked === 1 ? ' set' : ' sets') + ' right' + (bestRun > 2 ? ', best streak ' + bestRun : '') + '.' + (to ? ' ' + (to - score) + (to - score === 1 ? ' more point' : ' more points') + ' for the next star.' : ''),
+            share: right + (right === 1 ? ' odd word spotted' : ' odd words spotted'),
+            card: right + (right === 1 ? ' odd word spotted' : ' odd words spotted'),
         });
     }
 

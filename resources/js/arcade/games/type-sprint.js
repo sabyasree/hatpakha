@@ -3,12 +3,21 @@
    keyboard both work; a wrong letter never counts as typed (it is counted as a mistake, the word shakes, and the player
    carries on), so there is nothing to delete. The day's 300 words come from the server (database/arcade/type-sprint.php). */
 
+let rounds = 0;      // rounds begun on this page: from the second one the field takes the focus by itself
+
 function play(stage, ctx, secs) {
     const { el } = ctx;
     const sets = ctx.data.sets.map((packed) => [...atob(packed)].reverse().join('').split(','));
     const bags = sets.map((set, i) => ctx.bag('w' + i, set.length));
     const hit = ctx.milestones([10, 20, 30, 40, 50, 60]);
-    const STARS = [15, 30, 50];
+    // the marks: a physical keyboard 15 / 30 / 50 words a minute; thumbs on a phone's keyboard 12 / 22 / 32.
+    // Which one it was is decided by the run itself: a touch screen whose letters did not come from real keys.
+    const KEYS = [15, 30, 50], THUMBS = [12, 22, 32];
+    const coarse = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+    let realKeys = 0;
+    const marks = () => (coarse && realKeys < hits / 2 ? THUMBS : KEYS);
+    // the best run so far on this phone, second by second (right letters typed by then): the run is shown against it
+    const ghost = ctx.store.get('ghost' + secs, null), trail = [];
     const tier = (n) => (n < 8 ? 0 : n < 20 ? 1 : 2);
     const NEWS = { 8: 'Five-letter words now', 20: 'Long words now' };
 
@@ -33,6 +42,8 @@ function play(stage, ctx, secs) {
         .tsp-tap { border-radius: 999px; background: var(--color-red); padding: .15rem 1rem; font-weight: 800; color: #fff; }
         .tsp-lane:focus-within .tsp-tap { visibility: hidden; }
         .tsp-live { display: flex; justify-content: center; align-items: baseline; gap: .5rem; }
+        .tsp-race { display: block; min-height: 1.3em; text-align: center; font-size: .85rem; opacity: .8; }
+        .tsp-race.is-up { color: var(--color-peach); opacity: 1; }
         .tsp-live b { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--color-peach); }
         @media (prefers-reduced-motion: reduce) { .tsp-bar i { transition: none; } }
     `);
@@ -46,6 +57,7 @@ function play(stage, ctx, secs) {
     const after = el('p', { class: 'tsp-after', 'aria-hidden': 'true' });
     const msg = el('p', { class: 'tsp-msg' });
     const live = el('b', { text: '0' });
+    const race = el('small', { class: 'tsp-race' });
     const input = el('input', { class: 'tsp-in', type: 'text', inputmode: 'text', enterkeyhint: 'done', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': 'Type the word here' });
     const tapHint = el('p', { class: 'tsp-tap', 'aria-hidden': 'true', text: 'Tap here and type' });
     stage.append(el('div', { class: 'tsp' }, [
@@ -53,6 +65,7 @@ function play(stage, ctx, secs) {
         el('div', { class: 'tsp-lane' }, [wordEl, after, tapHint, input]),
         msg,
         el('p', { class: 'tsp-live' }, [live, 'words a minute']),
+        race,
     ]));
 
     const pull = () => { const t = tier(done + queue.length); return sets[t][bags[t]()]; };
@@ -76,6 +89,13 @@ function play(stage, ctx, secs) {
             time.textContent = now;
             fill.style.transform = 'scaleX(' + Math.max(0, (now - 1) / secs) + ')';
             if (secs - now >= 3) { live.textContent = wpm(); ctx.score(wpm()); }
+            trail[secs - now] = hits;
+            const then = ghost?.[secs - now];
+            if (then != null && secs - now >= 5) {
+                const by = Math.round((hits - then) / 5);
+                race.textContent = by > 0 ? by + (by === 1 ? ' word' : ' words') + ' ahead of your best run' : by < 0 ? -by + (by === -1 ? ' word' : ' words') + ' behind your best run' : 'Level with your best run';
+                race.classList.toggle('is-up', by > 0);
+            }
         }, end);
     }
     /* The field is read as a stream and never rewritten while a word is being typed: a phone keyboard that is still
@@ -118,19 +138,22 @@ function play(stage, ctx, secs) {
         over = true;
         input.blur(); input.disabled = true;
         const score = Math.round(hits / 5 * 60 / secs), total = hits + misses, pct = total ? Math.round(hits / total * 100) : 0;
+        const STARS = marks(), thumbs = STARS === THUMBS;
         const stars = STARS.filter((s) => score >= s).length, to = STARS.find((s) => score < s);
         live.textContent = score;
+        trail[secs] = hits;
+        if (!ghost || hits > (ghost[secs] ?? 0)) ctx.store.set('ghost' + secs, trail);
         ctx.finish({
-            score, won: score >= STARS[0], stars, quality: Math.min(1, score / STARS[2]), detail: { words: done, accuracy: pct },
+            score, won: score >= STARS[0], stars, quality: Math.min(1, score / STARS[2]), detail: { words: done, accuracy: pct, thumbs },
             title: stars === 3 ? 'Flying fingers!' : stars === 2 ? 'Quick and steady!' : stars === 1 ? 'Nicely typed' : 'Time is up',
-            text: pct + '% accuracy: ' + done + (done === 1 ? ' word' : ' words') + ' finished, ' + misses + (misses === 1 ? ' wrong key' : ' wrong keys') + '.' + (to ? ' ' + (to - score) + ' more words a minute for the next star.' : ''),
+            text: pct + '% accuracy: ' + done + (done === 1 ? ' word' : ' words') + ' finished, ' + misses + (misses === 1 ? ' wrong key' : ' wrong keys') + '.' + (to ? ' ' + (to - score) + (to - score === 1 ? ' more word' : ' more words') + ' a minute for the next star' + (thumbs ? ' (phone keyboard marks: ' + THUMBS.join(', ') + ').' : '.') : ''),
             share: score + ' words a minute at ' + pct + '% accuracy',
             card: score + ' words a minute, ' + pct + '% accuracy',
         });
     }
 
     ctx.on(input, 'input', onInput);
-    ctx.on(input, 'keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+    ctx.on(input, 'keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); if (e.key.length === 1 && e.keyCode !== 229) realKeys++; });
     ctx.on(input, 'compositionstart', () => { composing = true; });
     ctx.on(input, 'compositionend', () => { composing = false; });
     // a tap can put the caret anywhere in the unseen text: the field starts empty again whenever it gets or loses the focus
@@ -142,7 +165,9 @@ function play(stage, ctx, secs) {
     ctx.keys({ '*': (e) => { if (!over && /^[a-zA-Z]$/.test(e.key)) input.focus({ preventScroll: true }); return false; } });
     nextWord();
     msg.textContent = 'The minute starts with your first letter.';
-    if (window.matchMedia?.('(pointer: fine)').matches) input.focus({ preventScroll: true });
+    // a mouse-and-keyboard computer: ready to type at once. After "Play again" on any device: the field takes the
+    // focus back in the same tap, so a phone's keyboard stays open
+    if (rounds++ || window.matchMedia?.('(pointer: fine)').matches) { input.focus({ preventScroll: true }); ctx.later(() => { if (!over && document.activeElement !== input) input.focus({ preventScroll: true }); }, 80); }
     return { destroy() { input.blur(); } };
 }
 

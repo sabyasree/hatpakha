@@ -54,7 +54,17 @@ hpArcade.mount('letter-fan', {
         const mine = saved && saved.date === ctx.day ? saved : { date: ctx.day, found: [], bonus: [], hints: 0, done: false };
         const found = mine.found.filter((w) => isAnswer.has(w)), bonus = (mine.bonus || []).filter((w) => extra.has(w));
         let word = '', order = [...d.letters], over = Boolean(ctx.played()) || mine.done, last = null, hinted = mine.hints || 0;
-        const score = () => found.reduce((sum, w) => sum + points(w), 0) + bonus.length;
+        // a bonus word (a real word that is not on the day's list of everyday words): 1 point, 2 for six letters, 3 for seven or more
+        const extraPoints = (w) => (w.length >= 7 ? 3 : w.length === 6 ? 2 : 1);
+        const main = () => found.reduce((sum, w) => sum + points(w), 0);
+        const score = () => main() + bonus.reduce((sum, w) => sum + extraPoints(w), 0);
+        // one letter away from a word of the day that is still missing: a letter changed, one too many or one too few
+        const oneOff = (a, b) => {
+            if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+            let i = 0;
+            while (i < a.length && a[i] === b[i]) i++;
+            return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+        };
         const save = () => ctx.store.set('d' + ctx.level, { date: ctx.day, found, bonus, hints: hinted, done: over });
 
         const rank = el('span', { class: 'lfan-rank' }), bar = el('i'), count = el('span', { class: 'lfan-count' });
@@ -68,7 +78,7 @@ hpArcade.mount('letter-fan', {
         const endBtn = el('button', { type: 'button', class: 'hp-arc-link', text: 'Finish for today', onclick: () => end() });
         stage.append(el('div', { class: 'lfan' }, [
             el('div', { class: 'lfan-top' }, [rank, el('div', { class: 'lfan-meter', role: 'img', 'aria-label': 'Progress to the goal' }, [bar, el('b', { style: 'left:' + Math.round(d.full / d.total * 100) + '%' })]), count]),
-            el('p', { class: 'lfan-note', text: (d.min === 3 ? 'Three letters or more' : 'Four letters or more') + ' · ' + (d.all ? (d.all === 1 ? 'one word uses' : d.all + ' words use') + ' all seven letters' : 'no word uses all seven today') }),
+            el('p', { class: 'lfan-note', text: ({ 3: 'Three', 4: 'Four', 5: 'Five' }[d.min] || d.min) + ' letters or more' + ' · ' + (d.all ? (d.all === 1 ? 'one word uses' : d.all + ' words use') + ' all seven letters' : 'no word uses all seven today') }),
             shown, fan, el('div', { class: 'lfan-acts' }, [del, mix, send]), listEl, el('div', { class: 'lfan-more' }, [hintBtn, endBtn]),
         ]));
 
@@ -88,11 +98,11 @@ hpArcade.mount('letter-fan', {
             bonus.forEach((w) => rows.push(el('li', { class: 'is-bonus', text: w })));
             if (missed) answers.filter((w) => !found.includes(w)).forEach((w) => rows.push(el('li', { class: 'is-missed', text: w })));
             listEl.replaceChildren(...rows);
-            const s = score(), share = s / d.total;
+            const s = score(), share = main() / d.total;
             ctx.score(s);
             bar.style.width = Math.min(100, share * 100) + '%';
             rank.textContent = [...RANKS].reverse().find(([from]) => share >= from)[1];
-            count.textContent = found.length + ' / ' + answers.length;
+            count.textContent = found.length + ' / ' + answers.length + ' words';
         }
 
         function tap(c) {
@@ -112,18 +122,19 @@ hpArcade.mount('letter-fan', {
         }
         function submit() {
             if (over || !word) return;
-            if (word.length < d.min) return nope(d.min === 3 ? 'At least three letters' : 'At least four letters');
+            if (word.length < d.min) return nope('At least ' + ({ 3: 'three', 4: 'four', 5: 'five' }[d.min] || d.min) + ' letters');
             if (!word.includes(d.centre)) return nope('Use the red letter ' + d.centre.toUpperCase());
             if (found.includes(word) || bonus.includes(word)) return nope('Already found');
             if (extra.has(word)) {
                 bonus.push(word);
-                ctx.sound('good'); ctx.haptic(12); ctx.toast('Bonus word: +1', 'is-good'); ctx.announce(word + ', bonus word, plus 1');
+                const gain = extraPoints(word);
+                ctx.sound('good'); ctx.haptic(12); ctx.toast('Bonus word: +' + gain, 'is-good'); ctx.announce(word + ', bonus word, plus ' + gain);
                 word = ''; ctx.later(drawWord, 350); save(); drawList();
                 return;
             }
-            if (!isAnswer.has(word)) return nope('Not in our word list');
+            if (!isAnswer.has(word)) return nope(answers.some((w) => !found.includes(w) && oneOff(w, word)) ? 'Not a word we know, but close: one letter away from a word you have not found' : 'Not in our word list');
             found.push(word); last = word;
-            const p = points(word), left = answers.length - found.length, all = new Set(word).size === 7, before = score() - p;
+            const p = points(word), left = answers.length - found.length, all = new Set(word).size === 7, before = main() - p;
             shown.classList.add('is-good');
             ctx.sound(p >= 6 ? 'win' : 'good'); ctx.haptic(p >= 6 ? [15, 30, 15] : 15);
             // true lines only: the goal just reached, all seven letters used, or how few words are left
@@ -138,8 +149,9 @@ hpArcade.mount('letter-fan', {
             const left = answers.filter((w) => !found.includes(w));
             if (!left.length) return;
             const w = left[hinted % left.length];
+            const first = !hinted;
             hinted++; save();
-            ctx.toast('A ' + w.length + '-letter word starts with ' + w.slice(0, 2).toUpperCase());
+            ctx.toast('A ' + w.length + '-letter word starts with ' + w.slice(0, 2).toUpperCase() + (first ? ' (a hint costs the third star today)' : ''));
             ctx.announce('A ' + w.length + '-letter word starts with ' + w.slice(0, 2));
         }
         function end() {
@@ -147,11 +159,11 @@ hpArcade.mount('letter-fan', {
             if (!found.length) { ctx.toast('Find at least one word first'); return; }
             over = true; save(); drawFan(); drawList(true);
             [del, mix, send, endBtn, hintBtn].forEach((b) => { if (b) b.disabled = true; });
-            const s = score(), all = found.length === answers.length, gap = d.full - s;
+            const s = score(), m = main(), all = found.length === answers.length, gap = d.full - m;
             ctx.finish({
-                score: s, won: s >= d.full, quality: Math.min(1, s / d.full), stars: all ? 3 : s >= d.full ? 2 : s >= d.full / 2 ? 1 : 0, detail: { words: found.length, of: answers.length },
-                title: all ? 'Every word. A full fan!' : s >= d.full ? 'Goal reached!' : 'That is it for today',
-                text: 'You found ' + found.length + ' of ' + answers.length + ' words' + (bonus.length ? ' and ' + bonus.length + ' bonus' : '') + (gap > 0 ? ', ' + gap + (gap === 1 ? ' point' : ' points') + ' short of the goal.' : '.'),
+                score: s, won: m >= d.full, quality: Math.min(1, m / d.full), stars: all ? (hinted ? 2 : 3) : m >= d.full ? 2 : m >= d.full / 2 ? 1 : 0, detail: { words: found.length, of: answers.length },
+                title: all ? 'Every word. A full fan!' : m >= d.full ? 'Goal reached!' : 'That is it for today',
+                text: 'You found ' + found.length + ' of ' + answers.length + ' words' + (bonus.length ? ' and ' + bonus.length + ' bonus' : '') + (gap > 0 ? ', ' + gap + (gap === 1 ? ' point' : ' points') + ' short of the goal.' : all && hinted ? '. Every word without a hint earns the third star.' : '.'),
                 share: found.length + ' of ' + answers.length + ' words',
                 card: found.length + ' words found',
             });

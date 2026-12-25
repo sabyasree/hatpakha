@@ -4,14 +4,50 @@
 
 const unpack = (b64) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))));
 
+/* A stage of the পথ, from the whole list of events ([text, year, soft date?]): by turns a round like the day's (six
+   pairs and four to order), a round of ordering (two pairs, three fours) and a run that the first mistake ends (ten
+   pairs). The level's gaps hold as in the day's round, no event comes twice in a stage, no two years of a question
+   are the same. */
+/* the event list as it travels: texts, and beside them the packed years (a soft date is sent as a negative year) */
+const events = (ev) => (ev ? unpack(ev.y).map((y, i) => [ev.t[i], Math.abs(y), y < 0 ? 1 : 0]) : []);
+const GAPS = { sohoj: [100, 9999, 60, 9999], majhari: [20, 99, 12, 400], kothin: [2, 19, 3, 45] };
+function stageOf(all, level, n, rng) {
+    const [min, max, sep, span] = GAPS[level] || GAPS.sohoj;
+    const pool = rng.shuffle(all.filter((e) => !(level === 'kothin' && e[2])));
+    const used = new Set();
+    const take = (fits) => { const e = pool.find((x) => !used.has(x) && fits(x[1])); if (e) used.add(e); return e || null; };
+    const kind = n % 3;                                       // 1: like the day's · 2: ordering · 0: one mistake ends it
+    const want = kind === 1 ? [6, 1] : kind === 2 ? [2, 3] : [10, 0];
+    const pairs = [], orders = [];
+    for (let guard = 0; pairs.length < want[0] && guard < 400; guard++) {
+        const a = take(() => true), b = a && take((y) => Math.abs(y - a[1]) >= min && Math.abs(y - a[1]) <= max);
+        if (a && b) pairs.push(rng.int(2) ? [a[0], a[1], b[0], b[1]] : [b[0], b[1], a[0], a[1]]);
+    }
+    for (let guard = 0; orders.length < want[1] && guard < 400; guard++) {
+        const four = [];
+        while (four.length < 4) {
+            const ys = four.map((e) => e[1]);
+            const e = take((y) => ys.every((o) => Math.abs(o - y) >= sep) && (!ys.length || Math.max(...ys, y) - Math.min(...ys, y) <= span));
+            if (!e) break;
+            four.push(e);
+        }
+        if (four.length === 4) orders.push(rng.shuffle(four.map((e) => [e[0], e[1]]))); else four.slice(1).forEach((e) => used.delete(e));
+    }
+    return { pairs, orders, sudden: kind === 0, pp: kind === 1 ? 12 : kind === 2 ? 8 : 10, ps: 7 };
+}
+
 function play(stage, ctx, brief) {
     const { t, el, digits } = ctx;
-    const d = unpack(ctx.data?.q || 'W10=');
+    const path = ctx.mode === 'path';
+    // a stage of the পথ: made here from the stage's seed; a stage played again asks new questions (its answers were shown)
+    const tries = path ? ctx.store.get('t' + ctx.level + ctx.stage, 0) : 0;
+    const d = path ? stageOf(events(Object.values(ctx.shared || {}).find((x) => x?.ev)?.ev), ctx.level, ctx.stage, ctx.rng((ctx.stage * 7919 + tries * 104729 + ctx.level.length * 1000003) >>> 0)) : unpack(ctx.data?.q || 'W10=');
     const pairs = brief ? (d.pairs || []).slice(0, 4) : d.pairs || [];
-    const four = brief ? [] : d.order || [];
-    const steps = pairs.length + (four.length === 4 ? 1 : 0);
-    const PAIR = brief ? 25 : 12, SPOT = 7;
-    let at = 0, score = 0, right = 0, run = 0, locked = false, picks = [];
+    const orders = brief ? [] : d.orders || (d.order?.length === 4 ? [d.order] : []);
+    const sudden = Boolean(d.sudden);
+    const steps = pairs.length + orders.length;
+    const PAIR = brief ? 25 : d.pp || 12, SPOT = d.ps || 7;
+    let at = 0, score = 0, right = 0, run = 0, locked = false, picks = [], four = [];
     const marks = [];
 
     ctx.css(`
@@ -54,7 +90,7 @@ function play(stage, ctx, brief) {
     const drawDots = () => dots.replaceChildren(...Array.from({ length: steps }, (_, i) => el('i', { class: marks[i] === true ? 'is-good' : marks[i] === false ? 'is-bad' : i === at ? 'is-now' : '' })));
     const gap = (a, b) => digits(Math.abs(a - b));
     const nextBtn = () => {
-        const last = at >= steps - 1;
+        const last = at >= steps - 1 || at >= steps;
         const b = el('button', { type: 'button', class: 'hp-arc-k is-red hp-arc-pop', text: last ? t('ফল দেখুন', 'See the result') : t('পরের প্রশ্ন', 'Next'), onclick: () => { at++; show(); } });
         acts.replaceChildren(b);
         b.focus({ preventScroll: true });
@@ -63,7 +99,7 @@ function play(stage, ctx, brief) {
 
     function showPair() {
         const [ta, ya, tb, yb] = pairs[at];
-        head.replaceChildren(t('কোনটা আগে ঘটেছিল?', 'Which came first?'), el('small', { text: t('আগের ঘটনাটায় টোকা দিন', 'Tap the earlier one') }));
+        head.replaceChildren(t('কোনটা আগে ঘটেছিল?', 'Which came first?'), el('small', { text: (sudden ? t('এক ভুলেই শেষ · ', 'One mistake ends it · ') : '') + t('আগের ঘটনাটায় টোকা দিন', 'Tap the earlier one') }));
         const cards = [card(ta, 1, () => answer(0)), card(tb, 2, () => answer(1))];
         body.className = 'ap-body';
         body.replaceChildren(cards[0], el('p', { class: 'ap-or', text: t('না', 'or') }), cards[1]);
@@ -79,6 +115,7 @@ function play(stage, ctx, brief) {
             cards[first].querySelector('b').textContent = '✓';
             if (!ok) { cards[i].querySelector('b').textContent = '✗'; cards[i].classList.add('hp-arc-shake'); }
             mark(ok, PAIR);
+            if (sudden && !ok) at = steps;                                  // one mistake ends this kind of stage
             why.replaceChildren(el('b', { text: ok ? t('ঠিক! ', 'Right! ') : t('না। ', 'No. ') }), t('দুটো ঘটনার মাঝে ' + gap(ya, yb) + ' বছরের ফারাক।', gap(ya, yb) + ' years apart.'));
             ctx.announce((ok ? t('ঠিক। ', 'Right. ') : t('ভুল। ', 'Wrong. ')) + (first ? tb : ta) + ' ' + digits(Math.min(ya, yb)) + t(' সালে, অন্যটা ', '; the other in ') + digits(Math.max(ya, yb)));
             nextBtn();
@@ -87,6 +124,7 @@ function play(stage, ctx, brief) {
     }
 
     function showOrder() {
+        four = orders[at - pairs.length]; picks = [];
         head.replaceChildren(t('পুরোনো থেকে নতুন সাজান', 'Oldest to newest'), el('small', { text: t('যেটা সবচেয়ে আগে, সেটা থেকে শুরু করে একটা একটা করে টোকা দিন', 'Tap them one by one, earliest first') }));
         const cards = four.map(([text], i) => card(text, '', () => pick(i)));
         const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('শেষটা ফেরান', 'Undo'), disabled: true, onclick: () => { if (locked || !picks.length) return; const i = picks.pop(); cards[i].classList.remove('is-on'); cards[i].querySelector('b').textContent = ''; cards[i].setAttribute('aria-pressed', 'false'); undo.disabled = !picks.length; ctx.sound('tap'); } });
@@ -144,13 +182,19 @@ function play(stage, ctx, brief) {
         act = at < pairs.length ? showPair() : showOrder();
     }
     function end() {
-        const full = pairs.length * PAIR + (four.length === 4 ? 4 * SPOT : 0), perfect = score === full;
+        const full = pairs.length * PAIR + orders.length * 4 * SPOT, perfect = score === full;
         // an honest near-miss: said only when one answer was the difference
-        const near = !perfect && full - score <= Math.max(PAIR, 2 * SPOT);
+        const near = !perfect && !sudden && full - score <= Math.max(PAIR, 2 * SPOT);
+        // stars: all right 3; 72 of 100 (or eight of the ten in a run that one mistake ends) 2; the round done 1.
+        // On the পথ a stage is passed with 44 points (or five of the ten)
+        const two = sudden ? 8 * PAIR : Math.ceil(full * .72), one = sudden ? 5 * PAIR : path ? Math.ceil(full * .44) : 0;
+        const stars = perfect ? 3 : score >= two ? 2 : score >= one ? 1 : 0;
+        const toNext = stars === 3 ? 0 : (stars === 2 ? full : stars === 1 ? two : one) - score;
+        if (path) ctx.store.set('t' + ctx.level + ctx.stage, tries + 1);
         ctx.finish({
-            score, won: score >= full * .6, quality: full ? score / full : 0, detail: { right, of: steps },
+            score, won: path ? stars > 0 : score >= full * .6, stars, quality: full ? score / full : 0, detail: { right, of: steps },
             title: perfect ? t('সব ক\'টা ঠিক!', 'A perfect round!') : score >= full * .6 ? t('সময়ের হিসেব পাকা!', 'You know your dates!') : t('আজ একটু গুলিয়ে গেল', 'A muddle of dates today'),
-            text: t(digits(steps) + 'টা প্রশ্নের ' + digits(right) + 'টা ঠিক' + (near ? ' · আর একটা ঠিক হলেই পুরো নম্বর ছিল!' : ''), right + ' of ' + steps + ' right' + (near ? ' · one more and it was a full score!' : '')),
+            text: t(digits(steps) + 'টা প্রশ্নের ' + digits(right) + 'টা ঠিক' + (near ? ' · আর একটা ঠিক হলেই পুরো নম্বর ছিল!' : toNext > 0 && stars < 2 && toNext <= 2 * PAIR ? ' · আর ' + digits(toNext) + ' পয়েন্টে ' + (stars === 1 ? 'দুটো তারা' : 'একটা তারা') : ''), right + ' of ' + steps + ' right' + (near ? ' · one more and it was a full score!' : '')),
             share: t(digits(steps) + 'টার মধ্যে ' + digits(right) + 'টা ঠিক', right + ' of ' + steps + ' right'),
             card: t(digits(score) + ' পয়েন্ট', score + ' points'),
         });
@@ -158,11 +202,12 @@ function play(stage, ctx, brief) {
 
     ctx.keys({ 1: () => act?.(0), 2: () => act?.(1), 3: () => at >= pairs.length && act?.(2), 4: () => at >= pairs.length && act?.(3), ArrowUp: () => at < pairs.length && act?.(0), ArrowDown: () => at < pairs.length && act?.(1) });
 
+    if (path && steps) ctx.toast(sudden ? t('এক ভুলেই শেষ: দশটা প্রশ্ন', 'One mistake ends it: ten questions') : orders.length > 1 ? t('সাজানোর ধাপ', 'A stage of putting in order') : t('ধাপ ' + digits(ctx.stage), 'Stage ' + ctx.stage), 'is-good');
     if (!steps) { head.textContent = t('আজকের প্রশ্নমালা এখনও তৈরি হয়নি। একটু পরে আসুন।', 'Today\'s round is not ready yet.'); return {}; }
-    if (!brief && ctx.played()) {
+    if (!brief && !path && ctx.played()) {
         // the day's round is done at this level: the answers stay to be read
         head.replaceChildren(t('আজকের প্রশ্নমালা হয়ে গেছে', 'Today\'s round is done'), el('small', { text: t('কাল নতুন প্রশ্ন। আজকের ঘটনাগুলো, সাল ধরে:', 'New questions tomorrow. Today\'s events by year:') }));
-        const rows = [...pairs.flatMap(([a, ya, b, yb]) => [[a, ya], [b, yb]]), ...four].sort((x, y) => x[1] - y[1]);
+        const rows = [...pairs.flatMap(([a, ya, b, yb]) => [[a, ya], [b, yb]]), ...orders.flat()].sort((x, y) => x[1] - y[1]);
         body.replaceChildren(el('ul', { class: 'ap-list' }, rows.map(([text, year]) => el('li', {}, [el('b', { text: digits(year) }), text]))));
         return {};
     }

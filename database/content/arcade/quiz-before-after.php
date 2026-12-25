@@ -6,7 +6,7 @@
  *
  * Level rule (worked out by the game from the two years): sohoj = 100 years or more apart; majhari = 20 to 99 years;
  * kothin = under 20 years apart.
- * Counts: 241 events in 192 different years.
+ * Counts: 240 events in 192 different years.
  * Source and check: fact-checked 2026-12-25, see ledger (the fact-check ledger kept with the arcade notes): about 180
  * years were looked up on the web; 66 well-known ones were kept on the checker's knowledge and are marked NOT LOOKED UP
  * there, for a second reader. Only events
@@ -21,6 +21,11 @@
  * Left out because the year is disputed or depends on what is counted: birth of Rammohan Roy, founding of the Alipore
  * zoo, the first Byomkesh story, Thomas Roe at the Mughal court, the Gutenberg Bible, the start of the Taj Mahal,
  * Murshid Quli Khan as subahdar, the first passenger railway, Edison's lamp, Baird's television.
+ * After the play-test (2026-12-25): 'ভারত শাসন আইন' (1935) was taken out: there were Acts of 1858, 1919 and 1935, and
+ * a name that says which one gives the year away. Two events were named more exactly, years unchanged: the German
+ * unification of 1871 ("বিসমার্কের আমলে", not 1990) and the language movement of 21 February 1952 (it began in 1948).
+ * The game keeps two events with a soft date (Job Charnock at Sutanuti, the annulment of the partition of Bengal)
+ * out of its Hard level, where the years are close.
  */
 
 return [
@@ -113,7 +118,7 @@ return [
     ['মহাত্মা গান্ধীর জন্ম', 1869],
     ['সুয়েজ খাল চালু', 1869],
     ['অবনীন্দ্রনাথ ঠাকুরের জন্ম', 1871],
-    ['জার্মানির একীকরণ', 1871],
+    ['বিসমার্কের আমলে জার্মানির একীকরণ', 1871],
     ['\'বঙ্গদর্শন\' পত্রিকার প্রকাশ', 1872],
     ['কলকাতায় ঘোড়ায় টানা ট্রাম চালু', 1873],
     ['মাইকেল মধুসূদন দত্তের প্রয়াণ', 1873],
@@ -190,7 +195,6 @@ return [
     ['গান্ধী-আরউইন চুক্তি', 1931],
     ['ভারতের প্রথম সবাক ছবি \'আলম আরা\'', 1931],
     ['ভারতের প্রথম টেস্ট ক্রিকেট ম্যাচ', 1932],
-    ['ভারত শাসন আইন', 1935],
     ['\'পদ্মানদীর মাঝি\' প্রকাশ', 1936],
     ['\'চাঁদের পাহাড়\' প্রকাশ', 1937],
     ['শরৎচন্দ্র চট্টোপাধ্যায়ের প্রয়াণ', 1938],
@@ -212,7 +216,7 @@ return [
     ['ভারতের সংবিধান চালু', 1950],
     ['অবনীন্দ্রনাথ ঠাকুরের প্রয়াণ', 1951],
     ['দিল্লিতে প্রথম এশিয়ান গেমস', 1951],
-    ['ঢাকায় ভাষা আন্দোলন', 1952],
+    ['ঢাকায় একুশে ফেব্রুয়ারির ভাষা আন্দোলন', 1952],
     ['ডিএনএ-র গঠন আবিষ্কার', 1953],
     ['প্রথম এভারেস্ট জয়', 1953],
     ['জীবনানন্দ দাশের প্রয়াণ', 1954],
