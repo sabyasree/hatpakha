@@ -7,12 +7,17 @@
  *
  * Level rule (how far apart the two figures are): sohoj = one is at least twice the other; majhari = between 1.3 and
  * 2 times; kothin = closer than 1.3 times.
- * Counts: sohoj 842, majhari 280, kothin 116, total 1238 pairs from 156 things in 12 categories.
+ * Counts: sohoj 842, majhari 279, kothin 113, total 1234 pairs from 156 things in 12 categories.
  * Source and check: fact-checked 2026-12-25, see ledger (the fact-check ledger kept with the arcade notes). Figures were looked
  * up on the web, except the unit sizes, the twelve elements added in the pass, and the Seine and the Thames (marked in
  * the ledger); each category names its source. Measured figures (heights, lengths, areas, sizes, melting points) are used
  * only in pairs at least 10% apart, and where published figures differ (rivers, some areas) only if the answer is the
  * same by every published figure. Atomic numbers and unit sizes are exact, so close pairs are kept there.
+ * Second fact-check 2026-12-26, see ledger: every figure now has a source (planets: NASA fact sheet; atomic numbers
+ * and melting points: element reference data; heights, areas and lengths: reference pages). Four pairs were removed
+ * because the answer is under 10% clear once every published figure is counted: Atlantic/Indian Ocean, Yangtze/Yellow
+ * River, Algeria/Saudi Arabia, Indonesia/Iran. Pairs of atomic numbers and unit sizes closer than 10% are kept
+ * because those figures are exact.
  * Figures are rounded and are for comparing: the game should say "প্রায়" with a measured figure. No populations,
  * records or anything that changes.
  */
@@ -1012,7 +1017,6 @@ return [
             ['cont', 'ইউরোপ', 102, 'আন্টার্কটিকা', 142],
             ['cont', 'অস্ট্রেলিয়া', 85, 'আন্টার্কটিকা', 142],
             ['ocean', 'আটলান্টিক মহাসাগর', 1060, 'প্রশান্ত মহাসাগর', 1650],
-            ['ocean', 'ভারত মহাসাগর', 706, 'আটলান্টিক মহাসাগর', 1060],
             ['carea', 'কানাডা', 9985, 'রাশিয়া', 17098],
             ['carea', 'রাশিয়া', 17098, 'চিন', 9597],
             ['carea', 'ভারত', 3287, 'আলজেরিয়া', 2382],
@@ -1183,7 +1187,6 @@ return [
             ['mount', 'সান্দাকফু', 3636, 'ম্যাটারহর্ন', 4478],
             ['river', 'হোয়াংহো', 5464, 'নীলনদ', 6650],
             ['river', 'হোয়াংহো', 5464, 'আমাজন', 6400],
-            ['river', 'ইয়াংসি', 6300, 'হোয়াংহো', 5464],
             ['river', 'হোয়াংহো', 5464, 'কঙ্গো', 4700],
             ['river', 'লেনা', 4400, 'হোয়াংহো', 5464],
             ['river', 'লেনা', 4400, 'ভলগা', 3530],
@@ -1202,12 +1205,10 @@ return [
             ['carea', 'আর্জেন্টিনা', 2780, 'সৌদি আরব', 2150],
             ['carea', 'কাজাখস্তান', 2725, 'আলজেরিয়া', 2382],
             ['carea', 'কাজাখস্তান', 2725, 'সৌদি আরব', 2150],
-            ['carea', 'আলজেরিয়া', 2382, 'সৌদি আরব', 2150],
             ['carea', 'মেক্সিকো', 1964, 'আলজেরিয়া', 2382],
             ['carea', 'আলজেরিয়া', 2382, 'ইন্দোনেশিয়া', 1905],
             ['carea', 'ইরান', 1648, 'মেক্সিকো', 1964],
             ['carea', 'মঙ্গোলিয়া', 1564, 'মেক্সিকো', 1964],
-            ['carea', 'ইরান', 1648, 'ইন্দোনেশিয়া', 1905],
             ['carea', 'ইন্দোনেশিয়া', 1905, 'মঙ্গোলিয়া', 1564],
             ['sarea', 'মধ্যপ্রদেশ', 308252, 'রাজস্থান', 342239],
             ['sarea', 'রাজস্থান', 342239, 'মহারাষ্ট্র', 307713],
