@@ -159,6 +159,25 @@ final class GameScores
         return $made;
     }
 
+    /**
+     * D494 (PLAN 2, A2): the league points of a finished daily game of the খেলাঘর, under its own key. The first result
+     * of the day stands, as for every game. Endless and two-player games never come here (Arcade::leagueMax is 0).
+     */
+    public static function recordArcade(User $user, array $game, string $level, string $day, float $quality, int $seconds): int
+    {
+        $points = Arcade::leaguePoints($game, $level, $quality);
+        if ($points < 1 || ! in_array($day, [now('Asia/Kolkata')->toDateString(), now('Asia/Kolkata')->subDay()->toDateString()], true)) {
+            return 0;
+        }
+        $made = (bool) DB::table('game_scores')->insertOrIgnore(['user_id' => $user->id, 'game' => Arcade::leagueKey($game, $level), 'day' => $day,
+            'points' => $points, 'seconds' => max(1, min(86400, $seconds)), 'created_at' => now()]);
+        if ($made) {
+            self::forget();
+        }
+
+        return $made ? $points : 0;
+    }
+
     /** The boards are kept for two minutes; a new result (or a name hidden or shown) is seen at once. */
     public static function forget(): void
     {
@@ -173,6 +192,12 @@ final class GameScores
         $groups = [];
         foreach (self::GROUPS as $key => [, $games]) {
             $groups[$key] = min(100, array_sum(array_intersect_key($byGame, array_flip($games))));
+        }
+        // D494 (PLAN 2, A2): a new daily game of the খেলাঘর is one more game worth 100 a day (its levels together, as
+        // ধাঁধা's two and শব্দজব্দ's three are); the day still counts the best three, so a full day stays 300
+        foreach (array_diff_key($byGame, self::GAMES) as $key => $points) {
+            $slug = 'a:'.strtok((string) $key, '.');
+            $groups[$slug] = min(100, ($groups[$slug] ?? 0) + (int) $points);
         }
         rsort($groups);
 
@@ -538,7 +563,7 @@ final class GameScores
         }
         $byDay = [];
         foreach (DB::table('game_scores')->where('user_id', $user->id)->get(['day', 'game']) as $r) {
-            $byDay[Carbon::parse($r->day)->toDateString()][$groupOf[$r->game] ?? $r->game] = true;
+            $byDay[Carbon::parse($r->day)->toDateString()][$groupOf[$r->game] ?? strtok((string) $r->game, '.')] = true;
         }
         ksort($byDay);
         $days = array_keys($byDay);

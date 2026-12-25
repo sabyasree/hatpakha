@@ -51,7 +51,32 @@ final class Ads
 
     public static function on(): bool
     {
-        return self::liveSite() && request()->attributes->get('hp.ads') && ! request()->attributes->get('hp.no_ads');
+        return self::liveSite() && request()->attributes->get('hp.ads') && ! request()->attributes->get('hp.no_ads') && ! self::free();
+    }
+
+    /**
+     * D494: the one place that will say "this reader sees no ads" once an ad-free membership exists (the held-back
+     * payments work asked the same question here, D477). There is no such membership today: always false.
+     */
+    public static function free(): bool
+    {
+        return false;
+    }
+
+    /**
+     * D494: an ad between rounds of a game (ctx.adBreak() in the arcade shell). Off (config arcade.ads.interstitial):
+     * AdSense allows full-screen ads in games only through its H5 Games Ads programme, by approval. Never in a
+     * children's game, never for an ad-free reader.
+     */
+    public static function arcadeBreaks(array $game): bool
+    {
+        return (bool) config('arcade.ads.interstitial') && ! $game['kids'] && self::liveSite() && ! self::free();
+    }
+
+    /** D494: a hint or an extra try for watching an ad (ctx.reward()). Off for the same reason (config arcade.ads.rewarded). */
+    public static function arcadeRewards(array $game): bool
+    {
+        return (bool) config('arcade.ads.rewarded') && ! $game['kids'] && self::liveSite() && ! self::free();
     }
 
     /**

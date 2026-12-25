@@ -22,6 +22,7 @@
     {{-- C1/C2: this reader's own text size and night page, and "has seen the home page before", set before the page draws (no flash). Kept in this browser only. --}}
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(){var d=document.documentElement;d.classList.add('hp-js');try{var s=localStorage,z=s.getItem('hp.size');if(z==='1'||z==='2')d.setAttribute('data-read-size',z);if(s.getItem('hp.night')==='1')d.setAttribute('data-read-night','');}catch(e){}})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head'){{-- D494: a page's own stylesheet (the খেলাঘর's), so it is there before the first paint --}}
     {{-- D354: a browser driven by a program (it says so in navigator.webdriver, or runs headless, or has the square window such programs use:
          1600×1600, 2000×2000 in Analytics) gets no Analytics, no ads and no read count. Real readers are never affected. --}}
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

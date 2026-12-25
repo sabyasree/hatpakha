@@ -169,5 +169,9 @@ Schedule::call(fn () => \App\Http\Middleware\StaleCopy::prune())->name('old page
 // Part D: the notes behind the owner's switches in /desk → নিজে থেকে চলা কাজ (Handover::NOTES), all OFF until switched on.
 // While a switch is off its job is not even started (->when), and the job itself checks again before it sends.
 Schedule::call(fn () => \App\Support\ComeBack::hourly())->name('come-back notes (reads, welcome)')->hourlyAt(15)->when(fn () => \App\Support\ComeBack::anyOn())->withoutOverlapping(30);
+// D494: the খেলাঘর's evening notice; off until the owner turns it on, and then it does nothing while off
+Schedule::call(fn () => \App\Support\ArcadeReminders::daily())->name('arcade daily reminder')->dailyAt('18:40')->timezone('Asia/Kolkata')->when(fn () => \App\Support\Handover::sends('arcade_daily'))->withoutOverlapping(30);
+// D494 (PLAN 5, 4): the no-repeat ledger is written once a day here, never on a page view
+Schedule::call(fn () => \App\Support\ArcadeDeal::nightly())->name('arcade ledger')->dailyAt('00:02')->timezone('Asia/Kolkata')->withoutOverlapping(30);
 Schedule::call(fn () => \App\Support\ComeBack::followers())->name('come-back notes (new followers)')->weeklyOn(0, '10:10')->timezone('Asia/Kolkata')->when(fn () => \App\Support\Handover::sends('followers'))->withoutOverlapping(30);
 Schedule::call(fn () => \App\Support\Visits::prune())->name('old visit days')->dailyAt('03:50')->timezone('Asia/Kolkata');

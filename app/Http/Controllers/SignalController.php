@@ -84,6 +84,19 @@ class SignalController extends Controller
         return response()->noContent();
     }
 
+    /** D494: a খেলাঘর game started, finished or shared: totals only, once a browser, game and day. No person, no cookie. */
+    public function arcade(Request $request): Response
+    {
+        $slug = (string) $request->input('g');
+        $event = (string) $request->input('e');
+        if (\App\Support\Arcade::find($slug) && in_array($event, \App\Support\ArcadeScores::EVENTS, true)
+            && $this->counted($request, 'ac:'.$event, $slug.'|'.now('Asia/Kolkata')->toDateString(), 86400)) {
+            \App\Support\ArcadeScores::count($slug, $event);
+        }
+
+        return response()->noContent();
+    }
+
     private function provenPath(Request $request): ?string
     {
         $path = ReaderSignals::path((string) $request->input('p'));

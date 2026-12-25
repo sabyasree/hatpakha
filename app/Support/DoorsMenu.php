@@ -84,7 +84,7 @@ class DoorsMenu
                 ['লেখকের জন্য', [$n('/lekhoker-pata'), $n('/bangla-typing'), $n('/lekhok'), $n(WallOfHonour::PATH)]],
             ],
             'play' => [
-                ['আজকের আয়োজন', [$n('/khela/aaj'), $n('/khela'), $n('/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $n('/khela/quiz')]],
+                ['আজকের আয়োজন', [$n('/khela/aaj'), $l('খেলাঘর: সব খেলা', Url::to('/khela/aaj').'#shob-khela'), $n('/khela'), $n('/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $n('/khela/quiz')]],
                 ['আরও খেলা', [$n('/khela/probad'), $choice ? $n('/khela/banan') : null, $choice ? $n('/khela/ek-shobde') : null,
                     $choice ? $n('/khela/akshorjal') : null, $l('First Lines: a daily book puzzle', Printables::link('first-lines'), 'en')]],
                 ['প্রতিযোগিতা ও ফলাফল', [$n('/khela/lorai'), $n('/khela/dol'), $n('/khela/board'),

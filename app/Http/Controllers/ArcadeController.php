@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Seo\JsonLd;
+use App\Seo\Seo;
+use App\Support\Ads;
+use App\Support\Arcade;
+use App\Support\ArcadeDeal;
+use App\Support\ArcadeScores;
+use App\Support\Bn;
+use App\Support\GameScores;
+use App\Support\Url;
+use App\Support\WeeklyQuiz;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+
+/** D494: the খেলাঘর: a new game's page, the start and the score of a round. The hub stays GameController::hub. */
+class ArcadeController extends Controller
+{
+    /** GET /khela/{slug}/: one game on the shell. A planned game, or any other word, is not found. */
+    public function play(Request $request, string $slug)
+    {
+        $g = Arcade::find($slug);
+        abort_if(! $g || $g['classic'], 404);
+        $me = $request->user();
+        $lang = Arcade::pageLang($g);
+        $en = $lang === 'en';
+        if (Arcade::hasAds($g)) {
+            Ads::allow();
+        } else {
+            $request->attributes->set('hp.no_ads', true);   // a children's game: never an ad (D101)
+        }
+        $day = ArcadeScores::day();
+        $levels = Arcade::levels($g);
+        $name = Arcade::name($g);
+        $url = $g['url'];
+        $board = Arcade::hasBoard($g) ? ArcadeScores::board($g, $me) : null;
+        $qa = array_values(array_filter((array) $g['qa']));
+        $description = Arcade::description($g);
+
+        $config = [
+            'slug' => $slug, 'name' => $name, 'lang' => $lang, 'kind' => $g['kind'], 'kids' => $g['kids'], 'day' => $day,
+            'dayLabel' => $en ? \Illuminate\Support\Carbon::parse($day)->format('j F Y') : Bn::date(\Illuminate\Support\Carbon::parse($day)),
+            'levels' => array_map(fn ($l) => ['key' => $l, 'label' => $l === '' ? '' : Arcade::LEVELS[$l][$en ? 1 : 0]], $levels),
+            'seeds' => array_combine($levels, array_map(fn ($l) => ArcadeDeal::seed($slug, $l, $day), $levels)),
+            'data' => self::data($g, $day),
+            'stages' => self::stages($g),
+            'path' => (int) ($g['path'] ?? 0),   // a পথ made in the browser: how many stages a level
+            'dir' => $g['score']['dir'] ?? 'high', 'unit' => $g['score']['unit'] ?? ['পয়েন্ট', 'points'],
+            'league' => array_combine($levels, array_map(fn ($l) => Arcade::leagueMax($g, $l), $levels)),
+            'url' => $url, 'hub' => Url::to('/khela/aaj'), 'board' => Url::to('/khela/board'),
+            'next' => array_map(fn ($o) => ['name' => Arcade::name($o, $lang), 'url' => $o['url']], Arcade::next($g, 1)),
+            'count' => '/khela/arcade/count',
+            'ads' => ['interstitial' => Ads::arcadeBreaks($g), 'rewarded' => Ads::arcadeRewards($g)],
+            'push' => ! $g['kids'] && (bool) \App\Support\WebPush::publicKey(),
+        ];
+        if ($me && Arcade::hasBoard($g)) {
+            // a signed-in player's page is never cached (D65), so the token and the bests may sit in it
+            $config += ['member' => true, 'csrf' => csrf_token(), 'start' => route('arcade.start'), 'score' => route('arcade.score'),
+                'bests' => array_map(fn ($b) => $b['best'], ArcadeScores::bests($me)[$slug] ?? []),
+                'doneToday' => ArcadeScores::today($me, $day)[$slug] ?? []];
+        }
+
+        return view('arcade.play', ['g' => $g, 'me' => $me, 'lang' => $lang, 'en' => $en, 'name' => $name, 'config' => $config, 'board' => $board, 'qa' => $qa,
+            'next' => Arcade::next($g, 3), 'levels' => $levels,
+            'seo' => new Seo(
+                title: Arcade::title($g),
+                description: $description,
+                canonical: $url,
+                lang: $lang,
+                jsonLd: array_values(array_filter([
+                    JsonLd::breadcrumbs($en
+                        ? [['Hatpakha', Url::to('/')], ['Games', Url::to('/khela/aaj')], [$name, $url]]
+                        : [['হাতপাখা', Url::to('/')], ['খেলা', Url::to('/khela/aaj')], [$name, $url]]),
+                    JsonLd::arcadeGame($name, $url, $description, $lang, $en ? $g['bn'] : $g['en']),
+                    $qa ? JsonLd::faq($qa) : null,
+                ])),
+            )]);
+    }
+
+    /** What the server deals a game for the day, level by level (a word list's pick, a generated puzzle). Kept for the day. */
+    public static function data(array $g, string $day): array
+    {
+        if (! is_callable($g['data'] ?? null)) {
+            return [];
+        }
+
+        return Cache::remember('hp.arcade.data.'.$g['slug'].'.'.$day, 90000, function () use ($g, $day) {
+            $out = [];
+            foreach (Arcade::levels($g) as $level) {
+                $out[$level] = ($g['data'])($day, $level);
+            }
+
+            return $out;
+        });
+    }
+
+    /**
+     * PLAN 3: the game's পথ, when the server makes it: numbered stages per level (at least 60), each made and checked
+     * once and then the same for everyone, for ever. A game whose stages are made in the browser gives a number instead
+     * (`stages: 60` in its JS file) and has nothing here.
+     */
+    public static function stages(array $g): array
+    {
+        if (! is_callable($g['stages'] ?? null)) {
+            return [];
+        }
+
+        return Cache::rememberForever('hp.arcade.stages.'.$g['slug'].'.'.md5_file(Arcade::detailPath($g['slug'])), function () use ($g) {
+            $out = [];
+            foreach (Arcade::levels($g) as $level) {
+                $out[$level] = array_values(($g['stages'])($level));
+            }
+
+            return $out;
+        });
+    }
+
+    /** POST /khela/arcade/start/: a signed-in player begins a round and gets its run token. */
+    public function start(Request $request)
+    {
+        $me = $request->user();
+        abort_unless($me, 401);
+        $g = Arcade::find((string) $request->input('slug'));
+        $level = (string) $request->input('level', '');
+        abort_if(! $g || ! Arcade::hasBoard($g) || $g['classic'] || ! Arcade::hasLevel($g, $level) || Arcade::locked($g, $me), 422);
+        ArcadeScores::count($g['slug'], 'start');
+
+        return response()->json(['token' => ArcadeScores::issue($me, $g, $level)]);
+    }
+
+    /** POST /khela/arcade/score/: the round's score, with the token it began with. */
+    public function score(Request $request)
+    {
+        $me = $request->user();
+        abort_unless($me, 401);
+        $data = $request->validate(['token' => 'required|string|max:400', 'score' => 'required|integer|min:0|max:100000000',
+            'quality' => 'nullable|numeric|min:0|max:1', 'won' => 'nullable|boolean', 'detail' => 'nullable|array|max:12', 'detail.*' => 'nullable|scalar']);
+        $run = ArcadeScores::read($data['token']);
+        $g = $run ? Arcade::find((string) $run['s']) : null;
+        abort_if(! $run || ! $g || (int) $run['u'] !== $me->id || ! Arcade::hasLevel($g, (string) $run['l']), 422, 'token');
+        $elapsed = now()->getTimestamp() - (int) $run['t'];
+        abort_if($elapsed < 0 || $elapsed > ArcadeScores::TOKEN_SECONDS, 422, 'expired');
+        // one token, one score: a second try with the same token is refused
+        abort_unless(Cache::add('hp.arcade.run.'.$run['n'], 1, ArcadeScores::TOKEN_SECONDS + 60), 409, 'used');
+        $score = (int) $data['score'];
+        if ($me->game_blocked_at || ($why = ArcadeScores::refuse($g, $score, $elapsed))) {
+            // counted as a finished game, never written on a board
+            return response()->json(['ok' => false, 'why' => $why ?? 'kept-off'], 422);
+        }
+        $level = (string) $run['l'];
+        $day = ArcadeScores::day(\Illuminate\Support\Carbon::createFromTimestamp((int) $run['t']));
+        $meta = array_map(fn ($v) => is_string($v) ? mb_substr($v, 0, 60) : $v, (array) ($data['detail'] ?? []));
+        $saved = ArcadeScores::record($me, $g, $level, $day, $score, max(1, $elapsed), $meta, (float) ($data['quality'] ?? ($request->boolean('won') ? 1 : 0)));
+        ArcadeScores::count($g['slug'], 'finish');
+        $board = ArcadeScores::board($g, $me);
+        $streak = GameScores::streak($me);
+        $lang = Arcade::pageLang($g);
+
+        return response()->json(['ok' => true, 'saved' => $saved['saved'], 'best' => $saved['best'], 'record' => $saved['record'], 'first' => $saved['first'],
+            'league' => $saved['league'], 'today' => $saved['league'] ? GameScores::today($me, $day)['total'] : null,
+            'rank' => $board['mine']['rank'] ?? 0, 'gap' => $board['mine']['gap'] ?? null, 'count' => $board['count'],
+            'streak' => $g['kind'] === 'daily' ? $streak['now'] : null,
+            'board' => view('arcade.board-rows', ['board' => $board, 'g' => $g, 'lang' => $lang])->render(),
+            'week' => WeeklyQuiz::week($day)]);
+    }
+}

@@ -127,7 +127,10 @@ class SitemapController extends Controller
             $out[] = $md('হাতপাখায় কী কী আছে', Url::to('/hatpakhay-ki-ache'), 'the same in Bengali');
             $out[] = '';
             $out[] = '## Games, learning Bengali, writers and readers';
-            $out[] = $md('আজকের খেলা', Url::to('/khela/aaj'), 'the day\'s Bengali word game, riddle and crossword; free, in Bengali');
+            $out[] = $md('খেলাঘর (the games arcade)', Url::to('/khela/aaj'), 'every Hatpakha game in one place: the day\'s Bengali word game, riddle and crossword, math puzzles and quick games; free, in the browser');
+            foreach (\App\Support\Arcade::playable() as $g) {   // D494: the new games that can be played now
+                $out[] = $md($g['bn'].' ('.$g['en'].')', $g['url'], rtrim($g['pitch_en'], '.').'; '.strtolower(\App\Support\Arcade::chip($g, 'en')).', free');
+            }
             $out[] = $md('First Lines', \App\Support\Printables::url('first-lines'), 'a daily puzzle in English: guess the classic book from its opening line');
             $out[] = $md('বাংলা শিখি', \App\Support\LearnCourse::url(), 'a free course for children learning to read Bengali, from the letters to a first story');
             $out[] = $md('Learn Bengali, in English', Url::to('/janun/learn-bengali/english'), 'the same course with a guide in English: letter sounds, numbers, everyday phrases');
@@ -243,6 +246,8 @@ class SitemapController extends Controller
                     ->push(['loc' => Url::to('/khela/ek-shobde'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/akshorjal'), 'lastmod' => now()->startOfDay(), 'image' => null]))
                 ->push(['loc' => Url::to('/khela/quiz'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])->push(['loc' => Url::to('/khela/lorai'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])
                 ->push(['loc' => Url::to('/khela/dol'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D328
+                // D494: the খেলাঘর's new games, only those that can be played now
+                ->concat(array_map(fn ($g) => ['loc' => $g['url'], 'lastmod' => $g['kind'] === 'daily' ? now()->startOfDay() : (filled($g['since']) ? \Illuminate\Support\Carbon::parse($g['since']) : null), 'image' => null], array_values(\App\Support\Arcade::playable())))
                 // D486: menu pages the list had missed
                 ->push(['loc' => Url::to('/khela/purono'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/board'), 'lastmod' => now()->startOfDay(), 'image' => null])
                 ->when(\App\Models\Collection::where('status', 'approved')->exists(), fn ($c) => $c->push(['loc' => Url::to('/sonkolon'), 'lastmod' => null, 'image' => null]))->when(preg_match('/^[A-Za-z0-9._-]{2,80}@[A-Za-z0-9.-]{2,40}$/', trim((string) config('services.support.upi'))) === 1, fn ($c) => $c->push(['loc' => Url::to('/pashe-thakun'), 'lastmod' => null, 'image' => null]))

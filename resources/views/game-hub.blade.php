@@ -38,8 +38,18 @@
 <x-layouts.app :seo="$seo">
     <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6">
         @include('partials.game-nav', ['on' => 'hub'])
-        <p class="font-hand text-2xl text-red">রোজ তিনটে খেলায় পুরো দিন</p>
-        <h1 class="font-display text-4xl font-extrabold leading-tight">আজকের খেলা</h1>
+        {{-- D494: the games home is the খেলাঘর: a navy arcade sign, today's games on top, every game on its shelf below.
+             The count is of the games that can be played NOW, never of the planned ones. --}}
+        @push('head')
+            @vite('resources/css/arcade.css')
+        @endpush
+        <div class="hp-arc-hero">
+            <p class="font-hand text-2xl">রোজ নতুন ধাঁধা, রোজ নতুন খেলা</p>
+            <h1><span>খেলাঘর</span></h1>
+            <p class="hp-arc-hero-n" data-arc-count>{{ Bn::num((string) count(\App\Support\Arcade::ready())) }}টি খেলা: বাংলায়, ইংরেজিতে, অঙ্কে।</p>
+            @if ($playedToday >= \App\Support\Arcade::TELL_FROM)<p class="hp-arc-hero-t" data-arc-today>আজ {{ Bn::num(number_format($playedToday)) }} বার খেলা শুরু হয়েছে</p>@endif
+        </div>
+        <h2 id="ajker-khela" class="mt-5 scroll-mt-24 font-display text-2xl font-extrabold leading-tight">আজকের খেলা <span class="block text-base font-bold text-ink2">রোজ তিনটে খেলায় পুরো দিন</span></h2>
 
         @if ($me)
             <a href="{{ Url::to('/account/profile') }}#games" class="mt-4 grid grid-cols-3 items-center rounded-3xl border-2 border-navy bg-white px-2 py-3 text-center shadow-[4px_4px_0_#13212C]">
@@ -138,8 +148,41 @@
             @if ($quizDone)<span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-navy text-2xl font-extrabold text-white" aria-hidden="true">✓</span>
             @elseif ($quiz)<span class="flex h-12 flex-none items-center rounded-full bg-red px-5 font-bold text-white">খেলুন</span>@endif
         </a>
+        {{-- PLAN 4 (3): "আপনার খেলা": for a player with a history (the account's scores, or an older game's marks in
+             this browser): the games they really play, most played first, one tap away. A new visitor never sees it. --}}
+        <div class="mt-7" data-arc-yours data-games="{{ json_encode($yours['games'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}" data-played="{{ json_encode($yours['played']) }}" hidden>
+            <h2 class="font-display text-xl font-extrabold">আপনার খেলা <span class="text-base font-bold text-ink2">· যেগুলো আপনি খেলেন</span></h2>
+            <p class="mt-2 flex flex-wrap gap-2 text-[15px] font-bold" data-arc-yours-run></p>
+        </div>
+        <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+        (function () {
+            var box = document.querySelector('[data-arc-yours]'), games = JSON.parse(box.dataset.games), n = JSON.parse(box.dataset.played) || {};
+            var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+            // the older games' own marks in this browser count as "played" for a guest
+            var old = { word: 'hp-khela', cross: 'hp-jobdo', probad: 'hp-probad', jal: 'hp-jal', firstlines: 'hp.firstlines' };
+            Object.keys(old).forEach(function (k) { if (get(old[k]) !== null) n[k] = (n[k] || 0) + 1; });
+            try { var a = JSON.parse(get('hp.arc') || '{}'); Object.keys(a.plays || {}).forEach(function (k) { n[k] = (n[k] || 0) + a.plays[k]; }); } catch (e) { /* none */ }
+            var keys = Object.keys(n).filter(function (k) { return games[k]; }).sort(function (x, y) { return n[y] - n[x]; }).slice(0, 8);
+            if (!keys.length) return;
+            var run = box.querySelector('[data-arc-yours-run]');
+            keys.forEach(function (k) { var l = document.createElement('a'); l.href = games[k][1]; l.textContent = games[k][0]; l.className = 'flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 hover:bg-peach-light'; run.appendChild(l); });
+            box.hidden = false;
+        })();
+        </script>
+        @if ($arcadeDaily)
+            {{-- D494: the new daily puzzles: one more way to a full day (each is worth 100 a day in the league, like every game) --}}
+            <h2 class="mt-7 font-display text-xl font-extrabold">নতুন দৈনিক ধাঁধা <span class="text-base font-bold text-ink2">· রোজ একটা করে, সবার একই</span></h2>
+            <div class="hp-arc-grid" data-arc-daily>
+                @foreach ($arcadeDaily as $arcGame)
+                    @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
+                @endforeach
+            </div>
+        @endif
         <p class="mt-3 rounded-2xl bg-white px-4 py-3 text-ink2"><b class="text-navy">পয়েন্টের নিয়ম:</b> প্রতিটি খেলায় দিনে ১০০ পর্যন্ত। দিনের সেরা তিনটে খেলা মিলে ৩০০। সপ্তাহে সেরা ছ'দিন গোনা হয়। যেগুলো ভালো লাগে, সেগুলোই খেলুন।</p>
 
+    </section>
+    @include('arcade.hub-shelves')
+    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-2">
         <div class="mt-6 grid grid-cols-2 gap-3">
             <a href="{{ Url::to('/khela/lorai') }}" class="rounded-3xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#13212C]">
                 <span class="block font-display text-xl font-extrabold">সাপ্তাহিক লড়াই</span>

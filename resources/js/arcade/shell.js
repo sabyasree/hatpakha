@@ -1,0 +1,481 @@
+/* D494: the খেলাঘর shell. One small script for every new game; each game is one file in ./games/, fetched only when
+   its page is opened (a code-split chunk), so the hub and the other pages carry no game code.
+
+   A game file does one thing:
+       hpArcade.mount('its-slug', { init(stage, ctx) { …build the game in `stage`…; return { destroy() {} } } });
+   and uses `ctx` for everything it shares with the others: the day's seed and dealt data, the level, the score bar,
+   start() and finish(), sound, haptics, digits, timers, keys, the result sheet, sharing. The contract is docs/ARCADE.md.
+
+   Nothing here asks for a sign-in, shows an ad or opens a popup before the first round is over. Sound is off until
+   the player turns it on. Motion is cut down for people who asked their device for less of it. */
+
+const root = document.getElementById('hp-arcade');
+const cfg = root ? JSON.parse(root.dataset.arcade) : null;
+const chunks = import.meta.glob('./games/*.js');
+const en = cfg && cfg.lang === 'en';
+const $ = (sel) => root.querySelector(sel);
+
+/* ---- small stores: all in this browser ------------------------------------------------------------------------ */
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } };
+const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* a private window: play without keeping */ } };
+const ALL = 'hp.arc';                                   // { sound, digits, recent: [slug…], plays, days: [date…] }
+const all = read(ALL, {});
+const mineKey = cfg ? 'hp.arc.' + cfg.slug : '';        // { level, best: {level: n}, day: {date, level: {score, won}}, run: {level: n}, bags: {} }
+const mine = cfg ? read(mineKey, {}) : {};
+const saveAll = () => write(ALL, all);
+const saveMine = () => write(mineKey, mine);
+
+/* ---- words and digits ------------------------------------------------------------------------------------------ */
+const t = (bn, english) => (en ? english ?? bn : bn);
+const BN = '০১২৩৪৫৬৭৮৯';
+const bnDigits = () => (all.digits ? all.digits === 'bn' : !en);     // Bengali digits on a Bengali page unless switched
+const digits = (n) => { const s = String(n); return bnDigits() ? s.replace(/\d/g, (d) => BN[d]) : s.replace(/[০-৯]/g, (d) => BN.indexOf(d)); };
+/* Bengali letters as people count them (অক্ষর): a consonant with its hasant-joined consonants, kar and signs is one. */
+const clusters = (word) => String(word).normalize('NFC').match(/[\u0995-\u09B9\u09CE\u09DC-\u09DF]\u09BC?(?:\u09CD[\u0995-\u09B9\u09CE\u09DC-\u09DF]\u09BC?)*[\u09BE-\u09CC\u09D7]*[\u0981-\u0983]*|[\u0985-\u0994][\u0981-\u0983]*|[\s\S]/gu) || [];
+
+/* ---- seeded chance: the same day's puzzle for everyone --------------------------------------------------------- */
+const rng = (seed) => {
+    let a = (seed >>> 0) || 1;
+    const next = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    next.int = (n) => Math.floor(next() * n);
+    next.pick = (list) => list[next.int(list.length)];
+    next.shuffle = (list) => { const out = [...list]; for (let i = out.length - 1; i > 0; i--) { const j = next.int(i + 1); [out[i], out[j]] = [out[j], out[i]]; } return out; };
+    return next;
+};
+
+/* ---- sound (tiny WebAudio beeps, off by default) and haptics --------------------------------------------------- */
+let audio = null;
+const TONES = { tap: [[520, .05]], good: [[660, .07], [880, .1]], bad: [[200, .16]], win: [[523, .09], [659, .09], [784, .09], [1047, .2]], lose: [[330, .14], [247, .24]], tick: [[880, .03]], pop: [[740, .05], [990, .05]] };
+const sound = (name) => {
+    if (!all.sound) return;
+    try {
+        audio ??= new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === 'suspended') audio.resume();
+        let at = audio.currentTime;
+        (TONES[name] || TONES.tap).forEach(([hz, len]) => {
+            const o = audio.createOscillator(), g = audio.createGain();
+            o.type = name === 'bad' || name === 'lose' ? 'triangle' : 'sine';
+            o.frequency.value = hz;
+            g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.16, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+            o.connect(g).connect(audio.destination); o.start(at); o.stop(at + len + .02);
+            at += len;
+        });
+    } catch (e) { /* no sound on this device */ }
+};
+const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const haptic = (ms = 12) => { try { navigator.vibrate?.(ms); } catch (e) { /* not on this device */ } };
+
+/* ---- the shell ------------------------------------------------------------------------------------------------- */
+const games = {};
+let live = null;      // the round on the stage: { handle, started, token, done, timers, offs }
+let level = '';
+let mode = 'daily';     // 'daily' (the day's puzzle or an endless run) | 'path' (numbered stages with stars) | 'short' (a 45-60 s round for পাঁচমিশালি)
+let stageNo = 0;
+let shareMod = null;
+
+const announce = (text) => { const el = $('[data-arc-live]'); if (el) { el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30); } };
+const el = (tag, attrs = {}, kids = []) => {
+    const node = tag === 'svg' || attrs.svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'svg' || v === null || v === undefined || v === false) continue;
+        if (k === 'text') node.textContent = v; else if (k === 'html') node.innerHTML = v; else if (k.startsWith('on')) node.addEventListener(k.slice(2), v); else node.setAttribute(k, v === true ? '' : v);
+    }
+    [].concat(kids).forEach((kid) => kid !== null && kid !== undefined && node.append(kid));
+    return node;
+};
+const css = (id, text) => { if (!document.getElementById('hp-arc-css-' + id)) document.head.append(el('style', { id: 'hp-arc-css-' + id, text })); };
+const better = (a, b) => (b === null || b === undefined ? true : cfg.dir === 'low' ? a < b : a > b);
+const unit = (n) => digits(Number(n).toLocaleString('en-IN')) + ' ' + (en ? cfg.unit[1] : cfg.unit[0]);
+const beacon = (event) => {
+    if (cfg.member && event !== 'share') return;            // a signed-in player's start and finish are counted with the score
+    if (!navigator.sendBeacon || window.hpBot || window.hpStaff) return;
+    const data = new FormData(); data.append('g', cfg.slug); data.append('e', event);
+    navigator.sendBeacon(cfg.count, data);
+};
+const post = (url, body) => fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': cfg.csrf }, body: JSON.stringify(body) })
+    .then((r) => r.json().catch(() => ({}))).catch(() => ({}));
+
+const bestOf = (lv = level) => {
+    const local = mine.best?.[lv];
+    const server = cfg.bests?.[lv];
+    if (local === undefined || local === null) return server ?? null;
+    if (server === undefined || server === null) return local;
+    return better(local, server) ? local : server;
+};
+const showBest = () => {
+    const out = $('[data-arc-best]'), b = bestOf();
+    if (out) { out.hidden = b === null; out.textContent = b === null ? '' : t('আপনার সেরা: ', 'Your best: ') + unit(b); }
+};
+/* ---- PLAN 3: stars, the পথ of stages, mastery, milestones, the break line, looks ------------------------------- */
+const STAR = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const stagesOf = (lv = level) => cfg.stages?.[lv]?.length || cfg.path || 0;
+const starsAt = (lv = level) => ((mine.stars ??= {})[lv] ??= {});
+const pathStars = (lv = level) => Object.values(starsAt(lv)).reduce((a, b) => a + b, 0);
+/* mastery, 0-100: with a পথ, the share of its stars (all levels); without one, the best stars of a run and how much the game was played */
+const mastery = () => {
+    const keys = cfg.levels.map((l) => l.key), total = keys.reduce((a, k) => a + stagesOf(k) * 3, 0);
+    if (total) return Math.round(keys.reduce((a, k) => a + pathStars(k), 0) / total * 100);
+    return Math.min(100, Math.round((mine.top || 0) / 3 * 70 + Math.min(30, (mine.rounds || 0) * 3)));
+};
+/* the looks of the share card, earned with stars; free, palette only. The first is the dark one (the owner: share cards stay dark). */
+const LOOKS = [{ key: 'raat', need: 0, bn: 'রাত', en: 'Night' }, { key: 'pakha', need: 15, bn: 'পাখা', en: 'Fan' }, { key: 'bhor', need: 45, bn: 'ভোর', en: 'Dawn' }, { key: 'utsob', need: 120, bn: 'উৎসব', en: 'Festival' }];
+const seedOf = (text) => { let h = 2166136261; for (const c of text) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+const drawPath = () => {
+    const stage = $('[data-arc-stage]'), n = stagesOf(), got = starsAt();
+    const open = Math.min(n, Object.keys(got).length + 1);          // every finished stage, and the next one
+    stopRound();
+    $('[data-arc-sheet]').hidden = true;
+    stage.classList.remove('is-done');
+    stage.replaceChildren(el('div', { class: 'hp-arc-path' }, [
+        el('p', { class: 'hp-arc-path-h', text: t('পথ: ' + digits(n) + ' ধাপ · ' + digits(pathStars()) + ' / ' + digits(n * 3) + ' তারা', 'The path: ' + n + ' stages · ' + pathStars() + ' / ' + n * 3 + ' stars') }),
+        el('ol', { class: 'hp-arc-path-m' }, [...Array(n).keys()].map((i) => el('li', {}, [el('button', {
+            type: 'button', class: 'hp-arc-k' + (i + 1 === open && !got[i + 1] ? ' is-red' : ''), disabled: i + 1 > open,
+            'aria-label': t('ধাপ ' + digits(i + 1), 'Stage ' + (i + 1)) + (got[i + 1] ? ', ' + got[i + 1] + '★' : ''),
+            onclick: () => { stageNo = i + 1; begin({ focus: true }); },
+        }, [el('b', { text: digits(i + 1) }), el('small', { text: got[i + 1] ? STAR(got[i + 1]) : '' })])]))),
+    ]));
+};
+const setMode = (m) => {
+    mode = m;
+    root.querySelectorAll('[data-arc-modes] [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    if (m === 'path') drawPath(); else begin();
+};
+
+const setScore = (n, label) => { const bar = $('[data-arc-score]'); if (bar) bar.textContent = (label ? label + ' ' : '') + digits(n); };
+
+/* a guest's days played, in this browser; one missed day in seven does not break the run (as for signed-in players) */
+const today = () => cfg.day;
+const dayGap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const markDay = () => {
+    const days = (all.days || []).filter((d) => dayGap(d, today()) < 400);
+    if (!days.includes(today())) days.push(today());
+    all.days = days.sort().slice(-400);
+    saveAll();
+};
+const streak = () => {
+    const days = [...(all.days || [])].sort();
+    // the older daily games kept their own run in this browser (hp-khela): it still counts
+    const old = read('hp-khela', {})?.streak;
+    let run = 0, prev = null, rest = null;
+    for (const d of days) {
+        const gap = prev ? dayGap(prev, d) : 0;
+        if (gap === 1) run++; else if (gap === 2 && (!rest || dayGap(rest, d) >= 7)) { rest = d; run++; } else { run = 1; rest = null; }
+        prev = d;
+    }
+    if (!prev || dayGap(prev, today()) > 2) run = 0;
+    if (old && old.last && dayGap(old.last, today()) <= 1) run = Math.max(run, Number(old.n) || 0);
+    return run;
+};
+
+const stopRound = () => {
+    if (!live) return;
+    live.offs.forEach((off) => { try { off(); } catch (e) { /* already gone */ } });
+    try { live.handle?.destroy?.(); } catch (e) { /* the game's own clean-up failed: the stage is emptied anyway */ }
+    live = null;
+    delete document.documentElement.dataset.playing;
+};
+
+const makeCtx = (round) => {
+    const seed = (cfg.seeds?.[level] ?? 1) >>> 0;
+    const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); round.offs.push(() => target.removeEventListener(type, fn, opts)); };
+    const ctx = {
+        slug: cfg.slug, lang: cfg.lang, kids: cfg.kids, kind: cfg.kind, level, day: cfg.day, dayLabel: cfg.dayLabel, reduced,
+        /* 'daily' | 'path' | 'short'; in the পথ, `stage` is the stage's number (1…) and data/rng are that stage's, the same for everyone */
+        mode, stage: mode === 'path' ? stageNo : 0,
+        data: mode === 'path' ? cfg.stages?.[level]?.[stageNo - 1] ?? null : cfg.data?.[level] ?? null,
+        dailySeed: seed,
+        rng: (s) => rng(s === undefined ? (mode === 'path' ? seedOf(cfg.slug + '|' + level + '|' + stageNo) : seed) : s),
+        /* milestones of a run: const hit = ctx.milestones([50, 100, 250]); call hit(score) as the score grows */
+        milestones: (marks) => { let i = 0; return (score) => { while (i < marks.length && score >= marks[i]) { ctx.toast(digits(marks[i]) + '!', 'is-good'); sound('win'); haptic([15, 30, 15]); announce(digits(marks[i])); i++; } }; },
+        /* an honest near-miss, said in play: ctx.near('আর ২ পয়েন্ট!'). Only ever what is true. */
+        near: (text) => ctx.toast(text, 'is-near'),
+        random: () => rng((Math.random() * 4294967296) >>> 0),          // an endless game's own chance
+        t, digits, clusters, el, css: (text) => css(cfg.slug, text), announce, haptic, sound,
+        best: () => bestOf(),
+        store: { get: (k, fallback) => mine.kv?.[k] ?? fallback, set: (k, v) => { (mine.kv ??= {})[k] = v; saveMine(); } },
+        /* today's result of a daily puzzle at this level, if it was already played here: { score, won, detail } */
+        played: () => (mode === 'daily' && mine.day?.date === cfg.day ? mine.day.levels?.[level] ?? null : null),
+        on,
+        /* keys: ctx.keys({ ArrowLeft() {…}, ' '() {…}, Enter() {…} }); letters come as their own key */
+        keys: (map) => on(document, 'keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            const fn = map[e.key] || map[e.key.toLowerCase?.()] || map['*'];
+            if (fn && fn(e) !== false) e.preventDefault();
+        }),
+        /* a finger or a mouse dragged over an element: move(x, y, e) with x and y from 0 to 1 across it */
+        drag: (target, move, end) => {
+            let down = false;
+            const at = (e) => { const r = target.getBoundingClientRect(); move(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), e); };
+            on(target, 'pointerdown', (e) => { down = true; try { target.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } at(e); });
+            on(target, 'pointermove', (e) => { if (down || e.pointerType === 'mouse') at(e); });
+            const up = (e) => { if (down) { down = false; end?.(e); } };
+            on(target, 'pointerup', up); on(target, 'pointercancel', up);
+        },
+        /* a frame loop: tick(dt in seconds, capped). Stops by itself when the round ends; waits while the page is hidden. */
+        loop: (tick) => {
+            let last = 0, id = 0, alive = true;
+            const frame = (now) => { if (!alive) return; const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; if (!document.hidden) tick(dt); id = requestAnimationFrame(frame); };
+            id = requestAnimationFrame(frame);
+            const stop = () => { alive = false; cancelAnimationFrame(id); };
+            round.offs.push(stop);
+            return stop;
+        },
+        /* a countdown: ctx.timer(60, (left) => {…}, () => {…}) → { stop(), left() }. Stops with the round. */
+        timer: (seconds, tick, end) => {
+            let left = seconds;
+            tick?.(left);
+            const id = setInterval(() => { if (document.hidden) return; left -= 1; tick?.(left); if (left <= 5 && left > 0) sound('tick'); if (left <= 0) { clearInterval(id); end?.(); } }, 1000);
+            round.offs.push(() => clearInterval(id));
+            return { stop: () => clearInterval(id), left: () => left };
+        },
+        /* seconds since start() */
+        elapsed: () => (round.started ? Math.round((Date.now() - round.started) / 1000) : 0),
+        later: (fn, ms) => { const id = setTimeout(fn, ms); round.offs.push(() => clearTimeout(id)); return id; },
+        /* PLAN 2 (D2): a shuffled bag for an endless game: no item again until the bag is empty, and the last 20 of
+           the old bag cannot open the new one. Kept in this browser. next() gives an index into `count` items. */
+        bag: (name, count) => () => {
+            const bags = (mine.bags ??= {});
+            let b = bags[name];
+            if (!b || b.n !== count || !b.left.length) {
+                const tail = b && b.n === count ? b.tail || [] : [];
+                let order = rng((Math.random() * 4294967296) >>> 0).shuffle([...Array(count).keys()]);
+                if (count > 40) { const keep = new Set(tail.slice(-20)); order = [...order.filter((i) => !keep.has(i)), ...order.filter((i) => keep.has(i))]; }
+                b = bags[name] = { n: count, left: order, tail: [] };
+            }
+            const i = b.left.shift();
+            b.tail = [...(b.tail || []), i].slice(-20);
+            saveMine();
+            return i;
+        },
+        toast: (text, kind = '') => {
+            const stage = $('[data-arc-stage]');
+            stage.querySelector('.hp-arc-toast')?.remove();
+            const tip = el('p', { class: 'hp-arc-toast ' + kind, text, role: 'status' });
+            stage.append(tip);
+            setTimeout(() => tip.remove(), 1600);
+        },
+        /* the round has begun (call at the player's first move): the clock starts, the page's bars step aside */
+        start: () => {
+            if (round.started || round.done) return;
+            round.started = Date.now();
+            document.documentElement.dataset.playing = '1';
+            if (cfg.member && !round.practice && !round.path) round.token = post(cfg.start, { slug: cfg.slug, level }).then((j) => j.token || null);
+            else beacon('start');
+            all.recent = [cfg.slug, ...(all.recent || []).filter((s) => s !== cfg.slug)].slice(0, 8);
+            saveAll();
+        },
+        score: setScore,
+        finish: (result) => finish(round, result),
+        share: (result) => share(result ?? round.result ?? {}),
+        /* an ad between rounds: nothing happens unless the site has it switched on (it is off). Always resolves. */
+        adBreak: () => Promise.resolve(false),
+        /* a rewarded hint or extra try: resolves true only when an ad was watched to the end. Off: always false. */
+        reward: () => Promise.resolve(false),
+        rewards: Boolean(cfg.ads?.rewarded),
+    };
+    return ctx;
+};
+
+const begin = (opts = {}) => {
+    stopRound();
+    const def = games[cfg.slug];
+    if (!def) return;
+    const stage = $('[data-arc-stage]'), sheet = $('[data-arc-sheet]');
+    sheet.hidden = true; sheet.replaceChildren();
+    stage.replaceChildren();
+    stage.classList.remove('is-done');
+    // a daily puzzle already finished today (in this browser, or on this account): another go is practice, never a second score
+    const doneToday = cfg.kind === 'daily' && ((mine.day?.date === cfg.day && mine.day.levels?.[level]) || cfg.doneToday?.[level] !== undefined);
+    const round = live = { started: 0, done: false, offs: [], result: null, practice: Boolean(opts.practice || doneToday) && mode === 'daily', path: mode === 'path' };
+    setScore('');
+    try { round.handle = def.init(stage, makeCtx(round)) || {}; } catch (e) {
+        stage.replaceChildren(el('p', { class: 'hp-arc-noscript', text: t('খেলাটা চালু করা গেল না। পাতাটা আবার খুলে দেখুন।', 'The game could not start. Please open the page again.') }));
+        throw e;
+    }
+    if (opts.focus) stage.querySelector('button, [tabindex="0"]')?.focus({ preventScroll: true });
+};
+
+const countUp = (node, to) => {
+    if (reduced || to < 3) { node.textContent = unit(to); return; }
+    const t0 = performance.now(), ms = Math.min(1100, 300 + to * 4);
+    const step = (now) => { const p = Math.min(1, (now - t0) / ms); node.textContent = unit(Math.round(to * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+};
+
+/* PLAN 2 (C): three wins in a row at a level → "এবার মাঝারি?"; two fails → the easier one. Offered, never forced. */
+const suggestLevel = (won) => {
+    const keys = cfg.levels.map((l) => l.key);
+    if (keys.length < 2) return null;
+    const run = (mine.run ??= {});
+    run[level] = won ? Math.max(0, run[level] || 0) + 1 : Math.min(0, run[level] || 0) - 1;
+    const i = keys.indexOf(level);
+    if (run[level] >= 3 && i < keys.length - 1) { run[level] = 0; return cfg.levels[i + 1]; }
+    if (run[level] <= -2 && i > 0) { run[level] = 0; return cfg.levels[i - 1]; }
+    return null;
+};
+
+const finish = (round, result) => {
+    if (round.done) return;
+    round.done = true;
+    round.result = result = { score: 0, won: true, ...result };
+    const score = Math.max(0, Math.round(Number(result.score) || 0));
+    const stage = $('[data-arc-stage]'), sheet = $('[data-arc-sheet]');
+    delete document.documentElement.dataset.playing;
+    round.offs.splice(0).forEach((off) => { try { off(); } catch (e) { /* gone */ } });
+    stage.classList.add('is-done');
+
+    const daily = cfg.kind === 'daily' && !round.path, versus = cfg.kind === 'versus';
+    // stars: what the game says, or by how well it went: finished 1, well 2, perfectly 3
+    const q = result.quality ?? (result.won ? 1 : 0);
+    const stars = versus ? 0 : Math.max(0, Math.min(3, Math.round(result.stars ?? (result.won ? (q >= 1 ? 3 : q >= .75 ? 2 : 1) : 0))));
+    let starGain = 0;
+    if (round.path && stars) { const got = starsAt(); starGain = Math.max(0, stars - (got[stageNo] || 0)); got[stageNo] = Math.max(got[stageNo] || 0, stars); }
+    else if (!round.practice && stars > (mine.top || 0)) { starGain = stars - (mine.top || 0); mine.top = stars; }
+    mine.rounds = (mine.rounds || 0) + 1;
+    const wasFull = (mine.mastery || 0) >= 100;
+    mine.mastery = mastery();
+    all.stars = (all.stars || 0) + starGain;
+    // an honest stop: after twenty minutes of play without a five-minute pause, one quiet line (never a lock)
+    const now = Date.now(), sess = (all.sess ??= { from: now, last: now, said: 0 });
+    if (now - sess.last > 3e5) { sess.from = now; sess.said = 0; }
+    sess.last = now;
+    const pause = now - sess.from > 12e5 && now - sess.said > 12e5;
+    if (pause) sess.said = now;
+    if (round.path) round.practice = true;                    // a stage's score stays in this browser: no board, no league
+    const before = round.path ? null : bestOf();
+    const record = !versus && !round.practice && !round.path && before !== null && better(score, before) && (cfg.dir === 'low' || score > 0);
+    if (!versus && !round.practice && (before === null || better(score, before))) { (mine.best ??= {})[level] = score; }
+    if (daily && !round.practice) {
+        if (mine.day?.date !== cfg.day) mine.day = { date: cfg.day, levels: {} };
+        mine.day.levels[level] = { score, won: Boolean(result.won), detail: result.detail ?? null };
+    }
+    const nextLevel = cfg.kids ? null : suggestLevel(Boolean(result.won));
+    saveMine();
+    all.plays = (all.plays || 0) + 1;
+    if (!round.practice) markDay(); else saveAll();
+    const run = streak();
+
+    sound(result.won ? (record ? 'win' : 'good') : 'lose');
+    if (result.won) haptic(record ? [20, 40, 30] : 18);
+
+    const head = result.title || (versus ? t('খেলা শেষ', 'Game over') : result.won ? (record ? t('নতুন সেরা!', 'A new best!') : t('দারুণ!', 'Well played!')) : t('এ বার হল না', 'Not this time'));
+    const num = el('p', { class: 'hp-arc-sheet-n' });
+    const lines = el('div', { class: 'hp-arc-sheet-l' });
+    const line = (text, cls = '') => lines.append(el('p', { class: cls, text }));
+    if (stars) lines.append(el('p', { class: 'hp-arc-stars' + (stars === 3 ? ' is-3' : ''), text: STAR(stars), 'aria-label': t(digits(stars) + 'টি তারা', stars + ' stars') }));
+    if (result.text) line(result.text, 'is-note');
+    // near the best without beating it: said only when it is true
+    if (!versus && !round.practice && before !== null && !record && cfg.dir !== 'low' && before > score && before - score <= Math.max(2, Math.round(before * .1))) line(t('সেরা স্কোর থেকে মাত্র ' + digits(before - score) + ' কম!', 'Only ' + (before - score) + ' short of your best!'), 'is-streak');
+    if (round.path) line(t('পথের ধাপ ' + digits(stageNo) + ' · মোট ' + digits(pathStars()) + ' তারা', 'Stage ' + stageNo + ' · ' + pathStars() + ' stars in all'));
+    if (!wasFull && mine.mastery >= 100) line(t('এই খেলায় আপনি ওস্তাদ: ১০০%!', 'You have mastered this game: 100%!'), 'is-ribbon');
+    if (record) line(t('আগের সেরা ', 'Your best before: ') + unit(before) + t(' পেরিয়ে গেলেন', ''), 'is-ribbon');
+    else if (!versus && before !== null && !round.practice) line(t('আপনার সেরা: ', 'Your best: ') + unit(bestOf()));
+    if (round.practice && !round.path) line(t('অনুশীলন: আজকের প্রথম ফলটাই গোনা হয়েছে।', 'Practice: today\'s first result is the one that counts.'));
+    if (daily && run > 1 && !cfg.kids) line(t('টানা ' + digits(run) + ' দিন খেলছেন ✓', digits(run) + ' days in a row ✓'), 'is-streak');
+    const rankLine = el('p', { class: 'is-rank', hidden: true });
+    lines.append(rankLine);
+
+    const more = round.path && stars && stageNo < stagesOf();
+    const again = el('button', { type: 'button', class: 'hp-arc-btn is-main', text: more ? t('পরের ধাপ →', 'Next stage →') : daily && !round.practice ? t('আবার খেলুন (অনুশীলন)', 'Play again (practice)') : t('আবার খেলুন', 'Play again'),
+        onclick: () => { if (more) stageNo++; begin({ focus: true, practice: daily }); } });
+    const shareBtn = cfg.kids || versus ? null : el('button', { type: 'button', class: 'hp-arc-btn', text: t('শেয়ার করুন', 'Share'), onclick: () => share(result) });
+    const next = cfg.next?.[0] ? el('a', { class: 'hp-arc-btn', href: cfg.next[0].url, text: t('পরের খেলা: ', 'Next: ') + cfg.next[0].name }) : null;
+    if (shareBtn && (daily && games[cfg.slug].replay === false)) shareBtn.classList.add('is-main');
+    // a daily game kept as it was left (replay: false) has no second go: its day is done
+    const buttons = el('div', { class: 'hp-arc-sheet-b' }, [daily && games[cfg.slug].replay === false ? null : again, shareBtn, next]);
+    const extra = el('div', { class: 'hp-arc-sheet-x' });
+    if (nextLevel) {
+        extra.append(el('button', { type: 'button', class: 'hp-arc-link', text: t('এবার ' + nextLevel.label + '?', 'Try ' + nextLevel.label + '?'), onclick: () => setLevel(nextLevel.key, true) }));
+    }
+    if (round.path) extra.append(el('button', { type: 'button', class: 'hp-arc-link', text: t('পথের মানচিত্র', 'The map of stages'), onclick: () => drawPath() }));
+    else if (stagesOf() && !cfg.kids) extra.append(el('button', { type: 'button', class: 'hp-arc-link', text: t('আরও চাই? পথে ' + digits(stagesOf()) + 'টা ধাপ আছে →', 'Want more? The path has ' + stagesOf() + ' stages →'), onclick: () => setMode('path') }));
+    if (pause) extra.append(el('p', { class: 'is-note', text: t('অনেকক্ষণ খেলছেন। একটু বিরতি?', 'You have been playing a while. A short break?') }));
+    if (daily && !cfg.kids) extra.append(el('p', { class: 'is-note', text: t('নতুন ধাঁধা আসে রোজ রাত বারোটায় (ভারতের সময়)।', 'A new puzzle arrives every midnight, India time.') }));
+    // the ask to be reminded: only now, after a finished game, and only where the browser can do it
+    const remind = $('[data-arc-remind]');
+    if (remind && !cfg.kids && remind.querySelector('[data-push-topic]:not([hidden])') && remind.querySelector('[data-push-topic]').getAttribute('aria-pressed') !== 'true') { remind.hidden = false; extra.append(remind); }
+    // after the third game on this phone: a hint that the site can sit on the home screen (it has an app manifest, D127)
+    if (!cfg.kids && all.plays === 3 && !window.matchMedia?.('(display-mode: standalone)').matches) {
+        extra.append(el('p', { class: 'is-note' }, [t('খেলাঘর হাতের কাছে রাখতে চান? ', 'Want the games one tap away? '), el('a', { href: '/app/', text: t('ফোনের হোম স্ক্রিনে রাখুন', 'Add Hatpakha to your home screen') })]));
+    }
+    sheet.replaceChildren(el('h2', { class: 'hp-arc-sheet-h', text: head }), versus ? '' : num, lines, buttons, extra);
+    sheet.dataset.won = result.won ? '1' : '0';
+    sheet.classList.toggle('is-record', record);
+    sheet.hidden = false;
+    if (!versus) countUp(num, score);
+    announce(head + (versus ? '' : '। ' + unit(score)));
+    sheet.focus({ preventScroll: true });
+    const box = sheet.getBoundingClientRect();
+    if (box.bottom > innerHeight || box.top < 0) sheet.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+    showBest();
+    const ad = document.querySelector('[data-arc-ad]');      // the ad place under the result: never before the first round is over
+    if (ad) ad.hidden = false;
+
+    if (round.practice || versus) return;
+    if (!cfg.member) { beacon('finish'); return; }
+    Promise.resolve(round.token).then((token) => token && post(cfg.score, { token, score, won: Boolean(result.won), quality: result.quality ?? (result.won ? 1 : 0), detail: result.detail && typeof result.detail === 'object' ? result.detail : null }))
+        .then((j) => {
+            if (!j || !j.ok) return;
+            const bits = [];
+            if (j.rank) bits.push(t('এ সপ্তাহে আপনি ' + digits(j.rank) + ' নম্বরে', 'You are number ' + j.rank + ' this week') + (j.count > 1 ? t(' (' + digits(j.count) + ' জনের মধ্যে)', ' of ' + j.count) : ''));
+            if (j.league) bits.push(t('সেরা ফলকে +' + digits(j.league) + ' পয়েন্ট', '+' + j.league + ' league points') + (j.today ? t(' · আজ মোট ' + digits(j.today), ' · ' + j.today + ' today') : ''));
+            if (bits.length) { rankLine.textContent = bits.join(' · '); rankLine.hidden = false; }
+            const board = document.querySelector('[data-arc-board]');
+            if (board && j.board) board.innerHTML = j.board;      // server-drawn rows (names escaped by Blade)
+        });
+};
+
+const share = async (result) => {
+    beacon('share');
+    shareMod ??= await import('./share.js');
+    shareMod.open({ cfg, level, result, t, digits, unit, el, looks: LOOKS, stars: all.stars || 0, look: all.look || 'raat', setLook: (k) => { all.look = k; saveAll(); }, host: $('[data-arc-sheet]').hidden ? $('[data-arc-stage]') : $('[data-arc-sheet]') });
+};
+
+const setLevel = (key, restart) => {
+    level = key;
+    mine.level = key;
+    saveMine();
+    root.querySelectorAll('[data-arc-levels] [data-level]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === key)));
+    showBest();
+    if (restart) { if (mode === 'path') drawPath(); else begin(); }
+};
+
+const boot = async () => {
+    const keys = cfg.levels.map((l) => l.key);
+    level = keys.includes(mine.level) ? mine.level : keys[0];          // the first visit starts at the easiest
+    setLevel(level, false);
+    root.querySelectorAll('[data-arc-levels] [data-level]').forEach((b) => b.addEventListener('click', () => { sound('tap'); setLevel(b.dataset.level, true); }));
+
+    const snd = $('[data-arc-sound]');
+    if (snd) { snd.setAttribute('aria-pressed', String(Boolean(all.sound))); snd.addEventListener('click', () => { all.sound = all.sound ? 0 : 1; saveAll(); snd.setAttribute('aria-pressed', String(Boolean(all.sound))); sound('good'); }); }
+    const dg = $('[data-arc-digits]');
+    if (dg) {
+        const paint = () => { dg.setAttribute('aria-pressed', String(bnDigits() === en)); dg.textContent = bnDigits() ? '123' : '১২৩'; };
+        paint();
+        dg.addEventListener('click', () => { all.digits = bnDigits() ? 'en' : 'bn'; saveAll(); paint(); showBest(); if (live?.handle?.redraw) live.handle.redraw(); else if (live && !live.started) begin(); });
+    }
+
+    // a friend's challenge: ?c=<score>. Only a number travels in the link, never a name.
+    const c = new URLSearchParams(location.search).get('c');
+    if (c && /^\d{1,9}$/.test(c) && !cfg.kids) {
+        root.insertBefore(el('p', { class: 'hp-arc-challenge', text: t('বন্ধুর স্কোর ' + unit(c) + '। এই স্কোর হারান!', 'A friend scored ' + unit(c) + '. Beat this score!') }), $('[data-arc-bar]'));
+    }
+
+    const load = chunks['./games/' + cfg.slug + '.js'];
+    if (!load) return;
+    await load();
+    if (!games[cfg.slug]) return;
+    root.classList.add('is-ready');
+    // a game with a পথ has the switch (drawn by the server): today's puzzle (or the endless run) | the path of stages
+    root.querySelectorAll('[data-arc-modes] [data-mode]').forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+    begin();
+};
+
+window.hpArcade = {
+    /** A game file registers itself here. */
+    mount: (slug, def) => { games[slug] = def; },
+    rng, clusters,
+};
+
+if (cfg) boot();

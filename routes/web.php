@@ -64,6 +64,11 @@ Route::get('/khela/dol/{code}', [\App\Http\Controllers\GameController::class, 't
 Route::post('/khela/dol/{code}/join', [\App\Http\Controllers\GameController::class, 'teamJoin'])->where('code', '[a-z0-9]{7}')->middleware(['auth', 'throttle:10,1'])->name('game.team.join');
 Route::post('/khela/report', [\App\Http\Controllers\GameController::class, 'report'])->middleware('throttle:10,1')->name('game.report');   // D179
 Route::post('/khela/score', [\App\Http\Controllers\GameController::class, 'score'])->middleware(['auth', 'throttle:20,1'])->name('game.score');
+// D494: the খেলাঘর. The start and the score of a round (signed-in players; guests are counted as totals, bootstrap/app.php),
+// a winner's own page, and LAST of every /khela/… address: a new game's page. A slug that is not a ready game is 404.
+Route::post('/khela/arcade/start', [\App\Http\Controllers\ArcadeController::class, 'start'])->middleware(['auth', 'throttle:40,1'])->name('arcade.start');
+Route::post('/khela/arcade/score', [\App\Http\Controllers\ArcadeController::class, 'score'])->middleware(['auth', 'throttle:40,1'])->name('arcade.score');
+Route::get('/khela/{slug}', [\App\Http\Controllers\ArcadeController::class, 'play'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('arcade.play');
 Route::get('/app', [\App\Http\Controllers\AppController::class, 'page'])->name('app');
 // D169: বাংলা / English for the sign-in pages, account and menus. Back to the same page (on-site paths only).
 Route::get('/language/{lang}', function (\Illuminate\Http\Request $request, string $lang) {

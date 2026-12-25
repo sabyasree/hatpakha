@@ -429,14 +429,20 @@ class GameController extends Controller
         \App\Support\Ads::allow();
         $me = $request->user();
 
+        $count = count(\App\Support\Arcade::ready());
+
         return view('game-hub', ['me' => $me, 'today' => $me ? GameScores::today($me) : null, 'streak' => $me ? GameScores::streak($me) : null,
             'level' => $me ? GameScores::level(GameScores::lifetime($me)) : null, 'month' => GameScores::board('month', $me, 1),
+            // D494: the games home is the খেলাঘর (arcade): today's games on top, then every game on its shelf
+            'playedToday' => \App\Support\ArcadeScores::startedToday(),
+            'yours' => \App\Support\ArcadeScores::yours($me),
+            'arcadeDaily' => array_values(array_filter(\App\Support\Arcade::playable(), fn ($g) => $g['kind'] === 'daily' && ! $g['kids'])),
             'seo' => new Seo(
-                title: 'বাংলা খেলা (Bengali Games): শব্দজব্দ, ধাঁধা, বানান, কুইজ',
-                description: 'হাতপাখার রোজকার বাংলা খেলা (Bangla khela) এক জায়গায়, বিনামূল্যে: শব্দ-খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান, এক শব্দে প্রকাশ, অক্ষরজাল আর সাপ্তাহিক কুইজ। রোজ ৩০০ পয়েন্ট পর্যন্ত।',
+                title: 'খেলাঘর: বাংলা ও ইংরেজি '.\App\Support\Bn::num((string) $count).'টি খেলা (Bengali Games)',
+                description: 'হাতপাখার খেলাঘর (Bangla khela): শব্দের খেলা, ধাঁধা, শব্দজব্দ, অঙ্কের ধাঁধা, কুইজ আর ঝটপট খেলা এক জায়গায়, বিনামূল্যে। রোজ নতুন ধাঁধা, রোজ ৩০০ পয়েন্ট পর্যন্ত, সপ্তাহের সেরাদের তালিকা।',
                 canonical: Url::to('/khela/aaj'),
                 jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['খেলা', Url::to('/khela/aaj')]]),
-                    JsonLd::listPage('হাতপাখার বাংলা খেলা', Url::to('/khela/aaj'), 'হাতপাখার রোজকার বাংলা খেলা এক জায়গায়, বিনামূল্যে।', self::games(), 'bn')],
+                    JsonLd::listPage('হাতপাখার খেলাঘর: বাংলা ও ইংরেজি খেলা', Url::to('/khela/aaj'), 'হাতপাখার সব খেলা এক জায়গায়, বিনামূল্যে।', \App\Support\Arcade::listed(), 'bn')],
             )]);
     }
 

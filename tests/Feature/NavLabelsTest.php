@@ -87,7 +87,8 @@ class NavLabelsTest extends TestCase
             $n = 0;
             foreach ($links as $l) {
                 $name = Doors::NAV[$l['path']] ?? null;
-                if ($name === null || in_array($l['text'], $doors[$l['path']] ?? [], true)) {
+                // D494: "খেলাঘর: সব খেলা" is a place inside the games home (its shelf of every game), added by the owner's plan
+                if ($name === null || in_array($l['text'], $doors[$l['path']] ?? [], true) || $l['text'] === 'খেলাঘর: সব খেলা') {
                     continue;
                 }
                 $n++;
