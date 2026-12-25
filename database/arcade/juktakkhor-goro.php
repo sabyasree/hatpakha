@@ -25,8 +25,8 @@ return [
         ['খেলায় কতগুলো যুক্তাক্ষর আছে?', 'হাতপাখার "বাংলা শিখি" পাঠের ১৭১টা যুক্তাক্ষর, প্রতিটার সঙ্গে এক বা দুটো চেনা শব্দ। রোজ তার একটা অংশ খেলায় আসে, পরের দিন অন্য অংশ।'],
         ['একই প্রশ্ন কি বারবার আসে?', 'না। দিনের সব প্রশ্ন একবার করে না আসা পর্যন্ত কোনোটা ফেরে না, আর পরের দিন নতুন যুক্তাক্ষর আসে।'],
     ],
-    // at most 30 points an answer, and an answer takes over a second: 20 a second is far above any honest run
-    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 20000, 'min_secs' => 5, 'per_sec' => 20, 'base' => 30],
+    // at most 30 points an answer, and an answer (two taps and the pause before the next) takes over a second
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 20000, 'min_secs' => 5, 'per_sec' => 30, 'base' => 30],
     'ramp' => '৬টা প্রশ্নের পর উল্টো প্রশ্ন, ১২টার পর কাছাকাছি চেহারার অক্ষর, ১৮টার পর তিন অক্ষরের যুক্তাক্ষর, ২৪টার পর প্রতি প্রশ্নে ১০ সেকেন্ড (কমে ৬ পর্যন্ত)।',
     // PLAN 2 (D3): a question is a conjunct in a word; 171 conjuncts, 323 such pairs
     'pool' => static fn (string $level): int => array_sum(array_map(static fn (array $r): int => count($r[2]), $rows())),

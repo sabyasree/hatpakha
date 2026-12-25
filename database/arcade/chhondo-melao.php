@@ -25,7 +25,7 @@ return [
         ['একই শব্দ কি বারবার আসে?', 'না। রোজ তালিকার একটা অংশ খেলায় আসে, আর সেই অংশের সব শব্দ একবার করে প্রশ্ন না হওয়া পর্যন্ত কোনোটা ফেরে না। পরের দিন অন্য শব্দ আসে।'],
     ],
     // at most 60 points an answer (a "pick both" at three times), and an answer takes over a second
-    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 20000, 'min_secs' => 5, 'per_sec' => 30, 'base' => 60],
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 20000, 'min_secs' => 5, 'per_sec' => 45, 'base' => 60],
     'ramp' => '৫টা প্রশ্নের পর চারটে শব্দ, ১১টার পর "দুটোই বাছুন", ১৭টার পর "কোনটা মেলে না?", ২৩টার পর প্রতি প্রশ্নে ৯ সেকেন্ড (কমে ৫ পর্যন্ত) আর কাছাকাছি ধ্বনির শব্দ।',
     'pool' => static fn (string $level): int => array_sum(array_map(static fn (array $g): int => count($g[1]), $groups())),
     'pool_kind' => 'word',

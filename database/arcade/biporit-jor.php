@@ -26,7 +26,7 @@ return [
         ['একই জোড় কি বারবার আসে?', 'না। রোজ তালিকার একটা অংশ খেলায় আসে, আর সেই অংশের সব জোড় একবার করে না আসা পর্যন্ত কোনোটা ফেরে না। পরের দিন অন্য জোড় আসে।'],
     ],
     // a pair is 30 points at most; nobody pairs faster than about one a second
-    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 9000, 'min_secs' => 5, 'per_sec' => 30, 'base' => 30],
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 9000, 'min_secs' => 5, 'per_sec' => 35, 'base' => 30],
     'ramp' => '৩য় ছক থেকে ৪ জোড়া, ৫ম থেকে স্কুলের শব্দ, ৭ম থেকে ৫ জোড়া, ৯ম থেকে সাহিত্যের শব্দ, ১১শ থেকে ৬ জোড়া।',
     // PLAN 2 (D3): one pool of all three lists (358), because none of them alone has 300
     'pool' => static fn (string $level): int => array_sum(array_map('count', $pairs())),

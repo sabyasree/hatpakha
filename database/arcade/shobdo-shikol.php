@@ -27,7 +27,7 @@ return [
         ['সঙ্গী কে?', 'কম্পিউটার। সে সবসময় নিয়ম মেনে তালিকার শব্দই বলে, আর তার শব্দের শেষে কখনও যুক্তাক্ষর থাকে না, যাতে কোন অক্ষর দিয়ে শুরু করতে হবে তা নিয়ে ধন্দ না হয়।'],
     ],
     // a word has six letters at most and a streak triples it: 18 points a link, and a link takes about a second at the very least
-    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 6000, 'min_secs' => 5, 'per_sec' => 20, 'base' => 30],
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 6000, 'min_secs' => 5, 'per_sec' => 25, 'base' => 30],
     'ramp' => '৬টা শব্দের পর ছ\'টা থেকে বাছাই, ১২টার পর শুরুর অক্ষর লেখা থাকে না, ১৮টার পর ধোঁকার শব্দ, ৩০টার পর সময় ফেরত ১ সেকেন্ড, ৫০টার পর শূন্য।',
     'pool' => static fn (string $level): int => count($index()['words']),
     'pool_kind' => 'word',
@@ -44,7 +44,11 @@ return [
             $take[$w] = $words[$w];
         }
         // a partner's word ends in a plain letter (no conjunct), so the letter to go on from is never in doubt
-        $plain = static fn (string $w): bool => ! preg_match('/\x{09CD}[^\x{09CD}]{1,2}[\x{09BE}-\x{09CC}\x{09D7}\x{0981}]*$/u', $w);
+        $plain = static function (string $w): bool {
+            $letters = \App\Support\WordGame::letters($w);
+
+            return ! str_contains((string) end($letters), "\u{09CD}");
+        };
         do {
             $starts = [];
             foreach ($take as $w => [$first]) {
