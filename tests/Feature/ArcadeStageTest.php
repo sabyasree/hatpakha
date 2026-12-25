@@ -118,7 +118,7 @@ class ArcadeStageTest extends TestCase
             $this->assertSame(array_column($one, 'score'), array_column(ArcadeScores::rankings()[$slug], 'score'), $slug);
         }
 
-        $page = $this->get('/khela/board/')->assertOk()->assertSee('খেলা ধরে সেরা');
+        $page = $this->get('/khela/board/')->assertOk()->assertSee('প্রতিটি খেলার সেরা');
         $page->assertSee('data-stage-game="shobdo"', false)->assertSee('data-stage-game="aam-kuro"', false);
         foreach (['লুকোনো নাম', 'বাদ পড়া', 'স্প্যাম নাম'] as $never) {
             $page->assertDontSee($never);

@@ -33,7 +33,8 @@ class ArcadeHubTest extends TestCase
     public function test_the_hub_runs_sign_chips_todays_games_own_row_then_one_row_a_shelf(): void
     {
         $html = $this->get('/khela/aaj/')->assertOk()->getContent();
-        $marks = ['class="hp-arc-hero"', 'data-arc-jump ', 'id="ajker-khela"', 'data-arc-dailies', 'data-arc-yours ', 'data-arc-starter', 'data-arc-today-box', 'data-arc-daily>'];
+        // D501: the sign and today's games stand together (side by side on a wide screen), then the chip row, pinned for the rest of the page
+        $marks = ['class="hp-kg-hero"', 'id="ajker-khela"', 'data-arc-dailies', 'data-arc-jump ', 'data-arc-yours ', 'id="notun"', 'data-arc-starter', 'data-arc-today-box', 'data-arc-daily>'];
         foreach (array_keys(Arcade::hubShelves()) as $group) {
             $marks[] = 'id="tak-'.$group.'"';
         }
@@ -46,7 +47,7 @@ class ArcadeHubTest extends TestCase
             $at = $pos;
         }
         // a chip for every shelf, in the page's own order, then every game and the search
-        $nav = substr($html, (int) strpos($html, 'data-arc-jump '), (int) strpos($html, 'id="ajker-khela"') - (int) strpos($html, 'data-arc-jump '));
+        $nav = substr($html, (int) strpos($html, 'data-arc-jump '), (int) strpos($html, 'data-arc-yours ') - (int) strpos($html, 'data-arc-jump '));
         foreach (array_keys(Arcade::hubShelves()) as $group) {
             $this->assertStringContainsString('href="#tak-'.$group.'"', $nav);
             $this->assertStringContainsString('>'.e(Arcade::HUB[$group][0]).'</a>', $nav);
@@ -55,13 +56,17 @@ class ArcadeHubTest extends TestCase
         $this->assertSame(array_keys(Arcade::GROUPS), array_keys(Arcade::shelves()), 'the registry\'s own order is as it was');
         $this->assertStringContainsString('class="is-all" data-arc-jump-to="all"', $nav);
         $this->assertStringContainsString('data-arc-find', $nav);
-        $css = (string) file_get_contents(resource_path('css/arcade.css'));
-        $this->assertStringContainsString('.hp-arc-jump { position: sticky; top: 0;', $css);
+        // the chip row is pinned under the site's small header (the page's script moves --kg-top with it) and is one line with faded edges
+        $css = (string) file_get_contents(resource_path('css/arcade-hub.css'));
+        $this->assertStringContainsString('.hp-kg-jump { position: sticky; top: var(--kg-top, 0px);', $css);
+        $this->assertStringContainsString("querySelector('[data-dnav-compact]')", $html);
+        $this->assertStringContainsString('.hp-kg-jump[data-more-left]::before, .hp-kg-jump[data-more-right]::after { opacity: 1; }', $css);
+        $this->assertStringContainsString('data-arc-jump-to="day"', $nav);
         // every shelf is one row with a way to all of it
         foreach (array_keys(Arcade::hubShelves()) as $group) {
             $shelf = substr($html, (int) strpos($html, 'id="tak-'.$group.'"'), 1400);
             $this->assertStringContainsString('data-arc-more="'.$group.'"', $shelf);
-            $this->assertStringContainsString('<div class="hp-arc-run is-slim">', $shelf);
+            $this->assertStringContainsString('<div class="hp-kg-run">', $shelf);
         }
         // the old strip of game chips is not repeated above the sign: the same games are the first block
         $this->assertStringNotContainsString('<ul class="-mx-5 mt-2 flex gap-2', $html);
@@ -71,7 +76,7 @@ class ArcadeHubTest extends TestCase
             $this->assertStringContainsString('<b>'.$name.'</b>', $block, $name.' is in today\'s games under its own name');
         }
         $this->assertGreaterThan($last, strpos($block, 'পত্রিকা-কুইজ'));
-        $this->assertSame(3, substr_count($block, 'hp-arc-old-star'), 'today\'s three are marked');
+        $this->assertSame(3, substr_count($block, 'class="hp-kg-old-star"'), 'today\'s three are marked');
         // the filters no longer hide the shelves (they stand above the list now)
         $this->assertStringNotContainsString('shelves.hidden', $html);
     }

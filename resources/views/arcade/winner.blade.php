@@ -12,8 +12,8 @@
     @push('head')
         @vite('resources/css/arcade.css')
     @endpush
-    <section class="mx-auto max-w-[640px] px-5 pb-12 pt-6" data-winner>
-        <p><a href="{{ Url::to('/khela/board') }}" class="inline-flex min-h-11 items-center gap-1 rounded-full border-2 border-navy bg-white px-4 font-bold"><span aria-hidden="true">←</span> সেরাদের মঞ্চ</a></p>
+    <section class="hp-kg-page hp-kg-winner pb-12 pt-6" data-winner>
+        <p><a href="{{ Url::to('/khela/board') }}" class="inline-flex min-h-11 items-center gap-1 rounded-full border-2 border-navy bg-white px-4 font-bold"><span aria-hidden="true">←</span> সেরাদের তালিকা</a></p>
         <p class="mt-3 font-hand text-2xl text-red">{{ $mine ? 'অভিনন্দন! এই পাতাটা আপনার' : 'বিজয়ীর পাতা' }}</p>
         <h1 class="sr-only">{{ $w['name'] }}: {{ $w['title'] }}</h1>
         <div class="hp-win-card" data-winner-card>

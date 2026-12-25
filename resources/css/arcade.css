@@ -1,3 +1,4 @@
+@import "./arcade-hub.css";
 /* D494: the খেলাঘর (arcade): the game page's shell, the result sheet, the cards and shelves of the hub, and a few
    building blocks every game shares (docs/ARCADE.md). Logo palette only; white text only on red or navy.
    Each game's own look lives in its own file (ctx.css), fetched with the game. */

@@ -341,3 +341,21 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 - **Small things:** Letter Fan's "Finish for today" asks once more; টাকা গোনো keeps one price per thing in a run;
   ঘড়ি মেলাও's minute buttons and drag carry the hour, reading and setting take turns; রঙের ধারা's easy level takes its
   kinds of rule by turns after two plain repeats, and its reason lines use the page's digits.
+
+## 13. The home after the UX reviews (D501): tiles, the page grid, the chip row
+
+- **Tiles.** Every ready game has a drawing: `public/images/arcade/tiles/{slug}.svg`, made by `node scripts/arcade-tiles.mjs`
+  (the drawings are in that file, one short function a game; run it after adding one, commit the files and
+  `resources/arcade/tiles.php`). Rules: logo palette only, the shelf's ground and pattern, thick navy outlines, one tilted
+  piece, readable at 64px, at most 1.4 KB, viewBox 180×120 with the picture in the middle 120 (a square tile crops the
+  sides). `node scripts/arcade-tiles.mjs --sheet 64 > sheet.html` prints a contact sheet. A game without a drawing falls
+  back to the old letter tile and `ArcadeTilesTest` fails.
+- **How a tile reaches the page.** `arcade.tile` draws `<svg class="hp-arc-art"><use data-href="…svg?v=…#t">`; a small
+  script (once a page) sets `href` when the tile comes near. `'inline' => true` puts the drawing in the page (the first
+  screen's daily games), `'eager' => true` fetches it at once. The address is root-relative on purpose: an outside
+  `<use>` must be the same site.
+- **CSS.** The hub, the board and the winner page use `resources/css/arcade-hub.css` (classes `hp-kg-*`), imported by the
+  first line of arcade.css. The page grid is the header's: `.hp-kg` / `.hp-kg-page`, 1320px with 20px at the sides.
+- **The chip row** (`[data-arc-jumpbar]`) is a direct child of `.hp-kg` so it stays pinned for the whole page; `--kg-top`
+  follows the site's small header (`[data-dnav-compact][data-shown]`). A new shelf gets its chip from `Arcade::HUB`.
+- **Menus.** `Doors::arcade()` names the খেলাঘর and its shelves for every menu; the খেলুন panel lists them.

@@ -9,7 +9,7 @@
     use App\Support\Bn;
 @endphp
 <section id="khela-dhore" class="scroll-mt-24" data-stage-games aria-labelledby="khela-dhore-h">
-    <h2 id="khela-dhore-h" class="mt-4 font-display text-2xl font-extrabold leading-tight">খেলা ধরে সেরা <span class="block text-base font-bold text-ink2">প্রতিটি খেলার নিজের তালিকা, রবিবার থেকে শনিবার</span></h2>
+    <h2 id="khela-dhore-h" class="mt-4 font-display text-2xl font-extrabold leading-tight">প্রতিটি খেলার সেরা <span class="block text-base font-bold text-ink2">প্রতিটি খেলার নিজের তালিকা, রবিবার থেকে শনিবার</span></h2>
     @if ($stage)
         <div class="hp-arc-filters" role="group" aria-label="কোন তাকের খেলা" data-stage-tabs hidden>
             @foreach ($stage as $stageGroup => $stageItems)
