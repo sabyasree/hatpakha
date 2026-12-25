@@ -8,7 +8,7 @@
    lines are the same in every game of the দু'জনে shelf: the two name chips with the running tally, the choice
    "with the computer / two players", a new-game button, arrow keys over the board, and the end of a game. ---- */
 const KIT_CSS = `
-.dv { display: grid; gap: .55rem; max-width: 26rem; margin-inline: auto; }
+.dv { display: grid; gap: .5rem; max-width: 26rem; margin-inline: auto; }
 .dv-who { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
 .dv-chip { display: flex; align-items: center; gap: .4rem; min-width: 0; border: 2px solid rgba(255,255,255,.28); border-radius: .9rem; padding: .3rem .5rem; line-height: 1.2; transition: transform .15s; }
 .dv-who.is-many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
@@ -31,6 +31,7 @@ const KIT_CSS = `
 .dv-body button { -webkit-tap-highlight-color: transparent; }
 .dv-pop { animation: hp-arc-pop .28s ease-out; }
 .dv-shake { animation: hp-arc-shake .25s; }
+@media (max-width: 359px) { .dv-chip { gap: .25rem; padding: .25rem .3rem; } .dv-chip b { font-size: .8rem; } .dv-chip small { font-size: .72rem; } .dv-chip em { font-size: 1.1rem; } .dv-pc { width: 1.15rem; height: 1.15rem; } .dv-opts .hp-arc-k, .dv-foot .hp-arc-k { padding: 0 .55rem; font-size: .88rem; } }
 @media (prefers-reduced-motion: reduce) { .dv * { animation: none !important; transition: none !important; } }
 `;
 const versus = (stage, ctx, o) => {
@@ -131,19 +132,19 @@ hpArcade.mount('pashar-dour', {
         return versus(stage, ctx, {
             many: true,
             css: `
-.pd-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.pd-track div { position: relative; display: flex; aspect-ratio: 1; min-width: 0; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 1px; border-radius: .5rem; background: rgba(255,255,255,.12); }
+.pd-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.pd-track div { position: relative; display: flex; height: 2.15rem; min-width: 0; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 1px; border-radius: .5rem; background: rgba(255,255,255,.12); }
 .pd-track small { position: absolute; left: 4px; top: 1px; font-size: .68rem; font-weight: 700; color: rgba(255,255,255,.8); }
 .pd-track u { position: absolute; right: 3px; bottom: 0; font-size: .68rem; font-weight: 800; text-decoration: none; }
 .pd-track .is-w { background: var(--color-sky-light); } .pd-track .is-w small, .pd-track .is-w u { color: var(--color-navy); }
 .pd-track .is-m { background: var(--color-peach-deep); } .pd-track .is-m small, .pd-track .is-m u { color: var(--color-navy); }
 .pd-track .is-home { background: var(--color-red); box-shadow: inset 0 0 0 2px #fff; } .pd-track .is-home small { position: static; font-size: .95rem; color: #fff; }
 .pd-track .is-aim { box-shadow: inset 0 0 0 3px #fff; }
-.pd-t { width: 1.15rem; height: 1.15rem; border-width: 2px; }
+.pd-t { width: 1.1rem; height: 1.1rem; border-width: 2px; }
 .pd-t.is-me { animation: hp-arc-pop .25s ease-out; }
-.pd-start { display: flex; min-height: 1.6rem; align-items: center; justify-content: center; gap: .3rem; margin-top: .35rem; font-size: .85rem; color: var(--color-peach-light); }
-.pd-dice { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .4rem; }
-.pd-die { display: flex; min-height: 68px; align-items: center; justify-content: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1rem; background: var(--color-paper); padding: .25rem .4rem; color: var(--color-navy); box-shadow: 2px 2px 0 rgba(0,0,0,.45); text-align: start; }
+.pd-start { display: flex; min-height: 1.4rem; align-items: center; justify-content: center; gap: .3rem; margin-top: .2rem; font-size: .85rem; color: var(--color-peach-light); }
+.pd-dice { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .25rem; }
+.pd-die { display: flex; min-height: 62px; align-items: center; justify-content: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1rem; background: var(--color-paper); padding: .25rem .4rem; color: var(--color-navy); box-shadow: 2px 2px 0 rgba(0,0,0,.45); text-align: start; }
 .pd-die[disabled] { opacity: .55; box-shadow: none; }
 .pd-die:active:not([disabled]) { transform: translateY(1px); }
 .pd-die i { display: grid; flex: none; width: 2.6rem; height: 2.6rem; grid-template: repeat(3, 1fr) / repeat(3, 1fr); border: 2px solid var(--color-navy); border-radius: .5rem; background: #fff; padding: 3px; }
@@ -151,7 +152,7 @@ hpArcade.mount('pashar-dour', {
 .pd-die i b.on { background: var(--color-red); }
 .pd-die span { font-size: .85rem; font-weight: 700; line-height: 1.25; }
 .pd-die.is-roll i { animation: hp-arc-shake .2s linear infinite; }
-.pd-roll { width: 100%; min-height: 56px; margin-top: .4rem; font-family: var(--font-sans); font-size: 1.15rem; }
+.pd-roll { width: 100%; min-height: 52px; margin-top: .35rem; font-family: var(--font-sans); font-size: 1.15rem; }
 `,
             play(v) {
                 const { el } = v, d = ctx.digits, rnd = ctx.random();

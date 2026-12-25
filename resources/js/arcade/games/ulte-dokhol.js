@@ -9,7 +9,7 @@
    lines are the same in every game of the দু'জনে shelf: the two name chips with the running tally, the choice
    "with the computer / two players", a new-game button, arrow keys over the board, and the end of a game. ---- */
 const KIT_CSS = `
-.dv { display: grid; gap: .55rem; max-width: 26rem; margin-inline: auto; }
+.dv { display: grid; gap: .5rem; max-width: 26rem; margin-inline: auto; }
 .dv-who { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
 .dv-chip { display: flex; align-items: center; gap: .4rem; min-width: 0; border: 2px solid rgba(255,255,255,.28); border-radius: .9rem; padding: .3rem .5rem; line-height: 1.2; transition: transform .15s; }
 .dv-who.is-many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
@@ -32,6 +32,7 @@ const KIT_CSS = `
 .dv-body button { -webkit-tap-highlight-color: transparent; }
 .dv-pop { animation: hp-arc-pop .28s ease-out; }
 .dv-shake { animation: hp-arc-shake .25s; }
+@media (max-width: 359px) { .dv-chip { gap: .25rem; padding: .25rem .3rem; } .dv-chip b { font-size: .8rem; } .dv-chip small { font-size: .72rem; } .dv-chip em { font-size: 1.1rem; } .dv-pc { width: 1.15rem; height: 1.15rem; } .dv-opts .hp-arc-k, .dv-foot .hp-arc-k { padding: 0 .55rem; font-size: .88rem; } }
 @media (prefers-reduced-motion: reduce) { .dv * { animation: none !important; transition: none !important; } }
 `;
 const versus = (stage, ctx, o) => {
@@ -130,7 +131,7 @@ const versus = (stage, ctx, o) => {
    The first moves are searched a few milliseconds at a time between frames, so the page never hangs.
    G.moves(s) → the legal moves of the side to move (s.t: 0 or 1; never empty while the game goes on),
    G.play(s, m) → the next position, G.end(s) → null while it goes on, else the result for side 0 (±1e6, 0 a draw),
-   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move }. ---- */
+   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move, blind: chance of a move made without looking }. ---- */
 const think = (G, s, lv, later, done) => {
     const moves = G.moves(s), sign = s.t ? -1 : 1, t0 = performance.now(), stop = t0 + (lv.ms || 400);
     let n = 0;
@@ -148,10 +149,13 @@ const think = (G, s, lv, later, done) => {
         best = best || order;
         const top = best[0].v;
         let from = best.filter((x) => x.v === top);
-        // a loose move now and then at the lower levels: never when a win is in hand, never one that loses at once
-        if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
+        // সহজ plays some moves without looking at all (lv.blind): it may miss its own win or leave yours open, so a
+        // beginner can see the slip and use it. A loose move (lv.slip) is milder: never when a win is in hand, never
+        // one that loses at once.
+        if (lv.blind && Math.random() < lv.blind) from = best;
+        else if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
         const m = from[Math.floor(Math.random() * from.length)].m;
-        later(() => done(m), Math.max(0, 450 - (performance.now() - t0)));
+        later(() => done(m), Math.max(0, (lv.wait ?? 450) - (performance.now() - t0)));
     };
     const step = () => {
         const t1 = performance.now();
@@ -167,21 +171,55 @@ const think = (G, s, lv, later, done) => {
         } catch (e) { if (e !== 0) throw e; return pick(); }
         later(step, 0);
     };
-    if (moves.length < 2) return later(() => done(moves[0]), 450);
+    if (moves.length < 2) return later(() => done(moves[0]), lv.wait ?? 450);
     later(step, 0);
 };
 
 
+/* the rules, apart from the page (a test plays them) */
+const ulteDokholRules = () => {
+    const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+    const flips = (b, i, me) => {
+        if (b[i] >= 0) return [];
+        const out = [], r = i >> 3, c = i & 7;
+        for (const [dr, dc] of DIRS) {
+            let rr = r + dr, cc = c + dc, n = 0;
+            while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === 1 - me) { rr += dr; cc += dc; n++; }
+            if (n && rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === me) for (let k = 1; k <= n; k++) out.push((r + dr * k) * 8 + c + dc * k);
+        }
+        return out;
+    };
+    const can = (b, me) => { const out = []; for (let i = 0; i < 64; i++) if (b[i] < 0 && flips(b, i, me).length) out.push(i); return out; };
+    const Q = [120, -20, 20, 5], Q2 = [-20, -40, -5, -5], Q3 = [20, -5, 15, 3], Q4 = [5, -5, 3, 3];
+    const WT = [...Array(64).keys()].map((i) => { const r = Math.min(i >> 3, 7 - (i >> 3)), c = Math.min(i & 7, 7 - (i & 7)); return [Q, Q2, Q3, Q4][r][c]; });
+    const tally = (b) => { let a = 0, z = 0; for (let i = 0; i < 64; i++) { if (b[i] === 0) a++; else if (b[i] === 1) z++; } return [a, z]; };
+    const G = {
+        moves: (s) => { if (s.m) return s.m; const m = can(s.b, s.t).sort((x, y) => WT[y] - WT[x]); return (s.m = m.length ? m : [-1]); },
+        play: (s, i) => { if (i < 0) return { b: s.b, t: 1 - s.t, p: s.p + 1 }; const b = s.b.slice(); for (const k of flips(b, i, s.t)) b[k] = s.t; b[i] = s.t; return { b, t: 1 - s.t, p: 0 }; },
+        end: (s) => { if (s.p < 2) return null; const [a, z] = tally(s.b); return a > z ? 1e6 + a - z : a < z ? -1e6 + a - z : 0; },
+        val: (s) => { let x = 0, n = 0; for (let i = 0; i < 64; i++) { const q = s.b[i]; if (q < 0) continue; n++; x += q ? -WT[i] : WT[i]; } if (n > 54) { const [a, z] = tally(s.b); x += (a - z) * 12; } return x + (can(s.b, 0).length - can(s.b, 1).length) * 6; },
+    };
+    G.greedy = { ...G, val: (s) => { const [a, z] = tally(s.b); return a - z; } };
+    G.start = (t) => { const b = new Int8Array(64).fill(-1); b[27] = 1; b[36] = 1; b[28] = 0; b[35] = 0; return { b, t, p: 0 }; };
+    return { flips, can, tally, G };
+};
+/* সহজ does not look ahead: most of its moves are any legal square, the rest the square that turns the most over
+   (no thought for corners or edges), so a beginner who takes the corners wins. */
+const ULTE_LV = { sohoj: { d: 1, blind: .7, greedy: 1 }, majhari: { d: 2, slip: .12 }, kothin: { d: 5, ms: 900 } };
+
 hpArcade.mount('ulte-dokhol', {
+    lab: { rules: () => ulteDokholRules().G, levels: ULTE_LV, think },
     init(stage, ctx) {
         return versus(stage, ctx, {
             css: `
-.ud { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-inline: -.55rem; border: 3px solid var(--color-peach); border-radius: .8rem; background: var(--color-peach); overflow: hidden; }
+.ud { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; margin-inline: -1.05rem; border: 2px solid var(--color-peach); border-radius: .8rem; background: var(--color-peach); overflow: hidden; }
 .ud button { position: relative; aspect-ratio: 1; min-width: 0; background: var(--color-sky-night); }
 .ud button::before { content: ''; position: absolute; inset: 10%; border-radius: 99px; }
 .ud button.is-0::before { background: var(--color-red); border: 2px solid #fff; }
 .ud button.is-1::before { background: radial-gradient(circle, var(--color-navy) 0 26%, var(--color-peach) 29%); border: 2px solid #fff; }
-.ud button.is-ok::before { inset: 30%; border: 2px dashed var(--color-peach); background: rgba(255,255,255,.12); }
+.ud button { font: 800 .8rem var(--font-sans); color: #fff; }
+.ud button.is-ok::before { inset: 22%; border: 2px dashed var(--color-peach); background: rgba(255,255,255,.12); z-index: -1; }
+.ud button { z-index: 0; }
 .ud button.is-flip::before { animation: ud-flip .36s ease-in-out both; animation-delay: var(--w, 0ms); }
 .ud button.is-last::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 9px; background: #fff; }
 .ud button.is-1.is-last::after { background: var(--color-red); }
@@ -191,36 +229,16 @@ hpArcade.mount('ulte-dokhol', {
             play(v) {
                 const { el } = v, d = ctx.digits;
                 v.pair('লাল', 'dv-a', 'সোনালি', 'dv-b');
-                const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
-                const flips = (b, i, me) => {
-                    if (b[i] >= 0) return [];
-                    const out = [], r = i >> 3, c = i & 7;
-                    for (const [dr, dc] of DIRS) {
-                        let rr = r + dr, cc = c + dc, n = 0;
-                        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === 1 - me) { rr += dr; cc += dc; n++; }
-                        if (n && rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === me) for (let k = 1; k <= n; k++) out.push((r + dr * k) * 8 + c + dc * k);
-                    }
-                    return out;
-                };
-                const can = (b, me) => { const out = []; for (let i = 0; i < 64; i++) if (b[i] < 0 && flips(b, i, me).length) out.push(i); return out; };
-                const Q = [120, -20, 20, 5], Q2 = [-20, -40, -5, -5], Q3 = [20, -5, 15, 3], Q4 = [5, -5, 3, 3];
-                const WT = [...Array(64).keys()].map((i) => { const r = Math.min(i >> 3, 7 - (i >> 3)), c = Math.min(i & 7, 7 - (i & 7)); return [Q, Q2, Q3, Q4][r][c]; });
-                const tally = (b) => { let a = 0, z = 0; for (let i = 0; i < 64; i++) { if (b[i] === 0) a++; else if (b[i] === 1) z++; } return [a, z]; };
-                const G = {
-                    moves: (s) => { if (s.m) return s.m; const m = can(s.b, s.t).sort((x, y) => WT[y] - WT[x]); return (s.m = m.length ? m : [-1]); },
-                    play: (s, i) => { if (i < 0) return { b: s.b, t: 1 - s.t, p: s.p + 1 }; const b = s.b.slice(); for (const k of flips(b, i, s.t)) b[k] = s.t; b[i] = s.t; return { b, t: 1 - s.t, p: 0 }; },
-                    end: (s) => { if (s.p < 2) return null; const [a, z] = tally(s.b); return a > z ? 1e6 + a - z : a < z ? -1e6 + a - z : 0; },
-                    val: (s) => { let x = 0, n = 0; for (let i = 0; i < 64; i++) { const q = s.b[i]; if (q < 0) continue; n++; x += q ? -WT[i] : WT[i]; } if (n > 54) { const [a, z] = tally(s.b); x += (a - z) * 12; } return x + (can(s.b, 0).length - can(s.b, 1).length) * 6; },
-                };
-                const b0 = new Int8Array(64).fill(-1); b0[27] = 1; b0[36] = 1; b0[28] = 0; b0[35] = 0;
-                let s = { b: b0, t: v.first(), p: 0 }, busy = false, over = false, last = -1;
+                const { flips, can, tally, G } = ulteDokholRules();
+                let s = G.start(v.first()), busy = false, over = false, last = -1;
                 const cells = [...Array(64).keys()].map((i) => el('button', { type: 'button', onclick: () => tap(i) }));
                 v.body.append(el('div', { class: 'ud' }, cells));
-                const NAME = ['লাল', 'সোনালি'];
+                const NAME = ['লাল', 'সোনালি'], tips = ctx.level === 'sohoj';      // সহজ: each marked square says how many it would turn over
                 const paint = () => {
                     const ok = over || busy ? [] : can(s.b, s.t), [a, z] = tally(s.b);
                     cells.forEach((c, i) => {
                         c.classList.toggle('is-0', s.b[i] === 0); c.classList.toggle('is-1', s.b[i] === 1); c.classList.toggle('is-ok', ok.includes(i)); c.classList.toggle('is-last', i === last);
+                        c.textContent = tips && ok.includes(i) ? d(flips(s.b, i, s.t).length) : '';
                         c.setAttribute('aria-label', 'সারি ' + d((i >> 3) + 1) + ', ঘর ' + d((i & 7) + 1) + ': ' + (s.b[i] < 0 ? (ok.includes(i) ? 'ফাঁকা, বসানো যায়' : 'ফাঁকা') : NAME[s.b[i]]));
                     });
                     v.count(0, d(a) + 'টা কড়ি'); v.count(1, d(z) + 'টা কড়ি');
@@ -254,8 +272,8 @@ hpArcade.mount('ulte-dokhol', {
                     paint();
                     if (busy) {
                         const empty = 64 - tally(s.b)[0] - tally(s.b)[1];
-                        const lv = { sohoj: { d: 1, slip: .3 }, majhari: { d: 3, slip: .04 }, kothin: empty <= 10 ? { d: empty + 2, ms: 1200 } : { d: 5, ms: 900 } }[ctx.level];
-                        think(G, s, { ms: 400, ...lv }, v.later, (m) => { busy = false; put(m); });
+                        const lv = ctx.level === 'kothin' && empty <= 10 ? { d: empty + 2, ms: 1200 } : ULTE_LV[ctx.level];
+                        think(lv.greedy ? G.greedy : G, s, { ms: 400, ...lv }, v.later, (m) => { busy = false; put(m); });
                     }
                 };
                 const tap = (i) => {

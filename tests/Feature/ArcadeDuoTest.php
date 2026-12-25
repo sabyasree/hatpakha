@@ -117,4 +117,57 @@ class ArcadeDuoTest extends TestCase
             $this->assertStringContainsString('ছাগল', implode(' ', $ready['baghbondi']['how']));
         }
     }
+
+    /**
+     * The play-test's faults, each checked on the game's own rules (the same code the page plays with), by the
+     * stand-in page of ArcadeKidsTest::play().
+     */
+    public function test_the_play_test_faults_stay_fixed(): void
+    {
+        $got = ArcadeKidsTest::play($this, 'duo');
+        $this->assertSame([], $got['bad'], 'a text that reads null/undefined, or a rule that does not hold');
+        $this->assertCount(8, $got['games']);
+        foreach ($got['games'] as $slug => $played) {
+            $this->assertGreaterThan(0, $played, $slug.': games played to the end by tapping');
+        }
+        $out = $got['out'];
+
+        // the easy computer loses often to a beginner (was: a beginner won 1 game in 6 at কাটাকুটি; উল্টে দখল and
+        // চার সারি were as strong), and is still not a walkover. [won, level, lost] in hundredths, longest game in moves
+        foreach ($out['easy'] as $name => [$won, $level, $lost, $longest]) {
+            $this->assertGreaterThanOrEqual(30, $won, $name.': a beginner wins at least three games in ten on সহজ');
+            $this->assertGreaterThan(0, $lost, $name.': the easy computer still wins some');
+        }
+        $this->assertSame(0, $out['hard3'][0], 'কঠিন on the 3×3 board is never beaten');
+
+        // ষোলো গুটি: 1 piece against 12 was called "সমান সমান". At the end of the moves the side with more pieces wins.
+        foreach ($out['sholo'] as $i => $b) {
+            $this->assertSame([[37, 80, [16, 16]], [25, 50, [12, 12]]][$i], [$b['points'], $b['cap'], $b['start']]);
+            $this->assertSame([-1, 1, 0, null, -1], [$b['oneVsTwelve'], $b['twelveVsOne'], $b['equal'], $b['before'], $b['none']]);
+        }
+        $this->assertLessThanOrEqual(80, $out['easy']['sholo-guti 16'][3], 'a game is over in 40 moves each');
+        $this->assertLessThanOrEqual(50, $out['easy']['sholo-guti 12'][3]);
+        $how = implode(' ', (require database_path('arcade/sholo-guti.php'))['how']);
+        $this->assertStringContainsString('চল্লিশটা করে চাল', $how);
+        $this->assertStringContainsString('যার গুটি বেশি, সে জেতে', $how);
+
+        // গুটি কাটাকাটি: 25 quiet moves each end the game for the side with more pieces
+        $this->assertSame(['quiet' => 50, 'more' => 1, 'equal' => 0, 'before' => null], $out['guti']);
+        $this->assertStringContainsString('কাটা বাধ্যতামূলক', (require database_path('arcade/guti-katakati.php'))['how'][0], 'the forced capture is the first thing the page says');
+
+        // কাটাকুটি: the third board keeps three marks a side; the 5×5 rows cannot be squeezed (they were 35px)
+        $this->assertSame(['most' => 3, 'cap' => 40], $out['three']);
+        $js = file_get_contents(resource_path('js/arcade/games/katakuti.js'));
+        $this->assertStringContainsString("grid-template-rows: repeat(' + N + ', 1fr)", $js);
+
+        // কে আগে: several rule cards a level (was: always +1 +2 +3 to a target), each with a fair target for either opener
+        $this->assertSame(['sohoj' => 4, 'majhari' => 6, 'kothin' => 7], $out['cards']);
+
+        // ঘর দখল: a touch on a drawn line does nothing (-2); beside a free line it draws that one; far away, nothing
+        $this->assertSame(0, $out['line']['free']);
+        $this->assertSame(-2, $out['line']['onDrawn']);
+        $this->assertSame(-2, $out['line']['nearDrawn']);
+        $this->assertGreaterThan(0, $out['line']['besideFree']);
+        $this->assertSame(-1, $out['line']['nowhere']);
+    }
 }

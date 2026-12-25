@@ -1,12 +1,14 @@
 /* D494: কাটাকুটি (noughts and crosses). Two players on one phone, or against the computer at three strengths.
-   Two boards: the classic three by three (three in a row), and five by five where FOUR in a row win, which is
-   a much longer fight. The computer searches the game tree (minimax): at কঠিন it never loses the small board. */
+   Three boards: the classic three by three (three in a row); "তিন গুটি", the same board where each side keeps only
+   three marks (placing a fourth takes your oldest one off), so a game is never level; and five by five where
+   FOUR in a row win. The computer searches the game tree (minimax): at কঠিন it never loses the classic board;
+   at সহজ it makes about half its moves without looking, so its slips can be seen and used. */
 
 /* ---- the two-player kit. A game file may not share a module with another (each is its own small chunk), so these
    lines are the same in every game of the দু'জনে shelf: the two name chips with the running tally, the choice
    "with the computer / two players", a new-game button, arrow keys over the board, and the end of a game. ---- */
 const KIT_CSS = `
-.dv { display: grid; gap: .55rem; max-width: 26rem; margin-inline: auto; }
+.dv { display: grid; gap: .5rem; max-width: 26rem; margin-inline: auto; }
 .dv-who { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; }
 .dv-chip { display: flex; align-items: center; gap: .4rem; min-width: 0; border: 2px solid rgba(255,255,255,.28); border-radius: .9rem; padding: .3rem .5rem; line-height: 1.2; transition: transform .15s; }
 .dv-who.is-many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
@@ -29,6 +31,7 @@ const KIT_CSS = `
 .dv-body button { -webkit-tap-highlight-color: transparent; }
 .dv-pop { animation: hp-arc-pop .28s ease-out; }
 .dv-shake { animation: hp-arc-shake .25s; }
+@media (max-width: 359px) { .dv-chip { gap: .25rem; padding: .25rem .3rem; } .dv-chip b { font-size: .8rem; } .dv-chip small { font-size: .72rem; } .dv-chip em { font-size: 1.1rem; } .dv-pc { width: 1.15rem; height: 1.15rem; } .dv-opts .hp-arc-k, .dv-foot .hp-arc-k { padding: 0 .55rem; font-size: .88rem; } }
 @media (prefers-reduced-motion: reduce) { .dv * { animation: none !important; transition: none !important; } }
 `;
 const versus = (stage, ctx, o) => {
@@ -127,7 +130,7 @@ const versus = (stage, ctx, o) => {
    The first moves are searched a few milliseconds at a time between frames, so the page never hangs.
    G.moves(s) → the legal moves of the side to move (s.t: 0 or 1; never empty while the game goes on),
    G.play(s, m) → the next position, G.end(s) → null while it goes on, else the result for side 0 (±1e6, 0 a draw),
-   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move }. ---- */
+   G.val(s) → how good the position looks for side 0. lv: { d: plies, ms: time allowed, slip: chance of a loose move, blind: chance of a move made without looking }. ---- */
 const think = (G, s, lv, later, done) => {
     const moves = G.moves(s), sign = s.t ? -1 : 1, t0 = performance.now(), stop = t0 + (lv.ms || 400);
     let n = 0;
@@ -145,10 +148,13 @@ const think = (G, s, lv, later, done) => {
         best = best || order;
         const top = best[0].v;
         let from = best.filter((x) => x.v === top);
-        // a loose move now and then at the lower levels: never when a win is in hand, never one that loses at once
-        if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
+        // সহজ plays some moves without looking at all (lv.blind): it may miss its own win or leave yours open, so a
+        // beginner can see the slip and use it. A loose move (lv.slip) is milder: never when a win is in hand, never
+        // one that loses at once.
+        if (lv.blind && Math.random() < lv.blind) from = best;
+        else if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
         const m = from[Math.floor(Math.random() * from.length)].m;
-        later(() => done(m), Math.max(0, 450 - (performance.now() - t0)));
+        later(() => done(m), Math.max(0, (lv.wait ?? 450) - (performance.now() - t0)));
     };
     const step = () => {
         const t1 = performance.now();
@@ -164,83 +170,110 @@ const think = (G, s, lv, later, done) => {
         } catch (e) { if (e !== 0) throw e; return pick(); }
         later(step, 0);
     };
-    if (moves.length < 2) return later(() => done(moves[0]), 450);
+    if (moves.length < 2) return later(() => done(moves[0]), lv.wait ?? 450);
     later(step, 0);
 };
 
 
+/* the rules, apart from the page (a test plays them): n × n, k in a row; `three` = only three marks a side */
+const katakutiRules = (N, K, three) => {
+    const lines = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        const er = r + dr * (K - 1), ec = c + dc * (K - 1);
+        if (er < N && ec >= 0 && ec < N) lines.push([...Array(K).keys()].map((k) => (r + dr * k) * N + c + dc * k));
+    }
+    const W = [0, 1, 7, 45, 0], CAP = 40;
+    const wonBy = (b) => { for (const l of lines) { const a = b[l[0]]; if (a >= 0 && l.every((i) => b[i] === a)) return l; } return null; };
+    return {
+        N, K, three, lines, wonBy, CAP,
+        start: (t) => ({ b: Array(N * N).fill(-1), t, n: 0, q: [[], []] }),
+        moves: (s) => {
+            const out = [];
+            for (let i = 0; i < N * N; i++) {
+                if (s.b[i] >= 0) continue;
+                if (N === 3) { out.push(i); continue; }
+                // on the big board: only cells beside a mark are worth a thought
+                const r = (i / N) | 0, c = i % N;
+                let near = false;
+                for (let dr = -1; dr <= 1 && !near; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < N && cc >= 0 && cc < N && s.b[rr * N + cc] >= 0) { near = true; break; } }
+                if (near) out.push(i);
+            }
+            return out.length ? out : [(N * N) >> 1];
+        },
+        /* the mark that leaves the board when the side to move places its next one (-1: none) */
+        goes: (s) => (three && s.q[s.t].length === 3 ? s.q[s.t][0] : -1),
+        play: (s, m) => {
+            const b = s.b.slice(), q = [s.q[0], s.q[1]];
+            if (three) { const mine = q[s.t].slice(); if (mine.length === 3) b[mine.shift()] = -1; mine.push(m); q[s.t] = mine; }
+            b[m] = s.t;
+            return { b, t: 1 - s.t, n: s.n + 1, q };
+        },
+        end: (s) => { const l = wonBy(s.b); return l ? (s.b[l[0]] ? -1e6 : 1e6) : s.n === (three ? CAP : N * N) ? 0 : null; },
+        val: (s) => { let x = 0; for (const l of lines) { let a = 0, b = 0; for (const i of l) { if (s.b[i] === 0) a++; else if (s.b[i] === 1) b++; } if (!b) x += W[a]; else if (!a) x -= W[b]; } return x; },
+    };
+};
+const KATAKUTI_LV = {
+    3: { sohoj: { d: 1, blind: .65 }, majhari: { d: 2, slip: .3, blind: .15 }, kothin: { d: 9 } },
+    m: { sohoj: { d: 1, blind: .45 }, majhari: { d: 2, slip: .25 }, kothin: { d: 8, ms: 600 } },
+    5: { sohoj: { d: 1, blind: .7 }, majhari: { d: 2, slip: .2 }, kothin: { d: 7, ms: 700 } },
+};
+
 hpArcade.mount('katakuti', {
+    lab: { rules: katakutiRules, levels: KATAKUTI_LV, think },
     init(stage, ctx) {
         return versus(stage, ctx, {
             css: `
 .kk { display: grid; gap: 6px; margin-inline: auto; width: min(100%, 21rem); aspect-ratio: 1; border-radius: 1rem; background: var(--color-peach); padding: 6px; }
-.kk button { position: relative; display: flex; min-width: 0; align-items: center; justify-content: center; border-radius: .6rem; background: var(--color-paper); color: var(--color-navy); }
+.kk button { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: .6rem; background: var(--color-paper); color: var(--color-navy); }
 .kk button:focus-visible { outline: 3px solid var(--color-sky-light); outline-offset: -3px; }
-.kk svg { width: 68%; height: 68%; fill: none; stroke-width: 13; stroke-linecap: round; }
+.kk svg { position: absolute; inset: 16%; width: 68%; height: 68%; fill: none; stroke-width: 13; stroke-linecap: round; }
 .kk .is-x svg, .kk-x svg { stroke: var(--color-red); }
 .kk .is-o svg, .kk-o svg { stroke: var(--color-sky-deep); }
 .kk .is-win { background: var(--color-navy); box-shadow: inset 0 0 0 3px var(--color-peach); }
 .kk .is-win svg { stroke: #fff; }
+.kk .is-old svg { opacity: .35; stroke-dasharray: 9 20; }
+.kk .is-old::before { content: ''; position: absolute; inset: 5px; border: 2px dashed var(--color-navy); border-radius: .45rem; opacity: .5; }
 .kk .is-last::after { content: ''; position: absolute; right: 9%; top: 9%; width: 7px; height: 7px; border-radius: 9px; background: var(--color-navy); }
 .dv-pc.kk-x, .dv-pc.kk-o { background: var(--color-paper); border-color: var(--color-peach); }
 .dv-pc svg { width: 70%; height: 70%; fill: none; stroke-width: 16; stroke-linecap: round; }
+.kk-x svg, .kk-o svg { position: static; }
 `,
             play(v) {
-                const { el } = v;
-                const N = v.opt('s', [[3, ctx.digits('3×3')], [5, ctx.digits('5×5')]], 3, 'ছকের মাপ'), K = N === 3 ? 3 : 4;
+                const { el } = v, d = ctx.digits;
+                const size = v.opt('s', [[3, d('3×3')], ['m', 'তিন গুটি'], [5, d('5×5')]], 3, 'ছকের মাপ');
+                const three = size === 'm', N = size === 5 ? 5 : 3, K = N === 3 ? 3 : 4;
+                const G = katakutiRules(N, K, three);
                 const mark = (side) => { const s = el('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }); s.append(side ? el('circle', { svg: 1, cx: 50, cy: 50, r: 36 }) : el('path', { svg: 1, d: 'M16 16 84 84M84 16 16 84' })); return s; };
                 v.pair('কাটা', 'kk-x', 'গোল্লা', 'kk-o');
                 v.body.parentNode.querySelectorAll('.dv-pc').forEach((n, i) => n.append(mark(i)));
-                // every run of K cells in a line
-                const lines = [];
-                for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-                    const er = r + dr * (K - 1), ec = c + dc * (K - 1);
-                    if (er < N && ec >= 0 && ec < N) lines.push([...Array(K).keys()].map((k) => (r + dr * k) * N + c + dc * k));
-                }
-                const W = [0, 1, 7, 45, 0];
-                const wonBy = (b) => { for (const l of lines) { const a = b[l[0]]; if (a >= 0 && l.every((i) => b[i] === a)) return l; } return null; };
-                const G = {
-                    moves: (s) => {
-                        const out = [];
-                        for (let i = 0; i < N * N; i++) {
-                            if (s.b[i] >= 0) continue;
-                            if (N === 3) { out.push(i); continue; }
-                            // on the big board: only cells beside a mark are worth a thought
-                            const r = (i / N) | 0, c = i % N;
-                            let near = false;
-                            for (let dr = -1; dr <= 1 && !near; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < N && cc >= 0 && cc < N && s.b[rr * N + cc] >= 0) { near = true; break; } }
-                            if (near) out.push(i);
-                        }
-                        return out.length ? out : [(N * N) >> 1];
-                    },
-                    play: (s, m) => { const b = s.b.slice(); b[m] = s.t; return { b, t: 1 - s.t, n: s.n + 1 }; },
-                    end: (s) => { const l = wonBy(s.b); return l ? (s.b[l[0]] ? -1e6 : 1e6) : s.n === N * N ? 0 : null; },
-                    val: (s) => { let x = 0; for (const l of lines) { let a = 0, b = 0; for (const i of l) { if (s.b[i] === 0) a++; else if (s.b[i] === 1) b++; } if (!b) x += W[a]; else if (!a) x -= W[b]; } return x; },
-                };
-                const LV = N === 3
-                    ? { sohoj: { d: 2, slip: .4 }, majhari: { d: 4, slip: .12 }, kothin: { d: 9 } }
-                    : { sohoj: { d: 2, slip: .3 }, majhari: { d: 3, slip: .04 }, kothin: { d: 7, ms: 700 } };
-                let s = { b: Array(N * N).fill(-1), t: v.first(), n: 0 }, busy = false, over = false;
-                const cells = s.b.map((_, i) => el('button', { type: 'button', 'aria-label': 'ঘর ' + ctx.digits(((i / N) | 0) + 1) + ', ' + ctx.digits(i % N + 1) + ': ফাঁকা', onclick: () => tap(i) }));
-                const board = el('div', { class: 'kk', style: 'grid-template-columns: repeat(' + N + ', 1fr)' }, cells);
+                let s = G.start(v.first()), busy = false, over = false;
+                const where = (i) => 'ঘর ' + d(((i / N) | 0) + 1) + ', ' + d(i % N + 1) + ': ';
+                const cells = s.b.map((_, i) => el('button', { type: 'button', 'aria-label': where(i) + 'ফাঁকা', onclick: () => tap(i) }));
+                const board = el('div', { class: 'kk', style: 'grid-template-columns: repeat(' + N + ', 1fr); grid-template-rows: repeat(' + N + ', 1fr)' }, cells);
                 v.body.append(board);
+                if (ctx.test) board.hp = { G, get s() { return s; } };
+                /* in তিন গুটি the mark that will leave next is drawn faint, so nobody is surprised */
+                const old = () => { const g = over ? -1 : G.goes(s); cells.forEach((c, i) => c.classList.toggle('is-old', i === g)); };
                 const put = (i) => {
-                    const side = s.t;
+                    const side = s.t, gone = G.goes(s);
                     s = G.play(s, i);
                     cells.forEach((c) => c.classList.remove('is-last'));
+                    if (gone >= 0) { cells[gone].replaceChildren(); cells[gone].classList.remove('is-x', 'is-o', 'dv-pop'); cells[gone].setAttribute('aria-label', where(gone) + 'ফাঁকা'); }
                     cells[i].append(mark(side));
                     cells[i].classList.add(side ? 'is-o' : 'is-x', 'dv-pop', 'is-last');
-                    cells[i].setAttribute('aria-label', 'ঘর ' + ctx.digits(((i / N) | 0) + 1) + ', ' + ctx.digits(i % N + 1) + ': ' + (side ? 'গোল্লা' : 'কাটা'));
+                    cells[i].setAttribute('aria-label', where(i) + (side ? 'গোল্লা' : 'কাটা'));
                     ctx.sound(side ? 'tick' : 'tap'); ctx.haptic(10);
-                    const l = wonBy(s.b);
-                    if (l) { over = true; l.forEach((k) => cells[k].classList.add('is-win')); return v.end(side, (K === 3 ? 'তিনটে' : 'চারটে') + ' এক সারিতে!'); }
-                    if (s.n === N * N) { over = true; return v.end(-1, 'ছক ভরে গেল, কেউ সারি পেল না।'); }
+                    const l = G.wonBy(s.b);
+                    if (l) { over = true; old(); l.forEach((k) => cells[k].classList.add('is-win')); return v.end(side, (K === 3 ? 'তিনটে' : 'চারটে') + ' এক সারিতে!'); }
+                    if (G.end(s) === 0) { over = true; old(); return v.end(-1, three ? d(G.CAP) + ' চালেও কেউ সারি পেল না।' : 'ছক ভরে গেল, কেউ সারি পেল না।' + (N === 3 ? ' "তিন গুটি" ছকে দান সমান হয় না: একবার খেলে দেখুন।' : '')); }
                     next();
                 };
                 const next = () => {
                     v.turn(s.t);
+                    old();
                     busy = v.bot(s.t);
-                    if (busy) think(G, s, { ms: 400, ...LV[ctx.level] }, v.later, (m) => { busy = false; put(m); });
+                    if (busy) think(G, s, { ms: 400, ...KATAKUTI_LV[size][ctx.level] }, v.later, (m) => { busy = false; put(m); });
+                    else if (G.goes(s) >= 0) v.say((v.ai ? 'আপনার চাল' : 'এবার চাল: ' + v.name(s.t)) + ' · ফিকে দাগটা উঠে যাবে');
                 };
                 const tap = (i) => {
                     if (over || busy) return;

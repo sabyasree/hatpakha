@@ -1,5 +1,5 @@
 /* D494: ছায়া মেলাও (Match the Shadow), for ages 3 to 7. A drawn thing and a few dark shadows: tap its shadow.
-   The round grows: three shadows, then four that look alike (boat and ship, mango and heart), and ends the other way
+   The round grows: three shadows, then four that look alike (boat and ship, mango and leaf), and ends the other way
    round: one shadow, four things. No clock, nothing to lose. The drawings are our own, in the logo's colours; the
    names shown after an answer are the site's own words (database/content/arcade/kids-pictures.php). */
 
@@ -38,19 +38,23 @@ const kidsKit = (stage, ctx, o) => {
         .kd-art * { fill: #fff; stroke: #13212C; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
         .kd-art .r { fill: #CB1B32; } .kd-art .p { fill: #F08D90; } .kd-art .g { fill: #EFC08D; } .kd-art .l { fill: #FBEBD8; } .kd-art .o { fill: #E39A6A; }
         .kd-art .s { fill: #2DAAE2; } .kd-art .k { fill: #7CCBEE; } .kd-art .t { fill: #DDF1FA; } .kd-art .n { fill: #13212C; } .kd-art .x { fill: none; }
-        .kd-art .z { fill: none; stroke-width: 17; } .kd-art .y { fill: none; stroke: #F08D90; stroke-width: 11; }
+        .kd-art .z { fill: none; stroke-width: 17; } .kd-art .y { fill: none; stroke: #F08D90; stroke-width: 11; } .kd-art .v { fill: none; stroke: #E39A6A; stroke-width: 11; }
         .kd-art.is-sh * { fill: #13212C; stroke: #13212C; }
-        .kd-art.is-sh .x, .kd-art.is-sh .z, .kd-art.is-sh .y { fill: none; }
+        .kd-art.is-sh .x, .kd-art.is-sh .z, .kd-art.is-sh .y, .kd-art.is-sh .v { fill: none; }
+        .kd-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+        .kd-shelf:empty { display: none; }
+        .kd-shelf > * { width: 2.7rem; height: 2.7rem; border: 2px solid var(--color-peach); border-radius: .7rem; background: var(--color-paper); padding: .2rem; }
         @media (prefers-reduced-motion: reduce) { .kd-o { transition: none; } }
     ` + (o.css || ''));
     const PRAISE = [['বাহ্!', 'Yes!'], ['খুব ভালো!', 'Well done!'], ['ঠিক!', 'That is right!'], ['দারুণ!', 'Lovely!'], ['সাবাশ!', 'Bravo!']];
     const dots = el('ol', { class: 'kd-dots', 'aria-hidden': 'true' }, [...Array(o.n)].map(() => el('li', { text: '★' })));
     const lang = el('button', { type: 'button', class: 'kd-lang', onclick: () => { en = !en; ctx.store.set('en', en); ctx.sound('tap'); draw(); } });
     const ask = el('p', { class: 'kd-ask' }), body = el('div', { class: 'kd-body' }), say = el('p', { class: 'kd-say', role: 'status' });
-    stage.append(el('div', { class: 'kd' }, [el('div', { class: 'kd-top' }, [dots, ctx.lang === 'en' ? null : lang]), ask, body, say]));
+    const shelf = el('div', { class: 'kd-shelf', 'aria-hidden': 'true' });        // what the child has made this round stays here
+    stage.append(el('div', { class: 'kd' }, [el('div', { class: 'kd-top' }, [dots, ctx.lang === 'en' ? null : lang]), ask, body, say, shelf]));
 
     const q = {
-        el, rnd, tr, body, num: (n) => ctx.digits(n),
+        el, rnd, tr, body, shelf, num: (n) => ctx.digits(n),
         get en() { return en; }, get busy() { return busy; },
         /* a drawing by its name, as an <svg>; cls 'is-sh' makes it a shadow */
         art: (shapes, cls = '') => el('svg', { viewBox: '0 0 100 100', class: 'kd-art ' + cls, 'aria-hidden': 'true', html: shapes.split('|').map((part) => {
@@ -60,6 +64,9 @@ const kidsKit = (stage, ctx, o) => {
             return `<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
         }).join('') }),
         put: (...nodes) => body.append(...nodes.filter(Boolean)),
+        /* new children for a node; an empty place in the list (null) is left out, never printed as the word "null" */
+        fill: (node, kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false)),
+        keep: (node) => shelf.append(node),
         say: (text) => { say.textContent = text; },
         keys: (list) => { keys = list; },
         miss: () => { tries++; },
@@ -118,7 +125,7 @@ const kidsKit = (stage, ctx, o) => {
 };
 
 const ART = {
-    mango: 'g:M50 24C74 20 90 44 80 66 71 86 42 90 26 76 12 64 16 40 34 29 40 25 44 24 50 24Z|s:M50 24C52 11 64 6 74 10 70 22 60 26 50 24Z|x:M50 24V15',
+    mango: 'g:M50 24C74 20 90 44 80 66 71 86 42 90 26 76 12 64 16 40 34 29 40 25 44 24 50 24Z|o:M50 24C52 11 64 6 74 10 70 22 60 26 50 24Z|x:M50 24V15',
     banana: 'g:M16 30C16 64 44 86 82 76 88 74 88 66 82 66 56 68 36 52 30 28 28 20 16 22 16 30Z|n:M16 30C16 22 28 20 30 28Z|x:M24 44C32 62 52 74 76 72',
     fish: 's:M12 50C26 26 56 24 72 50 56 76 26 74 12 50Z|r:M70 50L92 30V70Z|n:@30,45,3.5|x:M46 36C52 44 52 56 46 64',
     boat: 'r:M8 62H92L78 82H22Z|x:M50 62V14|l:M54 18L82 54H54Z|k:M46 26L24 54H46Z',
@@ -130,27 +137,27 @@ const ART = {
     book: 'l:M50 26C38 18 22 18 8 22V78C22 74 38 74 50 82Z|k:M50 26C62 18 78 18 92 22V78C78 74 62 74 50 82Z|x:M18 36C26 34 34 35 40 38M18 50C26 48 34 49 40 52M60 38C66 35 74 34 82 36M60 52C66 49 74 48 82 50',
     bird: 's:M24 56L5 44L9 68Z|s:M22 58C22 42 36 34 52 36 70 38 78 52 72 64 66 76 46 78 34 74 26 70 22 66 22 58Z|s:@70,36,14|g:M83 31L96 36L83 42Z|n:@73,33,3|k:M34 54C42 45 58 47 62 58 54 67 40 65 34 54Z|x:M44 77V90M56 76V90',
     ball: 'r:@50,50,38|x:M15 36Q50 54 85 36M17 68Q50 50 83 68',
-    leaf: 's:M50 8C82 24 86 62 50 92 14 62 18 24 50 8Z|x:M50 20V92M50 42L68 32M50 58L72 48M50 42L32 32M50 58L28 48',
+    leaf: 'o:M50 8C82 24 86 62 50 92 14 62 18 24 50 8Z|x:M50 20V92M50 42L68 32M50 58L72 48M50 42L32 32M50 58L28 48',
     house: 'l:M18 46H82V88H18Z|r:M8 48L50 12L92 48Z|o:M42 60H58V88H42Z|k:M64 58H76V70H64Z',
     cloud: 'k:M26 74A18 18 0 0 1 24 38 22 22 0 0 1 64 30 20 20 0 0 1 78 74Z',
-    snake: 'z:M14 76C14 52 38 54 38 70S62 84 62 62 64 30 80 30|y:M14 76C14 52 38 54 38 70S62 84 62 62 64 30 80 30|p:@82,28,10|n:@85,25,2.5|r:M91 30L99 27L99 34Z',
+    snake: 'r:M80 22L95 16L90 24L96 31L80 28Z|z:M14 84C14 62 40 62 42 78S72 94 72 72 50 62 54 36|v:M14 84C14 62 40 62 42 78S72 94 72 72 50 62 54 36|o:M44 24C44 10 78 8 82 22 84 33 68 40 54 38 47 37 44 31 44 24Z|n:@67,20,2.8|n:@24,68,2|n:@43,80,2|n:@70,82,2|n:@60,56,2',
     top: 'g:M45 30V12H55V30Z|r:M50 92L20 46C20 26 80 26 80 46Z|x:M22 48Q50 62 78 48',
     ship: 's:M6 60H94L82 84H18Z|w:M28 42H72V60H28Z|r:M42 22H58V42H42Z|n:@38,51,3|n:@50,51,3|n:@62,51,3|x:M62 14Q68 8 74 14',
     basket: 'x:M26 44C26 12 74 12 74 44|g:M12 44H88L77 86H23Z|x:M18 58H82M21 72H79M36 44L40 86M50 44V86M64 44L60 86',
     hills: 'k:M4 86L34 28L52 60L66 40L96 86Z|w:M34 28L25 46L34 41L43 46Z',
     butterfly: 'p:M50 50C40 18 8 12 10 40 11 55 34 57 50 50Z|p:M50 50C60 18 92 12 90 40 89 55 66 57 50 50Z|g:M50 52C36 56 18 66 27 81 36 92 48 72 50 52Z|g:M50 52C64 56 82 66 73 81 64 92 52 72 50 52Z|n:M50 28C55 40 55 68 50 80 45 68 45 40 50 28Z|x:M50 30L41 14M50 30L59 14',
     lamp: 'g:M50 52C38 42 46 30 50 12 54 30 62 42 50 52Z|o:M10 54H90C86 78 68 88 50 88S14 78 10 54Z',
-    pen: 's:M24 62L62 24L76 38L38 76Z|l:M24 62L38 76L14 86Z|r:M62 24L70 16L84 30L76 38Z|n:M19 74L26 81L14 86Z',
+    pen: 's:M33 55L65 23L77 35L45 67Z|r:M65 23L72 16C78 10 90 22 84 28L77 35Z|n:M33 55L45 67L39 73L27 61Z|l:M27 61L39 73L11 89Z|x:M25 75L11 89|n:@28,72,2|x:M70 26L83 39',
     sock: 'p:M34 10H62V52L80 65C90 72 88 90 72 90H50C36 90 34 76 34 62Z|r:M34 10H62V26H34Z',
     bell: 'r:@50,80,8|g:M50 14C30 14 26 36 26 56L14 74H86L74 56C74 36 70 14 50 14Z|x:M50 14V7',
-    heart: 'r:M50 86C8 56 10 20 33 18 44 18 50 30 50 30S56 18 67 18C90 20 92 56 50 86Z',
+    eye: 'w:M6 50C24 22 76 22 94 50 76 78 24 78 6 50Z|s:@50,50,18|n:@50,50,8|x:M28 29L23 18M50 24V12M72 29L77 18',
     tea: 'x:M34 28Q29 20 36 12M52 28Q47 20 54 12|w:M16 40H72V62C72 78 60 86 44 86S16 78 16 62Z|o:M22 46H66V52H22Z|x:M72 46H80C92 46 92 68 80 68H72',
 };
 
 const chhayaMelao = (steps) => (stage, ctx) => {
     const W = ctx.data.pics, K = Object.keys(ART);
     // shadows that are easy to mix up
-    const LIKE = ['boat ship', 'mango heart leaf ball', 'bell top lamp', 'fish bird butterfly', 'moon banana', 'star flower sun', 'cloud hills basket tea', 'house umbrella', 'pen sock snake', 'book basket'].map((row) => row.split(' '));
+    const LIKE = ['boat ship', 'mango leaf ball', 'bell top lamp', 'fish bird butterfly eye', 'moon banana', 'star flower sun', 'cloud hills basket tea', 'house umbrella', 'pen sock snake', 'book basket'].map((row) => row.split(' '));
     const bag = ctx.bag('p', K.length);
     return kidsKit(stage, ctx, {
         n: steps, steps,
@@ -178,7 +185,7 @@ const chhayaMelao = (steps) => (stage, ctx) => {
                     if (q.busy) return;
                     if (k !== d.key) { d.no.push(i); return q.wrong(e.currentTarget); }
                     d.done = true;
-                    show.replaceChildren(q.el('div', { class: 'cm-pair hp-arc-pop' }, [q.art(ART[d.key]), q.art(ART[d.key], 'is-sh')]));
+                    q.fill(show, [q.el('div', { class: 'cm-pair hp-arc-pop' }, [q.art(ART[d.key]), q.art(ART[d.key], 'is-sh')])]);
                     show.style.width = 'min(17rem, 80vw)'; show.style.aspectRatio = '2';
                     q.right(e.currentTarget, note);
                 },

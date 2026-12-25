@@ -2,9 +2,11 @@
 
 /*
  * D494: the pictures the children's games of the খেলাঘর draw (ছবি–শব্দ, কী দিয়ে শুরু, গুনতে শিখি, ছায়া মেলাও, বিন্দু জোড়ো),
- * each with its Bengali word. Every word is one the site already teaches: it stands in the alphabet list
- * (database/content/bornomala.php) or in the বাংলা শিখি lists (learn-bengali.php, learn-course.php); a test checks
- * each one. The Roman reading is taken from those lists where they give one (never made up here).
+ * each with its Bengali word. Every word is one the site already has: it stands in the alphabet list
+ * (database/content/bornomala.php), in the বাংলা শিখি lists (learn-bengali.php, learn-course.php) or, for প্রদীপ, in
+ * the checked word list of the word game (word-game.php); a test checks each one. The words are the everyday ones a
+ * small child knows (প্রদীপ, not দীপ; no হৃদয়). The Roman reading is taken from the বাংলা শিখি lists where they
+ * give one (never made up here).
  *
  * picture key (the drawing's name in the game file) => [Bengali word, English]. Returns key => [word, English, roman or ''].
  */
@@ -15,8 +17,8 @@ $pictures = [
     'ball' => ['বল', 'ball'], 'leaf' => ['পাতা', 'leaf'], 'house' => ['ঘর', 'house'], 'cloud' => ['মেঘ', 'cloud'],
     'snake' => ['সাপ', 'snake'], 'drum' => ['ঢোল', 'drum'], 'door' => ['দরজা', 'door'], 'top' => ['লাটিম', 'spinning top'],
     'ship' => ['জাহাজ', 'ship'], 'basket' => ['ঝুড়ি', 'basket'], 'hills' => ['পাহাড়', 'hills'], 'butterfly' => ['প্রজাপতি', 'butterfly'],
-    'wheel' => ['চাকা', 'wheel'], 'lamp' => ['দীপ', 'lamp'], 'glass' => ['গ্লাস', 'glass'], 'pen' => ['কলম', 'pen'],
-    'sock' => ['মোজা', 'sock'], 'bell' => ['ঘণ্টা', 'bell'], 'heart' => ['হৃদয়', 'heart'], 'tea' => ['চা', 'tea'],
+    'wheel' => ['চাকা', 'wheel'], 'lamp' => ['প্রদীপ', 'lamp'], 'glass' => ['গ্লাস', 'glass'], 'pen' => ['কলম', 'pen'],
+    'sock' => ['মোজা', 'sock'], 'bell' => ['ঘণ্টা', 'bell'], 'eye' => ['চোখ', 'eye'], 'tea' => ['চা', 'tea'],
 ];
 
 $roman = [];
