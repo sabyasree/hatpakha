@@ -6,7 +6,7 @@
 
 const play = (stage, ctx, short) => {
     const { t, el, digits } = ctx;
-    const LV = { sohoj: [6, 7, 6, 3, 90], majhari: [7, 8, 10, 2, 150], kothin: [7, 10, 16, 1, 240] };
+    const LV = { sohoj: [6, 7, 6, 3, 90], majhari: [7, 8, 10, 2, 150], kothin: [7, 10, 16, 2, 240] };      // hard: one slip forgiven (a 7-wide bed on a phone has fingertip-sized cells)
     const [W, H, want, hearts, target] = short ? [6, 6, 5, 3, 60] : LV[ctx.level] || LV.sohoj;
     const N = W * H, R = ctx.mode === 'path' ? ctx.rng() : ctx.random();
     const around = [...Array(N).keys()].map((c) => { const x = c % W, y = Math.floor(c / W), out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && x + dx >= 0 && x + dx < W && y + dy >= 0 && y + dy < H) out.push((y + dy) * W + x + dx); return out; });
@@ -17,6 +17,7 @@ const play = (stage, ctx, short) => {
         .pk-top b { font-family: var(--font-display); font-size: 1.3rem; }
         .pk-hearts { letter-spacing: .1rem; color: var(--color-pink); }
         .pk-bed { display: grid; grid-template-columns: repeat(var(--w), 1fr); gap: 3px; border: 3px solid var(--color-peach-deep); border-radius: .9rem; background: var(--color-peach-deep); padding: 3px; touch-action: manipulation; }
+        @media (max-width: 430px) { .pk-bed.is-7 { margin-inline: -.55rem; gap: 2px; padding: 2px; border-width: 2px; } }
         .pk-c { position: relative; display: flex; min-width: 0; aspect-ratio: 1; align-items: center; justify-content: center; border-radius: .45rem; background: var(--color-peach); box-shadow: inset 0 -4px 0 rgba(19,33,44,.18), inset 0 2px 0 rgba(255,255,255,.4); font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; line-height: 1; color: var(--color-navy); }
         .pk-c:focus-visible { outline: 3px solid #fff; outline-offset: -3px; z-index: 1; }
         .pk-c.is-open { background: var(--color-navy); box-shadow: none; color: var(--color-paper); animation: hp-arc-pop .18s ease-out; }
@@ -81,7 +82,7 @@ const play = (stage, ctx, short) => {
     const bloom = () => SV('svg', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true' }, [...[0, 72, 144, 216, 288].map((a) => SV('ellipse', { cx: 0, cy: -6, rx: 4, ry: 5.4, fill: 'var(--color-pink)', stroke: 'var(--color-navy)', 'stroke-width': 1, transform: `rotate(${a})` })), SV('circle', { r: 3.3, fill: 'var(--color-red)', stroke: 'var(--color-navy)', 'stroke-width': 1 })]);
 
     const heartsB = el('b', { class: 'pk-hearts' }), leftB = el('b'), timeB = el('b');
-    const bed = el('div', { class: 'pk-bed', role: 'grid', 'aria-label': t('বাগান', 'The garden') });
+    const bed = el('div', { class: 'pk-bed is-' + W, role: 'grid', 'aria-label': t('বাগান', 'The garden') });
     const cells = [...Array(N).keys()].map((c) => { const b = el('button', { type: 'button', class: 'pk-c' }); b.dataset.c = c; return b; });
     bed.append(...cells);
     const bDig = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('⛏ খুঁড়ি', '⛏ Dig'), onclick: () => { mode = 0; draw(); } });

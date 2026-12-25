@@ -62,15 +62,22 @@ const play = (stage, ctx, puzzle) => {
         .cs-pad .hp-arc-k small { position: absolute; right: 5px; bottom: 2px; font-family: var(--font-sans); font-size: .7rem; font-weight: 700; opacity: .7; }
         .cs-pad .hp-arc-k[disabled] { opacity: .35; }
         @media (max-width: 359px) { .cs-pad.is-6 { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } .cs-pad.is-6 .hp-arc-k { min-height: 46px; } }
+        .cs-b i { border-radius: 2px; background: var(--color-navy); }
+        @media (max-width: 359px) { .cs-b.is-6 { width: calc(100% + 1.2rem); margin-inline: -.6rem; } }
         .cs-acts { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: .5rem; }
         .cs-say { min-height: 1.4rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
     `);
     let g = [...given], sel = g.indexOf(0), slips = 0, hints = 0, over = false;
 
     const colAt = (c) => c + Math.floor(c / bw) + 1, rowAt = (r) => r + Math.floor(r / bh) + 1;
-    const track = (size, box) => [...Array(size).keys()].map((k) => (k && k % box === 0 ? '4px ' : '') + '1fr').join(' ');
+    const track = (size, box) => [...Array(size).keys()].map((k) => (k && k % box === 0 ? '5px ' : '') + '1fr').join(' ');
     const cells = g.map((_, i) => el('button', { type: 'button', class: 'cs-c' + (given[i] ? ' is-given' : ''), style: 'grid-column:' + colAt(i % n) + ';grid-row:' + rowAt(Math.floor(i / n)), onclick: () => pick(i) }));
-    const board = el('div', { class: 'cs-b is-' + n, style: 'grid-template-columns:' + track(n, bw) + ';grid-template-rows:' + track(n, bh), role: 'group', 'aria-label': t('সুডোকুর ছক', 'The sudoku board') }, cells);
+    const board = el('div', { class: 'cs-b is-' + n, style: 'grid-template-columns:' + track(n, bw) + ';grid-template-rows:' + track(n, bh), role: 'group', 'aria-label': t('সুডোকুর ছক', 'The sudoku board') }, [
+        ...cells,
+        // the thick lines round the boxes: a dark bar in every track between two boxes
+        ...[...Array(n / bw - 1).keys()].map((k) => el('i', { 'aria-hidden': 'true', style: 'grid-row:1/-1;grid-column:' + ((k + 1) * (bw + 1)) })),
+        ...[...Array(n / bh - 1).keys()].map((k) => el('i', { 'aria-hidden': 'true', style: 'grid-column:1/-1;grid-row:' + ((k + 1) * (bh + 1)) })),
+    ]);
     const keys = [...Array(n).keys()].map((k) => el('button', { type: 'button', class: 'hp-arc-k', onclick: () => put(k + 1) }));
     const left = el('b'), slip = el('b');
     const say = el('p', { class: 'cs-say', 'aria-live': 'polite' });

@@ -141,7 +141,7 @@ const play = (stage, ctx, short) => {
         }
         draw(); answer.forEach((a) => cells[a].classList.add('is-right')); if (!ok) cells[i].classList.add('is-wrong');
         if (lives <= 0) return end();
-        ctx.later(next, ok ? 900 : 1700);
+        ctx.later(next, ok ? 550 : 1700);
     }
 
     function end() {

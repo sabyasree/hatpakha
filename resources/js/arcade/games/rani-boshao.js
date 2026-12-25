@@ -15,7 +15,7 @@ const play = (stage, ctx, short) => {
         .rb-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; }
         .rb-top b { font-family: var(--font-display); font-size: 1.4rem; color: var(--color-peach); }
         .rb-board { display: grid; aspect-ratio: 1; overflow: hidden; border: 3px solid var(--color-paper); border-radius: .9rem; background: var(--color-navy); }
-        .rb-c { position: relative; display: flex; min-width: 0; align-items: center; justify-content: center; border: 1px solid rgba(19,33,44,.3); font-size: calc(min(100vw, 28rem) / var(--n) * .5); line-height: 1; color: var(--color-navy); }
+        .rb-c { position: relative; display: flex; min-width: 0; min-height: 0; overflow: hidden; padding: 0; align-items: center; justify-content: center; border: 1px solid rgba(19,33,44,.3); font-size: calc(min(100vw, 28rem) / var(--n) * .5); line-height: 1; color: var(--color-navy); }
         .rb-c:focus-visible { outline: 3px solid var(--color-red); outline-offset: -3px; z-index: 1; }
         .rb-r0 { background: var(--color-peach-light); } .rb-r1 { background: var(--color-sky-light); } .rb-r2 { background: var(--color-pink); } .rb-r3 { background: var(--color-peach); }
         .rb-r4 { background: var(--color-sky-tint); } .rb-r5 { background: var(--color-paper); } .rb-r6 { background: var(--color-peach-deep); }
@@ -66,9 +66,9 @@ const play = (stage, ctx, short) => {
     const done = ctx.played();
 
     const countB = el('b');
-    const board = el('div', { class: 'rb-board', style: `grid-template-columns: repeat(${n}, 1fr); --n: ${n}`, role: 'grid', 'aria-label': t('রানির ছক', 'The queens\' board') });
+    const board = el('div', { class: 'rb-board', style: `grid-template-columns: repeat(${n}, minmax(0, 1fr)); grid-template-rows: repeat(${n}, minmax(0, 1fr)); --n: ${n}`, role: 'grid', 'aria-label': t('রানির ছক', 'The queens\' board') });
     const cells = [...cell].map((_, i) => {
-        const x = i % n, y = Math.floor(i / n), edge = (j) => (j < 0 || reg[j] !== reg[i] ? '3px solid var(--color-navy)' : '');
+        const x = i % n, y = Math.floor(i / n), edge = (j) => (j < 0 || reg[j] !== reg[i] ? '4px solid var(--color-navy)' : '');
         const b = el('button', { type: 'button', class: 'rb-c rb-r' + reg[i], onclick: () => tap(i) }, [el('span', { 'aria-hidden': 'true' })]);
         if (x > 0 && edge(i - 1)) b.style.borderLeft = edge(i - 1);
         if (y > 0 && edge(i - n)) b.style.borderTop = edge(i - n);

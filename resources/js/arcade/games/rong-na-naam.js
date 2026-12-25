@@ -1,14 +1,16 @@
 /* D494: রং না নাম (Colour or Name): a colour's name is written in ink of another colour. Tap the colour of the INK,
    not the word you read. The clock is a bank of seconds: a right answer pays some in, a wrong one takes three out.
-   Only colours of the logo palette, under the names people call them: লাল, নীল, গোলাপি, পিচ.
+   Only colours of the logo palette, under the names people call them, and only ones nobody mixes up at a glance:
+   লাল, নীল, কালো (the logo's dark navy) and, from medium on, গোলাপি. (Peach was dropped after the play-test: beside
+   pink it could not be told apart.) "চিহ্ন দেখাও" adds a shape for each ink, for eyes that cannot tell the colours.
    The run changes as it goes (said on the page): word and ink mostly agree at first, then rarely; the answer
    buttons start to change places; then cards that ask for the WORD turn up among the rest. */
 
 const play = (stage, ctx, short) => {
     const { t, el, digits } = ctx;
     const level = short ? 'majhari' : ctx.level || 'sohoj';
-    const INKS = [['লাল', 'RED', '#CB1B32'], ['নীল', 'BLUE', '#1A86C2'], ['গোলাপি', 'PINK', '#F08D90'], ['পিচ', 'PEACH', '#EFC08D']].slice(0, level === 'sohoj' ? 3 : 4);
-    const k = INKS.length, pay = { sohoj: 2, majhari: 1.6, kothin: 1.3 }[level], flipFrom = level === 'kothin' ? 12 : 30, mixFrom = level === 'kothin' ? 0 : 18;
+    const INKS = [['লাল', 'RED', '#CB1B32', '●'], ['নীল', 'BLUE', '#1A86C2', '▲'], ['কালো', 'BLACK', '#13212C', '■'], ['গোলাপি', 'PINK', '#F08D90', '◆']].slice(0, level === 'sohoj' ? 3 : 4);
+    const k = INKS.length, pay = { sohoj: 1.7, majhari: 1.5, kothin: 1.3 }[level], flipFrom = level === 'kothin' ? 12 : 30, mixFrom = level === 'kothin' ? 0 : 18;
     const R = ctx.random();
     ctx.css(`
         .rn { display: grid; gap: .6rem; margin-inline: auto; width: min(100%, 24rem); }
@@ -17,12 +19,15 @@ const play = (stage, ctx, short) => {
         .rn-bar { flex: 1; height: .9rem; overflow: hidden; border: 2px solid var(--color-paper); border-radius: 999px; }
         .rn-bar i { display: block; height: 100%; background: var(--color-peach); transform-origin: 0 50%; }
         .rn-bar.is-low i { background: var(--color-red); }
-        .rn-streak { min-width: 3.2rem; color: var(--color-peach); }
+        .rn-streak { min-width: 3.4rem; font-family: var(--font-display); font-size: 1.5rem; color: var(--color-peach); }
+        .rn-streak.is-up { animation: hp-arc-pop .2s ease-out; }
+        .rn-mark { font-size: 1.5rem; line-height: 1; color: var(--color-navy); }
+        .rn-opt { justify-self: center; min-height: 44px; border: 0; background: none; padding: 0 .8rem; font-weight: 700; color: var(--color-peach-light); text-decoration: underline; }
         .rn-card { display: grid; min-height: 11rem; align-content: center; justify-items: center; gap: .2rem; border: 3px solid var(--color-navy); border-radius: 1.2rem; background: var(--color-paper); box-shadow: 0 0 0 3px var(--color-paper); color: var(--color-navy); }
         .rn-card.is-word { border-style: dashed; background: var(--color-peach-light); }
         .rn-ask { border-radius: 999px; background: var(--color-navy); padding: .1rem .9rem; font-weight: 700; color: #fff; }
         .rn-card.is-word .rn-ask { background: var(--color-red); }
-        .rn-word { font-family: var(--font-display); font-size: 4.2rem; font-weight: 800; line-height: 1.25; -webkit-text-stroke: 4px var(--color-navy); paint-order: stroke fill; }
+        .rn-word { font-family: var(--font-display); font-size: 4.2rem; font-weight: 800; line-height: 1.25; }
         .rn-card.is-new .rn-word { animation: hp-arc-pop .16s ease-out; }
         .rn-card.is-bad { animation: hp-arc-shake .25s; }
         .rn-keys { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
@@ -31,7 +36,7 @@ const play = (stage, ctx, short) => {
         .rn-keys.is-3 .hp-arc-k { min-width: 0; min-height: 76px; flex-direction: column; gap: .2rem; padding: .3rem .1rem; font-size: 1.2rem; }
         .rn-keys .hp-arc-k i { flex: none; width: 1.5rem; height: 1.5rem; border: 2px solid var(--color-navy); border-radius: 999px; }
         .rn-say { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
-        @media (prefers-reduced-motion: reduce) { .rn-card, .rn-word { animation: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .rn-card, .rn-word, .rn-streak { animation: none !important; } }
     `);
 
     const BANK = 20;
@@ -40,16 +45,22 @@ const play = (stage, ctx, short) => {
     const hit = ctx.milestones([10, 25, 50, 100, 200, 400]);
     const bar = el('i'), barBox = el('div', { class: 'rn-bar', 'aria-hidden': 'true' }, [bar]), leftB = el('b'), streakB = el('span', { class: 'rn-streak' });
     const ask = el('span', { class: 'rn-ask' }), wordB = el('span', { class: 'rn-word' });
-    const card = el('div', { class: 'rn-card', 'aria-live': 'assertive' }, [ask, wordB]);
+    const markB = el('span', { class: 'rn-mark', 'aria-hidden': 'true' });
+    const card = el('div', { class: 'rn-card', 'aria-live': 'assertive' }, [ask, wordB, markB]);
+    // shapes for the inks, for players who cannot tell the colours: the choice is kept
+    let marks = Boolean(ctx.store.get('marks', 0));
+    const optB = el('button', { type: 'button', class: 'rn-opt', onclick: () => { marks = !marks; ctx.store.set('marks', marks ? 1 : 0); show(); } });
     const keys = el('div', { class: 'rn-keys' + (k === 3 ? ' is-3' : ''), role: 'group', 'aria-label': t('উত্তর', 'Answers') });
     const say = el('p', { class: 'rn-say', text: t('লেখাটা নয়, কালির রংটা বলুন। প্রথম উত্তরেই ঘড়ি চলবে।', 'Say the colour of the ink, not the word. The clock starts with your first answer.') });
-    stage.append(el('div', { class: 'rn' }, [el('p', { class: 'rn-top' }, [streakB, barBox, leftB]), card, keys, say]));
+    stage.append(el('div', { class: 'rn' }, [el('p', { class: 'rn-top' }, [streakB, barBox, leftB]), card, keys, say, optB]));
 
     const paint = () => {
         bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / BANK))})`;
         barBox.classList.toggle('is-low', left <= 5);
         leftB.textContent = digits(Math.max(0, Math.ceil(left)));
+        const was = streakB.textContent;
         streakB.textContent = streak >= 3 ? '×' + digits(streak) : '';
+        if (streakB.textContent && streakB.textContent !== was) { streakB.classList.remove('is-up'); void streakB.offsetWidth; streakB.classList.add('is-up'); }
         ctx.score(score);
     };
     const deal = () => {
@@ -62,15 +73,21 @@ const play = (stage, ctx, short) => {
         askWord = right >= flipFrom && word !== ink && R() < .28;
         if (right >= mixFrom && right > 0) order = R.shuffle(order);
         card.classList.toggle('is-word', askWord);
+        card.classList.remove('is-new'); void card.offsetWidth; card.classList.add('is-new');
+        show();
+    };
+    function show() {
         ask.textContent = askWord ? t('কী লেখা আছে?', 'What does it SAY?') : t('কালির রং কী?', 'What colour is the INK?');
         wordB.textContent = t(INKS[word][0], INKS[word][1]);
         wordB.style.color = INKS[ink][2];
-        card.classList.remove('is-new'); void card.offsetWidth; card.classList.add('is-new');
-        keys.replaceChildren(...order.map((c, n) => el('button', { type: 'button', class: 'hp-arc-k', onclick: () => answer(c) }, [
-            // easy: a swatch beside the name; from medium on, the name alone
-            level === 'sohoj' ? el('i', { style: 'background:' + INKS[c][2], 'aria-hidden': 'true' }) : null, t(INKS[c][0], INKS[c][1]),
+        markB.textContent = marks ? INKS[ink][3] : '';
+        optB.textContent = marks ? t('চিহ্ন লুকোন', 'Hide the shapes') : t('রং চিনতে অসুবিধা? চিহ্ন দেখাও', 'Hard to tell the colours? Show shapes');
+        optB.setAttribute('aria-pressed', String(marks));
+        keys.replaceChildren(...order.map((c) => el('button', { type: 'button', class: 'hp-arc-k', onclick: () => answer(c) }, [
+            // easy: a swatch beside the name; from medium on, the name alone; with shapes on, the ink's shape too
+            level === 'sohoj' ? el('i', { style: 'background:' + INKS[c][2], 'aria-hidden': 'true' }) : null, t(INKS[c][0], INKS[c][1]), marks ? el('span', { 'aria-hidden': 'true', text: ' ' + INKS[c][3] }) : null,
         ])));
-    };
+    }
 
     function answer(c) {
         if (over) return false;

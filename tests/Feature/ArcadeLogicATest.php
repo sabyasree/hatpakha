@@ -411,30 +411,83 @@ class ArcadeLogicATest extends TestCase
             }
         }
         if (defs.sorao) {
-            const { goal, solvable, shuffle, walk, far, depth, SIZE } = defs.sorao;
-            // the rule against the truth: every board that can be reached by sliding, for 2×2 (even) and 3×3 (odd)
-            const perms = (l) => (l.length < 2 ? [l] : l.flatMap((v, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map((p) => [v, ...p])));
-            for (const n of [2, 3]) {
-                const seen = new Set([goal(n).join()]); let edge = [goal(n)];
-                while (edge.length) { const next = []; for (const a of edge) { const gap = a.indexOf(0); for (const d of [-n, n, -1, 1]) { const p = gap + d; if (p < 0 || p >= n * n || (Math.abs(d) === 1 && Math.floor(p / n) !== Math.floor(gap / n))) continue; const b = [...a]; b[gap] = b[p]; b[p] = 0; if (!seen.has(b.join())) { seen.add(b.join()); next.push(b); } } } edge = next; }
-                let fact = 1; for (let i = 2; i <= n * n; i++) fact *= i;
-                must(seen.size === fact / 2, 'sorao reach ' + n);
-                for (const p of perms(goal(n))) must(solvable(p, n) === seen.has(p.join()), 'sorao rule ' + n + ' ' + p);
-                out['sorao reach ' + n] = seen.size;
-            }
-            for (const n of Object.values(SIZE)) {
-                for (let seed = 1; seed <= 300; seed++) {
-                    const a = shuffle(rng(seed), n);
-                    must([...a].sort((x, y) => x - y).join() === [...Array(n * n).keys()].join(), 'sorao tiles ' + n);
-                    must(solvable(a, n) && far(a, n) >= n * n, 'sorao shuffle ' + n + ' seed ' + seed);
-                    // a walked board is solvable by its making: the rule must agree, on every size
-                    const k = depth(n, seed % 60 + 1), w = walk(rng(seed), n, k);
-                    must(solvable(w, n) && far(w, n) > 0 && far(w, n) <= k, 'sorao walk ' + n + ' seed ' + seed);
-                    // and one swap of two tiles always breaks it
-                    const [i, j] = a.map((v, x) => (v ? x : -1)).filter((x) => x >= 0); const b = [...a]; [b[i], b[j]] = [b[j], b[i]];
-                    must(!solvable(b, n), 'sorao swap ' + n);
+            // the picture puzzle (reworked): `solve` (IDA*) against a plain breadth-first count of every 3×3 board, the
+            // first move it names truly being on a shortest way, and every dealt board inside the range asked for
+            const { goal, far, solve, deal, plan, N } = defs.sorao;
+            const slide = (a, n, stone) => { const gap = a.indexOf(0), out = []; for (const d of [-n, n, -1, 1]) { const p = gap + d; if (p < 0 || p >= n * n || p === stone || (Math.abs(d) === 1 && Math.floor(p / n) !== Math.floor(gap / n))) continue; const b = [...a]; b[gap] = b[p]; b[p] = 0; out.push([b, p]); } return out; };
+            const all = (n, stone) => { const dist = new Map([[goal(n).join(), 0]]); let edge = [goal(n)]; while (edge.length) { const next = []; for (const a of edge) for (const [b] of slide(a, n, stone)) if (!dist.has(b.join())) { dist.set(b.join(), dist.get(a.join()) + 1); next.push(b); } edge = next; } return dist; };
+            const free = all(3, -1);
+            must(free.size === 181440, 'sorao reach 3');
+            out['sorao reach 3'] = free.size;
+            for (const stone of [-1, 0, 2, 6]) {
+                const dist = stone < 0 ? free : all(3, stone), keys = [...dist.keys()];
+                for (let k = 0; k < 400; k++) {
+                    const a = keys[Math.floor(rng(k + 1 + stone * 7)() * keys.length)].split(',').map(Number), s = solve(a, 3, stone);
+                    must(s && s.len === dist.get(a.join()), 'sorao solve ' + a + ' stone ' + stone);
+                    if (s.len) { const b = [...a], gap = b.indexOf(0); b[gap] = b[s.move]; b[s.move] = 0; must(dist.get(b.join()) === s.len - 1, 'sorao hint ' + a); }
                 }
             }
+            must(far(goal(4), 4) === 0 && solve(goal(4), 4).len === 0, 'sorao home');
+            for (const level of Object.keys(N)) {
+                for (const stageNo of [0, 1, 2, 3, 10, 30, 59, 60]) {
+                    const [n, lo, hi, stony] = plan(level, stageNo);
+                    must(n === N[level] && lo >= 4 && hi >= lo, 'sorao plan ' + level + ' ' + stageNo);
+                    for (let seed = 1; seed <= (n === 4 ? 4 : 12); seed++) {
+                        const z = deal(rng(seed * 31 + stageNo), n, lo, hi, stony);
+                        must([...z.a].sort((x, y) => x - y).join() === [...Array(n * n).keys()].join(), 'sorao tiles');
+                        must(z.opt >= lo && z.opt <= hi, 'sorao ' + level + ' stage ' + stageNo + ': ' + z.opt + ' slides, asked ' + lo + '-' + hi);
+                        must(Boolean(stony) === (z.stone >= 0) && (z.stone < 0 || z.a[z.stone] === z.stone + 1), 'sorao stone at home');
+                        if (n === 3) must(z.opt === (z.stone < 0 ? free : all(3, z.stone)).get(z.a.join()), 'sorao par is the fewest');
+                    }
+                }
+            }
+        }
+        if (defs['tin-khunti']) {
+            // every rule set of every level: the round can be finished, the count shown is the fewest (checked by a
+            // separate search from the dealt position), and it lies in the level's range
+            const { deal, moves, RINGS, KINDS, RANGE } = defs['tin-khunti'];
+            for (const lv of Object.keys(RINGS)) for (const kind of KINDS[lv]) for (const n of [RINGS[lv], RINGS[lv] + 1]) for (let seed = 1; seed <= 12; seed++) {
+                const z = deal(rng(seed), n, kind, ...RANGE[lv]), P = z.P;
+                const at = z.where.reduce((sum, p, r) => sum + p * P ** r, 0), home = z.home.reduce((sum, p, r) => sum + p * P ** r, 0);
+                must(z.par >= Math.min(RANGE[lv][0], 4) && z.par <= RANGE[lv][1], 'khunti ' + lv + ' par ' + z.par);
+                must(z.where.filter((p) => p === 3).length <= 1, 'khunti: the short peg holds one ring');
+                const seen = new Map([[at, 0]]), queue = [at];
+                for (let q = 0; q < queue.length && !seen.has(home); q++) for (const [nx, ring, from, to] of moves(queue[q], n, P, z.cap, z.col, kind.alt)) { must(from !== to && ring >= 0 && ring < n, 'khunti move'); if (!seen.has(nx)) { seen.set(nx, seen.get(queue[q]) + 1); queue.push(nx); } }
+                must(seen.get(home) === z.par, 'khunti ' + lv + ' ' + JSON.stringify(kind) + ': fewest is ' + seen.get(home) + ', shown ' + z.par);
+            }
+            out.khunti = 'ok';
+        }
+        if (defs.golokdhadha) {
+            // every maze: the lamps asked for, a gate that has its key, and a round (all lamps, then the door) that exists
+            const { make, LV } = defs.golokdhadha;
+            for (const [lv, [W, H, loops, lamps, gated]] of Object.entries(LV)) for (const extra of [0, 2]) for (let seed = 1; seed <= 80; seed++) {
+                const m = make(rng(seed), W, H, loops, lamps + extra, gated);
+                must(m.lamps.length === lamps + extra && new Set(m.lamps).size === m.lamps.length, 'maze lamps ' + lv + ' ' + seed);
+                must(!m.lamps.includes(0) && !m.lamps.includes(W * H - 1), 'maze: a lamp on the start or the door');
+                must(m.shortest >= W + H - 2, 'maze ' + lv + ' ' + seed + ': no round, or shorter than the straight way');
+                must(Boolean(gated) === (m.key >= 0) && (!m.gate || m.key >= 0), 'maze key ' + lv + ' ' + seed);
+            }
+            out.maze = 'ok';
+        }
+        if (defs['mil-khojo']) {
+            // every scene and level: the number of differences promised, each on its own thing, none so close to another
+            // that one tap could mean both, and all inside the picture
+            const { SCENES, scene, differ, LV, HIT } = defs['mil-khojo'];
+            for (let w = 0; w < SCENES.length; w++) for (const [lv, [count, , kinds]] of Object.entries(LV)) for (let seed = 1; seed <= 120; seed++) {
+                const R = rng(seed * 13 + w), { items } = scene(R, w), d = differ(R, items, count, kinds, 1.5, 16);
+                must(d.length === count && new Set(d.map((x) => x[0])).size === count, 'mil ' + w + ' ' + lv + ' ' + seed + ': ' + d.length + ' differences of ' + count);
+                for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) must(Math.hypot(items[d[i][0]].x - items[d[j][0]].x, items[d[i][0]].y - items[d[j][0]].y) >= 2 * HIT, 'mil: two differences under one finger');
+            }
+            must(HIT >= 17, 'mil: the tap circle is under 44px on a phone');
+            out.mil = 'ok';
+        }
+        if (defs['setu-bandho']) {
+            // "একটা সেতু দেখাও": the answer found in the browser fits the small board kept in the file
+            const { sight, answer } = defs['setu-bandho'];
+            const isles = [[1, 0, 1], [4, 0, 3], [0, 2, 2], [2, 2, 6], [4, 2, 4], [2, 4, 2]], edges = sight(isles), val = answer(isles, edges);
+            must(val && isles.every((p, i) => edges.reduce((sum, e, k) => (e.a === i || e.b === i ? sum + val[k] : sum), 0) === p[2]), 'setu answer');
+            must(answer([[0, 0, 1], [2, 0, 2]], sight([[0, 0, 1], [2, 0, 2]])) === null, 'setu: an impossible board has no answer');
+            out.setu = 'ok';
         }
         if (defs['joler-nol']) {
             const { SIZE, make, flow, turns } = defs['joler-nol'];
@@ -458,7 +511,7 @@ class ArcadeLogicATest extends TestCase
         JS;
         $file = tempnam(sys_get_temp_dir(), 'hp-arc').'.mjs';
         file_put_contents($file, $script);
-        $slugs = array_values(array_filter(['gupto-songket', 'sorao', 'joler-nol'], fn ($s) => is_file(Arcade::scriptPath($s))));
+        $slugs = array_values(array_filter(['gupto-songket', 'sorao', 'joler-nol', 'tin-khunti', 'golokdhadha', 'mil-khojo', 'setu-bandho'], fn ($s) => is_file(Arcade::scriptPath($s))));
         $run = new Process(array_merge([$node, $file, resource_path('js/arcade/games')], $slugs));
         $run->setTimeout(120);
         $run->run();
@@ -471,6 +524,11 @@ class ArcadeLogicATest extends TestCase
         }
         if (in_array('sorao', $slugs, true)) {
             $this->assertSame(181440, $out['sorao reach 3']);
+        }
+        foreach (['tin-khunti' => 'khunti', 'golokdhadha' => 'maze', 'mil-khojo' => 'mil', 'setu-bandho' => 'setu'] as $slug => $key) {
+            if (in_array($slug, $slugs, true)) {
+                $this->assertSame('ok', $out[$key] ?? null, $slug);
+            }
         }
     }
 }
