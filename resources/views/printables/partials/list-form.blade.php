@@ -9,7 +9,7 @@
     $plQuiet = $plQuiet ?? false;   // D480: the box before a print is answered on the page: it never carries another form's error or address
     $plError = $plQuiet ? null : $errors->printables->first('email');
     $plPath = '/'.trim(request()->getPathInfo(), '/');
-    $plPath = $plPath === '/' ? '/' : $plPath.'/';
+    $plPath = ($plPathAs ?? null) ?: ($plPath === '/' ? '/' : $plPath.'/');   // D491: a print page files the address under the page it belongs to
     $plAll = \App\Support\PrintablesList::forAll($plLang);   // D485: a Bengali tool for everyone, not only parents and teachers
 @endphp
 <form method="POST" action="{{ \App\Support\Url::to('/printables/list') }}" class="pl-form" data-pl-form="{{ $plKind }}">

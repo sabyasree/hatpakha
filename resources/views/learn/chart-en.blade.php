@@ -116,5 +116,6 @@
     @endif
     </main>
     @vite(['resources/js/learn.js'])
+    @include('learn.partials.print-gate', ['plLang' => 'en', 'plPathAs' => $seo->canonical])
 </body>
 </html>

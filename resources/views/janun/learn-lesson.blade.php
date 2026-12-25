@@ -98,4 +98,5 @@
             @if ($next)<a href="{{ $U('/janun/learn-bengali/'.$next) }}" class="flex min-h-11 items-center rounded-full bg-red px-4 font-bold text-white hover:bg-red-deep">{{ $all[$next]['title'] }} →</a>@else<a href="{{ $U('/janun/learn-bengali') }}" class="flex min-h-11 items-center rounded-full bg-red px-4 font-bold text-white hover:bg-red-deep">বাংলা শিখি →</a>@endif
         </nav>
     </article>
+    @if ($key === 'juktakkhor')@include('learn.partials.pdf-gate', ['plLang' => 'bn'])@endif   {{-- D491: this chart links to its PDF --}}
 </x-layouts.app>

@@ -69,4 +69,5 @@
         </section>
         <div class="print:hidden"><x-ad-slot spot="english" :height="250" /></div>
     </article>
+    @include('learn.partials.pdf-gate', ['plLang' => 'en'])   {{-- D491: the e-mail box before a PDF --}}
 </x-layouts.app>

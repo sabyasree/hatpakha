@@ -52,4 +52,5 @@
             @if ($u['n'] === 7 || $u['n'] === 12)<x-ad-slot spot="list" :height="250" />@endif   {{-- D361 (B6): a third after unit 12 on this long page --}}
         @endforeach
     </article>
+    @include('learn.partials.pdf-gate', ['plLang' => 'bn'])   {{-- D491: the e-mail box before a PDF --}}
 </x-layouts.app>
