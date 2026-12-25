@@ -16,6 +16,22 @@
         </div>
         <p class="mt-3 max-w-[640px] font-serif text-lg leading-relaxed">তারিখ, ছুটি আর পুজোর সময় থেকে প্রবাদ, ছন্দ আর রচনা: কাজের জিনিস এক জায়গায়। সব হাতপাখা ডেস্কের লেখা, তথ্য যাচাই করা।@if ($total) <span class="tilt-a ml-1 inline-block rounded-md bg-peach px-2 py-0.5 font-display text-base font-bold text-navy">এখন {{ $n($total) }}টি পাতা</span>@endif</p>
 
+        {{-- D490: the door "জানুন ও শিখুন" opens this page, so what its line names (বাংলা শিখি, বর্ণমালা, পঞ্জিকা, উৎসব) is one tap
+             from the top: the first links of the door's own groups (App\Support\DoorsMenu), only pages that open today --}}
+        @php
+            $doorGroups = rescue(fn () => \App\Support\DoorsMenu::groups('learn'), [], false);
+            $doorRow = array_values(array_filter([...array_slice($doorGroups[0][1] ?? [], 0, 3), ...($doorGroups[1][1] ?? [])], fn ($x) => ! str_ends_with(rtrim($x[1], '/'), '/aaj')));
+        @endphp
+        @if ($doorRow)
+            <nav aria-label="বাংলা শিখি, বর্ণমালা, ক্যালেন্ডার" class="mt-4" data-door-row="learn">
+                <ul class="flex flex-wrap gap-2">
+                    @foreach ($doorRow as [$drName, $drHref])
+                        <li><a href="{{ $drHref }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">{{ $drName }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
+
         <form role="search" method="get" action="{{ $U('/janun') }}" class="mt-5 max-w-[640px]">
             <label for="janun-hub-q" class="block font-bold">জেনে রাখুন-এ খুঁজুন</label>
             <div class="mt-1 flex gap-2">
@@ -46,7 +62,7 @@
             <section aria-labelledby="h-today" class="rounded-2xl bg-navy p-4 text-white shadow-[4px_4px_0_#CB1B32]">
                 <h2 id="h-today" class="text-base font-bold">বাংলা ক্যালেন্ডার</h2>
                 <p class="mt-1 font-display text-xl font-extrabold leading-snug">{{ $today[0] }}</p>
-                @if ($today[1])<p class="mt-1 text-base">{{ ltrim($today[1], '· ') }}</p>@endif
+                @if ($today[1])<p class="mt-1 text-base">{{ \App\Support\Bn::ltrim($today[1], '· ') }}</p>@endif
                 @if ($next)<p class="mt-3 border-t border-dashed border-white/40 pt-3 text-base">সামনে: <a href="{{ $next[2] }}" class="font-bold underline">{{ $next[0] }}</a> · {{ \App\Support\Bn::date($next[1]) }}</p>@endif
                 <a href="{{ \App\Support\BanglaDate::url() }}" class="mt-1 inline-flex min-h-11 items-center font-bold underline">পুরো ক্যালেন্ডার →</a>
             </section>

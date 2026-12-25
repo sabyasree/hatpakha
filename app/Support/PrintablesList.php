@@ -60,6 +60,23 @@ final class PrintablesList
             : 'We will e-mail you a link to confirm, then new free printables about twice a month. Unsubscribe any time.';
     }
 
+    /**
+     * D485: the same one list, asked from a Bengali tool that is not for children (an invitation card, a letter to a bank,
+     * a calendar, a handwriting sheet). The box and the card there spoke of parents, teachers, worksheets and coloring
+     * pictures. These words say only what the list sends: news of new pages and tools to print, about twice a month. The
+     * consent sentence (consent()) and the 18+ stay as they are. A page asks for them with hp.pl-for = 'all'.
+     */
+    public const FOR_ALL = [
+        'p' => 'ছাপার নতুন পাতা আর টুল এলে ই-মেলে খবর পাবেন, মাসে মোটামুটি দু’বার। বিনামূল্যে।',
+        'who' => 'শুধু প্রাপ্তবয়স্কদের জন্য (১৮+)',
+    ];
+
+    /** Is this page's box for everyone (FOR_ALL), not only parents and teachers? Bengali pages only. */
+    public static function forAll(?string $lang): bool
+    {
+        return self::bn($lang) && request()->attributes->get('hp.pl-for') === 'all';
+    }
+
     /** D480: the box shown before a print or download: its words, by language. The verb follows the button pressed. */
     public static function gateWords(string $lang): array
     {
@@ -68,8 +85,8 @@ final class PrintablesList
             'go' => ['print' => 'যোগ দিয়ে ছাপুন', 'download' => 'যোগ দিয়ে নামান'], 'skip' => ['print' => 'না, শুধু ছাপব', 'download' => 'না, শুধু নামাব'],
             'close' => 'বন্ধ করুন', 'wait' => 'একটু অপেক্ষা করুন…', 'error' => 'পাঠানো গেল না। আবার চেষ্টা করুন।',
         ] : [
-            'h' => ['print' => 'Before you print: want new free printables by e-mail?', 'download' => 'Before you download: want new free printables by e-mail?'], 'p' => 'About twice a month: new worksheets, charts and coloring pages. Free.',
-            'go' => ['print' => 'Sign up and print', 'download' => 'Sign up and download'], 'skip' => ['print' => 'No thanks, just print', 'download' => 'No thanks, just download'],
+            'h' => ['print' => 'Before you print: want new free printables by e-mail?', 'download' => 'Before you download: want new free printables by e-mail?'], 'p' => 'Optional: the page prints either way. About twice a month we send new worksheets, charts and coloring pages. Free.',
+            'go' => ['print' => 'E-mail me new sheets, and print', 'download' => 'E-mail me new sheets, and download'], 'skip' => ['print' => 'No thanks, just print', 'download' => 'No thanks, just download'],
             'close' => 'Close', 'wait' => 'One moment…', 'error' => 'That did not go through. Please try again.',
         ];
     }

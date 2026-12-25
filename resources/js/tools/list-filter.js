@@ -7,6 +7,8 @@
 // facet), [data-tl-filter-note] the count (role="status"), [data-lf-clear], [data-tl-filter-empty] the empty state,
 // [data-tl-group] a group that hides when nothing in it shows, [data-lf-shelf] a strip of repeats (hidden while a
 // filter is on), [data-lf-limit] a long list a phone starts short, details[data-lf-fold] a list folded on a phone.
+import { holds } from './find-words';   // D485: a simple misspelling still finds the page
+
 const phone = matchMedia('(max-width: 699px)');
 
 export function listFilter(hub) {
@@ -41,7 +43,7 @@ export function listFilter(hub) {
     };
     const fits = (it, words) => {
         const hay = it.dataset.words ?? it.textContent.toLowerCase();
-        if (!words.every((w) => hay.includes(w))) return false;
+        if (!words.every((w) => holds(hay, w))) return false;
         for (const f of facets) {
             const want = state[f];
             if (!want) continue;

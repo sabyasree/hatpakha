@@ -43,22 +43,22 @@
             @endforeach
         </div>
         {{-- C3: from 1280px, a quiet rail in the LEFT margin (the ad has the right one): how far, share, পরে পড়ব, text size, night --}}
-        <aside class="absolute right-full top-0 mr-6 hidden h-full w-16 min-[1280px]:block" aria-label="পড়ার সুবিধা" data-md-skip data-read-rail>
+        <aside class="absolute right-full top-0 mr-6 hidden h-full w-16 min-[1280px]:block" aria-label="{{ __('পড়ার সুবিধা') }}" data-md-skip data-read-rail>
             <div class="sticky top-24 mt-40 flex flex-col items-center gap-3" data-rail-tools>
                 <div class="relative h-14 w-14" aria-hidden="true">
                     <svg viewBox="0 0 48 48" class="h-14 w-14 -rotate-90"><circle class="hp-ring-track" cx="24" cy="24" r="20" fill="none" stroke-width="4"/><circle data-progress-ring class="hp-ring-bar" cx="24" cy="24" r="20" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
                     <span data-progress-pct class="absolute inset-0 flex items-center justify-center text-xs font-bold"></span>
                 </div>
-                <a href="{{ $waShare }}" data-share="{{ $post->url() }}" data-share-title="{{ $post->title }}" data-share-text="{{ $post->share_text }}" rel="noopener" target="_blank" class="flex w-14 flex-col items-center gap-0.5 rounded-2xl border-2 border-navy py-1.5 text-xs font-bold hover:bg-peach-light" aria-label="শেয়ার করুন">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span aria-hidden="true">শেয়ার</span></a>
+                <a href="{{ $waShare }}" data-share="{{ $post->url() }}" data-share-title="{{ $post->title }}" data-share-text="{{ $post->share_text }}" rel="noopener" target="_blank" class="flex w-14 flex-col items-center gap-0.5 rounded-2xl border-2 border-navy py-1.5 text-xs font-bold hover:bg-peach-light" aria-label="{{ __('শেয়ার করুন') }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span aria-hidden="true">{{ __('শেয়ার') }}</span></a>
                 @if ($post->isLive())
                     @auth
                         <form method="POST" action="{{ route('save', $post) }}" data-toggle="save">@csrf
                             <button class="flex min-h-12 w-16 items-center justify-center rounded-2xl border-2 border-navy px-1 text-center text-xs font-bold leading-tight {{ $saved ? 'bg-navy text-white' : 'bg-white' }}" aria-pressed="{{ $saved ? 'true' : 'false' }}"
-                                data-on="✓ তালিকায় আছে" data-off="পরে পড়ব">{{ $saved ? '✓ তালিকায় আছে' : 'পরে পড়ব' }}</button>
+                                data-on="{{ __('✓ তালিকায় আছে') }}" data-off="{{ __('পরে পড়ব') }}">{{ $saved ? __('✓ তালিকায় আছে') : __('পরে পড়ব') }}</button>
                         </form>
                     @else
-                        <a href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($post->url(), PHP_URL_PATH).'#reactions') }}" class="flex min-h-12 w-16 items-center justify-center rounded-2xl border-2 border-navy bg-white px-1 text-center text-xs font-bold leading-tight">পরে পড়ব</a>
+                        <a href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($post->url(), PHP_URL_PATH).'#reactions') }}" class="flex min-h-12 w-16 items-center justify-center rounded-2xl border-2 border-navy bg-white px-1 text-center text-xs font-bold leading-tight">{{ __('পরে পড়ব') }}</a>
                     @endauth
                 @endif
                 @include('partials.reading-controls', ['where' => 'rail'])
@@ -69,7 +69,7 @@
         <a href="{{ $backTo[1] }}" data-back data-parent-url="{{ $backTo[1] }}" class="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full bg-peach-light pl-2 pr-4 font-bold md:hidden">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-back-label>{{ $backTo[0] }}</span>
         </a>
-        <nav aria-label="অবস্থান" data-crumbs class="hidden flex-wrap items-center text-base text-ink2 md:flex">
+        <nav aria-label="{{ __('অবস্থান') }}" data-crumbs class="hidden flex-wrap items-center text-base text-ink2 md:flex">
             @foreach (array_slice($crumbs, 0, -1) as $c)
                 @if (! $loop->first)<span class="px-1" aria-hidden="true">›</span>@endif
                 <a href="{{ $c[1] }}" class="inline-flex min-h-11 items-center hover:text-red">{{ $c[0] }}</a>
@@ -77,11 +77,11 @@
         </nav>
         <div class="mt-4 flex flex-wrap items-center gap-2 text-base font-semibold">
             @if ($post->section)<a href="{{ $post->section->url() }}" class="inline-flex min-h-11 items-center rounded-full bg-red px-4 font-bold text-white">{{ $post->section->name_bn }}</a>@endif
-            <span class="text-ink2">{{ \App\Support\Bn::num($post->reading_minutes) }} মিনিট পড়া</span>
-            @if (empty($preview) && ($readMark = \App\Support\ReadMark::label($post)))<span class="rounded-full border-2 border-red px-3 py-0.5 font-bold text-red-dark" data-read-mark>জনপ্রিয় · {{ $readMark }}</span>@endif
+            <span class="text-ink2">{{ __(':n মিনিট পড়া', ['n' => \App\Support\Bn::num($post->reading_minutes)]) }}</span>
+            @if (empty($preview) && ($readMark = \App\Support\ReadMark::label($post)))<span class="rounded-full border-2 border-red px-3 py-0.5 font-bold text-red-dark" data-read-mark>{{ __('জনপ্রিয়') }} · {{ $readMark }}</span>@endif
             @if ($post->readers_choice)<a href="{{ \App\Support\Url::to('/pathoker-pochhondo') }}" class="inline-flex min-h-11 items-center rounded-full bg-navy px-4 font-bold text-white">পাঠকের পছন্দ · {{ \App\Support\Feelings::monthLabel($post->readers_choice) }}</a>@endif
             @if ($post->isKids() && $post->ageLabel())<span class="rounded-full bg-sky-tint px-3 py-1 font-bold text-sky-night">বয়স {{ $post->ageLabel() }}</span>@endif
-            @if (\App\Support\Debut::is($post))<span class="rounded-full border-2 border-red bg-peach-light px-3 py-0.5 font-bold text-red-dark" data-debut title="হাতপাখায় এই লেখকের প্রথম লেখা">নতুন কলম</span>@endif
+            @if (\App\Support\Debut::is($post))<span class="rounded-full border-2 border-red bg-peach-light px-3 py-0.5 font-bold text-red-dark" data-debut title="{{ __('হাতপাখায় এই লেখকের প্রথম লেখা') }}">{{ __('নতুন কলম') }}</span>@endif
         </div>
         <h1 class="mt-4 font-display text-[2.4rem] font-extrabold leading-[1.1] sm:text-5xl sm:leading-[1.05] md:text-[48px] md:leading-[1.2] md:[text-wrap:balance] xl:text-[56px]" style="font-stretch: 80%">{{ $post->title }}</h1>
         @if ($standfirst !== '')
@@ -103,15 +103,15 @@
             {{-- Share early: readers come from WhatsApp (mobile UX review). The phone's own share sheet when there is one. --}}
             @include('partials.reading-controls', ['where' => 'top'])
             <a href="{{ $waShare }}" data-share="{{ $post->url() }}" data-share-title="{{ $post->title }}" data-share-text="{{ $post->share_text }}"
-                rel="noopener" target="_blank" class="flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy hover:bg-peach-light" aria-label="শেয়ার করুন" title="শেয়ার করুন">
+                rel="noopener" target="_blank" class="flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy hover:bg-peach-light" aria-label="{{ __('শেয়ার করুন') }}" title="{{ __('শেয়ার করুন') }}">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
             </a>
         </div>
         {{-- C2: a device set to dark colours is offered the night page; it is never switched on by itself --}}
         <p data-night-offer hidden class="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-sky-tint p-3 font-semibold">
-            <span class="min-w-0 flex-1">আপনার ফোন বা কম্পিউটার রাতের রঙে আছে। লেখাটি রাতের পাতায় পড়বেন?</span>
-            <button type="button" data-read-night-set="1" class="h-11 rounded-full bg-navy px-4 font-bold text-white">হ্যাঁ, রাতের পাতা</button>
-            <button type="button" data-read-night-set="0" class="h-11 rounded-full px-3 font-bold underline">না</button>
+            <span class="min-w-0 flex-1">{{ __('আপনার ফোন বা কম্পিউটার রাতের রঙে আছে। লেখাটি রাতের পাতায় পড়বেন?') }}</span>
+            <button type="button" data-read-night-set="1" class="h-11 rounded-full bg-navy px-4 font-bold text-white">{{ __('হ্যাঁ, রাতের পাতা') }}</button>
+            <button type="button" data-read-night-set="0" class="h-11 rounded-full px-3 font-bold underline">{{ __('না') }}</button>
         </p>
 
         @if ($nav)
@@ -142,7 +142,7 @@
                 @if ($set = \App\Support\Images::srcset('/'.$post->featured_image_path))<source type="image/webp" srcset="{{ $set }}" sizes="(max-width: 760px) 100vw, 720px">@endif
                 <img src="{{ asset($post->featured_image_path) }}" alt="{{ $post->featured_image_alt ?: $post->title }}" width="{{ $post->featured_image_width }}" height="{{ $post->featured_image_height }}" fetchpriority="high" class="mx-auto mt-7 block h-auto max-h-[80vh] w-auto max-w-full rounded-2xl md:max-h-[70vh]">
             </picture>
-            @if ($post->image_is_ai)<p class="mt-1 text-right text-[11px] leading-none text-ink2">ছবি: এআই</p>@endif
+            @if ($post->image_is_ai)<p class="mt-1 text-right text-[11px] leading-none text-ink2">{{ __('ছবি: এআই') }}</p>@endif
         @elseif (! $post->isPoem())
             {{-- The made-up title card repeats the title: shown on wider screens only (mobile UX review). --}}
             <x-title-card :post="$post" class="mt-7 hidden !aspect-[16/7] sm:block" />
@@ -158,10 +158,10 @@
             <div class="mt-6 rounded-2xl border-2 border-navy bg-sky-tint p-4">
                 @if ($post->audio_ai)
                     {{-- D101: a machine voice is always labelled as one --}}
-                    <div class="mb-2 font-bold text-sky-night">🔊 পড়ে শোনানো হচ্ছে</div>
-                    <p class="-mt-1 mb-2 text-sm text-ink2">কণ্ঠ: হাতপাখার যন্ত্রকণ্ঠ</p>
+                    <div class="mb-2 font-bold text-sky-night">{{ __('🔊 পড়ে শোনানো হচ্ছে') }}</div>
+                    <p class="-mt-1 mb-2 text-sm text-ink2">{{ __('কণ্ঠ: হাতপাখার যন্ত্রকণ্ঠ') }}</p>
                 @else
-                    <div class="mb-2 font-bold text-sky-night">🎙 লেখকের কণ্ঠে শুনুন</div>
+                    <div class="mb-2 font-bold text-sky-night">{{ __('🎙 লেখকের কণ্ঠে শুনুন') }}</div>
                 @endif
                 <audio controls preload="none" src="{{ $post->audio_path }}" class="w-full"></audio>
             </div>
@@ -218,7 +218,7 @@
 
         @if ($nav)
             {{-- D108: a serial episode ends with "ক্রমশ" (to be continued), as Bengali magazines always printed it --}}
-            @unless ($locked)<div class="hp-mark my-10 text-center font-hand text-3xl text-red">{{ $post->isLastEpisode() ? 'সমাপ্ত' : 'ক্রমশ…' }}</div>@endunless
+            @unless ($locked)<div class="hp-mark my-10 text-center font-hand text-3xl text-red">{{ $post->isLastEpisode() ? __('সমাপ্ত') : 'ক্রমশ…' }}</div>@endunless
             {{-- D281: previous and next as two equal buttons, the way back to the start, and every episode --}}
             <nav class="mb-8 rounded-2xl border-2 border-navy bg-sky-tint p-4" aria-label="ধারাবাহিকের পর্ব">
                 <div class="text-sm font-bold text-ink2">ধারাবাহিক: <a href="{{ $post->serial->url() }}" class="text-navy underline">{{ $post->serial->title }}</a></div>
@@ -253,17 +253,19 @@
             @include('case-guess', ['serial' => $post->serial])
             @include('partials.more-serials')   {{-- D436: two or three other serials to go on with --}}
         @else
-        <div class="hp-mark my-10 text-center font-hand text-3xl text-red">সমাপ্ত</div>
+        <div class="hp-mark my-10 text-center font-hand text-3xl text-red">{{ __('সমাপ্ত') }}</div>
         @endif
         {{-- D442: why the editor took this piece, in the editor's own approved words (never shown before the owner's click) --}}
         @if (filled($post->why_note) && ! $locked)
             <aside aria-labelledby="why-h" data-why-note class="mx-auto mb-8 max-w-[560px] border-l-4 border-red pl-4">
-                <h2 id="why-h" class="text-sm font-bold text-red">সম্পাদকের টীকা</h2>
+                <h2 id="why-h" class="text-sm font-bold text-red">{{ __('সম্পাদকের টীকা') }}</h2>
                 <p class="mt-1 font-serif text-lg leading-relaxed">{{ $post->why_note }}</p>
             </aside>
         @endif
         {{-- D356: how the piece left the reader, right where it ends --}}
         @include('partials.reaction-card')
+        {{-- Part D: one tap of thanks to the writer (fixed choices, no free text) --}}
+        @include('partials.thanks')
         {{-- Sending it on (2026-12): one compact row right under the card, on every screen --}}
         @include('partials.share-row')
         @foreach (\App\Models\Collection::forPost($post->id) as $col)
@@ -281,33 +283,33 @@
     </article>
     {{-- "শুধু লেখা" on (computers): the one control left on screen, top right --}}
     <button type="button" data-read-focus-set="0" data-read-focus-exit class="fixed right-6 top-5 z-50 hidden h-10 items-center gap-2 rounded-full border-2 border-navy bg-white px-4 font-bold text-navy hover:bg-peach-light">
-        শুধু লেখা <span aria-hidden="true">✕</span><kbd class="rounded border border-rule bg-paper px-1.5 font-sans text-xs font-semibold text-ink2">Esc</kbd></button>
+        {{ __('শুধু লেখা') }} <span aria-hidden="true">✕</span><kbd class="rounded border border-rule bg-paper px-1.5 font-sans text-xs font-semibold text-ink2">Esc</kbd></button>
 
     @if ($post->isLive() && ! $post->isKids())
         {{-- D173 (owner): a reader picks a line and shares it as a Hatpakha card. The card is drawn in the browser. --}}
         {{-- C6: next to it, "রাখুন" keeps the line in the reader's library (signed-in readers; guests are asked to sign in) --}}
         <div class="pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-wrap-reverse items-center justify-center gap-2 md:bottom-6">
             <button type="button" data-quote-pill hidden class="pointer-events-auto flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 font-bold text-white shadow-[3px_3px_0_#CB1B32]">
-                <span aria-hidden="true" class="font-serif text-2xl leading-none text-peach">❝</span> এই লাইন শেয়ার করুন</button>
+                <span aria-hidden="true" class="font-serif text-2xl leading-none text-peach">❝</span> {{ __('এই লাইন শেয়ার করুন') }}</button>
             @auth
-                <button type="button" data-keep-pill data-keep-url="{{ route('lines.store', $post) }}" data-kept="✓ রাখা হলো" hidden class="pointer-events-auto flex h-12 items-center whitespace-nowrap rounded-full border-2 border-navy bg-white px-4 font-bold text-navy shadow-[3px_3px_0_#CB1B32]">রাখুন</button>
+                <button type="button" data-keep-pill data-keep-url="{{ route('lines.store', $post) }}" data-kept="{{ __('✓ রাখা হলো') }}" hidden class="pointer-events-auto flex h-12 items-center whitespace-nowrap rounded-full border-2 border-navy bg-white px-4 font-bold text-navy shadow-[3px_3px_0_#CB1B32]">{{ __('রাখুন') }}</button>
             @else
-                <a data-keep-pill hidden href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($post->url(), PHP_URL_PATH)) }}" class="pointer-events-auto flex h-12 items-center whitespace-nowrap rounded-full border-2 border-navy bg-white px-4 text-sm font-bold text-navy shadow-[3px_3px_0_#CB1B32]">সাইন ইন করে লাইন রাখুন</a>
+                <a data-keep-pill hidden href="{{ \App\Support\Url::to('/login') }}?next={{ rawurlencode(parse_url($post->url(), PHP_URL_PATH)) }}" class="pointer-events-auto flex h-12 items-center whitespace-nowrap rounded-full border-2 border-navy bg-white px-4 text-sm font-bold text-navy shadow-[3px_3px_0_#CB1B32]">{{ __('সাইন ইন করে লাইন রাখুন') }}</a>
             @endauth
         </div>
         <p data-keep-msg role="status" class="sr-only"></p>
         <div data-quote-dialog hidden class="fixed inset-0 z-[70] flex items-end justify-center bg-navy/60 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="quote-dialog-h">
             <div class="max-h-[100dvh] w-full max-w-[460px] overflow-y-auto rounded-t-3xl border-2 border-navy bg-paper p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:rounded-3xl">
                 <div class="flex items-center justify-between gap-3">
-                    <h2 id="quote-dialog-h" class="font-display text-xl font-extrabold">আপনার বেছে নেওয়া লাইন</h2>
-                    <button type="button" data-quote-close class="flex h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold">✕ বন্ধ</button>
+                    <h2 id="quote-dialog-h" class="font-display text-xl font-extrabold">{{ __('আপনার বেছে নেওয়া লাইন') }}</h2>
+                    <button type="button" data-quote-close class="flex h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold">{{ __('✕ বন্ধ') }}</button>
                 </div>
-                <canvas data-quote-canvas width="1080" height="1080" class="mt-3 block h-auto w-full rounded-2xl border border-rule" aria-label="শেয়ার করার ছবি"></canvas>
+                <canvas data-quote-canvas width="1080" height="1080" class="mt-3 block h-auto w-full rounded-2xl border border-rule" aria-label="{{ __('শেয়ার করার ছবি') }}"></canvas>
                 <div class="mt-3 grid gap-2">
-                    <button type="button" data-quote-share class="flex h-12 items-center justify-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">শেয়ার করুন</button>
+                    <button type="button" data-quote-share class="flex h-12 items-center justify-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">{{ __('শেয়ার করুন') }}</button>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" data-quote-download class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">ছবি নামান</button>
-                        <a data-quote-wa href="#" target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">WhatsApp-এ লেখা</a>
+                        <button type="button" data-quote-download class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">{{ __('ছবি নামান') }}</button>
+                        <a data-quote-wa href="#" target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">{{ __('WhatsApp-এ লেখা') }}</a>
                     </div>
                 </div>
                 <p data-quote-msg role="status" class="mt-2 min-h-5 text-center text-sm font-semibold text-sky-night"></p>

@@ -92,7 +92,7 @@ class FirstLinesController extends Controller
         $t = Printables::LIST[FirstLines::SLUG];
         $c = Printables::content(FirstLines::SLUG);
         $url = FirstLines::url($daily ? null : $no);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], [$t['short'], FirstLines::url()]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], [$t['short'], FirstLines::url()]];
         if (! $daily) {
             $crumbs[] = ['No. '.$no, $url];
         }

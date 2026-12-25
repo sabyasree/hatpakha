@@ -22,7 +22,7 @@ class DotsAndDaysController extends Controller
         abort_unless(isset(DotsAndDays::PAGES[$slug]), 404);
         $p = DotsAndDays::load($slug);
         $url = DotsAndDays::url($slug);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$p['title'], $url]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$p['title'], $url]];
         $india = $p['country'] === 'in';   // the two national-day pages are worded for India: English, og:locale en_IN
         $seo = new Seo(title: $p['seoTitle'].($india ? ' | Hatpakha' : ''), description: $p['description'], canonical: $url, lang: 'en', usa: ! $india,
             image: \App\Support\KidsPreviews::share($slug) ?? asset('images/og/card-english.jpg'),   // the picture of this page's own sheet, when it has been made
@@ -30,6 +30,7 @@ class DotsAndDaysController extends Controller
         app()->setLocale('en');
         request()->attributes->set('hp.usa-footer', true);
         Ads::allow();
+        \App\Support\KidsDoor::mark($seo, 'sheet', $slug, ['type' => 'Activity sheet', 'name' => $p['h1']]);   // D488: trust line, facts, LearningResource
 
         return view('dots.'.$p['kind'], ['seo' => $seo, 'crumbs' => $crumbs, 'p' => $p, 'slug' => $slug]);
     }

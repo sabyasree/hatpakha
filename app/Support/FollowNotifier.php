@@ -25,6 +25,7 @@ final class FollowNotifier
                 continue;
             }
             $told = [];
+            $mailed = [];
             if (! $mail) {
                 $sent += (int) rescue(fn () => PushNotifier::forPost($post), 0, false);
 
@@ -37,7 +38,10 @@ final class FollowNotifier
                     rescue(fn () => $u->notify(new \App\Notifications\NewEpisode($post, URL::signedRoute('serial.unfollow', ['serial' => $post->serial_id, 'user' => $u->id]))), null, false);
                     $told[$u->id] = true;
                     $sent++;
+                    $mailed[] = (string) $u->email;
                 }
+                // Part D: readers without an account who follow this serial by e-mail (only while the owner's switch is on)
+                $sent += (int) rescue(fn () => SerialMail::tell($post, $mailed ?? []), 0, false);
             }
             foreach ($post->authors as $author) {
                 $ids = DB::table('follows')->where('author_id', $author->id)->limit(500)->pluck('user_id');

@@ -1,0 +1,68 @@
+/* D487: the six doors. The panels under the computer's header (partials/desk-nav/door), the "আরও" panel that holds three
+   of them under 1280px, the door tiles in the phone's "আরও" sheet, and the red band above the footer (partials/doors/band).
+   Logo palette only; white text only on red or navy. */
+
+/* ---- one door's panel ---- */
+.dn-door-in { max-width: 1320px; margin: 0 auto; padding: 1.75rem 1.25rem 1.25rem; }
+.dn-door-name { display: none; }
+.dn-door-grid { display: grid; gap: 1.25rem 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.dn-door-all { margin-top: 0.75rem; border-top: 2px solid var(--color-navy); padding-top: 0.25rem; }
+.dn-live { display: block; align-self: start; border-radius: 1.125rem; background: var(--color-navy); color: #fff; padding: 1rem 1.125rem; box-shadow: 4px 4px 0 var(--color-red); }
+.dn-live:hover { box-shadow: 6px 6px 0 var(--color-red); }
+.dn-door-grid > .dn-live { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+    .dn-door-grid.dn-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dn-door-grid.dn-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dn-door-grid.dn-cols-3.dn-has-live { grid-template-columns: repeat(3, minmax(0, 1fr)) 17rem; }
+    .dn-door-grid.dn-cols-2.dn-has-live { grid-template-columns: repeat(2, minmax(0, 1fr)) 17rem; }
+    .dn-door-grid.dn-cols-4.dn-has-live { grid-template-columns: repeat(4, minmax(0, 1fr)) 15rem; }
+    .dn-door-grid.dn-has-live > .dn-live { grid-column: auto; }
+}
+
+/* ---- "আরও" under 1280px: three doors side by side, each a column with its name on top and no live card ---- */
+.dn-rest { max-width: 1320px; margin: 0 auto; }
+.dn-rest-foot { max-width: 1320px; margin: 0 auto; border-top: 2px solid var(--color-navy); padding: 0.25rem 1.25rem 0.75rem; }
+[data-dnav-panel]:not([data-dnav-one]) > .dn-rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 1.75rem; padding: 1.5rem 1.25rem 1rem; align-items: start; }
+[data-dnav-panel]:not([data-dnav-one]) > .dn-rest .dn-door-in { padding: 0; }
+[data-dnav-panel]:not([data-dnav-one]) > .dn-rest .dn-door-name { display: block; margin-bottom: 0.5rem; font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
+[data-dnav-panel]:not([data-dnav-one]) > .dn-rest .dn-door-grid { display: block; }
+[data-dnav-panel]:not([data-dnav-one]) > .dn-rest .dn-door-grid > div + div { margin-top: 1rem; }
+[data-dnav-panel]:not([data-dnav-one]) > .dn-rest .dn-live { display: none; }
+[data-dnav-panel]:not([data-dnav-one]) > .dn-rest .dn-door-all { border-top-width: 1px; border-color: var(--color-rule); }
+[data-dnav-sub][hidden] { display: none; }
+
+/* ---- the header's language pair and round search button: a visible focus ring on navy ---- */
+[data-dnav] [aria-expanded="true"]:focus-visible, [data-lang-twin] a[aria-current]:focus-visible, .dn-live:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 3px; }
+
+/* ---- the door tiles in the phone's "আরও" sheet: a 2×2 grid; an opened tile takes the whole row and shows its links ---- */
+.dn-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+.dn-tile { border: 2px solid var(--color-navy); border-radius: 1rem; background: #fff; min-width: 0; }
+.dn-tile[open] { grid-column: 1 / -1; }
+.dn-tile > summary { display: flex; min-height: 4.5rem; cursor: pointer; list-style: none; flex-direction: column; justify-content: center; gap: 0.125rem; padding: 0.5rem 0.75rem; border-radius: 0.875rem; }
+.dn-tile > summary::-webkit-details-marker { display: none; }
+.dn-tile[open] > summary { background: var(--color-navy); color: #fff; border-radius: 0.75rem 0.75rem 0 0; }
+.dn-tile[open] > summary .dn-tile-line { color: #fff; }
+.dn-tile-name { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 1.125rem; font-weight: 800; line-height: 1.2; }
+.dn-tile-name svg { width: 1rem; height: 1rem; flex: none; transition: transform 0.15s; }
+.dn-tile[open] .dn-tile-name svg { transform: rotate(180deg); }
+.dn-tile-line { font-size: 0.8125rem; font-weight: 600; line-height: 1.3; color: var(--color-ink2); }
+.dn-tile-body { padding: 0.25rem 0.75rem 0.5rem; }
+.dn-tile-body p { margin-top: 0.5rem; font-size: 0.875rem; font-weight: 800; color: var(--color-ink2); }
+.dn-tile-body a { display: flex; min-height: 2.75rem; align-items: center; border-bottom: 1px solid var(--color-rule); font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.dn-tile-body a.dn-tile-all { border-bottom: 0; color: var(--color-red); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .dn-tile-name svg { transition: none; } }
+
+/* ---- the red band above the footer: white on red, a white focus ring ---- */
+.hp-band { margin-top: 4rem; background: var(--color-red); color: #fff; }
+.hp-band + footer { margin-top: 0; }
+.hp-band-in { max-width: 1320px; margin: 0 auto; padding: 1.5rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; }
+.hp-band-line { font-size: 1.125rem; font-weight: 800; line-height: 1.45; max-width: 34rem; }
+.hp-band-doors { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.hp-band-doors a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 2px solid #fff; border-radius: 9999px; padding: 0 1rem; font-weight: 800; white-space: nowrap; }
+.hp-band-doors a:hover { background: #fff; color: var(--color-red); }
+.hp-band a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 359px) { .hp-band-doors a { padding: 0 0.75rem; font-size: 0.9375rem; } }
+@media print { .hp-band { display: none; } }
+[data-dnav] .bg-navy a:focus-visible { outline-color: #fff; }
+
+[data-explore] .bg-navy a:focus-visible { outline-color: #fff; }

@@ -106,6 +106,10 @@
     // D484 (UX review 2026-12-24): a printable page brings the printables' own menu (printables.partials.bar); the other
     // English pages get the small magazine menu. The header drops the red "Send writing" on a printable page only.
     $hpOwnEnNav = $hpEnglish && str_contains((string) $slot, 'data-en-nav');
+    // D488: on an English page the logo leads to an English page, never to the all-Bengali home page: the printables'
+    // hub on a printable, coloring or kids page, the English home page on the other English pages
+    $hpLogoHref = $hpOwnEnNav ? \App\Support\Printables::url() : ($hpEnglish ? \App\Support\EnglishMenu::englishHome() : url('/').'/');
+    $hpLogoLabel = $hpOwnEnNav ? 'Hatpakha: all free printables' : ($hpEnglish ? 'Hatpakha in English: home' : __('হাতপাখা — প্রথম পাতা'));
 @endphp
 <body class="min-h-screen bg-paper text-navy antialiased {{ $hpBottomPad && $hpCompactFoot ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' : '' }} md:pb-0" @auth data-member @endauth>
     @if ($va = request()->attributes->get('view_as'))
@@ -143,7 +147,7 @@
             <button type="button" data-back data-app-back hidden aria-label="{{ __('ফিরে যান') }}" class="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full border-2 border-navy bg-paper max-[359px]:-mr-1">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
             </button>
-            <a href="{{ url('/') }}/" class="relative flex flex-none flex-col items-end" aria-label="{{ __('হাতপাখা — প্রথম পাতা') }}">
+            <a href="{{ $hpLogoHref }}" class="relative flex flex-none flex-col items-end" aria-label="{{ $hpLogoLabel }}" data-logo>
                 <img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-9 w-auto max-[359px]:h-7"><span class="absolute -right-3 top-0 text-[10px] font-bold leading-none" aria-hidden="true">™</span>
                 <span class="-mt-1 text-[11px] font-bold max-[359px]:text-[9px]">ISSN: 2321-3035</span>
             </a>
@@ -219,10 +223,10 @@
          reading toolbar while the reader is inside the text (partials/read-bar). --}}
     @php
         $tabs = [
-            [__('হোম'), url('/').'/', request()->is('/'), 'home'],
+            [__('আজ'), url('/').'/', request()->is('/'), 'home'],   // D487: the home page opens with "আজ হাতপাখায়"; the address is the same
             [__('পড়ুন'), '#porun-sheet', $hpReading, 'read'],
-            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*', 'golpo-kobita-likhun*', 'lekhar-dak*', 'kolom*'), 'write'],
-            [__('খেলা'), \App\Support\Url::to('/khela/aaj'), request()->is('khela*'), 'game'],
+            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*', 'golpo-kobita-likhun*', 'lekhar-dak*', 'kolom*', 'adda*'), 'write'],
+            [__('খেলুন'), \App\Support\Url::to('/khela/aaj'), request()->is('khela*'), 'game'],   // D487: named as the door; still one tap to today's games
             [__('আরও'), '#more-sheet', false, 'more'],   // D166: "আরও" opens one sheet with everything
         ];
         $icons = [
@@ -285,6 +289,10 @@
         @include('partials.read-bar', $hpReadBar)   {{-- set by the piece page (post.blade) --}}
     @endif
     @endunless
+    {{-- D485: the three cards below and the "পরে পড়ব" bar are written in Bengali, so an English page does not carry them
+         (they came up over English printables, once over the Print bar). resources/js/app.js also keeps every card off a
+         page with a fixed Print bar, in either language. --}}
+    @unless ($hpEnglish)
     {{-- D127: "keep Hatpakha on your phone" hint (phones only, from the third page, never again for 30 days after "পরে") --}}
     <div data-install hidden role="dialog" aria-labelledby="hp-install-h" class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border-2 border-navy bg-white p-4 shadow-[4px_4px_0_#CB1B32] md:hidden">
         <div class="flex items-start gap-3">
@@ -338,6 +346,7 @@
         <a data-later-link href="/" class="min-w-0 flex-1 text-ink no-underline"><span class="block text-sm text-ink2">পরে পড়বেন বলেছিলেন</span><strong class="block truncate" data-later-title></strong></a>
         <button type="button" data-later-close class="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-navy font-bold" aria-label="বন্ধ করুন">✕</button>
     </div>
+    @endunless
     @if (\App\Support\Ads::on())
         {{-- D111: request each ad only when the reader scrolls near it; hidden spots (e.g. the side ad on smaller screens) are never requested --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

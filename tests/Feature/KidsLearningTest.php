@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 /**
  * The printable maths worksheets and teachers' forms in English (App\Support\KidsLearning): 12 worksheet generators
- * (/kindergarten-math-worksheets/ … /shapes-worksheets/) and 11 forms (/daycare-daily-report-template/ …
+ * (/kindergarten-math-worksheets/ … /shapes-worksheets/) and 12 forms (/daycare-daily-report-template/ …
  * /weekly-newsletter-template-for-teachers/). The rules the worksheets are made with (every answer right, number
  * names spelled correctly, clock hands in place) are checked in tests/js/learn.check.mjs, which this test runs.
  */
@@ -30,7 +30,7 @@ class KidsLearningTest extends TestCase
     private const MATH = ['kindergarten-math-worksheets', 'counting-worksheets', 'addition-worksheets', 'subtraction-worksheets', 'multiplication-chart', 'tables-2-to-20',
         'number-names-worksheets', 'before-after-between-worksheets', 'hundred-chart-printable', 'telling-time-worksheets', 'skip-counting-worksheets', 'shapes-worksheets'];
 
-    private const FORMS = ['daycare-daily-report-template', 'daycare-sign-in-sheet', 'attendance-sheet-printable', 'preschool-lesson-plan-template', 'circle-time-calendar-printable',
+    private const FORMS = ['daycare-daily-report-template', 'daycare-sign-in-sheet', 'daycare-incident-report-form', 'attendance-sheet-printable', 'preschool-lesson-plan-template', 'circle-time-calendar-printable',
         'classroom-job-chart', 'visual-schedule-cards', 'parent-teacher-meeting-form', 'school-daily-diary-format', 'report-card-remarks', 'weekly-newsletter-template-for-teachers'];
 
     protected function setUp(): void
@@ -50,7 +50,7 @@ class KidsLearningTest extends TestCase
         $this->assertSame(self::MATH, array_keys(KidsLearning::MATH));
         $this->assertSame(self::FORMS, array_keys(KidsLearning::FORMS));
         $this->assertSame([...self::MATH, ...self::FORMS], KidsLearning::slugs());
-        $this->assertCount(23, array_unique(KidsLearning::slugs()));
+        $this->assertCount(24, array_unique(KidsLearning::slugs()));
         // the builders named here exist in the page scripts
         $sheets = (string) file_get_contents(resource_path('js/tools/learn-sheets.js'));
         $forms = (string) file_get_contents(resource_path('js/tools/learn-forms.js'));
@@ -162,9 +162,9 @@ class KidsLearningTest extends TestCase
             $heads[] = $p['h1'];
             $descriptions[] = $p['description'];
         }
-        $this->assertCount(23, array_unique($titles));
-        $this->assertCount(23, array_unique($heads));
-        $this->assertCount(23, array_unique($descriptions));
+        $this->assertCount(24, array_unique($titles));
+        $this->assertCount(24, array_unique($heads));
+        $this->assertCount(24, array_unique($descriptions));
         $this->get('/multiplication-table-chart/')->assertNotFound();   // the planned name that was never live
     }
 
@@ -280,7 +280,7 @@ class KidsLearningTest extends TestCase
     public function test_the_catalogue_lists_every_page_and_each_resolves(): void
     {
         $pages = KidsLearning::pages();
-        $this->assertCount(23, $pages);
+        $this->assertCount(24, $pages);
         $this->assertSame(KidsLearning::slugs(), array_column($pages, 'slug'));
         foreach ($pages as $page) {
             foreach (['slug', 'url', 'title', 'blurb', 'group', 'family', 'ages', 'country', 'thumb', 'svg'] as $key) {

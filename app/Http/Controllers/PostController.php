@@ -38,6 +38,9 @@ class PostController extends Controller
 
     private function render(Post $post, bool $preview = false)
     {
+        if ($post->language === 'en') {
+            \App\Support\EnglishMenu::speakEnglish();   // D485: before the page is drawn, so its labels and dates are English
+        }
 
         // D241: a feeling a guest tapped before logging in is recorded now, once, and the card asks for a line.
         if (! $preview && ($later = session('feel_later')) && auth()->check() && (int) ($later['post'] ?? 0) === $post->id) {
@@ -57,6 +60,7 @@ class PostController extends Controller
         if ($related->count() < 3) {
             $related = $related->concat(Post::published()->with('authors')
                 ->where('section_id', $post->section_id)->whereKeyNot($post->id)->whereNotIn('id', $related->pluck('id'))
+                ->where('noindex', false)   // a piece kept out of search is not what we offer next
                 ->latest('published_at')->limit(3 - $related->count())->get());
         }
 
@@ -64,6 +68,7 @@ class PostController extends Controller
         $writerIds = $post->authors->where('is_desk', false)->pluck('id');
         if ($writerIds->isNotEmpty() && ($same = Post::published()->with('authors')->whereKeyNot($post->id)->whereNotIn('id', $related->pluck('id'))
             ->whereHas('authors', fn ($q) => $q->whereIn('authors.id', $writerIds))
+            ->where('noindex', false)
             ->when($post->isKids(), fn ($q) => $q->where('section_id', $post->section_id))   // D101: children stay among children's pieces
             ->inRandomOrder()->first())) {
             $related = collect([$same])->concat($related)->take(4)->values();
@@ -73,7 +78,7 @@ class PostController extends Controller
         $comments = $post->comments()->with(['user', 'replies' => fn ($q) => $q->with('user')->where('status', 'approved')->oldest()])
             ->whereNull('parent_id')->where('status', 'approved')->oldest()->limit(50)->get();
 
-        $crumbs = [['হাতপাখা', url('/').'/']];
+        $crumbs = [[$post->language === 'en' ? 'Hatpakha' : 'হাতপাখা', url('/').'/']];   // D485: an English piece's trail reads English
         if ($post->isEpisode()) {
             // D436: an episode sits under its serial: হাতপাখা › ধারাবাহিক › the serial › পর্ব N
             $crumbs[] = ['ধারাবাহিক', \App\Support\Url::to('/dharabahik')];

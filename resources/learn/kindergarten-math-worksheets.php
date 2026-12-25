@@ -60,7 +60,7 @@ return [
     ],
     'faq' => [
         ['Are these kindergarten math worksheets free?',
-            'Yes. Print as many as you want for a home or a classroom. There is no account, no e-mail form and no limit, and nothing is added to the sheet except a small hatpakha.com line at the bottom.'],
+            'Yes. Print as many as you want for a home or a classroom. There is no account and no limit, and no e-mail address is needed (a box may offer our e-mail list before a print; you can skip it). Nothing is added to the sheet except a small hatpakha.com line at the bottom.'],
         ['Do the worksheets come with answers?',
             'Yes. Leave "Answer key at the end" switched on and every sheet is printed a second time with the answers written in. The key belongs to that exact sheet, because both are made from the same set of numbers.'],
         ['Can I get a different worksheet every day?',

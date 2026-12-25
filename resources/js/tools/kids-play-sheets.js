@@ -271,6 +271,8 @@ function mini(st, ctx) {
 const CLIP_TITLES = { count10: 'Count to 10', count20: 'Count 11 to 20', frames10: 'Ten Frames to 10', frames20: 'Ten Frames to 20', add10: 'Addition to 10',
     sub10: 'Subtraction within 10', biggest: 'The Biggest Number', shapes: 'Shapes', time: 'Telling Time', skip: 'Skip Counting' };
 const THINGS = ['star', 'heart', 'apple', 'leaf', 'sun', 'flower'];
+// D488: one picture for a whole set of counting cards (a season or a holiday): the name on the sheet's title
+const CLIP_PICS = { apple: 'Apples', heart: 'Hearts', shamrock: 'Shamrocks', egg: 'Eggs', pumpkin: 'Pumpkins', snowflake: 'Snowflakes', leaf: 'Leaves' };
 function clockSmall(s, cx, cy, R, time) {
     circle(s, cx, cy, R, { sw: 0.6, fill: '#fff' });
     for (let h = 1; h <= 12; h++) {
@@ -295,13 +297,13 @@ function frames(s, cx, cy, n, u) {
         rect(s, x0, y0, 5 * u, 2 * u, { sw: 0.7 });
     });
 }
-function clipCard(s, cfg, card, i, x, y, w, h, key) {
+function clipCard(s, cfg, card, i, x, y, w, h, key, pic = null) {
     text(s, x + 3, y + 4, i + 1, { size: 2.8, weight: 600, anchor: 'start', fill: GRAY });
     const bh = 13, by = y + h - bh - 2.5, top = y + 2, mid = (top + by) / 2, cx = x + w / 2;
     const [kind, a, b] = card.show;
     if (kind === 'things') {
         const per = a > 10 ? 10 : 5, rows = Math.ceil(a / per), size = Math.min((w - 12) / per, (by - top - 3) / rows) * 0.92;
-        const d = shapeOf(cfg, THINGS[b % THINGS.length]);
+        const d = shapeOf(cfg, pic ?? THINGS[b % THINGS.length]);
         for (let k = 0; k < a; k++) {
             const row = Math.floor(k / per), inRow = row === rows - 1 ? a - per * (rows - 1) : per;
             mark(s, d, cx + (k % per - (inRow - 1) / 2) * size * 1.08, mid + (row - (rows - 1) / 2) * size * 1.08, size, { sw: 0.4 });
@@ -326,14 +328,15 @@ function clip(st, ctx) {
     const kind = CLIP_KINDS.includes(st.kind) ? st.kind : 'count10';
     const n = clamp(st.pages ?? 1, 1, 6);
     const no = (i) => (n > 1 ? ` ${i + 1}` : '');
+    const pic = (kind === 'count10' || kind === 'count20') && st.picture in CLIP_PICS ? st.picture : null;   // the counting cards only
     const one = (i, key) => () => {
-        const f = sheet(ctx.paper, 'portrait', key ? 'Answer key' : 'Clip cards', CLIP_TITLES[kind] + no(i),
+        const f = sheet(ctx.paper, 'portrait', key ? 'Answer key' : 'Clip cards', CLIP_TITLES[kind] + (pic ? `: ${CLIP_PICS[pic]}` : '') + no(i),
             { say: key ? 'The right answer on each card is shaded.' : 'Cut out the cards. Clip a clothespin on the right answer.' });
         const s = canvas(f.W, f.room);
         f.body.append(s);
         const cards = makeClipCards({ kind, count: 8 }, rng(ctx.seed + i * 7919));
         const w = f.W / 2, h = (f.room - 1) / 4;
-        cards.forEach((card, k) => clipCard(s, ctx.cfg, card, k, (k % 2) * w, 0.5 + Math.floor(k / 2) * h, w, h, key));
+        cards.forEach((card, k) => clipCard(s, ctx.cfg, card, k, (k % 2) * w, 0.5 + Math.floor(k / 2) * h, w, h, key, pic));
         rect(s, 0.3, 0.5, f.W - 0.6, 4 * h, { sw: 0.4, dash: CUT });
         cutLine(s, w, 0.5, w, 0.5 + 4 * h);
         for (let r = 1; r < 4; r++) cutLine(s, 0, 0.5 + r * h, f.W, 0.5 + r * h);

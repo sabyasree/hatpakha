@@ -102,3 +102,37 @@ html:not(.hp-js) .kd-find, html:not(.hp-js) .kd-find-n { display: none; }   /* t
     .kd-hub .kd-jump::-webkit-scrollbar { display: none; }
     .kd-hub .kd-jump li { flex: none; }
 }
+
+/* ---------- D488: "About these printables" (kids/terms): what you may and may not do, side by side on a wide screen ---------- */
+.kd-terms .kd-sec { margin-top: var(--tl-s6); }
+.kd-terms-two { display: grid; gap: var(--tl-s4); margin-top: var(--tl-s6); }
+@media (min-width: 800px) { .kd-terms-two { grid-template-columns: 1.2fr 1fr; } }
+.kd-terms-box { padding: var(--tl-s4) var(--tl-s5) var(--tl-s5); border: 2px solid var(--color-navy); border-radius: 16px; background: #fff; }
+.kd-terms-box .tl-h2 { margin-top: 0; }
+.kd-terms-box ul { margin: 0; padding: 0; list-style: none; }
+.kd-terms-box li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--color-rule); font-size: var(--tl-body); line-height: 1.55; color: var(--color-navy); }
+.kd-terms-box li:first-child { border-top: 0; }
+.kd-terms-box li::before { position: absolute; left: 0; top: 10px; width: 24px; height: 24px; border-radius: 999px; font: 800 15px/24px var(--font-display); text-align: center; color: #fff; }
+.kd-terms-yes li::before { content: "✓"; background: var(--color-navy); }
+.kd-terms-no { background: var(--color-peach-light); }
+.kd-terms-no li::before { content: "✕"; background: var(--color-red); }
+.kd-terms-a { font-weight: 700; color: var(--color-sky-night); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- D488: the landing page's ways in for a searcher: by skill, by season or holiday, for teachers and daycare ---------- */
+.kd-ways { display: grid; gap: var(--tl-s4); }
+@media (min-width: 900px) { .kd-ways { grid-template-columns: 1fr 1fr; } .kd-way-wide { grid-column: 1 / -1; } }
+.kd-way { padding: var(--tl-s4); border: 2px solid var(--color-navy); border-radius: 16px; background: #fff; }
+.kd-way-teach { background: var(--color-peach-light); }
+.kd-way h3 { margin: 0 0 2px; font: 800 1.25rem/1.25 var(--font-display); color: var(--color-navy); }
+.kd-way > p { margin: 0 0 var(--tl-s2); font-size: var(--tl-hint); line-height: 1.5; color: var(--color-navy); }
+.kd-way-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.kd-way-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--color-navy); border-radius: 999px; background: #fff; font-size: var(--tl-label); font-weight: 700; line-height: 1.25; color: var(--color-navy); text-decoration: none; }
+.kd-way-links a:hover { background: var(--color-sky-tint); }
+.kd-seasons { margin: 0; padding: 0; list-style: none; }
+.kd-seasons > li { display: grid; gap: 2px var(--tl-s4); padding: 10px 0; border-top: 1px solid var(--color-rule); }
+.kd-seasons > li:first-child { border-top: 0; padding-top: 2px; }
+@media (min-width: 700px) { .kd-seasons > li { grid-template-columns: 13rem minmax(0, 1fr); align-items: baseline; } }
+.kd-seasons b { font: 800 1.0625rem/1.3 var(--font-display); color: var(--color-navy); }
+.kd-seasons ul { display: flex; flex-wrap: wrap; gap: 0 var(--tl-s4); margin: 0; padding: 0; list-style: none; }
+.kd-seasons a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--tl-label); font-weight: 700; color: var(--color-sky-night); text-decoration: underline; text-underline-offset: 3px; }
+.kd-seasons-more > summary { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-weight: 800; color: var(--color-navy); cursor: pointer; }

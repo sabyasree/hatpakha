@@ -149,6 +149,22 @@
             <p class="hp-h-line">{{ __('পাঠানো') }} {{ $n($ph['sent']) }} · {{ __('ছুঁয়ে খুলেছেন') }} {{ $n($ph['opened']) }}@if ($ph['sent']) ({{ $n($pct($ph['opened'], $ph['sent'])) }}%)@endif</p>
         </section>
 
+        {{-- Part D: do signed-in readers come back? Our own count; a percentage only from ten members in the group. --}}
+        @php($rt = $r['returning'])
+        <section class="hp-h-card" data-health-returning>
+            <h3>{{ __('পাঠক কি ফিরে আসছেন?') }}</h3>
+            @foreach ([['week2', __('দ্বিতীয় সপ্তাহে ফিরেছেন'), __('১৫–২১ দিন আগে যাঁরা সদস্য হয়েছেন')], ['week4', __('চতুর্থ সপ্তাহে ফিরেছেন'), __('২৯–৩৫ দিন আগে যাঁরা সদস্য হয়েছেন')]] as [$key, $label, $who])
+                <p class="hp-h-line"><b>{{ $label }}:</b>
+                    @if (! $rt[$key] || ! $rt[$key]['joined']) {{ __('এই সময়ে কেউ সদস্য হননি') }}
+                    @else {{ $n($rt[$key]['back']) }} / {{ $n($rt[$key]['joined']) }}@if ($rt[$key]['pct'] !== null) ({{ $n($rt[$key]['pct']) }}%)@else <span class="hp-muted">({{ __('দশ জনের কম, তাই শতাংশ নয়') }})</span>@endif
+                    @endif
+                    <span class="hp-muted" style="display:block">{{ $who }}</span></p>
+            @endforeach
+            <p class="hp-h-line"><b>{{ __('টানা পড়ছেন') }}:</b> {{ $n($rt['run2']) }} {{ __('জন (২ দিন বা বেশি)') }} · {{ $n($rt['run7']) }} {{ __('জন (৭ দিন বা বেশি)') }}</p>
+            <p class="hp-h-line"><b>{{ __('এই সময়ে সাইন ইন করে এসেছেন') }}:</b> {{ $n($rt['came']) }} {{ __('জন') }} · {{ __('লেখককে এক টোকায় ধন্যবাদ') }}: {{ $n($rt['thanks']) }}</p>
+            <p class="hp-muted" style="margin-top:.4rem">{{ __('“এসেছেন” মানে সাইন ইন করা অবস্থায় কোনো পাতা খুলেছেন, লেখা পড়েছেন বা খেলেছেন। পাতা খোলার হিসাব ২৫ ডিসেম্বর ২০২৬ থেকে রাখা হচ্ছে। চিঠি খোলা মাপা হয় না; লিংকে ছোঁয়ার সংখ্যা “চিঠি” ঘরে আছে।') }}</p>
+        </section>
+
         {{-- AI team --}}
         @php($ai = $r['ai'])
         <section class="hp-h-card">

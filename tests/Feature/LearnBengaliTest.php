@@ -83,7 +83,7 @@ class LearnBengaliTest extends TestCase
             $this->get($u)->assertOk()->assertSee('noindex', false);
         }
         $this->get('/janun/learn-bengali/first-letters/1/print/?size=letter')->assertSee('size: letter', false);
-        $this->get('/janun/learn-bengali/first-letters/print/')->assertSee('শিক্ষকের সেট')->assertSee('উত্তর');
+        $this->get('/janun/learn-bengali/first-letters/print/')->assertSee('শিক্ষকের সেট')->assertDontSee('@if');   // D486: 'উত্তর' was only seen inside template code printed by mistake; SitemapCrawlFixesTest checks the answers line
         $this->get('/janun/learn-bengali/first-letters/9/')->assertNotFound();
         $this->get('/janun/learn-bengali/nothing/')->assertNotFound();
         $this->assertStringEndsWith('/janun/learn-bengali/kar/', (string) $this->get('/janun/learn-bengali/kar')->assertStatus(301)->headers->get('Location'));

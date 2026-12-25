@@ -251,7 +251,7 @@ class EnglishHomeTest extends TestCase
         $this->assertStringNotContainsString('/category/english-poems/', $home);
         $this->assertStringNotContainsString('/category/english-poems/', $this->get('/archive/')->assertOk()->getContent());
         // the guest's "English pages" link on a Bengali page leads to the English home
-        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(url('/english').'/', '~').'" lang="en"[^>]*>(?:(?!</a>).)*English pages~s', $home));
+        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(url('/english').'/', '~').'" lang="en"[^>]*>(?:(?!</a>).)*English Pages~s', $home));
     }
 
     public function test_all_english_writing_lists_a_piece_filed_under_a_kind_and_the_sitemap_names_the_pages_with_pieces(): void

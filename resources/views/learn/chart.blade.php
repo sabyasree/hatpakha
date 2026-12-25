@@ -56,5 +56,6 @@
         <p class="mt-4 text-center text-xs">hatpakha.com/janun/learn-bengali/ · ISSN 2321-3035</p>
     </main>
     @vite(['resources/js/learn.js'])
+    @include('learn.partials.print-gate', ['plLang' => 'bn', 'plPathAs' => \App\Support\LearnCourse::url('worksheets')])
 </body>
 </html>

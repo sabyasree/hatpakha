@@ -14,12 +14,12 @@
         return ['pick' => $pickId, 'choice' => $choiceId, 'latest' => $latest];
     });
     $nextPosts = \App\Models\Post::published()->with(['authors', 'section'])->whereKey(array_filter(array_merge([$nextIds['pick'], $nextIds['choice']], $nextIds['latest'])))->get()->keyBy('id');
-    $nextRows = collect([[$nextIds['pick'], 'সম্পাদকের বাছাই'], [$nextIds['choice'], 'পাঠকের পছন্দ']])
-        ->concat(collect($nextIds['latest'])->map(fn ($id) => [$id, 'নতুন লেখা']))
+    $nextRows = collect([[$nextIds['pick'], __('সম্পাদকের বাছাই')], [$nextIds['choice'], __('পাঠকের পছন্দ')]])
+        ->concat(collect($nextIds['latest'])->map(fn ($id) => [$id, __('নতুন লেখা')]))
         ->filter(fn ($r) => $r[0] && isset($nextPosts[$r[0]]))->values();
 @endphp
 <section data-read-next class="mt-8 rounded-3xl border-2 border-navy bg-white p-5 sm:p-6" aria-labelledby="read-next-h">
-    <h2 id="read-next-h" class="font-display text-2xl font-extrabold">{{ $heading ?? 'ততক্ষণ এগুলো পড়ুন' }}</h2>
+    <h2 id="read-next-h" class="font-display text-2xl font-extrabold">{{ $heading ?? __('ততক্ষণ এগুলো পড়ুন') }}</h2>
     @if ($nextRows->isNotEmpty())
         <ul class="mt-3 divide-y divide-rule">
             @foreach ($nextRows as [$id, $why])
@@ -28,8 +28,8 @@
         </ul>
     @endif
     <div class="mt-4 flex flex-wrap gap-2">
-        <a href="{{ \App\Support\Url::to('/pathoker-pochhondo') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-peach-light px-4 font-bold hover:bg-peach">পাঠকের পছন্দ →</a>
-        <a href="{{ \App\Support\Url::to('/archive') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">আর্কাইভ: ২০১২ থেকে সব লেখা →</a>
+        <a href="{{ \App\Support\Url::to('/pathoker-pochhondo') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-peach-light px-4 font-bold hover:bg-peach">{{ __('পাঠকের পছন্দ →') }}</a>
+        <a href="{{ \App\Support\Url::to('/archive') }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">{{ __('আর্কাইভ: ২০১২ থেকে সব লেখা →') }}</a>
     </div>
     <div class="mt-4"><x-push-button topic="daily" off="🔔 নতুন লেখা এলে ফোনে জানান" on="✓ নতুন লেখা এলে ফোনে জানাব" /></div>
 </section>

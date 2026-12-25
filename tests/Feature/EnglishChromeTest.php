@@ -148,7 +148,7 @@ class EnglishChromeTest extends TestCase
         preg_match_all('/<a\s[^>]*href="([^"]+)"/', $foot, $m);
         $own = array_filter($m[1], fn ($h) => str_starts_with($h, url('/')));
         $hub = Printables::url();
-        $this->assertSame([], array_values(array_diff(array_keys(array_filter(array_count_values($own), fn ($n) => $n > 1)), [$hub, Printables::url('first-lines')])), 'no link twice (the two buttons at the top aside)');
+        $this->assertSame([], array_values(array_diff(array_keys(array_filter(array_count_values($own), fn ($n) => $n > 1)), [$hub, Printables::url('first-lines'), \App\Support\KidsHub::url(), \App\Support\ColoringPages::url()])), 'no link twice (the buttons at the top aside; D488: on a kids page they are the kids page and the coloring pages)');
         $this->assertStringContainsString('href="'.url('/privacy-policy').'/"', $foot);
         $this->assertStringContainsString('href="'.url('/terms-conditions').'/"', $foot);
         $this->assertStringContainsString('<a href="'.url('/').'/" lang="bn"', $foot);

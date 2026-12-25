@@ -195,7 +195,7 @@ final class JanunPlan
         $cut = mb_substr($text, 0, $max - 1);
         $sp = mb_strrpos($cut, ' ');
 
-        return rtrim($sp > $max / 2 ? mb_substr($cut, 0, $sp) : $cut, ' ,;:—-').'…';
+        return Bn::rtrim($sp > $max / 2 ? mb_substr($cut, 0, $sp) : $cut, ' ,;:—-').'…';
     }
 
     /** Published three a week: Monday, Wednesday and Friday at 10am (India). */

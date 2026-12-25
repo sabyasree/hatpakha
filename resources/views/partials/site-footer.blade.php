@@ -43,7 +43,7 @@
     // D484 (UX review 2026-12-24): the English doors were three small links at the very end of the bottom line; they are a
     // named line of their own now (as the genres' line), with the coloring pages added
     $printLinks = array_values(array_filter([
-        ['English pages', \App\Support\EnglishMenu::englishHome()],
+        ['English Pages', \App\Support\EnglishMenu::englishHome()],
         ['Free printables', \App\Support\Printables::url()],   // D393: the English printables, for the USA
         ['Kids printables', \App\Support\KidsHub::url()],
         \App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB) ? ['Coloring pages', \App\Support\ColoringPages::url()] : null,
@@ -62,6 +62,7 @@
     $year = \App\Support\Bn::num((string) now('Asia/Kolkata')->year);
     $link = 'flex min-h-11 items-center hover:text-sky';
 @endphp
+@include('partials.doors.band', ['bandLang' => 'bn'])   {{-- D487 --}}
 <footer class="mt-16 bg-navy text-paper {{ $hpBottomPad ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
     <div class="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-x-8 gap-y-6 px-5 pt-10">
         <div>

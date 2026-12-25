@@ -21,7 +21,7 @@ class KidsHubController extends Controller
     {
         $w = require resource_path('kids/home.php');
         $url = KidsHub::url();
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', $url]];
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', $url]];
         $ages = KidsHub::ageRow();
         // D484: one list, each page once (App\Support\PrintableCards::landing), and the packs as a row of links
         $cards = \App\Support\PrintableCards::landing();
@@ -37,6 +37,7 @@ class KidsHubController extends Controller
         $seo = new Seo(title: $w['title'], description: $w['description'], canonical: $url, usa: true, image: \App\Support\KidsPreviews::share(KidsHub::HOME) ?? asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::listPage($w['h1'], $url, $w['description'], array_values($listed)), JsonLd::faq($w['faq'])]);
         $this->english();
+        \App\Support\KidsDoor::mark($seo);   // D488: the trust line
 
         return view('kids.home', [
             'seo' => $seo, 'crumbs' => $crumbs, 'w' => $w, 'ages' => $ages, 'season' => KidsHub::seasonal(now('America/New_York')),
@@ -51,13 +52,14 @@ class KidsHubController extends Controller
         abort_unless($h !== null, 404);
         // the teachers' hub sits beside Kids, not under it: Free Printables › Teacher printables
         $crumbs = $slug === 'teacher-printables'
-            ? [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], [$h['name'], $h['url']]]
-            : [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$h['name'], $h['url']]];
+            ? [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], [$h['name'], $h['url']]]
+            : [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', KidsHub::url()], [$h['name'], $h['url']]];
         $items = array_merge(...array_column($h['groups'], 'items'));
         $seo = new Seo(title: $h['title'], description: $h['description'], canonical: $h['url'], usa: true, image: \App\Support\KidsPreviews::share($h['slug']) ?? asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs($crumbs), JsonLd::listPage($h['h1'], $h['url'], $h['description'], array_map(fn ($it) => ['name' => $it['title'], 'url' => $it['url']], $items), $h['country'] === 'in' ? 'en-IN' : 'en'),
                 JsonLd::faq($h['faq'])]);
         $this->english();
+        \App\Support\KidsDoor::mark($seo);   // D488: the trust line
         // the other hubs: the same country's first, so an Indian page leads to Indian classes before US grades
         $siblings = [];
         foreach (KidsHub::liveHubs() as $s) {

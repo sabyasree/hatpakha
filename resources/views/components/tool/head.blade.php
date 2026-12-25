@@ -20,5 +20,15 @@
             @foreach ($facts as [$big, $small])<li><b>{{ $big }}</b>{{ $small }}</li>@endforeach
         </ul>
     @endif
+    {{-- D488: an English printable, coloring or kids page (its controller called App\Support\KidsDoor::mark): what is known
+         about the sheet (ages, grade, skill, paper), then one line that says who makes it and how it may be used --}}
+    @if ($kd = request()->attributes->get(\App\Support\KidsDoor::MARK))
+        @if ($kd['facts'])
+            <dl class="kd-facts" data-kd-facts>
+                @foreach ($kd['facts'] as [$kdLabel, $kdValue])<div><dt>{{ $kdLabel }}</dt><dd>{{ $kdValue }}</dd></div>@endforeach
+            </dl>
+        @endif
+        @if (empty($kd['quiet']))<p class="kd-trust" data-kd-trust>{{ \App\Support\KidsDoor::TRUST }} <a href="{{ \App\Support\KidsDoor::termsUrl() }}">About these printables</a></p>@endif
+    @endif
     {{ $slot }}
 </header>

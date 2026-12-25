@@ -39,7 +39,7 @@ final class LetterDesign
     public static function quote(Post $p, string $quote): string
     {
         $flat = fn (string $t) => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('~<br\s*/?>|</p>~i', ' ', $t)))));
-        $q = trim($flat($quote), " \"'“”‘’");
+        $q = Bn::trim($flat($quote), " \"'“”‘’");
 
         return mb_strlen($q) >= 12 && mb_strlen($q) <= 220 && str_contains($flat((string) $p->body_html), $q) ? $q : '';
     }

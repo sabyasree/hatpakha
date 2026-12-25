@@ -41,7 +41,8 @@ class HomeRotationTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('পর্ব ২: দ্বিতীয় রাত', $html, 'Straight to the newest episode');
         $this->assertStringContainsString('নতুন পর্ব', $html);
-        $this->assertLessThan(strpos($html, 'id="choose-h"'), strpos($html, 'id="serials-h"'), 'Serials come before "কী পড়বেন আজ?"');
+        $this->assertStringNotContainsString('id="choose-h"', $html, 'D487: "কী পড়বেন আজ?" is gone; the six doors are at the top');
+        $this->assertGreaterThan(strpos($html, 'id="ja-ache-h"'), strpos($html, 'id="serials-h"'), 'Serials come after the doors');
         $this->assertStringContainsString('href="'.\App\Models\Post::where('slug', 'ep2')->first()->url().'"', $html, 'The card opens the newest episode');
     }
 

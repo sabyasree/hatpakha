@@ -17,6 +17,12 @@ class Author extends Model
         return ['links' => 'array', 'is_guest' => 'boolean', 'is_desk' => 'boolean', 'social_tag_opt_out' => 'boolean', 'claimed_at' => 'datetime', 'honoured_at' => 'datetime', 'quality_at' => 'datetime', 'quality_score' => 'float', 'relaunch_letter_at' => 'datetime', 'pinned_post_ids' => 'array'];
     }
 
+    /** D486: old bios came over with "&amp;" written out; every page prints the bio escaped, so it is read as plain text. */
+    protected function bio(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(fn ($v) => $v === null ? null : html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
     protected static function booted(): void
     {
         static::saved(fn (self $a) => \App\Support\WriterHome::forget($a->id));   // D337: an honour, a name

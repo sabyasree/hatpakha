@@ -54,4 +54,5 @@
             @if ($nextUnit)<a href="{{ $C::url($nextUnit) }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold">{{ $units[$nextUnit]['title'] }} →</a>@endif
         </nav>
     </article>
+    @include('learn.partials.pdf-gate', ['plLang' => 'bn'])   {{-- D491: the e-mail box before a PDF --}}
 </x-layouts.app>

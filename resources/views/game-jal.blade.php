@@ -86,6 +86,8 @@
             <summary class="flex min-h-11 cursor-pointer items-center justify-between font-bold">কোন শব্দ গোনা হয়? <span aria-hidden="true">▾</span></summary>
             <p class="mt-2 text-ink2">চেনা বাংলা শব্দ, ক্রিয়ার চেনা রূপ (খেলাম, যাবে) আর বাংলায় চলা ইংরেজি শব্দও (বাস, টেবিল) গোনা হয়। মানুষ বা জায়গার নাম নয়। পুরোনো আর নতুন, দুই রকম চেনা বানানই চলে (যেমন পাখি, পাখী)। খেলা শেষে জালের সব শব্দ দেখানো হয়।</p>
         </details>
+        {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif   {{-- D361: otherwise in the result card --}}
     </section>
     @unless ($locked)

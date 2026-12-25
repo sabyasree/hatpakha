@@ -35,6 +35,7 @@ final class KidsLearning
     public const FORMS = [
         'daycare-daily-report-template' => 'dailyReport',
         'daycare-sign-in-sheet' => 'signIn',
+        'daycare-incident-report-form' => 'incident',   // D488
         'attendance-sheet-printable' => 'attendance',
         'preschool-lesson-plan-template' => 'lessonPlan',
         'circle-time-calendar-printable' => 'circleTime',
@@ -65,6 +66,7 @@ final class KidsLearning
         'line' => '<path d="M8 60h84M20 52v16M40 52v16M60 52v16M80 52v16M20 50q10-22 20 0M40 50q10-22 20 0M60 50q10-22 20 0"/>',
         'shapes' => '<circle cx="28" cy="30" r="16"/><rect x="56" y="14" width="30" height="30"/><path d="M50 56l28 32H22z"/>',
         'report' => '<rect x="20" y="10" width="60" height="80"/><path d="M30 26h40M30 42h40M30 58h40M30 74h24"/>',
+        'incident' => '<rect x="20" y="10" width="60" height="80"/><path d="M50 22v14M43 29h14M30 48h40M30 60h40M30 74h16M54 74h16"/>',
         'signin' => '<rect x="10" y="18" width="80" height="64"/><path d="M10 34h80M10 50h80M10 66h80M46 18v64M68 18v64"/>',
         'attendance' => '<rect x="8" y="20" width="84" height="60"/><path d="M8 35h84M8 50h84M8 65h84M36 20v60M50 20v60M64 20v60M78 20v60"/>',
         'plan' => '<rect x="8" y="16" width="84" height="68"/><path d="M8 32h84M30 16v68M51 16v68M72 16v68M8 58h84"/>',
@@ -150,6 +152,7 @@ final class KidsLearning
     public const FORMS_PACK_SHEETS = [
         ['daycare-daily-report-template', ['age' => 'infant']], ['daycare-daily-report-template', ['age' => 'toddler']], ['daycare-daily-report-template', ['age' => 'preschool']],
         ['daycare-sign-in-sheet', ['layout' => 'day']], ['daycare-sign-in-sheet', ['layout' => 'week']],
+        ['daycare-incident-report-form', []],
         ['attendance-sheet-printable', []],
         ['preschool-lesson-plan-template', ['version' => 'week']], ['preschool-lesson-plan-template', ['version' => 'month']],
         ['circle-time-calendar-printable', []],
@@ -169,7 +172,7 @@ final class KidsLearning
         'kindergarten-math-worksheets' => [10, 10], 'counting-worksheets' => [10, 10], 'addition-worksheets' => [12, 12], 'subtraction-worksheets' => [12, 12],
         'multiplication-chart' => [10, 5], 'tables-2-to-20' => [10, 7], 'number-names-worksheets' => [10, 9], 'before-after-between-worksheets' => [10, 10],
         'hundred-chart-printable' => [12, 8], 'telling-time-worksheets' => [10, 10], 'skip-counting-worksheets' => [10, 10], 'shapes-worksheets' => [12, 10],
-        self::FORMS_PACK => [27, 0],
+        self::FORMS_PACK => [28, 0],
     ];
 
     /** D471: the pack a page offers: its own for a maths page, the forms pack for a form. */

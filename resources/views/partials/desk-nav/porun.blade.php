@@ -9,12 +9,16 @@
     $prShelves = \App\Http\Controllers\ShelfController::live();
     $prFind = array_merge(
         \App\Support\Topics::live() !== [] ? [[Url::to('/bishoy'), __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')]] : [],   // D293: only when topics are live
-        [[Url::to('/lekhok'), __('লেখকেরা'), __('সব লেখক, নাম ধরে')], [Url::to('/pathoker-pochhondo'), __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')]],
-        collect($prShelves)->map(fn ($name, $slug) => [Url::to('/tak/'.$slug), __($name), __(\App\Http\Controllers\ShelfController::SHELVES[$slug][1] ?? '')])->values()->all(),
+        [[Url::to('/lekhok'), __('লেখক পরিচিতি'), __('সব লেখক, নাম ধরে')], [Url::to('/pathoker-pochhondo'), __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')]],
+        collect($prShelves)->map(fn ($name, $slug) => [Url::to('/tak/'.$slug), __(\App\Support\Doors::menuWord($name)), __(\App\Http\Controllers\ShelfController::SHELVES[$slug][1] ?? '')])->values()->all(),
         \App\Models\Collection::live() ? [[Url::to('/sonkolon'), __('সংকলন'), __('বিষয় ধরে বাছাই করা লেখা')]] : [],
         [[Url::to('/notun-lekha'), __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')]],
-        [[Url::to('/archive'), __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num('2012')])]],
+        [[Url::to('/archive'), __('পুরোনো লেখার ভাণ্ডার'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num('2012')])]],
     );
+    // D487: the English writing that has no section of its own in the lists, and the door's one live item
+    $prFind[] = [\App\Support\Gitanjali::url(), 'Gitanjali', 'Tagore, song by song · in English'];
+    $prLive = \App\Support\DoorsMenu::liveItem('read');
+    $prDoor = collect(\App\Support\Doors::list())->firstWhere('key', 'read');
     $prIssue = $hpIssue ?? null;
     $prIssueCount = $prIssue ? (int) rescue(fn () => $prIssue->posts()->published()->count(), 0, false) : 0;
     $prThisMonth = $prIssue && $prIssue->slug === now('Asia/Kolkata')->format('Y-m');
@@ -27,8 +31,8 @@
     <div class="mx-auto grid max-w-[1320px] grid-cols-4 gap-6 px-5 pb-8 pt-7 lg:grid-cols-[13rem_1fr_1fr_1fr_16rem] xl:grid-cols-[15rem_1fr_1fr_1fr_18rem] xl:gap-8">
         <div class="flex flex-col gap-2.5">
             <a href="{{ Url::to('/category/short-stories') }}" class="block rounded-2xl border-2 border-navy bg-peach-light px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('গল্প') }}</span><span class="block text-sm text-ink2">{{ __('ছোটগল্প, অণুগল্প') }}</span></a>
-            <a href="{{ Url::to('/category/poetry') }}" class="block rounded-2xl border-2 border-navy bg-sky-tint px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('কবিতা') }}</span><span class="block text-sm text-ink2">{{ __('নতুন ও চেনা কবিদের') }}</span></a>
-            <a href="{{ Url::to('/dharabahik') }}" class="block rounded-2xl border-2 border-navy bg-white px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[19px] font-extrabold">{{ __('ধারাবাহিক') }}</span><span class="block text-sm text-ink2">{{ __('পর্বে পর্বে চলা লেখা') }}</span></a>
+            <a href="{{ Url::to('/category/poetry') }}" class="block rounded-2xl border-2 border-navy bg-sky-tint px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('কবিতা') }}</span><span class="block text-sm text-ink2">{{ __('নতুন ও পরিচিত কবিদের কবিতা') }}</span></a>
+            <a href="{{ Url::to('/dharabahik') }}" class="block rounded-2xl border-2 border-navy bg-white px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[19px] font-extrabold">{{ __('ধারাবাহিক') }}</span><span class="block text-sm text-ink2">{{ __('পর্বে পর্বে গল্প ও উপন্যাস') }}</span></a>
         </div>
         <div>
             @if ($prLit)
@@ -42,8 +46,8 @@
         </div>
         <div>
             @foreach ($prRest as $g)
-                <p class="{{ $prHead }} {{ $loop->first ? '' : 'mt-4' }}">{{ __($g['label']) }}</p>
-                <ul aria-label="{{ __($g['label']) }}">
+                <p class="{{ $prHead }} {{ $loop->first ? '' : 'mt-4' }}">{{ __(\App\Support\Doors::menuWord($g['label'])) }}</p>
+                <ul aria-label="{{ __(\App\Support\Doors::menuWord($g['label'])) }}">
                     @foreach ($g['links'] as [$name, $href, $lang])
                         <li><a href="{{ $href }}" @if ($lang === 'en') lang="en" @endif class="{{ $prLink }}">{{ $name }}</a></li>
                     @endforeach
@@ -75,6 +79,14 @@
                     <span class="mt-1.5 block h-1.5 rounded-full bg-rule"><span data-dnav-resume-bar class="block h-1.5 w-0 rounded-full bg-red"></span></span>
                 </a>
             @endguest
+            @if ($prLive)
+                {{-- D487: the newest episode of a running serial --}}
+                <a href="{{ $prLive['url'] }}" data-door-live="read" class="block min-w-0 flex-1 rounded-2xl border-2 border-navy bg-peach-light p-3 hover:shadow-[3px_3px_0_#13212C] lg:w-full lg:flex-none">
+                    <span class="block text-[13px] font-extrabold text-ink2">{{ __($prLive['kicker']) }}</span>
+                    <span class="block font-serif text-[17px] font-bold leading-snug">{{ $prLive['title'] }}</span>
+                    <span class="block truncate text-sm text-ink2">{{ $prLive['sub'] }}</span>
+                </a>
+            @endif
             <div class="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl bg-navy p-3.5 text-white lg:w-full lg:flex-none">
                 @if ($prIssue)
                     <a href="{{ $prIssue->url() }}" class="flex-none" tabindex="-1" aria-hidden="true"><x-issue-cover :issue="$prIssue" size="sm" class="!h-[7.5rem] !w-[5.25rem] !shadow-none" /></a>
@@ -90,5 +102,6 @@
                 @endif
             </div>
         </div>
+        <p class="col-span-full -mt-2 border-t-2 border-navy pt-1"><a href="{{ $prDoor['url'] }}" class="inline-flex min-h-11 items-center font-extrabold text-red hover:underline">{{ __($prDoor['all']) }} →</a></p>
     </div>
 </section>

@@ -86,9 +86,14 @@ const flag = (box, set) => { try { if (set) box.setItem(GATE, '1'); return box.g
 let passedNow = false;   // private windows keep nothing: the answer still holds until the page is left
 export const gateAnswered = (win = window) => passedNow || !!savedKey() || flag(win.localStorage) || flag(win.sessionStorage);
 
+/** D491: the address of a saved বাংলা শিখি PDF (LearnController::pdf). A click on a link to one is held like a Download button;
+ *  the address itself is never blocked: opened directly, or without JavaScript, the PDF opens as before. */
+export const PDF_LINK = /^\/janun\/learn-bengali\/pdf\/[a-z0-9-]{3,60}\/?$/;
+
 /** Is this the page's own Print or Download button? By its class or its data-…-print / data-…-download name; a label inside one is not. */
 export const printish = (el) => {
     if (!el || el.closest('[data-pl-gate], [data-pl-pack], [data-pl-join]') || el.classList.contains('fl-guess-btn')) return null;
+    if (el.tagName === 'A' && PDF_LINK.test(el.pathname || '')) return 'download';   // D491: a link to a বাংলা শিখি PDF
     for (const a of el.attributes) {
         const m = /^data-(?:[a-z]+-)?(print|download)(?:-[a-z]+)*$/.exec(a.name);
         if (m && !/-(?:label|copy)$/.test(a.name)) return m[1];
@@ -105,6 +110,8 @@ function wireGate(doc, win = window) {
     const send = form.querySelector('.pl-send');
     const skip = box.querySelector('[data-pl-gate-skip]');
     const error = box.querySelector('[data-pl-gate-error]');
+    // D491: a print page too deep for the counter (/…/first-letters/1/print/) files the box under the page it belongs to
+    const at = box.dataset.plPath || win.location.pathname;
     let words = {};
     try { words = JSON.parse(box.dataset.words); } catch (e) { /* the page's own wording stays */ }
     form.dataset.waited = '1';   // app.js would send the form again once the human check is ready: the wait is done here
@@ -116,7 +123,7 @@ function wireGate(doc, win = window) {
         if (box.open) box.close();
         if (!el) return;
         letThrough = true;
-        try { el.click(); } finally { letThrough = false; }
+        try { el.click(); } finally { letThrough = false; }   // a link is followed, a button does what it did
     };
     doc.addEventListener('click', (e) => {
         if (letThrough || win.hpBot || win.hpStaff || gateAnswered(win)) return;
@@ -130,13 +137,13 @@ function wireGate(doc, win = window) {
         if (words.h) box.querySelector('h2').textContent = words.h[verb];
         error.hidden = true;
         box.showModal();
-        count('gate');
+        count('gate', at);
     }, true);
     box.addEventListener('close', () => { held = null; });
     skip.addEventListener('click', () => {
         passedNow = true;
         flag(win.sessionStorage, true);
-        count('gate_skip');
+        count('gate_skip', at);
         go();
     });
     const fail = (text) => { error.textContent = text; error.hidden = false; try { win.turnstile?.reset(); } catch (e) { /* no check on this page */ } };

@@ -25,7 +25,7 @@
         @include('tools.partials.bar', ['here' => null])
         <x-tool.head crumb-label="ব্রেডক্রাম্ব" :crumbs="[['হাতপাখা', \App\Support\Url::to('/')], ['বাংলা টুলস', $T::url()]]" h1="বাংলা টুলস"
             lead="বাংলায় লেখার রোজকার কাজের জন্য: বিনামূল্যে, কিছু ইনস্টল করতে হয় না, আর আপনার লেখা আমাদের কাছে আসে না।" lead-en="Free Bengali writing tools."
-            :facts="[[\App\Support\Bn::num((string) count($T::LIST)).'টি', 'বিনামূল্যে টুল'], [\App\Support\Bn::num((string) count($L::PURPOSES)).'টি', 'দরখাস্ত ও চিঠি'], ['সাইন-আপ নেই', 'লেখা আপনার কাছেই']]">
+            :facts="[[\App\Support\Bn::num((string) count($T::LIST)).'টি', 'বিনামূল্যে টুল'], [\App\Support\Bn::num((string) count($L::PURPOSES)).'টি', 'দরখাস্ত ও চিঠি']]">   {{-- D491 (owner): the third fact, "no sign-up", is gone: the e-mail box now comes before a print --}}
             <nav aria-label="টুলের ভাগ"><ul class="tl-jump">@foreach ($groups as $g => $s)<li><a href="#{{ $ids[$g] }}">{{ $g }}</a></li>@endforeach<li><a href="#dorkhasto">সব দরখাস্ত ও চিঠি</a></li><li><a href="#english" lang="en">English printables</a></li></ul></nav>
         </x-tool.head>
         {{-- D484: the shared find box, with the three groups as chips (a phone opens them from "বাছুন") --}}

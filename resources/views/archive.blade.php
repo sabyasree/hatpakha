@@ -39,6 +39,8 @@
             </nav>
         @endif
         @if (($section ?? null)?->slug === \App\Models\Section::KIDS)
+            {{-- D488: the ছোটদের door leads here, so the page opens with everything the site has for children --}}
+            @if (! ($age ?? null) && $posts->currentPage() === 1)@include('partials.kids-tiles', ['ktSection' => $section->url()])@endif
             {{-- D101: by age, and the alphabet --}}
             <nav class="mt-6 flex flex-wrap items-center gap-2" aria-label="বয়স ধরে">
                 <a href="{{ $section->url() }}" class="flex min-h-11 items-center rounded-full border-2 border-navy px-4 font-bold {{ ! ($age ?? null) ? 'bg-navy text-white' : 'hover:bg-peach-light' }}" @if (! ($age ?? null)) aria-current="page" @endif>সব বয়স</a>
@@ -82,6 +84,7 @@
             @endif
         @endif
         {{-- Phones: one readable list (mobile UX review); wider screens: the card grid. --}}
+        <span id="lekha" class="block scroll-mt-24"></span>   {{-- D488: where the children's first tile ("গল্প ও ছড়া") lands --}}
         <ul class="mt-6 divide-y divide-rule border-y border-rule sm:hidden">
             @foreach ($posts as $p)
                 <li>@if ($arEn)<x-post-row :post="$p" :meta="implode(' · ', array_filter([$p->authors->first()?->publicName(), $arDate($p)]))" />@else<x-post-row :post="$p" />@endif</li>
@@ -95,7 +98,7 @@
             @endforeach
         </div>
         @if ($posts->count() >= 6)<x-ad-slot spot="list" :height="250" />@endif
-        <div class="mt-10">{{ $posts->links('pagination.hatpakha') }}</div>
+        <div class="mt-10">{{ $posts->links('pagination.hatpakha', ['en' => $arEn]) }}</div>
         @if (($topic ?? null) === 'pujor-lekha' && \App\Http\Controllers\JanunController::anyLive() && \App\Models\JanunPage::live()->where('section', 'puja')->exists())
             {{-- D301: from the puja stories to the puja rules and mantras --}}
             <a href="{{ \App\Support\Url::to('/janun/puja') }}" class="mt-8 flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">পুজোর নিয়ম, উপকরণ ও মন্ত্র (অর্থসহ): জেনে রাখুন →</a>

@@ -81,7 +81,7 @@
             <p lang="en" class="{{ $en }}">The Bengali date, and festival times on your own country's clock.</p>
             <div class="mt-2 {{ $card }} !py-1">
                 <a href="{{ \App\Support\BanglaDate::url() }}" class="{{ $go }} !border-t-0"><span class="font-bold">বাংলা ক্যালেন্ডার</span><span class="text-right text-ink2">{{ $line[0] ?? 'আজ বাংলা কত তারিখ?' }}</span></a>
-                <a href="{{ $festival[2] ?? Url::to('/janun/puja/pujor-somoy') }}" class="{{ $go }}"><span class="font-bold">পুজোর তিথি ও সময়</span><span class="text-right text-ink2">@if ($festival){{ $festival[0] }}: {{ Cal::short($festival[1]) }}@else আপনার দেশের ঘড়িতে @endif</span></a>
+                @if ($festival || \App\Support\FestivalPlan::pageLive())<a href="{{ $festival[2] ?? Url::to('/janun/puja/pujor-somoy') }}" class="{{ $go }}" data-family-row="puja-times"><span class="font-bold">পুজোর তিথি ও সময়</span><span class="text-right text-ink2">@if ($festival){{ $festival[0] }}: {{ Cal::short($festival[1]) }}@else আপনার দেশের ঘড়িতে @endif</span></a>@endif
             </div>
         </section>
 

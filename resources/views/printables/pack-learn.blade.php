@@ -4,7 +4,7 @@
      pack mode; the JSON block holds the builders' settings and the day's seed, nothing from a reader) and printed in one
      go, one sheet to a page (sheet-fit). Never indexed, never kept by a shared cache; no ads on this page. --}}
 @php
-    $crumbs = [['Hatpakha', \App\Support\Url::to('/')], [$pack['name'], $pack['page']], ['Full pack', \App\Support\PrintablesList::packUrl($pack['id'])]];
+    $crumbs = [\App\Support\KidsDoor::root(), [$pack['name'], $pack['page']], ['Full pack', \App\Support\PrintablesList::packUrl($pack['id'])]];
     $note = 'To keep the whole pack as one PDF file, choose “Save as PDF” as the printer. To print only some sheets, give the page numbers there.';
 @endphp
 <x-layouts.app :seo="$seo">

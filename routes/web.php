@@ -279,6 +279,10 @@ Route::get('/{slug}/amp', [LegacyController::class, 'amp'])->where('slug', '[^/]
 // Other old WordPress URL shapes (Phase 2 URL audit, docs/SEO.md §1) → 301 to the closest page
 // The English home page (App\Support\EnglishHome; owner 2026-12-22). Until then /english/ led to /category/english/ (D375b); 'english' is reserved from pieces (Post).
 Route::get('/english', [\App\Http\Controllers\EnglishHomeController::class, 'show'])->name('english.home');
+// D487: "What is on Hatpakha": the six doors in English on one page; 'explore' is reserved from pieces (Post).
+Route::get('/explore', \App\Http\Controllers\ExploreController::class)->name('explore');
+// D488: "About these printables": who makes the English printables and how they may be used; reserved from pieces (Post).
+Route::get(\App\Support\KidsDoor::TERMS, \App\Http\Controllers\PrintableTermsController::class)->name('printables.terms');
 // D455: the English page of a Bengali tool (App\Support\ToolsEnglish): the same tool, the words in English
 Route::get('/{tool}/en', fn (string $tool) => \App\Support\ToolPage::draw(\App\Support\ToolsEnglish::method($tool), \App\Support\ToolsEnglish::variant($tool)))
     ->whereIn('tool', \App\Support\ToolsEnglish::SLUGS ?: ['-']);
@@ -325,6 +329,13 @@ Route::get('/lekhok-porichiti/{slug}', [\App\Http\Controllers\WriterPagesControl
 Route::get('/lekhok-porichiti/{slug}/card', [\App\Http\Controllers\WriterPagesController::class, 'card'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.card');   // ভিজিটিং কার্ড (D337)
 // লেখকের ঘর (D337): the short address writers print and say aloud; always a 301 to the writer page (the canonical one)
 Route::get('/@{slug}', [\App\Http\Controllers\WriterPagesController::class, 'short'])->where('slug', '[^/]+')->middleware('throttle:30,1')->name('author.short');
+// Part D: a reader's one-tap thanks to the writer (fixed choices, no free text), the promise to writers, the wall of honour
+Route::post('/dhonyobad/{post}', [\App\Http\Controllers\ComeBackController::class, 'thanks'])->whereNumber('post')->middleware('throttle:20,1')->name('thanks');
+Route::get('/protisruti', [\App\Http\Controllers\ComeBackController::class, 'promise'])->name('promise');
+Route::get('/lekhok/somman', [\App\Http\Controllers\ComeBackController::class, 'wall'])->name('wall');
+// Part D: a guest follows a serial by e-mail (404 unless the owner's switch is on); confirmed by a signed link
+Route::post('/dharabahik/{serial}/mail', [\App\Http\Controllers\ComeBackController::class, 'serialAsk'])->whereNumber('serial')->middleware('throttle:5,1')->name('serial.mail');
+Route::get('/newsletter/confirm/d/{follow}', [\App\Http\Controllers\ComeBackController::class, 'serialConfirm'])->whereNumber('follow')->middleware(['signed', 'throttle:20,1'])->name('serial.mail.confirm');
 Route::post('/feel/{post}', [\App\Http\Controllers\FeelingsController::class, 'later'])->whereNumber('post')->middleware('throttle:20,1');   // D241
 Route::get('/pathoker-pochhondo', [\App\Http\Controllers\FeelingsController::class, 'index']);   // D232
 Route::get('/chhobi/{post}', [\App\Http\Controllers\FeelingsController::class, 'card'])->whereNumber('post');   // D252: a piece's picture card
@@ -383,6 +394,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureEmailVerified::class])->gr
     Route::get('/account', [\App\Http\Controllers\AccountController::class, 'index'])->name('account');
     Route::get('/account/writings', [\App\Http\Controllers\AccountController::class, 'writings'])->name('account.writings');
     Route::get('/account/reading', [\App\Http\Controllers\AccountController::class, 'reading'])->name('account.reading');
+    // Part D: a person's own year and week, private pages with a picture card to share
+    Route::get('/account/bochhor', [\App\Http\Controllers\ComeBackController::class, 'year'])->name('account.year');
+    Route::get('/account/soptaho', [\App\Http\Controllers\ComeBackController::class, 'week'])->name('account.week');
     // D168: reviewers (যাচাইকারী) read assigned pieces and give feedback
     Route::get('/account/review', [\App\Http\Controllers\ReviewController::class, 'index'])->name('account.reviews');
     Route::get('/account/review/{review}', [\App\Http\Controllers\ReviewController::class, 'show'])->whereNumber('review')->name('account.review');
@@ -515,6 +529,9 @@ Route::match(['get', 'post'], '/newsletter/unsubscribe/p/{subscriber}', [\App\Ht
 Route::get('/chithi/{newsletter}/{delivery}/{link}/{sig}', \App\Http\Controllers\NewsletterClickController::class)
     ->whereNumber(['newsletter', 'delivery'])->where(['link' => 'home|cta|x[0-9]|[0-9]{1,2}', 'sig' => '[a-f0-9]{16}'])->middleware('throttle:60,1');
 Route::get('/newsletter/confirm/{subscriber}', [\App\Http\Controllers\NewsletterController::class, 'confirm'])->middleware(['signed', 'throttle:20,1'])->name('newsletter.confirm');
+// Part D: one-click stop of the notes behind the owner's switches (signed; mail apps POST it without a form token, RFC 8058)
+Route::match(['get', 'post'], '/newsletter/unsubscribe/k/{user}', [\App\Http\Controllers\ComeBackController::class, 'stop'])->whereNumber('user')->middleware(['signed', 'throttle:20,1'])->name('comeback.stop');
+Route::match(['get', 'post'], '/newsletter/unsubscribe/d/{follow}', [\App\Http\Controllers\ComeBackController::class, 'serialStop'])->whereNumber('follow')->middleware(['signed', 'throttle:20,1'])->name('serial.mail.stop');
 Route::match(['get', 'post'], '/newsletter/unsubscribe/w/{user}', [\App\Http\Controllers\NewsletterController::class, 'unsubscribeWriter'])->middleware(['signed', 'throttle:20,1'])->name('newsletter.unsubscribe.writer');
 Route::match(['get', 'post'], '/newsletter/unsubscribe/{subscriber}', function (\App\Models\NewsletterSubscriber $subscriber) {
     $subscriber->forceFill(['status' => 'unsubscribed', 'suppressed' => true])->save();

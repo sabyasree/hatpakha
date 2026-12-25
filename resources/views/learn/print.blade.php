@@ -55,7 +55,8 @@
                     <li>বোর্ডে নতুন অক্ষরটা বড় করে লিখুন, সবাই একসঙ্গে বলুক।</li>
                     <li>শব্দগুলো ছবি দেখিয়ে পড়ান: আগে অক্ষর ধরে, তারপর পুরো শব্দ।</li>
                     <li>ওয়ার্কশিট: প্রথম ঘর দেখে, পরের তিন ঘর ধূসরের ওপর, শেষ দুই ঘর নিজে।</li>
-                    <li>ছবি আর শব্দ মেলানো@if (collect($teacher['lessons'])->contains(fn ($l) => count(array_filter((array) ($l['words'] ?? []), fn ($w) => $w[3] !== '')) >= 3 || isset($l['story']))। উত্তর শেষ পাতায়@endif।</li>
+                    {{-- the condition sits in an echo: an at-if glued to a Bengali letter is not compiled and was printed as text --}}
+                    <li>ছবি আর শব্দ মেলানো{{ collect($teacher['lessons'])->contains(fn ($l) => count(array_filter((array) ($l['words'] ?? []), fn ($w) => $w[3] !== '')) >= 3 || isset($l['story'])) ? '। উত্তর শেষ পাতায়' : '' }}।</li>
                 </ol>
                 <p class="mt-3 font-serif text-lg">{{ $teacher['tip']['bn'] }}</p>
                 <p lang="en" class="mt-1 text-base">{{ $teacher['tip']['en'] }}</p>
@@ -130,5 +131,6 @@
         @endif
     </main>
     @vite(['resources/js/learn.js'])
+    @include('learn.partials.print-gate', ['plLang' => 'bn', 'plPathAs' => $seo->canonical])
 </body>
 </html>

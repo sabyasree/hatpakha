@@ -63,7 +63,7 @@ final class KidsHub
     /** The skills of the landing page, in order: key => heading. */
     public const SKILLS = [
         'letters' => 'Letters and handwriting',
-        'numbers' => 'Numbers and maths',
+        'numbers' => 'Numbers and math',
         'strokes' => 'Pre-writing and fine motor',
         'shapes' => 'Shapes and colors',
         'reading' => 'Reading and words',

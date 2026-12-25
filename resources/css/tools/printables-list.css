@@ -90,8 +90,9 @@
 .pl-gate-x button:hover { background: var(--color-sky-tint); }
 .pl-gate-error { margin: var(--tl-s2) 0 0; font-weight: 700; color: var(--color-red-dark); }
 .pl-gate-error[hidden] { display: none; }
-.pl-gate-skip { display: block; width: 100%; min-height: 48px; margin-top: var(--tl-s4); padding: 8px 16px; border: 1.5px solid var(--color-navy); border-radius: 999px; background: #fff; color: var(--color-navy); font: 700 1rem/1.2 var(--font-display); cursor: pointer; }
-.pl-gate-skip:hover { background: var(--color-sky-tint); }
+/* D488: "No thanks, just print" weighs the same as the e-mail button (navy beside red, the same size), so "no sign-up" is plainly true */
+.pl-gate-skip { display: block; width: 100%; min-height: 48px; margin-top: var(--tl-s4); padding: 8px 22px; border: 0; border-radius: 999px; background: var(--color-navy); color: #fff; font: 800 1.0625rem/1.1 var(--font-display); cursor: pointer; }
+.pl-gate-skip:hover { background: var(--color-sky-night); }
 .pl-gate-x button:focus-visible, .pl-gate-skip:focus-visible { outline: 3px solid var(--color-sky-deep); outline-offset: 3px; }
 .pl-send[disabled] { opacity: .7; cursor: progress; }
 @media print { .pl-gate { display: none !important; } }

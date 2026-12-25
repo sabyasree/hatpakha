@@ -7,7 +7,7 @@
 @php
     $U = fn (string $p) => \App\Support\Url::to($p);
     $groups = \App\Support\EnglishMenu::footer();
-    $legal = [['Privacy policy', $U('/privacy-policy'), 'en'], ['Terms', $U('/terms-conditions'), 'en'], ['হাতপাখা বাংলায় · Bengali magazine', url('/').'/', 'bn']];
+    $legal = [['About these printables', \App\Support\KidsDoor::termsUrl(), 'en'], ['Privacy policy', $U('/privacy-policy'), 'en'], ['Terms', $U('/terms-conditions'), 'en'], ['হাতপাখা বাংলায় · Bengali magazine', url('/').'/', 'bn']];
     $icons = [
         'facebook' => ['on Facebook', '<path fill="currentColor" stroke="none" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/>'],
         'instagram' => ['on Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>'],
@@ -20,6 +20,7 @@
     $social = array_filter(array_map(fn ($k) => config('services.social.'.$k), array_combine(array_keys($icons), array_keys($icons))), 'filled');
     $link = 'flex min-h-11 items-center hover:text-sky';
 @endphp
+@include('partials.doors.band', ['bandLang' => 'en'])   {{-- D487 --}}
 <footer lang="en" class="mt-16 bg-navy text-paper {{ ($hpBottomPad ?? true) ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
     <div class="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-x-8 gap-y-6 px-5 pt-10">
         <div>
@@ -31,7 +32,13 @@
             <p class="font-bold text-paper">Free printables and calculators. What you type stays in your browser.</p>
             <div class="mt-2 flex flex-wrap gap-2">
                 <a href="{{ \App\Support\Printables::url() }}" class="inline-flex h-12 items-center rounded-full bg-red px-5 font-bold text-white hover:bg-red-deep">All free printables →</a>
-                <a href="{{ \App\Support\Printables::url('first-lines') }}" class="inline-flex h-12 items-center rounded-full border-2 border-paper px-5 font-bold hover:bg-paper hover:text-navy">Today's First Lines</a>
+                {{-- D488: on a printable, coloring or kids page the two buttons stay with the children's pages (it was a book puzzle) --}}
+                @if (\App\Support\KidsDoor::on() && \App\Support\EnglishMenu::live(\App\Support\EnglishMenu::KIDS_HOME))
+                    <a href="{{ \App\Support\KidsHub::url() }}" class="inline-flex h-12 items-center rounded-full border-2 border-paper px-5 font-bold hover:bg-paper hover:text-navy">Everything for kids</a>
+                    @if (\App\Support\EnglishMenu::live('/'.\App\Support\ColoringPages::HUB))<a href="{{ \App\Support\ColoringPages::url() }}" class="inline-flex h-12 items-center rounded-full border-2 border-paper px-5 font-bold hover:bg-paper hover:text-navy">Coloring pages</a>@endif
+                @else
+                    <a href="{{ \App\Support\Printables::url('first-lines') }}" class="inline-flex h-12 items-center rounded-full border-2 border-paper px-5 font-bold hover:bg-paper hover:text-navy">Today's First Lines</a>
+                @endif
             </div>
         </div>
     </div>

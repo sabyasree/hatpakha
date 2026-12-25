@@ -44,7 +44,7 @@ class NavigationFlowTest extends TestCase
         $home = $this->get('/')->assertOk()->getContent();
         $this->assertSame(url('/english').'/', EnglishMenu::englishHome(), 'one place says where the English pages are: the English home page (EnglishHomeTest)');
         $this->assertStringNotContainsString('/language/en', $home, 'guests\' public pages stay Bengali, so the switch is not offered there');
-        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(EnglishMenu::englishHome(), '~').'" lang="en"[^>]*>(?:(?!</a>).)*English pages~s', $home), 'in the phone sheet and in the computer\'s panel');
+        $this->assertGreaterThanOrEqual(2, preg_match_all('~<a href="'.preg_quote(EnglishMenu::englishHome(), '~').'" lang="en"[^>]*>(?:(?!</a>).)*English Pages~s', $home), 'in the phone sheet and in the computer\'s panel');
 
         // the sign-in page still follows the person's own choice (D169)
         $this->get('/login/')->assertOk()->assertSee('/language/en', false);
@@ -85,16 +85,19 @@ class NavigationFlowTest extends TestCase
         $sheet = url('/bangla-bornomala-worksheet').'/';
         $home = $this->get('/')->assertOk()->getContent();
 
-        // the computer's আরও panel (D484): a column of its own, the children's pages first, then the printables and the tools
-        $aro = $this->part($home, '/<section id="dnav-aro".*?<\/section>/s');
-        $this->assertMatchesRegularExpression('~ছোটদের ও ছাপার পাতা.*<a href="'.preg_quote($kids, '~').'"[^>]*><span>ছোটদের ছাপার পাতা<span[^>]*>রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে</span>.*<a href="'.preg_quote(url('/free-printables').'/', '~').'"[^>]*><span>Free printables<span[^>]*>Bingo, calendars, raffle tickets · in English</span>.*বাংলা টুলস~su', $aro);
+        // the computer's header (D487): the children's pages are behind the ছোটদের door, the printables and the tools behind বানিয়ে ছাপুন
+        $kidsDoor = $this->part($home, '/<section id="dnav-door-kids".*?<\/section>/s');
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote($kids, '~').'"[^>]*>ছোটদের ছাপার পাতা</a>~u', $kidsDoor);
+        $makeDoor = $this->part($home, '/<section id="dnav-door-make".*?<\/section>/s');
+        $this->assertMatchesRegularExpression('~সব বাংলা টুল.*<a href="'.preg_quote(url('/free-printables').'/', '~').'"\s+lang="en"[^>]*>All free printables</a>~su', $makeDoor);
         // the phone's আরও sheet (D484): three tiles, the tools, the children's pages and the printables
         $tools = $this->part($home, '/<div[^>]*data-more-tools>.*?<\/div>/s');
         $this->assertSame(3, substr_count($tools, '<a href='));
         $this->assertStringContainsString('href="'.$kids.'"', $tools);
         $this->assertStringContainsString('Bingo, calendars, kids', $tools);
-        // the home page's tool strip and the footer's bottom line
-        $this->assertStringContainsString('Kids worksheets, bingo, calendars', $this->part($home, '/<section[^>]*data-home="tools">.*?<\/section>/s'));
+        // D487: the home page's tool strip is gone (the six doors are there); the footer's bottom line stays
+        $this->assertStringNotContainsString('data-home="tools"', $home);
+        $this->assertSame(6, substr_count($this->part($home, '/<section[^>]*data-home="doors".*?<\/section>/s'), 'data-door="'));
         $foot = $this->part($home, '/<footer.*?<\/footer>/s');
         $this->assertMatchesRegularExpression('~Free printables</a>.*?<a href="'.preg_quote($kids, '~').'"[^>]*lang="en"[^>]*>Kids printables</a>~s', $foot);
 
@@ -125,9 +128,10 @@ class NavigationFlowTest extends TestCase
 
     public function test_a_search_started_from_an_english_page_stays_english(): void
     {
-        // the header's boxes and the phone's search link carry en=1 on an English page, and nothing on a Bengali one
+        // the header's box and the phone's search link carry en=1 on an English page, and nothing on a Bengali one
+        // (D487: the header has one search box now, under the round button; it had two)
         $printables = $this->get('/free-printables/')->assertOk()->getContent();
-        $this->assertGreaterThanOrEqual(3, substr_count($printables, '<input type="hidden" name="en" value="1">'));
+        $this->assertGreaterThanOrEqual(2, substr_count($printables, '<input type="hidden" name="en" value="1">'));
         $this->assertStringContainsString('href="'.url('/search').'/?en=1"', $printables);
         $home = $this->get('/')->getContent();
         $this->assertStringNotContainsString('name="en"', $home);
@@ -143,7 +147,7 @@ class NavigationFlowTest extends TestCase
         $main = $this->part($html, '/<main id="main">.*?<\/main>/s');
         $this->assertStringContainsString('<h1 class="font-display text-4xl font-extrabold">Search</h1>', $main);
         $this->assertStringContainsString('placeholder="Search printables, worksheets, coloring pages"', $main);
-        $this->assertStringContainsString('Printables and tools</h2>', $main);
+        $this->assertStringContainsString('Pages, printables and tools</h2>', $main);
         $this->assertStringContainsString('data-search-pages', $main);
         $this->assertStringNotContainsString('data-search-filters', $main, 'the magazine\'s filters are left out');
         $this->assertStringContainsString('<input type="hidden" name="en" value="1">', $main, 'the next search stays English');
@@ -181,10 +185,10 @@ class NavigationFlowTest extends TestCase
         foreach (['/letter-b-tracing-worksheet/' => ['← Previous: Letter A', 'Next: Letter C →'], '/letter-a-tracing-worksheet/' => [null, 'Next: Letter B →'],
             '/number-2-worksheet/' => ['← Previous: Number 1', 'Next: Number 3 →'], '/reward-chart-printable/' => [null, 'Next: '], '/addition-worksheets/' => [null, 'Next: ']] as $path => [$before, $next]) {
             $html = $this->get($path)->assertOk()->getContent();
-            $step = $this->part($html, '/<p class="tl-step">.*?<\/p>/s');
+            $step = $this->part($html, '/<p class="tl-seq">.*?<\/p>/s');
             $this->assertStringContainsString($next, $step, $path);
             $before === null ? $this->assertStringNotContainsString('Previous', $step, $path) : $this->assertStringContainsString($before, $step, $path);
-            $this->assertLessThan(strpos($html, 'tl-bench'), strpos($html, '<p class="tl-step">'), $path.': above the tool');
+            $this->assertLessThan(strpos($html, 'tl-bench'), strpos($html, '<p class="tl-seq">'), $path.': above the tool');
             $this->assertSame(0, preg_match('/data-ad|adsbygoogle/', substr($html, strpos($html, '<main id="main">'), strpos($html, 'tl-bench') - strpos($html, '<main id="main">'))), $path.': never an ad above the tool');
             $this->assertSame(1, substr_count($html, 'class="tl-next"'), $path.': the link after the tool is still there');
         }

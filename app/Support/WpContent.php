@@ -10,7 +10,7 @@ namespace App\Support;
 class WpContent
 {
     /** Plugin shortcode names whose tags are removed (inner text kept). */
-    private const DROP = 'vc_[a-z_]+|tdc_[a-z_]+|td_[a-z_]+|authoravatars|contact-form-7|mc4wp_form|WpProQuiz|wpuf_[a-z_]+|et_pb_[a-z_]+';
+    private const DROP = 'vc_[a-z_]+|tdc_[a-z_]+|td_[a-z_]+|authoravatars|contact-form-7|mc4wp_form|WpProQuiz[A-Za-z_]*|sociallocker|wpuf_[a-z_]+|et_pb_[a-z_]+';
 
     /**
      * @param  callable(array<int,int>):array<int,array{src:string,alt:string}>  $attachments  gallery ids → images

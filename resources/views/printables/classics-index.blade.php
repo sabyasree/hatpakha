@@ -18,7 +18,7 @@
     @include('printables.partials.bar', ['slug' => $slug])
     <article class="tl-page" data-tool="classic-quiz" lang="en">
         <x-side-ad :wide="true" />
-        @include('printables.partials.head', ['crumbs' => [['Hatpakha', \App\Support\Url::to('/')], ['Free Printables', \App\Support\Printables::url()], [$tool['short'], \App\Support\Printables::url($slug)]],
+        @include('printables.partials.head', ['crumbs' => [\App\Support\KidsDoor::root(), ['Free Printables', \App\Support\Printables::url()], [$tool['short'], \App\Support\Printables::url($slug)]],
             'h1' => $tool['name'], 'h1More' => 'Summaries, Analysis and Quizzes',
             'lead' => 'Poems and stories taught in American schools, each with the full text and a study guide you can print.',
             'facts' => [[$count('poem').' poems', 'and '.$count('story').' short stories'], ['Full text', 'public domain'], ['Free', 'worksheet and answer key']]])

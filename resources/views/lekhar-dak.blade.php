@@ -46,7 +46,7 @@
             <a href="{{ Url::to('/kolom') }}" class="mt-4 block {{ $box }} hover:bg-peach-light" data-kolom>
                 <span class="block font-serif text-2xl font-extrabold">{{ $kolom->title }}</span>
                 <span class="mt-1 block font-serif text-lg">{{ $kolom->ask }}</span>
-                @if ($kolom->closes_at)<span class="mt-2 inline-block rounded-full bg-navy px-3 py-1 text-sm font-bold text-white">জমার শেষ সময়: {{ Bn::date($kolom->closes_at) }}, সন্ধ্যা ৬টা</span>@endif
+                @if ($kolom->closes_at)<span class="mt-2 inline-block rounded-full bg-navy px-3 py-1 text-sm font-bold text-white">জমার শেষ সময়: {{ $kolom->deadlineLabel() }} (ভারতের সময়)</span>@endif
                 <span class="mt-2 block font-bold text-sky-night underline">পাঠকের কলমে লিখুন</span>
             </a>
         @endif

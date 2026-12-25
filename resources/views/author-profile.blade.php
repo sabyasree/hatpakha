@@ -143,5 +143,7 @@
             @endforeach
         </div>
         <p class="mt-6"><a href="{{ Url::to('/category/english') }}" class="inline-flex min-h-11 items-center font-bold text-red underline">Read the pieces in our English section →</a></p>
+        {{-- D490: the English Write door opens this page; the full rules are a Bengali page, and the link says so --}}
+        <p class="mt-2"><a href="{{ Url::to('/submissions') }}" hreflang="bn" class="inline-flex min-h-11 items-center font-bold text-red underline" data-rules-bn>The rules for sending writing (page in Bengali) →</a></p>
     </section>
 </x-layouts.app>

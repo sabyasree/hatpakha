@@ -125,7 +125,7 @@ class Post extends Model
         });
         static::saving(function (self $post) {
             // D376: a tool page owns its address; a piece may not take it (the route would win and hide the piece)
-            if ($post->slug && in_array($post->slug, [...\App\Support\Tools::reservedSlugs(), ...\App\Support\Printables::reservedSlugs(), ...\App\Support\ActivityPacks::reservedSlugs(), ...\App\Support\DotsAndDays::reservedSlugs(), ...\App\Support\KidsLearning::reservedSlugs(), ...\App\Support\KidsPlay::reservedSlugs(), ...\App\Support\TracingSheets::reservedSlugs(), ...\App\Support\ColoringPages::reservedSlugs(), ...\App\Support\ChartMakers::reservedSlugs(), ...\App\Support\KidsHub::reservedSlugs(), ...\App\Support\Genres::reservedSlugs(), \App\Support\Gitanjali::RESERVED, 'aaj', 'poribar', 'english', 'lekhoker-pata', 'author-profile'], true)) {   // and the Gitanjali pages' /tagore/
+            if ($post->slug && in_array($post->slug, [...\App\Support\Tools::reservedSlugs(), ...\App\Support\Printables::reservedSlugs(), ...\App\Support\ActivityPacks::reservedSlugs(), ...\App\Support\DotsAndDays::reservedSlugs(), ...\App\Support\KidsLearning::reservedSlugs(), ...\App\Support\KidsPlay::reservedSlugs(), ...\App\Support\TracingSheets::reservedSlugs(), ...\App\Support\ColoringPages::reservedSlugs(), ...\App\Support\ChartMakers::reservedSlugs(), ...\App\Support\KidsHub::reservedSlugs(), ...\App\Support\Genres::reservedSlugs(), \App\Support\Gitanjali::RESERVED, 'aaj', 'poribar', 'english', 'explore', trim(\App\Support\KidsDoor::TERMS, '/'), 'lekhoker-pata', 'author-profile', 'protisruti'], true)) {   // and the Gitanjali pages' /tagore/
                 $post->slug .= '-2';
             }
             // SEO audit, 2026-11-30 (D347): "last changed" for Google means the words changed, not any save
@@ -414,13 +414,14 @@ class Post extends Model
         $by = $this->authors->reject(fn ($a) => $a->is_desk)->map(fn ($a) => $a->publicName())->filter()->implode(', ');
         $more = trim(implode(' · ', array_filter([str_contains($d, $this->title) ? $by : '“'.$this->title.'”'.($by ? ', '.$by : ''), $this->section?->name_bn, 'হাতপাখা'])));
 
-        return rtrim(mb_substr(rtrim($d, ' ।.').($d !== '' ? '। ' : '').$more, 0, 155));
+        return rtrim(mb_substr(\App\Support\Bn::rtrim($d, ' ।.').($d !== '' ? '। ' : '').$more, 0, 155));
     }
 
     private function describe(): string
     {
         if ($this->seo_description ?: $this->excerpt) {
-            return trim((string) ($this->seo_description ?: $this->excerpt));
+            // an old description cut in the middle of a letter ends in the "broken letter" mark: never shown
+            return trim(str_replace("\u{FFFD}", '', (string) ($this->seo_description ?: $this->excerpt)));
         }
         // Lines of a poem stay apart ("… কাজে / সারাটা দিন …"), never glued together (D88).
         $html = preg_replace(['~<br\s*/?>~i', '~</(p|div|li|h[1-6]|blockquote)>~i'], [' / ', ' '], (string) $this->body_html);
@@ -433,7 +434,7 @@ class Post extends Model
             return '“'.$this->title.'”'.($by ? ', '.$by : '').' · '.($this->section?->name_bn ?? 'লেখা').', হাতপাখা';
         }
 
-        return mb_strlen($text) > 155 ? rtrim(mb_substr($text, 0, 154), " /,।").'…' : $text;
+        return mb_strlen($text) > 155 ? \App\Support\Bn::rtrim(mb_substr($text, 0, 154), ' /,।').'…' : $text;
     }
 
     /** Title for social previews: the piece and its writer, as on the page (D88). */

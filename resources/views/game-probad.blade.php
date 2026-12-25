@@ -68,6 +68,8 @@
         @if ($probadPage = \App\Http\Controllers\JanunController::liveUrl('probad'))
             <a href="{{ $probadPage }}" class="mt-8 flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">বাংলা প্রবাদ-প্রবচন ও তার অর্থ: পুরো তালিকা →</a>   {{-- D301 --}}
         @endif
+        {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         {{-- far below the words a player taps, so no ad is touched by mistake --}}
         <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>

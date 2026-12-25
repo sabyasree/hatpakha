@@ -42,7 +42,9 @@ class ReaderExperienceTest extends TestCase
         $grid = substr($html, strpos($html, 'id="today-h"'));
         $grid = substr($grid, 0, strpos($grid, '</section>'));
         $this->assertSame(4, substr_count($grid, 'পরখের লেখা '), 'Four pieces');
-        $this->assertStringContainsString('এই মাসের সংখ্যা', $html, 'The phone band offers this month\'s issue');
+        // D487: the banner's own buttons changed (five turns); the month's issue keeps its box on the page when there
+        // is one (HomeRedesignTest), and the reading door is there for everyone
+        $this->assertStringContainsString('data-door="read"', $html);
         $this->assertStringNotContainsString('যেখানে থেমেছিলেন', $html);
     }
 

@@ -31,16 +31,30 @@
             @endif
             <div class="grid grid-cols-2 gap-2.5">
                 <a href="{{ Url::to('/category/short-stories') }}" class="flex min-h-20 flex-col justify-end rounded-2xl border-2 border-navy bg-peach-light p-3 shadow-[3px_3px_0_#13212C]"><span class="text-xl font-extrabold">{{ __('গল্প') }}</span><span class="text-sm text-ink2">{{ __('ছোটগল্প, অণুগল্প') }}</span></a>
-                <a href="{{ Url::to('/category/poetry') }}" class="flex min-h-20 flex-col justify-end rounded-2xl border-2 border-navy bg-sky-tint p-3 shadow-[3px_3px_0_#13212C]"><span class="text-xl font-extrabold">{{ __('কবিতা') }}</span><span class="text-sm text-ink2">{{ __('নতুন ও চেনা কবিদের') }}</span></a>
+                <a href="{{ Url::to('/category/poetry') }}" class="flex min-h-20 flex-col justify-end rounded-2xl border-2 border-navy bg-sky-tint p-3 shadow-[3px_3px_0_#13212C]"><span class="text-xl font-extrabold">{{ __('কবিতা') }}</span><span class="text-sm text-ink2">{{ __('নতুন ও পরিচিত কবিদের কবিতা') }}</span></a>
             </div>
             <div class="mt-3">
-                <a href="{{ Url::to('/dharabahik') }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ __('ধারাবাহিক') }}<span class="block text-sm font-medium text-ink2">{{ __('পর্বে পর্বে চলা লেখা') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+                <a href="{{ Url::to('/dharabahik') }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ __('ধারাবাহিক') }}<span class="block text-sm font-medium text-ink2">{{ __('পর্বে পর্বে গল্প ও উপন্যাস') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
                 @if ($pIssue)
                     <a href="{{ $pIssue->url() }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ __('এই মাসের সংখ্যা') }}<span class="block text-sm font-medium text-ink2">{{ $pIssue->title }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
                 @endif
                 @foreach ($pShelves as $shelfSlug => $shelfName)
-                    <a href="{{ Url::to('/tak/'.$shelfSlug) }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ __($shelfName) }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                    <a href="{{ Url::to('/tak/'.$shelfSlug) }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ __(\App\Support\Doors::menuWord($shelfName)) }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
                 @endforeach
+                {{-- D487 (UX review): the ways into reading the sheet did not list: new and old pieces, the writers, readers' picks, collections, English --}}
+                @foreach (array_values(array_filter([
+                    [Url::to('/notun-lekha'), __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')],
+                    [Url::to('/lekhok'), __('লেখক পরিচিতি'), null],
+                    [Url::to('/pathoker-pochhondo'), __('পাঠকের পছন্দ'), null],
+                    \App\Models\Collection::live() ? [Url::to('/sonkolon'), __('সংকলন'), __('বিষয় ধরে বাছাই করা লেখা')] : null,
+                    [Url::to('/sonkha'), __('সব সংখ্যা'), null],
+                    [Url::to('/archive'), __('পুরোনো লেখার ভাণ্ডার'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])],
+                ])) as [$pHref, $pName, $pSub])
+                    <a href="{{ $pHref }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ $pName }}@if ($pSub)<span class="block text-sm font-medium text-ink2">{{ $pSub }}</span>@endif</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                @endforeach
+                @if (\App\Support\DoorsMenu::liveFlags()['english'])
+                    <a href="{{ \App\Support\EnglishMenu::englishHome() }}" lang="en" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">English writing</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                @endif
             </div>
             <div class="mt-4 flex flex-wrap gap-2">
                 @foreach ($pTopics as $tSlug => $tName)

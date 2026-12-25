@@ -46,6 +46,8 @@
                 <li>রোজ রাত বারোটায় (ভারতের সময়) নতুন পাঁচটা।</li>
             </ul>
         </details>
+        {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>
     @unless ($locked)

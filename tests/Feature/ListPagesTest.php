@@ -50,7 +50,7 @@ class ListPagesTest extends TestCase
             $this->assertSame(1, substr_count($html, 'data-bottom-nav-en'), $path);
             $bar = substr($html, strpos($html, 'data-bottom-nav-en'));
             $bar = substr($bar, 0, strpos($bar, '</nav>'));
-            foreach (['Printables', 'Kids', 'Search', 'More'] as $label) {
+            foreach (['Printables', 'Kids', 'Search', 'All'] as $label) {   // D487: "More" became "All" (the six doors)
                 $this->assertStringContainsString('>'.$label.'<', $bar, $path.': '.$label);
             }
             $this->assertStringContainsString('href="'.url('/free-printables').'/"', $bar, $path);
@@ -81,9 +81,9 @@ class ListPagesTest extends TestCase
         foreach (['/tools/', '/kids/', '/free-printables/'] as $to) {
             $this->assertStringContainsString('href="'.url(rtrim($to, '/')).'/"', $tiles, $to);
         }
-        // and the front page's tool strip names the children's pages (two taps became one)
-        $strip = substr($home, strpos($home, 'data-home="tools"'));
-        $this->assertStringContainsString('href="'.KidsHub::url().'"', substr($strip, 0, strpos($strip, '</section>')));
+        // D487: the front page's tool strip gave way to the six doors; the children's door is one of them
+        $doors = substr($home, strpos($home, 'data-home="doors"'));
+        $this->assertStringContainsString('data-door="kids"', substr($doors, 0, strpos($doors, '</section>')));
     }
 
     public function test_the_kids_page_lists_every_catalogue_page_once_and_all_of_it_is_in_the_html(): void

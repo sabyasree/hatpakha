@@ -5,7 +5,7 @@
     <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-baseline gap-x-2">
             <span class="font-bold">{{ $c->author_name }}</span>
-            @if ($isWriter)<span class="rounded-full bg-red px-2 py-0.5 text-xs font-bold text-white">লেখক</span>@endif
+            @if ($isWriter)<span class="rounded-full bg-red px-2 py-0.5 text-xs font-bold text-white">{{ __('লেখক') }}</span>@endif
             @if ($isDesk)<span class="rounded-full bg-navy px-2 py-0.5 text-xs font-bold text-white">হাতপাখা</span>@endif
             <span class="text-sm text-ink2">{{ \App\Support\Bn::date($c->created_at) }}</span>
         </div>

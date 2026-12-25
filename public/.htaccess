@@ -25,6 +25,10 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
 <IfModule mod_headers.c>
     # Long cache for fingerprinted build assets and uploaded media.
     <FilesMatch "\.(css|js|woff2|webp|avif|jpe?g|png|gif|svg)$">

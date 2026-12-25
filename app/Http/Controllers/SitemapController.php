@@ -75,12 +75,13 @@ class SitemapController extends Controller
         $out = [
             '# হাতপাখা (Hatpakha)',
             '',
-            '> Hatpakha is a Bengali literary web magazine, published since 2012 (ISSN '.\App\Seo\JsonLd::ISSN.'). It publishes poems, short stories, essays and travel writing, mostly in Bengali, with an English section. Writers submit for free and are never charged.',
+            '> Hatpakha is a Bengali literary web magazine, published since 2012 (ISSN '.\App\Seo\JsonLd::ISSN.'). It publishes poems, short stories, essays and travel writing, mostly in Bengali, with an English section. Writers submit for free and are never charged. Around the magazine there are daily Bengali word games, a free course for learning to read Bengali, Bengali writing tools, and free printables in English for parents, teachers and daycares.',
             '',
             'Every piece belongs to its writer. You may find, quote briefly and link to pieces when answering questions; please always link to the piece and name its writer. Training AI models on these pieces is not allowed (see Content-Signal in /robots.txt).',
             '',
             'Any page is available as Markdown: send the request with the header `Accept: text/markdown`.',
             '',
+            ...self::llmsDoors($md),   // D490: the six doors, in both languages, from App\Support\Doors
             '## Sections',
             ...collect(Section::allLinks())->map(fn ($l) => $md($l[0], $l[1]))->all(),
             '',
@@ -96,16 +97,105 @@ class SitemapController extends Controller
             ...(\App\Support\KidsHub::live(\App\Support\KidsHub::url()) ? [$md('Free printables for kids', \App\Support\KidsHub::url(), 'tracing, alphabet and number worksheets, math sheets with answer keys, reward and chore charts, teacher and daycare forms; USA and India (Nursery, LKG, UKG, Class 1)')] : []),
             ...(\App\Support\ColoringPages::listed() !== [] ? [$md('Coloring pages', \App\Support\ColoringPages::url(), 'original black-and-white line art, one picture to a page, to print or download')] : []),
             $md('বাংলা টুলস (Bengali tools)', \App\Support\Tools::url(), 'Bijoy to Unicode, typing, date and number converters'),
+            ...self::llmsKids($md),   // D488: the children's printables by grade, kind and season, and how they may be used
             '',
             '## Recent pieces',
             ...$recent->all(),
             '',
             '## Optional',
-            $md('Sitemap', url('/sitemap.xml'), 'every published piece'),
+            $md('Sitemap', url('/sitemap.xml'), 'every public page'),
             $md('RSS feed', Url::to('/feed'), 'newest pieces'),
         ];
 
         return response(implode("\n", $out)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /**
+     * D490: what is on Hatpakha, for an AI assistant: the six doors (names, hubs and lines from App\Support\Doors, Bengali
+     * and English side by side), then the pages a question is most often about. Only pages that open today.
+     */
+    private static function llmsDoors(\Closure $md): array
+    {
+        return (array) rescue(function () use ($md) {
+            $en = array_column(\App\Support\Doors::list('en'), null, 'key');
+            $out = ['## What is on Hatpakha (six doors)'];
+            foreach (\App\Support\Doors::list('bn') as $d) {
+                $e = $en[$d['key']];
+                $out[] = $md($d['name'], $d['url'], $d['line']).' · in English: ['.$e['name'].']('.$e['url'].'): '.$e['line'];
+            }
+            $out[] = $md('What is on Hatpakha, in English', Url::to(\App\Support\EnglishMenu::EXPLORE), 'the six doors on one page');
+            $out[] = $md('হাতপাখায় কী কী আছে', Url::to('/hatpakhay-ki-ache'), 'the same in Bengali');
+            $out[] = '';
+            $out[] = '## Games, learning Bengali, writers and readers';
+            $out[] = $md('আজকের খেলা', Url::to('/khela/aaj'), 'the day\'s Bengali word game, riddle and crossword; free, in Bengali');
+            $out[] = $md('First Lines', \App\Support\Printables::url('first-lines'), 'a daily puzzle in English: guess the classic book from its opening line');
+            $out[] = $md('বাংলা শিখি', \App\Support\LearnCourse::url(), 'a free course for children learning to read Bengali, from the letters to a first story');
+            $out[] = $md('Learn Bengali, in English', Url::to('/janun/learn-bengali/english'), 'the same course with a guide in English: letter sounds, numbers, everyday phrases');
+            $out[] = $md('Gitanjali, song by song', \App\Support\Gitanjali::url(), 'Tagore\'s Gitanjali in English');
+            $out[] = $md('লেখকদের কাছে আমাদের কথা', \App\Support\WriterPromise::url(), 'what Hatpakha promises its writers: a reply '.\App\Support\Review::REPLY_TEXT.', the writer keeps the rights, no fee');
+            $out[] = $md('Your free author profile page', Url::to('/author-profile'), 'in English: how to send a piece and what a published writer gets');
+            $out[] = $md('পাঠকের কলম', Url::to('/kolom'), 'a question for readers every week; short answers, no account needed');
+            $out[] = $md('হাতপাখা আড্ডা', Url::to('/adda'), 'the open room for readers and writers to talk, in Bengali');
+            $out[] = '';
+
+            return $out;
+        }, [], false);
+    }
+
+    /**
+     * D488: the children's printables for an AI assistant answering a parent or a teacher: the hubs by age and class, the
+     * main kinds, the forms for teachers and daycare, the seasons, and the page that says how the sheets may be used.
+     * Only pages that open today (App\Support\KidsHub, App\Support\KidsDoor); empty when the section cannot be read.
+     */
+    private static function llmsKids(\Closure $md): array
+    {
+        return (array) rescue(function () use ($md) {
+            $K = \App\Support\KidsHub::class;
+            if (! $K::live($K::url())) {
+                return [];
+            }
+            $all = collect($K::catalogue())->keyBy('key');
+            $out = ['', '## Printables for kids, by age and grade (English; free to print for home, classroom and daycare; US Letter or A4)'];
+            foreach ($K::ageRow() as $band) {
+                foreach ($band['links'] as $l) {
+                    $out[] = $md($l['name'], $l['url'], 'ages '.$band['ages'][0].' to '.$band['ages'][1].($l['country'] === 'in' ? ' (India)' : ($l['country'] === 'us' ? ' (USA)' : '')));
+                }
+            }
+            $out[] = '';
+            $out[] = '## Printables for kids, by kind';
+            foreach (['alphabet-tracing-worksheets', 'number-tracing-worksheets', 'pre-writing-worksheets', 'cutting-practice-worksheets', 'name-tracing-worksheet', 'kindergarten-math-worksheets', 'counting-worksheets', 'addition-worksheets',
+                'count-and-clip-cards', 'dot-marker-printables', 'i-spy-printables', 'roll-and-cover-printables', 'dot-to-dot-printables', 'color-by-number', 'printable-mazes', 'reward-chart-printable'] as $key) {
+                if (isset($all[$key])) {
+                    $out[] = $md($all[$key]['title'], $all[$key]['url'], rtrim($all[$key]['blurb'], '.'));
+                }
+            }
+            foreach (['tracing-worksheets', 'math-worksheets-for-kids'] as $hub) {
+                if ($h = $K::hub($hub)) {
+                    $out[] = $md($h['name'], $h['url'], 'the whole list');
+                }
+            }
+            if ($daycare = \App\Support\KidsDoor::daycare()) {
+                $out[] = '';
+                $out[] = '## For teachers, daycare and preschool (forms to print)';
+                foreach ($daycare as [$name, $href]) {
+                    $out[] = $md($name, $href);
+                }
+            }
+            if ($seasons = \App\Support\KidsDoor::seasons(now('America/New_York'))) {
+                $out[] = '';
+                $out[] = '## Printables by season and holiday (the next one first)';
+                foreach ($seasons as $s) {
+                    // D490: each page by its full name ("Christmas bingo", not "bingo"); a name that starts with the season keeps its capital
+                    $say = fn (array $l) => str_starts_with($l[2], $s['name']) ? $l[2] : lcfirst($l[2]);
+                    $out[] = $md($s['links'][0][2], $s['links'][0][1], count($s['links']) > 1 ? 'also '.implode(', ', array_map($say, array_slice($s['links'], 1, 3))).'; all listed at '.$K::url().'#browse' : '');
+                }
+            }
+            $out[] = '';
+            $out[] = '## Using the printables';
+            $out[] = $md('About these printables', \App\Support\KidsDoor::termsUrl(), 'free for home, classroom and daycare use, no sign-up; no resale or re-hosting of the files; ads are never on the printed sheet');
+
+            return $out;
+        }, [], false);
     }
 
     /** D348: ids of live pieces that are only a picture (short bodies are checked, long ones always have words). */
@@ -153,6 +243,9 @@ class SitemapController extends Controller
                     ->push(['loc' => Url::to('/khela/ek-shobde'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/akshorjal'), 'lastmod' => now()->startOfDay(), 'image' => null]))
                 ->push(['loc' => Url::to('/khela/quiz'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])->push(['loc' => Url::to('/khela/lorai'), 'lastmod' => now()->startOfWeek(\Carbon\Carbon::SUNDAY), 'image' => null])
                 ->push(['loc' => Url::to('/khela/dol'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D328
+                // D486: menu pages the list had missed
+                ->push(['loc' => Url::to('/khela/purono'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/khela/board'), 'lastmod' => now()->startOfDay(), 'image' => null])
+                ->when(\App\Models\Collection::where('status', 'approved')->exists(), fn ($c) => $c->push(['loc' => Url::to('/sonkolon'), 'lastmod' => null, 'image' => null]))->when(preg_match('/^[A-Za-z0-9._-]{2,80}@[A-Za-z0-9.-]{2,40}$/', trim((string) config('services.support.upi'))) === 1, fn ($c) => $c->push(['loc' => Url::to('/pashe-thakun'), 'lastmod' => null, 'image' => null]))
                 ->push(['loc' => Url::to('/kolom'), 'lastmod' => now()->startOfDay(), 'image' => null])   // D175: পাঠকের কলম
                 // D453: হাতপাখা আড্ডা, its rules, and the talks with enough replies (never the writers' room)
                 ->push(['loc' => Url::to('/adda'), 'lastmod' => now()->startOfDay(), 'image' => null])->push(['loc' => Url::to('/adda/niyom'), 'lastmod' => null, 'image' => null])
@@ -176,6 +269,9 @@ class SitemapController extends Controller
                 ->push(['loc' => Url::to('/hatpakhay-ki-ache'), 'lastmod' => null, 'image' => null])   // what Hatpakha offers (2026-11-29)
                 ->push(['loc' => Url::to('/lekhoker-pata'), 'lastmod' => null, 'image' => null])   // D422
                 ->push(['loc' => Url::to('/author-profile'), 'lastmod' => null, 'image' => null])   // D422, English
+                ->push(['loc' => Url::to(\App\Support\EnglishMenu::EXPLORE), 'lastmod' => null, 'image' => null])   // D487: what is on Hatpakha, in English
+                ->push(['loc' => \App\Support\WriterPromise::url(), 'lastmod' => null, 'image' => null])   // part D: the promise to writers
+                ->when(\App\Support\WallOfHonour::groups() !== [], fn ($c) => $c->push(['loc' => \App\Support\WallOfHonour::url(), 'lastmod' => null, 'image' => null]))   // part D: the wall of honour, while it has names
                 ->concat(\App\Support\Gitanjali::sitemap())   // the Gitanjali study pages, in English
                 ->concat(self::janun()),   // D301: জেনে রাখুন, only what is live
             $type === 'issues' => Issue::live()->get()->map(fn ($i) => ['loc' => $i->url(), 'lastmod' => $i->updated_at, 'image' => null]),
@@ -223,8 +319,9 @@ class SitemapController extends Controller
         foreach (\App\Support\Dorkhasto::sitemapUrls() as $loc) {   // D432: one page per kind of letter
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
+        $pin = fn (string $loc) => \App\Support\PinterestPrintables::picture(trim((string) parse_url($loc, PHP_URL_PATH), '/'));   // D488: the page's own picture (the 1000 x 1500 pin), where one is made
         foreach (\App\Support\ActivityPacks::sitemapUrls() as $loc) {   // the English activity packs and their hub
-            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc)];
         }
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\DotsAndDays::sitemapUrls()) as $entry) {   // dot-to-dot printables and India's two national-day drawing kits; each with the picture of its sheet
             $other[] = $entry;
@@ -244,11 +341,12 @@ class SitemapController extends Controller
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\KidsPlay::sitemapUrls()) as $entry) {   // D483: the print-and-play pages (dice mats, mini-book, clip cards …); each with the picture of its sheet
             $other[] = $entry;
         }
+        $other[] = ['loc' => \App\Support\KidsDoor::termsUrl(), 'lastmod' => null, 'image' => null];   // D488: about these printables (who makes them, how they may be used)
         foreach (\App\Support\KidsHub::sitemapUrls() as $loc) {   // the children's section: /kids/ and the hubs that have enough real items today
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
         foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA
-            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc)];
         }
         $namePages = \App\Models\NamePage::where('status', 'live')->get()->filter->isLive();   // D316
         foreach ($namePages as $np) {

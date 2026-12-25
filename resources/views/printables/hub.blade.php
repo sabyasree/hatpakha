@@ -47,11 +47,13 @@
     @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => null])
     <article class="tl-page" lang="en" data-tl-hub>
-        <x-tool.head :crumbs="[['Hatpakha', \App\Support\Url::to('/')], ['Free Printables', $P::url()]]" h1="Free Printables & Calculators"
+        <x-tool.head :crumbs="[\App\Support\KidsDoor::root(), ['Free Printables', $P::url()]]" h1="Free Printables & Calculators"
             lead="Bingo cards for showers and classrooms, raffle tickets, seating charts, calendars with US holidays, school calculators and worksheets for kids. Free, no sign-up needed, and what you type stays in your browser."
             :facts="[[number_format($total), 'free printables'], ['Letter & A4', 'paper sizes'], ['No sign-up needed', 'nothing sent to us']]" />
         @include('printables.partials.filter-bar', ['lfId' => 'hub-find', 'lfLabel' => 'Find a printable', 'lfPlaceholder' => 'Find: bingo, tracing, christmas, GPA…', 'lfSticky' => true,
             'lfTotal' => number_format($total).' printables, coloring pictures included', 'lfFacets' => []])
+        {{-- D485: the "nothing matches" card sits right under the count (it was at the foot of the lists, a screen and a half of blank below on a phone) --}}
+        @include('printables.partials.filter-empty', ['feCards' => array_map(fn ($s) => ['tags' => []] + $PC::printable($s), array_slice(array_keys($popular), 0, 4)), 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
         <nav aria-label="Groups" data-lf-shelf><ul class="lf-links">@foreach ($jump as $jId => $jName)<li><a href="#{{ $jId }}">{{ $jName }}</a></li>@endforeach</ul></nav>
 
         {{-- the most used ones, chosen by hand: repeats of cards further down --}}
@@ -86,7 +88,7 @@
                 @if ($kidsRest->isNotEmpty())
                     <div class="lf-folds">
                         <details class="lf-fold" id="g-kids-all" open data-lf-fold>
-                            <summary><span class="lf-fold-h"><b>More kids printables, by name</b><small>Maths sheets, charts, bingo, forms for teachers</small></span><span class="lf-fold-n">{{ $kidsRest->count() }}</span></summary>
+                            <summary><span class="lf-fold-h"><b>More kids printables, by name</b><small>Math sheets, charts, bingo, forms for teachers</small></span><span class="lf-fold-n">{{ $kidsRest->count() }}</span></summary>
                             <ul class="lf-names">
                                 @foreach ($kidsRest as $c)
                                     <li data-tl-item data-words="{{ $c['words'] }}" @if ($c['age']) data-age="{{ $c['age'] }}" @endif><a href="{{ $c['url'] }}" @if ($c['lang']) lang="{{ $c['lang'] }}" @endif>{{ $c['title'] }}</a></li>
@@ -170,7 +172,6 @@
                 @endforeach
             </ul>
         </section>
-        @include('printables.partials.filter-empty', ['feCards' => array_map(fn ($s) => ['tags' => []] + $PC::printable($s), array_slice(array_keys($popular), 0, 4)), 'feSearch' => \App\Support\Url::to('/search').'?en=1&q='])
 
         {{-- D433: the other hub: Bengali writing tools, and learning Bengali --}}
         <section class="tl-group" id="g-bengali" aria-labelledby="bn-h" data-lf-shelf>

@@ -51,6 +51,12 @@ final class Invites
                 ->orWhereExists(fn ($s) => $s->from('game_scores')->whereColumn('game_scores.user_id', 'users.id')))->count();
     }
 
+    /** Part D: everyone who opened an account after coming by this member's links (the invite link, or a writer's own share links). */
+    public static function joined(User $u): int
+    {
+        return (int) DB::table('users')->where('invited_by', $u->id)->whereNull('spam_reason')->count();
+    }
+
     /** "আমার সপ্তাহ": what this member did in the last seven days, to share with the invite link. @return array{read: int, days: int, streak: int, text: string} */
     public static function week(User $u): array
     {

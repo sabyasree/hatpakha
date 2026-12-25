@@ -71,7 +71,7 @@
                         <p class="font-hand text-2xl leading-tight text-peach">পাঠকের কলম · এ সপ্তাহের বিষয়</p>
                         <h2 id="adda-kolom" class="mt-1 pe-14 font-display text-3xl font-extrabold leading-tight">“{{ $current->title }}”</h2>
                         <p class="mt-2 text-lg">{{ $current->ask }}</p>
-                        <p class="mt-1 text-[17px]">{{ ReaderPrompt::KINDS[$current->kind] }}। এক মিনিটের কাজ, সাইন ইন লাগে না। সেরা দশটি শনিবার সকালে ছাপা হয়।</p>
+                        <p class="mt-1 text-[17px]">{{ ReaderPrompt::KINDS[$current->kind] }}। এক মিনিটের কাজ, সাইন ইন লাগে না। সেরা দশটি {{ \App\Support\Kolom::RESULT_WHEN }} ছাপা হয়।</p>
                         <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                             <a href="{{ Url::to('/kolom') }}#form" class="flex min-h-14 w-full items-center justify-center rounded-full bg-red px-8 text-xl font-bold text-white sm:w-auto">লিখুন</a>
                             <a href="{{ $waAsk }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-lg font-bold underline underline-offset-4">বন্ধুকে জিজ্ঞেস করুন (WhatsApp)</a>

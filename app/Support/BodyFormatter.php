@@ -425,7 +425,7 @@ final class BodyFormatter
         if (! $first instanceof DOMElement || ! in_array($first->tagName, ['p', 'h2', 'h3', 'h4'], true) || $first->getElementsByTagName('img')->length) {
             return null;
         }
-        $norm = fn (string $s) => mb_strtolower(trim(preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode($s)), " \t:-–—।|~*"));
+        $norm = fn (string $s) => mb_strtolower(Bn::trim(preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode($s)), " \t:-–—।|~*"));
         if ($norm($first->textContent) === '' || $norm($first->textContent) !== $norm($title)) {
             return null;
         }

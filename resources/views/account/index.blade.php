@@ -98,6 +98,7 @@
                     <div class="rounded-xl bg-white p-3"><div class="text-3xl font-extrabold">{{ Bn::num((string) $stats['likes']) }}</div><div class="text-sm text-ink2">{{ __('টি লাইক') }}</div></div>
                 </div>
             </div>
+            @include('account.partials.special', ['specialPosts' => collect($stats['rows'])->map(fn ($r) => $r['post']->id)->all()])
         @endif
 
         @if ($writerPage)

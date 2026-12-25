@@ -12,7 +12,7 @@
 <aside id="pl-join" class="pl-join" lang="{{ $plLang }}" data-pl-join data-pl-library="{{ \App\Support\PrintablesList::libraryUrl() }}" aria-labelledby="pl-join-h" @if (! $plOpen) hidden @endif>
     <div class="pl-join-say">
         <h2 id="pl-join-h">{{ $plBn ? 'নতুন ছাপার পাতা, ই-মেলে' : 'New free printables, by e-mail' }}</h2>
-        <p>{{ $plBn ? 'মাসে মোটামুটি দু’বার: নতুন লেখার পাতা, চার্ট আর রং করার ছবি। বিনামূল্যে।' : 'About twice a month: new worksheets, charts and coloring pages. Free.' }}</p>
+        <p>{{ \App\Support\PrintablesList::forAll($plLang) ? \App\Support\PrintablesList::FOR_ALL['p'] : ($plBn ? 'মাসে মোটামুটি দু’বার: নতুন লেখার পাতা, চার্ট আর রং করার ছবি। বিনামূল্যে।' : 'About twice a month: new worksheets, charts and coloring pages. Free.') }}</p>
     </div>
     <div class="pl-join-do">
         <div data-pl-have hidden>

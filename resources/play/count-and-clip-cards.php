@@ -21,12 +21,14 @@ return [
     'sections' => [
         ['The cards', [
             ['t' => 'select', 'k' => 'kind', 'label' => 'What the cards practice', 'value' => 'count10', 'options' => ['count10' => 'Count to 10', 'count20' => 'Count 11 to 20', 'frames10' => 'Ten frames to 10', 'frames20' => 'Ten frames to 20', 'add10' => 'Addition to 10', 'sub10' => 'Subtraction within 10', 'biggest' => 'The biggest number', 'shapes' => 'Shapes', 'time' => 'Telling time', 'skip' => 'Skip counting']],
+            // D488: one picture for a whole set of counting cards, for a season or a holiday (kids-play-sheets.js CLIP_PICS)
+            ['t' => 'select', 'k' => 'picture', 'label' => 'Pictures to count', 'value' => 'mixed', 'options' => ['mixed' => 'Mixed (stars, hearts, apples …)', 'apple' => 'Apples', 'heart' => 'Hearts', 'shamrock' => 'Shamrocks', 'egg' => 'Eggs', 'pumpkin' => 'Pumpkins', 'snowflake' => 'Snowflakes', 'leaf' => 'Leaves'], 'hint' => 'One picture on every card, for a season or a holiday.', 'when' => 'kind=count10|count20'],
             ['t' => 'step', 'k' => 'pages', 'label' => 'How many sheets', 'min' => 1, 'max' => 6, 'value' => 1, 'hint' => 'Eight cards on each sheet, different on every sheet.'],
             ['t' => 'switch', 'k' => 'answers', 'label' => 'Answer key at the end', 'value' => true, 'hint' => 'The same cards with the right answer shaded.'],
         ]],
     ],
-    'topicsTitle' => 'Ten sets of clip cards',
-    'topicsLead' => 'The sets run from first counting to early arithmetic. Pick one and the tool above draws it.',
+    'topicsTitle' => 'The sets of clip cards',
+    'topicsLead' => 'Ten kinds run from first counting to early arithmetic, and the counting cards also come with one picture for a season or a holiday. Pick a set and the tool above draws it.',
     'topics' => [
         ['id' => 'count-to-10-clip-cards', 'name' => 'Count to 10', 'h' => 'Count to 10 clip cards', 'text' => 'One to ten small pictures in rows of five. The wrong answers are one or two away, so guessing does not work.', 'set' => 'kind=count10', 'go' => 'Make these cards'],
         ['id' => 'count-to-20-clip-cards', 'name' => 'Count 11 to 20', 'h' => 'Count 11 to 20 clip cards', 'text' => 'Eleven to twenty pictures in two rows of ten, which shows each teen number as ten and some more.', 'set' => 'kind=count20', 'go' => 'Make these cards'],
@@ -38,6 +40,14 @@ return [
         ['id' => 'shape-clip-cards', 'name' => 'Shapes', 'h' => 'Shape clip cards', 'text' => 'A drawn shape and three shape names to read: circle, square, triangle, rectangle, oval, diamond, star, heart.', 'set' => 'kind=shapes', 'go' => 'Make these cards'],
         ['id' => 'telling-time-clip-cards', 'name' => 'Telling time', 'h' => 'Telling time clip cards', 'text' => 'A clock face showing an hour or a half hour, and three times written the digital way.', 'set' => 'kind=time', 'go' => 'Make these cards'],
         ['id' => 'skip-counting-clip-cards', 'name' => 'Skip counting', 'h' => 'Skip counting clip cards', 'text' => 'Three numbers in a row counting by 2s, 5s or 10s, and an empty box for the number that comes next.', 'set' => 'kind=skip', 'go' => 'Make these cards'],
+        // D488: the counting cards with one picture, each with its own place on the page (the kids page's seasons link here)
+        ['id' => 'apple-count-and-clip-cards', 'name' => 'Apples', 'h' => 'Apple count and clip cards', 'text' => 'One to ten apples on every card, for the first weeks of school and for an apple week in September.', 'set' => 'kind=count10&picture=apple', 'go' => 'Make the apple cards'],
+        ['id' => 'heart-count-and-clip-cards', 'name' => 'Hearts', 'h' => 'Valentine heart count and clip cards', 'text' => 'Hearts to count for Valentine\'s Day. A red or pink clothespin, or a heart sticker on the back as the check, finishes the set.', 'set' => 'kind=count10&picture=heart', 'go' => 'Make the heart cards'],
+        ['id' => 'shamrock-count-and-clip-cards', 'name' => 'Shamrocks', 'h' => 'St. Patrick\'s Day counting cards', 'text' => 'Three-leaf shamrocks in rows of five. Green clothespins, or green paper clips, suit the day.', 'set' => 'kind=count10&picture=shamrock', 'go' => 'Make the shamrock cards'],
+        ['id' => 'egg-count-and-clip-cards', 'name' => 'Eggs', 'h' => 'Easter egg count and clip cards', 'text' => 'Patterned eggs to count in spring. The eggs are outlines, so a child can color each one after clipping the answer.', 'set' => 'kind=count10&picture=egg', 'go' => 'Make the egg cards'],
+        ['id' => 'pumpkin-count-and-clip-cards', 'name' => 'Pumpkins', 'h' => 'Pumpkin count and clip cards', 'text' => 'Pumpkins for October and for Thanksgiving week. Switch to the 11 to 20 set for children who already know their numbers to ten.', 'set' => 'kind=count10&picture=pumpkin', 'go' => 'Make the pumpkin cards'],
+        ['id' => 'snowflake-count-and-clip-cards', 'name' => 'Snowflakes', 'h' => 'Snowflake count and clip cards', 'text' => 'Six-armed snowflakes for the winter months, from December to February.', 'set' => 'kind=count10&picture=snowflake', 'go' => 'Make the snowflake cards'],
+        ['id' => 'leaf-count-and-clip-cards', 'name' => 'Leaves', 'h' => 'Fall leaf count and clip cards', 'text' => 'Leaves with veins, for the weeks when the trees turn. Real leaves from a walk can sit on the cards as counters.', 'set' => 'kind=count10&picture=leaf', 'go' => 'Make the leaf cards'],
     ],
     'insideTitle' => 'What a sheet holds',
     'insideLead' => 'Eight cards, two across and four down, parted by dashed lines. Seven straight cuts free them all.',
@@ -72,6 +82,8 @@ return [
             'No. They are close to the right one, usually one or two more or less, so the child has to count or work it out.'],
         ['Can I print them again with different numbers?',
             'Yes. Press New sheet. The answer key always belongs to the cards printed with it.'],
+        ['Are there clip cards for a holiday or a season?',
+            'Yes. The two counting sets can show one picture on every card: apples, hearts, shamrocks, eggs, pumpkins, snowflakes or leaves. Choose it under "Pictures to count".'],
         ['Should I laminate the cards?',
             'It helps if many children will use them. Laminated cards stand up to clothespins and can be wiped. For one child at home, card stock is enough.'],
     ],

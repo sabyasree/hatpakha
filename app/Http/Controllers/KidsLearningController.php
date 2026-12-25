@@ -24,7 +24,7 @@ class KidsLearningController extends Controller
         $url = KidsLearning::url($slug);
         // the worksheets sit under Kids; the teachers' forms under the teachers' hub, when that hub is a page today
         $teachers = KidsLearning::family($slug) === 'forms' && in_array('teacher-printables', KidsHub::liveHubs(), true);
-        $crumbs = [['Hatpakha', Url::to('/')], ['Free Printables', Printables::url()],
+        $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()],
             $teachers ? ['Teacher printables', KidsHub::url('teacher-printables')] : ['Kids', KidsHub::url()], [$p['short'], $url]];
         $seo = new Seo(title: $p['title'], description: $p['description'], canonical: $url, usa: true,
             image: \App\Support\KidsPreviews::share($slug) ?? asset('images/og/card-english.jpg'),   // the picture of this page's own sheet, when it has been made
@@ -32,6 +32,7 @@ class KidsLearningController extends Controller
         app()->setLocale('en');
         request()->attributes->set('hp.usa-footer', true);
         Ads::allow();
+        \App\Support\KidsDoor::mark($seo, 'sheet', $slug, ['type' => KidsLearning::family($slug) === 'forms' ? 'Form' : 'Worksheet', 'name' => $p['h1']]);   // D488: trust line, facts, LearningResource
 
         return view('learn-sheets.show', ['seo' => $seo, 'crumbs' => $crumbs, 'p' => $p, 'slug' => $slug]);
     }

@@ -38,6 +38,66 @@ final class Occasions
         'thanksgiving' => ['Thanksgiving', 'thanksgiving', 'thanksgiving-activities', 'thanksgiving-bingo'],
     ];
 
+    /**
+     * D487, the Bengali side: the occasions that are also a festival with checked dates (App\Support\FestivalPlan), so
+     * a Durga Puja coloring page can lead to the festival's date page in English and in Bengali, and a Bengali piece
+     * about a festival to its Bengali page. occasion => festival key. Diwali night is Kali Puja in Bengal; Holi is Dol.
+     */
+    public const FESTIVALS = ['durga-puja' => 'durga', 'diwali' => 'kali', 'holi' => 'dol'];
+
+    /** The words a Bengali title names a festival by: festival key => words. Only whole, unmistakable names. */
+    public const FESTIVAL_WORDS = [
+        'saraswati' => ['সরস্বতী'], 'shiboratri' => ['শিবরাত্রি'], 'dol' => ['দোলযাত্রা', 'দোল পূর্ণিমা', 'দোলের', 'হোলি'],
+        'boishakh' => ['পয়লা বৈশাখ', 'পহেলা বৈশাখ', 'নববর্ষ'], 'jamai' => ['জামাইষষ্ঠী', 'জামাই ষষ্ঠী'], 'bishwokarma' => ['বিশ্বকর্মা'],
+        'durga' => ['দুর্গাপুজো', 'দুর্গাপূজা', 'দুর্গা পুজো', 'দুর্গা পূজা', 'মহালয়া', 'বিজয়া দশমী'], 'kojagori' => ['কোজাগরী', 'লক্ষ্মীপুজো', 'লক্ষ্মী পুজো'],
+        'kali' => ['কালীপুজো', 'কালী পুজো', 'কালীপূজা', 'দীপাবলি', 'দেওয়ালি'], 'bhaiphonta' => ['ভাইফোঁটা', 'ভাই ফোঁটা'],
+    ];
+
+    /**
+     * A festival's date page that exists today (D308: a page exists once its year's times are checked): this year's or
+     * the next one, else the newest. ['key', 'year', 'name' (Bengali), 'en_name', 'bn' => url, 'en' => url], or null.
+     */
+    public static function festivalPage(string $festival): ?array
+    {
+        if (! isset(FestivalPlan::PAGES[$festival])) {
+            return null;
+        }
+
+        return rescue(function () use ($festival) {
+            $years = FestivalPlan::livePages()->filter(fn ($p) => $p[0] === $festival)->map(fn ($p) => (int) $p[1])->sort()->values();
+            if ($years->isEmpty()) {
+                return null;
+            }
+            $now = (int) now('Asia/Kolkata')->year;
+            $year = $years->first(fn ($y) => $y >= $now) ?? $years->last();
+
+            return ['key' => $festival, 'year' => $year, 'name' => FestivalPlan::FESTIVALS[$festival][0], 'en_name' => FestivalPlan::PAGES[$festival][1],
+                'bn' => FestivalPlan::pageUrl($festival, $year), 'en' => FestivalEnglish::url($festival, $year)];
+        }, null, false);
+    }
+
+    /** The festival page of an occasion (a coloring category, a pack or a bingo page), or null. */
+    public static function festivalFor(string $kind, string $slug): ?array
+    {
+        $occasion = self::find($kind, $slug);
+
+        return $occasion !== null && isset(self::FESTIVALS[$occasion]) ? self::festivalPage(self::FESTIVALS[$occasion]) : null;
+    }
+
+    /** The festival a Bengali title names, when that festival has a page today, or null. */
+    public static function festivalIn(string $text): ?array
+    {
+        foreach (self::FESTIVAL_WORDS as $festival => $words) {
+            foreach ($words as $w) {
+                if (mb_strpos($text, $w) !== false) {
+                    return self::festivalPage($festival);
+                }
+            }
+        }
+
+        return null;
+    }
+
     /** The families, in the order a row shows them: key => [the place in MAP's entry, the word on the card]. */
     private const KINDS = ['coloring' => [1, 'Coloring pages'], 'pack' => [2, 'Activity pack'], 'bingo' => [3, 'Bingo cards']];
 

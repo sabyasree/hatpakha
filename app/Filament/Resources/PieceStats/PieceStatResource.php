@@ -77,7 +77,7 @@ class PieceStatResource extends Resource
             ->emptyStateHeading(__('এখনও কোনো প্রকাশিত লেখা নেই'))
             ->columns([
                 TextColumn::make('title')->label(__('লেখা'))->searchable()->wrap()->limit(70)->weight('bold')
-                    ->description(fn (Post $record) => trim(($record->authors->first()?->publicName() ?? '').' · '.($record->section?->name_bn ?? '').' · '.Bn::num((string) $record->published_at?->timezone('Asia/Kolkata')->format('d/m/Y')), ' ·')),
+                    ->description(fn (Post $record) => Bn::trim(($record->authors->first()?->publicName() ?? '').' · '.($record->section?->name_bn ?? '').' · '.Bn::num((string) $record->published_at?->timezone('Asia/Kolkata')->format('d/m/Y')), ' ·')),
                 $n('views_30', '৩০ দিনে খোলা'),
                 $n('views_all', 'মোট খোলা'),
                 $n('likes_count', 'লাইক'),

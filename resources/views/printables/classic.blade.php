@@ -9,7 +9,7 @@
     $poem = $p['kind'] === 'poem';
     $show = fn (string $s) => str_replace('--', '—', $s);
     $L = ['A', 'B', 'C', 'D'];
-    $crumbs = [['Hatpakha', \App\Support\Url::to('/')], ['Free Printables', \App\Support\Printables::url()], ['Classics', \App\Support\Printables::url('classic-poems-and-stories')], [$p['title'], $C::url($p['slug'])]];
+    $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', \App\Support\Printables::url()], ['Classics', \App\Support\Printables::url('classic-poems-and-stories')], [$p['title'], $C::url($p['slug'])]];
     $sections = ['text' => $poem ? 'The poem' : 'The story', 'about' => 'About', 'summary' => 'Summary', 'meaning' => $poem ? 'Line by line' : 'Key passages']
         + ($p['characters'] ?? [] ? ['characters' => 'Characters'] : [])
         + ['themes' => 'Themes', 'devices' => 'Literary devices', 'questions' => 'Questions', 'quiz' => 'Quiz', 'worksheet' => 'Printable worksheet'];

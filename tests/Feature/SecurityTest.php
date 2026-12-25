@@ -171,4 +171,33 @@ class SecurityTest extends TestCase
         $this->assertArrayNotHasKey('legacy_password', $arr);
         $this->assertArrayNotHasKey('app_authentication_secret', $arr);
     }
+
+    /**
+     * Part D: every new address that changes something is behind the form token and a throttle; the two that a mail
+     * app opens with one click carry a signature instead; the private pages need a signed-in, verified reader.
+     */
+    public function test_the_come_back_addresses_are_guarded(): void
+    {
+        $routes = app('router')->getRoutes();
+        $mw = fn (string $name) => $routes->getByName($name)->gatherMiddleware();
+        $throttled = fn (string $name) => (bool) array_filter($mw($name), fn ($m) => is_string($m) && str_starts_with($m, 'throttle:'));
+        foreach (['thanks', 'serial.mail'] as $name) {
+            $this->assertSame(['POST'], $routes->getByName($name)->methods(), $name);
+            $this->assertContains('web', $mw($name), $name.': the form token');
+            $this->assertTrue($throttled($name), $name.': throttled');
+            $this->assertFalse($routes->getByName($name)->named('newsletter.*'));
+            $this->assertStringStartsNotWith('newsletter/unsubscribe', $routes->getByName($name)->uri(), $name.' is not among the token-free one-click addresses');
+        }
+        foreach (['comeback.stop', 'serial.mail.stop', 'serial.mail.confirm'] as $name) {
+            $this->assertContains('signed', $mw($name), $name.': only the signed link works');
+            $this->assertTrue($throttled($name), $name);
+        }
+        foreach (['account.year', 'account.week'] as $name) {
+            $this->assertContains('auth', $mw($name), $name);
+            $this->assertContains(\App\Http\Middleware\EnsureEmailVerified::class, $mw($name), $name);
+        }
+        // the handed-over notes can be switched by an admin only
+        $this->actingAs(User::factory()->create(['role' => \App\Enums\Role::Editor]));
+        $this->assertFalse(\App\Filament\Pages\HandoverPage::canAccess());
+    }
 }

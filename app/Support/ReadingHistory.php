@@ -78,8 +78,8 @@ final class ReadingHistory
         return self::posts(DB::table('reading_history')->where('user_id', $user->id)->latest('read_at')->limit($limit)->pluck('progress', 'post_id'));
     }
 
-    /** New in the last 30 days from followed writers and serials, not yet opened. */
-    public static function newForYou(User $user, int $limit = 5): Collection
+    /** New in the last 30 days (or since $since) from followed writers and serials, not yet opened. */
+    public static function newForYou(User $user, int $limit = 5, ?\DateTimeInterface $since = null): Collection
     {
         $authors = DB::table('follows')->where('user_id', $user->id)->pluck('author_id');
         $serials = DB::table('serial_follows')->where('user_id', $user->id)->pluck('serial_id');
@@ -88,7 +88,7 @@ final class ReadingHistory
         }
         $seen = DB::table('reading_history')->where('user_id', $user->id)->select('post_id');
 
-        return Post::published()->with(['authors', 'section', 'serial'])->where('published_at', '>=', now()->subDays(30))
+        return Post::published()->with(['authors', 'section', 'serial'])->where('published_at', '>=', $since ?? now()->subDays(30))
             ->where(fn ($q) => $q->whereHas('authors', fn ($a) => $a->whereIn('authors.id', $authors))->orWhereIn('serial_id', $serials))
             ->whereNotIn('id', $seen)->latest('published_at')->limit($limit)->get();
     }
