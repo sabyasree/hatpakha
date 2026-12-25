@@ -154,7 +154,7 @@ class ArcadeLogicBTest extends TestCase
         $cases = [
             ['rong-dhalo', 160, 25, 2000, 60], ['bol-sajao', 200, 30, 201, 60], ['rani-boshao', 100, 40, 101, 60],
             ['phul-khojo', 270, 20, 431, 60], ['tin-khunti', 100, 20, 101, 60], ['golokdhadha', 100, 15, 101, 60],
-            ['mil-khojo', 170, 6, 201, 60], ['jora-melao', 200, 15, 201, 60], ['sur-mone-rakho', 12, 120, 40, 20],
+            ['mil-khojo', 170, 6, 201, 60], ['jora-melao', 650, 90, 4001, 120], ['sur-mone-rakho', 12, 120, 40, 20],
             ['rong-na-naam', 150, 70, 600, 30], ['ki-bodlalo', 150, 70, 600, 30], ['poth-mone-rakho', 60, 90, 300, 30],
         ];
         foreach ($cases as [$slug, $good, $secs, $bad, $badSecs]) {
@@ -170,6 +170,67 @@ class ArcadeLogicBTest extends TestCase
         $this->assertNotNull(ArcadeScores::refuse($g, 3, 4), 'twenty-five taps in three seconds');
         $this->assertNotNull(ArcadeScores::refuse($g, 20, 60), 'a time shorter than the round lasted');
         $this->assertNotNull(ArcadeScores::refuse($g, 601, 601));
+    }
+
+    /** What the play-test found and the rework changed: each fix has a line here so it cannot quietly come back. */
+    public function test_the_play_test_fixes_stay(): void
+    {
+        $js = fn (string $slug) => file_get_contents(Arcade::scriptPath($slug));
+        $how = fn (string $slug) => implode(' ', Arcade::detail($slug)['how']);
+
+        // রং না নাম: no two inks that look alike (peach beside pink), and shapes for eyes that cannot tell colours
+        $rn = $js('rong-na-naam');
+        $this->assertSame(1, preg_match('/const INKS = (\[\[.*?\]\])/u', $rn, $m));
+        $this->assertStringNotContainsString('পিচ', $m[1]);
+        $this->assertStringNotContainsString('#EFC08D', $m[1]);
+        $this->assertSame(4, preg_match_all('/#[0-9A-F]{6}/', $m[1], $inks));
+        $this->assertSame(4, count(array_unique($inks[0])));
+        $this->assertStringContainsString('চিহ্ন দেখাও', $rn);
+        $this->assertStringContainsString('চিহ্ন দেখাও', $how('rong-na-naam'));
+        $this->assertStringNotContainsString('পিচ', json_encode(Arcade::detail('rong-na-naam'), JSON_UNESCAPED_UNICODE));
+
+        // ১ থেকে ২৫, hard: the wrong-tap line never names the hidden next number
+        $this->assertStringContainsString("level === 'kothin' ? '' : t(' খুঁজুন '", $js('ek-theke-pochish'));
+
+        // ফুল খোঁজো, hard: one slip is forgiven, and the page says so
+        $this->assertStringContainsString('kothin: [7, 10, 16, 2, 240]', $js('phul-khojo'));
+        $this->assertStringContainsString('এক বার ভুল মাফ', Arcade::detail('phul-khojo')['levels']['kothin']);
+
+        // জোড়া মেলাও: a run of boards; every board deals whole sets and fills its rows
+        $jm = $js('jora-melao');
+        $this->assertSame(1, preg_match('/const BOARDS = \[(.*?)\];/', $jm, $m));
+        $this->assertGreaterThanOrEqual(6, preg_match_all('/\[(\d+), (\d+), (\d+), (\d)\]/', $m[1], $boards, PREG_SET_ORDER));
+        foreach ($boards as [, $cards, $of, $cols]) {
+            $this->assertSame(0, $cards % $of, 'whole sets');
+            $this->assertSame(0, $cards % $cols, 'full rows');
+            $this->assertLessThanOrEqual(5, (int) $cols, 'cards stay finger-sized on a phone');
+        }
+        $this->assertContains('3', array_column($boards, 2), 'a board of threes');
+        $this->assertContains('1', array_column($boards, 4), 'a board where the cards move');
+
+        // hints where a player could only stare: bridges, pipes, pegs, the picture puzzle
+        foreach (['setu-bandho' => 'একটা সেতু দেখাও', 'joler-nol' => 'একটা নল দেখাও', 'tin-khunti' => 'একটা চাল দেখাও'] as $slug => $label) {
+            $this->assertStringContainsString($label, $js($slug), $slug);
+            $this->assertStringContainsString($label, $how($slug), $slug.': the how-to names the hint');
+        }
+        $this->assertStringContainsString('hints', $js('sorao'));
+
+        // ছবির ছক: the 9×9 grid has a big-cell view on a phone; the how-to says how
+        $this->assertStringContainsString('is-zoom', $js('chhobi-chhok'));
+        $this->assertStringContainsString('বড় ছক', $how('chhobi-chhok'));
+
+        // the five redesigns: none of them is the old game under a new coat
+        $this->assertStringContainsString('dark', $js('golokdhadha'));
+        $this->assertGreaterThanOrEqual(4, preg_match_all('/^    \{ name:/m', $js('mil-khojo')) ?: substr_count($js('mil-khojo'), 'SCENES'));
+        $this->assertStringNotContainsString('2 ** n - 1', $js('tin-khunti'));
+        $this->assertSame('high', Arcade::detail('sorao')['score']['dir']);
+        $this->assertSame(100, Arcade::detail('sorao')['score']['max']);
+
+        // রং ঢালো: the computer's count looks ahead, so "as few as the computer" means something
+        $this->assertStringContainsString('solve(grid, 3)', $js('rong-dhalo'));
+
+        // এক টানে: the line says so as soon as the board is lost, not only at the dead end
+        $this->assertStringContainsString('const lost = ()', $js('ek-tane'));
     }
 
     public function test_the_game_files_follow_the_contract(): void

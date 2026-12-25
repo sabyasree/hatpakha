@@ -5,9 +5,9 @@
 
 const play = (stage, ctx, short) => {
     const { t, el, digits } = ctx;
-    const LV = { sohoj: [8, 4, 3], majhari: [10, 5, 2], kothin: [12, 6, 1] };
+    const LV = { sohoj: [8, 4, 4], majhari: [10, 5, 3], kothin: [12, 6, 2] };
     let [n, k, slack] = LV[ctx.level] || LV.sohoj;
-    if (short) [n, k, slack] = [8, 4, 2];
+    if (short) [n, k, slack] = [8, 4, 3];
     // on the path the allowance shrinks: stages 1-20 one move more, 21-40 the level's own, 41-60 one less (never under 0)
     if (ctx.mode === 'path') slack = Math.max(0, slack + (ctx.stage <= 20 ? 1 : ctx.stage <= 40 ? 0 : -1));
     const R = ctx.mode === 'path' ? ctx.rng() : ctx.random();
@@ -40,17 +40,26 @@ const play = (stage, ctx, short) => {
     /* the board and the pourer */
     const region = (g) => { const seen = new Uint8Array(n * n), out = [0]; seen[0] = 1; for (let i = 0; i < out.length; i++) { const c = out[i], x = c % n; for (const d of [x > 0 ? c - 1 : -1, x < n - 1 ? c + 1 : -1, c - n, c + n]) if (d >= 0 && d < n * n && !seen[d] && g[d] === g[0]) { seen[d] = 1; out.push(d); } } return out; };
     const pour = (g, colour) => { for (const c of region(g)) g[c] = colour; };
-    const solve = (g0) => {
-        const g = g0.slice(); let moves = 0;
-        while (region(g).length < n * n && moves < 99) {
-            let best = -1, top = -1;
-            for (let c = 0; c < k; c++) { if (c === g[0]) continue; const h = g.slice(); pour(h, c); const size = region(h).length; if (size > top) { top = size; best = c; } }
-            pour(g, best); moves++;
+    /* the computer's own game. After the play-test (a player looking three moves ahead beat the old one-move pourer on
+       most boards) it looks ahead too: each move is the first of the best run of `deep` moves, and the count shown is
+       the best of looking one, two and three moves ahead. */
+    const ahead = (g, deep) => {
+        let top = -1, first = -1;
+        for (let c = 0; c < k; c++) {
+            if (c === g[0]) continue;
+            const h = g.slice(); pour(h, c);
+            const size = region(h).length, score = size === n * n ? n * n * (deep + 1) : deep > 1 ? ahead(h, deep - 1)[0] : size;
+            if (score > top) { top = score; first = c; }
         }
+        return [top, first];
+    };
+    const solve = (g0, deep = 1) => {
+        const g = g0.slice(); let moves = 0;
+        while (region(g).length < n * n && moves < 99) { pour(g, ahead(g, deep)[1]); moves++; }
         return moves;
     };
     let grid, par;
-    do { grid = Array.from({ length: n * n }, () => R.int(k)); par = solve(grid); } while (par < 4);
+    do { grid = Array.from({ length: n * n }, () => R.int(k)); par = Math.min(solve(grid), solve(grid, 2), solve(grid, 3)); } while (par < 4);
     const limit = par + slack;
     let moves = 0, over = false, mine = region(grid);
 
@@ -101,7 +110,7 @@ const play = (stage, ctx, short) => {
         ctx.later(() => ctx.finish({
             score: all ? 100 + spare * 20 : Math.round(mine.length / (n * n) * 60),
             won: all, quality: all ? Math.min(1, .7 + spare * .1) : mine.length / (n * n) * .5,
-            stars: all ? (moves <= par ? 3 : moves <= par + 1 ? 2 : 1) : 0,
+            stars: all ? (moves <= par ? 3 : moves <= par + 2 ? 2 : 1) : 0,
             detail: { moves, limit, size: n },
             title: all ? (moves < par ? t('কম্পিউটারকেও হারালেন!', 'You beat the computer!') : t('গোটা ছক এক রঙে!', 'One colour, edge to edge!')) : rest <= 6 ? t('ইস, একটুর জন্য!', 'So close!') : t('চাল ফুরিয়ে গেল', 'Out of moves'),
             text: all ? t(digits(moves) + ' চালে ভরেছেন; কম্পিউটার ভরেছিল ' + digits(par) + ' চালে।', 'Filled in ' + moves + ' moves; the computer needed ' + par + '.')

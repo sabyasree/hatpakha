@@ -14,7 +14,28 @@ const sight = (isles) => {
     edges.forEach((p, i) => edges.forEach((q, j) => { if (p.dx && !q.dx && q.x > p.x && q.x < p.x + p.len && p.y > q.y && p.y < q.y + q.len) { p.cross.push(j); q.cross.push(i); } }));
     return edges;
 };
-const LIMIT = { 5: 45, 7: 120, 9: 240 };      // the three-star time, by the board's height
+const LIMIT = { 5: 90, 7: 180, 9: 300 };      // the three-star time, by the board's height: long enough for a first-timer who reads the rules
+/* The one answer, found here for "একটা সেতু দেখাও": bridges 0-2 on every line so that each island has its number, none
+   cross and all hang together. A plain search line by line; the boards are small. Null when there is none. */
+const answer = (isles, edges) => {
+    const val = edges.map(() => 0), need = isles.map((p) => p[2]);
+    const lastOf = isles.map((_, i) => edges.reduce((at, e, k) => (e.a === i || e.b === i ? k : at), -1));
+    const whole = () => { const seen = new Set([0]), stack = [0]; while (stack.length) { const i = stack.pop(); edges.forEach((e, k) => { if (!val[k] || (e.a !== i && e.b !== i)) return; const j = e.a === i ? e.b : e.a; if (!seen.has(j)) { seen.add(j); stack.push(j); } }); } return seen.size === isles.length; };
+    const go = (k) => {
+        if (k === edges.length) return need.every((n) => !n) && whole();
+        const e = edges[k];
+        for (let v = Math.min(2, need[e.a], need[e.b]); v >= 0; v--) {
+            if (v && e.cross.some((c) => c < k && val[c])) continue;
+            // an island whose last line this is must be full now
+            if ((lastOf[e.a] === k && need[e.a] !== v) || (lastOf[e.b] === k && need[e.b] !== v)) continue;
+            val[k] = v; need[e.a] -= v; need[e.b] -= v;
+            if (go(k + 1)) return true;
+            need[e.a] += v; need[e.b] += v; val[k] = 0;
+        }
+        return false;
+    };
+    return go(0) ? val : null;
+};
 /* a short round with nothing from the server: a small board with one answer */
 const SMALL = { w: 5, h: 5, isles: [[1, 0, 1], [4, 0, 3], [0, 2, 2], [2, 2, 6], [4, 2, 4], [2, 4, 2]] };
 
@@ -45,10 +66,13 @@ const play = (stage, ctx, puzzle) => {
         .sb-i.is-sel { box-shadow: 0 0 0 4px var(--color-pink); }
         .sb-i:focus-visible { outline: 3px solid var(--color-pink); outline-offset: 2px; }
         .sb-say { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
-        .sb-acts { display: grid; width: 100%; gap: .5rem; }
+        .sb-acts { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .sb-acts .hp-arc-k { font-size: .95rem; }
+        .sb-e.is-hint { border-radius: .6rem; background: rgba(239,192,141,.3); animation: hp-arc-pop .5s ease-out 2; }
+        @media (prefers-reduced-motion: reduce) { .sb-e.is-hint { animation: none; } }
     `);
     const val = edges.map(() => 0);
-    let sel = -1, over = false;
+    let sel = -1, over = false, hints = 0, right = null;
 
     const cw = 100 / w, ch = 100 / h;
     const isleSize = 'min(46px, ' + (cw * .96) + '%)';
@@ -66,7 +90,7 @@ const play = (stage, ctx, puzzle) => {
     stage.append(el('div', { class: 'sb' }, [
         el('div', { class: 'sb-top' }, [el('span', {}, [t('সময় ', 'Time '), clock]), goal]),
         board, say,
-        el('div', { class: 'sb-acts' }, [el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('সব সেতু তুলে ফেলুন', 'Remove every bridge'), onclick: () => { if (over || !val.some(Boolean)) return; val.fill(0); sel = -1; ctx.sound('tap'); draw(); } })]),
+        el('div', { class: 'sb-acts' }, [el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা সেতু দেখাও', 'Show a bridge'), onclick: () => help() }), el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('সব সেতু তুলে ফেলুন', 'Remove every bridge'), onclick: () => { if (over || !val.some(Boolean)) return; val.fill(0); sel = -1; ctx.sound('tap'); draw(); } })]),
     ]));
 
     const have = (i) => edges.reduce((sum, e, k) => (e.a === i || e.b === i ? sum + val[k] : sum), 0);
@@ -119,6 +143,7 @@ const play = (stage, ctx, puzzle) => {
         }
         ctx.start();
         val[k] = (val[k] + 1) % 3;
+        strips[k].classList.remove('is-hint');
         const e = edges[k], ends = [e.a, e.b];
         ctx.sound(val[k] ? 'pop' : 'tap'); ctx.haptic(8);
         draw();
@@ -128,6 +153,22 @@ const play = (stage, ctx, puzzle) => {
         else if (!off && !joined()) say.textContent = t('সংখ্যা সব মিলেছে, কিন্তু দ্বীপগুলো আলাদা দলে ভাগ হয়ে আছে। সবাইকে এক সঙ্গে জুড়তে হবে।', 'Every number fits, but the islands are in separate groups. Join them all together.');
         else say.textContent = off && off <= 2 ? t('আর মাত্র ' + digits(off) + 'টা দ্বীপ বাকি!', 'Only ' + off + ' islands to go!') : '';
         if (!off && joined()) end();
+    }
+    /* "show a bridge": first a line that has more bridges than the answer (that is what blocks a player), else one that has too few */
+    function help() {
+        if (over) return;
+        right ??= answer(isles, edges);
+        if (!right) return;
+        let k = val.findIndex((v, i) => v > right[i]);
+        const less = k >= 0;
+        if (!less) k = val.findIndex((v, i) => v < right[i]);
+        if (k < 0) return;
+        hints++; ctx.start(); ctx.sound('tap');
+        strips.forEach((b) => b.classList.remove('is-hint')); void strips[k].offsetWidth; strips[k].classList.add('is-hint');
+        const e = edges[k];
+        say.textContent = t(digits(isles[e.a][2]) + ' আর ' + digits(isles[e.b][2]) + ' লেখা দ্বীপের মাঝের দাগটা দেখুন: ', 'Look at the line between the islands marked ' + isles[e.a][2] + ' and ' + isles[e.b][2] + ': ')
+            + (less ? (right[k] ? t('এখানে একটাই সেতু হবে।', 'one bridge belongs here.') : t('এখানে কোনও সেতু হবে না।', 'no bridge belongs here.')) : t('এখানে ' + digits(right[k]) + 'টা সেতু হবে।', (right[k] === 2 ? 'two bridges belong' : 'one bridge belongs') + ' here.'))
+            + t(' (দেখালে তিন তারা হয় না)', ' (a shown bridge rules out three stars)');
     }
     /* tap an island, then a neighbour it can see: the same as a tap on the line between them */
     function pick(i) {
@@ -140,13 +181,13 @@ const play = (stage, ctx, puzzle) => {
     }
     function end() {
         over = true;
-        const secs = ctx.elapsed(), stars = secs <= limit ? 3 : secs <= limit * 2 ? 2 : 1, score = [0, 60, 80, 100][stars];
+        const secs = ctx.elapsed(), stars = secs <= limit && !hints ? 3 : secs <= limit * 2 ? 2 : 1, score = [0, 60, 80, 100][stars];
         knobs.forEach((b, i) => ctx.later(() => { b.classList.remove('hp-arc-pop'); void b.offsetWidth; b.classList.add('hp-arc-pop'); }, ctx.reduced ? 0 : i * 40));
         say.textContent = t('সব দ্বীপ জুড়ে গেল!', 'Every island is joined!');
         ctx.later(() => ctx.finish({
             score, won: true, quality: score / 100, stars, detail: { secs, isles: isles.length },
             title: stars === 3 ? t('চটপট সেতুবন্ধন!', 'Bridged in good time!') : t('সব দ্বীপ জুড়ে গেল!', 'Every island is joined!'),
-            text: t('সময় ' + mmss(secs), 'Time ' + mmss(secs)) + (stars < 3 ? t(' · তিন তারার সময় ' + mmss(limit), ' · three stars need ' + mmss(limit)) : t(' · ' + digits(isles.length) + 'টা দ্বীপ', ' · ' + isles.length + ' islands')),
+            text: t('সময় ' + mmss(secs), 'Time ' + mmss(secs)) + (hints && secs <= limit ? t(' · সেতু না দেখে পারলে তিন তারা', ' · without a shown bridge it is three stars') : stars < 3 ? t(' · তিন তারার সময় ' + mmss(limit), ' · three stars need ' + mmss(limit)) : t(' · ' + digits(isles.length) + 'টা দ্বীপ', ' · ' + isles.length + ' islands')),
             share: t(digits(isles.length) + 'টা দ্বীপ সেতু দিয়ে জুড়লাম ' + mmss(secs) + ' সময়ে 🌉', 'Joined ' + isles.length + ' islands with bridges in ' + mmss(secs) + ' 🌉'),
         }), ctx.reduced ? 100 : 400 + isles.length * 40);
     }
@@ -163,5 +204,5 @@ hpArcade.mount('setu-bandho', {
     init: (stage, ctx) => play(stage, ctx, ctx.data),
     /* পাঁচমিশালি: the day's easy board when the page has one, else a small one kept here */
     short: (stage, ctx) => play(stage, ctx, ctx.data && ctx.data.h === 5 ? ctx.data : SMALL),
-    sight,
+    sight, answer,
 });

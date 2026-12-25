@@ -1,6 +1,10 @@
-/* D494: জোড়া মেলাও (Match the Pairs): cards lie face down; turn two at a time and find the pairs. The pictures are
-   drawn here (a hand fan, a mango, a kite, a boat…), each with its own shape, so no pair is told apart by colour alone.
-   The fewer turns, the better: 200 points when every turn is a pair, 100 at two turns a pair. */
+/* D494: জোড়া মেলাও (Match the Pairs): cards lie face down; turn them and find the ones that match.
+   Reworked after the play-test (it was plain Concentration): a round is now an "আসর", a run of boards, played on a
+   purse of mistakes. Each board cleared gives some mistakes back and brings something new: more cards, the fan's
+   wind (after a mistake two face-down cards change places before your eyes), sets of three. Finds in a row are worth
+   more and more. The run ends when the purse is empty: how far can you get?
+   The pictures are drawn here (a hand fan, a mango, a kite, a boat…), each with its own shape, so no card is told
+   apart by colour alone. */
 
 const INK = '#13212C';
 const sk = `stroke="${INK}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"`;
@@ -20,56 +24,96 @@ const PICS = [
     ['বাড়ি', 'house', '#EFC08D', (f) => `<path d="M-8-1 0-9 8-1V9H-8Z" fill="${f}" ${sk}/><rect x="-2" y="3" width="4" height="6" fill="${INK}"/>`],
     ['তারা', 'star', '#1A86C2', (f) => `<path d="M0-10 2.9-3.1 10-3.1 4.3 1.2 6.2 8.1 0 4-6.2 8.1-4.3 1.2-10-3.1-2.9-3.1Z" fill="${f}" ${sk}/>`],
 ];
+// the boards of a run, in order: [cards, of a kind, columns, wind]; the last one repeats
+const BOARDS = [[8, 2, 4, 0], [12, 2, 4, 0], [12, 2, 4, 1], [12, 3, 4, 0], [16, 2, 4, 1], [15, 3, 5, 1], [20, 2, 4, 1]];
+// by level: the purse of mistakes, mistakes given back per board, the first board, the look beforehand (ms), a wind after every n-th mistake, boards for 1-2-3 stars
+const LEVELS = { sohoj: [8, 3, 0, 2400, 2, [2, 4, 6]], majhari: [6, 2, 1, 1400, 2, [2, 3, 5]], kothin: [6, 2, 2, 800, 1, [1, 2, 3]] };
+const LAST = 10;          // a run is ten boards at most: clear them all and the run is won
 
 const play = (stage, ctx, short) => {
     const { t, el, digits } = ctx;
-    const [pairs, cols, peek] = short ? [6, 4, 1500] : { sohoj: [6, 4, 2000], majhari: [8, 4, 1000], kothin: [10, 4, 0] }[ctx.level] || [6, 4, 2000];
+    const [purse, back, firstBoard, peek, windEvery, marks] = short ? [99, 0, 1, 1500, 0, [1, 1, 1]] : LEVELS[ctx.level] || LEVELS.sohoj;
     const R = ctx.random();
     ctx.css(`
-        .jm { display: grid; gap: .6rem; margin-inline: auto; width: min(100%, 24rem); }
-        .jm-top { display: flex; justify-content: space-between; font-weight: 700; }
-        .jm-top b { font-family: var(--font-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-        .jm-top span:last-child b { color: var(--color-peach); }
-        .jm-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: .45rem; perspective: 600px; }
-        .jm-card { position: relative; aspect-ratio: 1; border-radius: .8rem; transform-style: preserve-3d; transition: transform .22s ease-out; }
+        .jm { display: grid; gap: .55rem; margin-inline: auto; width: min(100%, 24rem); }
+        .jm-top { display: flex; justify-content: space-between; gap: .4rem; font-weight: 700; }
+        .jm-top b { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+        .jm-top span:last-child b { color: var(--color-pink); }
+        .jm-chain { color: var(--color-peach); }
+        .jm-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: .4rem; perspective: 600px; }
+        .jm-card { position: relative; aspect-ratio: 1; border-radius: .8rem; transition: transform .4s ease-in-out; }
+        .jm-card.is-wind { z-index: 2; }
+        .jm-card.is-wind .jm-back { border-color: var(--color-peach); box-shadow: 0 0 0 3px var(--color-peach); }
+        .jm-card.no-move { transition: none; }
         .jm-card:focus-visible { outline: 3px solid var(--color-sky-light); outline-offset: 2px; }
-        .jm-card i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 2px solid var(--color-paper); border-radius: .8rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-        .jm-card .jm-back { background: var(--color-red) repeating-conic-gradient(from 0deg at 50% 100%, rgba(255,255,255,.16) 0 10deg, transparent 10deg 20deg); }
-        .jm-card .jm-face { background: var(--color-paper); transform: rotateY(180deg); }
-        .jm-card.is-up { transform: rotateY(180deg); }
+        .jm-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .22s ease-out; }
+        .jm-in i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 2px solid var(--color-paper); border-radius: .8rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .jm-back { background: var(--color-red) repeating-conic-gradient(from 0deg at 50% 100%, rgba(255,255,255,.16) 0 10deg, transparent 10deg 20deg); }
+        .jm-in .jm-face { background: var(--color-paper); transform: rotateY(180deg); }
+        .jm-card.is-up .jm-in { transform: rotateY(180deg); }
         .jm-card.is-pair .jm-face { background: var(--color-sky-tint); border-color: var(--color-peach); }
-        .jm-card.is-pair { animation: jm-ok .35s ease-out; }
+        .jm-card.is-pair .jm-in { animation: jm-ok .35s ease-out; }
         .jm-card svg { width: 70%; height: 70%; }
         @keyframes jm-ok { 50% { transform: rotateY(180deg) scale(1.1); } }
-        .jm-say { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
-        @media (prefers-reduced-motion: reduce) { .jm-card { transition: none; } .jm-card.is-pair { animation: none; } }
+        .jm-say { min-height: 3rem; text-align: center; color: var(--color-peach-light); }
+        @media (prefers-reduced-motion: reduce) { .jm-card, .jm-in { transition: none; } .jm-card.is-pair .jm-in { animation: none; } }
     `);
 
-    const deck = R.shuffle(R.shuffle([...PICS.keys()]).slice(0, pairs).flatMap((p) => [p, p]));
-    const up = new Set(), gone = new Set();
-    let open = [], turns = 0, streak = 0, bestStreak = 0, lock = peek > 0, over = false;
-    const turnsB = el('b'), pairsB = el('b');
-    const grid = el('div', { class: 'jm-grid', style: `--cols: ${cols}`, role: 'group', 'aria-label': t('তাস', 'Cards') });
-    const cards = deck.map((p, i) => el('button', { type: 'button', class: 'jm-card', onclick: () => tap(i) }, [
-        el('i', { class: 'jm-back', 'aria-hidden': 'true' }),
-        el('i', { class: 'jm-face', 'aria-hidden': 'true', html: `<svg viewBox="-13 -13 26 26">${PICS[p][3](PICS[p][2])}</svg>` }),
-    ]));
-    grid.append(...cards);
-    const say = el('p', { class: 'jm-say', 'aria-live': 'polite', text: peek ? t('ভালো করে দেখে নিন…', 'Take a good look…') : t('দুটো করে তাস উল্টে জোড়া খুঁজুন।', 'Turn two cards at a time and find the pairs.') });
+    let boardNo = 0, lives = purse, score = 0, chain = 0, bestChain = 0, sets = 0, cleared = 0, turns = 0, misses = 0, over = false;
+    let deck = [], cards = [], up = new Set(), gone = new Set(), open = [], lock = true, of = 2, cols = 4, wind = 0, peeking = false;
+    const boardB = el('b'), scoreB = el('b'), livesB = el('b'), chainB = el('span', { class: 'jm-chain' });
+    const grid = el('div', { class: 'jm-grid', role: 'group', 'aria-label': t('তাস', 'Cards') });
+    const say = el('p', { class: 'jm-say', 'aria-live': 'polite' });
     stage.append(el('div', { class: 'jm' }, [
-        el('p', { class: 'jm-top' }, [el('span', {}, [t('দান ', 'Turns '), turnsB]), el('span', {}, [t('জোড়া ', 'Pairs '), pairsB])]), grid, say,
+        el('p', { class: 'jm-top' }, [el('span', {}, [t('আসর ', 'Board '), boardB]), el('span', {}, [scoreB, ' ', chainB]), el('span', { 'aria-label': t('ভুল করা যাবে আর', 'Mistakes left') }, ['♥ ', livesB])]), grid, say,
     ]));
+    const face = (p) => `<svg viewBox="-13 -13 26 26">${PICS[p][3](PICS[p][2])}</svg>`;
 
     const draw = () => {
         cards.forEach((c, i) => {
-            const shown = up.has(i) || gone.has(i) || (lock && !turns && peek);
-            c.classList.toggle('is-up', Boolean(shown)); c.classList.toggle('is-pair', gone.has(i));
-            c.setAttribute('aria-label', t('তাস ' + digits(i + 1), 'Card ' + (i + 1)) + ': ' + (shown ? t(PICS[deck[i]][0], PICS[deck[i]][1]) + (gone.has(i) ? t(' (জোড়া মিলেছে)', ' (paired)') : '') : t('উল্টো', 'face down')));
+            const shown = up.has(i) || gone.has(i) || peeking;
+            c.classList.toggle('is-up', shown); c.classList.toggle('is-pair', gone.has(i));
+            c.setAttribute('aria-label', t('তাস ' + digits(i + 1), 'Card ' + (i + 1)) + ': ' + (shown ? t(PICS[deck[i]][0], PICS[deck[i]][1]) + (gone.has(i) ? t(' (মিলেছে)', ' (matched)') : '') : t('উল্টো', 'face down')));
         });
-        turnsB.textContent = digits(turns); pairsB.textContent = digits(gone.size / 2) + '/' + digits(pairs);
-        ctx.score(digits(gone.size / 2) + '/' + digits(pairs));
+        boardB.textContent = digits(boardNo + 1); scoreB.textContent = digits(score); livesB.textContent = short ? '∞' : digits(lives);
+        chainB.textContent = chain > 1 ? '×' + digits(Math.min(chain, 5)) : '';
+        ctx.score(score);
     };
-    if (peek) ctx.later(() => { lock = false; draw(); say.textContent = t('এবার দুটো করে উল্টে জোড়া খুঁজুন।', 'Now turn two at a time and find the pairs.'); }, peek);
+
+    function dealBoard() {
+        const spec = BOARDS[Math.min(firstBoard + boardNo, BOARDS.length - 1)];
+        let n; [n, of, cols, wind] = spec;
+        if (!windEvery) wind = 0;
+        deck = R.shuffle(R.shuffle([...PICS.keys()]).slice(0, n / of).flatMap((p) => Array(of).fill(p)));
+        up = new Set(); gone = new Set(); open = []; lock = true; peeking = true;
+        cards = deck.map((p, i) => el('button', { type: 'button', class: 'jm-card is-up', onclick: () => tap(i) }, [el('span', { class: 'jm-in' }, [
+            el('i', { class: 'jm-back', 'aria-hidden': 'true' }), el('i', { class: 'jm-face', 'aria-hidden': 'true', html: face(p) }),
+        ])]));
+        grid.style.setProperty('--cols', cols);
+        grid.replaceChildren(...cards);
+        const news = of === 3 ? t('এ বার তিনটে করে: একই ছবির তিনটে তাস খুঁজুন।', 'Threes now: find three cards with the same picture.') : wind ? t('হাওয়া উঠেছে: ভুল হলে দুটো উল্টো তাস জায়গা বদলাবে, চোখ রাখুন।', 'The wind is up: after a mistake two face-down cards change places. Watch them.') : t('দুটো করে তাস উল্টে জোড়া খুঁজুন।', 'Turn two cards at a time and find the pairs.');
+        say.textContent = t('ভালো করে দেখে নিন… ', 'Take a good look… ') + news;
+        draw();
+        ctx.later(() => { peeking = false; lock = false; draw(); say.textContent = news; }, peek + (boardNo ? 0 : 400) + deck.length * 40);
+    }
+
+    /* the fan's wind: two face-down cards change places, in plain sight */
+    function blow(then) {
+        const down = [...deck.keys()].filter((i) => !gone.has(i));
+        if (down.length < 4) { then(); return; }
+        const [a, b] = R.shuffle(down), A = cards[a], B = cards[b];
+        const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
+        A.classList.add('is-wind'); B.classList.add('is-wind');
+        if (!ctx.reduced) { A.style.transform = `translate(${rb.left - ra.left}px, ${rb.top - ra.top}px)`; B.style.transform = `translate(${ra.left - rb.left}px, ${ra.top - rb.top}px)`; }
+        say.textContent = t('হাওয়ায় দুটো তাস জায়গা বদলাল!', 'The wind swapped two cards!');
+        ctx.announce(t('তাস ' + digits(a + 1) + ' আর তাস ' + digits(b + 1) + ' জায়গা বদলাল', 'Card ' + (a + 1) + ' and card ' + (b + 1) + ' changed places'));
+        ctx.sound('tick');
+        ctx.later(() => {
+            [deck[a], deck[b]] = [deck[b], deck[a]];
+            for (const [c, i] of [[A, a], [B, b]]) { c.classList.add('no-move'); c.style.transform = ''; c.querySelector('.jm-face').innerHTML = face(deck[i]); void c.offsetWidth; c.classList.remove('no-move'); }
+            ctx.later(() => { A.classList.remove('is-wind'); B.classList.remove('is-wind'); then(); }, 250);
+        }, ctx.reduced ? 700 : 480);
+    }
 
     function tap(i) {
         if (over || lock || up.has(i) || gone.has(i)) return;
@@ -77,41 +121,69 @@ const play = (stage, ctx, short) => {
         up.add(i); open.push(i);
         ctx.sound('tap'); ctx.haptic(8);
         draw();
-        if (open.length < 2) return;
+        const same = open.every((j) => deck[j] === deck[open[0]]);
+        if (same && open.length < of) return;
         turns++;
-        const [a, b] = open; open = [];
-        if (deck[a] === deck[b]) {
-            gone.add(a); gone.add(b); up.clear(); streak++; bestStreak = Math.max(bestStreak, streak);
+        if (same) {
+            open.forEach((j) => gone.add(j)); up.clear(); chain++; sets++; bestChain = Math.max(bestChain, chain);
+            const gain = 10 * Math.min(chain, 5);
+            score += gain;
             ctx.sound('good'); ctx.haptic([12, 30, 12]);
-            const rest = pairs - gone.size / 2;
-            say.textContent = streak > 1 ? t('পরপর ' + digits(streak) + ' জোড়া!', streak + ' pairs in a row!') : t(PICS[deck[a]][0] + '-এর জোড়া মিলল।', 'The ' + PICS[deck[a]][1] + ' pair is found.');
+            const rest = (deck.length - gone.size) / of, what = PICS[deck[open[0]]];
+            open = [];
+            say.textContent = chain > 1 ? t('পরপর ' + digits(chain) + ' বার! +' + digits(gain), chain + ' in a row! +' + gain) : t(what[0] + ' মিলল। +' + digits(gain), 'The ' + what[1] + ' is found. +' + gain);
+            if (!rest) {
+                cleared++;
+                if (short) { draw(); end(); return; }
+                score += 25; lives = Math.min(purse, lives + back); lock = true;
+                draw();
+                ctx.toast(t('আসর ' + digits(boardNo + 1) + ' পার! +' + digits(25), 'Board ' + (boardNo + 1) + ' cleared! +25'), 'is-good'); ctx.sound('win');
+                boardNo++;
+                if (cleared === LAST) { end(); return; }
+                ctx.later(dealBoard, ctx.reduced ? 900 : 1100);
+                return;
+            }
             draw();
-            if (!rest) end(); else if (rest === 1) ctx.near(t('আর একটা জোড়া!', 'One pair to go!'));
+            if (rest === 1) ctx.near(of === 3 ? t('আর একটা তিন-তাস!', 'One set to go!') : t('আর একটা জোড়া!', 'One pair to go!'));
             return;
         }
-        streak = 0; lock = true;
-        say.textContent = t('মিলল না: জায়গাটা মনে রাখুন।', 'No match: remember where they are.');
+        chain = 0; misses++; lock = true;
+        if (!short) lives--;
+        open = [];
+        say.textContent = lives > 0 ? t('মিলল না: জায়গাটা মনে রাখুন।', 'No match: remember where they are.') : t('ভুলের ঝুলি ফুরোল।', 'The purse of mistakes is empty.');
+        ctx.sound('bad');
         draw();
-        ctx.later(() => { up.clear(); lock = false; draw(); }, ctx.reduced ? 1100 : 850);
+        if (lives <= 0) { end(); return; }
+        ctx.later(() => {
+            up.clear(); draw();
+            const free = () => { lock = false; };
+            if (wind && misses % windEvery === 0) ctx.later(() => blow(free), 260); else free();
+        }, ctx.reduced ? 1100 : 850);
     }
 
     function end() {
         over = true;
-        const score = Math.round(200 * pairs / turns), spare = Math.ceil(pairs * 1.5) - turns;
-        ctx.later(() => ctx.finish({
-            score, won: true, quality: Math.min(1, pairs * 1.5 / turns), stars: turns <= pairs * 1.5 ? 3 : turns <= pairs * 2 ? 2 : 1,
-            detail: { turns, pairs, streak: bestStreak },
-            title: turns <= pairs * 1.5 ? t('স্মৃতি তো নয়, সিন্দুক!', 'A memory like a vault!') : t('সব জোড়া মিলল!', 'Every pair found!'),
-            text: t(digits(pairs) + ' জোড়া, ' + digits(turns) + ' দানে', pairs + ' pairs in ' + turns + ' turns') + (bestStreak > 1 ? t(' · পরপর ' + digits(bestStreak) + ' জোড়া', ' · ' + bestStreak + ' in a row') : '')
-                + (spare < 0 ? t(' · আর ' + digits(-spare) + ' দান কমালে তিন তারা!', ' · ' + -spare + ' fewer turns and it is three stars!') : ''),
-            share: t(digits(pairs) + ' জোড়া তাস মেলালাম ' + digits(turns) + ' দানে', 'Matched ' + pairs + ' pairs in ' + turns + ' turns'),
-        }), 600);
+        const left = (deck.length - gone.size) / of, stars = short ? 0 : cleared >= marks[2] ? 3 : cleared >= marks[1] ? 2 : cleared >= marks[0] ? 1 : 0;
+        if (!short) { peeking = true; draw(); }          // show where everything was
+        const next = marks.find((m) => m > cleared);
+        ctx.later(() => ctx.finish(short ? {
+            score: Math.min(100, Math.round(100 * sets / Math.max(sets, turns))), won: true, quality: Math.min(1, sets * 1.5 / turns),
+            title: t('সব জোড়া মিলল!', 'Every pair found!'), text: t(digits(sets) + ' জোড়া, ' + digits(turns) + ' দানে', sets + ' pairs in ' + turns + ' turns'),
+        } : {
+            score, won: cleared > 0, quality: Math.min(1, cleared / marks[2]), stars,
+            detail: { boards: cleared, sets, turns, chain: bestChain },
+            title: cleared === LAST ? t('দশ আসরই পার: অবিশ্বাস্য!', 'All ten boards: unbelievable!') : stars === 3 ? t('স্মৃতি তো নয়, সিন্দুক!', 'A memory like a vault!') : cleared ? t(digits(cleared) + 'টা আসর পার!', cleared + ' boards cleared!') : t('প্রথম আসরেই ঝুলি ফুরোল', 'The purse ran out on the first board'),
+            text: t(digits(sets) + ' বার মিলিয়েছেন, ' + digits(turns) + ' দানে', sets + ' finds in ' + turns + ' turns') + (bestChain > 1 ? t(' · পরপর ' + digits(bestChain) + ' বার', ' · ' + bestChain + ' in a row') : '')
+                + (left && left <= 2 ? t(' · এই আসরে আর মাত্র ' + digits(left) + 'টা বাকি ছিল!', ' · only ' + left + ' left on this board!') : '') + (next ? t(' · ' + digits(next) + 'টা আসর পেরোলে ' + '★'.repeat(marks.indexOf(next) + 1), ' · clear ' + next + ' boards for ' + '★'.repeat(marks.indexOf(next) + 1)) : ''),
+            share: t('জোড়া মেলাও-এ ' + digits(cleared) + 'টা আসর পার, ' + digits(score) + ' পয়েন্ট', 'Cleared ' + cleared + ' boards of Match the Pairs: ' + score + ' points'),
+        }), short ? 600 : 1500);
     }
 
-    const move = (dx, dy) => () => { const at = cards.indexOf(document.activeElement); if (at < 0) { cards[0].focus(); return; } const x = at % cols + dx, y = Math.floor(at / cols) + dy; if (x >= 0 && x < cols && y * cols + x < cards.length && y >= 0) cards[y * cols + x].focus(); };
+    const move = (dx, dy) => () => { const at = cards.indexOf(document.activeElement); if (at < 0) { cards[0]?.focus(); return; } const x = at % cols + dx, y = Math.floor(at / cols) + dy; if (x >= 0 && x < cols && y * cols + x < cards.length && y >= 0) cards[y * cols + x].focus(); };
     ctx.keys({ ArrowLeft: move(-1, 0), ArrowRight: move(1, 0), ArrowUp: move(0, -1), ArrowDown: move(0, 1) });
-    draw();
+    dealBoard();
+    if (ctx.test) stage.hp = { deck: () => [...deck], gone: () => [...gone], of: () => of, locked: () => lock || peeking, lives: () => lives };
     return { redraw: draw };
 };
 
-hpArcade.mount('jora-melao', { init: (stage, ctx) => play(stage, ctx, false), short: (stage, ctx) => play(stage, ctx, true) });
+hpArcade.mount('jora-melao', { init: (stage, ctx) => play(stage, ctx, false), short: (stage, ctx) => play(stage, ctx, true), BOARDS, LEVELS, LAST });

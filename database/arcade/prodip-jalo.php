@@ -53,13 +53,17 @@ $solve = static function (int $n, array $lit) use ($flip): ?array {
 
 /** size of the board and the fewest taps a puzzle needs, from the first stage of the পথ to the last */
 $rules = ['sohoj' => [3, 2, 4], 'majhari' => [4, 4, 6], 'kothin' => [5, 6, 10]];
+/** the পথ climbs further than the day's puzzle: the most taps its last stages need */
+$pathTop = ['sohoj' => 6, 'majhari' => 7, 'kothin' => 12];
 
 /** @return array{0: array{n: int, lit: string, par: int}, 1: string} the puzzle and its signature */
-$make = static function (int $seed, string $level, int $stage = 0) use ($flip, $solve, $rules): array {
+$make = static function (int $seed, string $level, int $stage = 0) use ($flip, $solve, $rules, $pathTop): array {
     [$n, $lo, $hi] = $rules[$level];
+    $hi = $stage ? $pathTop[$level] : $hi;
     $r = new \App\Arcade\Rand($seed);
     // the day's puzzle: anywhere in the level's range; a stage of the পথ: the range is climbed step by step
-    $want = $stage ? $lo + intdiv(($stage - 1) * ($hi - $lo + 1), 60) : null;
+    // (the first stage is the level's easiest board, the second already one tap deeper: no run of two-tap boards)
+    $want = $stage ? ($stage === 1 ? $lo : min($hi, $lo + 1 + intdiv(($stage - 2) * ($hi - $lo), 59))) : null;
     for ($try = 0; $try < 2000; $try++) {
         $s = array_fill(0, $n * $n, 1);
         foreach (array_slice($r->shuffle(range(0, $n * $n - 1)), 0, $want ?? $r->between($lo, $hi)) as $i) {
@@ -84,7 +88,7 @@ return [
         'উপরে লেখা থাকে সবচেয়ে কম ক\'টা টোকায় হয়। ঠিক ততগুলো টোকায় মেলালে ১০০ পয়েন্ট আর তিনটে তারা।',
         'বেশি টোকা লাগলে প্রতি বাড়তি টোকায় ৫ পয়েন্ট কমে (৪০-এর নিচে নামে না); দুটো পর্যন্ত বাড়তি টোকায় দুটো তারা, তার বেশি হলে একটা।',
         'আটকে গেলে "ইশারা" টিপুন: কোন প্রদীপে টোকা দিলে কাজ এগোবে, দেখিয়ে দেবে। প্রতি ইশারায় ১০ পয়েন্ট কমে আর তিন তারা আর মেলে না। "গোড়া থেকে" টিপলে ছক আগের মতো হয়, টোকার হিসেবও নতুন করে শুরু।',
-        'রোজকার ধাঁধার পরে "পথ" খুলুন: প্রতি স্তরে ষাটটা ধাপ, ধীরে ধীরে কঠিন।',
+        'রোজকার ধাঁধার পরে "পথ" খুলুন: প্রতি স্তরে ষাটটা ধাপ। দ্বিতীয় ধাপ থেকেই টোকা বাড়তে থাকে, আর শেষের ধাপগুলো রোজকার ধাঁধার চেয়েও গভীর (সহজে ৬, মাঝারিতে ৭, কঠিনে ১২ টোকা পর্যন্ত)।',
     ],
     'levels' => [
         'sohoj' => '৩×৩ ছক, ন\'টা প্রদীপ; ২ থেকে ৪ টোকায় মেলে।',

@@ -111,6 +111,7 @@ const play = (stage, ctx, short) => {
         const from = tubes[pick], ball = from[from.length - 1];
         if (tb.length === CAP || (tb.length && tb[tb.length - 1] !== ball)) {
             ctx.sound('bad'); ctx.haptic(30);
+            ctx.toast(tb.length === CAP ? t('ওই নল ভরা: আর বল ধরে না', 'That tube is full') : t('উপরের বলের রং মেলেনি: ওখানে বসবে না', 'The top ball is another colour: it cannot go there'));
             // a tap on another tube with balls: take that one up instead
             if (tb.length && !full(tb)) { pick = i; draw(); } else { const node = rack.children[i]; node.classList.remove('hp-arc-shake'); void node.offsetWidth; node.classList.add('hp-arc-shake'); }
             return;

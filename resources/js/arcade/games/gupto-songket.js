@@ -141,7 +141,7 @@ const play = (stage, ctx, rule, rnd) => {
             text: won ? t(digits(k) + ' চেষ্টায় ভেঙেছেন', 'Cracked in ' + k + ' tries') + (run > 1 && ctx.mode !== 'path' ? t(' · টানা ' + digits(run) + 'টা সংকেত ভাঙলেন, পরেরটাও?', ' · ' + run + ' codes in a row. One more?') : k > 4 ? t(' · চার চেষ্টার মধ্যে পারলে তিন তারা', ' · four tries or fewer earns three stars') : '')
                 : t('সবচেয়ে কাছে গিয়েছিলেন যখন ' + digits(bestExact) + 'টা চিহ্ন ঠিক ঘরে ছিল। আর একবার?', 'Your closest try had ' + bestExact + ' in the right place. Once more?'),
             share: won ? t('চার ঘরের গুপ্ত সংকেত ' + digits(k) + ' চেষ্টায় ভাঙলাম 🔐', 'Cracked the four-place secret code in ' + k + ' tries 🔐') : t('গুপ্ত সংকেত আজ ধরা দিল না', 'The secret code got away today'),
-        }), ctx.reduced ? 0 : 700);
+        }), ctx.reduced ? 0 : 350);
     }
 
     const map = { Backspace: () => { const i = now.map((v) => v !== null).lastIndexOf(true); if (i >= 0) take(i); }, Enter: (e) => { if (e.target.tagName === 'BUTTON') return false; submit(); return true; } };

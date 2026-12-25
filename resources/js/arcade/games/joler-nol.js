@@ -58,13 +58,18 @@ const turns = (p, turn) => p.pipes.reduce((sum, m, i) => sum + (period(m) - turn
 const play = (stage, ctx, p) => {
     const { t, el, digits } = ctx;
     const { w, h, src } = p, n = w * h;
-    const par = turns(p, p.turn), slack = Math.max(2, Math.round(par * .1)), par2 = Math.round(par * 1.5);
+    // the fewest taps, now that a piece can be turned either way round: each piece by its shorter way
+    const need = (i, turn) => { const q = period(p.pipes[i]), c = (q - turn[i] % q) % q; return Math.min(c, q - c); };
+    const par = p.pipes.reduce((sum, m, i) => sum + need(i, p.turn), 0), slack = Math.max(2, Math.round(par * .15)), par2 = Math.round(par * 1.5);
     ctx.css(`
         .jn { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; justify-items: center; }
         .jn-top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; color: var(--color-peach-light); }
         .jn-top b { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--color-peach); }
         .jn-goal { border-radius: 999px; background: var(--color-red); padding: .15rem .8rem; color: #fff; white-space: nowrap; }
         .jn-b { display: grid; width: min(100%, 23rem, 54vh); gap: 3px; }
+        @media (max-width: 359px) { .jn-b.is-7 { width: calc(100% + 1.2rem); margin-inline: -.6rem; gap: 2px; } }
+        .jn-c.is-hint { outline: 4px solid var(--color-peach); outline-offset: -3px; animation: hp-arc-pop .5s ease-out 2; }
+        .jn-acts .hp-arc-k { font-size: .95rem; }
         .jn-c { position: relative; aspect-ratio: 1; min-width: 0; border-radius: .5rem; background: var(--color-sky-night); padding: 0; color: var(--color-rule); }
         .jn-c svg { display: block; width: 100%; height: 100%; transition: transform .14s ease-out; }
         .jn-c .jn-p { fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; }
@@ -76,10 +81,10 @@ const play = (stage, ctx, p) => {
         .jn-c .jn-t { fill: var(--color-red); stroke: #fff; stroke-width: 3; }
         .jn-c:focus-visible { z-index: 1; outline: 3px solid var(--color-pink); outline-offset: 1px; }
         .jn-say { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
-        .jn-acts { display: grid; width: 100%; gap: .5rem; }
-        @media (prefers-reduced-motion: reduce) { .jn-c svg { transition: none; } }
+        .jn-acts { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        @media (prefers-reduced-motion: reduce) { .jn-c svg { transition: none; } .jn-c.is-hint { animation: none; } }
     `);
-    let turn = [...p.turn], taps = 0, over = false, wetBefore = new Set();
+    let turn = [...p.turn], taps = 0, over = false, wetBefore = new Set(), back = false, hints = 0;
     const angle = turn.map((k) => k * 90);
 
     const piece = (i) => {
@@ -89,12 +94,17 @@ const play = (stage, ctx, p) => {
             + (i === src ? '<circle class="jn-t" cx="20" cy="20" r="9"/>' : one ? '<circle class="jn-e" cx="20" cy="20" r="8"/>' : '') + '</svg>';
     };
     const cells = [...Array(n).keys()].map((i) => el('button', { type: 'button', class: 'jn-c', html: piece(i), onclick: () => tap(i) }));
-    const board = el('div', { class: 'jn-b', style: 'grid-template-columns: repeat(' + w + ', 1fr)', role: 'group', 'aria-label': t('নলের ছক', 'The pipes') }, cells);
+    const board = el('div', { class: 'jn-b is-' + w, style: 'grid-template-columns: repeat(' + w + ', 1fr)', role: 'group', 'aria-label': t('নলের ছক', 'The pipes') }, cells);
     const wetN = el('b'), tapN = el('b'), goal = el('span', { class: 'jn-goal' });
     const say = el('p', { class: 'jn-say', 'aria-live': 'polite' });
+    // which way a tap turns a pipe: to the right, or (switched) to the left
+    const dirBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-pressed': 'false', onclick: () => { back = !back; dirName(); ctx.sound('tap'); } });
+    const dirName = () => { dirBtn.textContent = back ? t('↺ বাঁ দিকে ঘোরে', '↺ Turns left') : t('↻ ডান দিকে ঘোরে', '↻ Turns right'); dirBtn.setAttribute('aria-pressed', String(back)); };
+    dirName();
     stage.append(el('div', { class: 'jn' }, [
         el('div', { class: 'jn-top' }, [el('span', {}, [t('জল ', 'Water '), wetN]), el('span', {}, [t('টোকা ', 'Taps '), tapN]), goal]),
         board, say,
+        el('div', { class: 'jn-acts' }, [dirBtn, el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা নল দেখাও', 'Show a pipe'), onclick: () => help() })]),
     ]));
 
     const NAMES = { 1: ['উপরে', 'up'], 2: ['ডাইনে', 'right'], 4: ['নিচে', 'down'], 8: ['বাঁয়ে', 'left'] };
@@ -121,20 +131,33 @@ const play = (stage, ctx, p) => {
         if (period(p.pipes[i]) === 1) return;
         ctx.start();
         taps++;
-        turn[i] = (turn[i] + 1) & 3; angle[i] += 90;
+        turn[i] = (turn[i] + (back ? 3 : 1)) & 3; angle[i] += back ? -90 : 90;
+        cells[i].classList.remove('is-hint');
         const { f, gained } = draw(true);
         ctx.sound(gained > 0 ? 'pop' : 'tap'); ctx.haptic(gained > 0 ? 12 : 6);
         if (f.wet === n) end();
     }
+    /* "show a pipe": a dry (or, failing that, any) piece that does not yet lie as it was laid */
+    function help() {
+        if (over) return;
+        const f = flow(p, turn), off = [...Array(n).keys()].filter((i) => need(i, turn));
+        if (!off.length) return;
+        // nearest to the water first: the piece the player can use at once
+        const i = off.sort((a, b) => (f.far[a] < 0) - (f.far[b] < 0) || a - b).find((j) => SIDES.some(([, dx, dy]) => { const x = j % w + dx, y = Math.floor(j / w) + dy; return x >= 0 && y >= 0 && x < w && y < h && f.far[y * w + x] >= 0; })) ?? off[0];
+        hints++; ctx.start(); ctx.sound('tap');
+        cells.forEach((b) => b.classList.remove('is-hint')); void cells[i].offsetWidth; cells[i].classList.add('is-hint');
+        const q = period(p.pipes[i]), c = (q - turn[i] % q) % q;
+        say.textContent = t('দাগ দেওয়া নলটা ' + (c <= q - c ? 'ডান দিকে ' + digits(c) : 'বাঁ দিকে ' + digits(q - c)) + ' বার ঘোরান। (নল দেখলে তিন তারা হয় না)', 'Turn the marked pipe ' + (c <= q - c ? c + ' to the right' : (q - c) + ' to the left') + '. (A shown pipe rules out three stars)');
+    }
     function end() {
         over = true;
-        const extra = Math.max(0, taps - par), stars = taps <= par + slack ? 3 : taps <= par2 ? 2 : 1;
+        const extra = Math.max(0, taps - par), stars = taps <= par + slack && !hints ? 3 : taps <= par2 ? 2 : 1;
         const score = Math.max(40, 100 - Math.max(0, extra - slack) * 3);
         say.textContent = t('সব ঘরে জল পৌঁছে গেছে!', 'Water has reached every cell!');
         ctx.later(() => ctx.finish({
             score, won: true, quality: score / 100, stars, detail: { taps, par, n },
             title: stars === 3 ? t('এক ফোঁটাও নষ্ট নয়!', 'Not a drop wasted!') : t('সব ঘরে জল!', 'Water everywhere!'),
-            text: t(digits(taps) + ' টোকায় হল', 'Done in ' + taps + ' taps') + (stars < 3 ? t(' · ' + digits(par + slack) + ' টোকার মধ্যে পারলে তিন তারা, আর ' + digits(taps - par - slack) + 'টা কমাতে হবে', ' · ' + (par + slack) + ' or fewer earns three stars: ' + (taps - par - slack) + ' to shave off') : t(' · তিন তারার সীমা ছিল ' + digits(par + slack), ' · three stars needed ' + (par + slack) + ' or fewer')),
+            text: t(digits(taps) + ' টোকায় হল', 'Done in ' + taps + ' taps') + (hints && taps <= par + slack ? t(' · নল না দেখে পারলে তিন তারা', ' · without a shown pipe it is three stars') : stars < 3 ? t(' · ' + digits(par + slack) + ' টোকার মধ্যে পারলে তিন তারা, আর ' + digits(taps - par - slack) + 'টা কমাতে হবে', ' · ' + (par + slack) + ' or fewer earns three stars: ' + (taps - par - slack) + ' to shave off') : t(' · তিন তারার সীমা ছিল ' + digits(par + slack), ' · three stars needed ' + (par + slack) + ' or fewer')),
             share: t(digits(w) + '×' + digits(h) + ' ছকের সব নলে জল পৌঁছে দিলাম ' + digits(taps) + ' টোকায় 💧', 'Got water through the whole ' + w + '×' + h + ' board in ' + taps + ' taps 💧'),
         }), ctx.reduced ? 100 : 900);
     }

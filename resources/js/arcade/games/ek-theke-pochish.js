@@ -69,7 +69,8 @@ const play = (stage, ctx) => {
             penalty += 2; slips++;
             ctx.sound('bad'); ctx.haptic(30);
             b.classList.remove('is-miss'); void b.offsetWidth; b.classList.add('is-miss'); ctx.later(() => b.classList.remove('is-miss'), 300);
-            say.textContent = t('ভুল ঘর: ২ সেকেন্ড যোগ হল। খুঁজুন ' + digits(next) + '।', 'Wrong tile: 2 seconds added. Look for ' + next + '.');
+            // hard keeps the next number to itself: naming it here would give it away
+            say.textContent = t('ভুল ঘর: ২ সেকেন্ড যোগ হল।', 'Wrong tile: 2 seconds added.') + (level === 'kothin' ? '' : t(' খুঁজুন ' + digits(next) + '।', ' Look for ' + next + '.'));
             return;
         }
         next++;
@@ -85,7 +86,7 @@ const play = (stage, ctx) => {
         }
         draw();
         if (next === 25) ctx.near(t('আর একটা!', 'One more!'));
-        else if (next === 14) say.textContent = t('অর্ধেক পার: ' + fmt(now()) + ' সেকেন্ড', 'Halfway: ' + now().toFixed(1) + ' seconds');
+        else say.textContent = next !== 14 ? '' : t('অর্ধেক পার: ' + fmt(now()) + ' সেকেন্ড', 'Halfway: ' + now().toFixed(1) + ' seconds');
     }
 
     function end() {

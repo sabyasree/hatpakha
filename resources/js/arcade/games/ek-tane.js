@@ -65,6 +65,13 @@ const play = (stage, ctx, puzzle) => {
     const head = () => path[path.length - 1];
     const ways = () => beside(head(), w, h).filter((j) => !wall.has(j) && !path.includes(j));
     const xy = (i) => (i % w + .5) + ',' + (Math.floor(i / w) + .5);
+    /* open cells the line can no longer reach all of: a cell walled off from the head, or two dead ends at once (the line can end in only one) */
+    const lost = () => {
+        const free = (j) => !wall.has(j) && !path.includes(j), seen = new Set(), queue = [head()];
+        for (const c of queue) for (const j of beside(c, w, h)) if (free(j) && !seen.has(j)) { seen.add(j); queue.push(j); }
+        if (seen.size < open - path.length) return 1;
+        return [...seen].filter((j) => beside(j, w, h).filter((k) => free(k) || k === head()).length < 2).length > 1 ? 2 : 0;
+    };
     function draw() {
         const next = over ? [] : ways();
         left.textContent = digits(open - path.length); back.textContent = digits(backs);
@@ -84,7 +91,9 @@ const play = (stage, ctx, puzzle) => {
         // only what is true of the board
         say.textContent = path.length === 1 ? t('লাল ফোঁটা থেকে আঙুল টেনে সব ঘর ছুঁয়ে যান।', 'Drag from the red dot through every cell.')
             : !next.length && rest ? t('আটকে গেছেন, ' + digits(rest) + 'টা ঘর বাকি। পিছিয়ে অন্য পথ ধরুন।', 'Stuck with ' + rest + ' cells left. Step back and try another way.')
-                : rest <= 3 ? t('আর মাত্র ' + digits(rest) + 'টা ঘর!', 'Only ' + rest + ' to go!') : '';
+                : next.length && lost() === 1 ? t('একটা ঘর আলাদা হয়ে পড়েছে: এ পথে আর সব ঘর ছোঁয়া যাবে না। পিছিয়ে দেখুন।', 'A cell has been cut off: this way cannot reach them all. Step back.')
+                    : next.length && lost() === 2 ? t('দুটো কানাগলি তৈরি হয়েছে, দাগ শেষ হতে পারে একটাতেই: পিছিয়ে দেখুন।', 'Two dead ends are left and the line can end in only one: step back.')
+                        : rest <= 3 ? t('আর মাত্র ' + digits(rest) + 'টা ঘর!', 'Only ' + rest + ' to go!') : '';
     }
     function step(i) {
         if (over || wall.has(i)) return false;
