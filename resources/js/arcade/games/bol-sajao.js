@@ -148,7 +148,7 @@ const play = (stage, ctx, short) => {
             won, quality: won ? Math.max(.4, 1 - extra * .03) : 0,
             stars: won ? (extra <= 0 ? 3 : extra <= 5 ? 2 : 1) : 0,
             detail: { moves, par, colours: k },
-            title: won ? (moves < par ? t('কম্পিউটারকেও হারালেন!', 'You beat the computer!') : t('সব রং নিজের নলে!', 'Every colour in its tube!')) : t('এ বার হল না', 'Not this time'),
+            title: won ? (moves < par ? t('কম্পিউটারকেও হারালেন!', 'You beat the computer!') : t('সব রং নিজের নলে!', 'Every colour in its tube!')) : t('এবার হল না', 'Not this time'),
             text: won ? t(digits(moves) + ' চালে সাজিয়েছেন; কম্পিউটারের লেগেছিল ' + digits(par) + '।', 'Sorted in ' + moves + ' moves; the computer needed ' + par + '.') + (extra > 0 && extra <= 8 ? t(' আর ' + digits(extra) + ' চাল কমালেই তিন তারা!', ' ' + extra + ' fewer and it is three stars!') : '')
                 : t(digits(k) + 'টার মধ্যে ' + digits(sorted) + 'টা নল সাজিয়েছিলেন।', 'You had sorted ' + sorted + ' of ' + k + ' tubes.'),
             share: won ? t(digits(k) + ' রঙের বল ' + digits(moves) + ' চালে সাজালাম', k + ' colours sorted in ' + moves + ' moves') : t(digits(sorted) + 'টা নল সাজিয়েছি', sorted + ' tubes sorted'),

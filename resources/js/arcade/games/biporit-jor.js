@@ -114,7 +114,7 @@ const game = (short) => function (stage, ctx) {
         const missed = onBoard.filter(Boolean);
         ctx.finish({
             score, won: score > 0, stars, quality: Math.min(1, score / 800), detail: { pairs, boards, top },
-            title: stars >= 3 ? t('বিপরীতের ওস্তাদ!', 'A master of opposites!') : pairs ? t(digits(pairs) + ' জোড়া মিলেছে', pairs + ' pairs matched') : t('এ বার হল না', 'Not this time'),
+            title: stars >= 3 ? t('বিপরীতের ওস্তাদ!', 'A master of opposites!') : pairs ? t(digits(pairs) + ' জোড়া মিলেছে', pairs + ' pairs matched') : t('এবার হল না', 'Not this time'),
             text: (missed.length ? t('ছকে বাকি ছিল: ' + missed.map((p) => p[0] + ' ↔ ' + p[1]).join(', ') + '।', 'Left on the board: ' + missed.map((p) => p[0] + ' ↔ ' + p[1]).join(', ') + '.') : '')
                 + (to && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে ' + (stars === 2 ? 'তিন তারা' : stars === 1 ? 'দুই তারা' : 'প্রথম তারা') + '!', ' ' + (to - score) + ' more points for ' + (stars + 1) + ' star' + (stars ? 's' : '') + '!') : ''),
             share: t(digits(pairs) + ' জোড়া বিপরীত শব্দ মিলিয়েছি', pairs + ' pairs of opposites matched'),

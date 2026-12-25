@@ -25,7 +25,14 @@ return [
     },
     /*
      * PLAN 4 (7, 10): the day the খেলাঘর opened on this site (YYYY-MM-DD). For 14 days from it, returning players see
-     * a one-time welcome strip; for 30 days the games home has the "where are the older games?" line. Empty = neither.
+     * a one-time welcome line; for 30 days the games home has the "where are the older games?" line. Empty = neither.
+     *
+     * RELEASE STEP (docs/PROGRESS.md): set ARCADE_OPENED in ENV_FILE to the day the খেলাঘর really goes live. The
+     * welcome line (14 days), the "where" line (30 days) and the badge "প্রথম দিনের খেলোয়াড়" (an account with a score
+     * dated before this day) all count from it; with the default below and a later release, the welcome is cut short
+     * and the badge's line is drawn on the wrong day. `php artisan hatpakha:arcade-status` warns while it is not set.
      */
     'opened' => env('ARCADE_OPENED', '2026-12-26'),
+    // was ARCADE_OPENED given, or is 'opened' the default above? (for the warning only)
+    'opened_set' => env('ARCADE_OPENED') !== null,
 ];

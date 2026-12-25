@@ -122,7 +122,7 @@ const play = (stage, ctx, rule, rnd) => {
         if (!leftNow) return end(false);
         ctx.sound(fb[0] + fb[1] ? 'pop' : 'bad'); ctx.haptic(12);
         // only what the last try truly showed
-        say.textContent = fb[0] === PLACES - 1 ? t('আর একটা ঘর মিললেই হল!', 'One more place and it is cracked!') : fb[0] + fb[1] === PLACES ? t('চারটে চিহ্নই ঠিক, শুধু জায়গা বদলান!', 'All four signs are right: just reorder them!') : !(fb[0] + fb[1]) ? t('এই চারটের কোনওটাই সংকেতে নেই: সেটাও কাজের খবর।', 'None of these four is in the code: useful to know.') : leftNow === 1 ? t('শেষ চেষ্টা! ভেবে বসান।', 'Last try! Think it through.') : '';
+        say.textContent = fb[0] === PLACES - 1 ? t('আর একটা ঘর মিললেই হল!', 'One more place and it is cracked!') : fb[0] + fb[1] === PLACES ? t('চারটে চিহ্নই ঠিক, শুধু জায়গা বদলান!', 'All four signs are right: just reorder them!') : !(fb[0] + fb[1]) ? t('এই চারটের কোনোটাই সংকেতে নেই: সেটাও কাজের খবর।', 'None of these four is in the code: useful to know.') : leftNow === 1 ? t('শেষ চেষ্টা! ভেবে বসান।', 'Last try! Think it through.') : '';
         if (fb[0] === PLACES - 1) ctx.near(t('আর একটা ঘর!', 'One place to go!'));
         draw();
     }

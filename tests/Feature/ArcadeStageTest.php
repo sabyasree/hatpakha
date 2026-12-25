@@ -259,7 +259,7 @@ class ArcadeStageTest extends TestCase
         $this->arcade($a, 'aam-kuro', '2026-12-01', 120);   // last week
         $this->arcade($b, 'aam-kuro', '2026-12-01', 80);
         $token = ArcadeStage::gameToken('aam-kuro', '2026-11-29', $a->id);
-        $this->get('/khela/bijoyi/'.$token.'/')->assertOk()->assertSee('অমল')->assertSee('আম কুড়োও-এ সপ্তাহের সেরা')->assertSee('<meta name="robots" content="noindex', false);
+        $this->get('/khela/bijoyi/'.$token.'/')->assertOk()->assertSee('অমল')->assertSee('“আম কুড়োও” খেলায় সপ্তাহের সেরা')->assertSee('২৯ নভেম্বর–৫ ডিসেম্বরের সপ্তাহে')->assertSee('<meta name="robots" content="noindex', false);
         // only the real first of a finished week
         $this->get('/khela/bijoyi/'.ArcadeStage::gameToken('aam-kuro', '2026-11-29', $b->id).'/')->assertNotFound();
         $this->get('/khela/bijoyi/'.ArcadeStage::gameToken('aam-kuro', '2026-12-06', $a->id).'/')->assertNotFound();

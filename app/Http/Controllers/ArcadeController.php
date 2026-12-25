@@ -209,7 +209,7 @@ class ArcadeController extends Controller
         $me = $request->user();
         abort_unless($me, 401);
         $data = $request->validate(['token' => 'required|string|max:400', 'score' => 'required|integer|min:0|max:100000000',
-            'quality' => 'nullable|numeric|min:0|max:1', 'won' => 'nullable|boolean', 'detail' => 'nullable|array|max:12', 'detail.*' => 'nullable|scalar']);
+            'quality' => 'nullable|numeric|min:0|max:1', 'won' => 'nullable|boolean', 'detail' => ['nullable', new \App\Rules\GameDetail]]);
         $run = ArcadeScores::read($data['token']);
         $g = $run ? self::game((string) $run['s']) : null;
         abort_if(! $run || ! $g || (int) $run['u'] !== $me->id || ! Arcade::hasLevel($g, (string) $run['l']), 422, 'token');
@@ -224,7 +224,7 @@ class ArcadeController extends Controller
         }
         $level = (string) $run['l'];
         $day = ArcadeScores::day(\Illuminate\Support\Carbon::createFromTimestamp((int) $run['t']));
-        $meta = array_map(fn ($v) => is_string($v) ? mb_substr($v, 0, 60) : $v, (array) ($data['detail'] ?? []));
+        $meta = (array) ($data['detail'] ?? []);   // flat, few and short: App\Rules\GameDetail refused anything else above
         $saved = ArcadeScores::record($me, $g, $level, $day, $score, max(1, $elapsed), $meta, (float) ($data['quality'] ?? ($request->boolean('won') ? 1 : 0)));
         ArcadeScores::count($g['slug'], 'finish');
         $board = ArcadeScores::board($g, $me);

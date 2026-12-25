@@ -167,7 +167,7 @@ const play = (stage, ctx, puzzle) => {
         strips.forEach((b) => b.classList.remove('is-hint')); void strips[k].offsetWidth; strips[k].classList.add('is-hint');
         const e = edges[k];
         say.textContent = t(digits(isles[e.a][2]) + ' আর ' + digits(isles[e.b][2]) + ' লেখা দ্বীপের মাঝের দাগটা দেখুন: ', 'Look at the line between the islands marked ' + isles[e.a][2] + ' and ' + isles[e.b][2] + ': ')
-            + (less ? (right[k] ? t('এখানে একটাই সেতু হবে।', 'one bridge belongs here.') : t('এখানে কোনও সেতু হবে না।', 'no bridge belongs here.')) : t('এখানে ' + digits(right[k]) + 'টা সেতু হবে।', (right[k] === 2 ? 'two bridges belong' : 'one bridge belongs') + ' here.'))
+            + (less ? (right[k] ? t('এখানে একটাই সেতু হবে।', 'one bridge belongs here.') : t('এখানে কোনো সেতু হবে না।', 'no bridge belongs here.')) : t('এখানে ' + digits(right[k]) + 'টা সেতু হবে।', (right[k] === 2 ? 'two bridges belong' : 'one bridge belongs') + ' here.'))
             + t(' (দেখালে তিন তারা হয় না)', ' (a shown bridge rules out three stars)');
     }
     /* tap an island, then a neighbour it can see: the same as a tap on the line between them */

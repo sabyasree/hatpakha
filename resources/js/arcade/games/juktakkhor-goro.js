@@ -151,7 +151,7 @@ const game = (short) => function (stage, ctx) {
         const marks = [80, 250, 600], stars = marks.filter((m) => score >= m).length, to = marks.find((m) => score < m);
         ctx.finish({
             score, won: score > 0, stars, quality: Math.min(1, score / 600), detail: { right, top },
-            title: stars >= 3 ? t('যুক্তাক্ষরের ওস্তাদ!', 'A master of conjuncts!') : right ? t(digits(right) + 'টা যুক্তাক্ষর গড়লেন', right + ' conjuncts built') : t('এ বার হল না', 'Not this time'),
+            title: stars >= 3 ? t('যুক্তাক্ষরের ওস্তাদ!', 'A master of conjuncts!') : right ? t(digits(right) + 'টা যুক্তাক্ষর গড়লেন', right + ' conjuncts built') : t('এবার হল না', 'Not this time'),
             text: t('পরপর সবচেয়ে বেশি ' + digits(top) + 'টা ঠিক' + (quick ? ', ' + digits(quick) + 'টা চটপট' : '') + '।', 'Best run: ' + top + ' in a row' + (quick ? ', ' + quick + ' quick' : '') + '.') + (to && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
             share: t(digits(right) + 'টা যুক্তাক্ষর গড়েছি', right + ' conjuncts built'),
             card: t(digits(right) + 'টা যুক্তাক্ষর', right + ' conjuncts'),

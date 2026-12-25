@@ -152,7 +152,7 @@ const play = (stage, ctx, short) => {
         ctx.later(() => ctx.finish({
             score, won: score >= 60, quality: Math.min(1, score / 300), stars: score >= 300 ? 3 : score >= 150 ? 2 : score >= 60 ? 1 : 0,
             detail: { rounds: round, right },
-            title: score >= 300 ? t('আপনার চোখ এড়ায় না কিছুই!', 'Nothing escapes you!') : score >= 60 ? t('নজর আছে বটে!', 'A sharp eye!') : t('এ বার হল না', 'Not this time'),
+            title: score >= 300 ? t('আপনার চোখ এড়ায় না কিছুই!', 'Nothing escapes you!') : score >= 60 ? t('নজর আছে বটে!', 'A sharp eye!') : t('এবার হল না', 'Not this time'),
             text: t(digits(round) + ' দানের মধ্যে ' + digits(right) + 'টা বদল ধরেছেন।', 'You caught ' + right + ' changes in ' + round + ' rounds.') + (goal ? t(' আর ' + digits(goal - score) + ' পয়েন্টে ' + (goal === 60 ? 'প্রথম' : goal === 150 ? 'দ্বিতীয়' : 'তৃতীয়') + ' তারা।', ' ' + (goal - score) + ' more points for the ' + (goal === 60 ? 'first' : goal === 150 ? 'second' : 'third') + ' star.') : ''),
             share: t('কী বদলাল: ' + digits(right) + 'টা বদল ধরেছি, ' + digits(score) + ' পয়েন্ট', 'What Changed: caught ' + right + ' changes, ' + score + ' points'),
         }), 1500);

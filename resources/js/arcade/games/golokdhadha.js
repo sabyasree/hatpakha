@@ -217,7 +217,7 @@ const play = (stage, ctx, short) => {
     ctx.keys({ ArrowUp: () => go(0), ArrowRight: () => go(1), ArrowDown: () => go(2), ArrowLeft: () => go(3), w: () => go(0), d: () => go(1), s: () => go(2), a: () => go(3) });
     draw();
     if (ctx.test) stage.hp = { M, at: () => pos, lit: () => [...lit], hasKey: () => hasKey, can };
-    if (done) ctx.toast(t('আজকের এই ধাঁধা হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s maze is done: ' + done.score + '. This is practice.'));
+    if (done) ctx.toast(t('আজকের এই গোলকধাঁধা হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s maze is done: ' + done.score + '. This is practice.'));
     return { redraw: draw };
 };
 

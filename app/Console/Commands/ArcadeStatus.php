@@ -22,6 +22,34 @@ class ArcadeStatus extends Command
 
     protected $description = 'The arcade games one by one: ready, play-test mark, levels, kind, script size, days of content left';
 
+    /**
+     * 2026-12-25: what to say about the opening day (config arcade.opened), from which the welcome line, the "where"
+     * line and the first-day badge count. A release with the default still in place is the mistake this warns of.
+     *
+     * @return list<string>
+     */
+    public static function openingNotes(): array
+    {
+        $opened = (string) config('arcade.opened');
+        if ($opened === '') {
+            return ['ARCADE_OPENED is empty: no welcome line, no "where are the older games?" line, no first-day badge.'];
+        }
+        if (Arcade::opened() === '') {
+            return ['ARCADE_OPENED="'.$opened.'" is not a date (YYYY-MM-DD): the welcome line is off.'];
+        }
+        $notes = [];
+        if (! config('arcade.opened_set')) {
+            $notes[] = 'ARCADE_OPENED is not set: the opening day is the default '.$opened.'. Before the release, put the real day in ENV_FILE (ARCADE_OPENED=YYYY-MM-DD); '
+                .'the welcome line (14 days), the "where" line (30 days) and the first-day badge count from it.';
+        }
+        $today = now('Asia/Kolkata')->toDateString();
+        $notes[] = $today < $opened ? 'The opening day '.$opened.' is still ahead: the welcome line shows from that day.'
+            : (Arcade::welcoming() ? 'Opening day '.$opened.': the welcome line is showing (until '.\Illuminate\Support\Carbon::parse($opened)->addDays(Arcade::WELCOME_DAYS - 1)->toDateString().').'
+                : 'Opening day '.$opened.': the welcome line\'s '.Arcade::WELCOME_DAYS.' days are over.');
+
+        return $notes;
+    }
+
     public function handle(): int
     {
         $rows = self::rows();
@@ -53,6 +81,9 @@ class ArcadeStatus extends Command
         $this->line(sprintf('Held back by the lead (no page whatever the gate says): %d%s', count($held), $held ? ': '.implode(', ', array_column($held, 'slug')).'.' : '.'));
         $replay = array_filter($all, fn ($r) => $r['replay']);
         $this->line(sprintf('Changed since their mark, to be played again by a tester: %d%s', count($replay), $replay ? ': '.implode(', ', array_column($replay, 'slug')).'.' : '.'));
+        foreach (self::openingNotes() as $note) {
+            $this->warn($note);
+        }
         $low = array_filter($all, fn ($r) => $r['days'] !== null && $r['days'] < ArcadeDeal::WARN_DAYS);
         if ($low) {
             $this->warn('Under '.ArcadeDeal::WARN_DAYS.' days of content left: '.implode(', ', array_map(fn ($r) => $r['slug'].' ('.$r['days'].')', $low)).'.');

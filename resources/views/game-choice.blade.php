@@ -47,6 +47,8 @@
             </ul>
         </details>
         {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        {{-- the one-time welcome line for returning players: under the game, never above it --}}
+        @include('arcade.welcome')
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         <x-ad-slot spot="games" :height="250" class="!mt-16" />
     </section>
