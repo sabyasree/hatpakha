@@ -21,6 +21,37 @@ final class Arcade
     /** PLAN 3 (9): a game goes live only when a separate play-tester marks its fun at least this (of 5). */
     public const FUN_MIN = 4;
 
+    /**
+     * The play-testers' marks (1 to 5), from the reports of people who did not write the game (word, math, logic,
+     * English and action shelves, 2026-12-25). The lead's record: a mark here stands over a detail file's own 'fun'. A game not
+     * listed has not had its report yet (null). After a rework the game is played again and its mark changed here.
+     * `php artisan hatpakha:arcade-status` prints the gate; config('arcade.fun_gate') closes it (see ready()).
+     */
+    public const FUN = [
+        // word
+        'elomelo' => 4, 'shobdo-chhok' => 3, 'char-ghor' => 4, 'pakha-shobdo' => 3, 'banan-dour' => 4, 'somarthok-jor' => 4, 'kar-boshao' => 4,
+        'shobdo-khoj' => 4, 'juktakkhor-goro' => 4, 'shobdo-shikol' => 3, 'biporit-jor' => 4, 'chhondo-melao' => 4, 'bakyo-sajao' => 3,
+        'ek-okkhor-bodol' => 4, 'banan-goyenda' => 4,
+        // English (and the two quizzes its tester played)
+        'five-tries' => 4, 'letter-fan' => 4, 'anagram-sprint' => 4, 'bangla-english-match' => 4, 'word-ladder' => 4, 'missing-vowels' => 4,
+        'word-chain' => 2, 'odd-word-out' => 3, 'type-sprint' => 4, 'age-pore' => 4, 'beshi-na-kom' => 3,
+        // math
+        'lokkho-songkhya' => 4, 'chinho-boshao' => 4, 'chobbish-banao' => 5, 'dhara-puron' => 4, 'songkhya-pyramid' => 4, 'jadu-borgo' => 3,
+        'khoper-onko' => 3, 'daripalla' => 4, 'bhognangsho-melao' => 4, 'dosh-melao' => 5, 'taka-gono' => 3, 'dhape-dhape' => 4, 'guner-chhok' => 4,
+        // logic and memory
+        'prodip-jalo' => 4, 'chhoto-sudoku' => 4, 'gupto-songket' => 4, 'sorao' => 3, 'chhobi-chhok' => 4, 'ek-tane' => 4, 'setu-bandho' => 4,
+        'joler-nol' => 4, 'rong-dhalo' => 4, 'bol-sajao' => 4, 'rani-boshao' => 4, 'phul-khojo' => 4, 'tin-khunti' => 3, 'golokdhadha' => 3,
+        'mil-khojo' => 3, 'ek-theke-pochish' => 4, 'jora-melao' => 3, 'sur-mone-rakho' => 4, 'rong-na-naam' => 4, 'ki-bodlalo' => 4,
+        'poth-mone-rakho' => 4,
+        // reflex, children's and two-player games
+        'aam-kuro' => 4, 'ghuri-orao' => 4, 'saper-khabar' => 4, 'it-sajao' => 3, 'okkhor-brishti' => 3, 'belun-phatao' => 4, 'laphao' => 4,
+        'dhaker-taal' => 4, 'thik-somoye' => 4, 'nouka-bao' => 4,
+        'borno-cheno' => 4, 'chhobi-shobdo' => 4, 'gunte-shikhi' => 5, 'ki-diye-shuru' => 2, 'rong-cheno' => 4, 'akar-melao' => 4,
+        'chhaya-melao' => 4, 'bindu-joro' => 3,
+        'katakuti' => 3, 'ghor-dokhol' => 4, 'ke-age' => 3, 'char-sari' => 4, 'sholo-guti' => 3, 'guti-katakati' => 4, 'ulte-dokhol' => 4,
+        'pashar-dour' => 4,
+    ];
+
     /** The longest slug the tables hold (arcade_scores.slug, arcade_bests.slug, arcade_plays.slug). */
     public const SLUG_MAX = 32;
 
@@ -261,17 +292,34 @@ final class Arcade
         }
         foreach (self::NEW as $slug => [$bn, $en, $group, $lang, $kind, $tier, $kids, $pitch, $pitchEn, $colour, $tile, $minutes]) {
             $d = self::detail($slug);
+            $fun = self::FUN[$slug] ?? (isset($d['fun']) ? (int) $d['fun'] : null);
             $out[$slug] = ['slug' => $slug, 'bn' => $bn, 'en' => $en, 'group' => $group, 'lang' => $lang, 'kind' => $kind, 'rhythm' => $kind === 'daily' ? 'daily' : 'endless',
                 'tier' => $tier, 'kids' => $kids, 'pitch' => $pitch, 'pitch_en' => $pitchEn, 'colour' => $colour, 'tile' => $tile, 'minutes' => $minutes,
-                'ready' => ($d['ready'] ?? false) === true, 'url' => Url::to('/khela/'.$slug), 'classic' => false, 'since' => $d['since'] ?? null,
+                'ready' => ($d['ready'] ?? false) === true && self::passesGate($fun),
+                'url' => Url::to('/khela/'.$slug), 'classic' => false, 'since' => $d['since'] ?? null,
                 'how' => (array) ($d['how'] ?? []), 'qa' => (array) ($d['qa'] ?? []), 'score' => (array) ($d['score'] ?? []),
                 'levels' => $kids ? array_intersect_key((array) ($d['levels'] ?? []), ['sohoj' => 1]) : array_intersect_key((array) ($d['levels'] ?? []), self::LEVELS)]
                 // PLAN 3 (9): the play-tester's mark, 1 to 5; a game goes ready only at 4 or more. Kept here, never shown publicly.
-                + ['fun' => isset($d['fun']) ? (int) $d['fun'] : null]
+                + ['fun' => $fun, 'built' => ($d['ready'] ?? false) === true]
                 + array_diff_key($d, array_flip(['ready', 'since', 'how', 'qa', 'score', 'levels', 'fun']));
         }
 
         return self::$all = $out;
+    }
+
+    /**
+     * The release gate (PLAN 3, 9: "ready only at fun 4 or more"). config('arcade.fun_gate'): false (now) lets every
+     * built game through; true keeps back a game whose mark is under FUN_MIN; 'strict' also keeps back a game with no
+     * mark yet. A game kept back has no page, no tile and no sitemap line, exactly like a planned one.
+     */
+    public static function passesGate(?int $fun): bool
+    {
+        $gate = config('arcade.fun_gate');
+        if (! $gate || $gate === 'off') {
+            return true;
+        }
+
+        return $fun === null ? $gate !== 'strict' : $fun >= self::FUN_MIN;
     }
 
     /** One game that can be played now, or null. */

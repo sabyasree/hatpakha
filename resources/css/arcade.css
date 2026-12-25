@@ -3,15 +3,35 @@
    Each game's own look lives in its own file (ctx.css), fetched with the game. */
 
 /* ---- a game's page ---- */
-.hp-arc-page { margin-inline: auto; max-width: 600px; padding: 1rem 1rem 3rem; }
-@media (min-width: 900px) { .hp-arc-page { max-width: 720px; padding-top: 1.5rem; } }
-.hp-arc-crumb { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: 15px; font-weight: 700; }
-.hp-arc-crumb a { display: inline-flex; min-height: 44px; align-items: center; gap: .25rem; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 1rem; }
-.hp-arc-crumb a.hp-arc-crumb-2 { border: 0; background: none; padding: 0 .25rem; color: var(--color-sky-night); text-decoration: underline; }
-.hp-arc-head { display: flex; align-items: center; gap: .75rem; margin: .5rem 0 .6rem; }
-.hp-arc-head .hp-arc-tile { width: 3.25rem; height: 3.25rem; font-size: 1.15rem; border-radius: .9rem; }
-.hp-arc-head h1 { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
-.hp-arc-head p { color: var(--color-ink2); line-height: 1.35; }
+/* Stage first on a phone: a slim bar (back, name, score or best, digits, sound), one row for level and mode, then the
+   stage, which starts within 110px of the top. On a wide screen the same parts, roomier, under the site's header. */
+.hp-arc-page { margin-inline: auto; max-width: 600px; padding: .375rem .75rem 3rem; }
+.hp-arc-top { display: flex; align-items: center; gap: .4rem; min-height: 46px; margin-bottom: .25rem; }
+.hp-arc-back { display: inline-flex; flex: none; width: 44px; height: 44px; align-items: center; justify-content: center; gap: .2rem; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; font-size: 15px; font-weight: 700; }
+.hp-arc-back span { display: none; }
+.hp-arc-top-n { min-width: 0; flex: 1; }
+.hp-arc-top h1 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; line-height: 1.15; }
+.hp-arc-pitch { display: none; color: var(--color-ink2); line-height: 1.35; }
+.hp-arc-pitch-b { margin-top: .3rem; color: var(--color-ink2); }
+.hp-arc-topbest { display: inline-flex; flex: none; height: 32px; align-items: center; border: 2px solid var(--color-navy); border-radius: 999px; background: var(--color-peach); padding: 0 .6rem; font-size: .85rem; font-weight: 800; white-space: nowrap; }
+.hp-arc-topbest[hidden], .hp-arc-score:empty, .hp-arc.is-kids .hp-arc-score { display: none; }
+.hp-arc-score:not(:empty) + .hp-arc-topbest { display: none; }
+.hp-arc-ctl { display: flex; gap: .4rem; margin-bottom: .25rem; }
+.hp-arc-ctl .hp-arc-levels { min-width: 0; flex: 3 1 0; margin: 0; }
+.hp-arc-ctl .hp-arc-modes { flex: 2 1 0; }
+.hp-arc-wide { display: none; }
+@media (max-width: 379px) { .hp-arc-topbest { display: none; } }
+@media (min-width: 768px) {
+    .hp-arc-page { max-width: 720px; padding: 1.25rem 1rem 3rem; }
+    .hp-arc-top { gap: .75rem; margin-bottom: .6rem; }
+    .hp-arc-back { width: auto; padding: 0 1rem 0 .6rem; }
+    .hp-arc-back span, .hp-arc-pitch, .hp-arc-wide { display: inline; }
+    .hp-arc-pitch { display: block; }
+    .hp-arc-pitch-b, .hp-arc-slim { display: none; }
+    .hp-arc-top h1 { font-size: 1.7rem; }
+    .hp-arc-score:not(:empty) + .hp-arc-topbest { display: inline-flex; }
+    .hp-arc-ctl { gap: .6rem; margin-bottom: .5rem; }
+}
 
 .hp-arc-tile { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; overflow: hidden; border: 2px solid var(--color-navy); border-radius: 1.1rem; font-family: var(--font-display); font-weight: 800; line-height: 1; }
 .hp-arc-tile-fan { position: absolute; right: 0; bottom: 0; width: 72%; height: 72%; }
@@ -19,13 +39,12 @@
 
 .hp-arc { position: relative; }
 .hp-arc-levels { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; overflow: hidden; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; margin-bottom: .5rem; }
-.hp-arc-levels button { min-height: 44px; font-weight: 700; }
+.hp-arc-levels button { min-height: 44px; padding: 0 .15rem; font-size: .95rem; font-weight: 700; white-space: nowrap; }
 .hp-arc-levels button + button { border-inline-start: 2px solid var(--color-navy); }
 .hp-arc-levels button[aria-pressed="true"] { background: var(--color-navy); color: #fff; }
-.hp-arc-bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.hp-arc-score { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.hp-arc-tools { display: flex; gap: .4rem; }
-.hp-arc-tools button { display: inline-flex; min-width: 44px; height: 44px; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 .6rem; font-weight: 700; }
+.hp-arc-score { flex: none; font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hp-arc-tools { display: flex; flex: none; gap: .3rem; }
+.hp-arc-tools button { display: inline-flex; min-width: 44px; height: 44px; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 .5rem; font-size: .9rem; font-weight: 700; }
 .hp-arc-tools button[aria-pressed="true"] { background: var(--color-sky-tint); }
 [data-arc-sound][aria-pressed="true"] .hp-arc-snd-off, [data-arc-sound][aria-pressed="false"] .hp-arc-snd-on { display: none; }
 
@@ -40,10 +59,12 @@
 .hp-arc-noscript { padding: 1.5rem; text-align: center; font-weight: 700; }
 .hp-arc-stage .hp-arc-k.is-on, .hp-arc-stage .hp-arc-k[aria-pressed="true"] { background: var(--color-red); color: #fff; }
 .hp-arc-toast { position: absolute; inset-inline: 0; top: .6rem; z-index: 5; margin-inline: auto; width: fit-content; max-width: 90%; border: 2px solid var(--color-navy); border-radius: 999px; background: var(--color-paper); padding: .35rem 1rem; font-weight: 700; color: var(--color-navy); text-align: center; pointer-events: none; animation: hp-arc-rise .25s ease-out; }
+.hp-arc-toast.is-low { top: auto; bottom: .6rem; }
 .hp-arc-toast.is-good { border-color: #fff; background: var(--color-red); color: #fff; }
 
 /* the result sheet: inside the page, never a popup over it */
 .hp-arc-sheet { margin-top: .75rem; border: 2px solid var(--color-navy); border-radius: 1.5rem; background: var(--color-navy) radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.6px) 0 0 / 12px 12px; padding: 1.1rem 1rem; color: #fff; text-align: center; box-shadow: 4px 4px 0 var(--color-red); animation: hp-arc-rise .3s ease-out; }
+.hp-arc-sheet, .hp-arc-stage { scroll-margin: .5rem 0 6.5rem; }
 .hp-arc-sheet:focus { outline: none; }
 .hp-arc-sheet.is-record { box-shadow: 4px 4px 0 var(--color-peach); }
 .hp-arc-sheet-h { font-family: var(--font-hand, var(--font-display)); font-size: 1.7rem; line-height: 1.2; color: var(--color-peach); }
@@ -58,7 +79,8 @@
 .hp-arc-btn.is-main { border-color: #fff; background: var(--color-red); color: #fff; }
 .hp-arc-btn:active, .hp-arc-k:active { transform: translateY(1px); }
 .hp-arc-link { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; color: var(--color-sky-light); text-decoration: underline; }
-.hp-arc-sheet-x { margin-top: .6rem; }
+.hp-arc-sheet-x { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.4rem; margin-top: .6rem; }
+.hp-arc-sheet-x > p, .hp-arc-sheet-x > form, .hp-arc-sheet-x > div { flex: 1 0 100%; }
 .hp-arc-sheet-x a { font-weight: 700; color: var(--color-sky-light); text-decoration: underline; }
 .hp-arc-remind { margin-top: .6rem; border-top: 2px dashed var(--color-peach); padding-top: .6rem; }
 .hp-arc-remind p { margin-bottom: .4rem; font-weight: 700; }
@@ -72,7 +94,6 @@
 /* PLAN 3: stars, the path of stages, the looks */
 .hp-arc-stars { font-size: 2rem; line-height: 1.1; letter-spacing: .2rem; color: var(--color-peach); }
 .hp-arc-stars.is-3 { animation: hp-arc-pop .4s ease-out; }
-.hp-arc-modes { margin-bottom: .5rem; }
 .hp-arc-path-h { margin-bottom: .6rem; text-align: center; font-weight: 800; }
 .hp-arc-path-m { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: .45rem; }
 .hp-arc-path-m .hp-arc-k { width: 100%; min-height: 3.4rem; flex-direction: column; gap: 0; padding: 0; font-family: var(--font-display); }
@@ -158,7 +179,7 @@
 .hp-arc-shelf { margin-top: 1.75rem; }
 .hp-arc-shelf > h2 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; }
 .hp-arc-shelf > h2 small { font-family: var(--font-sans); font-size: .9rem; font-weight: 700; color: var(--color-ink2); }
-.hp-arc-run { margin: .6rem -1.25rem 0; display: grid; grid-auto-flow: column; grid-auto-columns: min(44vw, 11.5rem); gap: .6rem; overflow-x: auto; padding: 0 1.25rem .5rem; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
+.hp-arc-run { margin: .6rem -1.25rem 0; overscroll-behavior-x: contain; display: grid; grid-auto-flow: column; grid-auto-columns: min(44vw, 11.5rem); gap: .6rem; overflow-x: auto; padding: 0 1.25rem .5rem; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
 .hp-arc-run::-webkit-scrollbar { display: none; }
 .hp-arc-run > * { scroll-snap-align: start; }
 @media (min-width: 768px) { .hp-arc-run { margin-inline: 0; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; overflow: visible; padding: 0 0 .25rem; } }
@@ -184,6 +205,11 @@
 .hp-arc-k.is-soft { background: #fff; box-shadow: none; font-family: var(--font-sans); font-size: 1rem; }
 .hp-arc-k.is-soft[aria-pressed="true"] { border-color: #fff; background: var(--color-red); color: #fff; }
 .hp-arc-k.is-on, .hp-arc-k[aria-pressed="true"] { border-color: #fff; }
+.hp-arc-k.is-tight { min-width: 2.25rem; padding: 0 .2rem; }
+/* a darker ground inside the stage (a sky, a pit, a canvas): logo palette only. `ctx.palette` has the same colours for a canvas. */
+.hp-arc-night { background-color: var(--color-sky-night); }
+.hp-arc-deep { background-color: var(--color-navy); }
+[data-digits="en"] .hp-arc-how li::before { content: counter(arc); }
 .hp-arc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; }
 .hp-arc-msg { min-height: 1.6rem; text-align: center; font-weight: 700; }
 .hp-arc-big { text-align: center; font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -315,7 +341,26 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-arc-report input, .hp-arc-report select { height: 46px; padding: 0 12px; border: 2px solid currentColor; border-radius: 12px; background: #fff; color: #13212C; font-size: 16px; }
 .hp-arc-special .hp-arc-tile { width: 3.4rem; height: 3.4rem; font-size: 1.1rem; border-radius: .9rem; }
 /* PLAN 5: room kept for lines that wrap differently once the web font arrives, so nothing below them jumps (CLS) */
-@media (max-width: 639px) { .hp-arc-hero > .font-hand { min-height: 4rem; } .hp-arc-hero-n { min-height: 2.85rem; } .hp-stage-week { display: flex; min-height: 5.2rem; flex-direction: column; align-items: center; gap: .1rem; } .hp-stage-week i { display: none; } .hp-stage-podium { min-height: 17.5rem; } .hp-stage-note { min-height: 4rem; } .hp-stage-name { min-height: 2.4em; } .hp-stage-podium .is-1 .hp-stage-name { min-height: calc(2.4em + .5rem); } }
+@media (max-width: 639px) { .hp-arc-hero-n { min-height: 2.85rem; } .hp-stage-week { display: flex; min-height: 5.2rem; flex-direction: column; align-items: center; gap: .1rem; } .hp-stage-week i { display: none; } .hp-stage-podium { min-height: 17.5rem; } .hp-stage-note { min-height: 4rem; } .hp-stage-name { min-height: 2.4em; } .hp-stage-podium .is-1 .hp-stage-name { min-height: calc(2.4em + .5rem); } }
 /* পাঁচমিশালি: "give this round up", under the stage (on the page's light ground) */
 .hp-arc-skip { text-align: end; }
 .hp-arc-skip .hp-arc-link { color: var(--color-sky-night); }
+
+/* A phone's first screen and a half holds the sign and every older daily game (the players who were here before the
+   খেলাঘর find their games where they were): a lower sign, and the older games as compact rows. */
+@media (max-width: 639px) {
+    .hp-arc-hero { padding: .55rem .9rem .6rem; }
+    .hp-arc-hero > .font-hand { display: none; }
+    .hp-arc-hero h1 { margin: 0 0 .35rem; }
+    .hp-arc-hero h1 span { border-width: 2px; padding: 0 .8rem .1rem; font-size: 1.8rem; box-shadow: 3px 3px 0 var(--color-navy); }
+    .hp-arc-hero::after { right: -3.6rem; bottom: -3.6rem; }
+    #ajker-khela > span { display: none; }
+    ul.hp-arc-old + h2 { margin-top: 1rem; }
+    .hp-arc-old { gap: .5rem; }
+    .hp-arc-old > li > a { min-height: 4.75rem; gap: .55rem; border-radius: 1.2rem; padding: .45rem .6rem; }
+    .hp-arc-old > li > a > span:first-child > span { width: 2.1rem; height: 2.5rem; font-size: 1rem; }
+    .hp-arc-old > li > a > span:nth-child(2) > span:first-child { font-size: 1.2rem; }
+    .hp-arc-old > li > a > span:nth-child(2) > span:last-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .9rem; }
+    .hp-arc-old > li > a > span:last-child { height: 2.5rem; padding-inline: .9rem; }
+    .hp-arc-old > li > a > span:last-child:not([class*="px-"]) { width: 2.5rem; padding: 0; font-size: 1.2rem; }
+}

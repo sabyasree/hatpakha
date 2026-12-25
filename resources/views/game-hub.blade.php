@@ -73,15 +73,14 @@
                 {{-- D330: an offer, never "your streak is lost" --}}
                 <p class="mt-3 rounded-2xl bg-sky-tint px-4 py-3 font-bold text-sky-night">কাল খেলা হয়নি। আজ {{ Bn::num((string) GameScores::MEND_GAMES) }}টা খেলা খেললেই টানা {{ Bn::num((string) $streak['now']) }} দিনের ধারা জোড়া লাগবে।</p>
             @endif
-        @else
-            <p class="mt-3 text-lg text-ink2">অ্যাকাউন্ট ছাড়াও সহজ খেলাগুলো খেলা যায়। পয়েন্ট জমাতে, সেরাদের তালিকায় নাম তুলতে আর খেতাব পেতে অ্যাকাউন্ট লাগে (বিনামূল্যে)।</p>
         @endif
 
         <div class="mt-5 flex items-end justify-between gap-2">
             <h2 class="font-display text-2xl font-extrabold leading-tight">আজকের তিন <span class="block text-base font-bold text-ink2">@if ($doneCount >= 3 && ($today['total'] ?? 0) >= GameScores::DAY_MAX)আজকের দিন পূর্ণ ✓ পুরো ৩০০; আরও খেললে শুধু মজা @elseif ($doneCount >= 3)আজকের দিন পূর্ণ ✓ আরও খেললে সেরা তিনটে বদলাতে পারে @elseif ($doneCount)আর {{ Bn::num((string) (3 - $doneCount)) }}টা খেললেই পুরো দিন @else সাত-আট মিনিটে পুরো দিন @endif</span></h2>
             @if ($startAt && $doneCount < 3)<a href="{{ $startAt[3] }}" class="flex h-12 flex-none items-center rounded-full bg-red px-5 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">{{ $doneCount ? 'পরেরটা খেলুন →' : 'শুরু করুন →' }}</a>@endif
         </div>
-        <ul class="mt-3 grid gap-3">
+        {{-- on a phone the older daily games are compact rows (arcade.css, .hp-arc-old): all eight within a screen and a half --}}
+        <ul class="hp-arc-old mt-3 grid gap-3">
             @foreach ($top as [$key, $name, $line, $href, $max, $open, $tiles])
                 @php
                     $g = $groups[$key] ?? null;
@@ -110,7 +109,7 @@
             @endforeach
         </ul>
         <h2 class="mt-7 font-display text-xl font-extrabold">আরও খেলা <span class="text-base font-bold text-ink2">· যেটা ইচ্ছে</span></h2>
-        <ul class="mt-3 grid gap-3">
+        <ul class="hp-arc-old mt-3 grid gap-3">
             @foreach ($others as [$key, $name, $line, $href, $max, $open, $tiles])
                 @php
                     $g = $groups[$key] ?? null;
@@ -138,6 +137,9 @@
                 </li>
             @endforeach
         </ul>
+        @guest
+            <p class="mt-3 text-lg text-ink2">অ্যাকাউন্ট ছাড়াও সহজ খেলাগুলো খেলা যায়। পয়েন্ট জমাতে, সেরাদের তালিকায় নাম তুলতে আর খেতাব পেতে অ্যাকাউন্ট লাগে (বিনামূল্যে)।</p>
+        @endguest
         {{-- D328: the weekly quiz, then playing with others --}}
         <a href="{{ Url::to('/khela/quiz') }}" class="mt-3 flex min-h-[8rem] sm:min-h-[5.5rem] items-center gap-3 rounded-3xl border-2 border-navy p-3 {{ $quizDone ? 'bg-peach-light' : 'bg-sky-tint shadow-[4px_4px_0_#13212C]' }}">
             <span class="flex flex-none gap-0.5" aria-hidden="true"><span class="flex h-11 w-10 rotate-2 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold">কু</span><span class="flex h-11 w-10 -rotate-3 items-center justify-center rounded-xl border-2 border-navy bg-paper font-serif text-lg font-bold">ইজ</span></span>

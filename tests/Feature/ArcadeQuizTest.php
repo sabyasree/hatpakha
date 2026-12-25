@@ -37,7 +37,7 @@ class ArcadeQuizTest extends TestCase
         foreach (['age-pore' => 'কোনটা আগে ঘটেছিল', 'beshi-na-kom' => 'তিনটে ভুল হলে খেলা শেষ'] as $slug => $text) {
             $g = Arcade::find($slug);
             $this->assertNotNull($g, $slug);
-            $this->assertNull($g['fun'], 'the play-tester sets the mark');
+            $this->assertNull($this->detail($slug)['fun'] ?? null, 'the play-tester sets the mark (in the registry, Arcade::FUN), not the author');
             foreach (['how', 'qa', 'score', 'pool', 'data'] as $key) {
                 $this->assertArrayHasKey($key, $g, $slug.' '.$key);
             }

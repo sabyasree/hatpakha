@@ -101,6 +101,8 @@ class ArcadeController extends Controller
             'stages' => self::stages($g),
             'path' => (int) ($g['path'] ?? 0),   // a পথ made in the browser: how many stages a level
             'dir' => $g['score']['dir'] ?? 'high', 'unit' => $g['score']['unit'] ?? ['পয়েন্ট', 'points'],
+            // how near a lost round must end to be called "close" on the result sheet (the detail file's 'close'; none: never said)
+            'close' => isset($g['close']) && is_numeric($g['close']) ? $g['close'] + 0 : null,
             'league' => array_combine($levels, array_map(fn ($l) => Arcade::leagueMax($g, $l), $levels)),
             'url' => $url, 'hub' => Url::to('/khela/aaj'), 'board' => Url::to('/khela/board'),
             // the first is the shelf's next game; the browser may choose another from the player's own taste (PLAN 3, 6)

@@ -33,7 +33,7 @@ Run `npm run build && node scripts/arcade-size.mjs && php artisan test --filter=
 ```php
 return [
     'ready' => true,            // the page exists; set only after the play-test (below)
-    'fun' => 4,                 // the play-tester's mark 1-5, by someone who did not write the game; never shown
+    'fun' => null,              // the play-tester's mark lives in the registry (`Arcade::FUN`), which stands over this
     'since' => '2026-12-25',    // "নতুন" for 30 days
     'how' => ['…', '…'],        // কীভাবে খেলবেন: real steps, in the page's language
     'levels' => ['sohoj' => 'what is different at this level', 'majhari' => '…', 'kothin' => '…'],
@@ -44,6 +44,7 @@ return [
     'data' => fn (string $day, string $level) => […],   // today's puzzle only (JSON, small)
     'stages' => fn (string $level) => […],              // optional: the পথ, made on the server (60 or more a level)
     'path' => 60,                                       // or: a পথ the JS makes from ctx.rng(), this many stages a level
+    'close' => 10,                                      // optional: a lost round within this of the goal may be called "close" (see finish)
 ];
 ```
 - **Score rule = the server's plausibility check.** A score above `max`, or above `base + per_sec × seconds played`,
@@ -59,11 +60,12 @@ return [
 ```js
 hpArcade.mount('my-game', {
     replay: false,              // optional: hide "আবার খেলুন" (a daily with nothing to practise)
+    variants: true,             // optional: a lost stage of the পথ is dealt differently on a replay (ctx.retry, ctx.rng)
     init(stage, ctx) {          // draw into `stage` (an empty element); called for every new round
         ctx.css(`.mg-board { … }`);              // the game's own styles, once; prefix classes with the game's letters
         stage.append(ctx.el('div', { class: 'mg-board' }, […]));
         // at the player's first move: ctx.start(); as they score: ctx.score(n); at the end: ctx.finish({…})
-        return { redraw() {}, destroy() {} };    // both optional (redraw: the digits switch was used)
+        return { redraw() {}, destroy() {} };    // both optional (redraw: the digits switch was used; or ctx.onDigits)
     },
     short(stage, ctx) {}        // optional: a 45-60 second round for পাঁচমিশালি (mix mode); same ctx; opt in by exporting it
 });
@@ -77,29 +79,39 @@ draws those and never talks to the server.
 |---|---|
 | `slug, lang, kids, kind, level, day, dayLabel, reduced` | what is being played; `reduced` = the player asked for less motion |
 | `mode, stage` | `daily` \| `path` \| `short`; the stage number in the পথ (else 0) |
+| `retry` | how often this stage of the পথ was lost in the last day (0 on a first go). With `variants: true` beside `init`, `ctx.rng()` deals differently each time; a game with server `stages` picks its own variant from `ctx.retry`. Without `variants` the shell gives a replay of a lost stage two stars at most |
 | `data` | today's puzzle for this level (detail file `data`), or the stage's (`stages`) |
 | `shared` | the game's own day data by level (`{ level: data }`), also on a পথ stage, where `data` is the stage's (D496) |
 | `test` | `true` only when a test page set `window.hpArcadeTest` before the shell: hang a debug handle on it (`if (ctx.test) cv.hp = S;`), never unguarded (a test checks) |
 | `rng(seed?)` | seeded chance: `.next()`, `.int(n)`, `.pick(list)`, `.shuffle(list)`. Without a seed: the day's (or the stage's) seed, the same for everyone |
 | `random()` | unseeded chance for an endless run |
 | `t(bn, en)`, `digits(n)` | the page's language; Bengali or Latin digits as the player chose |
+| `plural(n, one, many?)` | a count with its word: `ctx.plural(1, 'point')` → "1 point", `ctx.plural(2, 'point')` → "2 points", `ctx.plural(3, 'try')` → "3 tries"; a Bengali word is left as it is. Never write `n + ' points'` |
+| `onDigits(fn)` | the digits switch was used: `fn(bengali)` is called, draw your numbers again (the same as returning `redraw()`) |
+| `palette` | the logo palette as hex for a canvas: `navy night sky skyLight skyDeep skyTint red redDeep redDark pink peach peachLight peachDeep paper ink2 rule white`. No other colour on a stage |
 | `clusters(word)` | a Bengali word as its letters-with-signs (never split by code point) |
-| `el(tag, attrs, children)`, `css(text)` | DOM helper (`text`, `class`, `onclick`, any attribute); scoped style |
+| `el(tag, attrs, children)`, `css(text)` | DOM helper (`text`, `class`, `onclick`, any attribute); the game's style, **added once per game** (the first call wins: put what differs by level in inline CSS variables, not in a second `ctx.css`) |
 | `on(target, type, fn)`, `keys(map)`, `drag(el, move, end)` | listeners that are removed with the round |
 | `loop(tick)`, `timer(secs, tick, end)`, `later(fn, ms)`, `elapsed()` | frame loop (stops when hidden or finished), countdown, timeout: all cleared with the round |
+| `clock(tick)` | a clock that counts up: `tick(secs)` every second → `{ stop(), secs() }` |
 | `start()`, `score(n)`, `finish(result)` | the round's clock, the score in the bar, the end |
 | `best()`, `played()`, `store.get/set` | best at this level; today's finished daily result here; the game's own small notes |
 | `bag(name, count)` | a shuffled bag for endless games: `const next = ctx.bag('words', 300)` → an index; no item twice until the bag is empty, the last 20 cannot open the new bag |
 | `milestones([50, 100, 250])` | returns `hit(score)`: a short cheer as each mark is passed |
-| `near(text)`, `toast(text, kind)` | a near-miss or a note over the stage. **Only what is true** ("আর ২ পয়েন্ট!" when it is 2) |
-| `announce(text)`, `haptic(ms)`, `sound(name)` | screen-reader line; a buzz; `tap good bad win tick` (off by default, the player's switch) |
+| `near(text)`, `toast(text, kind, where?)` | a near-miss or a note over the stage (`where` `'bottom'`: at the foot, for a game whose top row must stay readable). **Only what is true** ("আর ২ পয়েন্ট!" when it is 2). `ctx.near(2, { within: 5, unit: ['পয়েন্ট', 'point'] })` writes the line itself and says nothing when the number is over `within` |
+| `announce(text)`, `haptic(ms)`, `sound(name)`, `tone(hz, secs)` | screen-reader line; a buzz; `tap good bad win tick`; a note of the game's own pitch (all silent until the player's switch is on) |
 | `adBreak()`, `reward()` | ad hooks. Both resolve `false` today (config off); call `adBreak()` only between rounds |
 
-### `ctx.finish({ score, won, quality, stars, detail, title, text, share })`
+### `ctx.finish({ score, won, quality, stars, detail, title, text, share, miss, close })`
 - `score`: the number for the board. `won`: did they complete it. `quality` 0-1: how well (league points).
 - `stars` 0-3 (optional; default: finished 1, quality ≥ .75 → 2, perfect → 3). Say in `how` what earns each.
 - `title`, `text`: the result sheet's headline and one true line. `share`: a spoiler-free line for the share text.
 - `detail`: small JSON kept with the score (moves, steps). Never the answer.
+- `miss`, `close`: on a lost round, how far from the goal it ended and how near counts as close (`close` may also sit in
+  the detail file). Only then does the sheet say "খুব কাছে গিয়েছিলেন" and "লক্ষ্য থেকে মাত্র N দূরে"; a `title` that
+  claims closeness (কাছে, "so close", "almost"…) without that proof is replaced by the plain "এ বার হল না".
+- The sheet's own lines: a first score says "প্রথম বার খেললেন: এটাই এখন আপনার সেরা" (never "beat your best of 0");
+  counts are singular at one ("1 point"); a children's game says "তোমার".
 
 ### Building blocks (in `resources/css/arcade.css`)
 `.hp-arc-k` (a key/tile, 44px or more; `.is-red`, `.is-soft`, `.is-on`), `.hp-arc-row`, `.hp-arc-msg`, `.hp-arc-big`,
@@ -213,3 +225,33 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 - **Not palette colours**: `#0C161E` (a darker navy behind the canvas of seven reflex games: laphao, belun-phatao,
   it-sajao, okkhor-brishti, dhaker-taal, thik-somoye, saper-khabar). Open, see PROGRESS.
 
+
+## 10. After the play-tests (D497): the phone screen, the digits switch, the gate
+- **Stage first on a phone.** A game page starts with one slim bar (back to the খেলাঘর, the name, the score or the
+  best, ১২৩/123, sound) and one row (level | আজ · পথ ★); the stage begins within 110px of the top at 390 and 360 wide
+  (56px for a game with no levels and no পথ). The site's header steps aside on a phone (a style in the page's head);
+  the phone's bottom bar steps aside while a round is on the screen (`html[data-playing]`, set by the shell's
+  `navAside()`) and returns with the result, on the map of the পথ and when the page is scrolled past the stage. How to
+  play, the board, questions and the next games are under the stage. **A game's own stage must fit under that:**
+  at most 736px tall at 390×844 and 632px at 360×740, controls included (measured for every game in the build report).
+- **The digits switch turns everything at once.** The shell writes its own parts again (the best, the score, the map of
+  the পথ), then turns every digit in the page's text in place (how to play, the board, the result sheet), but for names
+  (`data-arc-keep`) and the stage. On the stage the game draws its own numbers: return `redraw()` from `init`, or call
+  `ctx.onDigits(fn)`; while nobody has moved the round is simply begun again. A number written by hand in a game
+  ("১ থেকে 4") will not follow: always `ctx.digits()`. Other scripts can listen for `hp-arcade:digits` on `document`
+  (`event.detail.bengali`).
+- **A lost stage is not a free three stars.** A stage of the পথ lost in the last day and played again gets two stars at
+  most, and the sheet says why; a game that says `variants: true` gets a different deal instead (`ctx.retry`).
+- **Dark grounds are palette colours.** `.hp-arc-night` (#12304A) and `.hp-arc-deep` (#13212C) for an element,
+  `ctx.palette.night` / `ctx.palette.navy` for a canvas. `ArcadeShellTest` lists the seven files that still paint
+  `#0c161e`; the list may only get shorter.
+- **Small helpers:** `ctx.plural`, `ctx.clock`, `ctx.tone`, `ctx.toast(…, 'bottom')`, `.hp-arc-k.is-tight` (a key 36px
+  wide, only where a row of six would overflow at 320). `hp-arc-pop` and `hp-arc-shake` animate `transform`: do not put
+  them on an element that is itself placed with `transform`. The sheet's number carries `data-score` (the count-up
+  shows a smaller number for a moment). After "আবার খেলুন" or "পরের ধাপ" the stage is scrolled back to the top.
+- **The play-test gate.** The testers' marks are in `Arcade::FUN` (the lead's record; it stands over a detail file's
+  `fun`). `php artisan hatpakha:arcade-status` prints every new game: built, shown, mark, gate (ok / under / no mark),
+  levels, kind, script size, days of content left (`--held`: only the weak or unmarked; `--json`). The switch is
+  `ARCADE_FUN_GATE` in ENV_FILE (`config('arcade.fun_gate')`): `off` (now) shows every built game; `on` keeps back a
+  game marked under `Arcade::FUN_MIN` (no page, no tile, no sitemap line, like a planned game); `strict` also keeps
+  back a game with no mark yet. Turn it on only when the reworked games have their new marks.

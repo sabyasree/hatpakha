@@ -12,52 +12,64 @@
     $hasBoard = Arcade::hasBoard($g);
     $how = array_values(array_filter((array) $g['how']));
     $levelNotes = array_filter($g['levels'] ?? []);
+    $hasPath = ! empty($config['stages']) || ! empty($config['path']);
 @endphp
 <x-layouts.app :seo="$seo">
     @push('head')
         @vite('resources/css/arcade.css')
+        {{-- a phone's first screen belongs to the game: the site's header (and the English menu under it) steps aside; the
+             way back is the bar's arrow, and the bottom bar returns with the result or below the stage --}}
+        <style>@media (max-width: 767px) { header[data-dnav], nav.en-nav[data-en-nav] { display: none; } }</style>
     @endpush
     <div class="hp-arc-page" lang="{{ $lang }}">
-        <nav aria-label="{{ $t('খেলা', 'Games') }}" class="hp-arc-crumb">
-            <a href="{{ Url::to('/khela/aaj') }}"><span aria-hidden="true">←</span> {{ $t('খেলাঘর', 'All games') }}</a>
-            @if ($hasBoard)<a href="{{ Url::to('/khela/board') }}" class="hp-arc-crumb-2">{{ $t('সেরাদের মঞ্চ', 'Champions') }}</a>@endif
-        </nav>
-        <header class="hp-arc-head">
-            @include('arcade.tile', ['g' => $g])
-            <div>
-                <h1>{{ $name }}</h1>
-                <p>{{ Arcade::pitch($g) }}</p>
-            </div>
-        </header>
-
+        {{-- Stage first on a phone (the owner's mockup): one slim bar (back, the game's name, the score or the best, digits,
+             sound), one row for the level and the mode, then the stage, all inside the first 110px. The site's header
+             steps aside on a phone (the style in the head); the bottom bar steps aside while a round is on the screen
+             (the shell) and comes back with the result or when the page is scrolled past the stage. --}}
         <section id="hp-arcade" class="hp-arc" data-arcade="{{ json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}" aria-label="{{ $name }}">
-            @if (count($levels) > 1)
-                <div class="hp-arc-levels" role="group" aria-label="{{ $t('কতটা কঠিন', 'Level') }}" data-arc-levels>
-                    @foreach ($levels as $l)
-                        <button type="button" data-level="{{ $l }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ Arcade::LEVELS[$l][$en ? 1 : 0] }}</button>
-                    @endforeach
+            <div class="hp-arc-top" data-arc-bar>
+                <a class="hp-arc-back" href="{{ Url::to('/khela/aaj') }}" aria-label="{{ $t('খেলাঘর: সব খেলা', 'All games') }}">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                    <span>{{ $t('খেলাঘর', 'All games') }}</span>
+                </a>
+                <div class="hp-arc-top-n">
+                    <h1 data-arc-keep>{{ $name }}</h1>
+                    <p class="hp-arc-pitch">{{ Arcade::pitch($g) }}</p>
                 </div>
-            @endif
-            @if (! empty($config['stages']) || ! empty($config['path']))
-                {{-- PLAN 3: a game with a পথ: today's puzzle (or the run) | the path of stages with stars --}}
-                <div class="hp-arc-levels hp-arc-modes" role="group" aria-label="{{ $t('কী খেলবেন', 'What to play') }}" data-arc-modes>
-                    <button type="button" data-mode="daily" aria-pressed="true">{{ $g['kind'] === 'daily' ? $t('আজকের ধাঁধা', "Today's puzzle") : $t('খেলা', 'Play') }}</button>
-                    <button type="button" data-mode="path" aria-pressed="false">{{ $t('পথ ★', 'The path ★') }}</button>
-                </div>
-            @endif
-            <div class="hp-arc-bar" data-arc-bar>
                 <span class="hp-arc-score" data-arc-score aria-hidden="true"></span>
+                <span class="hp-arc-topbest" data-arc-best hidden></span>
                 <span class="hp-arc-tools">
                     @if ($g['lang'] === 'both')<button type="button" data-arc-digits aria-pressed="false" title="{{ $t('ইংরেজি সংখ্যা', 'Bengali digits') }}">{{ $t('123', '১২৩') }}</button>@endif
                     <button type="button" data-arc-sound aria-pressed="false" aria-label="{{ $t('শব্দ', 'Sound') }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="hp-arc-snd-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="hp-arc-snd-off" d="m17 9 5 6m0-6-5 6"/></svg></button>
                 </span>
             </div>
+            @if (count($levels) > 1 || $hasPath)
+                <div class="hp-arc-ctl">
+                    @if (count($levels) > 1)
+                        <div class="hp-arc-levels" role="group" aria-label="{{ $t('কতটা কঠিন', 'Level') }}" data-arc-levels>
+                            @foreach ($levels as $l)
+                                <button type="button" data-level="{{ $l }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ Arcade::LEVELS[$l][$en ? 1 : 0] }}</button>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if ($hasPath)
+                        {{-- PLAN 3: a game with a পথ: today's puzzle (or the run) | the path of stages with stars. A short word on a phone. --}}
+                        <div class="hp-arc-levels hp-arc-modes" role="group" aria-label="{{ $t('কী খেলবেন', 'What to play') }}" data-arc-modes>
+                            @if ($g['kind'] === 'daily')
+                                <button type="button" data-mode="daily" aria-pressed="true" aria-label="{{ $t('আজকের ধাঁধা', "Today's puzzle") }}"><span class="hp-arc-wide">{{ $t('আজকের ধাঁধা', "Today's puzzle") }}</span><span class="hp-arc-slim" aria-hidden="true">{{ $t('আজ', 'Today') }}</span></button>
+                            @else
+                                <button type="button" data-mode="daily" aria-pressed="true">{{ $t('খেলা', 'Play') }}</button>
+                            @endif
+                            <button type="button" data-mode="path" aria-pressed="false" aria-label="{{ $t('পথ: ধাপে ধাপে', 'The path of stages') }}"><span class="hp-arc-wide">{{ $t('পথ ★', 'The path ★') }}</span><span class="hp-arc-slim" aria-hidden="true">{{ $t('পথ ★', 'Path ★') }}</span></button>
+                        </div>
+                    @endif
+                </div>
+            @endif
             <div class="hp-arc-stage" data-arc-stage>
                 <div class="hp-arc-start" data-arc-startcard>
                     <p class="hp-arc-start-how">{{ $how[0] ?? Arcade::pitch($g) }}</p>
                     <p class="hp-arc-challenge" data-arc-challenge hidden></p>
                     <button type="button" class="hp-arc-go" data-arc-start disabled>{{ $t('খেলুন', 'Play') }}</button>
-                    <p class="hp-arc-start-best" data-arc-best hidden></p>
                 </div>
             </div>
             <div class="hp-arc-sheet" data-arc-sheet hidden tabindex="-1"></div>
@@ -77,16 +89,9 @@
             <div data-arc-ad hidden><x-ad-slot spot="games" :height="250" :lang="$lang" /></div>
         @endif
 
-        @if ($hasBoard)
-            <section class="hp-arc-sec" aria-labelledby="hp-arc-board-h">
-                <h2 id="hp-arc-board-h">{{ $t('এ সপ্তাহের সেরা', 'This week\'s best') }} <span>· {{ $name }}</span></h2>
-                <div data-arc-board>@include('arcade.board-rows', ['board' => $board, 'g' => $g, 'lang' => $lang])</div>
-                <p class="hp-arc-note">{{ $t('তালিকা প্রতি রবিবার নতুন করে শুরু হয়।', 'The board starts afresh every Sunday.') }} @guest {{ $t('নাম তুলতে সাইন ইন করুন (বিনামূল্যে); না করলেও খেলা যায়, সেরা স্কোর এই ফোনেই থাকে।', 'Sign in (free) to put your name on it; without an account your best stays on this phone.') }} <a href="{{ Url::to('/login') }}?next={{ rawurlencode('/khela/'.$g['slug'].'/') }}">{{ $t('সাইন ইন', 'Sign in') }}</a>@endguest</p>
-            </section>
-        @endif
-
         <section class="hp-arc-sec" aria-labelledby="hp-arc-how-h">
             <h2 id="hp-arc-how-h">{{ $t('কীভাবে খেলবেন', 'How to play') }}</h2>
+            <p class="hp-arc-pitch-b">{{ Arcade::pitch($g) }}</p>
             <ol class="hp-arc-how">
                 @foreach ($how as $step)
                     <li>{{ $step }}</li>
@@ -100,6 +105,15 @@
                 </dl>
             @endif
         </section>
+
+        @if ($hasBoard)
+            <section class="hp-arc-sec" aria-labelledby="hp-arc-board-h">
+                <h2 id="hp-arc-board-h">{{ $t('এ সপ্তাহের সেরা', 'This week\'s best') }} <span data-arc-keep>· {{ $name }}</span></h2>
+                <div data-arc-board>@include('arcade.board-rows', ['board' => $board, 'g' => $g, 'lang' => $lang])</div>
+                <p class="hp-arc-note">{{ $t('তালিকা প্রতি রবিবার নতুন করে শুরু হয়।', 'The board starts afresh every Sunday.') }} @guest {{ $t('নাম তুলতে সাইন ইন করুন (বিনামূল্যে); না করলেও খেলা যায়, সেরা স্কোর এই ফোনেই থাকে।', 'Sign in (free) to put your name on it; without an account your best stays on this phone.') }} <a href="{{ Url::to('/login') }}?next={{ rawurlencode('/khela/'.$g['slug'].'/') }}">{{ $t('সাইন ইন', 'Sign in') }}</a>@endguest</p>
+                <p class="hp-arc-all"><a href="{{ Url::to('/khela/board') }}">{{ $t('সেরাদের মঞ্চ: সব খেলার সেরারা', 'Champions: the best of every game') }} →</a></p>
+            </section>
+        @endif
 
         @if ($qa)
             <section class="hp-arc-sec" aria-labelledby="hp-arc-qa-h">
@@ -115,7 +129,7 @@
         @if ($next)
             <section class="hp-arc-sec" aria-labelledby="hp-arc-next-h">
                 <h2 id="hp-arc-next-h">{{ $t('এবার এটা খেলুন', 'Play this next') }}</h2>
-                <div class="hp-arc-grid">
+                <div class="hp-arc-grid" data-arc-keep>
                     @foreach ($next as $o)
                         @include('arcade.card', ['g' => $o, 'lang' => $lang])
                     @endforeach

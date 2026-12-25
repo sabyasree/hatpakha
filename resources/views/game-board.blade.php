@@ -65,7 +65,7 @@
         </p>
     </div>
     <div class="mx-auto grid max-w-[1040px] gap-x-10 px-5 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
-    <section class="pb-12 pt-2" data-board>
+    <section class="min-w-0 pb-12 pt-2" data-board>
         <h2 id="talika" class="mt-4 scroll-mt-24 font-display text-2xl font-extrabold leading-tight">সেরাদের তালিকা <span class="block text-base font-bold text-ink2">সব খেলা মিলিয়ে: রোজ ৩০০ পয়েন্টের লিগ</span></h2>
 
         @if ($hall['year'])
@@ -199,7 +199,7 @@
         </div>
 
     </section>
-    <div class="pb-12 lg:pt-2" data-stage-side>
+    <div class="min-w-0 pb-12 lg:pt-2" data-stage-side>
         @include('arcade.stage-games')
         @include('arcade.stage-past')
         {{-- one ad, under the lists (nothing to tap beside it) --}}

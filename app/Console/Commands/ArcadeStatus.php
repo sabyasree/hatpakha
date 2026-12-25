@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Support\Arcade;
+use App\Support\ArcadeDeal;
+use Illuminate\Console\Command;
+
+/**
+ * The খেলাঘর's release gate on one screen, for the lead: every new game with whether it is built and shown, the
+ * play-tester's mark (Arcade::FUN, "ready only at 4 or more"), its levels and kind, the size of its script as the
+ * browser gets it, and for a daily game dealt from a list how many days of content are left. Changes nothing.
+ *
+ *   php artisan hatpakha:arcade-status            every new game
+ *   php artisan hatpakha:arcade-status --held     only what the gate keeps (or would keep) back
+ *   php artisan hatpakha:arcade-status --json     the same as JSON
+ */
+class ArcadeStatus extends Command
+{
+    protected $signature = 'hatpakha:arcade-status {--held : Only the games under the play-test mark or without one} {--json : Print JSON}';
+
+    protected $description = 'The arcade games one by one: ready, play-test mark, levels, kind, script size, days of content left';
+
+    public function handle(): int
+    {
+        $rows = self::rows();
+        if ($this->option('held')) {
+            $rows = array_values(array_filter($rows, fn ($r) => $r['built'] && ($r['fun'] === null || $r['fun'] < Arcade::FUN_MIN)));
+        }
+        if ($this->option('json')) {
+            $this->line(json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+
+            return self::SUCCESS;
+        }
+        $this->table(['game', 'shelf', 'kind', 'levels', 'built', 'shown', 'fun', 'gate', 'script gz', 'days left'], array_map(fn ($r) => [
+            $r['slug'], $r['group'], $r['kind'], $r['levels'], $r['built'] ? 'yes' : '-', $r['ready'] ? 'yes' : '-', $r['fun'] ?? '?', $r['gate'],
+            $r['kb'] === null ? '-' : number_format($r['kb'], 2).' KB', $r['days'] === null ? '-' : $r['days'],
+        ], $rows));
+
+        $all = self::rows();
+        $built = array_filter($all, fn ($r) => $r['built']);
+        $under = array_filter($built, fn ($r) => $r['fun'] !== null && $r['fun'] < Arcade::FUN_MIN);
+        $unmarked = array_filter($built, fn ($r) => $r['fun'] === null);
+        $gate = config('arcade.fun_gate');
+        $this->line(sprintf('%d planned new games, %d built, %d shown now. Gate (ARCADE_FUN_GATE): %s.', count($all), count($built),
+            count(array_filter($all, fn ($r) => $r['ready'])), $gate === 'strict' ? 'strict' : ($gate ? 'on' : 'off')));
+        $this->line(sprintf('Marked %d or more: %d. Under %d (kept back when the gate is on): %d%s', Arcade::FUN_MIN,
+            count($built) - count($under) - count($unmarked), Arcade::FUN_MIN, count($under), $under ? ': '.implode(', ', array_column($under, 'slug')).'.' : '.'));
+        $this->line(sprintf('No mark yet (kept back only when the gate is strict): %d%s', count($unmarked), $unmarked ? ': '.implode(', ', array_column($unmarked, 'slug')).'.' : '.'));
+        $low = array_filter($all, fn ($r) => $r['days'] !== null && $r['days'] < ArcadeDeal::WARN_DAYS);
+        if ($low) {
+            $this->warn('Under '.ArcadeDeal::WARN_DAYS.' days of content left: '.implode(', ', array_map(fn ($r) => $r['slug'].' ('.$r['days'].')', $low)).'.');
+        }
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * One row a new game. `gate`: ok | under | no mark; `kb`: the built script, gzipped (null before `npm run build`);
+     * `days`: the fewest days of dealt content left over the game's levels (null: not a daily game dealt from a list).
+     *
+     * @return list<array{slug:string,group:string,kind:string,levels:string,built:bool,ready:bool,fun:?int,gate:string,kb:?float,days:?int}>
+     */
+    public static function rows(): array
+    {
+        $manifest = is_file($file = public_path('build/manifest.json')) ? (array) json_decode((string) file_get_contents($file), true) : [];
+        $rows = [];
+        foreach (Arcade::all() as $slug => $g) {
+            if ($g['classic']) {
+                continue;
+            }
+            $built = (bool) ($g['built'] ?? $g['ready']);
+            $levels = $built ? Arcade::levels($g) : [];
+            $chunk = $manifest['resources/js/arcade/games/'.$slug.'.js']['file'] ?? null;
+            $kb = $chunk && is_file(public_path('build/'.$chunk)) ? strlen((string) gzencode((string) file_get_contents(public_path('build/'.$chunk)), 9)) / 1024 : null;
+            $days = null;
+            if ($built && $g['kind'] === 'daily' && is_callable($g['pool'] ?? null)) {
+                foreach ($levels as $level) {
+                    $pool = rescue(fn () => ($g['pool'])($level), null, false);
+                    if (is_numeric($pool)) {
+                        $left = rescue(fn () => ArcadeDeal::daysLeft($slug, $level, (int) $pool, max(1, (int) ($g['per_day'] ?? 1))), null, false);
+                        $days = $left === null ? $days : ($days === null ? $left : min($days, $left));
+                    }
+                }
+            }
+            $rows[] = ['slug' => $slug, 'group' => $g['group'], 'kind' => $g['kind'], 'levels' => implode(' ', array_map(fn ($l) => Arcade::LEVELS[$l][2] ?? '-', $levels)) ?: '-',
+                'built' => $built, 'ready' => (bool) $g['ready'], 'fun' => $g['fun'],
+                'gate' => $g['fun'] === null ? 'no mark' : ($g['fun'] >= Arcade::FUN_MIN ? 'ok' : 'under'), 'kb' => $kb, 'days' => $days];
+        }
+
+        return $rows;
+    }
+}
