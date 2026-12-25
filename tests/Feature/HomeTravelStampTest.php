@@ -22,9 +22,10 @@ class HomeTravelStampTest extends TestCase
 
         $html = $this->get('/')->assertOk()->assertDontSee('ভ্রমণের ডাকটিকিট')
             ->assertSee('ছোট্ট ছোট্ট পায়ে চত্তিশগড়')->assertSee('ছবি ছাড়া ভ্রমণ')->getContent();
-        $tiles = substr($html, strpos($html, 'id="choose-h"'));
-        $tiles = substr($tiles, 0, strpos($tiles, '</section>'));
-        $this->assertStringContainsString($travel->url(), $tiles);
-        $this->assertStringContainsString('media/covers/2026/11/abcdefabcdefabcdefabcdef.jpg', $tiles, 'The newest travel cover is the tile\'s picture');
+        // D487: the "কী পড়বেন আজ?" tiles are gone; the newest piece, with its cover, is the first card of "আজ হাতপাখায়"
+        $card = substr($html, strpos($html, 'data-today-card="piece"'), 2500);
+        $card = substr($card, 0, strpos($card, '</a>'));
+        $this->assertStringContainsString('ছোট্ট ছোট্ট পায়ে চত্তিশগড়', $card);
+        $this->assertStringContainsString('media/covers/2026/11/abcdefabcdefabcdefabcdef.jpg', $card, 'The newest travel piece shows its cover');
     }
 }

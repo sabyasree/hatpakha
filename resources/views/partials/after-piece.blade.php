@@ -80,6 +80,9 @@
 {{-- 4a. Today's riddle, one compact card (D450) --}}
 @include('partials.piece-riddle')
 
+{{-- 4a2. D487: a few links into the other doors ("এ নিয়ে আরও", "আপনিও লিখুন"); the games are not linked again where the riddle card is --}}
+@include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forPiece($post, ! $kids && ($post->language ?? 'bn') === 'bn' && filled(rescue(fn () => \App\Support\WordGame::riddle()['words'][0]['clue'] ?? null, null, false)))])
+
 {{-- 4b. The first ad (owner, 2026-12-02, D371: never between "পড়ে কেমন লাগল?" and the next piece to read): after the writer,
      "পরের লেখা" and the topic pages, before the comments; a rule and clear space above it. A children's piece keeps its one ad here. --}}
 <div class="mt-10 border-t border-rule pt-2" data-md-skip><x-ad-slot :spot="$kids ? 'article_2' : 'article'" :height="250" /></div>

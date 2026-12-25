@@ -2,6 +2,8 @@ import './desk-nav';
 import './en-nav';   // the English pages' menu and footer (does nothing on any other page)
 import './read-desktop';
 import './print-guard';   // D468: nothing Google adds to a page is ever printed
+import './home-banner';   // D487: the home page's banner (does nothing on any other page)
+import './ad-collapse';   // D487: an ad place that got no ad closes up
 // D485: an English page (the layout's <html lang="en">) gets its few script-written words and its numbers in English.
 const hpEn = /^en/i.test(document.documentElement.lang || '');
 // Read counter (D54): one beacon per page view, after the page has been visible for 5 seconds.

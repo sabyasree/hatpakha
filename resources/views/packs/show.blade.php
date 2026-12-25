@@ -139,6 +139,7 @@
         </ul>
         @include('printables.partials.more-for', ['mfKind' => 'pack', 'mfSlug' => $slug])
         <a href="{{ $A::url() }}" class="tl-all">See all activity packs →</a>
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forEnglish('pack', $slug)])   {{-- D487 --}}
         @include('printables.partials.about')
     </article>
 </x-layouts.app>

@@ -67,6 +67,7 @@
 
         @include('printables.partials.more-for', ['mfKind' => 'coloring', 'mfSlug' => $category])
         <p class="cl-back"><a href="{{ $C::url($category) }}" class="tl-all">All {{ $c['title'] }} →</a> <a href="{{ $C::url() }}" class="tl-all">All coloring pages →</a></p>
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forEnglish('coloring', $category)])   {{-- D487 --}}
         @include('printables.partials.about')
     </article>
 </x-layouts.app>

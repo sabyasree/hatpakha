@@ -37,4 +37,33 @@ final class Bn
             ? $d->format('j F Y')
             : self::num($d->format('j')).' '.self::MONTHS[(int) $d->format('n') - 1].' '.self::num($d->format('Y'));
     }
+
+    /**
+     * D487: a count as people say it, rounded down, for a sentence such as "দেড় হাজারের বেশি গল্প-কবিতা": below 100 the
+     * number itself ("১৬টি"), then whole hundreds ("৩০০-র বেশি"), then half thousands in words up to ten thousand,
+     * then whole thousands in digits. Always computed from the live count, never written by hand.
+     */
+    public static function moreThan(int $n): string
+    {
+        if ($n < 100) {
+            return self::num((string) max(0, $n)).'টি';
+        }
+        if ($n < 1000) {
+            return self::num((string) (intdiv($n, 100) * 100)).'-র বেশি';
+        }
+        if ($n >= 10000) {
+            return self::num(intdiv($n, 1000) * 1000).'-এর বেশি';
+        }
+        $whole = [1 => 'এক', 2 => 'দু', 3 => 'তিন', 4 => 'চার', 5 => 'পাঁচ', 6 => 'ছয়', 7 => 'সাত', 8 => 'আট', 9 => 'নয়'];
+        $t = intdiv($n, 1000);
+        $half = ($n % 1000) >= 500;
+        $words = match (true) {
+            ! $half => $whole[$t].' হাজারের',
+            $t === 1 => 'দেড় হাজারের',
+            $t === 2 => 'আড়াই হাজারের',
+            default => 'সাড়ে '.$whole[$t].' হাজারের',
+        };
+
+        return $words.' বেশি';
+    }
 }

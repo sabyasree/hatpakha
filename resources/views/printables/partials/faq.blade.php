@@ -6,4 +6,6 @@
 
 <x-tool.related heading="More free printables" :all="\App\Support\Printables::url()" all-label="See all free printables →"
     :items="collect(array_slice(\App\Support\Printables::others($slug), 0, 4, true))->map(fn ($t, $s) => ['slug' => $s, 'href' => \App\Support\Printables::link($s), 'name' => $t['name'], 'what' => $t['what']])->values()->all()" />
+{{-- D487: "More for you": learning Bengali, the book puzzle, the English writing, the Bengali twin where there is one --}}
+@include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forEnglish('printable', $slug ?? null)])
 @include('printables.partials.about')

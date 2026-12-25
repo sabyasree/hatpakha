@@ -89,6 +89,7 @@
             </ul>
             <a href="{{ $K::url() }}" class="tl-all">All free printables for kids →</a>
         </nav>
+        @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forEnglish('kids')])   {{-- D487 --}}
         @include('printables.partials.about')
     </article>
 </x-layouts.app>
