@@ -95,7 +95,7 @@ final class Arcade
     private const NEW = [
         // শব্দের খেলা
         'elomelo' => ['এলোমেলো', 'Jumble Rush', 'word', 'bn', 'endless', 'free', false, 'এলোমেলো অক্ষর সাজিয়ে শব্দ, ঘড়ির সঙ্গে পাল্লা', 'Unscramble Bengali words against the clock', 'pink', 'এ', 2],
-        'shobdo-chhok' => ['শব্দ-ছক', 'Word Grid', 'word', 'bn', 'daily', 'free', false, 'ছ\'বারে লুকোনো শব্দটা ধরুন', 'Find the hidden Bengali word in six tries', 'sky', 'ছ', 3],
+        'shobdo-chhok' => ['শব্দ-ছক', 'Word Grid', 'word', 'bn', 'daily', 'free', false, 'ছকের অক্ষরে আঙুল টেনে লুকোনো শব্দ খুঁজুন', 'Drag through the grid of letters to find the hidden words', 'sky', 'ছ', 3],
         'char-ghor' => ['চার-ঘর', 'Four Rooms', 'word', 'bn', 'daily', 'member', false, 'শব্দগুলোকে মিল খুঁজে দলে ভাগ করুন', 'Sort the words into their hidden groups', 'navy', '৪', 4],
         'pakha-shobdo' => ['পাখা-শব্দ', 'Fan Words', 'word', 'bn', 'daily', 'free', false, 'পাখার অক্ষরগুলো দিয়ে যত শব্দ পারেন', 'Make words from the Bengali letters on a fan', 'red', 'পা', 4],
         'banan-dour' => ['বানান দৌড়', 'Spelling Sprint', 'word', 'bn', 'endless', 'free', false, 'ঠিক না ভুল? ষাট সেকেন্ডে যত বানান', 'Right or wrong spelling, as many as you can in a minute', 'gold', 'বা', 1],
@@ -108,7 +108,7 @@ final class Arcade
         'chhondo-melao' => ['ছন্দ মেলাও', 'Find the Rhyme', 'word', 'bn', 'endless', 'member', false, 'কোন শব্দটা ছন্দে মেলে?', 'Which word rhymes?', 'pink', 'ছ', 2],
         'bakyo-sajao' => ['বাক্য সাজাও', 'Sentence Order', 'word', 'bn', 'endless', 'free', false, 'এলোমেলো শব্দ সাজিয়ে বাক্য গড়ুন', 'Put the words in order to make the sentence', 'sky', 'বা', 2],
         'ek-okkhor-bodol' => ['এক অক্ষর বদল', 'One Letter Change', 'word', 'bn', 'endless', 'member', false, 'একটা অক্ষর বদলে নতুন শব্দ বানান', 'Change one letter to make a new word', 'peach', '১', 2],
-        'banan-goyenda' => ['বানান-গোয়েন্দা', 'Spelling Detective', 'word', 'bn', 'daily', 'free', false, 'বাক্যের ভুল বানানটা ধরুন', 'Find the misspelt word in the line', 'red', 'গো', 2],
+        'banan-goyenda' => ['বানান-গোয়েন্দা', 'Spelling Detective', 'word', 'bn', 'daily', 'free', false, 'সারির ভুল বানানটা ধরুন', 'Find the one misspelt word in the row', 'red', 'গো', 2],
         // English
         'five-tries' => ['পাঁচ চেষ্টা', 'Five Tries', 'english', 'en', 'daily', 'free', false, 'পাঁচ বারে ইংরেজি শব্দটা ধরুন', 'Find the hidden English word in five tries', 'sky', '5', 3],
         'letter-fan' => ['লেটার ফ্যান', 'Letter Fan', 'english', 'en', 'daily', 'free', false, 'পাখার সাত অক্ষরে ইংরেজি শব্দ', 'Make words from seven letters on a fan', 'red', 'Aa', 4],
@@ -166,7 +166,7 @@ final class Arcade
         'aam-kuro' => ['আম কুড়োও', 'Mango Catch', 'reflex', 'both', 'endless', 'free', false, 'ঝুড়ি সরিয়ে পড়ন্ত আম ধরুন', 'Move the basket and catch the falling mangoes', 'gold', 'আম', 2],
         'ghuri-orao' => ['ঘুড়ি ওড়াও', 'Fly the Kite', 'reflex', 'both', 'endless', 'free', false, 'হাওয়া বুঝে ঘুড়ি বাঁচিয়ে ওড়ান', 'Ride the wind and keep the kite flying', 'sky', '◆', 2],
         'saper-khabar' => ['সাপের খাবার', 'Snake Supper', 'reflex', 'both', 'endless', 'free', false, 'খেয়ে খেয়ে সাপ লম্বা হয়, দেয়াল বাঁচিয়ে', 'Eat, grow and keep off the walls', 'navy', 'ऽ', 2],
-        'it-sajao' => ['ইট সাজাও', 'Stack the Bricks', 'reflex', 'both', 'endless', 'member', false, 'ঠিক সময়ে ছেড়ে ইট সাজান', 'Drop each brick at the right moment', 'red', '▬', 2],
+        'it-sajao' => ['ইট সাজাও', 'Brick Letters', 'reflex', 'both', 'endless', 'member', false, 'ব্যাটে বল ফিরিয়ে অক্ষরের ইট ভাঙুন', 'Bat the ball back and break the brick letters', 'red', '▬', 2],
         'okkhor-brishti' => ['অক্ষর বৃষ্টি', 'Letter Rain', 'reflex', 'bn', 'endless', 'free', false, 'যে অক্ষর ডাকা হল, সেটাই ধরুন', 'Tap the letter that is called as letters fall', 'blue', 'অ', 2],
         'belun-phatao' => ['বেলুন ফাটাও', 'Pop the Balloons', 'reflex', 'both', 'endless', 'free', false, 'শুধু ঠিক বেলুনগুলো ফাটান', 'Pop only the right ones', 'pink', '○', 2],
         'laphao' => ['লাফাও', 'Jump', 'reflex', 'both', 'endless', 'free', false, 'এক টোকায় লাফ: বাধা পেরিয়ে চলুন', 'One tap to jump: keep clear of what is in the way', 'gold', '⤴', 2],
@@ -174,7 +174,7 @@ final class Arcade
         'thik-somoye' => ['ঠিক সময়ে', 'Right on Time', 'reflex', 'both', 'endless', 'free', false, 'কাঁটাটা ঠিক দাগে থামান', 'Stop the pointer on the mark', 'navy', '◔', 1],
         'nouka-bao' => ['নৌকা বাও', 'Row the Boat', 'reflex', 'both', 'endless', 'free', false, 'দুই পাড় বাঁচিয়ে নৌকা বেয়ে চলুন', 'Steer the boat between the banks', 'sky', '⛵', 2],
         // ছোটদের: no ads, no boards, no reminders, no sign-in prompt
-        'borno-cheno' => ['বর্ণ চেনো', 'Know the Letters', 'kids', 'bn', 'endless', 'free', true, 'কোনটা ক? ঠিক বর্ণে টোকা দাও', 'Tap the Bengali letter that is named', 'pink', 'ক', 2],
+        'borno-cheno' => ['বর্ণ চেনো', 'Know the Letters', 'kids', 'bn', 'endless', 'free', true, 'কোনটা ক? ঠিক বর্ণে টোকা দাও', 'Find the Bengali letter that is shown', 'pink', 'ক', 2],
         'chhobi-shobdo' => ['ছবি–শব্দ', 'Picture and Word', 'kids', 'bn', 'endless', 'free', true, 'ছবির সঙ্গে ঠিক শব্দ মেলাও', 'Match the picture to its word', 'gold', 'ছ', 2],
         'gunte-shikhi' => ['গুনতে শিখি', 'Learn to Count', 'kids', 'both', 'endless', 'free', true, 'ক\'টা আছে? গুনে সংখ্যায় টোকা দাও', 'Count the things and tap the number', 'sky', '১২৩', 2],
         'ki-diye-shuru' => ['কী দিয়ে শুরু', 'Starts With', 'kids', 'bn', 'endless', 'free', true, 'ছবির নামটা কোন বর্ণ দিয়ে শুরু?', 'Which letter does the picture\'s name begin with?', 'peach', 'অ', 2],
@@ -183,9 +183,9 @@ final class Arcade
         'chhaya-melao' => ['ছায়া মেলাও', 'Match the Shadow', 'kids', 'both', 'endless', 'free', true, 'কোন ছায়াটা কার?', 'Which shadow belongs to which thing?', 'navy', '◖', 2],
         'bindu-joro' => ['বিন্দু জোড়ো', 'Join the Dots', 'kids', 'both', 'endless', 'free', true, 'সংখ্যা ধরে বিন্দু জুড়ে ছবি আঁকো', 'Join the numbered dots to draw the picture', 'gold', '∴', 3],
         // দু'জনে: one phone, two players, or against the computer
-        'katakuti' => ['কাটাকুটি', 'Noughts and Crosses', 'duo', 'both', 'versus', 'free', false, 'তিনটে এক সারিতে, দু\'জনে বা কম্পিউটারের সঙ্গে', 'Three in a row, with a friend or the computer', 'sky', '✕', 1],
+        'katakuti' => ['কাটাকুটি', 'Noughts and Crosses', 'duo', 'both', 'versus', 'free', false, 'নিজের চিহ্ন এক সারিতে, দু\'জনে বা কম্পিউটারের সঙ্গে', 'Get your marks in a row, with a friend or the computer', 'sky', '✕', 1],
         'ghor-dokhol' => ['ঘর দখল', 'Dots and Boxes', 'duo', 'both', 'versus', 'free', false, 'দাগ টেনে ঘর বন্ধ করুন, ঘর আপনার', 'Draw a line, close a box, keep it', 'peach', '⊡', 4],
-        'ke-age' => ['কে আগে', 'Who\'s First', 'duo', 'both', 'versus', 'free', false, 'ইশারা এলেই টিপুন: কার হাত চালু?', 'Tap the moment the signal comes: who is quicker?', 'red', '!', 1],
+        'ke-age' => ['কে আগে', 'Who\'s First', 'duo', 'both', 'versus', 'free', false, '১, ২ বা ৩ যোগ করে লক্ষ্যে পৌঁছন: কে আগে?', 'Add 1, 2 or 3: who reaches the target first?', 'red', '+৩', 1],
         'char-sari' => ['চার সারি', 'Four in a Row', 'duo', 'both', 'versus', 'member', false, 'ঘুঁটি ফেলে চারটে এক সারিতে', 'Drop discs to get four in a row', 'navy', '●', 3],
         'baghbondi' => ['বাঘবন্দি', 'Tigers and Goats', 'duo', 'both', 'versus', 'member', false, 'বাংলার পুরোনো ছকের খেলা: বাঘ না ছাগল?', 'Bengal\'s old board game: tigers against goats', 'gold', 'বাঘ', 6],
         'sholo-guti' => ['ষোলো গুটি', 'Sixteen Pieces', 'duo', 'both', 'versus', 'member', false, 'বাংলার পুরোনো গুটি-কাটার খেলা', 'Bengal\'s old capture game on a lined board', 'peach', '১৬', 6],

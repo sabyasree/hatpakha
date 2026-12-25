@@ -1,4 +1,4 @@
-/* D494: ইট সাজাও (Stack the Bricks). A bat, a ball and a wall of bricks laid out as a Bengali letter: ই, then ট, then
+/* D494: ইট সাজাও (Brick Letters). A bat, a ball and a wall of bricks laid out as a Bengali letter: ই, then ট, then
    more. Clear the letter and the next one is laid. Three balls; endless. One canvas, shapes only, logo palette only.
    Each wall is drawn from the letter itself (the letter is painted small and every covered square becomes a brick),
    so the layouts are the alphabet's own. The curve is fixed and the same for everyone (said on the page): the ball
