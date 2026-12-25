@@ -79,7 +79,7 @@ hpArcade.mount('nouka-bao', (() => {
             if (S.clock > 90) kinds.push('boat', 'boat');
             if (S.clock > 120) kinds.push('flow', 'flow');
             const kind = kinds[Math.floor(rnd() * kinds.length)];
-            const o = { kind, d, x: c + (rnd() * 2 - 1) * (hw - 26), near: 99, vx: kind === 'log' ? (rnd() < .5 ? -34 : 34) : 0, vd: kind === 'boat' ? -110 : 0, r: { weed: 14, lotus: 16, log: 9, whirl: 12, boat: 10, flow: 0 }[kind], w: kind === 'log' ? 24 : 0, push: rnd() < .5 ? -1 : 1 };
+            const o = { kind, d, x: c + (rnd() * 2 - 1) * (hw - 26), near: 99, vx: kind === 'log' ? (rnd() < .5 ? -26 : 26) : 0, vd: kind === 'boat' ? -110 : 0, r: { weed: 14, lotus: 16, log: 9, whirl: 12, boat: 10, flow: 0 }[kind], w: kind === 'log' ? 24 : 0, push: rnd() < .5 ? -1 : 1 };
             if (kind === 'whirl') o.x = c + (rnd() < .5 ? -1 : 1) * (hw - 40) * rnd();
             S.items.push(o);
             nextAt = Math.max(120, 230 - S.clock * .7) * (.8 + rnd() * .5) + (kind === 'whirl' || kind === 'flow' ? 90 : 0);
@@ -207,7 +207,7 @@ hpArcade.mount('nouka-bao', (() => {
             draw();
         });
         ctx.score(0); draw();
-        return {};
+        return { redraw: () => { ctx.score(S.score); draw(); } };   // the digits switch: the bar and the picture in the other digits
     };
     return { init: play(0), short: play(50) };
 })());

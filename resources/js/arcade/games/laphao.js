@@ -205,7 +205,7 @@ hpArcade.mount('laphao', (() => {
             draw();
         });
         ctx.score(0); draw();
-        return {};
+        return { redraw: () => { ctx.score(S.score); draw(); } };   // the digits switch: the bar and the picture in the other digits
     };
     return { init: play(0), short: play(50) };
 })());
