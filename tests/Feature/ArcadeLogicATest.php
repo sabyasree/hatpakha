@@ -260,6 +260,41 @@ class ArcadeLogicATest extends TestCase
         $this->assertSame(2, $answers([[1], [1]], [[1], [1]]));
     }
 
+    public function test_one_stroke_boards_always_have_a_way_through(): void
+    {
+        $d = Arcade::detail('ek-tane');
+        $check = function (array $p, array $path, string $what): void {
+            $open = array_values(array_diff(range(0, $p['w'] * $p['h'] - 1), $p['walls']));
+            $this->assertSame($p['start'], $path[0], $what);
+            $sorted = $path;
+            sort($sorted);
+            $this->assertSame($open, $sorted, $what.': every open cell once, no wall');
+            for ($k = 1; $k < count($path); $k++) {
+                $a = $path[$k - 1];
+                $b = $path[$k];
+                $this->assertSame(1, abs(intdiv($a, $p['w']) - intdiv($b, $p['w'])) + abs($a % $p['w'] - $b % $p['w']), $what.': a step goes to the cell beside');
+            }
+        };
+        foreach (self::LEVELS as $level) {
+            $seen = [];
+            for ($seed = 1; $seed <= 200; $seed++) {
+                [$p, $sig, $walk] = $d['make']($seed, $level);
+                $this->assertArrayNotHasKey('way', $p, 'the answer is not sent to the page');
+                $this->assertNotContains($p['start'], $p['walls']);
+                $check($p, $walk, $level.' seed '.$seed.' (the walk it was made by)');
+                $found = $d['solve']($p);
+                $this->assertNotNull($found, $level.' seed '.$seed.': the searcher finds no way');
+                $check($p, $found, $level.' seed '.$seed.' (the searcher)');
+                $seen[$sig] = true;
+            }
+            $this->assertGreaterThan($level === 'sohoj' ? 130 : 180, count($seen), $level);
+        }
+        // the searcher says no when there is no way: a cell walled off, and a start on the wrong colour of a 3×3 board
+        $this->assertNull($d['solve'](['w' => 3, 'h' => 3, 'walls' => [1, 3], 'start' => 4]));
+        $this->assertNull($d['solve'](['w' => 3, 'h' => 3, 'walls' => [], 'start' => 1]));
+        $check(['w' => 3, 'h' => 2, 'walls' => [], 'start' => 1], $d['solve'](['w' => 3, 'h' => 2, 'walls' => [], 'start' => 1]), '3×2');
+    }
+
     /** The browser-made games, run in Node with a stand-in for the shell. */
     public function test_the_browser_made_puzzles_are_sound(): void
     {
