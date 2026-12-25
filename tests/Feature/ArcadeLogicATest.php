@@ -1,0 +1,271 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Support\Arcade;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
+use Tests\TestCase;
+
+/**
+ * D494: the logic games of the shelf "সংখ্যা ও বুদ্ধি" (group logicA): every puzzle a player is shown has a solution,
+ * and exactly one where the kind of puzzle needs that. The server-made ones (the daily puzzles and their পথ) are
+ * made and solved again here for many seeds; the browser-made ones (গুপ্ত সংকেত, সরাও, জলের নল) are run in Node.
+ */
+class ArcadeLogicATest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SLUGS = ['prodip-jalo', 'chhoto-sudoku', 'gupto-songket', 'sorao', 'chhobi-chhok', 'ek-tane', 'setu-bandho', 'joler-nol'];
+
+    private const LEVELS = ['sohoj', 'majhari', 'kothin'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow(Carbon::parse('2026-12-28 10:00:00', 'Asia/Kolkata'));
+        Cache::flush();
+        Arcade::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    /** @return list<string> the games of this group that are live */
+    private function ready(): array
+    {
+        return array_values(array_filter(self::SLUGS, fn ($slug) => Arcade::find($slug) !== null));
+    }
+
+    public function test_each_ready_game_has_its_page_with_the_how_to(): void
+    {
+        $this->assertNotEmpty($this->ready());
+        foreach ($this->ready() as $slug) {
+            $g = Arcade::find($slug);
+            $r = $this->get('/khela/'.$slug.'/')->assertOk();
+            $r->assertSee($g['how'][0]);
+            $r->assertSee('data-arcade=', false);
+            // a daily game's page carries the day's puzzle for each level, and the same one on the next view
+            if ($g['kind'] === 'daily') {
+                $data = \App\Http\Controllers\ArcadeController::data($g, '2026-12-28');
+                $this->assertSame(self::LEVELS, array_keys($data), $slug);
+                Cache::flush();
+                $this->assertSame($data, \App\Http\Controllers\ArcadeController::data($g, '2026-12-28'), $slug.': the day\'s puzzle never changes');
+            }
+        }
+    }
+
+    public function test_each_detail_file_is_complete(): void
+    {
+        foreach (self::SLUGS as $slug) {
+            $d = Arcade::detail($slug);
+            if (! $d) {
+                continue;   // not built yet: the registry keeps it as planned
+            }
+            foreach (['ready', 'since', 'how', 'levels', 'qa', 'score'] as $key) {
+                $this->assertArrayHasKey($key, $d, $slug.' '.$key);
+            }
+            $this->assertArrayHasKey('fun', $d, $slug);
+            $this->assertNull($d['fun'], $slug.': the play-tester sets the mark, not the author');
+            $this->assertGreaterThanOrEqual(4, count($d['how']), $slug);
+            $this->assertGreaterThanOrEqual(2, count($d['qa']), $slug);
+            $this->assertSame(self::LEVELS, array_keys($d['levels']), $slug);
+            foreach ($d['levels'] as $level => $note) {
+                $this->assertGreaterThan(10, mb_strlen($note), $slug.' '.$level);
+            }
+            $this->assertCount(3, array_unique($d['levels']), $slug.': each level says something different');
+            $this->assertContains($d['score']['dir'], ['high', 'low'], $slug);
+            // a পথ of sixty stages or more a level
+            $this->assertTrue(isset($d['stages']) || ($d['path'] ?? 0) >= 60, $slug.': the পথ');
+            foreach (array_merge($d['how'], array_merge(...$d['qa']), array_values($d['levels'])) as $text) {
+                $this->assertSame($text, \Normalizer::normalize($text, \Normalizer::FORM_C), $slug.': text is NFC');
+                $this->assertDoesNotMatchRegularExpression('/[\[\]{}]|TODO/u', $text, $slug);
+            }
+            if (isset($d['stages'])) {
+                foreach (self::LEVELS as $level) {
+                    $stages = $d['stages']($level);
+                    $this->assertGreaterThanOrEqual(60, count($stages), $slug.' '.$level);
+                    $this->assertGreaterThan(55, count(array_unique(array_map('json_encode', $stages))), $slug.' '.$level.': the stages repeat');
+                }
+            }
+        }
+    }
+
+    public function test_lamp_puzzles_can_be_lit_and_par_is_the_fewest_taps(): void
+    {
+        $d = Arcade::detail('prodip-jalo');
+        $flip = function (array $s, int $n, int $i): array {
+            foreach ([[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]] as [$dr, $dc]) {
+                $r = intdiv($i, $n) + $dr;
+                $c = $i % $n + $dc;
+                if ($r >= 0 && $r < $n && $c >= 0 && $c < $n) {
+                    $s[$r * $n + $c] ^= 1;
+                }
+            }
+
+            return $s;
+        };
+        foreach (self::LEVELS as $level) {
+            $seen = [];
+            for ($seed = 1; $seed <= 200; $seed++) {
+                [$p, $sig] = $d['make']($seed, $level, $seed % 61);
+                $s = array_map('intval', str_split($p['lit']));
+                $this->assertCount($p['n'] ** 2, $s);
+                $this->assertContains(0, $s, $level.' '.$seed.': something must be dark');
+                $way = $d['solve']($p['n'], $s);
+                $this->assertNotNull($way, $level.' '.$seed);
+                $this->assertCount($p['par'], $way, $level.' '.$seed);
+                foreach ($way as $i) {
+                    $s = $flip($s, $p['n'], $i);
+                }
+                $this->assertSame($p['n'] ** 2, array_sum($s), $level.' '.$seed.': the solver\'s taps light every lamp');
+                $seen[$sig] = true;
+            }
+            $this->assertGreaterThan($level === 'sohoj' ? 80 : 150, count($seen), $level);
+        }
+        // par is truly the fewest: on the 3×3 board, try every set of taps
+        for ($seed = 1; $seed <= 40; $seed++) {
+            [$p] = $d['make']($seed, 'sohoj');
+            $start = array_map('intval', str_split($p['lit']));
+            $fewest = 99;
+            for ($mask = 0; $mask < 512; $mask++) {
+                $s = $start;
+                $taps = 0;
+                for ($i = 0; $i < 9; $i++) {
+                    if ($mask >> $i & 1) {
+                        $s = $flip($s, 3, $i);
+                        $taps++;
+                    }
+                }
+                if (array_sum($s) === 9) {
+                    $fewest = min($fewest, $taps);
+                }
+            }
+            $this->assertSame($fewest, $p['par'], 'seed '.$seed);
+        }
+        $this->assertSame($d['make'](77, 'kothin'), $d['make'](77, 'kothin'), 'a seed always gives the same puzzle');
+    }
+
+    public function test_sudoku_puzzles_have_exactly_one_solution(): void
+    {
+        $d = Arcade::detail('chhoto-sudoku');
+        foreach (self::LEVELS as $level) {
+            $seen = [];
+            for ($seed = 1; $seed <= 200; $seed++) {
+                [$p, $sig] = $d['make']($seed, $level, $seed % 61);
+                $g = array_map('intval', str_split($p['g']));
+                $this->assertCount($p['n'] ** 2, $g);
+                $this->assertSame($p['n'], $p['bh'] * $p['bw']);
+                $this->assertSame(1, $d['count']($g, $p['n'], $p['bh'], $p['bw'], 3), $level.' seed '.$seed.': exactly one solution');
+                if ($level !== 'kothin') {
+                    $this->assertTrue($d['singles']($g, $p['n'], $p['bh'], $p['bw']), $level.' seed '.$seed.': the simple steps are enough');
+                }
+                $seen[$sig] = true;
+            }
+            $this->assertGreaterThan(190, count($seen), $level);
+        }
+        // the counter itself: an empty 4×4 board has 288 solutions, and a board with a clash has none
+        $this->assertSame(288, $d['count'](array_fill(0, 16, 0), 4, 2, 2, 1000));
+        $this->assertSame(0, $d['count']([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4, 2, 2, 5));
+        $this->assertSame($d['make'](77, 'majhari'), $d['make'](77, 'majhari'));
+    }
+
+    /** The browser-made games, run in Node with a stand-in for the shell. */
+    public function test_the_browser_made_puzzles_are_sound(): void
+    {
+        $node = (new ExecutableFinder)->find('node');
+        if (! $node) {
+            $this->markTestSkipped('Node is not installed here; CI has it.');
+        }
+        $script = <<<'JS'
+        const defs = {}; globalThis.hpArcade = { mount: (s, d) => { defs[s] = d; } };
+        const rng = (seed) => { let a = (seed >>> 0) || 1; const next = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; next.int = (n) => Math.floor(next() * n); next.pick = (l) => l[next.int(l.length)]; next.shuffle = (l) => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = next.int(i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }; return next; };
+        const dir = process.argv[2], want = process.argv.slice(3), out = {};
+        const must = (ok, what) => { if (!ok) { console.error('FAILED: ' + what); process.exit(1); } };
+        for (const slug of want) await import('file://' + dir + '/' + slug + '.js');
+
+        if (defs['gupto-songket']) {
+            // every level: reasoning alone (always try a code that fits all the answers so far) cracks the code inside the tries
+            const { RULES, code, mark } = defs['gupto-songket'];
+            must(String(mark([0, 1, 2, 3], [0, 1, 2, 3])) === '4,0' && String(mark([0, 1, 2, 3], [3, 2, 1, 0])) === '0,4' && String(mark([0, 0, 1, 1], [0, 1, 0, 2])) === '1,2' && String(mark([0, 0, 0, 0], [1, 1, 1, 1])) === '0,0', 'gupto mark');
+            for (const [lv, rule] of Object.entries(RULES)) {
+                const all = []; const rec = (p) => { if (p.length === 4) { if (rule.repeats || new Set(p).size === 4) all.push(p); return; } for (let s = 0; s < rule.signs; s++) rec([...p, s]); }; rec([]);
+                const secrets = all.length > 2000 ? [...Array(400).keys()].map((s) => code(rng(s + 1), rule)) : all;
+                let worst = 0;
+                for (const secret of secrets) {
+                    must(secret.length === 4 && secret.every((v) => v >= 0 && v < rule.signs) && (rule.repeats || new Set(secret).size === 4), 'gupto code ' + lv);
+                    let cand = all, k = 0;
+                    for (;;) { const g = cand[cand.length >> 1]; k++; const fb = mark(secret, g); if (fb[0] === 4) break; cand = cand.filter((c) => { const f = mark(c, g); return f[0] === fb[0] && f[1] === fb[1]; }); must(cand.length, 'gupto: the secret fell out ' + lv); }
+                    worst = Math.max(worst, k);
+                }
+                must(worst <= rule.tries, 'gupto ' + lv + ': a code needed ' + worst + ' tries of ' + rule.tries);
+                out['gupto ' + lv] = worst;
+            }
+        }
+        if (defs.sorao) {
+            const { goal, solvable, shuffle, walk, far, depth, SIZE } = defs.sorao;
+            // the rule against the truth: every board that can be reached by sliding, for 2×2 (even) and 3×3 (odd)
+            const perms = (l) => (l.length < 2 ? [l] : l.flatMap((v, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map((p) => [v, ...p])));
+            for (const n of [2, 3]) {
+                const seen = new Set([goal(n).join()]); let edge = [goal(n)];
+                while (edge.length) { const next = []; for (const a of edge) { const gap = a.indexOf(0); for (const d of [-n, n, -1, 1]) { const p = gap + d; if (p < 0 || p >= n * n || (Math.abs(d) === 1 && Math.floor(p / n) !== Math.floor(gap / n))) continue; const b = [...a]; b[gap] = b[p]; b[p] = 0; if (!seen.has(b.join())) { seen.add(b.join()); next.push(b); } } } edge = next; }
+                let fact = 1; for (let i = 2; i <= n * n; i++) fact *= i;
+                must(seen.size === fact / 2, 'sorao reach ' + n);
+                for (const p of perms(goal(n))) must(solvable(p, n) === seen.has(p.join()), 'sorao rule ' + n + ' ' + p);
+                out['sorao reach ' + n] = seen.size;
+            }
+            for (const n of Object.values(SIZE)) {
+                for (let seed = 1; seed <= 300; seed++) {
+                    const a = shuffle(rng(seed), n);
+                    must([...a].sort((x, y) => x - y).join() === [...Array(n * n).keys()].join(), 'sorao tiles ' + n);
+                    must(solvable(a, n) && far(a, n) >= n * n, 'sorao shuffle ' + n + ' seed ' + seed);
+                    // a walked board is solvable by its making: the rule must agree, on every size
+                    const k = depth(n, seed % 60 + 1), w = walk(rng(seed), n, k);
+                    must(solvable(w, n) && far(w, n) > 0 && far(w, n) <= k, 'sorao walk ' + n + ' seed ' + seed);
+                    // and one swap of two tiles always breaks it
+                    const [i, j] = a.map((v, x) => (v ? x : -1)).filter((x) => x >= 0); const b = [...a]; [b[i], b[j]] = [b[j], b[i]];
+                    must(!solvable(b, n), 'sorao swap ' + n);
+                }
+            }
+        }
+        if (defs['joler-nol']) {
+            const { SIZE, make, flow, turns } = defs['joler-nol'];
+            for (const [lv, size] of Object.entries(SIZE)) {
+                for (let seed = 1; seed <= 300; seed++) {
+                    const p = make(rng(seed), size[0], size[1]);
+                    const cells = size[0] * size[1];
+                    must(p.pipes.length === cells && p.turn.length === cells, 'nol size');
+                    // turned as made, some cell is dry; turned back by the answer, water reaches every cell and nothing leaks
+                    must(flow(p, p.turn).wet < cells, 'nol ' + lv + ' ' + seed + ': starts solved');
+                    const f = flow(p, Array(cells).fill(0));
+                    must(f.wet === cells && f.leaks === 0, 'nol ' + lv + ' ' + seed + ': the answer does not carry water everywhere');
+                    // a tree: one pipe-joint fewer than cells
+                    must(p.pipes.reduce((s, m) => s + [1, 2, 4, 8].filter((b) => m & b).length, 0) === 2 * (cells - 1), 'nol tree');
+                    must(turns(p, p.turn) > 0, 'nol par');
+                }
+            }
+            out.nol = 'ok';
+        }
+        console.log(JSON.stringify(out));
+        JS;
+        $file = tempnam(sys_get_temp_dir(), 'hp-arc').'.mjs';
+        file_put_contents($file, $script);
+        $slugs = array_values(array_filter(['gupto-songket', 'sorao', 'joler-nol'], fn ($s) => is_file(Arcade::scriptPath($s))));
+        $run = new Process(array_merge([$node, $file, resource_path('js/arcade/games')], $slugs));
+        $run->setTimeout(120);
+        $run->run();
+        @unlink($file);
+        $this->assertSame(0, $run->getExitCode(), $run->getErrorOutput().$run->getOutput());
+        $out = json_decode(trim($run->getOutput()), true);
+        $this->assertIsArray($out);
+        if (in_array('sorao', $slugs, true)) {
+            $this->assertSame(181440, $out['sorao reach 3']);
+        }
+    }
+}
