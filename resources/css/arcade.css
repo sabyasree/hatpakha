@@ -247,3 +247,30 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-win-seal { position: absolute; right: .9rem; bottom: .9rem; display: flex; width: 4.4rem; height: 4.4rem; transform: rotate(-12deg); align-items: center; justify-content: center; border: 2px solid var(--color-red); border-radius: 999px; outline: 1px dashed var(--color-red); outline-offset: -5px; font-size: .68rem; font-weight: 800; line-height: 1.25; color: var(--color-red); }
 @media (max-width: 420px) { .hp-win-seal { position: static; margin: .8rem auto 0; } }
 @media (min-width: 640px) { .hp-win-title { font-size: 2.6rem; } .hp-win-name { font-size: 3.2rem; } }
+
+/* ---- D495: "আমার খেলা" on the account page ---- */
+.hp-mine-box { margin-top: .5rem; border: 2px solid var(--color-navy); border-radius: 1.4rem; background: var(--color-peach-light); padding: .9rem; box-shadow: 4px 4px 0 var(--color-navy); }
+.hp-mine-box.is-white { background: #fff; }
+.hp-mine-n { font-weight: 700; }
+.hp-mine-n b { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; line-height: 1; }
+.hp-mine-bar { margin-top: .4rem; height: .8rem; overflow: hidden; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; }
+.hp-mine-bar i { display: block; height: 100%; background: var(--color-red); }
+.hp-mine-tiles { margin-top: .7rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: .35rem; }
+.hp-mine-tiles a { display: block; }
+.hp-mine-tiles .hp-arc-tile { width: 100%; height: auto; aspect-ratio: 1; border-radius: .6rem; font-size: .8rem; }
+.hp-mine-tiles .is-not .hp-arc-tile { border-style: dashed; opacity: .32; filter: grayscale(1); }
+.hp-mine-cal { margin-top: .5rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; text-align: center; }
+.hp-mine-cal li { display: flex; aspect-ratio: 1; max-height: 2.9rem; align-items: center; justify-content: center; justify-self: center; width: 100%; max-width: 2.9rem; border: 2px solid transparent; border-radius: 999px; font-weight: 800; }
+.hp-mine-cal .is-head { aspect-ratio: auto; font-size: .8rem; font-weight: 700; color: var(--color-ink2); }
+.hp-mine-cal .is-played { background: var(--color-navy); color: #fff; }
+.hp-mine-cal .is-rest { border: 2px dashed var(--color-navy); background: var(--color-peach); }
+.hp-mine-cal .is-missed { border-color: var(--color-rule); }
+.hp-mine-cal .is-ahead { color: var(--color-ink2); font-weight: 600; }
+.hp-mine-cal .is-today { border-color: var(--color-navy); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-red); }
+.hp-mine-cal .is-today.is-played { background: var(--color-red); }
+.hp-mine-key::before { content: ''; display: inline-block; margin-inline-end: .3rem; width: .8rem; height: .8rem; vertical-align: -.05rem; border-radius: 999px; background: var(--color-navy); }
+.hp-mine-key.is-today::before { background: var(--color-red); }
+.hp-mine-key.is-rest::before { border: 1.5px dashed var(--color-navy); background: var(--color-peach); }
+.hp-mine-row { display: flex; align-items: center; gap: .7rem; border: 2px solid var(--color-navy); border-radius: 1.2rem; background: #fff; padding: .5rem .7rem; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-mine-row:hover { background: var(--color-peach-light); }
+.hp-mine-row .hp-arc-tile { width: 3rem; height: 3rem; border-radius: .8rem; font-size: 1rem; }
