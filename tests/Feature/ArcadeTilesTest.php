@@ -6,7 +6,7 @@ use App\Support\Arcade;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** D501: every game of the খেলাঘর has its own drawn tile (scripts/arcade-tiles.mjs), small, in the logo's colours. */
+/** D504: every game of the খেলাঘর has its own drawn tile (scripts/arcade-tiles.mjs), small, in the logo's colours. */
 class ArcadeTilesTest extends TestCase
 {
     use RefreshDatabase;
@@ -48,9 +48,21 @@ class ArcadeTilesTest extends TestCase
         // the daily games of the first screen carry their drawing in the page: nothing to wait for
         $day = substr($html, (int) strpos($html, 'data-arc-dailies'), 9000);
         $this->assertStringContainsString('class="hp-arc-art"', $day);
-        $this->assertStringNotContainsString('data-href', substr($day, 0, (int) strpos($day, '</ul>')));
+        $this->assertStringNotContainsString('data-art=', substr($day, 0, (int) strpos($day, '</ul>')));
         // a shelf's tiles name their file and are fetched by the page's small script as they come near
-        $this->assertMatchesRegularExpression('~<use data-href="/images/arcade/tiles/[a-z0-9-]+\.svg\?v='.preg_quote($tiles['v'], '~').'#t"~', $html);
+        // (D506: a tile below the first screen is its name only; each drawing is defined once, in its own file)
+        $this->assertMatchesRegularExpression('~<span class="hp-arc-tile is-art" style="background:#[0-9A-F]{6}" data-art="[a-z0-9-]+" aria-hidden="true"></span>~', $html);
+        $this->assertStringContainsString("'/images/arcade/tiles/' + t.getAttribute('data-art') + '.svg?v=' + v + '#t'", $html);
+        $this->assertStringContainsString(json_encode($tiles['v']), $html);
+        // the sign's three flying tiles point at drawings that stand in the page (today's games): nothing is fetched for them
+        foreach (['dhadha', 'shobdojobdo', 'quiz'] as $slug) {
+            $this->assertStringContainsString('<use href="#t-'.$slug.'"/>', $html);
+            $this->assertSame(1, substr_count($html, '<g id="t-'.$slug.'"'), $slug);
+        }
+        $this->assertStringNotContainsString('<g id="t"', $html);
+        // no drawing is written into the page twice
+        preg_match_all('~<svg class="hp-arc-art"[^>]*>(?!<use)(.*?)</svg>~s', $html, $drawn);
+        $this->assertSame(count($drawn[1]), count(array_unique($drawn[1])));
         $this->assertStringContainsString('IntersectionObserver', $html);
         // a card says what the game is: name, one line, daily or endless, minutes; stars wait for this browser's marks
         $this->assertStringContainsString('hp-arc-card-p', $html);

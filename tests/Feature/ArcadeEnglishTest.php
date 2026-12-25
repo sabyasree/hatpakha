@@ -139,7 +139,8 @@ class ArcadeEnglishTest extends TestCase
     {
         foreach (self::SLUGS as $slug) {
             $d = Arcade::detail($slug);
-            foreach (['ready', 'fun', 'since', 'how', 'qa', 'score', 'pool', 'data'] as $key) {
+            // D506: Odd Word Out is held back for the first release (no 'ready'; why, under 'held')
+            foreach ([$slug === 'odd-word-out' ? 'held' : 'ready', 'fun', 'since', 'how', 'qa', 'score', 'pool', 'data'] as $key) {
                 $this->assertArrayHasKey($key, $d, $slug.': '.$key);
             }
             $this->assertNull($d['fun'], $slug.': the play-tester sets the mark, not the author');

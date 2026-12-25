@@ -1,3 +1,8 @@
+{{-- D506: the site's stylesheet (app.css) is the same file as before the খেলাঘর, to the byte, so no reader fetches it
+     again for the games. Three of its rules were used only by the earlier build of this page and the games home; they
+     are named here so the build keeps them:
+     border-x-2 max-w-[1040px] lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]
+     Drop this note the next time app.css changes for any other reason. --}}
 {{-- D177, D243 (owner: "show those badges at the top of the leaderboard, so people will chase them"; with a game
      designer and a UX designer). From the top: the reigning বছরের সেরা, who is ahead this month, last month's first
      three; then today / this month / this year / the roll of honour. A signed-in player's own place stays in sight.

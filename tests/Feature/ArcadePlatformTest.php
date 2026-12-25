@@ -85,7 +85,9 @@ class ArcadePlatformTest extends TestCase
             $this->assertStringContainsString('data-filter="group:'.$group.'"', $html);
             $this->assertStringContainsString('id="tak-'.$group.'"', $html);
         }
-        $this->assertStringContainsString('<h2>নতুন', $html);
+        // D506: the games the খেলাঘর opened with do not wear "নতুন" (every card did); a game added later does, see the next test
+        $this->assertStringNotContainsString('class="hp-arc-new"', $html);
+        $this->assertStringNotContainsString('<h2>নতুন <small>', $html);
         // a shelf never draws more than twelve cards: the page stays small however many games there are
         $this->assertLessThanOrEqual(12 * (count(Arcade::GROUPS) + 2) + 6 + 10 + 3, substr_count($html, 'data-arc-card="'));
         $this->assertLessThan(430_000, strlen($html), 'the hub with all 100 games is '.strlen($html).' bytes');
@@ -95,6 +97,32 @@ class ArcadePlatformTest extends TestCase
         // nothing about membership, and no popular shelf without real counts
         $this->assertStringNotContainsString('data-arc-popular', $html);
         $this->assertStringNotContainsString('সদস্য', strip_tags(substr($html, (int) strpos($html, 'data-arc-hub'), 60000)));
+    }
+
+    public function test_new_is_said_only_of_a_game_added_after_the_opening_and_for_thirty_days(): void
+    {
+        // the opening day is 2026-12-26; today is 2027-01-13
+        $opened = Arcade::find('aam-kuro');
+        $this->assertSame('2026-12-25', $opened['since']);
+        $this->assertFalse(Arcade::isNew($opened), 'a game the খেলাঘর opened with is not "new"');
+        $this->assertFalse(Arcade::isNew(['since' => '2026-12-26'] + $opened), 'the opening day itself');
+        $this->assertTrue(Arcade::isNew(['since' => '2027-01-05'] + $opened), 'added after the opening');
+        $this->assertFalse(Arcade::isNew(['since' => '2027-01-14'] + $opened), 'not before its day');
+        $this->assertFalse(Arcade::isNew(['since' => '2027-01-05'] + $opened, '2027-02-04'), 'thirty days, then no more');
+        $this->assertTrue(Arcade::isNew(['since' => '2027-01-05'] + $opened, '2027-02-03'));
+        $this->assertFalse(Arcade::isNew(['since' => null] + $opened));
+        // on the page: one game added later wears it and has its shelf; the others do not
+        Arcade::$detailUsing = fn (string $slug, array $real) => $slug === 'dosh-melao' ? ['since' => '2027-01-05'] + $real : $real;
+        Arcade::flush();
+        Cache::flush();
+        $html = $this->get('/khela/aaj/')->assertOk()->getContent();
+        $this->assertStringContainsString('<h2>নতুন <small>১টি</small></h2>', $html);
+        $cards = substr_count($html, 'data-arc-card="dosh-melao"');
+        $this->assertGreaterThanOrEqual(2, $cards);
+        $this->assertSame($cards, substr_count($html, '<span class="hp-arc-new">নতুন</span>'));
+        // the page's script takes the word off a game this browser has played, and keeps six a shelf at most
+        $this->assertStringContainsString("var tag = c.querySelector('.hp-arc-new'); if (tag && (Object.keys(s).length", $html);
+        $this->assertStringContainsString("[].slice.call(sh.querySelectorAll('.hp-arc-new'), 6).forEach(function (t) { t.remove(); });", $html);
     }
 
     public function test_the_hub_with_a_few_games_draws_no_empty_shelf_and_popular_only_from_real_counts(): void
@@ -327,7 +355,11 @@ class ArcadePlatformTest extends TestCase
         $this->assertSame(2, $json['place']['rank']);
         $this->assertSame(2, $json['place']['count']);
         $this->assertStringNotContainsString('বিমল', json_encode($json, JSON_UNESCAPED_UNICODE));
-        $this->assertStringNotContainsString('অমল', json_encode($json, JSON_UNESCAPED_UNICODE), 'not even the player\'s own name travels');
+        // D506: the player's own name does travel, to its owner only (for the share card on a page from the shared
+        // cache), as the boards show it; never on a children's game
+        $this->assertSame('অমল', $json['name']);
+        $this->assertSame(1, substr_count(json_encode($json, JSON_UNESCAPED_UNICODE), 'অমল'));
+        $this->assertArrayNotHasKey('name', $this->getJson('/khela/arcade/place/?g=borno-cheno')->assertOk()->json());
         // a guest's game page carries nothing personal and no token; it names where a returning browser may ask
         $page = $this->app['auth']->forgetGuards() ?? null;
         $html = $this->get('/khela/aam-kuro/')->assertOk()->getContent();

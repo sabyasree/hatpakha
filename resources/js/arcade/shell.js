@@ -85,7 +85,7 @@ const haptic = (ms = 12) => { try { navigator.vibrate?.(ms); } catch (e) { /* no
 
 /* ---- the shell ------------------------------------------------------------------------------------------------- */
 const games = {};
-/* one word for one control, in every game (D503) */
+/* one word for one control, in every game (D505) */
 const WORDS = { undo: ['এক চাল পিছোন', 'Undo'], hint: ['ইশারা', 'Hint'], restart: ['গোড়া থেকে', 'Start over'], stop: ['এখানেই থামি', 'Stop here'], start: ['শুরু', 'Start'] };
 let challenge = '';
 /* the logo palette (docs/DESIGN.md), for a canvas: ctx.palette.night, ctx.palette.red … */
@@ -176,7 +176,7 @@ const mastery = () => {
 const LOOKS = [{ key: 'raat', need: 0, bn: 'রাত', en: 'Night' }, { key: 'pakha', need: 15, bn: 'পাখা', en: 'Fan' }, { key: 'bhor', need: 45, bn: 'ভোর', en: 'Dawn' }, { key: 'utsob', need: 120, bn: 'উৎসব', en: 'Festival' }];
 const seedOf = (text) => { let h = 2166136261; for (const c of text) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-/* ---- the focus keeper (D503). A game that draws its buttons again after a move (replaceChildren) destroys the button
+/* ---- the focus keeper (D505). A game that draws its buttons again after a move (replaceChildren) destroys the button
    the keyboard was on, and focus falls to <body>. The shell remembers the focused control of the stage (its label and
    its place in each box around it) and, when that control is taken away or switched off, gives focus to the one that
    took its place: the same label nearest the same place, else the same place. Nothing moves while focus is elsewhere. */
@@ -217,7 +217,7 @@ const keepFocus = (stage) => {
     new MutationObserver(refocus).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'hidden'] });
 };
 
-/* ---- the stage fits the screen (D503). On a laptop a tall stage ran under the fold (controls out of sight). Where
+/* ---- the stage fits the screen (D505). On a laptop a tall stage ran under the fold (controls out of sight). Where
    the screen is wide, the stage is first narrowed (a board sized by its width gets shorter with it), then, if it is
    still too tall, drawn smaller (CSS zoom, never under 70%); the page is moved so the game's bar is the top line. A
    phone held upright is left alone: there the page scrolls. */
@@ -732,7 +732,7 @@ const finish = (round, result) => {
         });
 };
 
-/* ---- the result sheet's parts (D503): the ribbon, the struck coin with the score counting up, the stars, the boxes,
+/* ---- the result sheet's parts (D505): the ribbon, the struck coin with the score counting up, the stars, the boxes,
    three actions in thumb reach. A calm sheet (a loss, a zero) has no ribbon and no confetti; a win has both. ---------- */
 const MINE_URL = cfg?.mine || '/account/profile/#songroho';
 let remindKept = null;
@@ -867,7 +867,7 @@ const boot = async () => {
 
     const snd = $('[data-arc-sound]');
     if (snd) {
-        // the switch says its state in words too (a screen reader hears "শব্দ: বন্ধ")
+        // the switch says its state in words too (a screen reader hears "আওয়াজ: বন্ধ")
         const paint = () => { snd.setAttribute('aria-pressed', String(Boolean(all.sound))); snd.setAttribute('aria-label', all.sound ? t('আওয়াজ: চালু', 'Sound: on') : t('আওয়াজ: বন্ধ', 'Sound: off')); };
         paint();
         snd.addEventListener('click', () => { all.sound = all.sound ? 0 : 1; saveAll(); paint(); sound('good'); });

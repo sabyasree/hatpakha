@@ -20,7 +20,8 @@
  * for that (90 / 70 / 40 pairs and 40 "double?" questions). A run that has used every thing of the day ends as won.
  * "Close" is no longer said of a tier: measured pairs are always 10% or more apart, so K2 against Aconcagua is a hard
  * pair, not a close one. Two figures of one pair are written in the same way (১০,৫০০, not "১০.৫ হাজার" beside ৭,০৯৬).
- * Neptune's year is a round 60,000 days (two NASA figures differ; see the note in quiz-higher-lower.php).
+ * Neptune's year is a round 60,000 days and Uranus's a round 30,600 (two NASA figures differ for each; see the note
+ * in quiz-higher-lower.php).
  */
 $file = fn (): array => require database_path('content/arcade/quiz-higher-lower.php');
 /** what is measured, as the stage's headline, and as the question on the lower card ("এর … বেশি, না কম?") */
@@ -119,8 +120,26 @@ $slice = function (string $day) use ($file, $measures, $figure, $fair): array {
 
         return $picked;
     };
+    /* D506 (re-test C): a pair is not "কঠিন" when a player needs no knowledge of the other thing: one side is the
+       largest of its kind in the list (Jupiter among planets, uranium among the elements, Everest), or the mountain
+       everyone knows as the second highest (K2), or one side is a plain unit and the other's figure is on the card
+       ("৯১.৪ সেন্টিমিটার" against a metre). Such a pair is asked in the middle tier, for 2 points. */
+    $top = [];
+    foreach (array_merge(...array_values($data['pairs'])) as [$id, $a, $x, $b, $y]) {
+        foreach ([[$a, $x], [$b, $y]] as [$name, $v]) {
+            if (! isset($top[$id]) || $v > $top[$id][1]) {
+                $top[$id] = [$name, $v];
+            }
+        }
+    }
+    $plainUnits = ['এক সেন্টিমিটার', 'এক মিটার', 'এক কিলোমিটার', 'এক গ্রাম', 'এক কিলোগ্রাম', 'এক কুইন্টাল', 'এক টন'];
+    $given = fn (array $r): bool => in_array($top[$r[0]][0], [$r[1], $r[3]], true) || in_array('কে-টু', [$r[1], $r[3]], true)
+        || (in_array($r[0], ['len', 'wt'], true) && array_intersect([$r[1], $r[3]], $plainUnits) !== []);
+    $pools = ['sohoj' => $data['pairs']['sohoj'],
+        'majhari' => array_merge($data['pairs']['majhari'], array_values(array_filter($data['pairs']['kothin'], $given))),
+        'kothin' => array_values(array_filter($data['pairs']['kothin'], fn (array $r) => ! $given($r)))];
     foreach (['sohoj' => 90, 'majhari' => 70, 'kothin' => 40] as $level => $take) {
-        $out['p'][] = array_map($show, $pick(array_values(array_filter($data['pairs'][$level], $fair)), $take, $level));
+        $out['p'][] = array_map($show, $pick(array_values(array_filter($pools[$level], $fair)), $take, $level));
     }
     /* the fourth kind of question, late in a run: "is it more than double?" Asked only where the answer is clear:
        under 1.6 times (no) or between 2.5 and 8 times (yes). The smaller thing is the one shown with its figure. */

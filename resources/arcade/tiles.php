@@ -2,7 +2,7 @@
 
 // Written by scripts/arcade-tiles.mjs: do not edit by hand. The version (for the pictures' addresses) and each
 // picture's ground colour (shown while the picture loads).
-return ['v' => '986ec37d', 'ground' => [
+return ['v' => '80fd262b', 'ground' => [
     'shobdo' => '#EFC08D',
     'dhadha' => '#FBEBD8',
     'shobdojobdo' => '#EFC08D',
@@ -32,7 +32,6 @@ return ['v' => '986ec37d', 'ground' => [
     'word-ladder' => '#DDF1FA',
     'missing-vowels' => '#DDF1FA',
     'word-chain' => '#FFFBF4',
-    'odd-word-out' => '#DDF1FA',
     'type-sprint' => '#DDF1FA',
     'lokkho-songkhya' => '#13212C',
     'chinho-boshao' => '#12304A',
@@ -100,4 +99,5 @@ return ['v' => '986ec37d', 'ground' => [
     'guti-katakati' => '#2DAAE2',
     'ulte-dokhol' => '#2DAAE2',
     'pashar-dour' => '#2DAAE2',
+    'bhela-dubi' => '#2DAAE2',
 ]];

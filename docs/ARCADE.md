@@ -211,8 +211,8 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 
 ## 9. What changed at integration (D496)
 - **The count is the ready count.** 100 tiles are planned (`Arcade::PLANNED`); every number a visitor sees comes from
-  `count(Arcade::ready())`. Today (D501): 98 with enough published pieces for কার লেখা?, 97 without (শব্দ-শিকল is held
-  back). বাঘবন্দি is no longer in the registry (D501, section 13): ভেলাডুবি has its place.
+  `count(Arcade::ready())`. Today (D506): 97 with enough published pieces for কার লেখা?, 96 without (শব্দ-শিকল and
+  Odd Word Out are held back). বাঘবন্দি is no longer in the registry (D501, section 13): ভেলাডুবি has its place.
 - **পার্বণ কুইজ and মানচিত্র are gone** (their facts could not be vouched for). In their place, two games that need
   no outside fact: **ঘড়ি মেলাও** (`ghori-melao`, math: read a clock, set its hands) and **রঙের ধারা**
   (`ronger-dhara`, logic: which tile carries the pattern on). Both are generated and checked by brute force in
@@ -312,6 +312,7 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
   Nineteen are at 4. Six are at 3: shobdo-chhok, bakyo-sajao, shobdo-shikol, odd-word-out, beshi-na-kom,
   okkhor-brishti. All six were changed after that mark, so `Arcade::REPLAY` names them: a 3 that describes an older
   version. A developer never raises a mark; a tester plays the game again and the lead writes the new mark.
+  (D506: the five live ones were played again, section 17; `REPLAY` is empty and Odd Word Out is held.)
   `php artisan hatpakha:arcade-status --held` lists every game under the mark, held back, or waiting to be played again.
 - **Held back by the lead: `'held' => 'why'` in the detail file, and no `'ready'` key.** The game stays in the
   registry with its files, has no page and no tile whatever the gate says, and `Arcade::all()[slug]['held']` is true.
@@ -456,15 +457,21 @@ Only the lines under the names were changed in D503, so that each says what the 
   piece, readable at 64px, at most 1.4 KB, viewBox 180×120 with the picture in the middle 120 (a square tile crops the
   sides). `node scripts/arcade-tiles.mjs --sheet 64 > sheet.html` prints a contact sheet. A game without a drawing falls
   back to the old letter tile and `ArcadeTilesTest` fails.
-- **How a tile reaches the page.** `arcade.tile` draws `<svg class="hp-arc-art"><use data-href="…svg?v=…#t">`; a small
-  script (once a page) sets `href` when the tile comes near. `'inline' => true` puts the drawing in the page (the first
-  screen's daily games), `'eager' => true` fetches it at once. The address is root-relative on purpose: an outside
-  `<use>` must be the same site.
+- **How a tile reaches the page (D506: each drawing is written once).** By default `arcade.tile` prints only a
+  coloured square, `<span class="hp-arc-tile is-art" data-art="slug">`; a small script (once a page) puts
+  `<svg><use href="/images/arcade/tiles/slug.svg?v=…#t">` into it when the tile comes near the screen. `'inline' =>
+  true` writes the drawing into the page as `<g id="t-slug">` (the eight daily games of the first screen);
+  `'ref' => true` points at such a drawing with `<use href="#t-slug">` (the hero's three flying tiles) and fetches
+  nothing; `'eager' => true` fetches the file at once. The address is root-relative on purpose: an outside `<use>`
+  must be the same site. `ArcadeTilesTest` fails if a drawing stands twice in the home.
+- **A held game has no tile file**: its slug is in `HELD` at the foot of `scripts/arcade-tiles.mjs` (its drawing stays
+  in the script for the day it comes back).
 - **CSS.** The hub, the board and the winner page use `resources/css/arcade-hub.css` (classes `hp-kg-*`), imported by the
   first line of arcade.css. The page grid is the header's: `.hp-kg` / `.hp-kg-page`, 1320px with 20px at the sides.
 - **The chip row** (`[data-arc-jumpbar]`) is a direct child of `.hp-kg` so it stays pinned for the whole page; `--kg-top`
   follows the site's small header (`[data-dnav-compact][data-shown]`). A new shelf gets its chip from `Arcade::HUB`.
 - **Menus.** `Doors::arcade()` names the খেলাঘর and its shelves for every menu; the খেলুন panel lists them.
+
 ## 16. After the three UX reviews (D505): the result moment, the share card, the wide page, focus
 
 **The result sheet** (`finish()` → `drawSheet()` in shell.js; styles `.hp-arc-sheet*`, `.hp-arc-coin`, `.hp-arc-boxes`,
@@ -514,3 +521,53 @@ lower opacity on `[disabled]` (a test checks every game file).
 **Words** (one per thing; the full table is in the UX-fix contract): সেরাদের তালিকা (the league and its page), আজকের
 খেলা (a daily game; ধাঁধা is one game's name), স্তর (easy/medium/hard), ধাপ (a numbered stage of the পথ), ফল / পয়েন্ট /
 নিজের সেরা (never স্কোর in Bengali), আওয়াজ (the sound switch). On an English game's page every shell line is English.
+
+## 17. The three branches joined (D506)
+
+- **Odd Word Out is held** (`'held'` in its detail file, no `'ready'`; no page, no tile, not counted). Three play-tests
+  gave it 3: after two reworks three stars still fall on the first run at every level, a run has no end unless it is
+  thrown away, and the hard level is a dozen distinctions. It needs a new shape, not a fourth patch.
+  `Arcade::REPLAY` is empty: every mark in `Arcade::FUN` now describes the game as it is (re-test C: bakyo-sajao 4,
+  shobdo-chhok 4, beshi-na-kom 4, okkhor-brishti 4, odd-word-out 3).
+- **"নতুন" is earned.** `Arcade::isNew()` is true only for a game whose `since` is AFTER the opening day
+  (`ARCADE_OPENED`) and within `NEW_DAYS` (30). The games the খেলাঘর opens with never wear it (all of them did, so it
+  said nothing). In the browser the stamp is taken off a game this browser has played (`window.hpArc.done` and the
+  shell's `hp.arc.*` marks) and a shelf shows six at most. A game added later: give it a `since` of its release day.
+- **`window.hpArc`** (`arcade/marks.blade.php`) is `{ old, before, done, played }`: `played` maps the slugs of the
+  older daily games this browser has ever finished; the home's "আপনার খেলা" reads it. Do not print PHP maps into a
+  script as if they were lists: `ArcadeUxFixTest` now parses every inline script of the arcade's pages with node
+  (`tests/js/inline-scripts.check.mjs`).
+- **The home on a phone.** Under the tabs: the sign as one slim band, "আজকের খেলা" with all eight daily cards, then
+  the day's line, the welcome line and the festival line (`.hp-kg-daynotes`). Nothing stands between the tabs and the
+  day's games, so a member and a guest see the same first screen. The eight cards are one fixed height on a phone
+  (`grid-auto-rows`), and the notes keep their room, so the Bengali font moves nothing when it comes.
+- **Search words** are split: `Arcade::searchOwn($g)` is written on each card (name, English name, its own nicknames);
+  the shelf's and the rhythm's words are sent once (`Arcade::searchShared()`) and matched by `data-group` /
+  `data-rhythm`. `Arcade::searchText()` is still the whole text of one game (the site search uses it).
+- **Menus.** The footer has "খেলাঘর: সব খেলা" in প্রতিদিন and a line "খেলাঘরের তাক"; the phone's আরও sheet has a group
+  "খেলুন" with the same; all from `Doors::arcade()`. In English, the "Play" door opens the English shelf
+  (`/khela/aaj/#tak-english`), the list under it names "English word games" first, and the header of an English
+  game's page (and First Lines) carries "Games".
+- **`arcade.place`** also answers `name` (the member's board name; never on a children's game): the share card of a
+  page that came from the shared cache carries the member's own name.
+- **Word games stay open after the last list word** (shobdo-chhok, pakha-shobdo): the quiet "finish" link becomes a red
+  "ফল দেখুন" button and the round closes by itself after twenty quiet seconds, so বাড়তি শব্দ can still be entered.
+  Their notes sit on the word line, not on the meter and the count.
+- **beshi-na-kom:** a close pair with a give-away side (the largest of its kind in the list, K2, or a plain unit
+  beside a figure written in it) is asked in the middle tier, never as "কঠিন". Uranus's year is written as a round
+  30,600 days, as Neptune's is 60,000: NASA's table gives the tropical period (30,589) and its Uranus sheet the
+  sidereal one (30,685); both are cited in the data file.
+- **okkhor-brishti:** a letter with a sign is "a letter, then one of KARS"; "ড়" is a plain letter (it had been read
+  as a letter with a sign and gave drops that are no letter). Third stars: 1,100 / 1,000 / 800 (easy and medium lowered; a test keeps every third star at 800 or more).
+- **bakyo-sajao:** six more sayings left out because a second order is in use or defensible (`$loose`); three stars at 900.
+- **The helper buttons.** No game uses `ctx.tools` yet; each has its own buttons, and its how-to quotes its own labels,
+  so text and button agree inside every game. Most already use the shell's words (ইশারা, গোড়া থেকে, এক চাল পিছোন,
+  এখানেই থামি). Not yet the shell's words: "এক ধাপ পিছোন" (dhape-dhape, ek-tane, lokkho-songkhya), "ফেরাও"
+  (chobbish-banao), "শেষটা ফেরান" (age-pore), "হাল ছাড়ি" (bol-sajao, tin-khunti), and the "একটা … দেখাও" hints
+  (setu-bandho, sorao, tin-khunti, joler-nol, rani-boshao). Moving them is one change per game: button to `ctx.tools`,
+  the how-to line with it, and a look at the game on a phone.
+- **arcade.css** lost the first hub's rules (`.hp-arc-hero`, `-jump`, `-old`, `-shelf`, `-run`, `-own`, `-champ` …):
+  nothing used them since D504.
+- **The site's stylesheet is the same file as before the খেলাঘর** (app.css and app.js, to the byte, built from a clean
+  checkout). A note at the top of `game-board.blade.php` names three classes only the old pages used, so the build
+  keeps them; drop the note the next time app.css changes for another reason.

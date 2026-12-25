@@ -1,4 +1,4 @@
-/* D503: the cheer of a won round: one short burst of confetti over the result sheet, in the logo's colours.
+/* D505: the cheer of a won round: one short burst of confetti over the result sheet, in the logo's colours.
    Fetched by the shell while the first round is played (so it is there offline too); never run under reduced motion,
    never on a lost or a modest round. A small canvas that removes itself: nothing stays on the page. */
 

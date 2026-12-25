@@ -60,8 +60,19 @@ $slice = static function (string $day, string $level, int $n = 100) use ($sets):
 };
 
 return [
-    'ready' => true,
-    'fun' => null,   // PLAN 3 (9): the play-tester's mark (1-5) goes here; 4 or more keeps the game live
+    /*
+     * D506: held back for the first release (no 'ready': no page, no tile, no sitemap line, whatever the gate says).
+     * Marked 3 three times (first play-test, blind re-tests A and C, 2026-12-25). The sets are right and well
+     * explained (no second answer, no untrue reason in about 85 sets), but the game is flat for anyone who reads
+     * English: three stars on the first run at every level, a run never ends unless it is thrown (the 5-second floor
+     * is ample for four short words), and the hard level repeats about a dozen kinds (one set came back almost word
+     * for word within six sets). To come back it needs: a run with an end or a real squeeze (a fixed 30 sets with a
+     * final score, or the clock going on down to about 3 seconds), no kind again within eight sets on hard and never
+     * the same three words, an easy level that is "neighbours" as its how-to says, and star marks a fluent reader
+     * does not reach on the first run. The file and the script stay.
+     */
+    'held' => 'D506: scored 3 in three play-tests; right and well explained, but flat: no end to a run, three stars on the first go, hard repeats a dozen kinds.',
+    'fun' => null,   // PLAN 3 (9): the play-tester's mark lives in Arcade::FUN
     'since' => '2026-12-25',
     'how' => [
         'Four words are on the table. Three of them belong together; tap the one that does not.',

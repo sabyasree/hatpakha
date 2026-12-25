@@ -123,6 +123,14 @@
             {!! $rowLink(Url::to('/hatpakhay-ki-ache'), 'star', __(\App\Support\Doors::nav('/hatpakhay-ki-ache')), __('পড়া, লেখা, খেলা, টুলস: এক পাতায়')) !!}
             @if (filled(config('services.support.upi'))){!! $rowLink(Url::to('/pashe-thakun'), 'heart', __(\App\Support\Doors::nav('/pashe-thakun')), __('ভালো লাগলে, নিজের ইচ্ছেমতো')) !!}@endif   {{-- D454 --}}
 
+            {{-- D506: the খেলাঘর and its shelves by name (App\Support\Doors::arcade); the bar's "খেলুন" opens the same page --}}
+            @php $msArcade = \App\Support\Doors::arcade(); @endphp
+            <p class="mt-5 text-sm font-bold text-ink2">{{ __(\App\Support\Doors::ALL['play'][0]) }}</p>
+            {!! $rowLink($msArcade[0][1], 'grid', $msArcade[0][0], __(\App\Support\Doors::nav('/khela/aaj')).', '.__(\App\Support\Doors::nav('/khela/board'))) !!}
+            <div class="flex flex-wrap gap-1.5 border-b border-rule py-2" data-more-arcade>
+                @foreach (array_slice($msArcade, 1) as [$msName, $msHref, $msLang])<a href="{{ $msHref }}" @if ($msLang === 'en') lang="en" @endif class="inline-flex min-h-11 items-center rounded-full bg-peach-light px-3 text-sm font-bold">{{ $msName }}</a>@endforeach
+            </div>
+
             <p class="mt-5 text-sm font-bold text-ink2">{{ __(\App\Support\Doors::ALL['learn'][0]) }}</p>
             {!! $rowLink(Url::to('/aaj'), 'clock', __(\App\Support\Doors::nav('/aaj')), __('আজকের লেখা, তারিখ, খেলা, এক পাতায়')) !!}
             {!! $rowLink(\App\Support\BanglaDate::url(), 'cal', __(\App\Support\Doors::nav('/janun/bangla-calendar')), __('তারিখ, উৎসব, সময়')) !!}

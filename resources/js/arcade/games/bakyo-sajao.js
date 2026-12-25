@@ -136,9 +136,10 @@ const game = (short) => function (stage, ctx) {
     function end() {
         if (over) return;
         over = true;
-        const marks = [150, 400, 700], stars = marks.filter((m) => score >= m).length, to = marks.find((m) => score < m);
+        const marks = [150, 400, 900],   // D506: 700 fell on a fluent reader's first run
+        stars = marks.filter((m) => score >= m).length, to = marks.find((m) => score < m);
         ctx.finish({
-            score, won: score > 0, stars, quality: Math.min(1, score / 700), detail: { done, firsts },
+            score, won: score > 0, stars, quality: Math.min(1, score / 900), detail: { done, firsts },
             title: stars >= 3 ? t('প্রবাদের ভাণ্ডারি!', 'A keeper of sayings!') : done ? t(digits(done) + 'টা প্রবাদ সাজালেন', done + ' sayings built') : t('এবার হল না', 'Not this time'),
             // the sentence the clock cut off is shown too: nobody leaves wondering what it was
             text: (done ? t(digits(firsts) + 'টা প্রথম চেষ্টাতেই। ', firsts + ' on the first try. ') : '') + (lock ? '' : t('শেষ প্রবাদটা ছিল: ' + words.join(' ') + '।', 'The last saying was: ' + words.join(' ') + '.')) + (to && to - score <= 50 && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),

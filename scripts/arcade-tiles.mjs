@@ -177,6 +177,8 @@ const I = {
     'guti-katakati': ['duo', (p) => R(16, 16, 88, 88, 6, p.f1, ns) + checker(16, 16, 88, 4, N, ' opacity=".8"') + R(16, 16, 88, 88, 6, 'none') + g('stroke-width="2.5"', O(49, 71, 8, RED, st(W)) + O(71, 49, 8, p.f1) + O(27, 93, 8, RED, st(W))) + L('M52 60q14-34 36-26m-9-4 9 4-5 8', st(RED) + sw(3.5))],
     'ulte-dokhol': ['duo', (p) => O(36, 66, 24) + O(84, 66, 24, p.f1) + L('M40 30q22-16 42 0m-2-12 2 12-12 2', sw(4.5)) + O(36, 66, 9, 'none', st(W) + sw(2))],
     'pashar-dour': ['duo', (p) => rot(-10, 44, 52, R(19, 27, 56, 56, 12) + R(14, 22, 56, 56, 12, p.f1) + [[28, 36], [56, 36], [42, 50], [28, 64], [56, 64]].map((d) => O(d[0], d[1], 5, '', ns)).join('')) + g('stroke-width="3"', [0, 1, 2, 3].map((i) => O(22 + i * 22, 102, 7, i === 3 ? RED : p.f1)).join('')) + P('M98 92V52l16 8-16 8', RED, sw(3))],
+    // ভেলাডুবি (D501): a pond of rafts, the middle one gone under, one about to go, a piece of each side
+    'bhela-dubi': ['duo', (p) => g('stroke-width="3"', grid(14, 14, 3, 3, 26, 7, (x, y, r, c) => (r === 1 && c === 1) ? L(`M${x + 3} ${y + 10}q5-5 10 0t10 0M${x + 3} ${y + 20}q5-5 10 0t10 0`, st(W)) : R(x, y, 26, 26, 6, (r === 2 && c === 0) ? C.peach : p.f1, (r === 0 && c === 2) ? dash : ''))) + g('stroke-width="2.5"', O(27, 27, 8, RED, st(W)) + O(93, 93, 8, N, st(W)))],
 };
 
 // ---- the pattern under a drawing, varied so neighbours on a shelf differ (180 wide)
@@ -191,6 +193,10 @@ const pattern = (p, k) => {
 };
 const TILT = [-3, 2, 0, -2, 3, -1.5, 1.5];
 
+// a game held back for a release keeps its drawing here and its turn in the order (so its neighbours' patterns and
+// tilts do not change), but no file is written for it: a picture exists only for a game that has a page
+const HELD = ['odd-word-out'];
+
 const build = () => {
     const seen = {}, out = {};
     let k = 0;
@@ -204,7 +210,7 @@ const build = () => {
         const drawn = draw(p), FONT = drawn.includes('<text') ? ' font-family="Anek Bangla,sans-serif" font-weight="800" text-anchor="middle"' : '';
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120"><g id="t"${FONT}>${ground}`
             + `<g transform="translate(30)${tilt ? ` rotate(${tilt} 60 60)` : ''}" fill="${N}" stroke="${N}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${drawn}</g></g></svg>`;
-        out[slug] = { svg, bg: base.split ? C.sky : bg };
+        if (!HELD.includes(slug)) out[slug] = { svg, bg: base.split ? C.sky : bg };
     }
     return out;
 };

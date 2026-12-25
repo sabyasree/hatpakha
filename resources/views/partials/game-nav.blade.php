@@ -61,11 +61,9 @@
 @if (in_array($on, ['hub', 'board', 'social'], true) && ($welcome ?? true))
     @include('arcade.welcome', ['arcWelcomeTop' => true])
 @endif
-@php $hpFest = \App\Support\GameFestival::current(); @endphp
-@if ($hpFest)
-    {{-- D331: a festival's week --}}
-    {{-- two lines are kept from the start on a wide screen: the line wraps only once the Bengali font has come, and pushed the page down --}}
-    <p class="-mt-1 mb-4 rounded-2xl border-2 border-red bg-white px-4 py-2 font-bold text-red sm:flex sm:min-h-[68px] sm:items-center">{{ $hpFest['name'] }}-এর সপ্তাহ: {{ $hpFest['line'] }} · খেললেই {{ $hpFest['name'] }}-এর স্মারক</p>
+{{-- D506: the games home prints the festival's line itself, under today's games (['festival' => false]) --}}
+@if ($festival ?? true)
+    @include('partials.game-festival')
 @endif
 {{-- D450: the game's steps as totals (opened, started, finished, shared); guests too --}}
 <script src="{{ asset('js/hp-count.js') }}?v=1" defer></script>

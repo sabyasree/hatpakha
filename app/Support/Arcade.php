@@ -27,17 +27,18 @@ final class Arcade
      * developer's own estimate of a rework is never written here.
      * First play-tests (word, math, logic, English and action shelves, 2026-12-25); then the 25 reworked or new games
      * were played again by two fresh testers who had not read the developers' reports (blind re-tests A and B,
-     * 2026-12-25), and their marks are written here exactly as given (D500).
+     * 2026-12-25), and their marks are written here exactly as given (D500). The six still at 3 were changed and played
+     * a third time by a tester who had read no developer's report (re-test C, 2026-12-25): marks as given (D506).
      * `php artisan hatpakha:arcade-status` prints the gate; config('arcade.fun_gate') closes it (see ready()).
      */
     public const FUN = [
-        // word (re-test A: pakha-shobdo 4; shobdo-chhok, shobdo-shikol and bakyo-sajao 3 again)
-        'elomelo' => 4, 'shobdo-chhok' => 3, 'char-ghor' => 4, 'pakha-shobdo' => 4, 'banan-dour' => 4, 'somarthok-jor' => 4, 'kar-boshao' => 4,
-        'shobdo-khoj' => 4, 'juktakkhor-goro' => 4, 'shobdo-shikol' => 3, 'biporit-jor' => 4, 'chhondo-melao' => 4, 'bakyo-sajao' => 3,
+        // word (re-test A: pakha-shobdo 4, shobdo-shikol 3 again; re-test C: shobdo-chhok 4, bakyo-sajao 4)
+        'elomelo' => 4, 'shobdo-chhok' => 4, 'char-ghor' => 4, 'pakha-shobdo' => 4, 'banan-dour' => 4, 'somarthok-jor' => 4, 'kar-boshao' => 4,
+        'shobdo-khoj' => 4, 'juktakkhor-goro' => 4, 'shobdo-shikol' => 3, 'biporit-jor' => 4, 'chhondo-melao' => 4, 'bakyo-sajao' => 4,
         'ek-okkhor-bodol' => 4, 'banan-goyenda' => 4,
-        // English and the two quizzes its tester played (re-test A: word-chain 4, letter-fan 4; odd-word-out and beshi-na-kom 3 again)
+        // English and the two quizzes its tester played (re-test A: word-chain 4, letter-fan 4; re-test C: beshi-na-kom 4, odd-word-out 3 a third time: held back, D506)
         'five-tries' => 4, 'letter-fan' => 4, 'anagram-sprint' => 4, 'bangla-english-match' => 4, 'word-ladder' => 4, 'missing-vowels' => 4,
-        'word-chain' => 4, 'odd-word-out' => 3, 'type-sprint' => 4, 'age-pore' => 4, 'beshi-na-kom' => 3,
+        'word-chain' => 4, 'odd-word-out' => 3, 'type-sprint' => 4, 'age-pore' => 4, 'beshi-na-kom' => 4,
         // math (re-test A: jadu-borgo, khoper-onko, taka-gono and the new ghori-melao 4)
         'lokkho-songkhya' => 4, 'chinho-boshao' => 4, 'chobbish-banao' => 5, 'dhara-puron' => 4, 'songkhya-pyramid' => 4, 'jadu-borgo' => 4,
         'khoper-onko' => 4, 'daripalla' => 4, 'bhognangsho-melao' => 4, 'dosh-melao' => 5, 'taka-gono' => 4, 'dhape-dhape' => 4, 'guner-chhok' => 4,
@@ -47,8 +48,8 @@ final class Arcade
         'joler-nol' => 4, 'rong-dhalo' => 4, 'bol-sajao' => 4, 'rani-boshao' => 4, 'phul-khojo' => 4, 'tin-khunti' => 4, 'golokdhadha' => 4,
         'mil-khojo' => 4, 'ek-theke-pochish' => 4, 'jora-melao' => 4, 'sur-mone-rakho' => 4, 'rong-na-naam' => 4, 'ki-bodlalo' => 4,
         'poth-mone-rakho' => 4, 'ronger-dhara' => 4,
-        // reflex, children's and two-player games (re-test B: it-sajao, ki-diye-shuru, bindu-joro, katakuti, ke-age, sholo-guti 4; okkhor-brishti 3 again)
-        'aam-kuro' => 4, 'ghuri-orao' => 4, 'saper-khabar' => 4, 'it-sajao' => 4, 'okkhor-brishti' => 3, 'belun-phatao' => 4, 'laphao' => 4,
+        // reflex, children's and two-player games (re-test B: it-sajao, ki-diye-shuru, bindu-joro, katakuti, ke-age, sholo-guti 4; re-test C: okkhor-brishti 4)
+        'aam-kuro' => 4, 'ghuri-orao' => 4, 'saper-khabar' => 4, 'it-sajao' => 4, 'okkhor-brishti' => 4, 'belun-phatao' => 4, 'laphao' => 4,
         'dhaker-taal' => 4, 'thik-somoye' => 4, 'nouka-bao' => 4,
         'borno-cheno' => 4, 'chhobi-shobdo' => 4, 'gunte-shikhi' => 5, 'ki-diye-shuru' => 4, 'rong-cheno' => 4, 'akar-melao' => 4,
         'chhaya-melao' => 4, 'bindu-joro' => 4,
@@ -57,16 +58,17 @@ final class Arcade
     ];
 
     /**
-     * D500: games whose mark above is older than their code: scored 3 in the blind re-test and changed again since
-     * (or, শব্দ-শিকল, held back: no 'ready' in its detail file). The mark stays at 3 until someone other than the
-     * developer has played the new version; `hatpakha:arcade-status --held` lists them with "play again".
+     * D500: games whose mark above is older than their code (scored under 4 and changed since): the mark stays until
+     * someone other than the developer has played the new version; `hatpakha:arcade-status --held` lists them with
+     * "play again". D506: emptied. The third tester (re-test C, 2026-12-25) played the five that were here and the
+     * marks above are that tester's; শব্দ-শিকল and Odd Word Out are held back (no 'ready'), which the status says by itself.
      */
-    public const REPLAY = ['shobdo-chhok', 'bakyo-sajao', 'shobdo-shikol', 'odd-word-out', 'beshi-na-kom', 'okkhor-brishti'];
+    public const REPLAY = [];
 
     /** The longest slug the tables hold (arcade_scores.slug, arcade_bests.slug, arcade_plays.slug). */
     public const SLUG_MAX = 32;
 
-    /** A new game wears "নতুন" for this many days after its 'since' date. */
+    /** A game added after the opening wears "নতুন" for this many days after its 'since' date (isNew). */
     public const NEW_DAYS = 30;
 
     /** "N জন খেলেছেন" is said only from this many (GameCounts::TELL_FROM: a small number discourages). */
@@ -479,21 +481,68 @@ JS;
         return (string) preg_replace('/[^a-z0-9\x{0980}-\x{09FF}|]+/u', '', $text);
     }
 
+    /** The words every game of a shelf, or of a rhythm, is found by, unfolded. @return list<string> */
+    private static function sharedPhrases(string $kind, string $key): array
+    {
+        if ($kind === 'group') {
+            $group = self::GROUPS[$key];
+
+            return array_merge([$group[0], $group[1], self::HUB[$key][0] ?? ''], explode(',', self::SEARCH_SHELVES[$key] ?? ''));
+        }
+        if ($kind === 'rhythm') {
+            return explode(',', ['daily' => 'দৈনিক,রোজ,daily', 'weekly' => 'সাপ্তাহিক,weekly', 'endless' => 'অফুরান,endless', 'versus' => 'দু\'জনে,two players'][$key] ?? '');
+        }
+
+        return explode(',', 'খেলাঘর,খেলা,games,game,arcade');
+    }
+
+    /** @param list<string> $phrases */
+    private static function folded(array $phrases): string
+    {
+        return implode('|', array_values(array_unique(array_filter(array_map(fn ($p) => str_replace('|', '', self::fold(trim($p))), $phrases), fn ($p) => $p !== ''))));
+    }
+
     /** The phrases a game is found by, unfolded: names, slug, lines, its shelf's names and words, its rhythm, its other names. @return list<string> */
     public static function searchPhrases(array $g): array
     {
-        $group = self::GROUPS[$g['group']];
-        $rhythm = ['daily' => 'দৈনিক,রোজ,daily', 'weekly' => 'সাপ্তাহিক,weekly', 'endless' => 'অফুরান,endless', 'versus' => 'দু\'জনে,two players'][$g['kind'] === 'versus' ? 'versus' : $g['rhythm']] ?? '';
-        $more = implode(',', [self::SEARCH_GAMES[$g['slug']] ?? '', self::SEARCH_SHELVES[$g['group']] ?? '', $rhythm, 'খেলাঘর,খেলা,games,game,arcade']);
+        $all = array_merge(self::ownPhrases($g), self::sharedPhrases('group', $g['group']), self::sharedPhrases('rhythm', $g['kind'] === 'versus' ? 'versus' : $g['rhythm']), self::sharedPhrases('all', ''));
 
-        return array_values(array_unique(array_filter(array_map('trim', [$g['bn'], $g['en'], str_replace('-', ' ', $g['slug']), $g['pitch'], $g['pitch_en'],
-            $group[0], $group[1], self::HUB[$g['group']][0] ?? '', ...explode(',', $more)]), fn ($p) => $p !== '')));
+        return array_values(array_unique(array_filter(array_map('trim', $all), fn ($p) => $p !== '')));
     }
 
-    /** Everything a game is found by on the games home, folded, phrases joined by "|": the tile's `data-q`. */
+    /** A game's own phrases: its names, slug, lines and other names. @return list<string> */
+    private static function ownPhrases(array $g): array
+    {
+        return [$g['bn'], $g['en'], str_replace('-', ' ', $g['slug']), $g['pitch'], $g['pitch_en'], ...explode(',', self::SEARCH_GAMES[$g['slug']] ?? '')];
+    }
+
+    /** Everything a game is found by on the games home, folded, phrases joined by "|". */
     public static function searchText(array $g): string
     {
-        return implode('|', array_values(array_unique(array_filter(array_map(fn ($p) => str_replace('|', '', self::fold($p)), self::searchPhrases($g)), fn ($p) => $p !== ''))));
+        return self::folded(self::searchPhrases($g));
+    }
+
+    /**
+     * D506: the games home writes a game's OWN folded phrases on its tile (`data-q`) and the phrases a whole shelf or
+     * rhythm shares once, in the script (searchShared): the same search as searchText(), a page 20 KB smaller.
+     */
+    public static function searchOwn(array $g): string
+    {
+        return self::folded(self::ownPhrases($g));
+    }
+
+    /** @return array{group: array<string, string>, rhythm: array<string, string>, all: string} */
+    public static function searchShared(): array
+    {
+        $out = ['group' => [], 'rhythm' => [], 'all' => self::folded(self::sharedPhrases('all', ''))];
+        foreach (array_keys(self::GROUPS) as $key) {
+            $out['group'][$key] = self::folded(self::sharedPhrases('group', $key));
+        }
+        foreach (['daily', 'weekly', 'endless', 'versus'] as $key) {
+            $out['rhythm'][$key] = self::folded(self::sharedPhrases('rhythm', $key));
+        }
+
+        return $out;
     }
 
     /** The ready games that fit what was typed, as the games home's box finds them (the same folding), in shelf order. @return list<array<string, mixed>> */
@@ -656,11 +705,18 @@ JS;
         return false;
     }
 
+    /**
+     * D506: "নতুন" is for a game ADDED to the খেলাঘর after it opened (its 'since' is later than the opening day), for
+     * NEW_DAYS days. The games the খেলাঘর opened with never wear it: on the opening month every card said "নতুন",
+     * which told nobody anything. (With no opening day set, the 'since' date alone decides, as before.) The games
+     * home shows it only on a game this browser has not played, on six cards a shelf at most (its script).
+     */
     public static function isNew(array $g, ?string $today = null): bool
     {
         $today ??= now('Asia/Kolkata')->toDateString();
 
-        return filled($g['since']) && $g['since'] <= $today && $g['since'] > \Illuminate\Support\Carbon::parse($today)->subDays(self::NEW_DAYS)->toDateString();
+        return filled($g['since']) && $g['since'] <= $today && $g['since'] > self::opened()
+            && $g['since'] > \Illuminate\Support\Carbon::parse($today)->subDays(self::NEW_DAYS)->toDateString();
     }
 
     /** Three games to play next: the same shelf first, then the others; never a locked one, never this one. */

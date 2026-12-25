@@ -38,9 +38,6 @@
     $arcMix = ArcadeDaily::mix($arcToday);
     // a shelf shows this many cards; the rest are one tap away in the compact grid
     $arcShelfMax = 12;
-    $arcSearch = method_exists(Arcade::class, 'searchText');
-    // until Arcade::fold() is there: the same folding as the script below, for the plain names
-    $arcFold = fn (string $t) => method_exists(Arcade::class, 'fold') ? Arcade::fold($t) : preg_replace('/[^a-z0-9\x{0980}-\x{09FF}|]+/u', '', strtr(mb_strtolower($t), ['ড়' => 'ড', 'ঢ়' => 'ঢ', 'য়' => 'য', "\u{09BC}" => '', 'ঁ' => '', 'ঙ্' => 'ং', 'ী' => 'ি', 'ূ' => 'ু', 'ণ' => 'ন', 'ষ' => 'শ', 'স' => 'শ']));
 @endphp
     @if ($arcSpecial || $arcTasks || $arcMix)
         <div class="hp-kg-shelf" data-arc-today-box>
@@ -179,21 +176,17 @@
         <p class="mt-3"><button type="button" class="hp-arc-allbtn" data-arc-all-toggle aria-expanded="false" aria-controls="hp-arc-all" data-open="সব {{ Bn::num((string) count($arcReady)) }}টি খেলা এক নজরে" data-shut="তালিকা গুটিয়ে রাখুন">সব {{ Bn::num((string) count($arcReady)) }}টি খেলা এক নজরে</button></p>
         {{-- every game once, small: what the search box and the chips filter --}}
         <div id="hp-arc-all" class="hp-arc-compact" data-arc-all hidden>
-            @foreach ($arcReady as $arcGame)
-                @php
-                    $arcLv = implode(' ', array_filter(Arcade::levels($arcGame)));
-                    // everything a game is found by, already folded (App\Support\Arcade::searchText: names, pitches, shelf, nicknames, usual misspellings)
-                    $arcQ = $arcSearch ? Arcade::searchText($arcGame) : $arcFold($arcGame['bn'].'|'.$arcGame['en'].'|'.$arcGame['pitch'].'|'.$arcGame['pitch_en'].'|'.Arcade::GROUPS[$arcGame['group']][0].'|'.Arcade::GROUPS[$arcGame['group']][1].'|'.$arcGame['slug']);
-                @endphp
-                <a href="{{ $arcGame['url'] }}" data-arc-mini="{{ $arcGame['slug'] }}" data-group="{{ $arcGame['group'] }}" data-rhythm="{{ $arcGame['kind'] === 'versus' ? 'versus' : $arcGame['rhythm'] }}" data-levels="{{ $arcLv }}" data-lang="{{ $arcGame['lang'] }}" data-q="{{ $arcQ }}" @if ($arcGame['lang'] === 'en') lang="en" @endif>
-                    @include('arcade.tile', ['g' => $arcGame])
-                    <span><b>{{ Arcade::name($arcGame) }}</b><small lang="bn">{{ Arcade::chip($arcGame) }}@if ($arcLv) · {{ implode(' ', array_map(fn ($l) => Arcade::LEVELS[$l][0], array_filter(Arcade::levels($arcGame)))) }}@endif</small></span>
-                </a>
+            {{-- D506: written tight (no indentation inside the loop): a hundred entries of leading spaces were 24 KB of the page.
+                 A game's own names and lines stand in data-q, already folded; what a whole shelf or rhythm is found by
+                 stands once in the script (Arcade::searchShared). --}}
+@foreach ($arcReady as $arcGame)
+@php $arcLv = implode(' ', array_filter(Arcade::levels($arcGame))); @endphp
+<a href="{{ $arcGame['url'] }}" data-arc-mini="{{ $arcGame['slug'] }}" data-group="{{ $arcGame['group'] }}" data-rhythm="{{ $arcGame['kind'] === 'versus' ? 'versus' : $arcGame['rhythm'] }}" data-levels="{{ $arcLv }}" data-lang="{{ $arcGame['lang'] }}" data-q="{{ Arcade::searchOwn($arcGame) }}" @if ($arcGame['lang'] === 'en') lang="en" @endif>@include('arcade.tile', ['g' => $arcGame])<span><b>{{ Arcade::name($arcGame) }}</b><small lang="bn">{{ Arcade::chip($arcGame) }}@if ($arcLv) · {{ implode(' ', array_map(fn ($l) => Arcade::LEVELS[$l][0], array_filter(Arcade::levels($arcGame)))) }}@endif</small></span></a>
             @endforeach
         </div>
         <p class="mt-3 hidden font-bold" data-arc-none><span data-arc-none-text>এই বাছাইয়ে এখন কোনো খেলা নেই।</span> <button type="button" class="inline-flex min-h-11 items-center text-sky-night underline" data-arc-clear>সব খেলা দেখান</button><span class="mt-1 hidden font-normal text-ink2" data-arc-none-old>পুরোনো খেলাগুলো আছে সবার উপরে, "আজকের খেলা"-য়। <a href="#ajker-khela" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">উপরে যান ↑</a></span></p>
     </div>
-    {{-- D499, D501: the week's leaders stand after the shelves and the list of every game: each game's first name
+    {{-- D499, D504: the week's leaders stand after the shelves and the list of every game: each game's first name
          with a medal mark, the player's initial, and the game's own drawing --}}
     @if ($arcChamps)
         <div class="hp-kg-shelf is-lazy" data-arc-champs>
@@ -223,22 +216,21 @@
         var s = read('hp.arc.' + c.dataset.arcCard), d = s.day;
         // today's daily games already finished in this browser get their tick; a game's mastery shows as one to three stars
         if (d && d.date === today && d.levels && Object.keys(d.levels).length) c.setAttribute('data-done', '');
+        // D506: "নতুন" only on a game this browser has not played yet
+        var tag = c.querySelector('.hp-arc-new'); if (tag && (Object.keys(s).length || (all.plays && all.plays[c.dataset.arcCard]))) tag.remove();
         if (s.mastery) {
             var k = s.mastery >= 100 ? 3 : s.mastery >= 50 ? 2 : 1, st = c.querySelector('[data-arc-stars]');
             c.setAttribute('data-mastery', s.mastery >= 100 ? 'full' : 'some');
             if (st) { st.setAttribute('data-n', k); st.lastElementChild.textContent = 'তিনটে তারার ' + bn(k) + 'টা পেয়েছেন'; st.hidden = false; }
         }
     });
+    // … and on six cards a shelf at most
+    [].forEach.call(hub.querySelectorAll('[data-arc-shelf], [data-arc-starter]'), function (sh) { [].slice.call(sh.querySelectorAll('.hp-arc-new'), 6).forEach(function (t) { t.remove(); }); });
     // ---- the search box and the chips: each chip narrows its own kind (rhythm, level, language, shelf); they add up
-    // the same folding as App\Support\Arcade::fold(): keep the two in step (ArcadeSearchTest reads this from the view)
-    var fold = function (s) {
-        return (s || '').toLowerCase().normalize('NFC')
-            .replace(/[\u09DC\u09DD]/g, 'ড').replace(/\u09DF/g, 'য').replace(/[\u09BC\u0981\u200C\u200D]/g, '')   // nukta, chandrabindu, joiners
-            .replace(/\u0999\u09CD/g, 'ং')                                   // ঙ্ = ং (অঙ্ক = অংক)
-            .replace(/ী/g, 'ি').replace(/ূ/g, 'ু').replace(/ণ/g, 'ন').replace(/[ষস]/g, 'শ')
-            .replace(/[০-৯]/g, function (d) { return String(d.charCodeAt(0) - 0x09E6); })
-            .replace(/[^a-z0-9\u0980-\u09FF|]+/g, '');                       // spaces, hyphens, apostrophes, punctuation: gone
-    };
+    // the same folding as App\Support\Arcade::fold() (ArcadeUxFixTest runs both on the same words)
+    var fold = {!! Arcade::FOLD_JS !!};
+    // the words a whole shelf, a rhythm or every game is found by (written once, not on each tile)
+    var shared = @json(Arcade::searchShared());
     var buttons = [].slice.call(hub.querySelectorAll('[data-arc-filters] button')), rows = [].slice.call(hub.querySelectorAll('[data-arc-filters]')), none = hub.querySelector('[data-arc-none]');
     var grid = hub.querySelector('[data-arc-all]'), q = hub.querySelector('#hp-arc-q'), toggle = hub.querySelector('[data-arc-all-toggle]');
     // from a laptop up the whole list is open, as it is for a visitor who came for it (#shob-khela)
@@ -249,7 +241,7 @@
             var ok = (!on.group || m.dataset.group === on.group) && (!on.rhythm || m.dataset.rhythm === on.rhythm)
                 && (!on.level || (' ' + m.dataset.levels + ' ').indexOf(' ' + on.level + ' ') > -1)
                 && (!on.lang || m.dataset.lang === on.lang || m.dataset.lang === 'both')
-                && (!text || m.dataset.q.indexOf(text) > -1);
+                && (!text || m.dataset.q.indexOf(text) > -1 || (shared.group[m.dataset.group] || '').indexOf(text) > -1 || (shared.rhythm[m.dataset.rhythm] || '').indexOf(text) > -1 || shared.all.indexOf(text) > -1);
             m.hidden = !ok; if (ok) shown++;
         });
         grid.hidden = !(any || open);
@@ -281,7 +273,7 @@
     hub.querySelector('[data-arc-clear]').addEventListener('click', clear);
     [].forEach.call(hub.querySelectorAll('[data-arc-more]'), function (b) { b.addEventListener('click', function () { on = { group: b.dataset.arcMore }; q.value = ''; apply(); document.getElementById('shob-khela').scrollIntoView(); }); });
     apply();
-    // ---- D499, D501: the chip row. It stays under the site's small header (which comes and goes with the scrolling:
+    // ---- D499, D504: the chip row. It stays under the site's small header (which comes and goes with the scrolling:
     // the row follows it), scrolls sideways with faded edges, and marks the shelf being read
     var bar = hub.querySelector('[data-arc-jumpbar]'), jump = hub.querySelector('[data-arc-jump]');
     if (jump) {

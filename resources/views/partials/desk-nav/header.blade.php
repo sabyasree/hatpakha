@@ -12,6 +12,7 @@
     // D484 (UX review 2026-12-24): on an English page the magazine's menus are one item, the search box names what it
     // finds there, and a printable page has no "Send writing" (the layout sets $hpEnglish and $hpOwnEnNav)
     $dnEnglish = (bool) ($hpEnglish ?? false);
+    $dnGames = $dnEnglish && request()->is('khela/*', 'first-lines', 'first-lines/*');   // D506
     $dnPrintable = (bool) ($hpOwnEnNav ?? false);
     $dnSearchWords = $dnEnglish ? 'Search printables' : __('লেখা, লেখক বা বিষয় খুঁজুন');
     $dnMe = auth()->user();
@@ -73,6 +74,8 @@
         {{-- D484: an English page carries its own English menu under the header. D487: the one item here opens the six
              doors in English (a plain link to /explore/ without JavaScript) --}}
         <nav aria-label="Hatpakha" data-dnav-bar class="flex min-w-0 items-center gap-0.5 lg:gap-1">
+            {{-- D506: on an English game's page (and First Lines) the header names the English games: the খেলাঘর's English shelf --}}
+            @if ($dnGames)<a href="{{ Url::to('/khela/aaj') }}#tak-english" data-dnav-games class="{{ $dnItem }}">Games</a>@endif
             <a href="{{ Url::to('/explore') }}" data-dnav-magazine class="{{ $dnItem }} {{ $dnNoJs }}">All of Hatpakha</a>
             <button type="button" id="dnav-all-en-btn" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-all-en" class="{{ $dnItem }} {{ $dnJsOnly }}">All of Hatpakha{!! $dnCaret !!}</button>
             @include('partials.desk-nav.all-en')
@@ -145,6 +148,7 @@
         <a href="{{ $hpLogoHref }}" class="relative flex-none" aria-label="{{ $hpLogoLabel }}" data-logo><img src="{{ asset('images/logo-wordmark.png') }}" alt="Hatpakha" width="367" height="90" class="h-7 w-auto"><span class="absolute -right-3 top-0 text-[10px] font-bold leading-none" aria-hidden="true">™</span></a>
         @if ($dnEnglish)
             <nav aria-label="Hatpakha" data-dnav-bar class="flex min-w-0 items-center gap-0.5 lg:gap-1 [&_.dn-item]:h-10">
+                @if ($dnGames)<a href="{{ Url::to('/khela/aaj') }}#tak-english" data-dnav-games class="{{ $dnItem }}">Games</a>@endif
                 <a href="{{ \App\Support\Printables::url() }}" data-dnav-item class="{{ $dnItem }}">Free printables</a>
                 <a href="{{ Url::to('/explore') }}" class="{{ $dnItem }} {{ $dnNoJs }}">All of Hatpakha</a>
                 <button type="button" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-all-en" class="{{ $dnItem }} {{ $dnJsOnly }}">All of Hatpakha{!! $dnCaret !!}</button>

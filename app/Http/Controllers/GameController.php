@@ -487,7 +487,7 @@ class GameController extends Controller
             title: 'সেরাদের তালিকা: খেলার লিডারবোর্ড, সপ্তাহ, মাস ও বছরের সেরা',
             description: 'হাতপাখার শব্দ-খেলা, ধাঁধা, শব্দজব্দ আর প্রবাদ পূরণে আজ, এ মাসে আর এ বছরে কারা এগিয়ে; আর আগের মাস ও বছরের সেরাদের নাম।',
             canonical: Url::to('/khela/board'),
-            jsonLd: self::ld('লিডারবোর্ড', Url::to('/khela/board'), '', game: false),
+            jsonLd: self::ld('সেরাদের তালিকা', Url::to('/khela/board'), '', game: false),
         )]);
     }
 

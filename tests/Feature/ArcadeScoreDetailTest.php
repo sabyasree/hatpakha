@@ -155,7 +155,9 @@ class ArcadeScoreDetailTest extends TestCase
         $this->assertGreaterThan(0, $today['total'], 'the daily game moved today\'s points off zero');
         // the hub's "০ / ৩০০ আজকের পয়েন্ট" has moved
         $hub = $this->get('/khela/aaj/')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('~>'.\App\Support\Bn::num((string) $today['total']).'<span[^>]*> / ৩০০</span></span><span[^>]*>আজকের পয়েন্ট~u', $hub);
+        // (the member's strip under today's games: "<b>৪<i> / ৩০০</i></b><small>আজকের পয়েন্ট</small>")
+        $this->assertGreaterThan(0, preg_match('~<b class="text-red">([০-৯]+)<i> / ৩০০</i></b><small>আজকের পয়েন্ট</small>~u', $hub, $shown), 'the hub shows today\'s points');
+        $this->assertSame(\App\Support\Bn::num((string) $today['total']), $shown[1]);
         $this->get('/khela/board/')->assertOk()->assertSee('মিতালি রায়');
     }
 

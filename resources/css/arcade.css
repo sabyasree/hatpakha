@@ -1,5 +1,5 @@
 @import "./arcade-hub.css";
-/* D494: the খেলাঘর (arcade): the game page's shell, the result sheet, the cards and shelves of the hub, and a few
+/* D494: the খেলাঘর (arcade): the game page's shell, the result sheet, the cards (the hub's own rules: arcade-hub.css), and a few
    building blocks every game shares (docs/ARCADE.md). Logo palette only; white text only on red or navy.
    Each game's own look lives in its own file (ctx.css), fetched with the game. */
 
@@ -33,7 +33,7 @@
     .hp-arc-score:not(:empty) + .hp-arc-topbest { display: inline-flex; }
     .hp-arc-ctl { gap: .6rem; margin-bottom: .5rem; }
 }
-/* D503: a wide screen is not one narrow column: the stage on the left; beside it how to play, the player's bests and
+/* D505: a wide screen is not one narrow column: the stage on the left; beside it how to play, the player's bests and
    the game's board; the questions and the next games across the page under them. The outer edges are the site
    header's content edges (1320px less its padding). A phone keeps one column, the stage first. */
 .hp-arc-minelink { display: none; }
@@ -97,7 +97,7 @@
 .hp-arc-toast.is-over { top: -2.1rem; }
 .hp-arc-toast.is-good { border-color: #fff; background: var(--color-red); color: #fff; }
 
-/* the result sheet: inside the page, never a popup over it. D503: a win is a moment: the headline on a tilted red
+/* the result sheet: inside the page, never a popup over it. D505: a win is a moment: the headline on a tilted red
    ribbon, the score struck on a peach coin (counting up), the stars, a short burst of confetti (./cheer.js), the fan's
    rays behind; then the boxes (days in a row, the best, the place) and three actions in thumb reach. A lost or a zero
    round is calm: no ribbon, no rays, no confetti, a plain ring. data-tone: big | win | kid | kept | calm | plain. */
@@ -254,52 +254,22 @@
 .hp-arc-new { margin-inline-start: .25rem; border-radius: 999px; background: var(--color-red); padding: .05rem .5rem; vertical-align: middle; font-family: var(--font-sans); font-size: .75rem; font-weight: 700; color: #fff; }
 .hp-arc-card[data-done]::after { content: '✓'; display: flex; flex: none; width: 2.2rem; height: 2.2rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-navy); font-weight: 800; color: #fff; }
 
-/* the hub's sign. The owner's choice (D494): sky pages, dark games. The hub, the boards and the lists are sky blue
-   like the site's banner; only a game's stage and its result are navy. Navy text on sky; white only on red or navy. */
-.hp-arc-hero { position: relative; overflow: hidden; border: 2px solid var(--color-navy); border-radius: 1.5rem; background: var(--color-sky-light) radial-gradient(rgba(19,33,44,.14) 1.2px, transparent 1.6px) 0 0 / 12px 12px; padding: 1rem 1.1rem 1.1rem; color: var(--color-navy); box-shadow: 4px 4px 0 var(--color-navy); }
-.hp-arc-hero::after { content: ''; position: absolute; right: -3.2rem; bottom: -3.2rem; width: 9.5rem; height: 9.5rem; border-radius: 999px; background: repeating-conic-gradient(from 270deg, var(--color-red) 0 9deg, var(--color-pink) 9deg 18deg); border: 2px solid var(--color-navy); }
-.hp-arc-hero h1 { position: relative; z-index: 1; margin: .15rem 0 .5rem; }
-.hp-arc-hero h1 span { display: inline-block; transform: rotate(-2deg); border: 3px solid var(--color-navy); border-radius: 1rem; background: var(--color-red); padding: .1rem 1rem .2rem; font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 1.15; color: #fff; box-shadow: 4px 4px 0 var(--color-navy); }
-.hp-arc-hero p { position: relative; z-index: 1; max-width: calc(100% - 4.5rem); }
-.hp-arc-hero-n { font-weight: 700; line-height: 1.4; }
-.hp-arc-hero-t { margin-top: .3rem; font-size: .95rem; }
-
-/* on a shelf a card stands upright: the drawn tile on top, the name under it */
-.hp-arc-run .hp-arc-card { flex-direction: column; align-items: stretch; gap: .45rem; border: 0; background: none; padding: 0; box-shadow: none; }
-.hp-arc-run .hp-arc-card:hover { background: none; }
-.hp-arc-run .hp-arc-card .hp-arc-tile { width: 100%; height: auto; aspect-ratio: 1.25; border-radius: 1.15rem; font-size: 2.6rem; box-shadow: 4px 4px 0 var(--color-navy); }
-.hp-arc-run .hp-arc-card[data-done]::after { position: absolute; }
 .hp-arc-card { position: relative; }
-.hp-arc-run .hp-arc-card[data-done]::after { top: .5rem; right: .5rem; border: 2px solid #fff; }
+
 /* mastery: the ring under the tile fills with the stars a player has in the game (kept in their browser) */
 .hp-arc-card[data-mastery] .hp-arc-card-n::after { content: ''; display: inline-block; margin-inline-start: .35rem; width: 1rem; height: 1rem; vertical-align: -.1rem; border-radius: 999px; background: conic-gradient(var(--color-red) var(--arc-mastery, 0%), var(--color-rule) 0); -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%); mask: radial-gradient(circle, transparent 38%, #000 40%); }
 .hp-arc-card[data-mastery="full"] .hp-arc-tile { outline: 3px solid var(--color-red); outline-offset: 2px; }
-.hp-arc-shelf.is-kids { margin-inline: -1.25rem; background: var(--color-sky-tint); padding: 1rem 1.25rem; }
-@media (min-width: 768px) { .hp-arc-shelf.is-kids { margin-inline: 0; border-radius: 1.5rem; } .hp-arc-shelf.is-kids .hp-arc-run { padding-bottom: 0; } }
 
-/* a shelf: sideways on a phone (cards peek in from the right), a grid on a wide screen */
-.hp-arc-shelf { margin-top: 1.75rem; }
-.hp-arc-shelf > h2 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; }
-.hp-arc-shelf > h2 small { font-family: var(--font-sans); font-size: .9rem; font-weight: 700; color: var(--color-ink2); }
-.hp-arc-run { margin: .6rem -1.25rem 0; overscroll-behavior-x: contain; display: grid; grid-auto-flow: column; grid-auto-columns: min(44vw, 11.5rem); gap: .6rem; overflow-x: auto; padding: 0 1.25rem .5rem; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
-.hp-arc-run::-webkit-scrollbar { display: none; }
-.hp-arc-run > * { scroll-snap-align: start; }
-@media (min-width: 768px) { .hp-arc-run { margin-inline: 0; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; overflow: visible; padding: 0 0 .25rem; } }
 .hp-arc-filters { margin: .9rem -1.25rem 0; display: flex; gap: .4rem; overflow-x: auto; padding: 0 1.25rem .25rem; scrollbar-width: none; }
 .hp-arc-filters::-webkit-scrollbar { display: none; }
 @media (min-width: 768px) { .hp-arc-filters { margin-inline: 0; flex-wrap: wrap; padding-inline: 0; } }
 .hp-arc-filters button { flex: none; min-height: 44px; white-space: nowrap; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 1rem; font-size: 15px; font-weight: 700; }
 .hp-arc-filters button[aria-pressed="true"] { border-color: var(--color-red); background: var(--color-red); color: #fff; }
-.hp-arc-champs { margin-top: .6rem; display: grid; gap: .5rem; }
-@media (min-width: 640px) { .hp-arc-champs { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
-.hp-arc-champ { display: flex; align-items: center; gap: .6rem; border: 2px solid var(--color-navy); border-radius: 1.1rem; background: var(--color-sky-tint); padding: .5rem .7rem; }
-.hp-arc-champ b { display: block; font-family: var(--font-serif); font-size: 1.1rem; overflow-wrap: anywhere; }
-.hp-arc-champ span span { font-size: .9rem; color: var(--color-ink2); }
 
 /* ---- building blocks for the games ---- */
 /* a key or tile to tap: 44px at least, wherever it is used */
 .hp-arc-k { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: .8rem; background: var(--color-paper); padding: 0 .5rem; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; line-height: 1.1; color: var(--color-navy); box-shadow: 2px 2px 0 rgba(0,0,0,.45); }
-/* a switched-off key is still readable (D503: 3:1 at least for its shape, its word legible): dimmed, flat, a dashed edge */
+/* a switched-off key is still readable (D505: 3:1 at least for its shape, its word legible): dimmed, flat, a dashed edge */
 .hp-arc-k[disabled], .hp-arc-k[aria-disabled="true"] { opacity: .62; border-style: dashed; box-shadow: none; }
 .hp-arc-k.is-on, .hp-arc-k[aria-pressed="true"] { background: var(--color-navy); color: #fff; }
 .hp-arc-k.is-red { border-color: var(--color-red); background: var(--color-red); color: #fff; }
@@ -439,102 +409,17 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-arc-compact b { display: block; font-size: 14.5px; line-height: 1.25; }
 .hp-arc-compact small { display: block; font-size: 11.5px; color: var(--color-ink2); }
 .hp-arc-filters button small { font-weight: 700; opacity: .75; }
-/* a shelf below the first is laid out only when it comes near the screen (its height is kept, so nothing jumps) */
-.hp-arc-shelf.is-lazy { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+
 .hp-arc-report { display: grid; gap: 8px; margin-top: 8px; text-align: left; }
 .hp-arc-report input, .hp-arc-report select { height: 46px; padding: 0 12px; border: 2px solid currentColor; border-radius: 12px; background: #fff; color: #13212C; font-size: 16px; }
 .hp-arc-special .hp-arc-tile { width: 3.4rem; height: 3.4rem; font-size: 1.1rem; border-radius: .9rem; }
 /* PLAN 5: room kept for lines that wrap differently once the web font arrives, so nothing below them jumps (CLS) */
-@media (max-width: 639px) { .hp-arc-hero-n { min-height: 2.85rem; } .hp-stage-week { display: flex; min-height: 5.2rem; flex-direction: column; align-items: center; gap: .1rem; } .hp-stage-week i { display: none; } .hp-stage-podium { min-height: 17.5rem; } .hp-stage-note { min-height: 4rem; } .hp-stage-name { min-height: 2.4em; } .hp-stage-podium .is-1 .hp-stage-name { min-height: calc(2.4em + .5rem); } }
+@media (max-width: 639px) {  .hp-stage-week { display: flex; min-height: 5.2rem; flex-direction: column; align-items: center; gap: .1rem; } .hp-stage-week i { display: none; } .hp-stage-podium { min-height: 17.5rem; } .hp-stage-note { min-height: 4rem; } .hp-stage-name { min-height: 2.4em; } .hp-stage-podium .is-1 .hp-stage-name { min-height: calc(2.4em + .5rem); } }
 /* পাঁচমিশালি: "give this round up", under the stage (on the page's light ground) */
 .hp-arc-skip { text-align: end; }
 .hp-arc-skip .hp-arc-link { color: var(--color-sky-night); }
 
-/* ---- D499: the games home (/khela/aaj/) ----
-   One page: the sign, a row of shelf chips that stays at the top while the page is read, today's games two to a row
-   (every older daily game inside a phone's first screen), the player's own row, then one row a shelf. */
-.hp-arc-hubpage { margin-inline: auto; max-width: 1040px; padding: 1.25rem 1.25rem 1rem; }
-.hp-arc-hubnav { max-width: 560px; }
 @media (max-width: 639px) {
-    .hp-arc-hero { padding: .55rem .9rem .6rem; }
-    .hp-arc-hero > .font-hand { display: none; }
-    .hp-arc-hero h1 { margin: 0 0 .35rem; }
-    .hp-arc-hero h1 span { border-width: 2px; padding: 0 .8rem .1rem; font-size: 1.8rem; box-shadow: 3px 3px 0 var(--color-navy); }
-    .hp-arc-hero::after { right: -3.6rem; bottom: -3.6rem; }
-}
-@media (max-width: 380px) { .hp-arc-hero { padding-block: .4rem .45rem; } }
-@media (min-width: 768px) { .hp-arc-hero { padding: 1.4rem 1.6rem 1.5rem; } .hp-arc-hero::after { right: -3rem; bottom: -5rem; width: 15rem; height: 15rem; } .hp-arc-hero h1 span { font-size: 3.2rem; } .hp-arc-hero-n { font-size: 1.15rem; } }
-
-.hp-arc-jump { position: sticky; top: 0; z-index: 20; display: flex; gap: .4rem; overflow-x: auto; overscroll-behavior-x: contain; margin: .55rem -1.25rem 0; padding: .45rem 1.25rem; background: var(--color-paper); scrollbar-width: none; }
-.hp-arc-jump::-webkit-scrollbar { display: none; }
-.hp-arc-jump a { display: inline-flex; flex: none; min-height: 44px; align-items: center; gap: .4rem; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 .85rem 0 .45rem; font-size: 15px; font-weight: 700; white-space: nowrap; }
-.hp-arc-jump a i { display: inline-flex; width: 1.7rem; height: 1.7rem; align-items: center; justify-content: center; border: 1.5px solid var(--color-navy); border-radius: .55rem; font-family: var(--font-display); font-size: .8rem; font-style: normal; font-weight: 800; line-height: 1; transform: rotate(-5deg); }
-.hp-arc-jump a:nth-child(even) i { transform: rotate(4deg); }
-.hp-arc-jump a:hover { background: var(--color-peach-light); }
-.hp-arc-jump a[aria-current] { background: var(--color-navy); color: #fff; }
-.hp-arc-jump .is-day i { background: var(--color-red); color: #fff; }
-.hp-arc-jump .is-all { border-color: var(--color-red); background: var(--color-red); padding-inline: 1rem; color: #fff; }
-.hp-arc-jump .is-all[aria-current] { border-color: var(--color-navy); }
-.hp-arc-jump .is-find { padding-inline: .8rem .95rem; }
-@media (min-width: 900px) { .hp-arc-jump { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; } }
-
-.hp-arc-dayhead { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; margin-top: .7rem; }
-.hp-arc-dayhead h2 { scroll-margin-top: 4.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
-.hp-arc-dayhead h2 span { display: block; margin-top: .15rem; font-family: var(--font-sans); font-size: .88rem; font-weight: 700; line-height: 1.35; color: var(--color-ink2); }
-.hp-arc-daygo { display: inline-flex; flex: none; height: 44px; align-items: center; border-radius: 999px; background: var(--color-red); padding: 0 1.1rem; font-weight: 800; white-space: nowrap; color: #fff; box-shadow: 3px 3px 0 var(--color-navy); }
-.hp-arc-me { display: grid; gap: .5rem; margin-top: .7rem; }
-@media (min-width: 768px) { .hp-arc-me { grid-template-columns: 1fr 1fr; align-items: stretch; } .hp-arc-me > div { display: flex; align-items: center; } .hp-arc-me > div > * { flex: 1; } }
-/* the older daily games: two to a row on a phone, four on a wide screen */
-.hp-arc-old { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-top: .75rem; }
-.hp-arc-old > li > a { position: relative; display: flex; height: 100%; min-height: 4.5rem; align-items: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1.1rem; background: #fff; padding: .4rem .5rem; box-shadow: 3px 3px 0 var(--color-navy); }
-.hp-arc-old > li > a:hover { background: var(--color-peach-light); }
-.hp-arc-old > li > a.is-week { background: var(--color-sky-tint); }
-.hp-arc-old > li > a.is-done { background: var(--color-peach-light); box-shadow: none; }
-.hp-arc-old-t { display: flex; flex: none; gap: 1px; }
-.hp-arc-old-t span { display: flex; width: 2.15rem; height: 2.5rem; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: .65rem; background: var(--color-paper); font-family: var(--font-serif); font-size: 1rem; font-weight: 700; transform: rotate(3deg); }
-.hp-arc-old-t span:nth-child(n+2) { display: none; }
-.hp-arc-old > li:nth-child(even) .hp-arc-old-t span { transform: rotate(-4deg); }
-.hp-arc-old-b { min-width: 0; flex: 1; line-height: 1.2; }
-.hp-arc-old-b b { display: block; font-family: var(--font-display); font-size: 1.06rem; font-weight: 800; }
-.hp-arc-old-b > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: .1rem; font-size: .78rem; line-height: 1.3; color: var(--color-ink2); }
-.hp-arc-old-b svg { width: 12px; height: 12px; }
-.hp-arc-old-ok, .hp-arc-old-star { position: absolute; top: -.5rem; right: -.4rem; display: flex; width: 1.55rem; height: 1.55rem; align-items: center; justify-content: center; border: 2px solid var(--color-paper); border-radius: 999px; background: var(--color-red); font-size: .8rem; font-weight: 800; line-height: 1; color: #fff; }
-.hp-arc-old-ok { background: var(--color-navy); }
-.hp-arc-dayfoot { margin-top: .55rem; font-size: .85rem; line-height: 1.45; color: var(--color-ink2); }
-@media (min-width: 768px) {
-    .hp-arc-old { grid-template-columns: repeat(4, 1fr); gap: .8rem; }
-    .hp-arc-old > li > a { min-height: 5rem; gap: .65rem; padding: .5rem .7rem; }
-    .hp-arc-old-t span:nth-child(n+2) { display: flex; transform: rotate(-3deg); }
-    .hp-arc-old-b b { font-size: 1.2rem; }
-    .hp-arc-old-b > span { font-size: .88rem; }
-}
-/* the player's own row: small tiles with the names, one tap to play */
-.hp-arc-hubpage .hp-arc-shelf { margin-top: 1.15rem; }
-.hp-arc-hubpage .hp-arc-shelf[id] { scroll-margin-top: 4.25rem; }
-.hp-arc-hubpage #shob-khela { scroll-margin-top: 4.5rem; }
-.hp-arc-own { display: flex; gap: .55rem; overflow-x: auto; overscroll-behavior-x: contain; margin: .5rem -1.25rem 0; padding: 0 1.25rem .45rem; scrollbar-width: none; }
-.hp-arc-own::-webkit-scrollbar { display: none; }
-.hp-arc-own a { display: flex; flex: none; min-height: 3.5rem; align-items: center; gap: .5rem; border: 2px solid var(--color-navy); border-radius: 1rem; background: #fff; padding: .3rem .85rem .3rem .35rem; box-shadow: 3px 3px 0 var(--color-navy); }
-.hp-arc-own a:hover { background: var(--color-peach-light); }
-.hp-arc-own .hp-arc-tile { width: 2.7rem; height: 2.7rem; border-radius: .7rem; font-size: .95rem; }
-.hp-arc-own b { font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; line-height: 1.15; white-space: nowrap; }
-.hp-arc-own b small { display: block; font-family: var(--font-sans); font-size: .72rem; font-weight: 700; color: var(--color-red-dark); }
-.hp-arc-own a.is-next { border-style: dashed; background: var(--color-sky-tint); box-shadow: none; }
-@media (min-width: 768px) { .hp-arc-own { flex-wrap: wrap; margin-inline: 0; overflow: visible; padding-inline: 0; } }
-/* a shelf: its small tilted letter, its name, "সব দেখুন", and ONE row of cards (tile and name; the line about the game
-   shows on a wide screen, and in "নতুন? এখান থেকে শুরু") */
-.hp-arc-shelf > h2 > span { display: inline-flex; align-items: center; gap: .5rem; }
-.hp-arc-shelf-i { display: inline-flex; flex: none; width: 1.9rem; height: 1.9rem; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: .6rem; font-size: .95rem; font-style: normal; line-height: 1; transform: rotate(-5deg); box-shadow: 2px 2px 0 var(--color-navy); }
-.hp-arc-shelf:nth-of-type(even) .hp-arc-shelf-i { transform: rotate(4deg); }
-.hp-arc-shelf > h2 small button, .hp-arc-shelf > h2 small a { display: inline-flex; min-height: 44px; align-items: center; margin-block: -.5rem; color: var(--color-sky-night); }
-.hp-arc-run.is-slim { grid-auto-columns: min(30.5vw, 8.4rem); gap: .6rem; margin-top: .45rem; }
-.hp-arc-run.is-slim .hp-arc-card { gap: .3rem; }
-.hp-arc-run.is-slim .hp-arc-card .hp-arc-tile { aspect-ratio: 1.42; border-radius: 1rem; font-size: 1.7rem; box-shadow: 3px 3px 0 var(--color-navy); }
-.hp-arc-run.is-slim .hp-arc-card-n { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .98rem; line-height: 1.2; }
-.hp-arc-run.is-slim .hp-arc-card-p, .hp-arc-run.is-slim .hp-arc-card-m, .hp-arc-run.is-slim .hp-arc-new { display: none; }
-.hp-arc-hubpage .hp-arc-shelf.is-lazy { contain-intrinsic-size: auto 180px; }
-@media (max-width: 639px) {
-    .hp-arc-hubpage .hp-arc-shelf > h2 { font-size: 1.3rem; }
     /* the day's special and the mix side by side, the three tasks under them */
     .hp-arc-day { grid-template-columns: 1fr 1fr; gap: 9px; }
     .hp-arc-day > .hp-arc-tasks, .hp-arc-day > a.hp-arc-special:only-of-type { grid-column: 1 / -1; }
@@ -543,26 +428,10 @@ html[data-playing] [data-bottom-nav] { display: none; }
     .hp-arc-special-k { font-size: 11.5px; line-height: 1.25; }
     .hp-arc-special-p, .hp-arc-special-go { display: none; }
     .hp-arc-special .hp-arc-tile { width: 2.6rem; height: 2.6rem; border-radius: .7rem; font-size: 1rem; }
-    .hp-arc-starter .hp-arc-run { grid-auto-columns: min(39vw, 10rem); }
-    .hp-arc-starter .hp-arc-run .hp-arc-card .hp-arc-tile { font-size: 2.2rem; }
-    .hp-arc-starter .hp-arc-card-m { display: none; }
-    .hp-arc-starter .hp-arc-card-n { font-size: 1.08rem; }
-    .hp-arc-starter .hp-arc-card-p { font-size: .86rem; }
+
     .hp-arc-tasks { padding: 8px 12px 4px; }
 }
-@media (min-width: 768px) {
-    .hp-arc-run.is-slim { grid-template-columns: repeat(5, 1fr); gap: 1rem; }
-    .hp-arc-run.is-slim > :nth-child(n+6) { display: none; }
-    .hp-arc-run.is-slim .hp-arc-card .hp-arc-tile { aspect-ratio: 1.3; font-size: 2.3rem; box-shadow: 4px 4px 0 var(--color-navy); }
-    .hp-arc-run.is-slim .hp-arc-card-n { font-size: 1.12rem; }
-    .hp-arc-run.is-slim .hp-arc-card-p { display: -webkit-box; font-size: .88rem; }
-    .hp-arc-starter .hp-arc-run { grid-template-columns: repeat(6, 1fr); }
-}
-@media (min-width: 1024px) {
-    .hp-arc-run.is-slim { grid-template-columns: repeat(6, 1fr); }
-    .hp-arc-run.is-slim > :nth-child(6) { display: flex; }
-    .hp-arc-run.is-slim > :nth-child(n+7) { display: none; }
-}
+
 /* the month's stamp card is folded under the day's three tasks */
 .hp-arc-stampbook summary { display: flex; min-height: 44px; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; cursor: pointer; }
 .hp-arc-stampbook summary span { font-weight: 700; color: var(--color-ink2); }

@@ -17,7 +17,7 @@ class Doors
     public const ALL = [
         'read' => ['পড়ুন', 'Read', '/notun-lekha', '/english', 'গল্প, কবিতা, ধারাবাহিক, পুরোনো সংখ্যা', 'Poems, stories, essays, Gitanjali'],
         'write' => ['লেখা ও আড্ডা', 'Write', '/submissions', '/author-profile', 'লেখা পাঠান, পাঠকের কলম, আড্ডা', 'Send a poem or a story'],
-        'play' => ['খেলুন', 'Play', '/khela/aaj', '/first-lines', 'খেলাঘর: শব্দ, অঙ্ক, বুদ্ধির খেলা, কুইজ, দলের লড়াই', 'A daily book puzzle; Bengali word games'],
+        'play' => ['খেলুন', 'Play', '/khela/aaj', '/khela/aaj#tak-english', 'খেলাঘর: শব্দ, অঙ্ক, বুদ্ধির খেলা, কুইজ, দলের লড়াই', 'English word games; a daily book puzzle'],   // D506: "Play" in English is the খেলাঘর's English shelf
         'learn' => ['জানুন ও শিখুন', 'Learn Bengali', '/janun', '/janun/learn-bengali/english', 'বাংলা শিখি, বর্ণমালা, পঞ্জিকা, উৎসব', 'Lessons, the alphabet, numbers, phrases'],
         'make' => ['টুলস ও ছাপার পাতা', 'Make & print', '/tools', '/free-printables', 'কার্ড, চিঠি, ক্যালেন্ডার, বাংলা টুলস', 'Bingo, calendars, cards, classroom sheets'],
         'kids' => ['ছোটদের জন্য', 'Kids', '/category/chhotoder', '/kids', 'ছোটদের লেখা, রং করার পাতা, বাংলা অনুশীলনপত্র', 'Coloring, tracing, worksheets, packs'],
@@ -86,7 +86,7 @@ class Doors
     }
 
     /**
-     * D501: the খেলাঘর and its shelves, as every menu names them: [name, address, language].
+     * D504: the খেলাঘর and its shelves, as every menu names them: [name, address, language].
      * The first is the list of every game; the rest are the shelves of /khela/aaj/, by the short names of its chip row.
      *
      * @return list<array{0:string,1:string,2:string}>

@@ -176,6 +176,34 @@ class ArcadeUxFixTest extends TestCase
 
     // ---- search ------------------------------------------------------------------------------------------------
 
+    /**
+     * D506: every script written into the arcade's pages parses. After three branches were merged the games home
+     * printed a map where a list was meant ("{…}.forEach"): the page looked whole and its "আপনার খেলা" row was dead.
+     */
+    public function test_every_script_written_into_the_arcades_pages_parses(): void
+    {
+        $node = (new ExecutableFinder)->find('node');
+        if (! $node) {
+            $this->markTestSkipped('node is not installed here');
+        }
+        $dir = storage_path('framework/testing');
+        @mkdir($dir, 0775, true);
+        $me = User::factory()->create();
+        DB::table('game_scores')->insert(['user_id' => $me->id, 'game' => 'word', 'day' => '2026-12-10', 'points' => 80, 'seconds' => 90, 'created_at' => '2026-12-10 09:00:00']);
+        $files = [];
+        foreach (['guest' => null, 'member' => $me] as $who => $user) {
+            foreach (['/khela/aaj/', '/khela/', '/khela/board/', '/khela/'.array_values(Arcade::playable())[0]['slug'].'/', '/khela/purono/'] as $i => $path) {
+                $html = ($user ? $this->actingAs($user) : $this)->get($path)->assertOk()->getContent();
+                $this->assertGreaterThan(2, substr_count($html, '<script'), $path);
+                file_put_contents($files[] = "$dir/arcade-page-$who-$i.html", $html);
+            }
+        }
+        $p = new Process([$node, base_path('tests/js/inline-scripts.check.mjs'), ...$files], base_path());
+        $p->run();
+        array_map('unlink', $files);
+        $this->assertSame('[]', trim($p->getOutput()), $p->getOutput().$p->getErrorOutput());
+    }
+
     public function test_the_games_home_search_finds_games_by_the_names_people_type(): void
     {
         $find = fn (string $q) => array_column(Arcade::search($q), 'slug');
@@ -225,8 +253,12 @@ class ArcadeUxFixTest extends TestCase
 
     // ---- one word per thing (docs/ARCADE.md, "Words") --------------------------------------------------------------
 
-    /** Every text a player may read that the server's side owns: [where, text]. */
-    private static function texts(): array
+    /**
+     * Every text a player may read that the server's side owns: [where, text]. $wide (D506, after the three shares
+     * were merged): also the shell, the share card, the confetti, every arcade view, the games home and the board,
+     * and every string of every detail file (those inside its functions too).
+     */
+    private static function texts(bool $wide = false): array
     {
         $out = [];
         $walk = function ($v, string $where) use (&$walk, &$out) {
@@ -261,6 +293,27 @@ class ArcadeUxFixTest extends TestCase
         foreach (['arcade/welcome.blade.php', 'arcade/marks.blade.php'] as $view) {
             $out[] = [$view, preg_replace('~\{\{--.*?--\}\}~s', '', (string) file_get_contents(resource_path('views/'.$view)))];
         }
+        if ($wide) {
+            foreach (['shell.js', 'share.js', 'cheer.js'] as $name) {
+                $out[] = [$name, preg_replace(['~/\*.*?\*/~s', '~(^|\s)//[^\n]*~'], ['', '$1'], (string) file_get_contents(resource_path('js/arcade/'.$name)))];
+            }
+            $views = array_merge(glob(resource_path('views/arcade/*.blade.php')), array_map(fn ($v) => resource_path('views/'.$v),
+                ['game-hub.blade.php', 'game-board.blade.php', 'partials/game-nav.blade.php', 'partials/game-festival.blade.php', 'partials/home-today.blade.php']));
+            $files = array_unique($views);
+            foreach ($files as $file) {
+                $out[] = ['view '.basename($file), preg_replace('~\{\{--.*?--\}\}~s', '', (string) file_get_contents($file))];
+            }
+            foreach (glob(database_path('arcade/*.php')) as $file) {
+                foreach (token_get_all((string) file_get_contents($file)) as $t) {
+                    if (is_array($t) && in_array($t[0], [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE], true) && preg_match('/\p{Bengali}/u', $t[1])) {
+                        $out[] = ['detail '.basename($file).':'.$t[2], $t[1]];
+                    }
+                }
+            }
+            foreach ([app_path('Support/Doors.php'), app_path('Support/DoorsMenu.php')] as $file) {
+                $out[] = [basename($file), (string) preg_replace(['~/\*.*?\*/~s', '~(^|\s)//[^\n]*~'], ['', '$1'], (string) file_get_contents($file))];
+            }
+        }
 
         return $out;
     }
@@ -285,8 +338,10 @@ class ArcadeUxFixTest extends TestCase
             '/(দৈনিক|নতুন দৈনিক|আজকের একটা) ধাঁধা/u' => 'a daily game is "আজকের খেলা" / "দৈনিক খেলা"',
         ];
         $bad = [];
-        $texts = self::texts();
+        $texts = self::texts(true);
         $this->assertGreaterThan(2500, count($texts));
+        $this->assertContains('shell.js', array_column($texts, 0));
+        $this->assertContains('view game-hub.blade.php', array_column($texts, 0));
         foreach ($texts as [$where, $text]) {
             foreach ($retired as $word => $why) {
                 // "ইউনেস্কোর" (UNESCO's) holds the letters of স্কোর; a quiz fact is not a score

@@ -19,13 +19,18 @@ hpArcade.mount('okkhor-brishti', (() => {
     const BASE = 'অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়';
     const ALIKE = ['বরকধঝ', 'ডড়উঊঙ', 'যয়ষঘ', 'নণমস', 'অআত', 'এঐ', 'ওঔ', 'চছঢঢ়', 'ইঈহ', 'খথ', 'পগশ', 'টঠঢ', 'ভত', 'দফ', 'লণ', 'জঙ'];
     const KARS = ['া', 'ি', 'ী', 'ু', 'ূ', 'ে', 'ো'], HEADS = 'কগতদনপবমরলসহ';
+    /* D506 (re-test C): a letter with a sign is a letter and then one of KARS. "ড়" (ড and a dot below) is one plain
+       letter: read as a letter with a sign it gave drops that are no letter at all ("ব" with a dot). */
+    const isKar = (text) => text.length > 1 && KARS.includes(text.slice(-1));
     const JOINED = 'ক্ষ ক্ত ক্র ঙ্ক ঙ্গ চ্ছ জ্ঞ ঞ্চ ঞ্জ ট্ট ণ্ড ত্ত ত্র দ্ধ দ্ব ন্ত ন্দ ন্ধ প্র ব্দ ম্প ম্ব ল্প শ্চ ষ্ট ষ্ণ স্ত স্থ স্ব হ্ম'.split(' ');
     /* a level: seconds a drop takes to fall at the start, how much of that is lost each second, the second from which
-       each new thing comes (X = never), and the scores for one, two and three stars */
+       each new thing comes (X = never), and the scores for one, two and three stars. D506 (re-test C): easy's third
+       star was the furthest of the three (1,500) and medium's is a little nearer, so a practised player, not only a
+       flawless one, can reach them. */
     const X = 1e9;
     const LEVELS = {
-        sohoj: { fall: 4.4, lose: .016, gap: 1.1, alike: 30, pair: 60, cloud: 90, kar: 120, wind: 150, joined: X, stars: [150, 600, 1500] },
-        majhari: { fall: 3.7, lose: .016, gap: .95, alike: 0, kar: 30, pair: 60, cloud: 90, wind: 90, joined: 120, stars: [150, 500, 1100] },
+        sohoj: { fall: 4.4, lose: .016, gap: 1.1, alike: 30, pair: 60, cloud: 90, kar: 120, wind: 150, joined: X, stars: [150, 600, 1100] },
+        majhari: { fall: 3.7, lose: .016, gap: .95, alike: 0, kar: 30, pair: 60, cloud: 90, wind: 90, joined: 120, stars: [150, 500, 1000] },
         kothin: { fall: 3, lose: .015, gap: .8, alike: 0, kar: 0, joined: 30, pair: 60, wind: 60, cloud: 90, stars: [100, 400, 800] },
     };
     const play = (limit) => (stage, ctx) => {
@@ -100,7 +105,7 @@ hpArcade.mount('okkhor-brishti', (() => {
             const old = up.length && S.drops.length >= 3 && rnd() < .5 ? pick(up) : null;
             if (old) { text = old.text; old.target = true; }
             recent = [...recent, text].slice(-12);
-            S.calls[i] = { text, kind: old ? (JOINED.includes(text) ? 'joined' : ctx.clusters(text).length === 1 && [...text].length > 1 ? 'kar' : 'plain') : kind, need: !old, hold: 1 + Math.floor(rnd() * 2) };
+            S.calls[i] = { text, kind: old ? (JOINED.includes(text) ? 'joined' : isKar(text) ? 'kar' : 'plain') : kind, need: !old, hold: 1 + Math.floor(rnd() * 2) };
             coins[i].hidden = false; coins[i].textContent = text; coins[i].classList.remove('is-new'); void coins[i].offsetWidth; coins[i].classList.add('is-new');
             ctx.announce(t('ধরুন: ' + S.calls.map((c) => c.text).join(', '), 'Catch: ' + S.calls.map((c) => c.text).join(', ')));
             wait = Math.min(wait, .3);
@@ -109,7 +114,7 @@ hpArcade.mount('okkhor-brishti', (() => {
             const c = pick(S.calls), T = c.text, busy = new Set([...S.drops.map((d) => d.text), ...S.calls.map((q) => q.text)]);
             let pool = letters;
             if (c.kind === 'joined') pool = JOINED;
-            else if (c.kind === 'kar') pool = [...KARS.map((k) => T[0] + k), T[0], ...[...HEADS].map((h) => h + T.slice(1))];       // the same consonant with another sign, or another consonant with the same sign
+            else if (c.kind === 'kar') pool = [...KARS.map((k) => T.slice(0, -1) + k), T.slice(0, -1), ...[...HEADS].map((h) => h + T.slice(-1))];       // the same consonant with another sign, or another consonant with the same sign
             else if (on('alike') && rnd() < .7) pool = alike.find((g) => g.includes(T)) || letters;
             for (let i = 0; i < 20; i++) { const x = pick(pool); if (!busy.has(x)) return x; }
             for (let i = 0; i < 20; i++) { const x = pick(letters); if (!busy.has(x)) return x; }

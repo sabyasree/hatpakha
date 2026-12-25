@@ -86,7 +86,7 @@ class DoorsMenu
             ],
             'play' => [
                 ['আজকের আয়োজন', [$n('/khela/aaj'), $l(...$arcade[0]), $n('/khela'), $n('/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $n('/khela/quiz')]],
-                // D501: the খেলাঘর's shelves, by the names of its own chip row (Doors::arcade)
+                // D504: the খেলাঘর's shelves, by the names of its own chip row (Doors::arcade)
                 ['খেলাঘরের তাক', array_map(fn (array $a) => $l(...$a), array_slice($arcade, 1))],
                 ['আরও খেলা', [$n('/khela/probad'), $choice ? $n('/khela/banan') : null, $choice ? $n('/khela/ek-shobde') : null,
                     $choice ? $n('/khela/akshorjal') : null, $l('First Lines: a daily book puzzle', Printables::link('first-lines'), 'en')]],
@@ -208,7 +208,8 @@ class DoorsMenu
             'read' => [$live['english'] ? $l('Poems, stories and essays', EnglishMenu::englishHome()) : null, $l('Tagore\'s Gitanjali, song by song', Gitanjali::url()),
                 $l('Classic poems and stories', Printables::url('classic-poems-and-stories')), $l('The Bengali magazine', '/', 'en')],
             'write' => [$l('Writing for Hatpakha: how it works', '/author-profile'), $l('Send a piece (the form is in Bengali)', '/submit'), $l('The rules for sending writing (page in Bengali)', '/submissions')],
-            'play' => [$l('First Lines: a daily book puzzle', Printables::link('first-lines')), $l('Bengali word games (in Bengali)', '/khela/aaj')],
+            // D506: the খেলাঘর's English shelf first
+            'play' => [$l('English word games', '/khela/aaj#tak-english'), $l('First Lines: a daily book puzzle', Printables::link('first-lines')), $l('Bengali word games (in Bengali)', '/khela/aaj')],
             'learn' => [$l('Learn Bengali: lessons', '/janun/learn-bengali/english'), $l('Bengali numbers 1 to 100', '/janun/learn-bengali/numbers'), $l('Everyday Bengali phrases', '/janun/learn-bengali/phrases'),
                 $l('Your name in Bengali', '/your-name-in-bengali'), $live['festivals'] ? $l('Festivals of Bengal: dates and times', '/festivals') : null, $live['babyNames'] ? $l('Bengali baby names', NameEnglish::url()) : null],
             'make' => [$l('All free printables', Printables::url()), $l('Bingo cards', Printables::link('bingo-card-generator')), $l('Printable calendar', Printables::link('printable-calendar')),

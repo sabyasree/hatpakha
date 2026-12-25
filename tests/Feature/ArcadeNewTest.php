@@ -168,10 +168,13 @@ class ArcadeNewTest extends TestCase
         // every other new game has its two files; only কার লেখা? may wait (it needs enough published pieces)
         $waiting = array_keys(array_filter($all, fn ($g) => ! $g['classic'] && ! $g['ready']));
         // D500: শব্দ-শিকল is held back by the lead after two play-tests (its files stay; no page)
-        $this->assertSame([], array_values(array_diff($waiting, ['kar-lekha', 'shobdo-shikol'])));
-        $this->assertContains('shobdo-shikol', $waiting);
-        $this->assertTrue($all['shobdo-shikol']['held']);
-        $this->get('/khela/shobdo-shikol/')->assertNotFound();
+        // D506: Odd Word Out too, after a third play-test at 3
+        $this->assertSame([], array_values(array_diff($waiting, ['kar-lekha', 'shobdo-shikol', 'odd-word-out'])));
+        foreach (['shobdo-shikol', 'odd-word-out'] as $heldSlug) {
+            $this->assertContains($heldSlug, $waiting);
+            $this->assertTrue($all[$heldSlug]['held']);
+            $this->get('/khela/'.$heldSlug.'/')->assertNotFound();
+        }
         foreach ($all as $slug => $g) {
             if (! $g['classic']) {
                 $this->assertFileExists(Arcade::scriptPath($slug));

@@ -91,7 +91,7 @@ class ArcadeShellTest extends TestCase
         $this->assertSame(1, substr_count($hub, '<ul class="hp-kg-old"'));
         $this->assertLessThan(strpos($hub, 'id="tak-'), strpos($hub, 'hp-kg-old'), 'the older games stand before the shelves');
         $css = (string) file_get_contents(resource_path('css/arcade.css'));
-        $hubCss = (string) file_get_contents(resource_path('css/arcade-hub.css'));   // D501: the hub's own sheet
+        $hubCss = (string) file_get_contents(resource_path('css/arcade-hub.css'));   // D504: the hub's own sheet
         $this->assertStringContainsString('.hp-kg-old { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', $hubCss);
         $this->assertStringContainsString('.hp-kg-shelf.is-lazy { content-visibility: auto;', $hubCss);
         // সেরাদের মঞ্চ: a grid child may not push the page wider than a phone (it did: 711px at 390)
@@ -193,39 +193,55 @@ class ArcadeShellTest extends TestCase
         }
         $this->assertSame(4, Arcade::FUN_MIN);
         $this->assertSame(5, $all['chobbish-banao']['fun']);
-        // D500: the blind re-tests' marks, exactly as the two testers gave them
+        // D500: the blind re-tests' marks, exactly as the two testers gave them; D506: the six they left at 3 as the
+        // third tester (re-test C) marked them after their rework (শব্দ-শিকল was not played again: held back at 3)
         $again = ['pakha-shobdo' => 4, 'word-chain' => 4, 'letter-fan' => 4, 'jadu-borgo' => 4, 'khoper-onko' => 4, 'taka-gono' => 4, 'ghori-melao' => 4,
-            'ronger-dhara' => 4, 'shobdo-chhok' => 3, 'bakyo-sajao' => 3, 'shobdo-shikol' => 3, 'odd-word-out' => 3, 'beshi-na-kom' => 3,
+            'ronger-dhara' => 4, 'shobdo-chhok' => 4, 'bakyo-sajao' => 4, 'shobdo-shikol' => 3, 'odd-word-out' => 3, 'beshi-na-kom' => 4,
             'tin-khunti' => 4, 'sorao' => 4, 'golokdhadha' => 4, 'mil-khojo' => 4, 'jora-melao' => 4, 'it-sajao' => 4, 'ki-diye-shuru' => 4, 'bindu-joro' => 4,
-            'katakuti' => 4, 'ke-age' => 4, 'sholo-guti' => 4, 'okkhor-brishti' => 3];
+            'katakuti' => 4, 'ke-age' => 4, 'sholo-guti' => 4, 'okkhor-brishti' => 4];
         $this->assertCount(25, $again);
         foreach ($again as $slug => $mark) {
             $this->assertSame($mark, Arcade::FUN[$slug], $slug);
         }
-        // the six at 3 were changed again (or held back): their mark waits for another tester
-        $this->assertEqualsCanonicalizing(array_keys(array_filter($again, fn ($m) => $m < Arcade::FUN_MIN)), Arcade::REPLAY);
+        // D506: nothing waits for another tester; the two still at 3 are held back (no page whatever the gate says)
+        $this->assertSame([], Arcade::REPLAY);
+        $under = array_keys(array_filter(Arcade::FUN, fn ($m) => $m < Arcade::FUN_MIN));
+        $this->assertEqualsCanonicalizing(['shobdo-shikol', 'odd-word-out'], $under);
+        foreach ($under as $slug) {
+            $this->assertTrue($all[$slug]['held'], $slug);
+            $this->assertFalse($all[$slug]['ready'], $slug);
+            $this->assertNotEmpty(Arcade::detail($slug)['held']);
+            $this->get('/khela/'.$slug.'/')->assertNotFound();
+            $this->assertFileDoesNotExist(public_path('images/arcade/tiles/'.$slug.'.svg'));
+        }
         $this->assertSame([], array_filter(Arcade::FUN, fn ($m) => $m < 3), 'nothing is marked under 3 any more');
     }
 
     public function test_the_fun_gate_is_off_by_default_and_keeps_weak_games_back_when_on(): void
     {
+        // D506: no built game is marked under 4 any more, so one is made up: ভেলাডুবি has no tester's mark yet, and
+        // its detail file's own mark then counts
+        Arcade::$detailUsing = fn (string $slug, array $real) => $slug === 'bhela-dubi' ? ['fun' => 3] + $real : $real;
+        Arcade::flush();
         $this->assertFalse(config('arcade.fun_gate'));
-        $this->assertNotNull(Arcade::find('odd-word-out'));
-        $this->get('/khela/odd-word-out/')->assertOk();
+        $this->assertNotNull(Arcade::find('bhela-dubi'));
+        $this->get('/khela/bhela-dubi/')->assertOk();
         $before = count(Arcade::ready());
 
         config(['arcade.fun_gate' => true]);
         Arcade::flush();
         Cache::flush();
-        $this->assertNull(Arcade::find('odd-word-out'), 'marked 3: kept back');
+        $this->assertNull(Arcade::find('bhela-dubi'), 'marked 3: kept back');
         $this->assertNotNull(Arcade::find('chobbish-banao'), 'marked 5: shown');
-        $this->get('/khela/odd-word-out/')->assertNotFound();
+        $this->get('/khela/bhela-dubi/')->assertNotFound();
         $hub = $this->get('/khela/aaj/')->assertOk()->getContent();
-        $this->assertStringNotContainsString('/khela/odd-word-out/', $hub);
+        $this->assertStringNotContainsString('/khela/bhela-dubi/', $hub);
         $this->assertStringContainsString('/khela/chobbish-banao/', $hub);
-        $under = count(array_filter(Arcade::FUN, fn ($mark, $slug) => $mark < Arcade::FUN_MIN && (Arcade::all()[$slug]['built'] ?? false), ARRAY_FILTER_USE_BOTH));
-        $this->assertSame($before - $under, count(Arcade::ready()));
-        $this->assertTrue(Arcade::all()['odd-word-out']['built']);
+        $this->assertSame($before - 1, count(Arcade::ready()));
+        $this->assertTrue(Arcade::all()['bhela-dubi']['built']);
+        // a game held back by the lead is out whatever the gate says, and is not "built"
+        $this->assertFalse(Arcade::all()['odd-word-out']['built']);
+        $this->assertTrue(Arcade::all()['odd-word-out']['held']);
         // no older game is ever touched by the gate
         foreach (Arcade::all() as $g) {
             if ($g['classic'] && $g['slug'] !== 'shobdo') {
@@ -248,7 +264,8 @@ class ArcadeShellTest extends TestCase
     {
         $rows = collect(ArcadeStatus::rows())->keyBy('slug');
         $this->assertCount(Arcade::PLANNED - 10, $rows);
-        $this->assertSame('under', $rows['odd-word-out']['gate']);
+        $this->assertTrue($rows['odd-word-out']['held'], 'D506: held back for the first release');
+        $this->assertFalse($rows['odd-word-out']['ready']);
         $this->assertSame('ok', $rows['dosh-melao']['gate']);
         $this->assertSame('ok', $rows['ghori-melao']['gate']);
         // D500: --held lists what is under the mark, what the lead holds back, and what changed since its mark
@@ -260,12 +277,13 @@ class ArcadeShellTest extends TestCase
         }
         \Illuminate\Support\Facades\Artisan::call('hatpakha:arcade-status', ['--held' => true]);
         $held = \Illuminate\Support\Facades\Artisan::output();
-        foreach (Arcade::REPLAY as $slug) {
+        foreach (['shobdo-shikol', 'odd-word-out', 'bhela-dubi'] as $slug) {   // the two held back, and the one with no mark yet
             $this->assertStringContainsString($slug, $held);
         }
         $this->assertStringContainsString('held back', $held);
+        $this->assertStringNotContainsString('okkhor-brishti', $held);
         $this->assertStringNotContainsString('pakha-shobdo', $held);
-        $this->assertArrayNotHasKey('baghbondi', $rows, 'D501: left out, replaced by ভেলাডুবি');
+        $this->assertArrayNotHasKey('baghbondi', $rows, 'D504: left out, replaced by ভেলাডুবি');
         $this->assertTrue($rows['bhela-dubi']['built']);
         $this->assertNull($rows['bhela-dubi']['fun'], 'a new game has no mark until a tester gives one');
         $this->assertSame('daily', $rows['pakha-shobdo']['kind']);

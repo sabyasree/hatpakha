@@ -55,6 +55,9 @@ hpArcade.mount('pakha-shobdo', {
             .ps-old summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; }
             .ps-old p { margin: .2rem 0 0; font-family: var(--font-serif); line-height: 1.7; color: #fff; }
             .ps-end { justify-self: center; }
+            .ps-end.hp-arc-k { min-height: 48px; padding-inline: 1.6rem; font-size: 1rem; }
+            /* D506: a note sits on the word line, never on the meter and the count above it */
+            [data-arc-stage]:has(.ps) > .hp-arc-toast:not(.is-low) { top: var(--ps-note, 2.9rem); }
         `);
 
         // the day's progress at this level, kept in this browser
@@ -62,7 +65,7 @@ hpArcade.mount('pakha-shobdo', {
         const mine = saved && saved.date === ctx.day && saved.level === ctx.level ? saved : { date: ctx.day, level: ctx.level, found: [], more: [], done: false };
         const found = new Set(mine.found.filter((k) => byKey.has(k)));
         const more = new Set((mine.more || []).filter((w) => extras.has(sum(w))));         // বাড়তি শব্দ, as plain words
-        let word = [], order = [...d.tiles], over = Boolean(ctx.played()) || mine.done, last = null, sure = false;
+        let word = [], order = [...d.tiles], over = Boolean(ctx.played()) || mine.done, last = null, sure = false, full = false, idle = 0;
         const total = d.total;
         const asked = () => [...found].reduce((n, k) => n + points(byKey.get(k)), 0);     // points of the words asked for
         const lenPts = (n) => ({ 2: 2, 3: 4, 4: 7 }[n] ?? (n >= 5 ? 10 : 0));
@@ -84,7 +87,7 @@ hpArcade.mount('pakha-shobdo', {
         const endBtn = el('button', { type: 'button', class: 'hp-arc-link ps-end', text: endText, onclick: () => {
             if (over) return;
             if (!found.size && !more.size) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; }
-            if (sure) return end();
+            if (sure || full) return end();
             sure = true; endBtn.textContent = t('সত্যিই শেষ? আবার টিপুন', 'Really finish? Tap again');
             ctx.later(() => { sure = false; if (!over) endBtn.textContent = endText; }, 4000);
         } });
@@ -158,6 +161,7 @@ hpArcade.mount('pakha-shobdo', {
                 shown.classList.add('is-good');
                 ctx.sound('good'); ctx.haptic(15);
                 ctx.toast(t('বাড়তি শব্দ · +' + digits(lenPts(word.length)), 'Extra word · +' + lenPts(word.length)), 'is-good');
+                if (full) allFound(true);
                 ctx.announce(plain + t(', বাড়তি শব্দ', ', extra word'));
                 word = []; ctx.later(drawWord, 450);
                 save(); drawList();
@@ -172,13 +176,21 @@ hpArcade.mount('pakha-shobdo', {
             ctx.announce(word.join('') + ', +' + digits(p));
             word = []; ctx.later(drawWord, 450);
             save(); drawList();
-            if (!left) ctx.later(() => end(), 700);
+            if (!left) allFound();
+        }
+        /* D506 (re-test C): the last list word does not shut the fan: বাড়তি শব্দ can still be entered. The quiet link
+           becomes a red "ফল দেখুন" button (one tap); a fan left alone for twenty seconds closes by itself. */
+        function allFound(again) {
+            full = true; const mine = ++idle;
+            endBtn.className = 'hp-arc-k is-red ps-end'; endBtn.textContent = t('ফল দেখুন', 'See the result');
+            if (!again) ctx.later(() => { if (!over) ctx.toast(t('সব শব্দ পেয়েছেন! বাড়তি শব্দ জানলে লিখুন', 'Every word found! Know an extra one? Enter it'), 'is-good'); }, 900);
+            ctx.later(() => { if (mine === idle) end(); }, 20000);
         }
         function end() {
             if (over) return;
             over = true; save(); drawFan(); drawList(true);
             [del, mix, send, endBtn].forEach((b) => { b.disabled = true; });
-            endBtn.textContent = endText;
+            endBtn.className = 'hp-arc-link ps-end'; endBtn.textContent = endText;
             const s = score(), a = s, all = found.size === answers.length, short = Math.max(0, d.full - a);
             ctx.finish({
                 score: s, won: a >= d.full, quality: Math.min(1, a / d.full), stars: all ? 3 : a >= d.full ? (found.size >= answers.length * .8 ? 2 : 1) : 0, detail: { words: found.size, of: answers.length, extra: more.size },
@@ -193,6 +205,7 @@ hpArcade.mount('pakha-shobdo', {
 
         ctx.keys({ Enter: () => submit(), Backspace: () => { word.pop(); drawWord(); } });
         drawFan(); drawWord(); drawList(over);
+        if (!over && answers.length && found.size === answers.length) allFound(true);   // came back to a fan with every list word found
         if (over) { [del, mix, send, endBtn].forEach((b) => { b.disabled = true; }); ctx.toast(t('আজকের এই ধাপ হয়ে গেছে। কাল নতুন পাখা।', 'Today\'s fan is done. A new one tomorrow.')); }
         return {};
     },

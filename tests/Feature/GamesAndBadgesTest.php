@@ -94,7 +94,7 @@ class GamesAndBadgesTest extends TestCase
         $this->actingAs($b)->get('/khela/board/')->assertOk()->assertSee('Mita Sen')->assertDontSee('Rina Basu')->assertSee('নাম লুকোনো আছে');
         $this->post('/account/board/', ['on' => 1])->assertRedirect();
         $this->get('/khela/board/')->assertSee('Rina Basu');
-        $this->get('/account/settings/')->assertSee('লিডারবোর্ডে আমার নাম দেখান');
+        $this->get('/account/settings/')->assertSee('সেরাদের তালিকায় আমার নাম দেখান');
     }
 
     public function test_the_admin_is_never_on_a_board_or_in_the_hall(): void

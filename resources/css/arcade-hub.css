@@ -1,4 +1,4 @@
-/* D501: the খেলাঘর's home (/khela/aaj/), the board (/khela/board/) and a winner's page on ONE page grid, the header's
+/* D504: the খেলাঘর's home (/khela/aaj/), the board (/khela/board/) and a winner's page on ONE page grid, the header's
    own (1280px of content, 20px at the sides), and the drawn tiles. Imported by arcade.css (one line at its top), so
    it loads only on the arcade's pages. Every block here has its own class (hp-kg-…): nothing in arcade.css is
    overridden by order. Logo palette only; white text only on red or navy. */
@@ -38,7 +38,16 @@
 .hp-kg-hero-n { min-height: 2.85rem; font-weight: 700; line-height: 1.4; }
 .hp-kg-hero-t { margin-top: .3rem; font-size: .95rem; }
 .hp-kg-hero-fly { display: none; }
-@media (max-width: 380px) { .hp-kg-hero { padding-block: .4rem .45rem; } }
+/* D506: on a phone the sign is one slim row (name, count beside it), so that today's games all stand in the first screen */
+@media (max-width: 639px) {
+    .hp-kg-hero { display: flex; align-items: center; gap: .7rem; border-radius: 1.2rem; padding: .4rem .7rem .45rem; box-shadow: 3px 3px 0 var(--color-navy); }
+    .hp-kg-hero::after { right: -3.3rem; bottom: -3.3rem; width: 6rem; height: 6rem; }
+    .hp-kg-hero h1 { flex: none; margin: 0; }
+    .hp-kg-hero h1 span { font-size: 1.45rem; }
+    .hp-kg-hero p.hp-kg-hero-n { min-height: 2.2rem; max-width: none; padding-right: 2rem; font-size: .82rem; line-height: 1.32; }
+    .hp-kg-hero-t { display: none; }
+    .hp-kg-nav nav { margin-bottom: .7rem; }
+}
 @media (min-width: 640px) { .hp-kg-hero-n { min-height: 0; } }
 @media (min-width: 768px) {
     .hp-kg-hero { padding: .9rem 1.4rem 1rem; }
@@ -94,9 +103,16 @@
 @media (min-width: 768px) { .hp-kg #ajker-khela, .hp-kg #aj-khelaghore, .hp-kg #notun, .hp-kg #shob-khela, .hp-kg .hp-kg-shelf[id] { scroll-margin-top: 4.25rem; } }
 
 /* ---- today's games: the older daily games, each with its drawing */
-.hp-kg-dayhead { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; margin-top: .7rem; }
+.hp-kg-dayhead { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .7rem; }
 .hp-kg-dayhead h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
-.hp-kg-dayhead h2 span { display: block; margin-top: .15rem; font-family: var(--font-sans); font-size: .88rem; font-weight: 700; line-height: 1.35; color: var(--color-ink2); }
+/* D506: the day's status line: under the games on a phone (the games come first), under the heading from a tablet up */
+.hp-kg-day { display: flex; flex-direction: column; }
+.hp-kg-day > * { order: 4; }
+.hp-kg-day > .hp-kg-dayhead { order: 1; }
+.hp-kg-day > .hp-kg-old { order: 2; }
+.hp-kg-day > .hp-kg-daysub { order: 3; margin-top: .55rem; font-size: .88rem; font-weight: 700; line-height: 1.35; color: var(--color-ink2); }
+.hp-kg-daynotes > * { margin: .7rem 0 0; }
+@media (min-width: 768px) { .hp-kg-day > .hp-kg-daysub { order: 1; margin-top: .15rem; } }
 .hp-kg-daygo { display: inline-flex; flex: none; height: 44px; align-items: center; border-radius: 999px; background: var(--color-red); padding: 0 1.1rem; font-weight: 800; white-space: nowrap; color: #fff; box-shadow: 3px 3px 0 var(--color-navy); }
 .hp-kg-daygo:hover { background: var(--color-red-deep); }
 @media (max-width: 350px) { .hp-kg-dayhead { flex-wrap: wrap; } .hp-kg-daygo { margin-left: auto; } }
@@ -121,6 +137,24 @@
     .hp-kg-old .hp-arc-tile { width: 3.25rem; height: 3.25rem; border-radius: .85rem; }
     .hp-kg-old-b b { font-size: 1.12rem; }
     .hp-kg-old-b > span { font-size: .84rem; }
+}
+/* D506: on a phone the eight cards are short and ALL THE SAME HEIGHT (a name, and its line whole on two lines where
+   the name leaves room), so all of today's games stand in the first screen and nothing moves when the Bengali font
+   comes (a name that wraps then, a note that grows a line: both had moved the page, CLS 0.06 at 360px) */
+@media (max-width: 639px) {
+    .hp-kg-dayhead { margin-top: .45rem; }
+    .hp-kg-dayhead h2 { font-size: 1.35rem; }
+    .hp-kg-daygo { height: 40px; }
+    .hp-kg-old { grid-auto-rows: 4.4rem; gap: .5rem; margin-top: .5rem; }
+    .hp-kg-old > li > a { min-height: 0; padding: .3rem .4rem; }
+    .hp-kg-old-b { max-height: 100%; overflow: hidden; }
+    .hp-kg-old-b b { font-size: 1rem; }
+    .hp-kg-dayfoot { min-height: 4.4em; }
+    .hp-kg-daysub { min-height: 1.5em; }
+}
+@media (max-width: 379px) {
+    .hp-kg-hero p.hp-kg-hero-n { min-height: 3.3rem; }
+    .hp-kg-nav nav a { font-size: 13.5px; }
 }
 /* the note keeps two lines' room: the Bengali font, when it comes, does not move the shelves */
 @media (min-width: 1024px) { .hp-kg-dayhead { margin-top: 0; } .hp-kg-dayfoot { min-height: 2.9em; } }

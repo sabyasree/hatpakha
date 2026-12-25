@@ -33,7 +33,7 @@ class ArcadeHubTest extends TestCase
     public function test_the_hub_runs_sign_chips_todays_games_own_row_then_one_row_a_shelf(): void
     {
         $html = $this->get('/khela/aaj/')->assertOk()->getContent();
-        // D501: the sign and today's games stand together (side by side on a wide screen), then the chip row, pinned for the rest of the page
+        // D504: the sign and today's games stand together (side by side on a wide screen), then the chip row, pinned for the rest of the page
         $marks = ['class="hp-kg-hero"', 'id="ajker-khela"', 'data-arc-dailies', 'data-arc-jump ', 'data-arc-yours ', 'id="notun"', 'data-arc-starter', 'data-arc-today-box', 'data-arc-daily>'];
         foreach (array_keys(Arcade::hubShelves()) as $group) {
             $marks[] = 'id="tak-'.$group.'"';

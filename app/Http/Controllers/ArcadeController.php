@@ -268,6 +268,11 @@ class ArcadeController extends Controller
         if ($me) {
             $out['welcomed'] = (bool) $me->arcade_welcomed_at;
             $g = self::game((string) $request->query('g', ''));
+            // D506: the name the boards show, for the share card of a member whose page came from the shared cache
+            // (the page drawn for a member carries it as config.me); never on a children's game
+            if (! $g || ! $g['kids']) {
+                $out['name'] = (string) ($me->author?->display_name_bn ?: $me->name);
+            }
             if ($g && Arcade::hasBoard($g)) {
                 $board = ArcadeScores::board($g, $me);
                 $mine = $board['mine'] ?? null;

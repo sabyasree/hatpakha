@@ -169,8 +169,15 @@ class ArcadeQuizTest extends TestCase
                 // would make a right answer look like a coin flip
                 $this->assertNotSame($figA, $figB, "$a / $b read the same: $figA");
                 $ratio = max($va, $vb) / min($va, $vb);
+                // D506 (re-test C): a close pair with a give-away side is asked in the middle tier, never as "কঠিন": the
+                // largest of its kind in the list (Jupiter, uranium, Everest), K2, or a plain unit beside a figure in it
+                $given = in_array(array_search(max($value[$cat]), $value[$cat], true), [$a, $b], true) || in_array('কে-টু', [$a, $b], true)
+                    || (in_array($cat, ['len', 'wt'], true) && array_intersect([$a, $b], ['এক সেন্টিমিটার', 'এক মিটার', 'এক কিলোমিটার', 'এক গ্রাম', 'এক কিলোগ্রাম', 'এক কুইন্টাল', 'এক টন']) !== []);
+                if ($tier === 2) {
+                    $this->assertFalse($given, "$a / $b is a give-away, not a hard pair");
+                }
                 if ($tier < 3) {
-                    $this->assertTrue([$ratio >= 2, $ratio >= 1.3 && $ratio < 2, $ratio < 1.3 && $ratio > 1][$tier], "$a / $b in tier $tier");
+                    $this->assertTrue([$ratio >= 2, ($ratio >= 1.3 && $ratio < 2) || ($given && $ratio > 1), $ratio < 1.3 && $ratio > 1][$tier], "$a / $b in tier $tier");
                 } else {
                     // "more than double?": far from the line either way
                     $this->assertSame($ratio > 2 ? 1 : 0, $row[6], "$a / $b");
@@ -186,6 +193,17 @@ class ArcadeQuizTest extends TestCase
             $this->assertLessThanOrEqual(intdiv(count($rows), 3) + 1, max($per), 'a run is a mix of subjects');
             if ($tier < 3) {
                 $this->assertLessThanOrEqual(intdiv(count($rows), 5) + 1, $per['atom'] ?? 0, 'the top of the ramp is not a table of elements');
+            }
+        }
+        // the four the tester named are never in the hard tier, on any of thirty days
+        foreach (range(0, 29) as $i) {
+            foreach (($g['data'])(Carbon::parse('2026-12-25')->addDays($i)->toDateString(), '')['p'][2] as $row) {
+                $pair = [$row[1], $row[3]];
+                sort($pair);
+                foreach ([['আকোঙ্কাগুয়া', 'কে-টু'], ['বৃহস্পতি', 'শনি'], ['ইউরেনিয়াম', 'সোনা'], ['এক গজ', 'এক মিটার']] as $named) {
+                    sort($named);
+                    $this->assertNotSame($named, $pair);
+                }
             }
         }
         // D500: no thing twice in a run. The day's slice lets a run go on for 40 questions with two new things each time

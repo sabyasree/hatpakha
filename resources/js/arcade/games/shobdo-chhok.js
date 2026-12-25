@@ -46,6 +46,9 @@ const play = (stage, ctx, short) => {
         .sc-found li.is-extra { border: 1.5px solid var(--color-peach); background: none; font-weight: 400; color: #fff; }
         .sc-found li.is-missed { border: 1.5px dashed var(--color-peach); background: none; font-weight: 400; color: #fff; }
         .sc-end { justify-self: center; }
+        .sc-end.hp-arc-k { min-height: 48px; padding-inline: 1.6rem; font-size: 1rem; }
+        /* D506: a note sits on the word line, never on the meter and the count above it */
+        [data-arc-stage]:has(.sc) > .hp-arc-toast:not(.is-low) { top: var(--sc-note, 2.9rem); }
     `);
 
     const saved = keep ? ctx.store.get('day', null) : null;
@@ -55,7 +58,7 @@ const play = (stage, ctx, short) => {
         saved.found.forEach((w) => { if (sums.has(sum(w))) found.set(w, points(ctx.clusters(w).length)); });
         (saved.more || []).forEach((w) => { if (extras.has(sum(w))) more.add(w); });
     }
-    let path = [], over = false, drag = null, at = 0, last = '', left = short ? 60 : 0, saidNear = false, sure = false;
+    let path = [], over = false, drag = null, at = 0, last = '', left = short ? 60 : 0, saidNear = false, sure = false, full = false, idle = 0;
     const asked = () => [...found.values()].reduce((a, b) => a + b, 0);
     const morePts = () => [...more].reduce((n, w) => n + points(ctx.clusters(w).length), 0);      // D500: a বাড়তি শব্দ scores by its length, like any word
     const score = () => asked() + morePts();
@@ -76,7 +79,7 @@ const play = (stage, ctx, short) => {
     const endBtn = el('button', { type: 'button', class: 'hp-arc-link sc-end', text: endText, onclick: () => {
         if (over) return;
         if (!found.size && !more.size) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; }
-        if (sure) return end();
+        if (sure || full) return end();
         sure = true; endBtn.textContent = t('সত্যিই শেষ? আবার টিপুন', 'Really finish? Tap again');
         ctx.later(() => { sure = false; if (!over) endBtn.textContent = endText; }, 4000);
     } });
@@ -129,6 +132,7 @@ const play = (stage, ctx, short) => {
             ctx.sound('good'); ctx.haptic(15);
             if (before < d.full && score() >= d.full) ctx.toast(t('লক্ষ্য পূরণ! আরও শব্দ আছে', 'Target reached! There are more'), 'is-good');
             else ctx.toast(t('বাড়তি শব্দ · +' + digits(points(path.length)), 'Extra word · +' + points(path.length)), 'is-good');
+            if (full) allFound(true);
             ctx.announce(word + t(', বাড়তি শব্দ', ', extra word'));
             path = [];
             ctx.later(draw, 420);
@@ -151,7 +155,15 @@ const play = (stage, ctx, short) => {
         path = [];
         ctx.later(draw, 420);
         save(); drawList();
-        if (!rest) ctx.later(() => end(), 700);
+        if (!rest) allFound();
+    }
+    /* D506 (re-test C): the last list word does not shut the grid: the player may still know a বাড়তি শব্দ. The quiet
+       link becomes a red "ফল দেখুন" button (one tap), and a grid left alone for twenty seconds closes by itself. */
+    function allFound(again) {
+        full = true; const mine = ++idle;
+        endBtn.className = 'hp-arc-k is-red sc-end'; endBtn.textContent = t('ফল দেখুন', 'See the result');
+        if (!again) ctx.later(() => { if (!over) ctx.toast(t('সব শব্দ পেয়েছেন! বাড়তি শব্দ জানলে টানুন', 'Every word found! Know an extra one? Drag it'), 'is-good'); }, 900);
+        ctx.later(() => { if (mine === idle) end(); }, short ? 700 : 20000);
     }
     function end() {
         if (over) return;
@@ -162,7 +174,7 @@ const play = (stage, ctx, short) => {
         drawList(missed);
         if (keep) ctx.store.set('day', null);
         const s = score(), all = found.size === d.count, won = s >= d.full, rest = d.count - found.size;
-        endBtn.textContent = endText;
+        endBtn.className = 'hp-arc-link sc-end'; endBtn.textContent = endText;
         ctx.finish({
             score: score(), won, quality: Math.min(1, s / d.full), stars: all ? 3 : won && found.size >= d.count * .8 ? 2 : won ? 1 : 0, detail: { words: found.size, of: d.count, extra: more.size },
             title: all ? t('সব ক\'টা শব্দ!', 'Every word!') : won ? t('লক্ষ্য পূরণ!', 'Target reached!') : ctx.mode === 'path' ? t('এই ছক এই পর্যন্ত', 'That is it for this grid') : t('আজ এই পর্যন্ত', 'That is it for now'),

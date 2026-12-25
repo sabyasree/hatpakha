@@ -39,7 +39,7 @@
     @push('head')
         @vite('resources/css/arcade.css')
     @endpush
-    {{-- D494, D499, D501: the games home is the খেলাঘর. One page on the header's own grid, from the top: the sign beside
+    {{-- D494, D499, D504: the games home is the খেলাঘর. One page on the header's own grid, from the top: the sign beside
          today's games (side by side on a wide screen, so the day's games are in the first screen for a guest and a
          member alike; one under the other on a phone), a row of shelf chips that stays under the site's header while
          the page is read, the player's own games (or, on a first visit, six to start with), what is new today, then
@@ -51,7 +51,7 @@
     @endphp
     <div class="hp-kg" data-arc-hub>
         <div class="hp-kg-top">
-            <div class="hp-kg-nav">@include('partials.game-nav', ['on' => 'hub'])</div>
+            <div class="hp-kg-nav">@include('partials.game-nav', ['on' => 'hub', 'welcome' => false, 'festival' => false])</div>
             <div class="hp-kg-hero">
                 <p class="font-hand hp-kg-hero-k">রোজ নতুন খেলা</p>
                 <h1><span>খেলাঘর</span></h1>
@@ -59,16 +59,19 @@
                 @if ($playedToday >= \App\Support\Arcade::TELL_FROM)<p class="hp-kg-hero-t" data-arc-today>আজ {{ Bn::num(number_format($playedToday)) }} বার খেলা শুরু হয়েছে</p>@endif
                 {{-- three tiles fly out of the fan (wide screens only; a phone never fetches them) --}}
                 <span class="hp-kg-hero-fly" aria-hidden="true">
-                    @foreach (['ghuri-orao', 'lokkho-songkhya', 'prodip-jalo'] as $flySlug)
-                        @if (isset($hubAll[$flySlug]))@include('arcade.tile', ['g' => $hubAll[$flySlug]])@endif
+                    {{-- D506: three of today's games, whose drawings stand in the page already (below): nothing more is fetched --}}
+                    @foreach (['dhadha', 'shobdojobdo', 'quiz'] as $flySlug)
+                        @if (isset($hubAll[$flySlug]))@include('arcade.tile', ['g' => $hubAll[$flySlug], 'ref' => true])@endif
                     @endforeach
                 </span>
             </div>
             <div class="hp-kg-day" data-arc-spy="day">
                 <div class="hp-kg-dayhead">
-                    <h2 id="ajker-khela">আজকের খেলা <span>@if ($doneCount >= 3 && ($today['total'] ?? 0) >= GameScores::DAY_MAX)আজকের দিন পূর্ণ ✓ পুরো ৩০০; আরও খেললে শুধু মজা @elseif ($doneCount >= 3)আজকের দিন পূর্ণ ✓ আরও খেললে সেরা তিনটে বদলাতে পারে @elseif ($doneCount)আর {{ Bn::num((string) (3 - $doneCount)) }}টা খেললেই পুরো দিন @else ★ দেওয়া তিনটে খেললেই পুরো দিন, সাত-আট মিনিটে @endif</span></h2>
+                    <h2 id="ajker-khela">আজকের খেলা</h2>
                     @if ($startAt && $doneCount < 3)<a href="{{ $startAt[3] }}" class="hp-kg-daygo">{{ $doneCount ? 'পরেরটা খেলুন →' : 'শুরু করুন →' }}</a>@endif
                 </div>
+                {{-- D506: where the day stands, in one line: under the heading on a wide screen, under the games on a phone (the games come first there) --}}
+                <p class="hp-kg-daysub">@if ($doneCount >= 3 && ($today['total'] ?? 0) >= GameScores::DAY_MAX)আজকের দিন পূর্ণ ✓ পুরো ৩০০; আরও খেললে শুধু মজা @elseif ($doneCount >= 3)আজকের দিন পূর্ণ ✓ আরও খেললে সেরা তিনটে বদলাতে পারে @elseif ($doneCount)আর {{ Bn::num((string) (3 - $doneCount)) }}টা খেললেই পুরো দিন @else ★ দেওয়া তিনটে খেললেই পুরো দিন, সাত-আট মিনিটে @endif</p>
 
                 {{-- PLAN 4 (2): every older daily game, under its own name, before anything new: today's three (★) first,
                      then the rest, then the weekly quiz. Two to a row on a phone, three from a tablet up. Each has its
@@ -132,13 +135,19 @@
                         <p class="mt-3 rounded-2xl bg-sky-tint px-4 py-3 font-bold text-sky-night">কাল খেলা হয়নি। আজ {{ Bn::num((string) GameScores::MEND_GAMES) }}টা খেলা খেললেই টানা {{ Bn::num((string) $streak['now']) }} দিনের ধারা জোড়া লাগবে।</p>
                     @endif
                 @endif
+                {{-- D506: the one-time welcome line and a festival's line stand UNDER today's games: nothing that comes late
+                     pushes the games down (a member's phone: the games were at 757 of 844, layout shift 0.17) --}}
+                <div class="hp-kg-daynotes">
+                    @include('arcade.welcome', ['arcWelcomeTop' => false])
+                    @include('partials.game-festival')
+                </div>
                 @guest
                     <p class="hp-kg-dayfoot">সহজ খেলাগুলো অ্যাকাউন্ট ছাড়াই খেলা যায় (ধাঁধা আর শব্দজব্দের সহজটাও)। পয়েন্ট, সেরাদের তালিকা আর খেতাবের জন্য অ্যাকাউন্ট লাগে (বিনামূল্যে)।</p>
                 @endguest
             </div>
         </div>
 
-        {{-- D499, D501: the shelves, one tap away from the first screen. The row is one line at every width, scrolls
+        {{-- D499, D504: the shelves, one tap away from the first screen. The row is one line at every width, scrolls
              sideways with faded edges, and stays under the site's small header while the page is read (the script
              below follows that header as it comes and goes). --}}
         <div class="hp-kg-jump" data-arc-jumpbar>
@@ -166,12 +175,13 @@
             foreach ($yours['games'] as $mineKey => [$mineName, $mineUrl]) {
                 $mineG = $hubAll[$hubOld[$mineKey] ?? $mineKey] ?? null;
                 if ($mineG) {
-                    $mineGames[$mineKey] = [$mineName, $mineUrl, $mineG['slug'], $mineTiles['ground'][$mineG['slug']] ?? \App\Support\Arcade::COLOURS[$mineG['colour']][0], '', $mineG['kids'] ? 'kids' : $mineG['group'], isset($hubOld[$mineKey]) ? 1 : 0];
+                    // D506: short rows (the page carries a hundred of them): [name, tile ground, shelf]; an older daily game
+                    // (its own address, a key that is not its slug) adds [address, slug]. The script below fills in the rest.
+                    $mineGames[$mineKey] = array_merge([$mineName, $mineTiles['ground'][$mineG['slug']] ?? \App\Support\Arcade::COLOURS[$mineG['colour']][0], $mineG['kids'] ? 'kids' : $mineG['group']],
+                        isset($hubOld[$mineKey]) || $mineUrl !== Url::to('/khela/'.$mineG['slug']) ? [$mineUrl, $mineG['slug']] : []);
                 }
             }
             $starters = \App\Support\Arcade::starters();
-            // a browser that played an older game before holds one of these marks (the same list as the welcome line's)
-            $hubOldKeys = defined(\App\Support\Arcade::class.'::OLD_KEYS') ? constant(\App\Support\Arcade::class.'::OLD_KEYS') : ['hp-khela', 'hp-jobdo', 'hp-probad', 'hp-jal', 'hp.firstlines', 'hp-dhadha', 'hp-dhadha2'];
         @endphp
         <div class="hp-kg-shelf hp-kg-yours" data-arc-yours data-played="{{ json_encode($yours['played']) }}" hidden>
             <h2>আপনার খেলা <small>চালিয়ে যান @auth · <a href="{{ Url::to('/account/profile') }}#songroho" class="underline" data-arc-mine-link>আমার খেলা: সংগ্রহ, পদক, নিজের সেরা →</a>@endauth</small></h2>
@@ -184,7 +194,7 @@
                     <h2>নতুন? এখান থেকে শুরু <small>ছ'রকম ছ'টা খেলা</small></h2>
                     <div class="hp-kg-run is-big is-six">
                         @foreach ($starters as $arcGame)
-                            @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn', 'eager' => true])
+                            @include('arcade.card', ['g' => $arcGame, 'lang' => 'bn'])
                         @endforeach
                     </div>
                 </div>
@@ -194,11 +204,13 @@
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         (function () {
             var box = document.querySelector('[data-arc-yours]'), games = JSON.parse(document.querySelector('[data-arc-yours-games]').textContent), n = JSON.parse(box.dataset.played) || {};
+            // a row as the rest of this script reads it: [name, address, slug, ground, '', shelf, older game?]
+            Object.keys(games).forEach(function (k) { var g = games[k]; games[k] = [g[0], g[3] || @json(Url::to('/khela')) + k + '/', g[4] || k, g[1], '', g[2], g[3] ? 1 : 0]; });
             var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-            // the older games' own marks in this browser count as "played" for a guest (ধাঁধা and the choice games too)
-            var old = { 'hp-khela': 'word', 'hp-jobdo': 'cross', 'hp-probad': 'probad', 'hp-jal': 'jal', 'hp.firstlines': 'first-lines', 'hp-dhadha': 'riddle', 'hp-dhadha2': 'riddle' }, a = {};
-            @json($hubOldKeys).forEach(function (k) { if (old[k] && get(k) !== null) n[old[k]] = (n[old[k]] || 0) + 1; });
-            try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hp-c-') === 0) { var g = k.slice(5).replace(/-practice$/, ''); if (games[g]) n[g] = (n[g] || 0) + 1; } }); } catch (e) { /* a private window */ }
+            // the older games REALLY played in this browser count for a guest (window.hpArc.played, from arcade.marks:
+            // an answer given, a day finished; a page merely opened does not, so a newcomer keeps the starter row)
+            var a = {}, bySlug = @json(array_flip($hubOld));
+            Object.keys((window.hpArc && window.hpArc.played) || {}).forEach(function (slug) { var k = bySlug[slug] || slug; if (games[k]) n[k] = (n[k] || 0) + 1; });
             try { a = JSON.parse(get('hp.arc') || '{}') || {}; Object.keys(a.plays || {}).forEach(function (k) { n[k] = (n[k] || 0) + a.plays[k]; }); } catch (e) { a = {}; }
             var last = (a.recent || []).filter(function (k) { return games[k]; })[0];
             var keys = Object.keys(n).filter(function (k) { return games[k] && k !== last; }).sort(function (x, y) { return n[y] - n[x]; });
@@ -254,7 +266,7 @@
                 <div class="rounded-3xl border-2 border-navy bg-sky-tint p-4">
                     @if ($lead)
                         <p class="font-hand text-2xl text-red-dark">এ মাসে এগিয়ে</p>
-                        <p class="flex items-center gap-2 font-serif text-xl font-bold"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-red font-sans text-base font-extrabold text-white">১</span> <span class="min-w-0 [overflow-wrap:break-word]">{{ $lead['name'] }}</span> <span class="flex-none font-sans text-base font-extrabold">· {{ Bn::num(number_format($lead['points'])) }}</span></p>
+                        <p class="flex items-center gap-2 font-serif text-xl font-bold"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-red font-sans text-base font-extrabold text-white">১</span> <span class="min-w-0 break-words">{{ $lead['name'] }}</span> <span class="flex-none font-sans text-base font-extrabold">· {{ Bn::num(number_format($lead['points'])) }}</span></p>
                         @if ($mine && $mine['rank'] > 1)<p class="mt-1 text-lg">আপনি {{ Bn::num((string) $mine['rank']) }} নম্বরে@if ($mine['gap'])। আর {{ Bn::num(number_format($mine['gap'])) }} পয়েন্ট পেলে {{ Bn::num((string) ($mine['rank'] - 1)) }} নম্বরে@endif।</p>
                         @elseif ($mine && $mine['rank'] === 1)<p class="mt-1 text-lg font-bold">আপনিই সবার আগে।</p>@endif
                     @else

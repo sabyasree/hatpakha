@@ -4,6 +4,8 @@
        before  … and did so before the খেলাঘর opened (config arcade.opened), or the account did: the welcome line is
                for these people only. Remembered in `hp.arc.before`, because an older game's script starts a new
                store each day and the old date is gone after the first visit;
+       played  which older games were really played here, by their names in App\Support\Arcade (the games home's
+               "আপনার খেলা" row);
        done    the older games finished TODAY in this browser, by their names in App\Support\Arcade (for the day's
                ছাপের কাজ: a guest's older games are known to the browser only).
      Every older game's key is in Arcade::OLD_KEYS; a key that starts "hp-c-" is a choice game too. --}}
@@ -19,7 +21,7 @@
 @endphp
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
 window.hpArc = (function (c) {
-    var out = { old: false, before: !!c.account, done: [] }, s, seen = {};
+    var out = { old: false, before: !!c.account, done: [], played: {} }, s, seen = {};
     try { s = window.localStorage; s.getItem('hp.arc'); } catch (e) { return out; }
     var ist = function (ms) { try { return new Date(ms + 19800000).toISOString().slice(0, 10); } catch (e) { return ''; } };
     var keys = Object.keys(c.keys);
@@ -36,6 +38,7 @@ window.hpArc = (function (c) {
             : !!(st.streak || n(day.results) || n(st.found) || (st.fill && Object.keys(st.fill).length) || st.end || st.ended || (key === 'hp-jal' && st.start));
         if (!played) return;
         out.old = true;
+        if (c.keys[key]) out.played[c.keys[key]] = 1;
         // before the opening: a day or a clock time in the store that is older than the opening day
         if (c.opened && !out.before) {
             if (lines) out.before = Object.keys(st.games || {}).some(function (g) { return +g > 0 && +g < c.firstLines; }) || !!(st.stats && st.stats.last > 0 && st.stats.last < c.firstLines);

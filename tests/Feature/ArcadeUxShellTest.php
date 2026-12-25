@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
- * D503: the খেলাঘর's shell after the three UX reviews (phone, desktop, returning player). What a test can guard:
+ * D505: the খেলাঘর's shell after the three UX reviews (phone, desktop, returning player). What a test can guard:
  * the wide page has two columns (the stage, and beside it how to play, the player's bests and the board); a won round
  * gets a real result moment and a lost one a calm sheet; the share card carries the player's own name (never an
  * invented one), a challenge and the address, and says so loudly when it cannot be sent; a finished daily game shows

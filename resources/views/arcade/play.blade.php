@@ -13,7 +13,7 @@
     $how = array_values(array_filter((array) $g['how']));
     $levelNotes = array_filter($g['levels'] ?? []);
     $hasPath = ! empty($config['stages']) || ! empty($config['path']);
-    // D501: a member's own name for the share card (the name the boards show); a guest has none, and none is invented
+    // D505: a member's own name for the share card (the name the boards show); a guest has none, and none is invented
     if ($me && ! $g['kids']) {
         $config['me'] = (string) ($me->author?->display_name_bn ?: $me->name);
     }
@@ -24,12 +24,12 @@
         {{-- a phone's first screen belongs to the game: the site's header (and the English menu under it) steps aside; the
              way back is the bar's arrow, and the bottom bar returns with the result or below the stage --}}
         <style>@media (max-width: 767px) { header[data-dnav], nav.en-nav[data-en-nav] { display: none; } }
-            /* D501: a computer zoomed in (a narrow window with a mouse) keeps the site's header; a phone on its side gives the screen to the game */
+            /* D505: a computer zoomed in (a narrow window with a mouse) keeps the site's header; a phone on its side gives the screen to the game */
             @media (max-width: 767px) and (hover: hover) and (pointer: fine) { header[data-dnav] { display: block; } }
             @media (max-height: 480px) and (pointer: coarse) { header[data-dnav], nav.en-nav[data-en-nav] { display: none; } }</style>
     @endpush
     <div class="hp-arc-page" lang="{{ $lang }}">
-        {{-- D501: on a wide screen two columns: this one (the stage) on the left, .hp-arc-side (how to play, the player's
+        {{-- D505: on a wide screen two columns: this one (the stage) on the left, .hp-arc-side (how to play, the player's
              bests, the game's board) beside it; one column on a phone, the stage first --}}
         <div class="hp-arc-main">
         {{-- Stage first on a phone (the owner's mockup): one slim bar (back, the game's name, the score or the best, digits,

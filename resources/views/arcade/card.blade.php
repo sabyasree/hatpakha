@@ -1,4 +1,4 @@
-{{-- D494, D501: a game's card on the hub and under a game: its drawn tile, name, one line, daily or endless, how long a
+{{-- D494, D504: a game's card on the hub and under a game: its drawn tile, name, one line, daily or endless, how long a
      round takes, and (filled in by the page's script from this browser's marks) the stars earned in it.
      Needs $g; $lang (bn|en) for the words on it; $inline, $eager for the tile (arcade.tile). Nothing about membership
      is drawn while the locks are off. --}}

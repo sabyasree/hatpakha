@@ -1,4 +1,4 @@
-/* D494, D503: sharing a result of a খেলাঘর game. Fetched when a result sheet opens (so a tap on "শেয়ার করুন" does not wait).
+/* D494, D505: sharing a result of a খেলাঘর game. Fetched when a result sheet opens (so a tap on "শেয়ার করুন" does not wait).
    A picture card drawn on a canvas in the browser, so Bengali letters join correctly (as public/js/hp-my-card.js does):
    the player's name (a member's own name, which they can change or clear; a guest's only if they type one; never an
    invented one), the game, the score struck on a coin, the stars, the day, a challenge and the game's address. The card
