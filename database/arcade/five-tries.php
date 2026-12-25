@@ -63,6 +63,8 @@ return [
     'ready' => true,
     'fun' => null,   // PLAN 3 (9): the play-tester's mark (1-5) goes here; 4 or more keeps the game live
     'since' => '2026-12-25',
+    // the result sheet of a lost day (the day's word is used; another go is practice only)
+    'tomorrow' => ['আজকের শব্দ হয়ে গেছে। কাল নতুন শব্দ।', 'Come back tomorrow for a new word.'],
     'how' => [
         'A five-letter English word is hidden. Type a real five-letter word and press Enter: that is one try. You have five.',
         'Every letter of your guess gets a mark. A red circle: right letter, right place. A peach diamond: the letter is in the word, but somewhere else. A dashed square: the letter is not in the word.',

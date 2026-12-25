@@ -99,8 +99,8 @@ class ArcadeUxShellTest extends TestCase
         }
         // a game can also say it out loud, and every game gets the same four helpers and words
         $this->assertStringContainsString('redraw: (fn) => { const out = fn?.(); refocus(); return out; },', $js);
-        $this->assertStringContainsString("const WORDS = { undo: ['এক চাল পিছোন', 'Undo'], hint: ['ইশারা', 'Hint'], restart: ['গোড়া থেকে', 'Start over'], stop: ['এখানেই থামি', 'Stop here']", $js);
-        $this->assertStringContainsString("tools: (map) => {", $js);
+        $this->assertStringContainsString("const WORDS = { undo: ['ফেরান', 'Undo', 'ফেরাও'], hint: ['ইশারা', 'Hint'], restart: ['গোড়া থেকে', 'Restart'], stop: ['থামুন', 'Stop', 'থামো']", $js);
+        $this->assertStringContainsString("tools: (map, opts = {}) => {", $js);
     }
 
     public function test_a_win_is_a_moment_and_a_loss_is_calm(): void
@@ -141,7 +141,7 @@ class ArcadeUxShellTest extends TestCase
         $this->assertStringContainsString("const kept = mine.day?.date === cfg.day ? mine.day.levels?.[level] : null;", $js);
         // what the sheet needs later is kept with the day's score, in the browser only
         $this->assertStringContainsString("Object.assign(mine.day.levels[level], { stars, head, text: result.text || '', share: result.share || '', card: result.card || '', record: record ? 1 : 0 });", $js);
-        $this->assertStringContainsString('if (done && def.replay !== false) { drawDone(done); return; }', $js);
+        $this->assertStringContainsString('if (done && (def.replay !== false || !here)) { drawDone(done); return; }', $js);
         $this->assertStringContainsString("t('অনুশীলন করুন', 'Practise')", $js);
     }
 

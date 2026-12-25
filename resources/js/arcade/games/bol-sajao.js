@@ -78,12 +78,10 @@ const play = (stage, ctx, short) => {
 
     const movesB = el('b');
     const rack = el('div', { class: 'bs-rack', style: `--cols: ${k + spare <= 6 ? k + spare : Math.ceil((k + spare) / 2)}` });
-    const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক চাল পিছোন', 'Undo'), onclick: () => back() });
-    const reset = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => { if (over || !history.length) return; tubes = first.map((x) => x.slice()); history = []; moves = 0; pick = -1; draw(); } });
-    const quit = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('হাল ছাড়ি', 'Give up'), onclick: () => end(false) });
+    const { undo, restart: reset, stop: quit } = ctx.tools({ undo: () => back(), restart: () => { if (over || !history.length) return; tubes = first.map((x) => x.slice()); history = []; moves = 0; pick = -1; draw(); }, stop: () => end(false) }).btn;
     stage.append(el('div', { class: 'bs' }, [
         el('p', { class: 'bs-top' }, [el('span', {}, [t('চাল ', 'Moves '), movesB]), el('span', { text: t('কম্পিউটার: ' + digits(par) + ' চাল', 'Computer: ' + par + ' moves') })]),
-        rack, el('div', { class: 'bs-acts' }, [undo, reset, quit]),
+        rack,
     ]));
 
     function draw() {

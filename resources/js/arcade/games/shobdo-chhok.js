@@ -45,7 +45,7 @@ const play = (stage, ctx, short) => {
         .sc-found li.is-new { background: var(--color-sky-tint); }
         .sc-found li.is-extra { border: 1.5px solid var(--color-peach); background: none; font-weight: 400; color: #fff; }
         .sc-found li.is-missed { border: 1.5px dashed var(--color-peach); background: none; font-weight: 400; color: #fff; }
-        .sc-end { justify-self: center; }
+        .sc-end { justify-self: center; } .sc-end[hidden] { display: none; }
         .sc-end.hp-arc-k { min-height: 48px; padding-inline: 1.6rem; font-size: 1rem; }
         /* D506: a note sits on the word line, never on the meter and the count above it */
         [data-arc-stage]:has(.sc) > .hp-arc-toast:not(.is-low) { top: var(--sc-note, 2.9rem); }
@@ -58,7 +58,7 @@ const play = (stage, ctx, short) => {
         saved.found.forEach((w) => { if (sums.has(sum(w))) found.set(w, points(ctx.clusters(w).length)); });
         (saved.more || []).forEach((w) => { if (extras.has(sum(w))) more.add(w); });
     }
-    let path = [], over = false, drag = null, at = 0, last = '', left = short ? 60 : 0, saidNear = false, sure = false, full = false, idle = 0;
+    let path = [], over = false, drag = null, at = 0, last = '', left = short ? 60 : 0, saidNear = false, full = false, idle = 0;
     const asked = () => [...found.values()].reduce((a, b) => a + b, 0);
     const morePts = () => [...more].reduce((n, w) => n + points(ctx.clusters(w).length), 0);      // D500: a বাড়তি শব্দ scores by its length, like any word
     const score = () => asked() + morePts();
@@ -74,18 +74,12 @@ const play = (stage, ctx, short) => {
     const list = el('ul', { class: 'sc-found', 'aria-label': t('পাওয়া শব্দ', 'Words found') });
     const clearBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('মুছুন', 'Clear'), onclick: () => { path = []; draw(); } });
     const sendBtn = el('button', { type: 'button', class: 'hp-arc-k is-red', text: t('জমা দিন', 'Enter'), onclick: () => submit() });
-    const endText = t('এখানেই শেষ', 'Finish here');
-    // a slip of the finger must not end the day's grid: the link asks once more
-    const endBtn = el('button', { type: 'button', class: 'hp-arc-link sc-end', text: endText, onclick: () => {
-        if (over) return;
-        if (!found.size && !more.size) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; }
-        if (sure || full) return end();
-        sure = true; endBtn.textContent = t('সত্যিই শেষ? আবার টিপুন', 'Really finish? Tap again');
-        ctx.later(() => { sure = false; if (!over) endBtn.textContent = endText; }, 4000);
-    } });
+    const seeBtn = el('button', { type: 'button', class: 'hp-arc-k is-red sc-end', text: t('ফল দেখুন', 'See the result'), hidden: true, onclick: () => end() });
+    // a slip of the finger must not end the day's grid: the shell's stop asks once more (a short round has no stop: its clock ends it)
+    const endBtn = short ? { } : ctx.tools({ stop: () => { if (!found.size && !more.size) { ctx.toast(t('অন্তত একটা শব্দ খুঁজে দেখুন', 'Find at least one word first')); return; } end(); } }, { confirm: ['stop'] }).btn.stop;
     stage.append(el('div', { class: 'sc' }, [
         el('div', { class: 'sc-top' }, [el('div', { class: 'sc-meter', role: 'img', 'aria-label': t('লক্ষ্য ' + digits(d.full) + ' পয়েন্ট', 'Target ' + d.full + ' points') }, [bar, el('b', { style: 'left:' + Math.round(d.full / d.total * 100) + '%' })]), count]),
-        shown, grid, el('div', { class: 'sc-acts' }, [clearBtn, sendBtn]), list, short ? null : endBtn,
+        shown, grid, el('div', { class: 'sc-acts' }, [clearBtn, sendBtn]), list, short ? null : seeBtn,
     ]));
 
     function draw() {
@@ -161,7 +155,7 @@ const play = (stage, ctx, short) => {
        link becomes a red "ফল দেখুন" button (one tap), and a grid left alone for twenty seconds closes by itself. */
     function allFound(again) {
         full = true; const mine = ++idle;
-        endBtn.className = 'hp-arc-k is-red sc-end'; endBtn.textContent = t('ফল দেখুন', 'See the result');
+        seeBtn.hidden = false;
         if (!again) ctx.later(() => { if (!over) ctx.toast(t('সব শব্দ পেয়েছেন! বাড়তি শব্দ জানলে টানুন', 'Every word found! Know an extra one? Drag it'), 'is-good'); }, 900);
         ctx.later(() => { if (mine === idle) end(); }, short ? 700 : 20000);
     }
@@ -174,7 +168,7 @@ const play = (stage, ctx, short) => {
         drawList(missed);
         if (keep) ctx.store.set('day', null);
         const s = score(), all = found.size === d.count, won = s >= d.full, rest = d.count - found.size;
-        endBtn.className = 'hp-arc-link sc-end'; endBtn.textContent = endText;
+        seeBtn.hidden = true;
         ctx.finish({
             score: score(), won, quality: Math.min(1, s / d.full), stars: all ? 3 : won && found.size >= d.count * .8 ? 2 : won ? 1 : 0, detail: { words: found.size, of: d.count, extra: more.size },
             title: all ? t('সব ক\'টা শব্দ!', 'Every word!') : won ? t('লক্ষ্য পূরণ!', 'Target reached!') : ctx.mode === 'path' ? t('এই ছক এই পর্যন্ত', 'That is it for this grid') : t('আজ এই পর্যন্ত', 'That is it for now'),

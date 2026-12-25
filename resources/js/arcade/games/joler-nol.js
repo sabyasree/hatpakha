@@ -81,7 +81,7 @@ const play = (stage, ctx, p) => {
         .jn-c .jn-t { fill: var(--color-red); stroke: #fff; stroke-width: 3; }
         .jn-c:focus-visible { z-index: 1; outline: 3px solid var(--color-pink); outline-offset: 1px; }
         .jn-say { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
-        .jn-acts { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .jn-acts { display: grid; width: 100%; grid-template-columns: 1fr; gap: .5rem; }
         @media (prefers-reduced-motion: reduce) { .jn-c svg { transition: none; } .jn-c.is-hint { animation: none; } }
     `);
     let turn = [...p.turn], taps = 0, over = false, wetBefore = new Set(), back = false, hints = 0;
@@ -101,10 +101,11 @@ const play = (stage, ctx, p) => {
     const dirBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-pressed': 'false', onclick: () => { back = !back; dirName(); ctx.sound('tap'); } });
     const dirName = () => { dirBtn.textContent = back ? t('↺ বাঁ দিকে ঘোরে', '↺ Turns left') : t('↻ ডান দিকে ঘোরে', '↻ Turns right'); dirBtn.setAttribute('aria-pressed', String(back)); };
     dirName();
+    ctx.tools({ hint: () => help() });
     stage.append(el('div', { class: 'jn' }, [
         el('div', { class: 'jn-top' }, [el('span', {}, [t('জল ', 'Water '), wetN]), el('span', {}, [t('টোকা ', 'Taps '), tapN]), goal]),
         board, say,
-        el('div', { class: 'jn-acts' }, [dirBtn, el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা নল দেখাও', 'Show a pipe'), onclick: () => help() })]),
+        el('div', { class: 'jn-acts' }, [dirBtn]),
     ]));
 
     const NAMES = { 1: ['উপরে', 'up'], 2: ['ডাইনে', 'right'], 4: ['নিচে', 'down'], 8: ['বাঁয়ে', 'left'] };

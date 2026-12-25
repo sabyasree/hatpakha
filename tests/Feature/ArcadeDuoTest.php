@@ -139,7 +139,10 @@ class ArcadeDuoTest extends TestCase
         $this->assertStringContainsString(e($g['pitch']), $html);
 
         $js = (string) file_get_contents(Arcade::scriptPath('bhela-dubi'));
-        $this->assertStringContainsString('sohoj: { d: 1, near: 1, blind: .8 }, majhari: { d: 3, near: 1, blind: .33 }, kothin: { d: 14, ms: 900, deep: 1 }', $js);
+        $this->assertStringContainsString('sohoj: { d: 1, near: 1, blind: .6 }, majhari: { d: 3, near: 1, blind: .47 }, kothin: { d: 14, ms: 900, deep: 1 }', $js);
+        // D507: a game is a match: three ponds won (one pond lasted half a minute)
+        $this->assertStringContainsString('const BHELA_PONDS = 3;', $js);
+        $this->assertStringContainsString('যে আগে তিনটে পুকুর জেতে, দান তার', $how);
         $this->assertStringContainsString('(W = 6, H = 7, NH = 4, NS = 4)', $js, 'the pond the page describes');
         $this->assertStringNotContainsString('short(', $js, 'a versus game stays out of the mix');
         $node = (new \Symfony\Component\Process\ExecutableFinder)->find('node');

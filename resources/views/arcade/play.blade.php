@@ -50,7 +50,7 @@
                 <span class="hp-arc-topbest" data-arc-best hidden></span>
                 @unless ($g['kids'])<a class="hp-arc-minelink" data-arc-minelink href="{{ Url::to('/account/profile') }}#songroho" @guest hidden @endguest>{{ $t('আমার খেলা', 'My games') }}</a>@endunless
                 <span class="hp-arc-tools">
-                    @if ($g['lang'] === 'both')<button type="button" data-arc-digits aria-pressed="false" title="{{ $t('ইংরেজি সংখ্যা', 'Bengali digits') }}">{{ $t('123', '১২৩') }}</button>@endif
+                    @if ($g['lang'] === 'both'){{-- D507: a switch of two parts: both kinds of digits stand on it and the one in use is filled (one button showing "the other kind" was read as the kind in use) --}}<button type="button" class="hp-arc-dg" data-arc-digits data-on="{{ $en ? 'en' : 'bn' }}" aria-pressed="false" aria-label="{{ $t('সংখ্যা: বাংলা', 'Digits: English') }}"><span data-d="bn" aria-hidden="true">১২</span><span data-d="en" aria-hidden="true">12</span></button>@endif
                     <button type="button" data-arc-sound aria-pressed="false" aria-label="{{ $t('আওয়াজ', 'Sound') }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="hp-arc-snd-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="hp-arc-snd-off" d="m17 9 5 6m0-6-5 6"/></svg></button>
                 </span>
             </div>

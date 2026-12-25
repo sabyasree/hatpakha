@@ -26,12 +26,13 @@ hpArcade.mount('okkhor-brishti', (() => {
     /* a level: seconds a drop takes to fall at the start, how much of that is lost each second, the second from which
        each new thing comes (X = never), and the scores for one, two and three stars. D506 (re-test C): easy's third
        star was the furthest of the three (1,500) and medium's is a little nearer, so a practised player, not only a
-       flawless one, can reach them. */
+       flawless one, can reach them. D507: one rule for all three: the third star stands at about 1.2 times what the
+       good (not flawless) player of the play-test made (947, 817, 588), so hard's is 700 (800 was the furthest). */
     const X = 1e9;
     const LEVELS = {
         sohoj: { fall: 4.4, lose: .016, gap: 1.1, alike: 30, pair: 60, cloud: 90, kar: 120, wind: 150, joined: X, stars: [150, 600, 1100] },
         majhari: { fall: 3.7, lose: .016, gap: .95, alike: 0, kar: 30, pair: 60, cloud: 90, wind: 90, joined: 120, stars: [150, 500, 1000] },
-        kothin: { fall: 3, lose: .015, gap: .8, alike: 0, kar: 0, joined: 30, pair: 60, wind: 60, cloud: 90, stars: [100, 400, 800] },
+        kothin: { fall: 3, lose: .015, gap: .8, alike: 0, kar: 0, joined: 30, pair: 60, wind: 60, cloud: 90, stars: [100, 400, 700] },
     };
     const play = (limit) => (stage, ctx) => {
         const { t, el, digits } = ctx;

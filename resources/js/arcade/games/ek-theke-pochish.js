@@ -92,7 +92,7 @@ const play = (stage, ctx) => {
     function end() {
         if (over) return;
         over = true;
-        const done = next > 25, secs = Math.min(600, now()), score = Math.min(600, Math.ceil(secs));
+        const done = next > 25, secs = Math.min(600, now()), score = Math.min(600, Math.max(1, Math.round(secs)));      // to the nearest second, as every timed game counts (6.1 s was shown as 7 on the coin and the share card)
         const key = 'best-' + level, before = ctx.store.get(key, null);
         if (done && (before === null || secs < before)) ctx.store.set(key, Math.round(secs * 10) / 10);
         const gap = before === null ? null : secs - before;

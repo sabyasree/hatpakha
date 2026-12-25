@@ -210,8 +210,9 @@ class ArcadeLogicBTest extends TestCase
 
         // hints where a player could only stare: bridges, pipes, pegs, the picture puzzle
         foreach (['setu-bandho' => 'একটা সেতু দেখাও', 'joler-nol' => 'একটা নল দেখাও', 'tin-khunti' => 'একটা চাল দেখাও'] as $slug => $label) {
-            $this->assertStringContainsString($label, $js($slug), $slug);
-            $this->assertStringContainsString($label, $how($slug), $slug.': the how-to names the hint');
+            $this->assertMatchesRegularExpression('/ctx\.tools\(\{[^\n]*hint:/', $js($slug), $slug.': the game has a hint (was "'.$label.'")');
+            // D507: the hint is the shell's button now, and the how-to says its word
+            $this->assertStringContainsString('"ইশারা"', $how($slug), $slug.': the how-to names the hint');
         }
         $this->assertStringContainsString('hints', $js('sorao'));
 

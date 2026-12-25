@@ -44,6 +44,8 @@ const versus = (stage, ctx, o) => {
     let gen = 0, sides = [], chips = [];
     const who = el('div', { class: 'dv-who' }), opts = el('div', { class: 'dv-opts' }), body = el('div', { class: 'dv-body' }), msg = el('p', { class: 'dv-msg' }), foot = el('div', { class: 'dv-foot' });
     stage.append(el('div', { class: 'dv' }, [who, opts, body, msg, foot]));
+    // D507: the tally beside each name follows the digits switch at once (it waited for the next game)
+    ctx.onDigits?.(() => { const w = tally().w; chips.forEach((c, j) => { const em = c.querySelector('em'); if (em) em.textContent = ctx.digits(w[j] || 0); }); });
     const mode = () => S.get('m', 'ai');
     const tkey = () => 'w' + mode() + (mode() === 'ai' ? ctx.level : '') + sides.length;
     const tally = () => ({ w: [], d: 0, ...S.get(tkey(), {}) });

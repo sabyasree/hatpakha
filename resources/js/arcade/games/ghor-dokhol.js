@@ -41,6 +41,8 @@ const versus = (stage, ctx, o) => {
     let gen = 0, sides = [], chips = [];
     const who = el('div', { class: 'dv-who' }), opts = el('div', { class: 'dv-opts' }), body = el('div', { class: 'dv-body' }), msg = el('p', { class: 'dv-msg' }), foot = el('div', { class: 'dv-foot' });
     stage.append(el('div', { class: 'dv' }, [who, opts, body, msg, foot]));
+    // D507: the tally beside each name follows the digits switch at once (it waited for the next game)
+    ctx.onDigits?.(() => { const w = tally().w; chips.forEach((c, j) => { const em = c.querySelector('em'); if (em) em.textContent = ctx.digits(w[j] || 0); }); });
     const mode = () => S.get('m', 'ai');
     const tkey = () => 'w' + mode() + (mode() === 'ai' ? ctx.level : '') + sides.length;
     const tally = () => ({ w: [], d: 0, ...S.get(tkey(), {}) });
@@ -147,6 +149,8 @@ hpArcade.mount('ghor-dokhol', {
 .gd b.is-1 { background: var(--color-sky-tint); color: var(--color-navy); box-shadow: inset 0 0 0 3px var(--color-sky-deep); }
 .dv-pc.gd-0 { background: var(--color-red); color: #fff; font-size: .8rem; }
 .dv-pc.gd-1 { background: var(--color-sky-tint); border-color: var(--color-sky-deep); color: var(--color-navy); font-size: .8rem; }
+/* D507: 320 wide, 640 high: the paper is as large as the screen's height leaves room for */
+@media (max-width: 380px) and (max-height: 680px) { .gd { width: min(100%, calc(100dvh - 390px)); } }
 `,
             play(v) {
                 const { el } = v;

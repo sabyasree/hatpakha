@@ -59,7 +59,7 @@ const play = (secs) => (stage, ctx) => {
         .c24-ops .hp-arc-k { min-height: 56px; border-radius: 999px; background: var(--color-sky); font-family: var(--font-display); font-size: 1.8rem; }
         .c24-ops .hp-arc-k[aria-pressed="true"] { background: var(--color-red); }
         .c24-work { min-height: 1.6rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-peach-light); }
-        .c24-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+        .c24-acts { display: grid; grid-template-columns: 1fr; gap: .5rem; }
         .c24-acts .hp-arc-k { font-size: .95rem; }
     `);
     const list = tables(level);
@@ -73,12 +73,11 @@ const play = (secs) => (stage, ctx) => {
     const nums = el('div', { class: 'c24-nums', role: 'group', 'aria-label': t('সংখ্যা', 'Numbers') });
     const opsRow = el('div', { class: 'c24-ops', role: 'group', 'aria-label': t('চিহ্ন', 'Signs') });
     const work = el('p', { class: 'c24-work' });
-    const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('ফেরাও', 'Undo'), onclick: () => back() });
-    const hint = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('ইশারা', 'Hint'), onclick: () => showHint() });
+    const { undo, hint } = ctx.tools({ undo: () => back(), hint: () => showHint() }).btn;
     const skip = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('অন্যটা দিন', 'Skip'), onclick: () => pass() });
     stage.append(el('div', { class: 'c24' }, [
         el('div', { class: 'c24-top' }, [el('div', { class: 'c24-coin', 'aria-label': t('লক্ষ্য ২৪', 'Target 24') }, [el('span')]), el('div', { class: 'c24-side' }, [info, el('div', { class: 'c24-bar', 'aria-hidden': 'true' }, [fill])])]),
-        nums, opsRow, work, el('div', { class: 'c24-acts' }, [undo, hint, skip]),
+        nums, opsRow, work, el('div', { class: 'c24-acts' }, [skip]),
     ]));
     const coin = stage.querySelector('.c24-coin span');
 
@@ -148,7 +147,7 @@ const play = (secs) => (stage, ctx) => {
         if (over) return;
         begin();
         const steps = solve(live().map((x) => x.v), ops);
-        if (!steps) { ctx.toast(t('এই পথে আর ২৪ হয় না: এক ধাপ ফেরান', 'No way to 24 from here: undo a step')); return; }
+        if (!steps) { ctx.toast(t('এই পথে আর ২৪ হয় না: ' + ctx.word('undo') + ' টিপুন', 'No way to 24 from here: tap Undo')); return; }
         hinted = true;
         const s = steps[0];
         work.textContent = t('ইশারা: আগে ', 'Hint: first ') + digits(s[0]) + ' ' + SIGN[s[1]] + ' ' + digits(s[2]);

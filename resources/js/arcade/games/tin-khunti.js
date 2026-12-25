@@ -105,17 +105,14 @@ const play = (stage, ctx, short) => {
     const movesB = el('b');
     const rack = el('div', { class: 'tk-pegs', style: `--n: ${n}; --p: ${P}` });
     const say = el('p', { class: 'tk-say', 'aria-live': 'polite', text: t('খুঁটিতে টোকা দিলে উপরের চাকতি ওঠে, আর এক খুঁটিতে টোকা দিলে বসে।', 'Tap a peg to lift its top ring, tap another to set it down.') });
-    const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক চাল পিছোন', 'Undo'), onclick: () => back() });
-    const reset = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => { if (over || !history.length) return; where = first.slice(); history = []; count = 0; pick = -1; hint = null; draw(); } });
-    const show = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা চাল দেখাও', 'Show a move'), onclick: () => help() });
-    const quit = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('হাল ছাড়ি', 'Give up'), onclick: () => end(false) });
+    const { undo, restart: reset, hint: show, stop: quit } = ctx.tools({ undo: () => back(), hint: () => help(), restart: () => { if (over || !history.length) return; where = first.slice(); history = []; count = 0; pick = -1; hint = null; draw(); }, stop: () => end(false) }).btn;
     const rule = kind.two ? t('দু\'রঙা: ● চাকতি ● খুঁটিতে, ◆ চাকতি ◆ খুঁটিতে।', 'Two colours: ● rings to the ● peg, ◆ rings to the ◆ peg.')
         : kind.alt ? t('সব চাকতি ★ খুঁটিতে। একই চিহ্নের দুটো চাকতি গায়ে গায়ে বসে না।', 'All rings to the ★ peg. Two rings with the same mark never touch.')
             : t('ছড়ানো চাকতি সব ★ খুঁটিতে আনুন।', 'Bring the scattered rings to the ★ peg.');
     stage.append(el('div', { class: 'tk' }, [
         el('p', { class: 'tk-top' }, [el('span', {}, [t('চাল ', 'Moves '), movesB]), el('span', { text: t('সবচেয়ে কম: ' + digits(par), 'Fewest: ' + par) })]),
         el('p', { class: 'tk-rule', text: rule + (kind.short ? t(' ছোট খুঁটিতে একটাই চাকতি ধরে।', ' The short peg holds one ring.') : '') }),
-        rack, el('div', { class: 'tk-acts' }, [undo, show, reset, quit]), say,
+        rack, say,
     ]));
     const name = (p) => t('খুঁটি ' + digits(p + 1), 'peg ' + (p + 1));
 

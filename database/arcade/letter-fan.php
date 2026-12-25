@@ -92,7 +92,7 @@ return [
         'The fan\'s own words are everyday ones. The meter shows what share of their points you have; the mark on it is the day\'s goal, and the number beside it counts the words. Reach the goal for a win, find every word for three stars.',
         'Any other real English word is a bonus word: 1 point, 2 for six letters, 3 for seven or more. Bonus points add to your score but not to the meter.',
         'Stuck? Press Shuffle to turn the fan, or come back later: your words are kept all day.',
-        'When you have had enough, press "Finish for today" to see the words you missed.',
+        'When you have had enough, press "Stop" twice to see the words you missed.',
     ],
     'levels' => [
         'sohoj' => 'Words of three letters or more count, the fan holds 20 to 40 words, and the goal is four tenths of the points. A Hint button shows how a missing word begins; using it costs the third star.',

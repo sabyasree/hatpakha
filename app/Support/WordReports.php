@@ -76,7 +76,9 @@ final class WordReports
 
     public const ARCADE_REASONS = self::REASONS + [self::ASK => 'তালিকায় নেই: শব্দটা যোগ করতে বলা হয়েছে'];
 
-    public const ASK_GAMES = ['pakha-shobdo', 'shobdo-chhok', 'letter-fan', 'anagram-sprint', 'word-chain', 'five-tries'];
+    // D507: not Anagram Sprint: every real word of its letters is taken already (the wide list), so a refused order
+    // there is almost never a word, and the desk was sent letter jumbles
+    public const ASK_GAMES = ['pakha-shobdo', 'shobdo-chhok', 'letter-fan', 'word-chain', 'five-tries'];
 
     /** A word a player may ask for: one plain word in the game's own script, nothing else (no spaces, digits or signs). */
     public static function askable(array $game, string $word): bool

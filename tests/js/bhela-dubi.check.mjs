@@ -54,18 +54,24 @@ const bot = (s, lv) => { let m; lab.think(lv.near ? R.near : R, s, { ...lv, ms: 
 const around = (s, m) => { const n = R.play(s, m); return R.NB[m].filter((j) => n.b[j] && j !== n.p[n.t]).length; };
 const beginner = (s) => { const ms = R.moves(s), win = ms.find((m) => R.end(R.play(s, m)) !== null); if (win !== undefined) return win; let top = -1, best = []; for (const m of ms) { const e = around(s, m); if (e > top) { top = e; best = [m]; } else if (e === top) best.push(m); } return any(best); };
 const thinker = (s) => bot(s, { d: 2 });      // counts the water two hops ahead: a practised player, not a beginner
-const series = (lv, human, n) => {
+// D507: a game is a match: the first to win lab.ponds ponds (3) has it; the first hop goes turn about from pond to pond
+const series = (lv, human, n, ponds = lab.ponds) => {
     let won = 0;
     for (let g = 0; g < n; g++) {
-        const me = g % 2; let s = R.start((g >> 1) % 2, lv.deep);
-        while (R.end(s) === null) { const m = s.t === me ? human(s) : bot(s, lv); if (!R.moves(s).includes(m)) fail('the computer made a hop that is not allowed'); s = R.play(s, m); }
-        if ((R.end(s) > 0 ? 0 : 1) === me) won++;
+        const me = g % 2, tally = [0, 0]; let k = 0;
+        while (tally[0] < ponds && tally[1] < ponds) {
+            let s = R.start(((g >> 1) + k++) % 2, lv.deep);
+            while (R.end(s) === null) { const m = s.t === me ? human(s) : bot(s, lv); if (!R.moves(s).includes(m)) fail('the computer made a hop that is not allowed'); s = R.play(s, m); }
+            tally[(R.end(s) > 0 ? 0 : 1) === me ? 0 : 1]++;
+        }
+        if (tally[0] === ponds) won++;
     }
     return Math.round(100 * won / n);
 };
 const L = lab.levels, got = { first: Math.round(100 * firsts / GAMES), longest };
-got.easy = series(L.sohoj, beginner, 600); got.mid = series(L.majhari, beginner, 600);
-got.hard = series({ ...L.kothin, d: 6 }, beginner, 30); got.hardThinker = series({ ...L.kothin, d: 6 }, thinker, 40);
+got.easy = series(L.sohoj, beginner, 300); got.mid = series(L.majhari, beginner, 300);
+got.hard = series({ ...L.kothin, d: 6 }, beginner, 30, 1); got.hardThinker = series({ ...L.kothin, d: 6 }, thinker, 40, 1);      // the hard level by single ponds, as before
+if (lab.ponds !== 3) fail('a game is three ponds won');
 if (got.easy < 55 || got.easy > 75) fail(`সহজ: a beginner wins ${got.easy} in 100 (wanted 60-70)`);
 if (got.mid < 25 || got.mid > 45) fail(`মাঝারি: a beginner wins ${got.mid} in 100 (wanted about 35)`);
 if (got.easy - got.mid < 15) fail(`সহজ (${got.easy}) and মাঝারি (${got.mid}) are too close`);

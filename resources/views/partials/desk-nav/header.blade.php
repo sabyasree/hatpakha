@@ -14,7 +14,7 @@
     $dnEnglish = (bool) ($hpEnglish ?? false);
     $dnGames = $dnEnglish && request()->is('khela/*', 'first-lines', 'first-lines/*');   // D506
     $dnPrintable = (bool) ($hpOwnEnNav ?? false);
-    $dnSearchWords = $dnEnglish ? 'Search printables' : __('লেখা, লেখক বা বিষয় খুঁজুন');
+    $dnSearchWords = $dnGames ? 'Search games and printables' : ($dnEnglish ? 'Search printables' : null) ?? __('লেখা, লেখক বা বিষয় খুঁজুন');
     $dnMe = auth()->user();
     $dnAcct = $dnMe ? \App\Support\AccountMenu::for($dnMe) : null;
     // one top item: a pill; open = navy with white text; the door the reader is in is underlined in red

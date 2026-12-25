@@ -64,8 +64,10 @@ const play = (stage, ctx, puzzle) => {
         @media (max-width: 359px) { .cs-pad.is-6 { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } .cs-pad.is-6 .hp-arc-k { min-height: 46px; } }
         .cs-b i { border-radius: 2px; background: var(--color-navy); }
         @media (max-width: 359px) { .cs-b.is-6 { width: calc(100% + 1.2rem); margin-inline: -.6rem; } }
-        .cs-acts { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .cs-acts { display: grid; width: 100%; grid-template-columns: 1fr; gap: .5rem; }
         .cs-say { min-height: 1.4rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
+        /* D507: 320 wide, 640 high: a smaller board and lower keys, so the tool row is in the first screen too */
+        @media (max-width: 380px) and (max-height: 680px) { .cs { gap: .4rem; } .cs-b, .cs-b.is-6 { width: min(100%, calc(100dvh - 392px)); margin-inline: 0; } .cs-c { font-size: 1.3rem; } .cs-pad .hp-arc-k, .cs-pad.is-6 .hp-arc-k { min-height: 42px; font-size: 1.35rem; } .cs-acts .hp-arc-k { min-height: 42px; } }
     `);
     let g = [...given], sel = g.indexOf(0), slips = 0, hints = 0, over = false;
 
@@ -87,9 +89,9 @@ const play = (stage, ctx, puzzle) => {
         el('div', { class: 'cs-pad is-' + n, role: 'group', 'aria-label': t('সংখ্যা', 'Numbers') }, keys),
         el('div', { class: 'cs-acts' }, [
             el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('মুছুন', 'Erase'), onclick: () => put(0) }),
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('ইশারা', 'Hint'), onclick: () => hint() }),
         ]),
     ]));
+    ctx.tools({ hint: () => hint() });
 
     const clash = (i) => g[i] && peers[i].some((j) => g[j] === g[i]);
     function draw() {

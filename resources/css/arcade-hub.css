@@ -126,7 +126,8 @@
 .hp-kg-old > li:nth-child(even) .hp-arc-tile { transform: rotate(2deg); }
 .hp-kg-old-b { min-width: 0; flex: 1; line-height: 1.2; }
 .hp-kg-old-b b { display: block; font-family: var(--font-display); font-size: 1.06rem; font-weight: 800; overflow-wrap: break-word; }
-.hp-kg-old-b > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: .1rem; font-size: .78rem; line-height: 1.3; color: var(--color-ink2); }
+/* D507: the card's line is written to fit (Arcade::SHORT): two lines, never an ellipsis */
+.hp-kg-old-b > span { display: block; margin-top: .1rem; font-size: .78rem; line-height: 1.3; color: var(--color-ink2); }
 .hp-kg-old-b svg { display: inline; width: 12px; height: 12px; }
 .hp-kg-old-ok, .hp-kg-old-star { position: absolute; top: -.5rem; right: -.4rem; display: flex; width: 1.55rem; height: 1.55rem; align-items: center; justify-content: center; border: 2px solid var(--color-paper); border-radius: 999px; background: var(--color-red); font-size: .8rem; font-weight: 800; line-height: 1; color: #fff; }
 .hp-kg-old-ok { background: var(--color-navy); }
@@ -153,9 +154,13 @@
     .hp-kg-daysub { min-height: 1.5em; }
 }
 @media (max-width: 379px) {
+    /* D507: the smallest phones: a name on two lines and its line on two both fit (nothing is clipped at 320 or 360) */
+    .hp-kg-old > li > a { gap: .4rem; }
+    .hp-kg-old .hp-arc-tile { width: 2.3rem; height: 2.3rem; border-radius: .6rem; }
     .hp-kg-hero p.hp-kg-hero-n { min-height: 3.3rem; }
     .hp-kg-nav nav a { font-size: 13.5px; }
 }
+@media (max-width: 339px) { .hp-kg-old { grid-auto-rows: 5.5rem; } }
 /* the note keeps two lines' room: the Bengali font, when it comes, does not move the shelves */
 @media (min-width: 1024px) { .hp-kg-dayhead { margin-top: 0; } .hp-kg-dayfoot { min-height: 2.9em; } }
 /* a member's own line: days, today's points, level, and the named way to "আমার খেলা" */

@@ -125,7 +125,7 @@ hpArcade.mount('songkhya-pyramid', {
         ctx.keys(map);
         draw();
         const done = ctx.played();
-        if (done) ctx.toast(t('আজকের এই ধাপ হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
+        if (done) ctx.toast(t('আজকের এই খেলাটা হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
         return { redraw: draw };
     },
     short(stage, ctx) { return this.init(stage, ctx); },

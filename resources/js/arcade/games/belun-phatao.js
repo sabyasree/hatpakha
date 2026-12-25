@@ -18,6 +18,8 @@ hpArcade.mount('belun-phatao', (() => {
             .bp-side { text-align: end; font-weight: 800; line-height: 1.25; white-space: nowrap; }
             .bp-sky { position: relative; overflow: hidden; height: min(56vh, 26rem); border-radius: 1rem; background: var(--color-navy) radial-gradient(rgba(221,241,250,.12) 1.2px, transparent 1.6px) 0 0 / 26px 26px; touch-action: manipulation; }
             .bp-sky.is-hit { animation: hp-arc-shake .25s; }
+            /* D507: a laptop 768 high: the sky a little lower, so the whole stage is in the first screen (it ran 9-11px under) */
+            @media (min-width: 1024px) and (max-height: 800px) { .bp-sky { height: min(52vh, 26rem); } }
             .bp-d { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 58px; height: 68px; border: 2px solid var(--color-navy); border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%; padding: 0 0 4px; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--color-navy); will-change: transform; cursor: pointer; box-shadow: inset -6px -7px 0 rgba(19,33,44,.14), inset 5px 6px 0 rgba(255,255,255,.3); }
             .bp-d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 22px; margin-left: -1px; background: rgba(221,241,250,.6); }
             .bp-d.is-red { background: var(--color-red); color: #fff; } .bp-d.is-gold { background: var(--color-peach); } .bp-d.is-blue { background: var(--color-sky-light); } .bp-d.is-pink { background: var(--color-pink); } .bp-d.is-paper { background: var(--color-paper); }

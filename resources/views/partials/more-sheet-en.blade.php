@@ -24,7 +24,7 @@
             <form method="GET" action="{{ \App\Support\Url::to('/search') }}" role="search" class="mt-3 flex min-h-12 items-center gap-2 rounded-2xl border-2 border-navy bg-white px-3">
                 <svg class="h-5 w-5 flex-none text-ink2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
                 <label for="more-q" class="sr-only">Search</label>
-                <input id="more-q" name="q" type="search" enterkeyhint="search" placeholder="Search printables" class="min-w-0 flex-1 border-0 bg-transparent py-2 text-base outline-none focus:ring-0">
+                <input id="more-q" name="q" type="search" enterkeyhint="search" placeholder="{{ request()->is('khela/*', 'first-lines', 'first-lines/*') ? 'Search games and printables' : 'Search printables' }}" class="min-w-0 flex-1 border-0 bg-transparent py-2 text-base outline-none focus:ring-0">
                 <input type="hidden" name="en" value="1">
             </form>
             @if ($enSeason)

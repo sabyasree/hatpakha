@@ -90,9 +90,9 @@ hpArcade.mount('shobdo-khoj', {
         const cells = grid.map((c, i) => el('button', { type: 'button', class: 'sk-cell', text: c, tabindex: i ? -1 : 0, 'aria-label': c }));
         box.append(...cells);
         const list = el('ul', { class: 'sk-list', 'aria-label': t('খোঁজার শব্দ', 'Words to find') });
-        const hintBtn = el('button', { type: 'button', class: 'hp-arc-link', text: t('ইঙ্গিত (+' + digits(15) + ' সে.)', 'Hint (+15 s)'), onclick: () => hint() });
-        const quitBtn = el('button', { type: 'button', class: 'hp-arc-link', text: t('এখানেই থামি', 'Stop here'), onclick: () => end(false) });
-        stage.append(el('div', { class: 'sk' }, [el('div', { class: 'sk-top' }, [foundBox, timeBox]), box, list, el('div', { class: 'sk-acts' }, [hintBtn, quitBtn])]));
+        const tools = ctx.tools({ hint: () => hint(), stop: () => end(false) }), hintBtn = tools.btn.hint;
+        tools.set('hint', { note: t('+' + digits(15) + ' সে.', '+15 s') });
+        stage.append(el('div', { class: 'sk' }, [el('div', { class: 'sk-top' }, [foundBox, timeBox]), box, list]));
 
         const xy = (i) => [(i % S) + .5, Math.floor(i / S) + .5];
         const seg = (a, b, colour, opacity) => { const [x1, y1] = xy(a), [x2, y2] = xy(b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colour}" stroke-opacity="${opacity}" stroke-width=".74" stroke-linecap="round"/>`; };

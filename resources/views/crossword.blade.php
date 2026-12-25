@@ -13,7 +13,7 @@
         'words' => array_map(fn ($w) => ['s' => base64_encode(json_encode($w['letters'], JSON_UNESCAPED_UNICODE)), 'n' => count($w['letters']), 'clue' => $w['clue'], 'row' => $w['row'], 'col' => $w['col'], 'down' => $w['down']], $game['words'])];
 @endphp
 <x-layouts.app :seo="$seo">
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" @unless ($locked) data-jobdo @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
+    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @unless ($locked) data-jobdo @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
         @include('partials.practice-banner')
         @include('partials.game-nav', ['on' => 'cross'])
         <div class="flex items-end justify-between gap-3">
@@ -71,8 +71,11 @@
             <p class="mt-3 font-bold">নতুন ছক আসবে রাত বারোটায়।</p>
         </div>
 
+        @include('partials.game-kept', ['key' => $levelKey, 'store' => 'hp-jobdo'.($level === 'medium' ? '' : '-'.$level), 'id' => $game['date'], 'attr' => 'data-jobdo', 'hide' => '[data-jobdo-board]', 'name' => 'শব্দজব্দ ('.$levelName.')', 'slug' => 'shobdojobdo'])
         @endif
         <noscript><p class="mt-5 rounded-xl border-2 border-red bg-peach-light p-4 font-bold">খেলাটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</p></noscript>
+        {{-- D507: from 1024px this is the page's second column (how to play, the way on), beside the game: the same grid as a new game's page --}}
+        <div data-old-side>
         <details class="mt-6 rounded-2xl border-2 border-navy bg-white p-4">
             <summary class="flex min-h-11 cursor-pointer items-center justify-between font-bold">কীভাবে খেলবেন <span aria-hidden="true">▾</span></summary>
             <ul class="mt-2 list-disc space-y-1 ps-6 text-ink2">
@@ -88,6 +91,7 @@
         @include('arcade.welcome')
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif   {{-- D237: far below the grid; D361: otherwise in the result card --}}
+        </div>
     </section>
     @unless ($locked)
     <script src="{{ asset('js/hp-report.js') }}?v=1" defer></script>

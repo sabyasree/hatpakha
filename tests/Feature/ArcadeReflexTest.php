@@ -198,8 +198,11 @@ class ArcadeReflexTest extends TestCase
             }
             $before = (float) $fall;
             $this->assertTrue($one < $two && $two < $three);
-            // far from the old marks (three stars at 200 came in half a minute)
-            $this->assertGreaterThanOrEqual(800, (int) $three, $level);
+            // far from the old marks (three stars at 200 came in half a minute); D507: one rule for the three levels:
+            // about 1.2 times what the good, not flawless, player of the play-test made (947, 817 and 588 points)
+            $good = ['sohoj' => 947, 'majhari' => 817, 'kothin' => 588][$level];
+            $this->assertGreaterThanOrEqual(700, (int) $three, $level);
+            $this->assertEqualsWithDelta(1.2, (int) $three / $good, .05, $level.': the third star is within a good player\'s reach');
             foreach ([$one, $two, $three] as $mark) {
                 $this->assertStringContainsString($bn((int) $mark), $stars, $level.': the page says the mark '.$mark);
             }

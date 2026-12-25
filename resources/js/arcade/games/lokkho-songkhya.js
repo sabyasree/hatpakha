@@ -38,12 +38,10 @@ hpArcade.mount('lokkho-songkhya', {
         const nums = el('div', { class: 'ls-nums', role: 'group', 'aria-label': t('সংখ্যা', 'Numbers') });
         const ops = el('div', { class: 'ls-ops', role: 'group', 'aria-label': t('চিহ্ন', 'Signs') });
         const work = el('ol', { class: 'ls-work', 'aria-label': t('আপনার হিসেব', 'Your working') });
-        const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক ধাপ পিছোন', 'Undo'), onclick: () => back() });
-        const reset = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => { if (!history.length && first === null) return; while (history.length) back(true); first = op = null; draw(); } });
-        const stop = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এখানেই থামি', 'Stop here'), onclick: () => end(false) });
+        const { undo, stop } = ctx.tools({ undo: () => back(), restart: () => { if (!history.length && first === null) return; while (history.length) back(true); first = op = null; draw(); }, stop: () => end(false) }).btn;
         stage.append(el('div', { class: 'ls' }, [
             el('div', { class: 'ls-goal' }, [el('small', { text: t('লক্ষ্য', 'Target') }), goal]),
-            near, nums, ops, work, el('div', { class: 'ls-acts' }, [undo, reset, stop]),
+            near, nums, ops, work,
         ]));
 
         const apply = (a, b, o) => {
@@ -66,6 +64,7 @@ hpArcade.mount('lokkho-songkhya', {
             work.replaceChildren(...lines.map((l) => el('li', {}, [digits(l[0]) + ' ' + SIGN[l[1]] + ' ' + digits(l[2]) + ' = ', el('b', { text: digits(l[3]) })])));
             if (!lines.length) work.append(el('li', {}, [el('span', { text: t('একটা সংখ্যা, একটা চিহ্ন, আর একটা সংখ্যা: এই ক্রমে টোকা দিন।', 'Tap a number, a sign, then another number.') })]));
             undo.disabled = !history.length && first === null;
+            stop.disabled = !lines.length;          // nothing to stop on before the first sum (the button used to do nothing, silently)
             const gap = Math.abs(closest() - puzzle.target);
             // honest near-miss: only what is true of the tiles on the table
             near.textContent = over || !lines.length ? '' : gap === 0 ? '' : gap <= 5 ? t('আর মাত্র ' + digits(gap) + ' দূরে!', 'Only ' + gap + ' away!') : t('সবচেয়ে কাছে: ' + digits(closest()), 'Closest so far: ' + closest());
@@ -135,7 +134,7 @@ hpArcade.mount('lokkho-songkhya', {
         function setOp(o) { if (first === null || !puzzle.ops.includes(o)) return false; op = o; draw(); return true; }
 
         draw();
-        if (done) ctx.toast(t('আজকের এই ধাপ হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
+        if (done) ctx.toast(t('আজকের এই খেলাটা হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
         return { redraw: draw };
     },
 });

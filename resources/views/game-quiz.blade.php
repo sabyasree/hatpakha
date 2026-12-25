@@ -12,7 +12,7 @@
     $recent = $quiz ? $posts : \App\Models\Post::published()->whereDoesntHave('authors', fn ($q) => $q->where('is_desk', true))->latest('published_at')->limit(5)->get();
 @endphp
 <x-layouts.app :seo="$seo">
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" @if ($quiz) data-choice @endif @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth>
+    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @if ($quiz) data-choice @endif @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth>
         @include('partials.game-nav', ['on' => 'quiz'])
         <p class="font-hand text-xl text-red">প্রতি রবিবার (ভারতের সময়) পাঁচটা প্রশ্ন</p>
         <h1 class="font-display text-4xl font-extrabold leading-tight">পত্রিকা-কুইজ</h1>
@@ -27,6 +27,8 @@
             </details>
             @include('partials.choice-board', ['count' => count($quiz['questions'])])
             <script type="application/json" data-c-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+            @include('partials.game-kept', ['key' => 'quiz', 'store' => 'hp-c-quiz', 'id' => $quiz['week'], 'attr' => 'data-choice', 'hide' => '[data-c-dots],[data-c-board]', 'name' => 'পত্রিকা-কুইজ', 'slug' => 'quiz', 'week' => true, 'shareUrl' => Url::to('/khela/quiz'),
+                'days' => array_map(fn ($i) => \Illuminate\Support\Carbon::parse($quiz['week'])->addDays($i)->toDateString(), range(0, 6))])
         @else
             <div class="mt-5 rounded-3xl border-2 border-navy bg-peach-light p-5 shadow-[4px_4px_0_#13212C]">
                 <p class="font-hand text-2xl text-red">এ সপ্তাহের কুইজ আসছে</p>
@@ -39,9 +41,12 @@
         @endif
         {{-- D487: after the game, a way into reading, learning and the children's pages --}}
         {{-- the one-time welcome line for returning players: under the game, never above it --}}
+        {{-- D507: from 1024px this is the page's second column (how to play, the way on), beside the game: the same grid as a new game's page --}}
+        <div data-old-side>
         @include('arcade.welcome')
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         <x-ad-slot spot="games" :height="250" class="!mt-16" />
+        </div>
     </section>
     @if ($quiz)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>

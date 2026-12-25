@@ -57,8 +57,8 @@ const game = (short) => function (stage, ctx) {
     const noEl = el('span'), movesEl = el('span'), clockEl = el('span', { class: 'eo-clock' });
     const goal = el('div', { class: 'eo-t', lang: 'bn' }), rungsEl = el('p', { class: 'eo-rungs', lang: 'bn' }), now = el('div', { class: 'eo-t eo-now', lang: 'bn' });
     const ask = el('p', { class: 'eo-ask' }), tray = el('div', { class: 'eo-tray' }), msg = el('p', { class: 'eo-msg', role: 'status' });
-    const reset = el('button', { type: 'button', class: 'hp-arc-link', text: t('↺ গোড়া থেকে', '↺ Start over'), onclick: () => restart() });
-    stage.append(el('div', { class: 'eo' }, [el('div', { class: 'eo-top' }, [noEl, clockEl, movesEl]), el('div', { class: 'eo-goal' }, [el('small', { text: t('লক্ষ্য', 'Target') }), goal]), rungsEl, now, ask, tray, el('div', { class: 'eo-acts' }, [reset]), msg]));
+    ctx.tools({ restart: () => restart() });
+    stage.append(el('div', { class: 'eo' }, [el('div', { class: 'eo-top' }, [noEl, clockEl, movesEl]), el('div', { class: 'eo-goal' }, [el('small', { text: t('লক্ষ্য', 'Target') }), goal]), rungsEl, now, ask, tray, msg]));
 
     const budget = () => p[2] + 2;
     const draw = () => {

@@ -127,10 +127,11 @@ function play(stage, ctx, brief) {
         four = orders[at - pairs.length]; picks = [];
         head.replaceChildren(t('পুরোনো থেকে নতুন সাজান', 'Oldest to newest'), el('small', { text: t('যেটা সবচেয়ে আগে, সেটা থেকে শুরু করে একটা একটা করে টোকা দিন', 'Tap them one by one, earliest first') }));
         const cards = four.map(([text], i) => card(text, '', () => pick(i)));
-        const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('শেষটা ফেরান', 'Undo'), disabled: true, onclick: () => { if (locked || !picks.length) return; const i = picks.pop(); cards[i].classList.remove('is-on'); cards[i].querySelector('b').textContent = ''; cards[i].setAttribute('aria-pressed', 'false'); undo.disabled = !picks.length; ctx.sound('tap'); } });
+        const undo = ctx.tools({ undo: () => { if (locked || !picks.length) return; const i = picks.pop(); cards[i].classList.remove('is-on'); cards[i].querySelector('b').textContent = ''; cards[i].setAttribute('aria-pressed', 'false'); undo.disabled = !picks.length; ctx.sound('tap'); } }).btn.undo;
+        undo.disabled = true;
         body.className = 'ap-body is-four';
         body.replaceChildren(...cards);
-        acts.replaceChildren(undo);
+        acts.replaceChildren();
         cards.forEach((c) => { c.querySelector('b').textContent = ''; c.setAttribute('aria-pressed', 'false'); });
         function pick(i) {
             if (locked || picks.includes(i)) return;
@@ -143,7 +144,7 @@ function play(stage, ctx, brief) {
         }
         function check() {
             if (locked) return;
-            locked = true;
+            locked = true; undo.disabled = true;
             const sorted = four.map((e, i) => i).sort((a, b) => four[a][1] - four[b][1]);
             let spots = 0;
             picks.forEach((i, pos) => {

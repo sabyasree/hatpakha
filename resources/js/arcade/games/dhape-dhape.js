@@ -35,9 +35,8 @@ hpArcade.mount('dhape-dhape', {
         const grid = el('div', { class: 'dd-grid', role: 'group', 'aria-label': t('ছক', 'The grid'), style: 'grid-template-columns: repeat(' + n + ', 1fr)' });
         const line = el('polyline', { svg: true, fill: 'none', stroke: 'var(--color-red)', 'stroke-width': .26, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
         const wrap = el('div', { class: 'dd-wrap' + (n > 5 ? ' is-6' : ''), style: '--gw: ' + n * 4.3 + 'rem' }, [grid, el('svg', { viewBox: '0 0 ' + n + ' ' + n, 'aria-hidden': 'true' }, [line])]);
-        const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক ধাপ পিছোন', 'Step back'), onclick: () => { if (!over && path.length > 1) { path.pop(); backs++; ctx.sound('tap'); draw(); } } });
-        const reset = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => { if (!over) { if (path.length > 1) backs++; path = [marks[0]]; draw(); } } });
-        stage.append(el('div', { class: 'dd' }, [tip, wrap, el('div', { class: 'dd-acts' }, [undo, reset])]));
+        const { undo, restart: reset } = ctx.tools({ undo: () => { if (!over && path.length > 1) { path.pop(); backs++; ctx.sound('tap'); draw(); } }, restart: () => { if (!over) { if (path.length > 1) backs++; path = [marks[0]]; draw(); } } }).btn;
+        stage.append(el('div', { class: 'dd' }, [tip, wrap]));
         const cells = [...Array(N).keys()].map((i) => el('button', { type: 'button', class: 'dd-c', 'data-i': i }, markAt[i] !== undefined ? [el('b')] : []));
         grid.append(...cells);
 
@@ -126,7 +125,7 @@ hpArcade.mount('dhape-dhape', {
         ctx.keys({ ArrowLeft: walk(-1), ArrowRight: walk(1), ArrowUp: walk(-n), ArrowDown: walk(n), Backspace: () => undo.click() });
         draw();
         const done = ctx.played();
-        if (done) ctx.toast(t('আজকের এই ধাপ হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
+        if (done) ctx.toast(t('আজকের এই খেলাটা হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
         return { redraw: () => { tip.textContent = said(); draw(); } };
     },
     short(stage, ctx) { return this.init(stage, ctx); },

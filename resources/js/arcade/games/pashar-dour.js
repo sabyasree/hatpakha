@@ -40,6 +40,8 @@ const versus = (stage, ctx, o) => {
     let gen = 0, sides = [], chips = [];
     const who = el('div', { class: 'dv-who' }), opts = el('div', { class: 'dv-opts' }), body = el('div', { class: 'dv-body' }), msg = el('p', { class: 'dv-msg' }), foot = el('div', { class: 'dv-foot' });
     stage.append(el('div', { class: 'dv' }, [who, opts, body, msg, foot]));
+    // D507: the tally beside each name follows the digits switch at once (it waited for the next game)
+    ctx.onDigits?.(() => { const w = tally().w; chips.forEach((c, j) => { const em = c.querySelector('em'); if (em) em.textContent = ctx.digits(w[j] || 0); }); });
     const mode = () => S.get('m', 'ai');
     const tkey = () => 'w' + mode() + (mode() === 'ai' ? ctx.level : '') + sides.length;
     const tally = () => ({ w: [], d: 0, ...S.get(tkey(), {}) });
@@ -154,6 +156,8 @@ hpArcade.mount('pashar-dour', {
 .pd-die span { font-size: .85rem; font-weight: 700; line-height: 1.25; }
 .pd-die.is-roll i { animation: hp-arc-shake .2s linear infinite; }
 .pd-roll { width: 100%; min-height: 52px; margin-top: .35rem; font-family: var(--font-sans); font-size: 1.15rem; }
+/* D507: 320 wide, 640 high: lower squares, dice and button: the whole race is in the first screen */
+@media (max-width: 380px) and (max-height: 760px) { .pd-track div { height: 1.8rem; } .pd-start { min-height: 1.2rem; margin-top: 0; font-size: .8rem; } .pd-dice { margin-top: .1rem; } .pd-die { min-height: 48px; } .pd-die i { width: 2.1rem; height: 2.1rem; } .pd-die i b { width: 6px; height: 6px; } .pd-roll { min-height: 44px; margin-top: .25rem; font-size: 1.05rem; } }
 `,
             play(v) {
                 const { el } = v, d = ctx.digits, rnd = ctx.random();

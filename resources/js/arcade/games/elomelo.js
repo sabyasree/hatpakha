@@ -34,7 +34,7 @@ const play = (stage, ctx, short) => {
         .el-tiles .hp-arc-k { width: 3.9rem; height: 3.9rem; padding: 0; font-size: 1.7rem; transition: transform .12s; }
         .el-tiles .hp-arc-k:active { transform: scale(.92); }
         .el-tiles .hp-arc-k.is-used { visibility: hidden; }
-        .el-acts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .el-acts { display: grid; grid-template-columns: 1fr; gap: .5rem; }
         .el-acts .hp-arc-k { min-height: 48px; }
         .el-last { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
         .el-last b { font-family: var(--font-serif); color: #fff; }
@@ -51,15 +51,15 @@ const play = (stage, ctx, short) => {
     const tag = el('p', { class: 'el-tag', 'aria-live': 'polite' });
     const slotBox = el('div', { class: 'el-slots', role: 'group', 'aria-label': t('আপনার শব্দ', 'Your word') });
     const tileBox = el('div', { class: 'el-tiles', role: 'group', 'aria-label': t('এলোমেলো অক্ষর', 'Mixed-up letters') });
-    const hintBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', onclick: () => hint() });
+    const tools = ctx.tools({ hint: () => hint() }), hintBtn = tools.btn.hint;
     const skipBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', onclick: () => skip() });
     const last = el('p', { class: 'el-last' });
-    stage.append(el('div', { class: 'el' }, [el('div', { class: 'el-top' }, [runBox, clock, secs]), tag, slotBox, tileBox, el('div', { class: 'el-acts' }, [hintBtn, skipBtn]), last]));
+    stage.append(el('div', { class: 'el' }, [el('div', { class: 'el-top' }, [runBox, clock, secs]), tag, slotBox, tileBox, el('div', { class: 'el-acts' }, [skipBtn]), last]));
 
     const bonus = () => (short ? 0 : solved < 5 ? 3 : solved < 15 ? 2 : 1);      // the clock bites from the sixth word (D496: a quick reader felt none for two minutes)
     const bestKey = 'best-' + ctx.level, best = Number(ctx.store.get(bestKey, 0)) || 0;
     const labels = () => {
-        hintBtn.textContent = t('ইঙ্গিত (−' + digits(5) + ' সে.)', 'Hint (−5 s)');
+        tools.set('hint', { note: t('−' + digits(5) + ' সে.', '−5 s') });
         skipBtn.textContent = t('বাদ দিন (−' + digits(3) + ' সে.)', 'Skip (−3 s)');
     };
     const drawClock = () => {

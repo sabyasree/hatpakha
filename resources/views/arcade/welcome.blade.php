@@ -18,7 +18,8 @@
         .hp-arc-wl a { display: flex; flex: 1; align-items: center; padding: 4px 4px 4px 12px; }
         .hp-arc-wl a u { white-space: nowrap; color: var(--color-sky-night); }
         .hp-arc-wl button { display: flex; flex: none; width: 44px; align-items: center; justify-content: center; border-left: 2px solid var(--color-rule); font-size: 18px; }
-        @media (max-width: 359px) { .hp-arc-wl { font-size: 13px; max-height: none; } }
+        /* D507: on the smallest phones tighter lines, so the three lines keep to 56px there too (it was 61px at 320) */
+        @media (max-width: 359px) { .hp-arc-wl { font-size: 13px; line-height: 1.2; } .hp-arc-wl a { padding: 2px 4px 2px 10px; } }
     </style>
     <div class="hp-arc-wl {{ ($arcWelcomeTop ?? false) ? 'is-top' : '' }}" data-arc-welcome role="note">
         <a href="{{ \App\Support\Url::to('/khela/aaj') }}#notun" data-arc-welcome-go>

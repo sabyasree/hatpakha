@@ -60,12 +60,11 @@ const play = (stage, ctx, puzzle) => {
     const say = el('p', { class: 'pj-say', 'aria-live': 'polite' });
     const cells = start.map((_, i) => el('button', { type: 'button', class: 'pj-l', html: LAMP, onclick: () => tap(i) }));
     const board = el('div', { class: 'pj-b', style: 'grid-template-columns: repeat(' + n + ', 1fr)', role: 'group', 'aria-label': t('প্রদীপের ছক', 'The lamps') }, cells);
-    const hintBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('ইশারা', 'Hint'), onclick: () => hint() });
-    const resetBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => reset() });
+    const { hint: hintBtn, restart: resetBtn } = ctx.tools({ hint: () => hint(), restart: () => reset() }).btn;
     const goal = el('span', { class: 'pj-goal' });
     stage.append(el('div', { class: 'pj' }, [
         el('div', { class: 'pj-top' }, [el('span', {}, [t('টোকা ', 'Taps '), count]), goal]),
-        board, say, el('div', { class: 'pj-acts' }, [hintBtn, resetBtn]),
+        board, say,
     ]));
 
     const dark = () => s.filter((v) => !v).length;

@@ -154,8 +154,7 @@ const play = (short) => (stage, ctx) => {
     const plateEl = el('div', { class: 'tg-plate', role: 'group', 'aria-label': t('আপনার দেওয়া টাকা', 'What you have put down') });
     const now = el('p', { class: 'tg-now', 'aria-live': 'polite' });
     const trayEl = el('div', { class: 'tg-tray', role: 'group', 'aria-label': t('নোট আর কয়েন', 'Notes and coins') });
-    const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা ফেরাও', 'Take one back'), onclick: () => back() });
-    const clear = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('সব সরাও', 'Clear all'), onclick: () => { if (!busy && !over) { plate = []; draw(); } } });
+    const { undo, restart: clear } = ctx.tools({ undo: () => back(), restart: () => { if (!busy && !over) { plate = []; draw(); } } }).btn;
     const giveBtn = el('button', { type: 'button', class: 'hp-arc-k is-red', text: t('দিলাম', 'Hand over'), onclick: () => give() });
     const acts = el('div', { class: 'tg-acts' });
     stage.append(el('div', { class: 'tg' }, [el('div', { class: 'tg-top' }, [count, tally, livesEl]), bar, el('div', { class: 'tg-ask' }, [queue, what, goal]), plateEl, now, trayEl, acts]));
@@ -187,7 +186,7 @@ const play = (short) => (stage, ctx) => {
             const left = leftOf(p);
             return piece(p, { disabled: left <= 0, onclick: () => add(p) }, left === Infinity ? [] : [el('small', { text: '×' + digits(Math.max(0, left)) })]);
         }));
-        acts.replaceChildren(...(q.give ? [undo, clear, giveBtn] : [undo, clear]));
+        acts.replaceChildren(...(q.give ? [giveBtn] : []));
         undo.disabled = clear.disabled = !plate.length;
         giveBtn.disabled = !plate.length;
         if (!busy) {

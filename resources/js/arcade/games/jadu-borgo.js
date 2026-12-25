@@ -130,6 +130,7 @@ const play = (runSecs) => (stage, ctx) => {
     const say = (f, loud) => { said = f; tip.textContent = f(); if (loud) ctx.announce(tip.textContent); };
     const grid = el('div', { class: 'jb-grid' });
     const tray = el('div', { class: 'jb-tray', role: 'group', 'aria-label': t('বাকি সংখ্যা', 'The numbers left') });
+    ctx.tools({ hint: () => hint() });
     stage.append(el('div', { class: 'jb' }, [
         el('div', { class: 'jb-top' }, [el('span', { class: 'jb-goal' }, [t('প্রতি লাইনে', 'Every line'), goal]), path ? null : el('div', { class: 'jb-bar', 'aria-hidden': 'true' }, [fill]), info]),
         grid, tip, tray,
@@ -186,7 +187,6 @@ const play = (runSecs) => (stage, ctx) => {
         const onBoard = holesOf().map((i) => vals[i]).filter((v) => v !== null);
         tray.replaceChildren(
             ...p.tray.map((v) => el('button', { type: 'button', class: 'hp-arc-k', text: digits(v), 'data-v': v, disabled: onBoard.includes(v), 'aria-label': digits(v), onclick: () => place(v) })),
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'data-hint': 1, text: t('ইশারা', 'Hint'), onclick: () => hint() }),
         );
         tip.textContent = said();
         if (path) { info.textContent = clock ? mmss(ctx.elapsed()) : '★★★ ' + mmss(par()); ctx.score(clock ? mmss(ctx.elapsed()) : digits(onBoard.length) + '/' + digits(p.tray.length)); }

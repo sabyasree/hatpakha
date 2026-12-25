@@ -4,7 +4,7 @@
      $on: hub | board | social | word | riddle | cross | probad | banan | ekshobde | jal | quiz --}}
 @php
     use App\Support\Url;
-    $top = ['hub' => ['আজকের খেলা', Url::to('/khela/aaj')], 'board' => ['সেরাদের তালিকা', Url::to('/khela/board')], 'social' => ['লড়াই ও দল', Url::to('/khela/lorai')]];
+    $top = ['hub' => ['খেলাঘর', Url::to('/khela/aaj')], 'board' => ['সেরাদের তালিকা', Url::to('/khela/board')], 'social' => ['লড়াই ও দল', Url::to('/khela/lorai')]];
     // D494: one new first item, the খেলাঘর (every game); the rest is where it always was
     // 2026-12-25: it lands on the new games (#notun), not on the closed "সব খেলা" list where no game was in view;
     // "← আজকের খেলা" beside it goes to the top of the same page, the player's own dailies
@@ -20,8 +20,9 @@
 @if (! in_array($on, ['hub', 'board', 'social'], true))
     {{-- D330 (UX panel): on a game's own page, one slim row, so the game starts above the fold --}}
     <nav aria-label="খেলা" class="mb-3 flex items-center justify-between gap-1 text-[15px] font-bold max-[359px]:flex-wrap min-[400px]:gap-2">
-        <a href="{{ $top['hub'][1] }}" class="flex min-h-11 flex-none items-center gap-1 whitespace-nowrap rounded-full border-2 border-navy bg-white px-3 hover:bg-peach-light min-[400px]:px-4"><span aria-hidden="true">←</span> আজকের খেলা</a>
-        <a href="{{ $games['arcade'][1] }}" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">খেলাঘর</a>
+        <a href="{{ $top['hub'][1] }}" class="flex min-h-11 flex-none items-center gap-1 whitespace-nowrap rounded-full border-2 border-navy bg-white px-3 hover:bg-peach-light min-[400px]:px-4"><span aria-hidden="true">←</span> খেলাঘর</a>
+        {{-- D507: one name for one place: the games home is "খেলাঘর" here, on its own tab and on its sign ("আজকের খেলা" is the row of the day's games on it) --}}
+        <a href="{{ $top['hub'][1] }}#ajker-khela" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">আজকের খেলা</a>
         <a href="{{ $top['board'][1] }}" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">সেরাদের তালিকা</a>
     </nav>
     @if ($on === 'word')
@@ -34,6 +35,14 @@
     @endif
     {{-- once a player taps inside the game, the site's bottom bar steps aside (it covered the letter keys) --}}
     <style>html[data-playing] [data-bottom-nav] { display: none; }</style>
+    {{-- D507: an older game's page on the grid of the new games' pages: from 1024px the game on the left (the same
+         706px column), how to play and the ways on beside it; one column below that, as it always was. Written here
+         (not in app.css, which stays the file of before the খেলাঘর). --}}
+    <style>@media (min-width: 1024px) { section[data-oldgame] { display: flow-root; max-width: 1320px; padding-inline: 20px; }
+        section[data-oldgame] > :not([data-old-side]) { float: left; clear: left; width: min(706px, calc(100% - 380px)); box-sizing: border-box; }
+        section[data-oldgame] > nav, section[data-oldgame] > a { display: flex; }
+        section[data-oldgame] > [data-old-side] { margin-left: calc(min(706px, 100% - 380px) + 40px); }
+        section[data-oldgame] > [data-old-side] > :first-child { margin-top: 0; } }</style>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-khela],[data-jobdo],[data-probad],[data-choice],[data-jal]')) document.documentElement.dataset.playing = '1'; });</script>
 @else
 <nav aria-label="খেলা" class="mb-5">

@@ -15,7 +15,7 @@
             'm' => (($m = \App\Support\InMagazine::line($w['answer'])) ? base64_encode(json_encode($m, JSON_UNESCAPED_UNICODE)) : null)], $game['words'])];   // D330: a line from the magazine with the word, shown after the answer
 @endphp
 <x-layouts.app :seo="$seo">
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" @unless ($locked) data-khela @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
+    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @unless ($locked) data-khela @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
         @include('partials.practice-banner')
         @include('partials.game-nav', ['on' => $riddle ? 'riddle' : 'word'])
         <div class="flex items-end justify-between gap-3">
@@ -86,6 +86,8 @@
             <a href="{{ url('/') }}/" class="mt-3 inline-flex min-h-11 items-center font-bold text-sky-night underline">এবার একটা ভালো লেখা পড়ুন →</a>
         </div>
 
+        @include('partials.game-kept', ['key' => $kind, 'store' => $hard ? 'hp-dhadha2' : ($riddle ? 'hp-dhadha' : 'hp-khela'), 'id' => $game['date'], 'attr' => 'data-khela', 'hide' => '[data-khela-dots],[data-khela-board]',
+            'name' => $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'শব্দ-খেলা'), 'slug' => $kind === 'word' ? 'shobdo' : 'dhadha'])
         @endif
         @if ($riddle && ! empty($yesterday) && ! $locked)
             {{-- D243: yesterday's answer, for the reader who comes back --}}
@@ -97,6 +99,8 @@
         @endif
 
         <noscript><p class="mt-5 rounded-xl border-2 border-red bg-peach-light p-4 font-bold">খেলাটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</p></noscript>
+        {{-- D507: from 1024px this is the page's second column (how to play, the way on), beside the game: the same grid as a new game's page --}}
+        <div data-old-side>
         <details class="mt-6 rounded-2xl border-2 border-navy bg-white p-4">
             <summary class="flex min-h-11 cursor-pointer items-center justify-between font-bold">কীভাবে খেলবেন <span aria-hidden="true">▾</span></summary>
             <ul class="mt-2 list-disc space-y-1 ps-6 text-ink2">
@@ -146,6 +150,7 @@
                 @endauth
             </div>
         @endif
+        </div>
     </section>
     @unless ($locked)
     <script src="{{ asset('js/hp-report.js') }}?v=1" defer></script>

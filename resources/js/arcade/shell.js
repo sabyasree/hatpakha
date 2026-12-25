@@ -85,8 +85,11 @@ const haptic = (ms = 12) => { try { navigator.vibrate?.(ms); } catch (e) { /* no
 
 /* ---- the shell ------------------------------------------------------------------------------------------------- */
 const games = {};
-/* one word for one control, in every game (D505) */
-const WORDS = { undo: ['এক চাল পিছোন', 'Undo'], hint: ['ইশারা', 'Hint'], restart: ['গোড়া থেকে', 'Start over'], stop: ['এখানেই থামি', 'Stop here'], start: ['শুরু', 'Start'] };
+/* one word, one drawing and one place for one helper, in every game (D505, D507): [Bengali, English, to a child] */
+const WORDS = { undo: ['ফেরান', 'Undo', 'ফেরাও'], hint: ['ইশারা', 'Hint'], restart: ['গোড়া থেকে', 'Restart'], stop: ['থামুন', 'Stop', 'থামো'], start: ['শুরু', 'Start'] };
+const word = (k) => (WORDS[k] ? (en ? WORDS[k][1] : (cfg.kids && WORDS[k][2]) || WORDS[k][0]) : k);
+const TOOLS = ['undo', 'hint', 'restart', 'stop'];
+const TOOL_ICON = { undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', hint: 'M9 18h6m-5 3h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', restart: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5', stop: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5h5v5h-5z' };
 let challenge = '';
 /* the logo palette (docs/DESIGN.md), for a canvas: ctx.palette.night, ctx.palette.red … */
 const PALETTE = Object.freeze({ navy: '#13212C', night: '#12304A', sky: '#2DAAE2', skyLight: '#7CCBEE', skyDeep: '#1A86C2', skyTint: '#DDF1FA', red: '#CB1B32', redDeep: '#B0162B', redDark: '#7A1022',
@@ -214,6 +217,8 @@ const keepFocus = (stage) => {
         // no new owner of focus: a tap on the bare page, or the control is being taken away (some browsers say so before it is gone)
         setTimeout(() => { if (kept === k && k.n.isConnected && usable(k.n) && document.activeElement !== k.n) kept = null; }, 0);
     });
+    // the helpers' row (ctx.tools) stays the stage's last row whatever a game draws again
+    new MutationObserver(() => { const row = live && !live.done ? live.tools : null; if (row && (row.parentNode !== stage || [...stage.children].slice([...stage.children].indexOf(row) + 1).some((n) => !n.classList.contains('hp-arc-toast')))) { const at = document.activeElement; stage.append(row); if (at && row.contains(at)) at.focus({ preventScroll: true }); } }).observe(stage, { childList: true });
     new MutationObserver(refocus).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'hidden'] });
 };
 
@@ -439,13 +444,25 @@ const makeCtx = (round) => {
         redraw: (fn) => { const out = fn?.(); refocus(); return out; },
         /* the four helpers every puzzle shares, worded and placed the same everywhere: ctx.tools({ undo() {}, hint() {},
            restart() {}, stop() {} }) → { el, set(name, { disabled, hidden, label }) }. Append `el` at the foot of the play. */
-        tools: (map) => {
-            const btn = {}, row = el('div', { class: 'hp-arc-toolrow', role: 'group', 'aria-label': t('খেলার সাহায্য', 'Game helpers') },
-                ['undo', 'hint', 'restart', 'stop'].filter((k) => map[k]).map((k) => (btn[k] = el('button', { type: 'button', class: 'hp-arc-k is-soft', 'data-key': 'tool-' + k, text: WORDS[k][en ? 1 : 0], onclick: () => map[k]() }))));
-            return { el: row, set: (k, o = {}) => { const b = btn[k]; if (!b) return; if ('disabled' in o) b.disabled = Boolean(o.disabled); if ('hidden' in o) b.hidden = Boolean(o.hidden); if (o.label) b.textContent = o.label; } };
+        tools: (map, opts = {}) => {
+            const btn = {}, keys = TOOLS.filter((k) => map[k]), sure = {};
+            /* opts.confirm: ['stop'] → the first tap only asks ("আবার টিপুন" for four seconds), the second does it: for a stop that ends the day's one go */
+            const run = (k) => { if (round.done || btn[k].disabled) return; if (!opts.confirm?.includes(k) || sure[k]) { sure[k] = 0; note(k, notes[k]); return map[k](); }
+                sure[k] = 1; note(k, t('আবার টিপুন', 'Tap again')); announce(word(k) + ': ' + t('আবার টিপুন', 'Tap again')); const id = setTimeout(() => { sure[k] = 0; note(k, notes[k]); }, 4000); round.offs.push(() => clearTimeout(id)); };
+            const notes = {}, note = (k, text) => { const n = btn[k].querySelector('small'); n.textContent = text || ''; n.hidden = !text; };
+            const row = el('div', { class: 'hp-arc-toolrow', 'data-arc-tools': '', 'data-n': keys.length, role: 'group', 'aria-label': t('খেলার সাহায্য', 'Game helpers') }, keys.map((k) => (btn[k] = el('button', { type: 'button', class: 'hp-arc-k is-soft hp-arc-tool', 'data-key': 'tool-' + k, 'data-tool': k, onclick: () => run(k) }, [
+                el('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [el('path', { svg: true, d: TOOL_ICON[k] })]),
+                el('span', { text: word(k) }), el('small', { hidden: true })]))));
+            round.tools?.remove();
+            round.tools = row;
+            $('[data-arc-stage]').append(row);                  // always the stage's last row: begin() and the stage's watcher keep it there
+            /* set('hint', { disabled, hidden, note }): `note` is a short cost or count beside the word ("−৫ সে.", "২ বাকি"); the word itself is the shell's */
+            /* `btn.undo` … are the row's own buttons (to switch off, to click from a key); a game never draws one of its own */
+            return { el: row, btn, set: (k, o = {}) => { const b = btn[k]; if (!b) return; if ('disabled' in o) b.disabled = Boolean(o.disabled); if ('hidden' in o) b.hidden = Boolean(o.hidden);
+                if ('note' in o) { notes[k] = o.note || ''; if (!sure[k]) note(k, notes[k]); } } };
         },
-        /* the shell's word for a shared control: ctx.word('undo') → "এক চাল পিছোন" */
-        word: (k) => WORDS[k]?.[en ? 1 : 0] ?? k,
+        /* the shell's word for a shared helper, for a line that names it: ctx.word('undo') → "ফেরান" */
+        word,
         finish: (result) => (cur ? mixNext(round, result) : finish(round, result)),
         share: (result) => share(result ?? round.result ?? {}),
         /* an ad between rounds: nothing happens unless the site has it switched on (it is off). Always resolves. */
@@ -485,7 +502,9 @@ const begin = (opts = {}) => {
     // a daily game finished today and opened again: the day's result again (with its share button), practice one tap away.
     // A game that keeps its finished board on the stage (replay: false) draws it itself and the result stands under it.
     const done = !opts.practice && mode !== 'path' ? dayDone() : null;
-    if (done && def.replay !== false) { drawDone(done); return; }
+    // (D507) …unless this browser never held that board (the member finished it on another device): then the kept result stands alone
+    const here = mine.day?.date === cfg.day && mine.day.levels?.[level];
+    if (done && (def.replay !== false || !here)) { drawDone(done); return; }
     // a daily puzzle already finished today (in this browser, or on this account): another go is practice, never a second score
     const doneToday = cfg.kind === 'daily' && ((mine.day?.date === cfg.day && mine.day.levels?.[level]) || cfg.doneToday?.[level] !== undefined);
     // a stage of the পথ lost in the last day: the same deal would hand the answer back, so the game deals another (variants) or the stars are capped
@@ -502,6 +521,7 @@ const begin = (opts = {}) => {
     if (done) { const d = done; const r = { score: d.score, won: d.won, text: d.text, share: d.share, card: d.card, stars: d.stars, record: d.record };
         drawSheet({ quiet: true, head: d.head || t('আজকের খেলা হয়ে গেছে', "Today's game is done"), tone: d.won && d.score > 0 ? 'kept' : 'calm', score: d.score, stars: d.stars || 0, coin: true, won: d.won, lines: d.text ? [[d.text, 'is-note']] : [], boxes: [],
             buttons: [cfg.kids ? null : act('button', 'is-share', 'share', t('শেয়ার করুন', 'Share'), '', { type: 'button', onclick: () => share(r) }), cfg.next?.[0] ? act('a', 'is-next', 'next', t('পরের খেলা', 'Next game'), cfg.next[0].name, { href: cfg.next[0].url }) : null] }); }
+    if (round.tools && stage.lastElementChild !== round.tools) stage.append(round.tools);
     if (cfg.mix) {                                            // which of the five this is, said for a moment
         const tip = el('p', { class: 'hp-arc-toast is-low', role: 'status', text: digits(mixAt + 1) + ' / ' + digits(cfg.mix.length) + ' · ' + cfg.mix[mixAt].name });
         stage.append(tip);
@@ -648,7 +668,13 @@ const finish = (round, result) => {
     if (record && result.title) line(result.title, 'is-streak');
     if (result.text) line(result.text, 'is-note');
     if (isClose) line(t('লক্ষ্য থেকে মাত্র ' + digits(miss) + ' দূরে থেমেছেন।', 'You stopped only ' + miss + ' away.'), 'is-streak');
-    if (tone === 'calm' && !isClose && !cfg.kids) line(t('আর একবার চেষ্টা করুন: পরের বার হবে।', 'Have another go: next time it will come.'), 'is-note');
+    /* D507: the words follow what can really be done next. A daily game's counted go is used once it is finished, won
+       or lost: "have another go" was untrue there. Then the sheet says when the next one comes and offers what is
+       open now: the পথ where the game has one, else the same game again as practice. */
+    const dayOver = daily && !round.practice, hasPath = Boolean(stagesOf()) && !cfg.kids && !cfg.mix;
+    const fixed = daily && games[cfg.slug]?.replay === false;      // a daily game kept as it was left has no second go: its day is done
+    if (tone === 'calm' && !cfg.kids && dayOver) line((cfg.tomorrow ? t(cfg.tomorrow[0], cfg.tomorrow[1]) : t('আজকের খেলা এখানেই শেষ। কাল নতুন খেলা।', "That is today's game. Come back tomorrow for a new one.")) + (hasPath ? t(' ততক্ষণ পথের ধাপগুলো খেলুন।', ' Until then, play the stages of the path.') : fixed ? '' : t(' ততক্ষণ অনুশীলন চলুক।', ' Until then you can practise.')), 'is-note');
+    else if (tone === 'calm' && !isClose && !cfg.kids) line(t('আর একবার চেষ্টা করুন: পরের বার হবে।', 'Have another go: next time it will come.'), 'is-note');
     if (tone === 'calm' && cfg.kids) line(t('আর একবার খেলো, এবার হবে।', 'Play once more, you can do it.'), 'is-note');
     if (capped) line(t('এই ধাপটা একটু আগে হাতছাড়া হয়েছিল, তাই এবার দুটো তারা। তিন তারার জন্য কাল আবার আসুন।', 'You lost this stage a little while ago, so two stars this time. Come back tomorrow for the third.'), 'is-note');
     // near the best without beating it: said only when it is true
@@ -677,9 +703,12 @@ const finish = (round, result) => {
     }
 
     const more = round.path && stars && stageNo < stagesOf();
-    const fixed = daily && games[cfg.slug]?.replay === false;      // a daily game kept as it was left has no second go: its day is done
-    const again = fixed ? null : act('button', 'is-again', more ? 'next' : 'again', more ? t('পরের ধাপ', 'Next stage') : cfg.kids ? t('আবার খেলো', 'Play again') : t('আবার খেলুন', 'Play again'), daily && !round.practice && !more ? t('অনুশীলন', 'practice') : '',
-        { type: 'button', onclick: () => { if (more) stageNo++; begin({ focus: true, practice: daily }); } });
+    // the first action says what it does: the next stage; the পথ after the day's counted game; practice of today's game; a real new round
+    const again = dayOver && hasPath ? act('button', 'is-again', 'next', t('পথে খেলুন', 'Play the path'), t(digits(stagesOf()) + 'টা ধাপ', plural(stagesOf(), 'stage')), { type: 'button', 'data-again': 'path', onclick: () => setMode('path') })
+        : fixed ? null
+        : dayOver ? act('button', 'is-again', 'again', t('অনুশীলন করুন', 'Practise'), t('পয়েন্ট ছাড়া', 'no points'), { type: 'button', 'data-again': 'practice', onclick: () => begin({ focus: true, practice: true }) })
+        : act('button', 'is-again', more ? 'next' : 'again', more ? t('পরের ধাপ', 'Next stage') : cfg.kids ? t('আবার খেলো', 'Play again') : t('আবার খেলুন', 'Play again'), daily && !more && !round.path ? t('অনুশীলন', 'practice') : '',
+            { type: 'button', 'data-again': more ? 'stage' : 'round', onclick: () => { if (more) stageNo++; begin({ focus: true, practice: daily }); } });
     const shareBtn = cfg.kids || versus ? null : act('button', 'is-share', 'share', t('শেয়ার করুন', 'Share'), '', { type: 'button', onclick: () => share(result) });
     // "এরপর এটা": by turns a game of this shelf and one of a shelf the player has liked or not yet tried; never one just played
     const fresh = (cfg.next || []).filter((o) => !(all.recent || []).includes(o.slug));
@@ -689,6 +718,7 @@ const finish = (round, result) => {
     const extra = el('div', { class: 'hp-arc-sheet-x' });
     if (nextLevel) extra.append(el('button', { type: 'button', class: 'hp-arc-link', text: t('এবার ' + nextLevel.label + '?', 'Try ' + nextLevel.label + '?'), onclick: () => setLevel(nextLevel.key, true) }));
     if (round.path) extra.append(el('button', { type: 'button', class: 'hp-arc-link', text: t('পথের মানচিত্র', 'The map of stages'), onclick: () => drawPath() }));
+    else if (dayOver && hasPath) { if (!fixed) extra.append(el('button', { type: 'button', class: 'hp-arc-link', text: t('আজকেরটা আবার (অনুশীলন, পয়েন্ট ছাড়া)', "Today's game again (practice, no points)"), onclick: () => begin({ focus: true, practice: true }) })); }
     else if (stagesOf() && !cfg.kids) extra.append(el('button', { type: 'button', class: 'hp-arc-link', text: t('আরও চাই? পথে ' + digits(stagesOf()) + 'টা ধাপ আছে →', 'Want more? The path has ' + plural(stagesOf(), 'stage') + ' →'), onclick: () => setMode('path') }));
     if (cfg.member && !cfg.kids) extra.append(el('a', { href: MINE_URL, text: t('আমার খেলা →', 'My games →') }));
     if (en) extra.append(el('a', { href: cfg.hub + '#tak-english', text: 'All English games →' }));
@@ -774,6 +804,14 @@ const drawSheet = (m) => {
     const at = sheet.getBoundingClientRect();
     navAside();
     if (!m.quiet && (at.bottom > innerHeight - 90 || at.top < 0)) sheet.scrollIntoView({ block: at.height > innerHeight - 100 ? 'start' : 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+    // D507: a round that ends by its clock while keys are being pressed: a key press stops a smooth scroll and a late
+    // redraw of the stage can take focus back, so the result is checked once more: in view, and holding the focus
+    if (!m.quiet) setTimeout(() => {
+        if (sheet.hidden || !sheet.isConnected) return;
+        const box = sheet.getBoundingClientRect(), on = document.activeElement;
+        if (box.top < 0 || box.top > innerHeight * .45) sheet.scrollIntoView({ block: box.height > innerHeight - 100 ? 'start' : 'center', behavior: 'auto' });
+        if (!on || on === document.body || on.closest?.('[data-arc-stage]')) sheet.focus({ preventScroll: true });
+    }, 650);
 };
 
 /* A daily game already finished today, opened again: the day's result is shown again in the stage (score, stars, share,
@@ -874,7 +912,7 @@ const boot = async () => {
     }
     const dg = $('[data-arc-digits]');
     if (dg) {
-        const paint = () => { dg.setAttribute('aria-pressed', String(bnDigits() === en)); dg.textContent = bnDigits() ? '123' : '১২৩'; };
+        const paint = () => { dg.setAttribute('aria-pressed', String(bnDigits() === en)); dg.dataset.on = bnDigits() ? 'bn' : 'en'; dg.setAttribute('aria-label', bnDigits() ? t('সংখ্যা: বাংলা', 'Digits: Bengali') : t('সংখ্যা: ইংরেজি', 'Digits: English')); };
         paint();
         dg.addEventListener('click', () => { all.digits = bnDigits() ? 'en' : 'bn'; saveAll(); paint(); turnDigits(); });
         if (bnDigits() === en) turnDigits(true);                // the other digits were chosen on an earlier visit: the server's page follows
@@ -894,7 +932,9 @@ const boot = async () => {
         fetch(cfg.place, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => r.json()).then(async (j) => {
             if (!j.in) { delete all.in; saveAll(); return; }
             const tk = await fetch('/csrf-token', { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => r.json());
-            Object.assign(cfg, { member: true, csrf: tk.token, bests: j.best || {}, me: j.name || cfg.me || '' });
+            Object.assign(cfg, { member: true, csrf: tk.token, bests: j.best || {}, me: j.name || cfg.me || '', doneToday: j.done || {} });
+            // D507: the day's game was finished on this account elsewhere: the kept result takes the stage unless a round is already being played
+            if (cfg.kind === 'daily' && mode === 'daily' && view === 'round' && live && !live.started && !live.done && cfg.doneToday[level] !== undefined) begin();
             memberLinks();
             showBest();
             const board = document.querySelector('[data-arc-board]');

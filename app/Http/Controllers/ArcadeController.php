@@ -23,9 +23,37 @@ class ArcadeController extends Controller
     public function play(Request $request, string $slug)
     {
         $g = Arcade::find($slug);
-        abort_if(! $g || $g['classic'], 404);
+        if (! $g || $g['classic']) {
+            return $this->missing($request, $slug);
+        }
 
         return $this->page($request, $g);
+    }
+
+    /**
+     * D507: a game's address with no game behind it (a word that is no game, a planned game, one held back): still
+     * 404, but the খেলাঘর's own page: a line, the way back to the games home and three games to play. An older game
+     * asked for under its registry name (/khela/shobdo/) is shown first with its real address; a game that is planned
+     * or held suggests its own shelf.
+     */
+    private function missing(Request $request, string $slug)
+    {
+        $known = Arcade::all()[$slug] ?? null;
+        $ready = array_filter(Arcade::ready(), fn ($o) => ! $o['kids']);
+        if ($known && $known['ready']) {                      // an older game: its own address is elsewhere
+            $three = array_merge([$known], Arcade::next($known, 2));
+        } elseif ($known) {
+            $three = Arcade::next($known, 3);
+        } else {
+            $bn = array_values(array_filter($ready, fn ($o) => ! $o['classic'] && $o['lang'] !== 'en'));
+            $day = ArcadeScores::day();
+            usort($bn, fn ($a, $b) => [-(int) $a['fun'], crc32($day.$a['slug'])] <=> [-(int) $b['fun'], crc32($day.$b['slug'])]);
+            $three = array_slice($bn, 0, 3);
+        }
+        $request->attributes->set('hp.no_ads', true);
+
+        return response()->view('arcade.missing', ['three' => $three, 'known' => $known,
+            'seo' => new Seo(title: 'এই খেলাটা এখন নেই · খেলাঘর', noindex: true, canonical: null)], 404);
     }
 
     /**
@@ -103,6 +131,8 @@ class ArcadeController extends Controller
             'dir' => $g['score']['dir'] ?? 'high', 'unit' => $g['score']['unit'] ?? ['পয়েন্ট', 'points'],
             // how near a lost round must end to be called "close" on the result sheet (the detail file's 'close'; none: never said)
             'close' => isset($g['close']) && is_numeric($g['close']) ? $g['close'] + 0 : null,
+            // D507: what a lost day's sheet says of tomorrow, in the game's own words (the detail file's 'tomorrow' => [Bengali, English]); none: the shell's general line
+            'tomorrow' => is_array($g['tomorrow'] ?? null) && count($g['tomorrow']) === 2 ? array_values($g['tomorrow']) : null,
             'league' => array_combine($levels, array_map(fn ($l) => Arcade::leagueMax($g, $l), $levels)),
             'url' => $url, 'hub' => Url::to('/khela/aaj'), 'board' => Url::to('/khela/board'),
             // the first is the shelf's next game; the browser may choose another from the player's own taste (PLAN 3, 6)
@@ -278,6 +308,9 @@ class ArcadeController extends Controller
                 $mine = $board['mine'] ?? null;
                 $out['place'] = $mine ? ['rank' => $mine['rank'], 'score' => $mine['score'], 'say' => ArcadeScores::say($g, $mine['score']), 'gap' => $mine['gap'] ?? null, 'count' => $board['count']] : null;
                 $out['best'] = array_map(fn ($b) => $b['best'], ArcadeScores::bests($me)[$g['slug']] ?? []);
+                // D507: today's finished levels of a daily game (score by level), so a member on another device
+                // sees the day's result again and plays on as practice
+                $out['done'] = $g['kind'] === 'daily' ? (object) (ArcadeScores::today($me)[$g['slug']] ?? []) : (object) [];
             }
         }
 

@@ -20,7 +20,8 @@
     $arcCounts = ArcadeScores::popular();
     // "জনপ্রিয়" only when real players have made a real order: three games with a count that may be told
     $arcPopular = array_values(array_filter(array_map(fn ($slug) => $arcReady[$slug] ?? null, array_keys(array_filter($arcCounts, fn ($n) => $n >= Arcade::TELL_FROM)))));
-    $arcChamps = array_slice(ArcadeScores::champions(), 0, 6);
+    // D507: nobody "leads" a game with nothing: a lost day's 0 points is not shown here (a time, where less is better, always is)
+    $arcChamps = array_slice(array_values(array_filter(ArcadeScores::champions(), fn ($c) => $c['score'] > 0 || ($c['game']['score']['dir'] ?? 'high') === 'low')), 0, 6);
     $arcLevels = $arcLangs = $arcRhythms = [];
     foreach ($arcReady as $arcGame) {
         foreach (array_filter(Arcade::levels($arcGame)) as $arcLevel) {
@@ -212,6 +213,8 @@
     var all = read('hp.arc');
     var cards = [].slice.call(document.querySelectorAll('[data-arc-card]'));
     var today = @json($arcToday);
+    // D507: the levels a member has played, from the account (so the dots are right on a new phone too); a guest's from this browser
+    var played = @json(auth()->check() ? array_map('array_keys', ArcadeScores::bests(auth()->user())) : (object) []);
     cards.forEach(function (c) {
         var s = read('hp.arc.' + c.dataset.arcCard), d = s.day;
         // today's daily games already finished in this browser get their tick; a game's mastery shows as one to three stars
@@ -222,6 +225,15 @@
             var k = s.mastery >= 100 ? 3 : s.mastery >= 50 ? 2 : 1, st = c.querySelector('[data-arc-stars]');
             c.setAttribute('data-mastery', s.mastery >= 100 ? 'full' : 'some');
             if (st) { st.setAttribute('data-n', k); st.lastElementChild.textContent = 'তিনটে তারার ' + bn(k) + 'টা পেয়েছেন'; st.hidden = false; }
+        }
+        // D507: a dot for each level of the game, filled for the levels played (only once one has been)
+        var lv = (c.dataset.levels || '').split(' ').filter(Boolean), got = lv.filter(function (l) { return (s.best && s.best[l] !== undefined) || (played[c.dataset.arcCard] || []).indexOf(l) > -1; });
+        var meta = c.querySelector('.hp-arc-card-m');
+        if (lv.length > 1 && got.length && meta) {
+            var dots = document.createElement('span'); dots.className = 'hp-arc-lv'; dots.setAttribute('data-arc-lv', '');
+            lv.forEach(function (l) { var i = document.createElement('i'); if (got.indexOf(l) > -1) i.className = 'is-on'; dots.appendChild(i); });
+            var sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = bn(lv.length) + 'টা স্তরের ' + bn(got.length) + 'টা খেলেছেন'; dots.appendChild(sr);
+            meta.appendChild(dots);
         }
     });
     // … and on six cards a shelf at most

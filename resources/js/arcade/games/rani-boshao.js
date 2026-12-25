@@ -25,7 +25,7 @@ const play = (stage, ctx, short) => {
         .rb-c.is-fix::before { content: ''; position: absolute; inset: 12%; border: 2px dashed var(--color-navy); border-radius: 999px; }
         .rb-c.is-bad { background: var(--color-red); color: #fff; }
         .rb-c.is-bad span { animation: hp-arc-shake .3s; }
-        .rb-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; }
+        .rb-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
         .rb-modes .hp-arc-k { min-height: 50px; font-size: 1rem; }
         .rb-hint { min-height: 2.6rem; text-align: center; color: var(--color-peach-light); }
         @media (prefers-reduced-motion: reduce) { .rb-c span { animation: none !important; } }
@@ -78,10 +78,10 @@ const play = (stage, ctx, short) => {
     const say = el('p', { class: 'rb-hint', 'aria-live': 'polite' });
     const bQ = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('♛ রানি', '♛ Queen'), onclick: () => { mode = Q; draw(); } });
     const bX = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('× হবে না', '× Not here'), onclick: () => { mode = X; draw(); } });
-    const bH = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা দেখাও', 'Show one'), onclick: () => hint() });
+    const bH = ctx.tools({ hint: () => hint() }).btn.hint;
     stage.append(el('div', { class: 'rb' }, [
         el('p', { class: 'rb-top' }, [el('span', { text: t('রানি বসেছে', 'Queens placed') }), countB]),
-        board, el('div', { class: 'rb-modes' }, [bQ, bX, bH]), say,
+        board, el('div', { class: 'rb-modes' }, [bQ, bX]), say,
     ]));
 
     const attacks = (a, b) => { const ax = a % n, ay = Math.floor(a / n), bx = b % n, by = Math.floor(b / n); return ax === bx ? 'col' : ay === by ? 'row' : Math.abs(ax - bx) === Math.abs(ay - by) ? 'diag' : reg[a] === reg[b] ? 'reg' : ''; };
@@ -156,7 +156,7 @@ const play = (stage, ctx, short) => {
     });
     draw();
     say.textContent = sight ? t('ঘরে টোকা দিয়ে রানি বসান। ছোট ফোঁটা মানে: ওখানে কোনো রানির নজর পড়ছে।', 'Tap a square to place a queen. A small dot means a queen already watches that square.') : t('ঘরে টোকা দিয়ে রানি বসান; যেখানে হবে না, "× হবে না" বেছে সেখানে দাগ দিন।', 'Tap a square to place a queen; mark the impossible ones with "× Not here".');
-    if (done) ctx.toast(t('আজকের এই ধাপ হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s board is done: ' + done.score + '. This is practice.'));
+    if (done) ctx.toast(t('আজকের এই খেলাটা হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s board is done: ' + done.score + '. This is practice.'));
     return { redraw: draw };
 };
 

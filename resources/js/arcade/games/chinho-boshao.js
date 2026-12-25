@@ -155,7 +155,7 @@ const play = (lines) => (stage, ctx) => {
     tip.textContent = puzzle.ops.includes('*') ? t('আগে গুণ-ভাগ, তারপর যোগ-বিয়োগ', 'Multiply and divide first, then add and subtract') : t('ফাঁকা ঘরে ঠিক চিহ্নটা বসান', 'Put the right sign in each gap');
     draw();
     const done = ctx.played();
-    if (done) ctx.toast(t('আজকের এই ধাপ হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
+    if (done) ctx.toast(t('আজকের এই খেলাটা হয়ে গেছে: ' + digits(done.score) + '। এটা অনুশীলন।', 'Today\'s puzzle is done: ' + done.score + '. This is practice.'));
     return { redraw: draw };
 };
 

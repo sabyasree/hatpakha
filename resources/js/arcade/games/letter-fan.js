@@ -74,19 +74,12 @@ hpArcade.mount('letter-fan', {
         const del = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: 'Delete', onclick: () => { word = word.slice(0, -1); ctx.sound('tap'); drawWord(); } });
         const mix = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: 'Shuffle', onclick: () => { order = ctx.random().shuffle(order); ctx.sound('tap'); drawFan(true); } });
         const send = el('button', { type: 'button', class: 'hp-arc-k is-red', text: 'Enter', onclick: () => submit() });
-        const hintBtn = hints ? el('button', { type: 'button', class: 'hp-arc-link', text: 'Hint', onclick: () => hint() }) : null;
-        // the day's only go at this level: a slip of the finger must not end it, so the link asks once more (D500)
-        let sure = false;
-        const endBtn = el('button', { type: 'button', class: 'hp-arc-link', text: 'Finish for today', onclick: () => {
-            if (over) return;
-            if (sure) return end();
-            sure = true; endBtn.textContent = 'Really finish? Tap again';
-            ctx.later(() => { sure = false; if (!over) endBtn.textContent = 'Finish for today'; }, 4000);
-        } });
+        // the day's only go at this level: a slip of the finger must not end it, so the shell's stop asks once more (D500)
+        const tools = ctx.tools(hints ? { hint: () => hint(), stop: () => end() } : { stop: () => end() }, { confirm: ['stop'] }), hintBtn = tools.btn.hint || null, endBtn = tools.btn.stop;
         stage.append(el('div', { class: 'lfan' }, [
             el('div', { class: 'lfan-top' }, [rank, el('div', { class: 'lfan-meter', role: 'img', 'aria-label': 'Progress to the goal' }, [bar, el('b', { style: 'left:' + Math.round(d.full / d.total * 100) + '%' })]), count]),
             el('p', { class: 'lfan-note', text: ({ 3: 'Three', 4: 'Four', 5: 'Five' }[d.min] || d.min) + ' letters or more' + ' · ' + (d.all ? (d.all === 1 ? 'one word uses' : d.all + ' words use') + ' all seven letters' : 'no word uses all seven today') }),
-            shown, fan, el('div', { class: 'lfan-acts' }, [del, mix, send]), listEl, el('div', { class: 'lfan-more' }, [hintBtn, endBtn]),
+            shown, fan, el('div', { class: 'lfan-acts' }, [del, mix, send]), listEl,
         ]));
 
         function drawFan(spin) {
@@ -162,7 +155,6 @@ hpArcade.mount('letter-fan', {
             ctx.announce('A ' + w.length + '-letter word starts with ' + w.slice(0, 2));
         }
         function end() {
-            endBtn.textContent = 'Finish for today';
             if (over) return;
             if (!found.length) { ctx.toast('Find at least one word first'); return; }
             over = true; save(); drawFan(); drawList(true);

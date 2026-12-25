@@ -1,7 +1,7 @@
 /* D494: এক টানে (One Stroke): from the marked cell, pass through every open cell once (up, down, left, right),
    without lifting the finger. The boards come from the server, each made by walking a path first, so a way through
    always exists (database/arcade/ek-tane.php). Here: the play, and a small 4×4 maker for a short round.
-   Drag over the cells, or tap the cell beside the head of the line. Dragging back, "এক ধাপ পিছোন", or a tap on an
+   Drag over the cells, or tap the cell beside the head of the line. Dragging back, "ফেরান", or a tap on an
    earlier cell of the line rolls it back. Keys: arrows, Backspace. */
 
 const beside = (i, w, h) => [i >= w ? i - w : -1, i < w * (h - 1) ? i + w : -1, i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1].filter((j) => j >= 0);
@@ -56,11 +56,8 @@ const play = (stage, ctx, puzzle) => {
     stage.append(el('div', { class: 'et' }, [
         el('div', { class: 'et-top' }, [el('span', {}, [t('বাকি ঘর ', 'Cells left '), left]), el('span', {}, [t('ফেরা ', 'Turn-backs '), back])]),
         board, say,
-        el('div', { class: 'et-acts' }, [
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক ধাপ পিছোন', 'Step back'), onclick: () => cut(path.length - 1) }),
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => cut(1) }),
-        ]),
     ]));
+    ctx.tools({ undo: () => cut(path.length - 1), restart: () => cut(1) });
 
     const head = () => path[path.length - 1];
     const ways = () => beside(head(), w, h).filter((j) => !wall.has(j) && !path.includes(j));

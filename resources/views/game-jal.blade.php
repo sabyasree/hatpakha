@@ -15,7 +15,7 @@
     <style>html[data-playing] [data-bottom-nav] { display: none; }
         @keyframes hpPop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } } .hp-pop { animation: hpPop .45s ease-out; }
         @media (prefers-reduced-motion: reduce) { .hp-pop { animation: none; } }</style>
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" @unless ($locked) data-jal @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
+    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @unless ($locked) data-jal @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
         @include('partials.practice-banner')
         @include('partials.game-nav', ['on' => 'jal'])
         <div class="flex items-end justify-between gap-3">
@@ -80,8 +80,11 @@
                 <p class="mt-4 font-bold">নতুন জাল আসবে রাত বারোটায় (ভারতের সময়)।</p>
             </div>
             <script type="application/json" data-jal-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+            @include('partials.game-kept', ['key' => 'jal', 'store' => 'hp-jal', 'id' => $game['date'], 'attr' => 'data-jal', 'hide' => '[data-jal-intro],[data-jal-board]', 'name' => 'অক্ষরজাল', 'slug' => 'akshorjal'])
             <noscript><p class="mt-5 rounded-xl border-2 border-red bg-peach-light p-4 font-bold">খেলাটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</p></noscript>
         @endif
+        {{-- D507: from 1024px this is the page's second column (how to play, the way on), beside the game: the same grid as a new game's page --}}
+        <div data-old-side>
         <details class="mt-6 rounded-2xl border-2 border-navy bg-white p-4">
             <summary class="flex min-h-11 cursor-pointer items-center justify-between font-bold">কোন শব্দ গোনা হয়? <span aria-hidden="true">▾</span></summary>
             <p class="mt-2 text-ink2">চেনা বাংলা শব্দ, ক্রিয়ার চেনা রূপ (খেলাম, যাবে) আর বাংলায় চলা ইংরেজি শব্দও (বাস, টেবিল) গোনা হয়। মানুষ বা জায়গার নাম নয়। পুরোনো আর নতুন, দুই রকম চেনা বানানই চলে (যেমন পাখি, পাখী)। খেলা শেষে জালের সব শব্দ দেখানো হয়।</p>
@@ -91,6 +94,7 @@
         @include('arcade.welcome')
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif   {{-- D361: otherwise in the result card --}}
+        </div>
     </section>
     @unless ($locked)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>

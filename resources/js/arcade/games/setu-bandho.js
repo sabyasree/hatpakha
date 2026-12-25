@@ -90,8 +90,8 @@ const play = (stage, ctx, puzzle) => {
     stage.append(el('div', { class: 'sb' }, [
         el('div', { class: 'sb-top' }, [el('span', {}, [t('সময় ', 'Time '), clock]), goal]),
         board, say,
-        el('div', { class: 'sb-acts' }, [el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা সেতু দেখাও', 'Show a bridge'), onclick: () => help() }), el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('সব সেতু তুলে ফেলুন', 'Remove every bridge'), onclick: () => { if (over || !val.some(Boolean)) return; val.fill(0); sel = -1; ctx.sound('tap'); draw(); } })]),
     ]));
+    ctx.tools({ hint: () => help(), restart: () => { if (over || !val.some(Boolean)) return; val.fill(0); sel = -1; ctx.sound('tap'); draw(); } });
 
     const have = (i) => edges.reduce((sum, e, k) => (e.a === i || e.b === i ? sum + val[k] : sum), 0);
     const blocked = (k) => edges[k].cross.some((c) => val[c]);

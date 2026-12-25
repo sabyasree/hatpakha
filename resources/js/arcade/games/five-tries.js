@@ -82,6 +82,9 @@ hpArcade.mount('five-tries', {
             @media (prefers-reduced-motion: reduce) { .ft-b.is-new { animation: none; } }
             /* D503: a small phone (320 wide, 640 high): the whole keyboard, Enter and Delete with it, stays above the fold:
                a tighter board, one line of legend, and keys that are taller and reach the stage's edges */
+            /* D507: on a phone the word "Enter" was wider than its key (47px on a 37px key at 320): the return sign there */
+            .ft-go-i { display: none; font-size: 1.35rem; line-height: 1; }
+            @media (max-width: 479px) { .ft-go-w { display: none; } .ft-go-i { display: inline; } }
             @media (max-width: 420px) { .ft-keys { width: calc(100% + .9rem); max-width: none; margin-inline: -.45rem; gap: .3rem .22rem; } .ft-keys .hp-arc-k { min-height: 48px; font-size: 1.2rem; } }
             @media (max-width: 420px) and (max-height: 700px) { .ft { gap: .35rem; } .ft-key { gap: 0 .6rem; font-size: .76rem; } .ft-rows { gap: .25rem; } .ft-row { --b: 2.3rem; gap: .3rem; } .ft-b { font-size: 1.3rem; } .ft-msg { min-height: 2.4rem; font-size: .88rem; line-height: 1.35; } }
         `);
@@ -129,7 +132,7 @@ hpArcade.mount('five-tries', {
             keys.replaceChildren(
                 ...[...'abcdefghijklmnopqrstuvwxyz'].map((c) => el('button', { type: 'button', class: 'hp-arc-k' + (c in k.key ? ' k' + k.key[c] : ''), text: c, disabled: over, 'aria-label': c.toUpperCase() + (c in k.key ? ', ' + NAME[k.key[c]] : ''), onclick: () => type(c) })),
                 el('button', { type: 'button', class: 'hp-arc-k is-soft ft-del', text: '⌫', disabled: over, 'aria-label': 'Delete', onclick: () => erase() }),
-                el('button', { type: 'button', class: 'hp-arc-k is-red ft-go', text: 'Enter', disabled: over, 'aria-label': 'Enter the guess', onclick: () => enter() }),
+                el('button', { type: 'button', class: 'hp-arc-k is-red ft-go', disabled: over, 'aria-label': 'Enter the guess', onclick: () => enter() }, [el('span', { class: 'ft-go-w', text: 'Enter' }), el('span', { class: 'ft-go-i', 'aria-hidden': 'true', text: '↵' })]),
             );
             fresh = -1;
         }

@@ -2,7 +2,7 @@
 
 // Written by scripts/arcade-tiles.mjs: do not edit by hand. The version (for the pictures' addresses) and each
 // picture's ground colour (shown while the picture loads).
-return ['v' => '80fd262b', 'ground' => [
+return ['v' => '14e41acd', 'ground' => [
     'shobdo' => '#EFC08D',
     'dhadha' => '#FBEBD8',
     'shobdojobdo' => '#EFC08D',

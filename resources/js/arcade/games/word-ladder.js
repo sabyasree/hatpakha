@@ -92,8 +92,8 @@ hpArcade.mount('word-ladder', {
         const ladder = el('div', { class: 'wld-ladder' });
         const msg = el('p', { class: 'wld-msg', 'aria-live': 'polite' });
         const keys = el('div', { class: 'wld-keys', role: 'group', 'aria-label': 'Letters' });
-        const quit = el('button', { type: 'button', class: 'hp-arc-link', text: 'Show me a way', onclick: () => giveUp() });
-        stage.append(el('div', { class: 'wld' }, [ladder, msg, keys, el('div', { class: 'wld-acts' }, [quit])]));
+        const tools = ctx.tools({ undo: () => undo(), hint: () => hint(), stop: () => giveUp() }), quit = tools.btn.stop;
+        stage.append(el('div', { class: 'wld' }, [ladder, msg, keys]));
 
         const fits = (c) => { const w = now(), v = w.slice(0, sel) + c + w.slice(sel + 1); return v !== w && words.has(v); };
         const rung = (word, cls, tag = 'span') => el('div', { class: 'wld-rung ' + cls, role: tag === 'span' ? 'img' : 'group', 'aria-label': tag === 'span' ? word.toUpperCase() : 'Your word: ' + word.toUpperCase() },
@@ -119,9 +119,8 @@ hpArcade.mount('word-ladder', {
             ladder.replaceChildren(...parts);
             keys.replaceChildren(
                 ...[...'abcdefghijklmnopqrstuvwxyz'].map((c) => el('button', { type: 'button', class: 'hp-arc-k' + (easy && !over ? (fits(c) ? ' is-lit' : ' is-dim') : ''), text: c, 'aria-label': c.toUpperCase() + (easy && fits(c) ? ', makes a word' : ''), disabled: over, onclick: () => put(c) })),
-                el('button', { type: 'button', class: 'hp-arc-k is-soft', text: 'Undo', disabled: over || !rungs.length, onclick: () => undo() }),
-                el('button', { type: 'button', class: 'hp-arc-k is-soft', text: 'Hint', disabled: over, onclick: () => hint() }),
             );
+            tools.btn.undo.disabled = over || !rungs.length; tools.btn.hint.disabled = over;
         }
         const say = (text) => { msg.textContent = text; };
         const status = () => say(rungs.length ? rungs.length + (rungs.length === 1 ? ' step' : ' steps') + ' so far · the shortest way is ' + best : 'Reach ' + goal.toUpperCase() + ' in ' + best + ' steps. Tap a letter, then a key.');

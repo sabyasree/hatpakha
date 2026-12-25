@@ -102,7 +102,7 @@ const play = (stage, ctx, n, Z, pic) => {
         .so-t.is-last.is-in { opacity: 1; }
         .so-t:focus-visible span { outline: 3px solid #fff; outline-offset: -3px; }
         .so-say { min-height: 1.5rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
-        .so-acts { display: grid; width: 100%; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+        .so-acts { display: grid; width: 100%; grid-template-columns: 1fr; gap: .5rem; }
         .so-acts .hp-arc-k { font-size: .95rem; }
         @media (prefers-reduced-motion: reduce) { .so-t, .so-t.is-last { transition: none; } .so-t.is-hint span { animation: none; } }
     `);
@@ -121,14 +121,13 @@ const play = (stage, ctx, n, Z, pic) => {
     tiles[n * n].tabIndex = -1; tiles[n * n].setAttribute('aria-hidden', 'true');
     tiles[n * n].style.transform = 'translate(' + (n - 1) * 100 + '%,' + (n - 1) * 100 + '%)';
     const board = el('div', { class: 'so-b' + (ctx.store.get('num', 1) ? '' : ' no-num'), role: 'group', 'aria-label': t('টালির ছক', 'The tiles') }, Object.values(tiles));
-    const undo = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('এক চাল পিছোন', 'Undo'), onclick: () => back() });
+    const undo = ctx.tools({ undo: () => back(), hint: () => help(), restart: () => { if (over || !moves) return; a = [...start]; moves = 0; rowsDone = 0; history = []; ctx.sound('tap'); draw(); } }).btn.undo;
     const nums = el('button', { type: 'button', class: 'hp-arc-k is-soft', onclick: () => { const on = board.classList.toggle('no-num'); ctx.store.set('num', on ? 0 : 1); label(); } });
     const label = () => { nums.textContent = board.classList.contains('no-num') ? t('সংখ্যা দেখান', 'Show numbers') : t('সংখ্যা লুকোন', 'Hide numbers'); };
     stage.append(el('div', { class: 'so' }, [
         el('div', { class: 'so-top' }, [el('span', {}, [t('চাল ', 'Slides '), count]), el('span', { class: 'so-goal', text: t('কম্পিউটার ' + digits(opt) + ' · ★★★ ' + digits(lim3), 'Computer ' + opt + ' · ★★★ ' + lim3) })]),
         board, say,
-        el('div', { class: 'so-acts' }, [undo, el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('একটা চাল দেখাও', 'Show a move'), onclick: () => help() }),
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('গোড়া থেকে', 'Start over'), onclick: () => { if (over || !moves) return; a = [...start]; moves = 0; rowsDone = 0; history = []; ctx.sound('tap'); draw(); } }), nums]),
+        el('div', { class: 'so-acts' }, [nums]),
     ]));
     label();
 
@@ -187,7 +186,7 @@ const play = (stage, ctx, n, Z, pic) => {
         const s = solve(a, n, stone, 120000);
         if (!s && !history.length) return;
         hints++;
-        if (!s) { say.textContent = t('এখান থেকে পথটা লম্বা: এক চাল পিছিয়ে দেখুন।', 'It is a long way from here: step back a move.'); undo.classList.remove('hp-arc-pop'); void undo.offsetWidth; undo.classList.add('hp-arc-pop'); return; }
+        if (!s) { say.textContent = t('এখান থেকে পথটা লম্বা: ' + ctx.word('undo') + ' টিপে এক চাল পিছিয়ে দেখুন।', 'It is a long way from here: undo a move.'); undo.classList.remove('hp-arc-pop'); void undo.offsetWidth; undo.classList.add('hp-arc-pop'); return; }
         draw();
         tiles[a[s.move]].classList.add('is-hint');
         say.textContent = t('দাগ দেওয়া টালিটা সরান: তারপর আর ' + digits(s.len - 1) + ' চালে হয়। (চাল দেখলে তিন তারা হয় না)', 'Slide the marked tile: ' + (s.len - 1) + ' more will do it after that. (A shown move rules out three stars)');

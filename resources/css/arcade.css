@@ -76,6 +76,9 @@
 .hp-arc-tools { display: flex; flex: none; gap: .3rem; }
 .hp-arc-tools button { display: inline-flex; min-width: 44px; height: 44px; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-radius: 999px; background: #fff; padding: 0 .5rem; font-size: .9rem; font-weight: 700; }
 .hp-arc-tools button[aria-pressed="true"] { background: var(--color-sky-tint); }
+.hp-arc-tools .hp-arc-dg { gap: 0; overflow: hidden; padding: 0; background: #fff; }
+.hp-arc-dg span { display: flex; height: 100%; min-width: 27px; align-items: center; justify-content: center; padding: 0 .3rem; font-variant-numeric: tabular-nums; }
+.hp-arc-dg[data-on="bn"] span[data-d="bn"], .hp-arc-dg[data-on="en"] span[data-d="en"] { background: var(--color-navy); color: #fff; }
 [data-arc-sound][aria-pressed="true"] .hp-arc-snd-off, [data-arc-sound][aria-pressed="false"] .hp-arc-snd-on { display: none; }
 
 .hp-arc-stage { position: relative; min-height: 30rem; border: 2px solid var(--color-navy); border-radius: 1.5rem; background: var(--color-navy) radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.6px) 0 0 / 12px 12px; color: #fff; padding: .75rem; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -194,8 +197,13 @@
 .hp-arc-stars .is-on:nth-child(3) { animation-delay: .36s; }
 .hp-arc-sheet[data-tone="big"] .hp-arc-stars { font-size: 2.6rem; }
 /* the shell's row of helpers (ctx.tools): undo, hint, start over, stop: the same words in the same order in every game */
-.hp-arc-toolrow { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .5rem; margin-top: .6rem; }
-.hp-arc-toolrow .hp-arc-k { min-height: 46px; padding: 0 .3rem; font-size: .95rem; }
+/* D507: the helpers' row (ctx.tools): undo, hint, restart, stop, in that order, at the foot of every stage that has them */
+.hp-arc-toolrow { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .4rem; max-width: 26rem; margin: .6rem auto 0; }
+.hp-arc-toolrow .hp-arc-tool { min-width: 0; min-height: 46px; gap: .3rem; padding: 0 .25rem; font-size: .95rem; line-height: 1.15; white-space: nowrap; }
+.hp-arc-toolrow .hp-arc-tool svg { flex: none; }
+.hp-arc-toolrow .hp-arc-tool small { font-size: .72rem; font-weight: 700; color: var(--color-ink2); }
+.hp-arc-toolrow .hp-arc-tool[hidden] { display: none; }
+@media (max-width: 420px) { .hp-arc-toolrow[data-n="4"] .hp-arc-tool, .hp-arc-toolrow .hp-arc-tool:has(small:not([hidden])) { flex-direction: column; gap: 0; padding-block: .2rem; font-size: .8rem; } .hp-arc-toolrow[data-n="4"] .hp-arc-tool svg { width: 17px; height: 17px; } }
 .hp-arc-path-h { margin-bottom: .6rem; text-align: center; font-weight: 800; }
 .hp-arc-path-m { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: .45rem; }
 .hp-arc-path-m .hp-arc-k { width: 100%; min-height: 3.4rem; flex-direction: column; gap: 0; padding: 0; font-family: var(--font-display); }
@@ -250,6 +258,9 @@
 .hp-arc-card-n { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; }
 .hp-arc-card-p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .95rem; color: var(--color-ink2); }
 .hp-arc-card-m { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .1rem; font-size: .8rem; font-weight: 700; color: var(--color-ink2); }
+.hp-arc-lv { display: inline-flex; align-items: center; gap: 3px; }
+.hp-arc-lv i { width: 8px; height: 8px; border: 1.5px solid var(--color-navy); border-radius: 99px; }
+.hp-arc-lv i.is-on { background: var(--color-navy); }
 .hp-arc-chip { border: 1.5px solid var(--color-navy); border-radius: 999px; padding: 0 .5rem; color: var(--color-navy); }
 .hp-arc-new { margin-inline-start: .25rem; border-radius: 999px; background: var(--color-red); padding: .05rem .5rem; vertical-align: middle; font-family: var(--font-sans); font-size: .75rem; font-weight: 700; color: #fff; }
 .hp-arc-card[data-done]::after { content: '✓'; display: flex; flex: none; width: 2.2rem; height: 2.2rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-navy); font-weight: 800; color: #fff; }
@@ -436,3 +447,23 @@ html[data-playing] [data-bottom-nav] { display: none; }
 .hp-arc-stampbook summary { display: flex; min-height: 44px; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; cursor: pointer; }
 .hp-arc-stampbook summary span { font-weight: 700; color: var(--color-ink2); }
 .hp-arc-stampbook[open] { padding-bottom: 8px; }
+
+/* D507: a game's address with no game behind it */
+.hp-arc-missing-top { text-align: center; padding-block: 1.5rem .5rem; }
+.hp-arc-missing-k { font-size: 3.2rem; line-height: 1; color: var(--color-red); }
+.hp-arc-missing-top h1 { margin-top: .3rem; font-family: var(--font-display); font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.hp-arc-missing-top > p:not(.hp-arc-missing-k) { max-width: 34rem; margin: .6rem auto 0; font-size: 1.05rem; color: var(--color-ink2); }
+.hp-arc-missing-go { margin-top: 1.1rem; border-color: var(--color-red); background: var(--color-red); padding-inline: 1.6rem; font-size: 1.1rem; color: #fff; box-shadow: 3px 3px 0 var(--color-navy); }
+
+/* D507: a small, short phone (320 wide, 640 high): the tool row and the two-player kit keep to the first screen.
+   Targets stay 40px or more here (44px and more on every larger screen). */
+@media (max-width: 380px) and (max-height: 680px) {
+    .hp-arc-toolrow { margin-top: .4rem; }
+    .hp-arc-toolrow .hp-arc-tool { min-height: 42px; }
+    .hp-arc-stage .dv { gap: .3rem; }
+    .hp-arc-stage .dv-msg { min-height: 1.3rem; font-size: .9rem; line-height: 1.25; }
+    .hp-arc-stage .dv-opts .hp-arc-k, .hp-arc-stage .dv-foot .hp-arc-k { min-height: 40px; }
+    .hp-arc-stage .dv-foot { flex-wrap: nowrap; gap: .3rem; }
+    .hp-arc-stage .dv-foot .hp-arc-row { flex-wrap: nowrap; gap: .25rem; }
+    .hp-arc-stage .dv-foot .hp-arc-k { padding: 0 .4rem; font-size: .82rem; white-space: nowrap; }
+}

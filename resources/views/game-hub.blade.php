@@ -91,7 +91,7 @@
                                 @include('arcade.tile', ['g' => $hubAll[$hubOld[$key]], 'inline' => true])
                                 <span class="hp-kg-old-b">
                                     <b>{{ $name }}</b>
-                                    <span>@if ($isDone)হয়ে গেছে · {{ Bn::num((string) $g['points']) }} পয়েন্ট@if ($more) · আরও বাকি@endif @elseif ($needsAccount)@include('partials.lock-icon') সাইন ইন করে খেলুন @else{{ $line }}@endif</span>
+                                    <span>@if ($isDone)হয়ে গেছে · {{ Bn::num((string) $g['points']) }} পয়েন্ট@if ($more) · আরও বাকি@endif @elseif ($needsAccount)@include('partials.lock-icon') সাইন ইন লাগে @else{{ \App\Support\Arcade::short($hubOld[$key]) }}@endif</span>
                                 </span>
                                 @if ($isDone && ! $more)<span class="hp-kg-old-ok" aria-hidden="true">✓</span>@elseif ($isTop)<span class="hp-kg-old-star" title="আজকের তিন"><span class="sr-only">আজকের তিনের একটা</span><span aria-hidden="true">★</span></span>@endif
                             </a>
@@ -103,7 +103,7 @@
                             @include('arcade.tile', ['g' => $hubAll['quiz'], 'inline' => true])
                             <span class="hp-kg-old-b">
                                 <b>পত্রিকা-কুইজ</b>
-                                <span>@if ($quizDone)এ সপ্তাহে হয়ে গেছে @elseif ($quiz)সাপ্তাহিক · পাঁচটা প্রশ্ন @else নতুন কুইজ আসবে রবিবার @endif</span>
+                                <span>@if ($quizDone)এ সপ্তাহে হয়ে গেছে @elseif ($quiz){{ \App\Support\Arcade::short('quiz') }} @else রবিবার নতুন কুইজ @endif</span>
                             </span>
                             @if ($quizDone)<span class="hp-kg-old-ok" aria-hidden="true">✓</span>@endif
                         </a>

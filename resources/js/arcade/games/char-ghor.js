@@ -38,6 +38,8 @@ hpArcade.mount('char-ghor', {
             .cg-acts { display: grid; grid-template-columns: 1fr 1.5fr; gap: .5rem; }
             .cg-acts .hp-arc-k { min-height: 48px; font-size: 1rem; }
             .cg-more { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.2rem; }
+            /* D507: 320 wide, 640 high: lower rooms and word keys, so the whole stage is in the first screen */
+            @media (max-width: 380px) and (max-height: 680px) { .cg { gap: .4rem; } .cg-room { min-height: 3.5rem; padding-top: .4rem; } .cg-words .hp-arc-k { min-height: 3rem; } .cg-acts .hp-arc-k { min-height: 44px; } }
             @media (max-width: 350px) { .cg-words .hp-arc-k { font-size: .9rem; } .cg-words .hp-arc-k.is-long { font-size: .82rem; letter-spacing: -.01em; } .cg-room p { font-size: .88rem; } }
         `);
 
@@ -48,9 +50,9 @@ hpArcade.mount('char-ghor', {
         const board = el('div', { class: 'cg-words', role: 'group', 'aria-label': t('শব্দ', 'Words') });
         const clearBtn = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('বাছাই মুছুন', 'Clear'), onclick: () => { picked = []; draw(); } });
         const goBtn = el('button', { type: 'button', class: 'hp-arc-k is-red', onclick: () => lift() });
-        const hintBtn = el('button', { type: 'button', class: 'hp-arc-link', text: t('একটা ঘরের নাম দেখান (−' + digits(10) + ')', 'Show a room\'s name (−10)'), onclick: () => hint() });
-        const quitBtn = el('button', { type: 'button', class: 'hp-arc-link', text: t('উত্তর দেখান', 'Show the answer'), onclick: () => end(false) });
-        stage.append(el('div', { class: 'cg' }, [el('div', { class: 'cg-top' }, [left, lost]), house, board, el('div', { class: 'cg-acts' }, [clearBtn, goBtn]), el('div', { class: 'cg-more' }, [d.named ? null : hintBtn, quitBtn])]));
+        const tools = ctx.tools(d.named ? { stop: () => end(false) } : { hint: () => hint(), stop: () => end(false) }), hintBtn = tools.btn.hint || {};
+        tools.set('hint', { note: '−' + digits(10) });
+        stage.append(el('div', { class: 'cg' }, [el('div', { class: 'cg-top' }, [left, lost]), house, board, el('div', { class: 'cg-acts' }, [clearBtn, goBtn])]));
 
         function draw(fresh) {
             const open = rooms.filter((r) => r.open).length;

@@ -161,6 +161,20 @@ final class Arcade
     ];
 
     /**
+     * D507: the line on a daily card of the games home, written to fit two short lines beside the drawing on the
+     * smallest phone (320px): at most 22 Bengali letters, true to the game, never cut with an ellipsis. The longer
+     * line above stays for the game's own page, lists and search.
+     */
+    public const SHORT = ['shobdo' => 'পাঁচটা শব্দ সাজান', 'dhadha' => 'রোজ দুটো ধাঁধা', 'shobdojobdo' => 'সূত্র দেখে ছক ভরুন', 'probad' => 'প্রবাদের শব্দ বসান',
+        'banan' => 'কোন বানান ঠিক?', 'ek-shobde' => 'এক শব্দে বলুন', 'akshorjal' => 'তিন মিনিটে শব্দ খুঁজুন', 'quiz' => 'পাঁচটা প্রশ্ন'];
+
+    /** The short line of a daily card (SHORT), or the game's usual line where none is written. */
+    public static function short(string $slug): string
+    {
+        return self::SHORT[$slug] ?? (self::all()[$slug]['pitch'] ?? '');
+    }
+
+    /**
      * The new games. slug => [Bengali name, English name, group, lang (bn|en|both), kind (daily|endless|versus),
      * tier (free|member; shown nowhere while config arcade.locks is off), kids, Bengali line, English line, colour,
      * tile letters, minutes a round takes].
