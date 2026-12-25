@@ -47,12 +47,12 @@ class ArcadeQuizTest extends TestCase
         $this->assertSame([''], Arcade::levels(Arcade::find('beshi-na-kom')), 'an endless run: one ramp, no levels');
     }
 
-    public function test_the_two_games_without_enough_checked_content_stay_closed(): void
+    /** D496: the two fact quizzes (festivals, the map) could not be vouched for and left the plan; they have no file and no page. */
+    public function test_the_two_quizzes_that_could_not_be_vouched_for_are_gone(): void
     {
         foreach (['parbon-quiz', 'manchitro'] as $slug) {
-            $d = $this->detail($slug);
-            $this->assertArrayNotHasKey('ready', $d, $slug);
-            $this->assertLessThan(ArcadeDeal::MIN_ENDLESS_ITEMS, ($d['pool'])('sohoj'), $slug.' has enough now: build it');
+            $this->assertArrayNotHasKey($slug, Arcade::all());
+            $this->assertFileDoesNotExist(database_path('arcade/'.$slug.'.php'));
             $this->get('/khela/'.$slug.'/')->assertNotFound();
         }
     }
@@ -210,7 +210,7 @@ class ArcadeQuizTest extends TestCase
 
     public function test_the_quiz_files_are_clean(): void
     {
-        foreach (['age-pore', 'beshi-na-kom', 'kar-lekha', 'parbon-quiz', 'manchitro'] as $slug) {
+        foreach (['age-pore', 'beshi-na-kom', 'kar-lekha'] as $slug) {
             $text = file_get_contents(database_path('arcade/'.$slug.'.php'));
             $this->assertSame($text, \Normalizer::normalize($text, \Normalizer::FORM_C), $slug.' is NFC');
         }

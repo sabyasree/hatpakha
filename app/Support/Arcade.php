@@ -133,6 +133,8 @@ final class Arcade
         'taka-gono' => ['টাকা গোনো', 'Count the Money', 'math', 'both', 'endless', 'free', false, 'নোট আর কয়েন দিয়ে ঠিক অঙ্কটা মেলান', 'Make the amount with rupee notes and coins', 'peach', '₹', 2],
         'dhape-dhape' => ['ধাপে ধাপে', 'Number Path', 'math', 'both', 'daily', 'member', false, 'এক থেকে শেষ সংখ্যা পর্যন্ত পথ টানুন', 'Draw the path from 1 to the last number through the grid', 'sky', '১→', 3],
         'guner-chhok' => ['গুণের ছক', 'Times Grid', 'math', 'both', 'endless', 'free', false, 'গুণের ছক ভরুন, ঘড়ির সঙ্গে পাল্লা', 'Fill the times-table grid against the clock', 'blue', '×৭', 2],
+        // D496: in place of the two fact quizzes that could not be vouched for (পার্বণ কুইজ, মানচিত্র): made here, no outside facts
+        'ghori-melao' => ['ঘড়ি মেলাও', 'Set the Clock', 'math', 'both', 'endless', 'free', false, 'ঘড়ি দেখে সময় বলুন, কাঁটা ঘুরিয়ে সময় মেলান', 'Read the clock, and set its hands to the time', 'blue', '◷', 2],
         // সংখ্যা ও বুদ্ধি
         'prodip-jalo' => ['প্রদীপ জ্বালো', 'Light the Lamps', 'logic', 'both', 'daily', 'free', false, 'টিপলে পাশেরগুলোও বদলায়: সব প্রদীপ জ্বালুন', 'A tap flips the neighbours too: light every lamp', 'gold', '✦', 3],
         'chhoto-sudoku' => ['ছোট সুডোকু', 'Mini Sudoku', 'logic', 'both', 'daily', 'free', false, 'ছোট ছকের সুডোকু, বাংলা সংখ্যায়', 'A small sudoku, in Bengali or Western digits', 'sky', '৬', 4],
@@ -149,6 +151,7 @@ final class Arcade
         'tin-khunti' => ['তিন খুঁটি', 'Three Pegs', 'logic', 'both', 'endless', 'free', false, 'চাকতিগুলো এক খুঁটি থেকে আর এক খুঁটিতে', 'Move the tower of rings from one peg to another', 'red', '⫴', 3],
         'golokdhadha' => ['গোলকধাঁধা', 'Maze', 'logic', 'both', 'daily', 'free', false, 'রোজ নতুন গোলকধাঁধা: বেরোনোর পথ খুঁজুন', 'A new maze every day: find the way out', 'sky', '▞', 2],
         'mil-khojo' => ['মিল খোঁজো', 'Spot the Difference', 'logic', 'both', 'endless', 'member', false, 'দুটো ছবির অমিলগুলো খুঁজুন', 'Find what differs between the two pictures', 'gold', '◑', 3],
+        'ronger-dhara' => ['রঙের ধারা', 'Pattern Line', 'logic', 'both', 'endless', 'free', false, 'রং আর আকারের ধারায় এরপর কোনটা?', 'Which tile carries the pattern of colours and shapes on?', 'pink', '●▲', 2],
         // স্মৃতি
         'ek-theke-pochish' => ['১ থেকে ২৫', 'One to 25', 'memory', 'both', 'endless', 'free', false, 'এক থেকে পঁচিশ পরপর টিপুন, যত জলদি পারেন', 'Tap 1 to 25 in order, as fast as you can', 'sky', '২৫', 1],
         'jora-melao' => ['জোড়া মেলাও', 'Match the Pairs', 'memory', 'both', 'endless', 'free', false, 'তাস উল্টে জোড়া খুঁজুন', 'Turn the cards and find the pairs', 'pink', '❖', 2],
@@ -160,8 +163,6 @@ final class Arcade
         'age-pore' => ['আগে-পরে', 'Before or After', 'quiz', 'bn', 'daily', 'member', false, 'কোনটা আগে ঘটেছিল?', 'Which came first?', 'peach', '⇅', 2],
         'beshi-na-kom' => ['বেশি না কম', 'More or Less', 'quiz', 'bn', 'endless', 'free', false, 'পরেরটা বেশি, না কম?', 'Is the next one more or less?', 'sky', '≷', 2],
         'kar-lekha' => ['কার লেখা?', 'Who Wrote It?', 'quiz', 'bn', 'daily', 'free', false, 'হাতপাখার লেখা দেখে লেখককে চিনুন', 'Name the writer of a Hatpakha piece', 'red', '✎', 2],
-        'parbon-quiz' => ['পার্বণ কুইজ', 'Festival Quiz', 'quiz', 'bn', 'endless', 'member', false, 'বারো মাসে তেরো পার্বণ: ক\'টা জানেন?', 'How well do you know Bengal\'s festivals?', 'gold', 'পা', 2],
-        'manchitro' => ['মানচিত্র', 'Map Quiz', 'quiz', 'bn', 'endless', 'member', false, 'জেলা আর রাজ্য চিনুন', 'Know your districts and states', 'blue', '⌖', 3],
         // ঝটপট
         'aam-kuro' => ['আম কুড়োও', 'Mango Catch', 'reflex', 'both', 'endless', 'free', false, 'ঝুড়ি সরিয়ে পড়ন্ত আম ধরুন', 'Move the basket and catch the falling mangoes', 'gold', 'আম', 2],
         'ghuri-orao' => ['ঘুড়ি ওড়াও', 'Fly the Kite', 'reflex', 'both', 'endless', 'free', false, 'হাওয়া বুঝে ঘুড়ি বাঁচিয়ে ওড়ান', 'Ride the wind and keep the kite flying', 'sky', '◆', 2],
