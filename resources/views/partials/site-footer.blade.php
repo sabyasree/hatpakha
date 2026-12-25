@@ -62,6 +62,7 @@
     $year = \App\Support\Bn::num((string) now('Asia/Kolkata')->year);
     $link = 'flex min-h-11 items-center hover:text-sky';
 @endphp
+@include('partials.doors.band', ['bandLang' => 'bn'])   {{-- D487 --}}
 <footer class="mt-16 bg-navy text-paper {{ $hpBottomPad ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
     <div class="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-x-8 gap-y-6 px-5 pt-10">
         <div>

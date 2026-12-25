@@ -279,6 +279,8 @@ Route::get('/{slug}/amp', [LegacyController::class, 'amp'])->where('slug', '[^/]
 // Other old WordPress URL shapes (Phase 2 URL audit, docs/SEO.md §1) → 301 to the closest page
 // The English home page (App\Support\EnglishHome; owner 2026-12-22). Until then /english/ led to /category/english/ (D375b); 'english' is reserved from pieces (Post).
 Route::get('/english', [\App\Http\Controllers\EnglishHomeController::class, 'show'])->name('english.home');
+// D487: "What is on Hatpakha": the six doors in English on one page; 'explore' is reserved from pieces (Post).
+Route::get('/explore', \App\Http\Controllers\ExploreController::class)->name('explore');
 // D455: the English page of a Bengali tool (App\Support\ToolsEnglish): the same tool, the words in English
 Route::get('/{tool}/en', fn (string $tool) => \App\Support\ToolPage::draw(\App\Support\ToolsEnglish::method($tool), \App\Support\ToolsEnglish::variant($tool)))
     ->whereIn('tool', \App\Support\ToolsEnglish::SLUGS ?: ['-']);

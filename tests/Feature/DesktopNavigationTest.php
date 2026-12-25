@@ -43,24 +43,26 @@ class DesktopNavigationTest extends TestCase
         return substr($p, 0, strpos($p, '</section>'));
     }
 
-    public function test_four_items_in_order_with_games_a_direct_link_and_the_old_menu_gone(): void
+    /** D487: the four items became the six doors (App\Support\Doors); খেলুন opens a panel like the others. */
+    public function test_six_doors_in_order_as_disclosure_buttons_and_the_old_menu_gone(): void
     {
         $this->makePost(['slug' => 'ek']);
         $header = $this->header($this->get('/ek/')->assertOk()->getContent());
         $nav = substr($header, strpos($header, 'aria-label="প্রধান মেনু"'));
         $nav = substr($nav, 0, strpos($nav, '</nav>'));
-        $order = [strpos($nav, 'id="dnav-porun-btn"'), strpos($nav, 'id="dnav-likhun-btn"'), strpos($nav, '>খেলা'), strpos($nav, 'id="dnav-aro-btn"')];
-        $this->assertNotContains(false, $order, 'পড়ুন · লিখুন · খেলা · আরও are all there');
+        $order = [strpos($nav, 'id="dnav-porun-btn"'), strpos($nav, 'id="dnav-likhun-btn"'), strpos($nav, 'id="dnav-door-play-btn"'), strpos($nav, 'id="dnav-door-learn-btn"'),
+            strpos($nav, 'id="dnav-door-make-btn"'), strpos($nav, 'id="dnav-door-kids-btn"'), strpos($nav, 'id="dnav-rest-btn"')];
+        $this->assertNotContains(false, $order, 'the six doors, and "আরও" for narrower screens, are all there');
         $sorted = $order;
         sort($sorted);
         $this->assertSame($sorted, $order, 'in that order');
-        // disclosure buttons, not a role=menu; খেলা a plain link
-        $this->assertMatchesRegularExpression('~<button type="button" id="dnav-porun-btn" data-dnav-item data-dnav-trigger aria-expanded="false" aria-controls="dnav-porun" aria-current="true"~', $nav, 'পড়ুন is marked on a piece');
+        // disclosure buttons, not a role=menu
+        $this->assertMatchesRegularExpression('~<button type="button" id="dnav-porun-btn" data-dnav-item data-dnav-trigger data-dnav-door="read" aria-expanded="false" aria-controls="dnav-porun" aria-current="true"~', $nav, 'পড়ুন is marked on a piece');
         $this->assertStringNotContainsString('role="menu"', $header);
-        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/khela/aaj').'/', '~').'" data-dnav-item[^>]*>খেলা</a>~u', $nav, 'no dot for a guest');
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/khela/aaj').'/', '~').'" class="[^"]*">খেলুন</a><button type="button" id="dnav-door-play-btn"[^>]*aria-controls="dnav-door-play"[^>]*>খেলুন</button>~u', $nav, 'no dot for a guest');
         $this->assertStringContainsString('aria-labelledby="dnav-porun-h"', $nav);
-        // without JavaScript each menu is a link
-        $this->assertStringContainsString('href="'.url('/archive').'/" class="', $nav);
+        // without JavaScript each door is a link to its hub
+        $this->assertStringContainsString('href="'.url('/notun-lekha').'/" class="', $nav);
         // the right side: search, sign in, লেখা পাঠান (unchanged)
         $this->assertStringContainsString('placeholder="লেখা, লেখক বা বিষয় খুঁজুন"', $header);
         $this->assertLessThan(strpos($header, '>লেখা পাঠান</a>'), strpos($header, '>সাইন ইন</a>'));
@@ -77,7 +79,8 @@ class DesktopNavigationTest extends TestCase
         $u = User::factory()->create(['role' => Role::Reader]);
         DB::table('game_scores')->insert(['user_id' => $u->id, 'game' => 'word', 'day' => '2026-11-30', 'points' => 80, 'seconds' => 50]);
         $header = $this->header($this->actingAs($u)->get('/ek/')->assertOk()->getContent());
-        $this->assertMatchesRegularExpression('~>খেলা<span data-game-dot[^>]*></span><span class="sr-only">আজকের খেলা বাকি</span></a>~u', $header);
+        $this->assertMatchesRegularExpression('~>খেলুন<span data-game-dot[^>]*></span><span class="sr-only">আজকের খেলা বাকি</span></a>~u', $header);
+        $this->assertMatchesRegularExpression('~>খেলুন<span data-game-dot[^>]*></span><span class="sr-only">আজকের খেলা বাকি</span></button>~u', $header);
     }
 
     public function test_the_read_menu_holds_every_way_into_reading(): void
@@ -148,18 +151,36 @@ class DesktopNavigationTest extends TestCase
         $this->assertStringContainsString('ডেস্ক', $acct);
     }
 
-    public function test_the_more_menu_groups_and_the_footer_matches(): void
+    /** D487: what the "আরও" menu held is in the doors now; the footer is as it was. */
+    public function test_the_doors_hold_what_the_more_menu_held_and_the_footer_matches(): void
     {
         $this->makePost(['slug' => 'ek']);
         $html = $this->get('/ek/')->getContent();
-        $aro = $this->panel($html, 'dnav-aro');
-        foreach (['জেনে রাখুন ও শিখুন', 'অংশ নিন', 'হাতপাখা', 'বাংলা ক্যালেন্ডার ও পুজোর তিথি', 'বাংলা শিখি', 'আজকের খেলা', 'পুরনো খেলা', 'নতুন অ্যাকাউন্ট'] as $text) {
-            $this->assertStringContainsString($text, $aro, $text);
+        $header = $this->header($html);
+        $this->assertStringNotContainsString('id="dnav-aro"', $html);
+        // "আরও" under 1280px opens the other three doors, drawn once
+        foreach (['dnav-door-learn', 'dnav-door-make', 'dnav-door-kids'] as $id) {
+            $this->assertSame(1, substr_count($header, 'id="'.$id.'"'), $id);
         }
-        foreach (['/janun', '/kolom', '/khela/aaj', '/khela/purono', '/about-hatpakha', '/contact-us', '/advertise', '/app'] as $p) {
-            $this->assertStringContainsString('href="'.url($p).'/"', $aro, $p);
+        $rest = substr($header, strpos($header, 'id="dnav-rest"'));
+        foreach (['জানুন ও শিখুন', 'বানিয়ে ছাপুন', 'ছোটদের', 'বাংলা ক্যালেন্ডার ও তিথি', 'বাংলা শিখি', 'সব দেখুন'] as $text) {
+            $this->assertStringContainsString($text, $rest, $text);
         }
-        $this->assertStringNotContainsString('/pashe-thakun/', $aro, 'only when UPI is set');
+        foreach (['/janun/learn-bengali', '/aaj', '/poribar', '/janun/learn-bengali/parents', '/tools', '/free-printables', '/bornomala'] as $p) {
+            $this->assertStringContainsString('href="'.url($p).'/"', $rest, $p);
+        }
+        $play = $this->panel($html, 'dnav-door-play');
+        foreach (['/khela/aaj', '/khela/purono', '/khela/akshorjal', '/khela/lorai', '/khela/dol', '/khela/board'] as $p) {
+            $this->assertStringContainsString('href="'.url($p).'/"', $play, $p);
+        }
+        $write = $this->panel($html, 'dnav-likhun');
+        foreach (['হাতপাখা', 'নতুন অ্যাকাউন্ট', 'হাতপাখা আড্ডা'] as $text) {
+            $this->assertStringContainsString($text, $write, $text);
+        }
+        foreach (['/kolom', '/adda', '/lekhar-dak', '/about-hatpakha', '/contact-us', '/advertise', '/app', '/hatpakhay-ki-ache'] as $p) {
+            $this->assertStringContainsString('href="'.url($p).'/"', $write, $p);
+        }
+        $this->assertStringNotContainsString('/pashe-thakun/', $write, 'only when UPI is set');
 
         $footer = substr($html, strpos($html, 'data-footer-cols'));
         $this->assertStringContainsString('>পুরনো লেখা</a>', $footer);

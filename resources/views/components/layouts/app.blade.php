@@ -219,10 +219,10 @@
          reading toolbar while the reader is inside the text (partials/read-bar). --}}
     @php
         $tabs = [
-            [__('হোম'), url('/').'/', request()->is('/'), 'home'],
+            [__('আজ'), url('/').'/', request()->is('/'), 'home'],   // D487: the home page opens with "আজ হাতপাখায়"; the address is the same
             [__('পড়ুন'), '#porun-sheet', $hpReading, 'read'],
-            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*', 'golpo-kobita-likhun*', 'lekhar-dak*', 'kolom*'), 'write'],
-            [__('খেলা'), \App\Support\Url::to('/khela/aaj'), request()->is('khela*'), 'game'],
+            [__('লিখুন'), \App\Support\Url::to('/submit'), request()->is('submit*', 'submissions*', 'golpo-kobita-likhun*', 'lekhar-dak*', 'kolom*', 'adda*'), 'write'],
+            [__('খেলুন'), \App\Support\Url::to('/khela/aaj'), request()->is('khela*'), 'game'],   // D487: named as the door; still one tap to today's games
             [__('আরও'), '#more-sheet', false, 'more'],   // D166: "আরও" opens one sheet with everything
         ];
         $icons = [

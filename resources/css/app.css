@@ -6,6 +6,7 @@
 @import './english.css';   /* the English pages' menu under the header (2026-12-22) */
 @import './tools/printables-list.css';   /* D469: the printables e-mail list: the pack block, the card after a print, their form */
 @import './tools/cards.css';   /* D484: the list pages' shared picture card, filter bar and folded lists */
+@import './doors.css';   /* D487: the six doors: header panels, the phone's door tiles, the band above the footer */
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

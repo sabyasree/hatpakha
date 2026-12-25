@@ -32,14 +32,7 @@ class WriterPagesController extends Controller
             \App\Models\Serial::live()->count(),
         ]);
         // Pages that exist only once their checked content is live (they answer 404 before): linked only then (D336)
-        $live = \Illuminate\Support\Facades\Cache::remember('hp.features.live', 3600, fn () => [
-            'greetings' => rescue(fn () => \App\Http\Controllers\GreetingController::live()->isNotEmpty(), false, false),
-            'names' => rescue(fn () => \App\Models\NamePage::where('status', 'live')->get()->contains->isLive(), false, false),
-            'babyNames' => rescue(fn () => \App\Support\NameEnglish::pages()->isNotEmpty(), false, false),
-            'festivals' => rescue(fn () => \App\Support\FestivalPlan::livePages()->isNotEmpty(), false, false),
-            'pujaTimes' => rescue(fn () => \App\Support\FestivalPlan::pageLive(), false, false),
-            'english' => \App\Support\EnglishHome::any(),
-        ]);
+        $live = \App\Support\DoorsMenu::liveFlags();   // D487: the doors' menus read the same list
         $seo = new Seo(
             // SEO review: the brand query and the four uses; "বাংলা সাহিত্য পত্রিকা" stays with home/about, writing with /golpo-kobita-likhun/
             title: 'হাতপাখায় কী কী আছে: লেখা প্রকাশ, গল্প-কবিতা, খেলা, টুলস',

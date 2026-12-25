@@ -22,5 +22,10 @@
             <li><a href="{{ url('/desk') }}" class="{{ $acRow }}">{{ __('ডেস্ক') }}</a></li>
         @endif
     </ul>
+    {{-- D487: a signed-in reader's interface-language switch (D169) has a fixed place here: the header shows the page's
+         two languages instead where the page has a twin (partials/doors/lang) --}}
+    @unless (($hpEnglish ?? false) || request()->is(...\App\Http\Middleware\SiteLocale::OWN_PAGES))
+        <p class="border-b border-rule">@include('partials.language-switch', ['class' => $acRow.' !justify-start !border-b-0 gap-1.5'])</p>
+    @endunless
     <form method="POST" action="{{ Url::to('/logout') }}" class="mt-1.5 border-t-2 border-navy">@csrf<button class="flex min-h-11 w-full items-center text-left text-[17px] font-semibold hover:text-red">{{ __('লগ আউট') }}</button></form>
 </section>

@@ -41,6 +41,20 @@
                 @foreach ($pShelves as $shelfSlug => $shelfName)
                     <a href="{{ Url::to('/tak/'.$shelfSlug) }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ __($shelfName) }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
                 @endforeach
+                {{-- D487 (UX review): the ways into reading the sheet did not list: new and old pieces, the writers, readers' picks, collections, English --}}
+                @foreach (array_values(array_filter([
+                    [Url::to('/notun-lekha'), __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')],
+                    [Url::to('/lekhok'), __('লেখকেরা'), null],
+                    [Url::to('/pathoker-pochhondo'), __('পাঠকের পছন্দ'), null],
+                    \App\Models\Collection::live() ? [Url::to('/sonkolon'), __('সংকলন'), __('বিষয় ধরে বাছাই করা লেখা')] : null,
+                    [Url::to('/sonkha'), __('সব সংখ্যা'), null],
+                    [Url::to('/archive'), __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::year(2012)])],
+                ])) as [$pHref, $pName, $pSub])
+                    <a href="{{ $pHref }}" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">{{ $pName }}@if ($pSub)<span class="block text-sm font-medium text-ink2">{{ $pSub }}</span>@endif</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                @endforeach
+                @if (\App\Support\DoorsMenu::liveFlags()['english'])
+                    <a href="{{ \App\Support\EnglishMenu::englishHome() }}" lang="en" class="{{ $pRow }}"><span class="min-w-0 flex-1 text-lg font-bold">English writing</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                @endif
             </div>
             <div class="mt-4 flex flex-wrap gap-2">
                 @foreach ($pTopics as $tSlug => $tName)

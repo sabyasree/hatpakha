@@ -68,6 +68,9 @@ final class EnglishMenu
 
     public const ENGLISH_HOME = '/english';
 
+    /** D487: "What is on Hatpakha", the six doors in English on one page (App\Http\Controllers\ExploreController). */
+    public const EXPLORE = '/explore';
+
     /** The address of the English pages' front door (see ENGLISH_HOME). */
     public static function englishHome(): string
     {
@@ -153,7 +156,9 @@ final class EnglishMenu
             ]],
             // a daily game and a photo tool are not families of printables; and the way from a printable to the magazine
             'more' => ['label' => 'More', 'href' => $P::link('first-lines'), 'links' => [
-                $tool('first-lines', 'First Lines'), $tool('passport-photo-2x2'), ['Hatpakha in English', self::englishHome(), null], ['Bengali magazine', url('/').'/', null],
+                $tool('first-lines', 'First Lines'), $tool('passport-photo-2x2'), ['Hatpakha in English', self::englishHome(), null],
+                ['What is on Hatpakha', Url::to(self::EXPLORE), trim(self::EXPLORE, '/')],   // D487: the six doors in English
+                ['Bengali magazine', url('/').'/', null],
             ]],
         ];
     }
@@ -298,7 +303,7 @@ final class EnglishMenu
                 'icon' => '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><path d="M12 21c-1.5 0-2-1-1.5-2s0-2.5 1.5-2.5h2.5"/>'],
             ['label' => 'Search', 'href' => Url::to('/search').'?en=1', 'on' => $on('search'), 'sheet' => false,
                 'icon' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/>'],
-            ['label' => 'More', 'href' => '#more-sheet', 'on' => null, 'sheet' => true, 'icon' => '<path d="M4 6h16M4 12h16M4 18h16"/>'],
+            ['label' => 'All', 'href' => '#more-sheet', 'on' => null, 'sheet' => true, 'icon' => '<path d="M4 6h16M4 12h16M4 18h16"/>'],
         ];
     }
 
@@ -317,7 +322,7 @@ final class EnglishMenu
             }
         }
         foreach ($bar['more']['links'] ?? [] as [$name, $href]) {
-            $rows[] = [$name, ['First Lines' => 'A daily book game', 'Hatpakha in English' => 'Poems, stories and essays', 'Bengali magazine' => 'হাতপাখা: the home page'][$name] ?? null, $href];
+            $rows[] = [$name, ['First Lines' => 'A daily book game', 'Hatpakha in English' => 'Poems, stories and essays', 'What is on Hatpakha' => 'Read, write, play, learn, print: one page', 'Bengali magazine' => 'হাতপাখা: the home page'][$name] ?? null, $href];
         }
 
         return $rows;

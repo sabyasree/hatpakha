@@ -85,9 +85,11 @@ class NavigationFlowTest extends TestCase
         $sheet = url('/bangla-bornomala-worksheet').'/';
         $home = $this->get('/')->assertOk()->getContent();
 
-        // the computer's আরও panel (D484): a column of its own, the children's pages first, then the printables and the tools
-        $aro = $this->part($home, '/<section id="dnav-aro".*?<\/section>/s');
-        $this->assertMatchesRegularExpression('~ছোটদের ও ছাপার পাতা.*<a href="'.preg_quote($kids, '~').'"[^>]*><span>ছোটদের ছাপার পাতা<span[^>]*>রং করা, অক্ষর লেখা, অঙ্ক · ইংরেজিতে</span>.*<a href="'.preg_quote(url('/free-printables').'/', '~').'"[^>]*><span>Free printables<span[^>]*>Bingo, calendars, raffle tickets · in English</span>.*বাংলা টুলস~su', $aro);
+        // the computer's header (D487): the children's pages are behind the ছোটদের door, the printables and the tools behind বানিয়ে ছাপুন
+        $kidsDoor = $this->part($home, '/<section id="dnav-door-kids".*?<\/section>/s');
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote($kids, '~').'"[^>]*>ছোটদের ছাপার পাতা</a>~u', $kidsDoor);
+        $makeDoor = $this->part($home, '/<section id="dnav-door-make".*?<\/section>/s');
+        $this->assertMatchesRegularExpression('~সব বাংলা টুল.*<a href="'.preg_quote(url('/free-printables').'/', '~').'"\s+lang="en"[^>]*>All free printables</a>~su', $makeDoor);
         // the phone's আরও sheet (D484): three tiles, the tools, the children's pages and the printables
         $tools = $this->part($home, '/<div[^>]*data-more-tools>.*?<\/div>/s');
         $this->assertSame(3, substr_count($tools, '<a href='));
@@ -125,9 +127,10 @@ class NavigationFlowTest extends TestCase
 
     public function test_a_search_started_from_an_english_page_stays_english(): void
     {
-        // the header's boxes and the phone's search link carry en=1 on an English page, and nothing on a Bengali one
+        // the header's box and the phone's search link carry en=1 on an English page, and nothing on a Bengali one
+        // (D487: the header has one search box now, under the round button; it had two)
         $printables = $this->get('/free-printables/')->assertOk()->getContent();
-        $this->assertGreaterThanOrEqual(3, substr_count($printables, '<input type="hidden" name="en" value="1">'));
+        $this->assertGreaterThanOrEqual(2, substr_count($printables, '<input type="hidden" name="en" value="1">'));
         $this->assertStringContainsString('href="'.url('/search').'/?en=1"', $printables);
         $home = $this->get('/')->getContent();
         $this->assertStringNotContainsString('name="en"', $home);

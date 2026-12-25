@@ -34,13 +34,19 @@
         panel.hidden = true;
         ['position', 'top', 'left', 'right', 'maxHeight'].forEach((k) => { panel.style[k] = ''; });
         trigger.setAttribute('aria-expanded', 'false');
-        if (returnFocus) trigger.focus();
+        // the button may have gone with a change of width (six doors ⇄ "আরও"): the focus then goes to the first item that shows
+        if (returnFocus) (visible(trigger) ? trigger : [...root.querySelectorAll('[data-dnav-item]')].find(visible))?.focus();
     };
     const show = (trigger, focusFirst) => {
-        const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        // D487: a door's button may name a part of a shared panel (জানুন ও শিখুন, বানিয়ে ছাপুন, ছোটদের sit together in the
+        // "আরও" panel): the panel opens with that part alone; "আরও" itself opens it with all three
+        const target = document.getElementById(trigger.getAttribute('aria-controls'));
+        const panel = target?.closest('[data-dnav-panel]');
         if (!panel) return;
         if (open && open.trigger === trigger) { if (focusFirst) focusables(panel)[0]?.focus(); return; }
         close(false);
+        panel.querySelectorAll('[data-dnav-sub]').forEach((part) => { part.hidden = target !== panel && part !== target; });
+        panel.toggleAttribute('data-dnav-one', target !== panel);
         panel.hidden = false;
         place(panel, trigger);
         trigger.setAttribute('aria-expanded', 'true');
@@ -56,7 +62,7 @@
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;   // a new tab still opens the search page
             e.preventDefault();
             if (open && open.trigger === t) close(false);
-            else show(t, t.getAttribute('aria-controls') === 'dnav-search');
+            else show(t, t.getAttribute('aria-controls') === 'dnav-search');   // the search row takes the cursor at once
             return;
         }
         if (open && e.target.closest('a[href]') && open.panel.contains(e.target)) close(false);   // following a link
@@ -124,6 +130,7 @@
         if (open.panel.contains(e.target) || e.target === open.trigger) close(false);
     });
     wide.addEventListener?.('change', () => close(false));
+    matchMedia('(min-width: 1280px)').addEventListener?.('change', () => close(false));   // D487: six doors ⇄ three and "আরও"
     addEventListener('resize', () => { if (open) place(open.panel, open.trigger); });
 
     // the small bar

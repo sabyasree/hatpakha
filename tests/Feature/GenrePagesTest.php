@@ -92,7 +92,8 @@ class GenrePagesTest extends TestCase
             ->assertSee('সম্পূর্ণ · ৩টি পর্ব')->assertSee('প্রতি শনিবার · ২টি পর্ব')
             ->assertDontSee('না-পাঠানো চিঠি')->assertDontSee('প্রস্তাবের ভূত')->assertDontSee('বাদ পড়া ভূত')->assertDontSee('পর্বহীন ভূত')->assertDontSee('মহাকাশের গল্প')
             ->getContent();
-        $this->assertLessThan(mb_strpos($html, 'পুরনো বাড়ি'), mb_strpos($html, 'শ্মশানের আলো'), 'A running serial comes before a finished one');
+        $list = substr($html, strpos($html, '<main'));   // D487: the header names the serial with the newest episode; the order is the page's own
+        $this->assertLessThan(mb_strpos($list, 'পুরনো বাড়ি'), mb_strpos($list, 'শ্মশানের আলো'), 'A running serial comes before a finished one');
         $this->assertStringNotContainsString('noindex', $html);
 
         // the newest episodes of this genre's serials
@@ -100,7 +101,9 @@ class GenrePagesTest extends TestCase
         $this->assertStringContainsString('পর্ব ৩: অধ্যায় 3', $strip);
         $this->assertStringContainsString('১২ ডিসেম্বর', $strip);
 
-        $this->get('/premer-golpo/')->assertOk()->assertSee('না-পাঠানো চিঠি')->assertDontSee('পুরনো বাড়ি');
+        $love = $this->get('/premer-golpo/')->assertOk()->assertSee('না-পাঠানো চিঠি')->getContent();
+        // D487: the header's পড়ুন panel names the serial with the newest episode on every page; the page's own list is what is checked
+        $this->assertStringNotContainsString('পুরনো বাড়ি', substr($love, strpos($love, '<main')));
         $this->assertNull(Genres::forSerial(Serial::where('slug', 'other-kind')->first()));
         $this->assertSame('bhuter-golpo', Genres::forSerial(Serial::where('slug', 'writers-horror')->first())['slug']);
         $this->assertSame('goyenda-golpo', Genres::forSerial(new Serial(['genre' => 'রহস্য ও গোয়েন্দা']))['slug'], 'The narrower kind wins');

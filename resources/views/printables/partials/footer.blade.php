@@ -20,6 +20,7 @@
     $social = array_filter(array_map(fn ($k) => config('services.social.'.$k), array_combine(array_keys($icons), array_keys($icons))), 'filled');
     $link = 'flex min-h-11 items-center hover:text-sky';
 @endphp
+@include('partials.doors.band', ['bandLang' => 'en'])   {{-- D487 --}}
 <footer lang="en" class="mt-16 bg-navy text-paper {{ ($hpBottomPad ?? true) ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0' : '' }}">
     <div class="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-x-8 gap-y-6 px-5 pt-10">
         <div>

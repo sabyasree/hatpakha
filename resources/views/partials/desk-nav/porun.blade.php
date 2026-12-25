@@ -15,6 +15,10 @@
         [[Url::to('/notun-lekha'), __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')]],
         [[Url::to('/archive'), __('পুরনো লেখা'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num('2012')])]],
     );
+    // D487: the English writing that has no section of its own in the lists, and the door's one live item
+    $prFind[] = [\App\Support\Gitanjali::url(), 'Gitanjali', 'Tagore, song by song · in English'];
+    $prLive = \App\Support\DoorsMenu::liveItem('read');
+    $prDoor = collect(\App\Support\Doors::list())->firstWhere('key', 'read');
     $prIssue = $hpIssue ?? null;
     $prIssueCount = $prIssue ? (int) rescue(fn () => $prIssue->posts()->published()->count(), 0, false) : 0;
     $prThisMonth = $prIssue && $prIssue->slug === now('Asia/Kolkata')->format('Y-m');
@@ -75,6 +79,14 @@
                     <span class="mt-1.5 block h-1.5 rounded-full bg-rule"><span data-dnav-resume-bar class="block h-1.5 w-0 rounded-full bg-red"></span></span>
                 </a>
             @endguest
+            @if ($prLive)
+                {{-- D487: the newest episode of a running serial --}}
+                <a href="{{ $prLive['url'] }}" data-door-live="read" class="block min-w-0 flex-1 rounded-2xl border-2 border-navy bg-peach-light p-3 hover:shadow-[3px_3px_0_#13212C] lg:w-full lg:flex-none">
+                    <span class="block text-[13px] font-extrabold text-ink2">{{ __($prLive['kicker']) }}</span>
+                    <span class="block font-serif text-[17px] font-bold leading-snug">{{ $prLive['title'] }}</span>
+                    <span class="block truncate text-sm text-ink2">{{ $prLive['sub'] }}</span>
+                </a>
+            @endif
             <div class="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl bg-navy p-3.5 text-white lg:w-full lg:flex-none">
                 @if ($prIssue)
                     <a href="{{ $prIssue->url() }}" class="flex-none" tabindex="-1" aria-hidden="true"><x-issue-cover :issue="$prIssue" size="sm" class="!h-[7.5rem] !w-[5.25rem] !shadow-none" /></a>
@@ -90,5 +102,6 @@
                 @endif
             </div>
         </div>
+        <p class="col-span-full -mt-2 border-t-2 border-navy pt-1"><a href="{{ $prDoor['url'] }}" class="inline-flex min-h-11 items-center font-extrabold text-red hover:underline">{{ __('সব দেখুন') }}: {{ __($prDoor['name']) }} →</a></p>
     </div>
 </section>

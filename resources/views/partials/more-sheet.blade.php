@@ -46,7 +46,8 @@
             <button type="button" data-sheet-close class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-navy bg-white text-lg font-extrabold" aria-label="{{ __('বন্ধ করুন') }}">✕</button>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
-            <form method="GET" action="{{ Url::to('/search') }}" role="search" class="flex min-h-12 items-center gap-2 rounded-2xl border-2 border-navy bg-white px-3">
+            @include('partials.doors.tiles')   {{-- D487: the doors without a tab of their own --}}
+            <form method="GET" action="{{ Url::to('/search') }}" role="search" class="mt-3 flex min-h-12 items-center gap-2 rounded-2xl border-2 border-navy bg-white px-3">
                 <svg class="h-5 w-5 flex-none text-ink2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
                 <label for="more-q" class="sr-only">{{ __('খুঁজুন') }}</label>
                 <input id="more-q" name="q" type="search" enterkeyhint="search" placeholder="{{ __('লেখা, লেখক বা বিষয় খুঁজুন') }}" class="min-w-0 flex-1 border-0 bg-transparent py-2 text-base outline-none focus:ring-0">

@@ -50,7 +50,7 @@ class ListPagesTest extends TestCase
             $this->assertSame(1, substr_count($html, 'data-bottom-nav-en'), $path);
             $bar = substr($html, strpos($html, 'data-bottom-nav-en'));
             $bar = substr($bar, 0, strpos($bar, '</nav>'));
-            foreach (['Printables', 'Kids', 'Search', 'More'] as $label) {
+            foreach (['Printables', 'Kids', 'Search', 'All'] as $label) {   // D487: "More" became "All" (the six doors)
                 $this->assertStringContainsString('>'.$label.'<', $bar, $path.': '.$label);
             }
             $this->assertStringContainsString('href="'.url('/free-printables').'/"', $bar, $path);

@@ -18,15 +18,17 @@ class NavigationRedesignTest extends TestCase
         return substr($html, strpos($html, 'data-bottom-nav'), 8000);
     }
 
-    public function test_the_phone_bar_is_home_read_write_games_more(): void
+    /** D487: the labels follow the doors (হোম → আজ, খেলা → খেলুন); the tabs, the centre and the addresses are as they were. */
+    public function test_the_phone_bar_is_today_read_write_play_more(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
         $bar = $this->bar($html);
-        $order = array_map(fn ($l) => strpos($bar, '<span>'.$l.'</span>') ?: strpos($bar, '>'.$l.'</span>'), ['হোম', 'পড়ুন', 'লিখুন', 'খেলা', 'আরও']);
+        $order = array_map(fn ($l) => strpos($bar, '<span>'.$l.'</span>') ?: strpos($bar, '>'.$l.'</span>'), ['আজ', 'পড়ুন', 'লিখুন', 'খেলুন', 'আরও']);
         $this->assertSame($order, array_values(array_filter($order)), 'every tab is there');
         $sorted = $order;
         sort($sorted);
-        $this->assertSame($sorted, $order, 'হোম · পড়ুন · লিখুন · খেলা · আরও');
+        $this->assertSame($sorted, $order, 'আজ · পড়ুন · লিখুন · খেলুন · আরও');
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/').'/', '~').'"[^>]*aria-current="page"[^>]*>(?:(?!</a>).)*<span>আজ</span>~s', $bar, 'আজ is the home page, marked on it');
         $this->assertStringNotContainsString('>কবিতা</span>', $bar, 'কবিতা and গল্প became পড়ুন');
         // the centre is still a real link to the form (works without JavaScript) that opens the লিখুন sheet
         $this->assertStringContainsString('href="'.url('/submit').'/" data-tab-centre data-sheet-open="likhun"', $html);
