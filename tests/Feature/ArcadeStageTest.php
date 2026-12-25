@@ -226,7 +226,8 @@ class ArcadeStageTest extends TestCase
 
         // a changed token, another title's signature, a made-up number: not found
         $this->get('/khela/bijoyi/t'.base_convert((string) ($id + 500), 10, 36).'-'.substr($path, -21, 20).'/')->assertNotFound();
-        $this->get(substr($path, 0, -3).'00/')->assertNotFound();
+        // the last two letters of the signature become something they are not (the key differs on every machine)
+        $this->get(substr($path, 0, -3).(substr($path, -3, 2) === '00' ? '11' : '00').'/')->assertNotFound();
         $this->get('/khela/bijoyi/tzz-'.str_repeat('a', 20).'/')->assertNotFound();
         // a winner who hides their name has no page, and is not on the roll of honour
         $a->forceFill(['board_hidden' => true])->save();
