@@ -20,7 +20,7 @@ class AccountRedesignTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('>সাইন ইন</a>', false)                 // header, before signing in
             ->assertSee('data-sheet-open="more"', false)->assertSee('আরও')->assertSee('নতুন অ্যাকাউন্ট')   // D369: a quiet "আমার হাতপাখা" box for guests
-            ->assertSee('পুরনো লেখা')->assertSee('সাহায্য ও যোগাযোগ')
+            ->assertSee('পুরোনো লেখার ভাণ্ডার')->assertSee('সাহায্য ও যোগাযোগ')   // D492, D493: the archive's one menu name
             ->assertDontSee('>আর্কাইভ</span>', false);         // the archive moved from the bar into the sheet
 
         $reader = User::factory()->create(['role' => Role::Reader, 'name' => 'মিতা সেন']);

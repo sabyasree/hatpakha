@@ -20,9 +20,12 @@
     const place = (panel, trigger) => {
         const compact = !!trigger.closest('[data-dnav-compact]');
         panel.style.position = compact ? 'fixed' : '';
-        panel.style.top = compact ? `${COMPACT_H}px` : '';
         const W = document.documentElement.clientWidth;
         const r = trigger.getBoundingClientRect();
+        // D493: a small panel that hangs from its own button (the account menu) opens right under that button, over the
+        // door row; the full-width panels open under the whole header (their CSS: top-full)
+        const hung = !!panel.dataset.dnavAnchor && panel.offsetParent;
+        panel.style.top = compact ? `${COMPACT_H}px` : hung ? `${Math.round(r.bottom - panel.offsetParent.getBoundingClientRect().top)}px` : '';
         if (panel.dataset.dnavAnchor === 'left') panel.style.left = `${Math.max(20, Math.min(r.left, W - panel.offsetWidth - 20))}px`;
         if (panel.dataset.dnavAnchor === 'right') panel.style.right = `${Math.max(12, W - r.right)}px`;
         panel.style.maxHeight = `${Math.max(200, innerHeight - panel.getBoundingClientRect().top - 12)}px`;

@@ -174,7 +174,7 @@ class NavigationAndSearchTest extends TestCase
     {
         $this->makePost(['slug' => 'ek']);
         $html = $this->get('/ek/')->assertOk()->getContent();
-        foreach (['পড়ুন', 'খুঁজে পড়ুন', 'লিখুন', 'প্রতিদিন', 'হাতপাখা সম্পর্কে'] as $head) {   // D375b
+        foreach (['পড়ুন', 'খুঁজে পড়ুন', 'লেখা ও আড্ডা', 'প্রতিদিন', 'হাতপাখা সম্পর্কে'] as $head) {   // D375b; D493: লিখুন → the door's name
             $this->assertStringContainsString('font-extrabold text-sky">'.$head.'</h2>', $html);
         }
         foreach (['/lekhok', '/sonkha', '/dharabahik', '/submissions', '/submit', '/kolom', '/khela/aaj', '/about-hatpakha', '/contact-us', '/advertise', '/privacy-policy', '/terms-conditions', '/feed', '/archive'] as $path) {
@@ -188,13 +188,13 @@ class NavigationAndSearchTest extends TestCase
         $nav = substr($nav, 0, strpos($nav, '</nav>'));
         $this->assertLessThan(strpos($nav, 'id="dnav-porun"'), strpos($nav, 'id="dnav-porun-btn"'));
         $this->assertStringContainsString('href="'.url('/dharabahik').'/"', substr($nav, strpos($nav, 'id="dnav-porun"')));
-        // the footer: খেলা and জেনে রাখুন under প্রতিদিন (D375b), the archive called পুরনো লেখা
+        // the footer: খেলা and জেনে রাখুন under প্রতিদিন (D375b), the archive under its menu name (D493)
         $footer = substr($html, strpos($html, 'data-footer-cols'));
         $more = substr($footer, strpos($footer, '>প্রতিদিন</h2>'), 2200);
         foreach (['/khela/aaj', '/janun', '/janun/bangla-calendar'] as $path) {
             $this->assertStringContainsString('href="'.url($path).'/"', $more, $path.' in the footer\'s প্রতিদিন');
         }
-        $this->assertStringContainsString('>পুরনো লেখা</a>', $footer);
+        $this->assertStringContainsString('>পুরোনো লেখার ভাণ্ডার</a>', $footer);   // D493
         $this->assertStringNotContainsString('আর্কাইভ', $footer);
 
         $issue = Issue::create(['slug' => '2026-11', 'title' => 'নভেম্বর সংখ্যা', 'status' => 'published', 'published_at' => '2026-11-01 00:00:00']);

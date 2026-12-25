@@ -55,7 +55,7 @@
     @endphp
 
     <div class="lg:overflow-x-clip">
-    <div class="contents lg:mx-auto lg:grid lg:max-w-[1320px] lg:grid-cols-12 lg:grid-rows-[auto_auto_auto_auto_auto_auto_auto_1fr_auto] lg:gap-x-5 lg:px-8 xl:gap-x-6 xl:px-10 {{ $hasDateline ? 'lg:before:col-span-full lg:before:row-start-2 lg:before:-mx-[50vw] lg:before:mb-7 lg:before:h-0.5 lg:before:bg-navy' : 'lg:pt-7' }}" data-home="front">
+    <div class="contents lg:mx-auto lg:grid lg:max-w-[1320px] lg:grid-cols-12 lg:grid-rows-[auto_auto_auto_auto_auto_auto_auto_1fr_auto] lg:gap-x-5 lg:px-5 xl:gap-x-6 {{ $hasDateline ? 'lg:before:col-span-full lg:before:row-start-2 lg:before:-mx-[50vw] lg:before:mb-7 lg:before:h-0.5 lg:before:bg-navy' : 'lg:pt-7' }}" data-home="front">
 
     @if ($issue)
     {{-- The month's issue, as a magazine on the stand: cover, name, editorial, and "পত্রিকা খুলুন" (owner, 2026-11-12).
@@ -180,7 +180,7 @@
         $todayPieces = ($todayRest->count() >= 3 ? $todayRest : $todayPool)
             ->unique(fn ($p) => ($sr = $fromStart($p)) ? 'serial-'.$sr->id : 'piece-'.$p->id)->take(4)->values();
     @endphp
-    <div class="contents lg:mx-auto lg:mt-16 lg:grid lg:max-w-[1320px] lg:grid-cols-12 lg:gap-x-5 lg:gap-y-16 lg:px-8 lg:pb-4 xl:gap-x-6 xl:px-10" data-home="bands">
+    <div class="contents lg:mx-auto lg:mt-16 lg:grid lg:max-w-[1320px] lg:grid-cols-12 lg:gap-x-5 lg:gap-y-16 lg:px-5 lg:pb-4 xl:gap-x-6" data-home="bands">
     @if ($todayPieces->isNotEmpty())
         {{-- আজকের লেখা (D288): the newest pieces, the first large with its opening line; "নতুন কলম" marks a first piece.
              A computer: columns 1–8 beside ধারাবাহিক (full width at 1024px) --}}

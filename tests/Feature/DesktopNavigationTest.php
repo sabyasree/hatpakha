@@ -183,9 +183,9 @@ class DesktopNavigationTest extends TestCase
         $this->assertStringNotContainsString('/pashe-thakun/', $write, 'only when UPI is set');
 
         $footer = substr($html, strpos($html, 'data-footer-cols'));
-        $this->assertStringContainsString('>পুরনো লেখা</a>', $footer);
+        $this->assertStringContainsString('>পুরোনো লেখার ভাণ্ডার</a>', $footer);   // D493: the menus' name for it
         $this->assertStringNotContainsString('আর্কাইভ', $footer);
-        $write = substr($footer, strpos($footer, '>লিখুন</h2>'));
+        $write = substr($footer, strpos($footer, '>লেখা ও আড্ডা</h2>'));   // D493: the column carries the door's name
         $write = substr($write, 0, strpos($write, '</ul>'));
         $this->assertStringNotContainsString('/khela/', $write, 'games are not under লিখুন');
     }

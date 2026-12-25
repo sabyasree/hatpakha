@@ -54,7 +54,8 @@
     .hp-h1 { display: inline; font-size: inherit; font-weight: 800; }
 
     @media (min-width: 768px) {
-        .hp-in { padding: 22px 32px 20px; }
+        /* D493: from here up the page's edge is the header's and the footer's: 20px inside the 1320px column */
+        .hp-in { padding: 22px 20px 20px; }
         .hp-sticker { margin-bottom: 12px; padding-inline: 18px; font-size: 1.375rem; }
         .hp-slides { max-width: calc(100% - 290px); }
         .hp-head { font-size: 56px; line-height: .98; word-spacing: normal; }
@@ -62,8 +63,8 @@
         .hp-go { gap: 12px; padding-top: 14px; }
         .hp-btn { min-height: 48px; padding: 0 20px; }
         .hp-ctl { margin-top: 8px; }
-        .hp-scene { right: 16px; height: 250px; }
-        .hp-proof-in { padding: 8px 32px; font-size: .9375rem; }
+        .hp-scene { right: 20px; height: 250px; }
+        .hp-proof-in { padding: 8px 20px; font-size: .9375rem; }
     }
     @media (min-width: 1024px) {
         .hp-slides { max-width: calc(100% - 330px); }
@@ -71,15 +72,14 @@
         .hp-scene { height: 280px; }
     }
     @media (min-width: 1280px) {
-        .hp-in { padding: 24px 40px 24px; }
+        .hp-in { padding: 24px 20px 24px; }
         .hp-slides { max-width: 700px; }
         .hp-head { font-size: 78px; }
         .hp-head .l2 { -webkit-text-stroke-width: 5px; }
         .hp-say { font-size: 1.25rem; }
         /* the dots sit in the button row, on its right, clear of the proof line */
         .hp-ctl { grid-area: 2 / 1; align-self: end; justify-self: start; margin: 0 0 2px 420px; z-index: 3; }
-        .hp-scene { right: 40px; height: 320px; }
-        .hp-proof-in { padding-inline: 40px; }
+        .hp-scene { height: 320px; }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -99,8 +99,10 @@
         /* a page of the book turns as the banner does (the script sets data-flip for one turn of the page) */
         .hp[data-flip] .hp-scene .turn { display: inline; transform-box: view-box; transform-origin: 480px 591px; animation: hp-turn .5s linear both; }
         .hp[data-flip] .hp-scene .book { animation: hp-dip .5s linear; }
-        /* paused, stopped, or out of sight: everything rests */
-        .hp[data-paused] .hp-scene * { animation-play-state: paused !important; }
+        /* paused, stopped, or out of sight: what moves without end rests (the fan's sway, the floating things). D493: only
+           those. The fan's opening and one turn of the page run once and always finish: a pause in the first second
+           (a tab opened in the background, the keyboard reaching a banner link, an early dot) left the fan half open. */
+        .hp[data-paused] .hp-scene :is(.rock, .bob) { animation-play-state: paused !important; }
     }
     @keyframes hp-bloom { from { transform: rotate(0deg); } to { transform: rotate(var(--a)); } }
     @keyframes hp-rock { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
@@ -151,12 +153,12 @@
         .pf-big { font-size: 4.5rem; }
     }
     @media (min-width: 900px) {
-        .pf-in { padding: 30px 32px 38px; }
+        .pf-in { padding: 30px 20px 38px; }
         .pf-h { font-size: 2rem; }
         .pf-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 12px; }
         .pf-art { height: 150px; }
     }
-    @media (min-width: 1280px) { .pf-in { padding-inline: 40px; } .pf-row { gap: 22px; } }
+    @media (min-width: 1280px) { .pf-row { gap: 22px; } }
 
     /* ---------- "হাতপাখায় যা আছে": the six doors (partials/home-doors; English: .dr-en) ---------- */
     .dr { border-bottom: 2px solid var(--color-navy); background: var(--color-peach-light); scroll-margin-top: 4.5rem; }
@@ -203,7 +205,7 @@
         .dr-l { display: block; margin-top: 3px; font-size: .9063rem; line-height: 1.35; color: var(--color-ink2); }
     }
     @media (min-width: 900px) {
-        .dr-in { padding: 30px 32px 40px; }
+        .dr-in { padding: 30px 20px 40px; }
         .dr-h { font-size: 2.375rem; }
         .dr-s { font-size: 1.0625rem; }
         .dr-g { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
@@ -212,7 +214,7 @@
         .dr-more { display: block; margin-top: auto; padding-top: 9px; font-size: .9063rem; font-weight: 800; color: var(--color-navy); }
         .dr-more::before { content: ''; display: block; margin-bottom: 8px; border-top: 1.5px dashed var(--color-rule); }
     }
-    @media (min-width: 1280px) { .dr-in { padding-inline: 40px; } .dr-g { gap: 18px; } .dr-a { height: 120px; } }
+    @media (min-width: 1280px) { .dr-g { gap: 18px; } .dr-a { height: 120px; } }
     /* the English home page: the same six doors in the English pages' look (flat cards, hairline frames) */
     .dr-en { border-bottom: 1px solid var(--color-rule); background: var(--color-paper); }
     .dr-en .dr-in { padding: 26px 20px 30px; }   /* the English page keeps one edge at every width */

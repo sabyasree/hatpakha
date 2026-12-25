@@ -33,14 +33,14 @@
                 </a>
             @endif
             <a href="{{ Url::to('/submit') }}" class="flex flex-col gap-1 rounded-2xl bg-red p-4 text-white shadow-[4px_4px_0_#13212C]">
-                <span class="text-2xl font-extrabold">{{ __('লেখা পাঠান') }}</span>
+                <span class="text-2xl font-extrabold">{{ __(\App\Support\Doors::nav('/submit')) }}</span>
                 <span class="text-sm">{{ __('গল্প, কবিতা, প্রবন্ধ, ভ্রমণ: সম্পাদকমণ্ডলী পড়ে জানাবেন।') }}</span>
                 <span class="mt-1 inline-flex min-h-11 w-fit items-center rounded-full bg-white px-4 font-extrabold text-red">{{ $lDraft ? __('নতুন লেখা শুরু করুন') : __('লেখা শুরু করুন') }} →</span>
                 @guest<span class="text-xs">{{ __('পাঠাতে একটি বিনামূল্যের অ্যাকাউন্ট লাগে, লেখা মাঝপথে সেভ থাকে।') }}</span>@endguest
             </a>
             <div class="mt-3 grid grid-cols-2 gap-2.5">
-                <a href="{{ Url::to('/lekhar-dak') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl bg-sky-tint p-3 text-sky-night"><span class="text-lg font-extrabold">{{ __('লেখার ডাক') }}</span><span class="text-sm">{{ __('চলতি বিষয় ও আহ্বান') }}</span></a>
-                <a href="{{ Url::to('/kolom') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl bg-peach-light p-3"><span class="text-lg font-extrabold">{{ __('পাঠকের কলম') }}</span><span class="text-sm text-ink2">{{ __('এ সপ্তাহের বিষয়ে এক মিনিটে, সাইন ইন ছাড়াই') }}</span></a>
+                <a href="{{ Url::to('/lekhar-dak') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl bg-sky-tint p-3 text-sky-night"><span class="text-lg font-extrabold">{{ __(\App\Support\Doors::nav('/lekhar-dak')) }}</span><span class="text-sm">{{ __('চলতি বিষয় ও আহ্বান') }}</span></a>
+                <a href="{{ Url::to('/kolom') }}" class="flex min-h-24 flex-col justify-end gap-0.5 rounded-2xl bg-peach-light p-3"><span class="text-lg font-extrabold">{{ __(\App\Support\Doors::nav('/kolom')) }}</span><span class="text-sm text-ink2">{{ __('এ সপ্তাহের বিষয়ে এক মিনিটে, সাইন ইন ছাড়াই') }}</span></a>
             </div>
             <div class="mt-3">
                 @if ($lAcct && $lAcct['writer'])
@@ -49,14 +49,14 @@
                 @endif
                 @if ($lAcct && $lAcct['author'] && $lAcct['author']->published_count > 0)
                     {{-- D420: the writers-only room --}}
-                    <a href="{{ Url::to('/adda/lekhok') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 5h16v11H9l-5 4z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('লেখকের আড্ডা') }}<span class="block text-sm font-medium text-ink2">{{ __('অন্য লেখকদের সঙ্গে কথা বলুন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+                    <a href="{{ Url::to('/adda/lekhok') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 5h16v11H9l-5 4z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __(\App\Support\Doors::nav('/adda/lekhok')) }}<span class="block text-sm font-medium text-ink2">{{ __('অন্য লেখকদের সঙ্গে কথা বলুন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
                 @endif
                 {{-- D487: the door is "লেখা ও আড্ডা": the open room, which only the আরও sheet listed --}}
-                <a href="{{ Url::to('/adda') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 4h16v12H8l-4 4z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('হাতপাখা আড্ডা') }}<span class="block text-sm font-medium text-ink2">{{ __('সবাই পড়তে পারেন, লিখতে সাইন ইন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ Url::to('/submissions') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('লেখা পাঠানোর নিয়ম') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ \App\Support\WriterPromise::url() }}" class="{{ $lRow }}">{!! $lIcon('<path d="M5 12l4 4 10-10"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __('লেখকদের প্রতি আমাদের বার্তা') }}<span class="block text-sm font-medium text-ink2">{{ __('উত্তর, স্বত্ব, খরচ: সোজা ভাষায়') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ \App\Support\WallOfHonour::url() }}" class="{{ $lRow }}">{!! $lIcon('<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('লেখক সম্মাননা') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
-                <a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lRow }} border-b-0">{!! $lIcon('<circle cx="12" cy="9" r="5"/><path d="M9 13l-1 8 4-2 4 2-1-8"/>') !!}<span class="flex-1 text-lg font-bold">{{ __('হাতপাখা ঘুরে দেখুন') }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                <a href="{{ Url::to('/adda') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M4 4h16v12H8l-4 4z"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __(\App\Support\Doors::nav('/adda')) }}<span class="block text-sm font-medium text-ink2">{{ __('সবাই পড়তে পারেন, লিখতে সাইন ইন') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+                <a href="{{ Url::to('/submissions') }}" class="{{ $lRow }}">{!! $lIcon('<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/>') !!}<span class="flex-1 text-lg font-bold">{{ __(\App\Support\Doors::nav('/submissions')) }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                <a href="{{ \App\Support\WriterPromise::url() }}" class="{{ $lRow }}">{!! $lIcon('<path d="M5 12l4 4 10-10"/>') !!}<span class="min-w-0 flex-1 text-lg font-bold">{{ __(\App\Support\Doors::nav('/protisruti')) }}<span class="block text-sm font-medium text-ink2">{{ __('উত্তর, স্বত্ব, খরচ: সোজা ভাষায়') }}</span></span><span class="text-ink2" aria-hidden="true">›</span></a>
+                <a href="{{ \App\Support\WallOfHonour::url() }}" class="{{ $lRow }}">{!! $lIcon('<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/>') !!}<span class="flex-1 text-lg font-bold">{{ __(\App\Support\Doors::nav('/lekhok/somman')) }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
+                <a href="{{ Url::to('/hatpakhay-ki-ache') }}" class="{{ $lRow }} border-b-0">{!! $lIcon('<circle cx="12" cy="9" r="5"/><path d="M9 13l-1 8 4-2 4 2-1-8"/>') !!}<span class="flex-1 text-lg font-bold">{{ __(\App\Support\Doors::nav('/hatpakhay-ki-ache')) }}</span><span class="text-ink2" aria-hidden="true">›</span></a>
             </div>
         </div>
     </section>

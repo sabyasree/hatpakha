@@ -8,12 +8,12 @@
     $prResume = ($u = auth()->user()) && $u->reading_history ? rescue(fn () => \App\Support\ReadingHistory::unfinished($u, 1)->first(), null, false) : null;
     $prShelves = \App\Http\Controllers\ShelfController::live();
     $prFind = array_merge(
-        \App\Support\Topics::live() !== [] ? [[Url::to('/bishoy'), __('বিষয় ধরে'), __('ভূতের গল্প, প্রেমের কবিতা…')]] : [],   // D293: only when topics are live
-        [[Url::to('/lekhok'), __('লেখক পরিচিতি'), __('সব লেখক, নাম ধরে')], [Url::to('/pathoker-pochhondo'), __('পাঠকের পছন্দ'), __('পাঠকের ভালো লাগা লেখা')]],
+        \App\Support\Topics::live() !== [] ? [[Url::to('/bishoy'), __(\App\Support\Doors::nav('/bishoy')), __('ভূতের গল্প, প্রেমের কবিতা…')]] : [],   // D293: only when topics are live
+        [[Url::to('/lekhok'), __(\App\Support\Doors::nav('/lekhok')), __('সব লেখক, নাম ধরে')], [Url::to('/pathoker-pochhondo'), __(\App\Support\Doors::nav('/pathoker-pochhondo')), __('পাঠকের ভালো লাগা লেখা')]],
         collect($prShelves)->map(fn ($name, $slug) => [Url::to('/tak/'.$slug), __(\App\Support\Doors::menuWord($name)), __(\App\Http\Controllers\ShelfController::SHELVES[$slug][1] ?? '')])->values()->all(),
-        \App\Models\Collection::live() ? [[Url::to('/sonkolon'), __('সংকলন'), __('বিষয় ধরে বাছাই করা লেখা')]] : [],
-        [[Url::to('/notun-lekha'), __('নতুন লেখা'), __('গত পাঁচ দিনের, দিন ধরে')]],
-        [[Url::to('/archive'), __('পুরোনো লেখার ভাণ্ডার'), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num('2012')])]],
+        \App\Models\Collection::live() ? [[Url::to('/sonkolon'), __(\App\Support\Doors::nav('/sonkolon')), __('বিষয় ধরে বাছাই করা লেখা')]] : [],
+        [[Url::to('/notun-lekha'), __(\App\Support\Doors::nav('/notun-lekha')), __('গত পাঁচ দিনের, দিন ধরে')]],
+        [[Url::to('/archive'), __(\App\Support\Doors::nav('/archive')), __(':year থেকে, সংখ্যা ও সংকলন সহ', ['year' => \App\Support\Bn::num('2012')])]],
     );
     // D487: the English writing that has no section of its own in the lists, and the door's one live item
     $prFind[] = [\App\Support\Gitanjali::url(), 'Gitanjali', 'Tagore, song by song · in English'];
@@ -32,7 +32,7 @@
         <div class="flex flex-col gap-2.5">
             <a href="{{ Url::to('/category/short-stories') }}" class="block rounded-2xl border-2 border-navy bg-peach-light px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('গল্প') }}</span><span class="block text-sm text-ink2">{{ __('ছোটগল্প, অণুগল্প') }}</span></a>
             <a href="{{ Url::to('/category/poetry') }}" class="block rounded-2xl border-2 border-navy bg-sky-tint px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[22px] font-extrabold">{{ __('কবিতা') }}</span><span class="block text-sm text-ink2">{{ __('নতুন ও পরিচিত কবিদের কবিতা') }}</span></a>
-            <a href="{{ Url::to('/dharabahik') }}" class="block rounded-2xl border-2 border-navy bg-white px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[19px] font-extrabold">{{ __('ধারাবাহিক') }}</span><span class="block text-sm text-ink2">{{ __('পর্বে পর্বে গল্প ও উপন্যাস') }}</span></a>
+            <a href="{{ Url::to('/dharabahik') }}" class="block rounded-2xl border-2 border-navy bg-white px-4 py-3 hover:shadow-[3px_3px_0_#13212C]"><span class="block text-[19px] font-extrabold">{{ __(\App\Support\Doors::nav('/dharabahik')) }}</span><span class="block text-sm text-ink2">{{ __('পর্বে পর্বে গল্প ও উপন্যাস') }}</span></a>
         </div>
         <div>
             @if ($prLit)
