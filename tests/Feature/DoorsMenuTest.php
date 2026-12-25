@@ -124,7 +124,7 @@ class DoorsMenuTest extends TestCase
             'sheets' => $this->part($home, '/<div data-sheet="porun".*?<nav aria-label="প্রধান" data-bottom-nav/s'),
             'band' => $this->part($home, '/<aside data-doors-band.*?<\/aside>/s'),
         ];
-        foreach (['read' => 'dharabahik/nodir-opare', 'write' => 'kolom/w9-abcd', 'play' => 'khela/aaj', 'learn' => 'janun/bangla-calendar'] as $door => $path) {
+        foreach (['read' => 'dharabahik/nodir-opare', 'write' => 'kolom', 'play' => 'khela/aaj', 'learn' => 'janun/bangla-calendar'] as $door => $path) {
             $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url($path).'/', '~').'" data-door-live="'.$door.'"~', $bn['header'], 'the live item of '.$door);
         }
         $this->assertStringContainsString('পর্ব ২ · ২৪ ডিসেম্বর ২০২৬', $bn['header'], 'the serial\'s newest episode, by number and day');
@@ -309,7 +309,8 @@ class DoorsMenuTest extends TestCase
         foreach (['/free-printables/', '/explore/', '/kids/'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
             $band = $this->part($html, '~<aside data-doors-band class="hp-band" lang="en".*?</aside>\s*<footer lang="en"~s');
-            $this->assertStringContainsString('Free to read and free to publish, since 2012.', $band, $path);
+            // D490: a printable or kids page says what a teacher came for; the other English pages say the general line
+            $this->assertStringContainsString($path === '/explore/' ? 'Free to read and free to publish, since 2012.' : 'free printables for home, classroom and daycare', $band, $path);
             foreach (\App\Support\KidsDoor::doors(Doors::list('en')) as $door) {   // D488: the same six doors; on a kids page in the kids' order (KidsDoorTest)
                 $this->assertStringContainsString('<li><a href="'.$door['url'].'">'.e($door['name']).'</a></li>', $band, $path.' '.$door['key']);
             }

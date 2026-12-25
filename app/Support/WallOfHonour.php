@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  * how long a writer has been publishing here, how many pieces they have passed (the same marks as Milestones and
  * the writer's own page: 10, 25, 50…), an honour the editor gave, a first piece in the last month. No ranking and
  * no counts beside a name: inside each group the names stand অ to হ (new writers by date), so a writer with ten
- * pieces is listed exactly like one with three hundred. Left out: the desk's byline and anyone who hid their name from the site's boards (see hidden()).
+ * pieces is listed exactly like one with three hundred. Left out: the desk's byline, unclaimed guest bylines (D490) and anyone who hid their name from the site's boards (see hidden()).
  * Only ids and scalars are cached (D18).
  */
 final class WallOfHonour
@@ -44,9 +44,14 @@ final class WallOfHonour
      */
     public static function groups(): array
     {
-        return Cache::remember('wall:groups:v1', 3600, function () {
+        return Cache::remember('wall:groups:v2', 3600, function () {
             $hidden = self::hidden();
-            $all = array_values(array_filter(WritersController::index(), fn ($w) => ! isset($hidden[$w[0]])));   // অ to হ already
+            // D490 (UX review: সুকুমার রায় stood under "১০টি লেখা পেরিয়েছেন", beside "tell us if you do not want your name
+            // here"): the wall is for people who can read it. A guest byline nobody has claimed (authors.is_guest with no
+            // account: the out-of-copyright classics, and old bylines whose writer has not signed in) is left out of the
+            // groups the site works out by itself. An honour the editor gave by hand stays.
+            $unclaimed = DB::table('authors')->where('is_guest', true)->whereNull('user_id')->pluck('id')->flip()->all();
+            $all = array_values(array_filter(WritersController::index(), fn ($w) => ! isset($hidden[$w[0]]) && ! isset($unclaimed[$w[0]])));   // অ to হ already
             $dates = DB::table('author_post')->join('posts', 'posts.id', '=', 'author_post.post_id')
                 ->whereIn('posts.status', ['published', 'scheduled'])->where('posts.published_at', '<=', now())
                 ->groupBy('author_post.author_id')->selectRaw('author_post.author_id as id, min(posts.published_at) as first_at, max(posts.published_at) as last_at')->get()->keyBy('id');

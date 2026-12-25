@@ -31,8 +31,8 @@
                 <h2 id="explore-bn-h" class="font-display text-3xl font-extrabold">The magazine itself is in Bengali</h2>
                 <p class="mt-2 max-w-[62ch] text-lg">Stories, poems, essays, serials and a monthly issue, with new writing every day. The games, the weekly readers' question and the open room for talk are in Bengali too.</p>
                 <p class="mt-4 flex flex-wrap gap-3">
-                    <a href="{{ url('/') }}/" lang="bn" class="inline-flex min-h-12 items-center rounded-full bg-white px-6 text-lg font-extrabold text-navy hover:bg-peach-light">বাংলা পত্রিকা<span lang="en">&nbsp;· the Bengali magazine</span></a>
-                    <a href="{{ \App\Support\Url::to('/hatpakhay-ki-ache') }}" lang="bn" class="inline-flex min-h-12 items-center rounded-full border-2 border-white px-6 text-lg font-bold hover:bg-white hover:text-navy">হাতপাখায় কী কী আছে<span lang="en">&nbsp;· this page in Bengali</span></a>
+                    <a href="{{ url('/') }}/" lang="bn" class="inline-flex min-h-12 items-center rounded-full bg-white px-6 py-2 text-lg font-extrabold leading-snug text-navy hover:bg-peach-light"><span>বাংলা পত্রিকা <span lang="en">· the Bengali magazine</span></span></a>
+                    <a href="{{ \App\Support\Url::to('/hatpakhay-ki-ache') }}" lang="bn" class="inline-flex min-h-12 items-center rounded-full border-2 border-white px-6 py-2 text-lg font-bold leading-snug hover:bg-white hover:text-navy"><span>হাতপাখায় কী কী আছে <span lang="en">· this page in Bengali</span></span></a>
                 </p>
             </section>
         </div>

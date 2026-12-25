@@ -24,7 +24,7 @@ final class Calls
     /** @return list<string> */
     public static function wishlist(): array
     {
-        return array_values(array_filter(array_map(fn ($l) => trim(ltrim(trim($l), '-•*·')), preg_split('/\R/u', self::wishlistText()))));
+        return array_values(array_filter(array_map(fn ($l) => trim(Bn::ltrim(trim($l), '-•*·')), preg_split('/\R/u', self::wishlistText()))));
     }
 
     public static function wishlistText(): string

@@ -124,7 +124,7 @@ class HomeController extends Controller
         $seo = new Seo(
             // 2026-11-25: people search in English too ("online Bengali magazine"); the page had no English words.
             title: self::TITLE,
-            description: 'হাতপাখা: ২০১২ থেকে বাংলা কবিতা, গল্প, প্রবন্ধ ও ভ্রমণকথার অনলাইন সাহিত্য পত্রিকা। লেখা পাঠান বিনামূল্যে। Hatpakha, an online Bengali literary magazine.',
+            description: 'হাতপাখা: ২০১২ থেকে বাংলা অনলাইন সাহিত্য পত্রিকা। কবিতা, গল্প পড়ুন, লেখা পাঠান, শব্দ-খেলা খেলুন, ছোটদের বাংলা শেখান। An online Bengali literary magazine.',
             jsonLd: [JsonLd::organization(), JsonLd::website(), JsonLd::periodical()],
         );
 

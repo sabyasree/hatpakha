@@ -13,11 +13,12 @@
         <p class="mt-3 font-serif text-xl leading-relaxed">আপনি লেখা পাঠালে হাতপাখা কী করে, আর কী করে না: সাতটি কথা, সোজা ভাষায়।</p>
 
         <ol class="mt-6 grid gap-3">
-            @foreach ($points as $i => [$head, $text])
+            @foreach ($points as $i => [$head, $text, $ask])
                 <li class="flex gap-4 rounded-2xl border-2 border-navy bg-white p-4 md:p-5">
                     <span aria-hidden="true" class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-navy font-display text-xl font-extrabold text-white">{{ Bn::num((string) ($i + 1)) }}</span>
                     <div class="min-w-0">
-                        <h2 class="font-display text-2xl font-extrabold leading-snug">{{ $head }}</h2>
+                        <p class="text-base font-bold text-red-dark">{{ $head }}</p>
+                        <h2 class="font-display text-2xl font-extrabold leading-snug">{{ $ask }}</h2>
                         <p class="mt-1 font-serif text-lg leading-relaxed">{{ $text }}</p>
                         @if ($i === 0 && $replyLine)<p class="mt-2 rounded-xl bg-sky-tint px-3 py-2 font-bold text-sky-night" data-reply-time>{{ $replyLine }}।</p>@endif
                     </div>

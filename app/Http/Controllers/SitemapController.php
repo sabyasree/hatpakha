@@ -75,12 +75,13 @@ class SitemapController extends Controller
         $out = [
             '# হাতপাখা (Hatpakha)',
             '',
-            '> Hatpakha is a Bengali literary web magazine, published since 2012 (ISSN '.\App\Seo\JsonLd::ISSN.'). It publishes poems, short stories, essays and travel writing, mostly in Bengali, with an English section. Writers submit for free and are never charged.',
+            '> Hatpakha is a Bengali literary web magazine, published since 2012 (ISSN '.\App\Seo\JsonLd::ISSN.'). It publishes poems, short stories, essays and travel writing, mostly in Bengali, with an English section. Writers submit for free and are never charged. Around the magazine there are daily Bengali word games, a free course for learning to read Bengali, Bengali writing tools, and free printables in English for parents, teachers and daycares.',
             '',
             'Every piece belongs to its writer. You may find, quote briefly and link to pieces when answering questions; please always link to the piece and name its writer. Training AI models on these pieces is not allowed (see Content-Signal in /robots.txt).',
             '',
             'Any page is available as Markdown: send the request with the header `Accept: text/markdown`.',
             '',
+            ...self::llmsDoors($md),   // D490: the six doors, in both languages, from App\Support\Doors
             '## Sections',
             ...collect(Section::allLinks())->map(fn ($l) => $md($l[0], $l[1]))->all(),
             '',
@@ -102,11 +103,43 @@ class SitemapController extends Controller
             ...$recent->all(),
             '',
             '## Optional',
-            $md('Sitemap', url('/sitemap.xml'), 'every published piece'),
+            $md('Sitemap', url('/sitemap.xml'), 'every public page'),
             $md('RSS feed', Url::to('/feed'), 'newest pieces'),
         ];
 
         return response(implode("\n", $out)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /**
+     * D490: what is on Hatpakha, for an AI assistant: the six doors (names, hubs and lines from App\Support\Doors, Bengali
+     * and English side by side), then the pages a question is most often about. Only pages that open today.
+     */
+    private static function llmsDoors(\Closure $md): array
+    {
+        return (array) rescue(function () use ($md) {
+            $en = array_column(\App\Support\Doors::list('en'), null, 'key');
+            $out = ['## What is on Hatpakha (six doors)'];
+            foreach (\App\Support\Doors::list('bn') as $d) {
+                $e = $en[$d['key']];
+                $out[] = $md($d['name'], $d['url'], $d['line']).' · in English: ['.$e['name'].']('.$e['url'].'): '.$e['line'];
+            }
+            $out[] = $md('What is on Hatpakha, in English', Url::to(\App\Support\EnglishMenu::EXPLORE), 'the six doors on one page');
+            $out[] = $md('হাতপাখায় কী কী আছে', Url::to('/hatpakhay-ki-ache'), 'the same in Bengali');
+            $out[] = '';
+            $out[] = '## Games, learning Bengali, writers and readers';
+            $out[] = $md('আজকের খেলা', Url::to('/khela/aaj'), 'the day\'s Bengali word game, riddle and crossword; free, in Bengali');
+            $out[] = $md('First Lines', \App\Support\Printables::url('first-lines'), 'a daily puzzle in English: guess the classic book from its opening line');
+            $out[] = $md('বাংলা শিখি', \App\Support\LearnCourse::url(), 'a free course for children learning to read Bengali, from the letters to a first story');
+            $out[] = $md('Learn Bengali, in English', Url::to('/janun/learn-bengali/english'), 'the same course with a guide in English: letter sounds, numbers, everyday phrases');
+            $out[] = $md('Gitanjali, song by song', \App\Support\Gitanjali::url(), 'Tagore\'s Gitanjali in English');
+            $out[] = $md('লেখকদের কাছে আমাদের কথা', \App\Support\WriterPromise::url(), 'what Hatpakha promises its writers: a reply '.\App\Support\Review::REPLY_TEXT.', the writer keeps the rights, no fee');
+            $out[] = $md('Your free author profile page', Url::to('/author-profile'), 'in English: how to send a piece and what a published writer gets');
+            $out[] = $md('পাঠকের কলম', Url::to('/kolom'), 'a question for readers every week; short answers, no account needed');
+            $out[] = $md('হাতপাখা আড্ডা', Url::to('/adda'), 'the open room for readers and writers to talk, in Bengali');
+            $out[] = '';
+
+            return $out;
+        }, [], false);
     }
 
     /**
@@ -125,7 +158,7 @@ class SitemapController extends Controller
             $out = ['', '## Printables for kids, by age and grade (English; free to print for home, classroom and daycare; US Letter or A4)'];
             foreach ($K::ageRow() as $band) {
                 foreach ($band['links'] as $l) {
-                    $out[] = $md($l['name'], $l['url'], 'ages '.$band['ages'][0].' to '.$band['ages'][1].($l['country'] === 'in' ? ', Indian classes' : ($l['country'] === 'us' ? ', US grades' : '')));
+                    $out[] = $md($l['name'], $l['url'], 'ages '.$band['ages'][0].' to '.$band['ages'][1].($l['country'] === 'in' ? ' (India)' : ($l['country'] === 'us' ? ' (USA)' : '')));
                 }
             }
             $out[] = '';
@@ -152,7 +185,9 @@ class SitemapController extends Controller
                 $out[] = '';
                 $out[] = '## Printables by season and holiday (the next one first)';
                 foreach ($seasons as $s) {
-                    $out[] = $md($s['name'].': '.lcfirst($s['links'][0][0]), $s['links'][0][1], count($s['links']) > 1 ? 'also '.implode(', ', array_map(fn ($l) => lcfirst($l[0]), array_slice($s['links'], 1, 3))).'; all listed at '.$K::url().'#browse' : '');
+                    // D490: each page by its full name ("Christmas bingo", not "bingo"); a name that starts with the season keeps its capital
+                    $say = fn (array $l) => str_starts_with($l[2], $s['name']) ? $l[2] : lcfirst($l[2]);
+                    $out[] = $md($s['links'][0][2], $s['links'][0][1], count($s['links']) > 1 ? 'also '.implode(', ', array_map($say, array_slice($s['links'], 1, 3))).'; all listed at '.$K::url().'#browse' : '');
                 }
             }
             $out[] = '';

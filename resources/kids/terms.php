@@ -12,7 +12,7 @@ return [
     'lead' => 'The worksheets, coloring pages, charts and classroom forms on Hatpakha are free to print. This page says in plain words who makes them, what you may do with them, where the advertising is and how the optional e-mail list works.',
     'who' => [
         'Hatpakha is an online Bengali literary magazine, published since 2012 (ISSN 2321-3035). Beside the magazine we make free printables in English for parents, teachers, daycares and preschools, in the USA, India and anywhere else.',
-        'The worksheets, charts, puzzles and forms are drawn by our own code, in your browser, each time you open a page. That is why a maths sheet can give new numbers every time, and why a name or a list you type appears on the sheet without being sent to us.',
+        'The worksheets, charts, puzzles and forms are drawn by our own code, in your browser, each time you open a page. That is why a math sheet can give new numbers every time, and why a name or a list you type appears on the sheet without being sent to us.',
         'The coloring pictures are line art made for Hatpakha, with no cartoon, film, game or toy characters. Where a picture was drawn with the help of an AI image model and then checked by a person, its page says so.',
     ],
     'may' => [

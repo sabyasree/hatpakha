@@ -1,5 +1,5 @@
 {{-- Part D: ONE box where a piece ends, in place of three (App\Support\PieceEnd::box): "আজ হাতপাখায়" (today's piece,
-     today's games), part B's links into the other doors ("এ নিয়ে আরও", "আপনিও লিখুন") and one quiet line for a home with
+     today's games), part B's links into the other doors ("হাতপাখায় আরও", "আপনিও লিখুন") and one quiet line for a home with
      children. A children's piece gets only that line (D101). Never on paper. Needs $pe (null: nothing is drawn). --}}
 @if ($pe && ! $pe['today'] && ! $pe['groups'] && $pe['kids'])
     <p class="mt-8 text-lg print:hidden" data-kids-line data-md-skip>{{ $pe['kids']['lead'] }} <a href="{{ $pe['kids']['url'] }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">{{ $pe['kids']['link'] }} →</a></p>

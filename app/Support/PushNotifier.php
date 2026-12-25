@@ -34,7 +34,7 @@ final class PushNotifier
         if ($post->serial_id && $post->serial) {
             $users = DB::table('serial_follows')->where('serial_id', $post->serial_id)->pluck('user_id');
             $send(self::subscribers($users, 'serial:'.$post->serial_id),
-                ['title' => $post->serial->title.': নতুন পর্ব', 'body' => trim($post->episodeLabel().' · '.$post->title, ' ·'), 'url' => $link, 'tag' => 'serial-'.$post->serial_id, 'kind' => 'serial'] + self::extras($post));
+                ['title' => $post->serial->title.': নতুন পর্ব', 'body' => Bn::trim($post->episodeLabel().' · '.$post->title, ' ·'), 'url' => $link, 'tag' => 'serial-'.$post->serial_id, 'kind' => 'serial'] + self::extras($post));
         }
         foreach ($post->authors->where('is_desk', false) as $author) {
             $users = DB::table('follows')->where('author_id', $author->id)->pluck('user_id');

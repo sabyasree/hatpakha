@@ -147,7 +147,7 @@ class DoorsMenu
             'write' => Cache::remember('doors.live.write', 600, fn () => rescue(function () {
                 $p = \App\Models\ReaderPrompt::current();
 
-                return $p && $p->isOpen() ? ['kicker' => 'এ সপ্তাহের প্রশ্ন · পাঠকের কলম', 'title' => (string) $p->title, 'sub' => 'এক মিনিটে লিখুন, সাইন ইন ছাড়াই', 'path' => Url::path($p->url()), 'lang' => 'bn'] : false;
+                return $p && $p->isOpen() ? ['kicker' => 'এ সপ্তাহের প্রশ্ন · পাঠকের কলম', 'title' => (string) $p->title, 'sub' => 'এক মিনিটে লিখুন, সাইন ইন ছাড়াই', 'path' => '/kolom/', 'lang' => 'bn'] : false;
             }, false, false)),
             // today's games: the day and the number of today's word game
             'play' => rescue(function () {
@@ -160,7 +160,7 @@ class DoorsMenu
             'learn' => rescue(function () {
                 $line = \App\Http\Controllers\BanglaCalendarController::todayLine();
 
-                return ['kicker' => 'আজ', 'title' => trim((string) preg_replace('/^আজ\s*/u', '', (string) $line[0])), 'sub' => trim(ltrim((string) ($line[1] ?? ''), '· ')), 'path' => Url::path(BanglaDate::url()), 'lang' => 'bn'];
+                return ['kicker' => 'আজ', 'title' => trim((string) preg_replace('/^আজ\s*/u', '', (string) $line[0])), 'sub' => trim(Bn::ltrim((string) ($line[1] ?? ''), '· ')), 'path' => Url::path(BanglaDate::url()), 'lang' => 'bn'];
             }, false, false),
             // what is in season among the children's printables (the pages are in English)
             'kids' => rescue(function () {
@@ -190,8 +190,8 @@ class DoorsMenu
         $links = [
             'read' => [$live['english'] ? $l('Poems, stories and essays', EnglishMenu::englishHome()) : null, $l('Tagore\'s Gitanjali, song by song', Gitanjali::url()),
                 $l('Classic poems and stories', Printables::url('classic-poems-and-stories')), $l('The Bengali magazine', '/', 'en')],
-            'write' => [$l('How to send your writing', '/submissions'), $l('A writer\'s own page', '/author-profile'), $l('Send a piece (the form is in Bengali)', '/submit')],
-            'play' => [$l('First Lines: a daily book puzzle', Printables::link('first-lines')), $l('Bengali word games', '/khela/aaj')],
+            'write' => [$l('Writing for Hatpakha: how it works', '/author-profile'), $l('Send a piece (the form is in Bengali)', '/submit'), $l('The rules for sending writing (page in Bengali)', '/submissions')],
+            'play' => [$l('First Lines: a daily book puzzle', Printables::link('first-lines')), $l('Bengali word games (in Bengali)', '/khela/aaj')],
             'learn' => [$l('Learn Bengali: lessons', '/janun/learn-bengali/english'), $l('Bengali numbers 1 to 100', '/janun/learn-bengali/numbers'), $l('Everyday Bengali phrases', '/janun/learn-bengali/phrases'),
                 $l('Your name in Bengali', '/your-name-in-bengali'), $live['festivals'] ? $l('Festivals of Bengal: dates and times', '/festivals') : null, $live['babyNames'] ? $l('Bengali baby names', NameEnglish::url()) : null],
             'make' => [$l('All free printables', Printables::url()), $l('Bingo cards', Printables::link('bingo-card-generator')), $l('Printable calendar', Printables::link('printable-calendar')),

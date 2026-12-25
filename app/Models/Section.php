@@ -29,7 +29,7 @@ class Section extends Model
         'translated' => ['অনুবাদ সাহিত্য: বাংলায় অনুবাদ', 'হাতপাখার অনুবাদ: নানা ভাষার কবিতা, গল্প আর প্রবন্ধ, বাংলায়। পড়ুন, আর নিজের অনুবাদ পাঠান বিনামূল্যে।'],
         'anugolpo' => ['বাংলা অণুগল্প (Anugolpo): এক মিনিটের গল্প', null],
         // keyword research, 2026-11-30 (D346): the words people type, beside the section's own name
-        'chhotoder' => ['ছোটদের গল্প ও ছড়া (Bengali Stories for Kids)', null],
+        'chhotoder' => ['ছোটদের গল্প ও ছড়া (Bengali Stories for Kids)', 'ছোটদের বাংলা গল্প ও ছড়া, শুনে শুনে পড়ার জন্য; সঙ্গে বাংলা শিখি, বর্ণমালা লেখার পাতা আর রং করার ছবি। Bengali stories and rhymes for kids, with audio.'],
         'rohosyomoy' => ['রহস্যময় বাংলা: লোককথা ও কিংবদন্তি', null],
         'heritage' => ['ঐতিহ্য ও উৎসব: বাংলার মেলা, পার্বণ ও মন্দির', null],
         'kitchen' => ['রান্নাঘরের গল্প: বাংলা রান্না ও স্মৃতি', null],
@@ -57,7 +57,14 @@ class Section extends Model
 
     public function searchDescription(): string
     {
-        return $this->about ?: (self::SEARCH[$this->slug][1] ?? "হাতপাখার {$this->name_bn} — সব লেখা।");
+        $written = self::SEARCH[$this->slug][1] ?? null;
+        // D490: the children's section's own text is an introduction with an English line in brackets; cut to a
+        // description's length it ended inside the bracket. Its description is the one written for search.
+        if ($written !== null && $this->slug === self::KIDS) {
+            return $written;
+        }
+
+        return $this->about ?: ($written ?? "হাতপাখার {$this->name_bn} — সব লেখা।");
     }
 
     /**

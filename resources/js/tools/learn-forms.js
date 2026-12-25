@@ -162,7 +162,7 @@ function incident(st, ctx) {
     const build = () => {
         const { p, body, room } = formPage(ctx, 'portrait', { title: 'Incident Report', org: clean(st.org),
             meta: [[field("Child's name", '', 2), field('Age', '', 0.6), field('Room / class', clean(st.room, 30), 1)], [field('Date of incident', '', 1), field('Time', '', 0.7), field('Where it happened', '', 1.6)]] });
-        const kindList = [...(kinds.length ? kinds : ['Fall', 'Bump or bruise', 'Cut or scrape', 'Bite', 'Illness', 'Behaviour']), 'Other: ____________'];
+        const kindList = [...(kinds.length ? kinds : ['Fall', 'Bump or bruise', 'Cut or scrape', 'Bite', 'Illness', 'Behavior']), 'Other: ____________'];
         const careList = [...(care.length ? care : ['Comforted', 'Cleaned with soap and water', 'Ice or cold pack', 'Bandage', 'Rest']), 'Other: ____________'];
         const told = ['Phone call', 'Message', 'In person at pickup'];
         const rowsFor = (n) => Math.ceil(n / 4) * 8;

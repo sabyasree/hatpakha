@@ -220,7 +220,7 @@ final class KidsDoor
      * The seasons with the links that open today, starting from the one that comes next after $day (on its own day
      * a season has passed: it goes to the end), so the row is in the order a teacher plans. A season with fewer than two links is left out.
      *
-     * @return list<array{name: string, links: list<array{0: string, 1: string}>}>
+     * @return list<array{name: string, links: list<array{0: string, 1: string, 2: string}>}>
      */
     public static function seasons(\DateTimeInterface $day): array
     {
@@ -231,7 +231,9 @@ final class KidsDoor
             foreach ($links as [$label, $path]) {
                 [$bare, $at] = [...explode('#', $path, 2), null];
                 if (EnglishMenu::live($bare)) {
-                    $open[] = [$label, Url::to($bare).($at !== null ? '#'.$at : '')];
+                    // D490: the third value is the link's full name, with the season in it where the short one is the
+                    // same under every season ("Christmas bingo"): the words of the link itself, for search and a screen reader
+                    $open[] = [$label, Url::to($bare).($at !== null ? '#'.$at : ''), in_array($label, ['Activity pack', 'Bingo', 'I spy'], true) ? $name.' '.($label === 'I spy' ? $label : lcfirst($label)) : $label];
                 }
             }
             if (count($open) < 2) {

@@ -9,8 +9,8 @@ use App\Models\Section;
 
 /**
  * D487: the small boxes that lead from one door into the others (partials/cross-links): under a Bengali piece
- * ("এ নিয়ে আরও", "আপনিও লিখুন"), on a Bengali tool ("সঙ্গে দেখুন"), on a game ("এবার") and on the English printable,
- * coloring and children's pages ("More for …"). Rules: only pages that exist today (each link is checked here, and a
+ * ("হাতপাখায় আরও", "আপনিও লিখুন"), on a Bengali tool ("সঙ্গে দেখুন"), on a game ("এবার") and on the English printable,
+ * coloring and children's pages ("More for you on Hatpakha", "Also on Hatpakha"). Rules: only pages that exist today (each link is checked here, and a
  * box with fewer than two links is not shown), three or four links, nothing the page already links in its own text,
  * and the door's name beside each link, taken from App\Support\Doors.
  *
@@ -107,7 +107,7 @@ final class CrossLinks
         $write[] = self::link('লেখা পাঠানোর নিয়ম', Doors::list()[1]['url'], 'write');
 
         return array_values(array_filter([
-            self::box('more', 'এ নিয়ে আরও', array_slice(array_values(array_filter($more)), 0, 3)),
+            self::box('more', 'হাতপাখায় আরও', array_slice(array_values(array_filter($more)), 0, 3)),
             self::box('write', 'আপনিও লিখুন', $write, 'bn', 1),
         ]));
     }
@@ -134,51 +134,76 @@ final class CrossLinks
         ])]));
     }
 
-    /** The Bengali page that is the twin of an English printable, where one exists: slug prefix => [label, url]. */
+    /**
+     * The Bengali page that is the twin of an English printable, where one exists. D490: the link's words are English
+     * and its tag says the page is in Bengali, so a reader of the English page knows what it opens before the tap.
+     */
     private static function bengaliTwin(string $kind, ?string $slug): ?array
     {
         $slug = (string) $slug;
         $twin = match (true) {
             $kind === 'printable' && (str_starts_with($slug, 'printable-calendar') || str_contains($slug, '-calendar') || str_starts_with($slug, 'federal-holidays'))
-                => isset(Tools::LIST['bangla-calendar-pdf']) ? ['বাংলা ক্যালেন্ডার ছাপুন', Tools::url('bangla-calendar-pdf')] : null,
+                => isset(Tools::LIST['bangla-calendar-pdf']) ? ['Bengali calendar to print', Tools::url('bangla-calendar-pdf')] : null,
             $kind === 'printable' && $slug === 'name-tracing-worksheet'
-                => isset(Tools::LIST['bangla-handwriting-sheet']) ? ['বাংলা হাতের লেখার পাতা', Tools::url('bangla-handwriting-sheet')] : null,
-            in_array($kind, ['kids', 'coloring', 'pack'], true)
-                => rescue(fn () => ['বাংলা বর্ণমালা লেখার পাতা', TracingSheets::url(TracingSheets::BENGALI_BN)], null, false),
+                => isset(Tools::LIST['bangla-handwriting-sheet']) ? ['Bengali handwriting sheet', Tools::url('bangla-handwriting-sheet')] : null,
             default => null,
         };
 
-        return $twin ? ['label' => $twin[0], 'url' => $twin[1], 'door' => 'বাংলায়', 'lang' => 'bn'] : null;
+        return $twin ? ['label' => $twin[0], 'url' => $twin[1], 'door' => self::IN_BENGALI, 'lang' => null, 'hreflang' => 'bn'] : null;
     }
+
+    /** The tag beside a link that leads from an English page to a page written in Bengali. */
+    public const IN_BENGALI = 'Page in Bengali';
 
     /**
      * On an English page: $kind is 'printable' (a maker, a calendar, a bingo page), 'coloring' (a category or a
      * picture; $slug is the category), 'pack' or 'kids'. A page of a festival's occasion (Occasions::FESTIVALS) leads
-     * to the festival's date page; every page to learning Bengali, the daily book puzzle and the English writing.
+     * to the festival's date page.
+     *
+     * D490 (reviews): a children's page ('kids', 'coloring', 'pack') has the box only when it is about a Bengali
+     * festival (Durga Puja, Diwali, Holi), under "Also on Hatpakha", with pages in English only: the festival's dates,
+     * the Bengali alphabet sheets, the lessons. No book puzzle for grown-ups under a children's heading, and no row a
+     * teacher cannot read. Other English pages keep "More for you on Hatpakha": learning Bengali, the daily book
+     * puzzle, the English writing, and the Bengali twin, named in English and tagged "Page in Bengali".
      *
      * @return list<array>
      */
     public static function forEnglish(string $kind, ?string $slug = null): array
     {
         $occasionKind = match (true) { $kind === 'coloring' => 'coloring', $kind === 'pack' => 'pack', $kind === 'printable' && str_ends_with((string) $slug, '-bingo') => 'bingo', default => null };
-        $festival = $occasionKind && $slug ? Occasions::festivalFor($occasionKind, $slug) : null;
+        $occasion = $occasionKind && $slug ? Occasions::find($occasionKind, $slug) : null;
+        $festival = $occasion !== null && isset(Occasions::FESTIVALS[$occasion]) ? Occasions::festivalPage(Occasions::FESTIVALS[$occasion]) : null;
         $links = [];
         if ($festival) {
             $links[] = self::link($festival['en_name'].' '.$festival['year'].': date and puja times', $festival['en'], 'learn', 'en');
         }
-        $links[] = self::link('Learn the Bengali script, in English', Url::to('/janun/learn-bengali/english'), 'learn', 'en');
+        $learn = self::link('Learn the Bengali script, in English', Url::to('/janun/learn-bengali/english'), 'learn', 'en');
+
+        if (in_array($kind, ['kids', 'coloring', 'pack'], true)) {
+            if ($occasion === null || ! isset(Occasions::FESTIVALS[$occasion])) {
+                return [];
+            }
+            if (rescue(fn () => KidsHub::live(TracingSheets::url(TracingSheets::BENGALI_EN)), false, false)) {
+                $links[] = self::link('Bengali alphabet tracing sheets', TracingSheets::url(TracingSheets::BENGALI_EN), 'kids', 'en');
+            }
+            $links[] = $learn;
+
+            return array_values(array_filter([self::box('more-en', 'Also on Hatpakha', $links, 'en')]));
+        }
+
+        $links[] = $learn;
         if ($slug !== 'first-lines' && isset(Printables::LIST['first-lines'])) {
-            $links[] = self::link('First Lines: today\'s book puzzle', Printables::url('first-lines'), 'play', 'en');
+            // on a printable page the Play door goes by the name it has there (KidsDoor::doors): not children's games
+            $links[] = ['label' => 'First Lines: today\'s book puzzle', 'url' => Printables::url('first-lines'), 'door' => KidsDoor::on() ? 'For grown-ups' : self::door('play', 'en'), 'lang' => null];
         }
         if (rescue(fn () => EnglishHome::any(), false, false)) {
             $links[] = self::link('Poems, stories and essays in English', EnglishHome::url(), 'read', 'en');
         }
-        $twin = $festival ? ['label' => $festival['name'].': তিথি ও সময়', 'url' => $festival['bn'], 'door' => 'বাংলায়', 'lang' => 'bn'] : self::bengaliTwin($kind, $slug);
+        $twin = $festival ? ['label' => $festival['en_name'].': tithi and times', 'url' => $festival['bn'], 'door' => self::IN_BENGALI, 'lang' => null, 'hreflang' => 'bn'] : self::bengaliTwin($kind, $slug);
         if ($twin) {
             array_splice($links, 3, count($links), [$twin]);   // four links at most: the Bengali twin takes the last place
         }
-        $title = in_array($kind, ['kids', 'coloring', 'pack'], true) ? 'More for kids and parents' : 'More for you on Hatpakha';
 
-        return array_values(array_filter([self::box('more-en', $title, $links, 'en')]));
+        return array_values(array_filter([self::box('more-en', 'More for you on Hatpakha', $links, 'en')]));
     }
 }

@@ -61,7 +61,7 @@ class ComeBackController extends Controller
             description: 'হাতপাখায় লেখা পাঠালে কত দিনে উত্তর পাবেন, লেখার স্বত্ব কার থাকে, কোনো খরচ আছে কি না, লেখা না নিলে কী হয়: লেখকদের কাছে আমাদের সাতটি কথা।',
             canonical: WriterPromise::url(),
             jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['লেখা পাঠান', Url::to('/submissions')], ['লেখকদের কাছে আমাদের কথা', WriterPromise::url()]]),
-                JsonLd::faq(array_map(fn ($p) => [$p[0], $p[1]], $points))],
+                JsonLd::faq(array_map(fn ($p) => [$p[2], $p[1]], $points))],
         );
 
         return view('promise', ['seo' => $seo, 'points' => $points, 'replyLine' => WriterJourney::replyLine()]);

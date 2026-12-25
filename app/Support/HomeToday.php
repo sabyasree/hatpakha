@@ -31,25 +31,41 @@ final class HomeToday
     }
 
     /**
-     * The piece card: the newest piece that came out today (India's day), a piece of its own before a serial episode;
-     * on a day with nothing new yet, the newest piece, and the card says "নতুন লেখা", never "আজকের".
+     * The piece card. D490 (UX review: "আজকের লেখা" named two pieces): the piece of the day, the same one /aaj/ and the
+     * box under a piece name (Morning::piece: the owner's pick, else the day's rotation). The card says "আজকের লেখা"
+     * only when that piece came out today (India's day); for an older piece it says "আজ পড়ুন". With no piece of the
+     * day: the newest piece that came out today, a piece of its own before a serial episode; on a day with nothing
+     * new yet, the newest piece, and the card says "নতুন লেখা", never "আজকের".
      *
      * @param  Collection<int, Post>  $newest  the newest pieces, newest first
-     * @return array{post: Post, today: bool}|null
+     * @return array{post: Post, today: bool, label: string}|null
      */
     public static function piece(Collection $newest): ?array
     {
+        $start = BanglaCalendarController::today()->shiftTimezone('Asia/Kolkata')->utc();
+        if ($day = rescue(fn () => Morning::piece(), null, false)) {
+            $today = (bool) ($day->published_at && $day->published_at->gte($start));
+
+            return ['post' => $day, 'today' => $today, 'label' => $today ? 'আজকের লেখা' : 'আজ পড়ুন'];
+        }
         if ($newest->isEmpty()) {
             return null;
         }
-        $start = BanglaCalendarController::today()->shiftTimezone('Asia/Kolkata')->utc();
         $ofToday = $newest->filter(fn (Post $p) => $p->published_at && $p->published_at->gte($start))->values();
         $own = fn (Collection $c) => $c->first(fn (Post $p) => ! $p->serial_id) ?? $c->first();
         if ($ofToday->isNotEmpty()) {
-            return ['post' => $own($ofToday), 'today' => true];
+            return ['post' => $own($ofToday), 'today' => true, 'label' => 'আজকের লেখা'];
         }
 
-        return ['post' => $own($newest), 'today' => false];
+        return ['post' => $own($newest), 'today' => false, 'label' => 'নতুন লেখা'];
+    }
+
+    /** "২৮ ডিসেম্বর": a day in India's time, without the year and the hour. */
+    private static function dayOnly(\DateTimeInterface $at): string
+    {
+        $d = \Illuminate\Support\Carbon::instance($at)->setTimezone('Asia/Kolkata');
+
+        return Bn::num((string) $d->day).' '.Bn::MONTHS[$d->month - 1];
     }
 
     /**
@@ -89,8 +105,9 @@ final class HomeToday
         }
         $open = ReaderPrompt::current();
         if ($open && $open->isOpen()) {
+            // D490: on a phone the pill names the day alone (pillShort: the full line was cut there); wider screens keep the hour
             return ['state' => 'open', 'url' => Url::to('/kolom').'#form', 'label' => 'এ সপ্তাহের প্রশ্ন · পাঠকের কলম',
-                'pill' => $open->closes_at ? 'শেষ '.$open->deadlineLabel() : null, 'quote' => $open->title,
+                'pill' => $open->closes_at ? 'শেষ '.$open->deadlineLabel() : null, 'pillShort' => $open->closes_at ? 'শেষ '.self::dayOnly($open->closes_at) : null, 'quote' => $open->title,
                 'title' => ReaderPrompt::KINDS[$open->kind].': এক মিনিটে লিখুন', 'cta' => 'লিখুন'];
         }
         $past = ReaderPrompt::where('status', 'published')->latest('published_at')->first();

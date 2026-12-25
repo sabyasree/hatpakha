@@ -570,7 +570,7 @@ final class TeamJobs
     /** A piece by number or by a few words of its title (newest first). */
     public static function findPost(string $q): ?Post
     {
-        $q = trim($q, " \t\n\"'“”#");
+        $q = \App\Support\Bn::trim($q, " \t\n\"'“”#");
         if ($q === '') {
             return null;
         }

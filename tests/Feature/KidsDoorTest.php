@@ -277,7 +277,7 @@ class KidsDoorTest extends TestCase
             $this->assertSame(1, substr_count($ways, 'data-kd-way="'.$way.'"'), $way);
         }
         $this->assertLessThan(strpos($html, 'data-kd-ways'), strpos($html, 'id="ages"'), 'By age and grade stays first');
-        foreach (['Letters and handwriting', 'Numbers and maths', 'Daycare daily report', 'Daycare sign-in sheet', 'Incident report form', 'All teacher printables', 'Valentine&#039;s Day', '100th day of school', 'Read Across America', 'St. Patrick&#039;s Day', 'Easter'] as $words) {
+        foreach (['Letters and handwriting', 'Numbers and math', 'Daycare daily report', 'Daycare sign-in sheet', 'Incident report form', 'All teacher printables', 'Valentine&#039;s Day', '100th day of school', 'Read Across America', 'St. Patrick&#039;s Day', 'Easter'] as $words) {
             $this->assertStringContainsString($words, $ways, $words);
         }
         // every link opens, and a link to a part of a page finds that part there

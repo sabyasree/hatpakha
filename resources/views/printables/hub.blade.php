@@ -88,7 +88,7 @@
                 @if ($kidsRest->isNotEmpty())
                     <div class="lf-folds">
                         <details class="lf-fold" id="g-kids-all" open data-lf-fold>
-                            <summary><span class="lf-fold-h"><b>More kids printables, by name</b><small>Maths sheets, charts, bingo, forms for teachers</small></span><span class="lf-fold-n">{{ $kidsRest->count() }}</span></summary>
+                            <summary><span class="lf-fold-h"><b>More kids printables, by name</b><small>Math sheets, charts, bingo, forms for teachers</small></span><span class="lf-fold-n">{{ $kidsRest->count() }}</span></summary>
                             <ul class="lf-names">
                                 @foreach ($kidsRest as $c)
                                     <li data-tl-item data-words="{{ $c['words'] }}" @if ($c['age']) data-age="{{ $c['age'] }}" @endif><a href="{{ $c['url'] }}" @if ($c['lang']) lang="{{ $c['lang'] }}" @endif>{{ $c['title'] }}</a></li>

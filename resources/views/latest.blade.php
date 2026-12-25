@@ -9,7 +9,7 @@
     $row = 0;
     $ads = 0;
     $chip = 'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-navy px-4 font-bold';
-    $meta = fn ($p) => trim(($p->authors->first()?->publicName() ?? '').($p->section ? ' · '.$p->section->name_bn : '').' · '.Bn::num((string) $p->reading_minutes).' মিনিট', ' ·');
+    $meta = fn ($p) => \App\Support\Bn::trim(($p->authors->first()?->publicName() ?? '').($p->section ? ' · '.$p->section->name_bn : '').' · '.Bn::num((string) $p->reading_minutes).' মিনিট', ' ·');
 @endphp
 <x-layouts.app :seo="$seo">
     <section class="mx-auto max-w-[860px] px-4 py-8 sm:px-5 sm:py-12" data-latest>

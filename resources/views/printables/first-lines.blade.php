@@ -126,6 +126,8 @@
             </ol>
         @endif
 
+        {{-- D490: the Play door's line names the Bengali word games, so its hub links them, and says what language they are in --}}
+        <p class="tl-prose print:hidden" data-play-also>Read Bengali? <a href="{{ \App\Support\Url::to('/khela/aaj') }}" hreflang="bn">Hatpakha's daily Bengali word games (in Bengali) →</a></p>
         @include('printables.partials.faq')
     </article>
 </x-layouts.app>

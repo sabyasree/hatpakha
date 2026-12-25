@@ -28,14 +28,14 @@
                     <a href="{{ $htSerial ? $htSerial->url() : $htP->url() }}" class="pf-c" data-today-card="piece" data-today-fresh="{{ $htPiece['today'] ? '1' : '0' }}" @if ($htSerial) data-from-start @endif>
                         <span class="pf-art {{ $htP->hasCardImage() ? '' : 'pf-art-title' }}">
                             @if ($htP->hasCardImage())
-                                <picture class="contents">{!! \App\Support\Images::source($htP->featured_image_path, '(max-width: 899px) 50vw, 320px') !!}<img src="{{ asset(ltrim($htP->featured_image_path, '/')) }}" alt="" width="{{ $htP->featured_image_width ?: 600 }}" height="{{ $htP->featured_image_height ?: 400 }}" decoding="async"></picture>
+                                <picture class="contents">{!! \App\Support\Images::source($htP->featured_image_path, '(max-width: 899px) 50vw, 320px') !!}<img src="{{ asset(ltrim($htP->featured_image_path, '/')) }}" alt="" width="{{ $htP->featured_image_width ?: 600 }}" height="{{ $htP->featured_image_height ?: 400 }}" fetchpriority="high" decoding="async"></picture>
                             @else
                                 <x-fan class="absolute -bottom-4 -right-6 w-32 opacity-40" :colors="['#13212C', '#CB1B32']" :hub="null" />
                             @endif
                             @if ($htPiece['today'])<span class="pf-stamp">নতুন</span>@endif
                         </span>
                         <span class="pf-b">
-                            <span class="pf-k">{{ $htPiece['today'] ? 'আজকের লেখা' : 'নতুন লেখা' }}</span>
+                            <span class="pf-k">{{ $htPiece['label'] }}</span>
                             <span class="pf-t">{{ $htSerial ? $htSerial->title : $htP->title }}</span>
                             <span class="pf-s">@if ($htSerial)ধারাবাহিক · প্রথম পর্ব থেকে পড়ুন@else{{ $htP->authors->map(fn ($a) => $a->publicName())->filter()->join(', ') }}@if ($htP->section) · {{ $htP->section->name_bn }}@endif @endif</span>
                             <span class="pf-cta">পড়ুন <span aria-hidden="true">→</span></span>
@@ -58,7 +58,7 @@
                 <a href="{{ $htKolom['url'] }}" class="pf-c" data-today-card="kolom" data-home="kolom" data-kolom="{{ $htKolom['state'] }}">
                     <span class="pf-art pf-art-lined">
                         @if ($htKolom['quote'])<span class="pf-quote">“{{ $htKolom['quote'] }}”</span>@else<span class="pf-quote" aria-hidden="true">পাঠকের কলম</span>@endif
-                        @if ($htKolom['pill'])<span class="pf-pill">{{ $htKolom['pill'] }}</span>@endif
+                        @if ($htKolom['pill'])<span class="pf-pill">@if ($htKolom['pillShort'] ?? null)<span class="max-sm:hidden">{{ $htKolom['pill'] }}</span><span class="sm:hidden">{{ $htKolom['pillShort'] }}</span>@else{{ $htKolom['pill'] }}@endif</span>@endif
                     </span>
                     <span class="pf-b">
                         <span class="pf-k">{{ $htKolom['label'] }}</span>

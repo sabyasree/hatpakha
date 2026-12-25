@@ -31,6 +31,14 @@
                 <span>লেখকদের কাছে আমাদের কথা<span class="block text-sm font-medium text-ink2">উত্তর কবে পাবেন, লেখার স্বত্ব কার, কোনো খরচ আছে কি না</span></span><span aria-hidden="true">→</span></a>
             <a href="{{ \App\Support\Url::to('/lekhar-dak') }}" class="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-navy bg-white px-4 py-2 font-bold hover:bg-peach-light">
                 <span>লেখার ডাক<span class="block text-sm font-medium text-ink2">সামনের সংখ্যা, এ সপ্তাহের পাঠকের কলম, প্রতিযোগিতা আর সম্পাদক যা খুঁজছেন</span></span><span aria-hidden="true">›</span></a>
+            {{-- D490: the door "লিখুন ও আড্ডা" opens this page, so what its line names (পাঠকের কলম, আড্ডা) is linked here too --}}
+            <nav aria-label="লিখুন ও আড্ডা" class="mt-4" data-door-row="write">
+                <ul class="flex flex-wrap gap-2">
+                    @foreach ([['পাঠকের কলম', \App\Support\Url::to('/kolom')], ['হাতপাখা আড্ডা', \App\Support\Url::to('/adda')], ['লেখকদের সম্মান-ফলক', \App\Support\WallOfHonour::url()], ['লেখকের নিজের পাতা', \App\Support\Url::to('/lekhoker-pata')]] as [$wrName, $wrHref])
+                        <li><a href="{{ $wrHref }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach-light">{{ $wrName }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
             {{-- After the rules, the next step (mobile UX review) --}}
             <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a href="{{ \App\Support\Url::to('/submit') }}" class="flex h-14 w-full items-center justify-center rounded-full bg-red text-lg font-bold text-white shadow-[4px_4px_0_#13212C] sm:w-fit sm:px-10">লেখা পাঠান</a>

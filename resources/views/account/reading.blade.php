@@ -153,6 +153,12 @@
             </details>
         </div>
 
+        {{-- D490 (UX review): "আমার বছর" and "আমার সপ্তাহ" were reachable only from the profile and the writer's home --}}
+        <p class="mt-6 flex flex-wrap gap-x-6" data-my-cards>
+            <a href="{{ Url::to('/account/soptaho') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">{{ __('আমার সপ্তাহ') }} →</a>
+            <a href="{{ Url::to('/account/bochhor') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">{{ __('আমার বছর') }} →</a>
+        </p>
+
         @unless (\App\Support\AccountMenu::for($user)['writer'])
             {{-- D166 (owner): for readers, writing is one quiet line --}}
             <p class="mt-8 rounded-2xl border-2 border-dashed border-peach-deep p-4 text-center">{{ __('আপনিও লিখতে পারেন।') }} <a href="{{ Url::to('/submissions') }}" class="font-bold text-sky-night underline">{{ __('কীভাবে লেখা পাঠাবেন →') }}</a></p>

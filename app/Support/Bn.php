@@ -66,4 +66,24 @@ final class Bn
 
         return $words.' বেশি';
     }
+
+    /**
+     * D490: trim by whole letters. PHP's trim/rtrim/ltrim take their list byte by byte, so a list holding "।", "·"
+     * or a dash also strips the last byte of ত, থ, ী, ও or ষ and leaves half a letter (an empty meta description).
+     * Use these whenever the list holds anything outside ASCII.
+     */
+    public static function rtrim(string $s, string $chars): string
+    {
+        return (string) (preg_replace('/['.preg_quote($chars, '/').']+$/Du', '', $s) ?? $s);
+    }
+
+    public static function ltrim(string $s, string $chars): string
+    {
+        return (string) (preg_replace('/^['.preg_quote($chars, '/').']+/u', '', $s) ?? $s);
+    }
+
+    public static function trim(string $s, string $chars): string
+    {
+        return self::ltrim(self::rtrim($s, $chars), $chars);
+    }
 }

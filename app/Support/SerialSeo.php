@@ -92,6 +92,6 @@ final class SerialSeo
             return mb_strlen($logline.' '.$more) <= 155 ? $logline.' '.$more : $logline;
         }
 
-        return trim(($logline !== '' ? rtrim($logline, ' ।.').'। ' : '').'হাতপাখার '.$more);
+        return trim(($logline !== '' ? Bn::rtrim($logline, ' ।.').'। ' : '').'হাতপাখার '.$more);
     }
 }

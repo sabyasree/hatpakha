@@ -149,8 +149,9 @@ class PlatformHomeTest extends TestCase
 
     public function test_today_cards_on_a_day_with_a_new_piece(): void
     {
-        $this->makePost(['slug' => 'ajker', 'title' => 'আজ সকালের কবিতা', 'published_at' => '2026-12-23 03:00:00']);
+        $ajker = $this->makePost(['slug' => 'ajker', 'title' => 'আজ সকালের কবিতা', 'published_at' => '2026-12-23 03:00:00']);
         $this->makePost(['slug' => 'kalker', 'title' => 'কালকের গল্প', 'published_at' => '2026-12-22 03:00:00']);
+        \App\Models\Setting::put('home.pick', json_encode(['post_id' => $ajker->id]));   // D490: the card shows the piece of the day
         ReaderPrompt::create(['slug' => 'bondhu', 'kind' => 'letter', 'title' => 'ছোটবেলার বন্ধুকে', 'ask' => 'চিঠি', 'max_chars' => 600, 'status' => 'open',
             'opens_at' => '2026-12-21 03:00:00', 'closes_at' => '2026-12-25 15:30:00']);
         $html = $this->home();
@@ -180,7 +181,7 @@ class PlatformHomeTest extends TestCase
         $today = $this->part($html, '/<section class="pf" id="aaj".*?<\/section>/s');
         $piece = $this->part($today, '/<a [^>]*data-today-card="piece".*?<\/a>/s');
         $this->assertStringContainsString('data-today-fresh="0"', $piece);
-        $this->assertStringContainsString('নতুন লেখা', $piece);
+        $this->assertMatchesRegularExpression('~<span class="pf-k">(নতুন লেখা|আজ পড়ুন)</span>~u', $piece);
         $this->assertStringNotContainsString('আজকের লেখা', $piece, 'a piece from last week is not called today\'s');
         $this->assertStringContainsString('গত সপ্তাহের কবিতা', $piece);
         $this->assertSame(4, substr_count($today, 'data-today-card="'));
@@ -261,7 +262,7 @@ class PlatformHomeTest extends TestCase
         preg_match_all('/<section data-cross-links="[\w-]+".*?<\/section>/s', $one[0][0], $m);
         $boxes = $m[0];
         $this->assertCount(2, $boxes);
-        $this->assertStringContainsString('>এ নিয়ে আরও</h2>', $boxes[0]);
+        $this->assertStringContainsString('>হাতপাখায় আরও</h2>', $boxes[0]);
         $this->assertStringContainsString('>আপনিও লিখুন</h2>', $boxes[1]);
         $this->assertStringContainsString('ছোটবেলার বন্ধুকে', $boxes[1], 'this week\'s question');
         $this->assertStringContainsString('href="'.url('/submissions').'/"', $boxes[1]);
@@ -281,7 +282,7 @@ class PlatformHomeTest extends TestCase
         // and nothing of it on paper
         $print = $this->get('/print/shiter-kobita/')->assertOk()->getContent();
         $this->assertStringNotContainsString('data-cross-links', $print);
-        $this->assertStringNotContainsString('এ নিয়ে আরও', $print);
+        $this->assertStringNotContainsString('হাতপাখায় আরও', $print);
         $css = file_get_contents(resource_path('css/platform.css'));
         $this->assertMatchesRegularExpression('/@media print \{[^}]*\.xl\b[^}]*display: none/', $css);
     }
@@ -307,14 +308,16 @@ class PlatformHomeTest extends TestCase
 
     public function test_english_printable_pages_get_more_for_you(): void
     {
-        foreach (['/christmas-bingo/' => 'More for you on Hatpakha', '/printable-calendar-2027/' => 'More for you on Hatpakha', '/kids/' => 'More for kids and parents'] as $path => $title) {
+        foreach (['/christmas-bingo/' => 'More for you on Hatpakha', '/printable-calendar-2027/' => 'More for you on Hatpakha'] as $path => $title) {
             $html = $this->get($path)->assertOk()->getContent();
             $boxes = $this->boxes($html);
             $this->assertCount(1, $boxes, $path);
             $this->assertStringContainsString('>'.$title.'</h2>', $boxes[0], $path);
             $this->assertStringContainsString('lang="en"', $boxes[0]);
             $this->assertStringContainsString('href="'.url('/janun/learn-bengali/english').'/"', $boxes[0], $path.': Learn Bengali');
-            $this->assertStringContainsString('href="'.url('/first-lines').'/"', $boxes[0], $path.': First Lines');
+            if ($path === '/christmas-bingo/') {   // the calendar's fourth place goes to its Bengali twin
+                $this->assertStringContainsString('href="'.url('/first-lines').'/"', $boxes[0], $path.': First Lines');
+            }
             $links = $this->hrefs($boxes[0]);
             $this->assertGreaterThanOrEqual(2, count($links));
             $this->assertLessThanOrEqual(4, count($links));
@@ -322,7 +325,9 @@ class PlatformHomeTest extends TestCase
         }
         // the Bengali twin where there is one: the calendar page names the Bengali calendar to print
         $calendar = $this->boxes($this->get('/printable-calendar-2027/')->getContent())[0];
-        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/bangla-calendar-pdf').'/', '~').'"\s+lang="bn"~', $calendar);
+        // D490: named in English, tagged "Page in Bengali"
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/bangla-calendar-pdf').'/', '~').'"\s+hreflang="bn"\s*><b>Bengali calendar to print</b><span class="xl-door">Page in Bengali</span>~', $calendar);
+        $this->assertSame([], $this->boxes($this->get('/kids/')->assertOk()->getContent()), 'the kids hub has no box: nothing there is about the page');
     }
 
     public function test_a_festival_occasion_leads_to_its_date_page_only_once_that_page_exists(): void

@@ -72,7 +72,7 @@ final class BanglaCalendarDesk
         if (! preg_match('/শুরু\s+\S+বার\s+([০-৯0-9]{1,2})\s+(\S+)/u', $text, $m)) {
             return null;
         }
-        $mo = collect(self::BN_MONTHS)->first(fn ($n, $name) => \Normalizer::normalize($name, \Normalizer::FORM_C) === rtrim($m[2], ',।'));
+        $mo = collect(self::BN_MONTHS)->first(fn ($n, $name) => \Normalizer::normalize($name, \Normalizer::FORM_C) === \App\Support\Bn::rtrim($m[2], ',।'));
         if (! $mo) {
             return null;
         }

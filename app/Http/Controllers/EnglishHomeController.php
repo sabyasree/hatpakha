@@ -71,7 +71,7 @@ class EnglishHomeController extends Controller
         'classics' => 'Well-known poems and short stories, with summaries and notes.',
         'learn' => 'How the Bengali script works, explained in English.',
         'name' => 'See your name written in the Bengali script.',
-        'tools' => 'Bengali typing, date and number tools, with the words in English.',
+        'tools' => 'Bengali typing, date and number tools, each with a guide in English.',
         'printables' => 'Calendars, bingo cards and more to print.',
         'kids' => 'Tracing sheets, worksheets and charts for children.',
     ];

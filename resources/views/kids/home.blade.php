@@ -99,7 +99,7 @@
                             <p>What is coming next is first. Each link opens a page, or the part of a page, made for that day.</p>
                             <ul class="kd-seasons" aria-labelledby="way-season">
                                 @foreach (array_slice($waySeasons, 0, 5) as $ws)
-                                    <li><b>{{ $ws['name'] }}</b><ul aria-label="{{ $ws['name'] }}">@foreach ($ws['links'] as [$wlName, $wlHref])<li><a href="{{ $wlHref }}">{{ $wlName }}</a></li>@endforeach</ul></li>
+                                    <li><b>{{ $ws['name'] }}</b><ul aria-label="{{ $ws['name'] }}">@foreach ($ws['links'] as [$wlName, $wlHref, $wlFull])<li><a href="{{ $wlHref }}">{{ $wlFull }}</a></li>@endforeach</ul></li>
                                 @endforeach
                             </ul>
                             @if (count($waySeasons) > 5)
@@ -107,7 +107,7 @@
                                     <summary>The rest of the year ({{ count($waySeasons) - 5 }} more)</summary>
                                     <ul class="kd-seasons" aria-label="The rest of the year">
                                         @foreach (array_slice($waySeasons, 5) as $ws)
-                                            <li><b>{{ $ws['name'] }}</b><ul aria-label="{{ $ws['name'] }}">@foreach ($ws['links'] as [$wlName, $wlHref])<li><a href="{{ $wlHref }}">{{ $wlName }}</a></li>@endforeach</ul></li>
+                                            <li><b>{{ $ws['name'] }}</b><ul aria-label="{{ $ws['name'] }}">@foreach ($ws['links'] as [$wlName, $wlHref, $wlFull])<li><a href="{{ $wlHref }}">{{ $wlFull }}</a></li>@endforeach</ul></li>
                                         @endforeach
                                     </ul>
                                 </details>
@@ -161,7 +161,7 @@
             <section class="kd-sec" aria-labelledby="bn-kids">
                 <h2 class="kd-h2" id="bn-kids">Also on Hatpakha, in Bengali</h2>
                 <ul class="tl-chiplinks kd-pages">
-                    @foreach ($bengali as [$bnName, $bnWhat, $bnHref])<li><a href="{{ $bnHref }}"><span lang="bn">{{ $bnName }}</span>: {{ $bnWhat }}</a></li>@endforeach
+                    @foreach ($bengali as [$bnName, $bnWhat, $bnHref])<li><a href="{{ $bnHref }}"><span><span lang="bn">{{ $bnName }}</span>: {{ $bnWhat }}</span></a></li>@endforeach
                 </ul>
             </section>
         @endif

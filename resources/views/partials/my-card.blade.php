@@ -11,4 +11,4 @@
     <p data-my-msg class="mt-2 min-h-6 text-sm font-bold text-sky-night" role="status"></p>
     <p class="mt-1 text-sm text-ink2">{{ __('ছবিটি আপনার ফোনেই তৈরি হয়। আপনি নিজে না পাঠালে কেউ দেখে না।') }}</p>
 </div>
-@once<script src="{{ asset('js/hp-my-card.js') }}?v=1" defer></script>@endonce
+@once<script src="{{ asset('js/hp-my-card.js') }}?v=2" defer></script>@endonce

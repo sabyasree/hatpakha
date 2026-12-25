@@ -87,7 +87,7 @@
 {{-- 4a. Today's riddle, one compact card (D450) --}}
 @include('partials.piece-riddle')
 
-{{-- 4a2. D487 + part D: ONE box: "আজ হাতপাখায়", the links into the other doors ("এ নিয়ে আরও", "আপনিও লিখুন") and one quiet
+{{-- 4a2. D487 + part D: ONE box: "আজ হাতপাখায়", the links into the other doors ("হাতপাখায় আরও", "আপনিও লিখুন") and one quiet
      line for a home with children; the games are not linked again where the riddle card is --}}
 @include('partials.piece-end', ['pe' => rescue(fn () => \App\Support\PieceEnd::box($post, ! $kids && ($post->language ?? 'bn') === 'bn' && filled(rescue(fn () => \App\Support\WordGame::riddle()['words'][0]['clue'] ?? null, null, false))), null, false)])
 

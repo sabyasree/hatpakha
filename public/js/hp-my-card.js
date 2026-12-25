@@ -11,12 +11,32 @@
     const fit = (ctx, text, weight, size, maxW, min) => {
         do { ctx.font = `${weight} ${size}px "Anek Bangla"`; size -= 4; } while (ctx.measureText(text).width > maxW && size > min);
     };
+    // D490: a line never runs over the fan. The room a line has is worked out from the fan's edge at the line's own
+    // height (roomAt); a line still too long at its smallest size is cut at a word and ends in "…".
+    const W = 1080, H = 1080, px = 80, FAN = { r: 380, cx: W + 40, cy: H + 40 }, GAP = 28;
+    const roomAt = (y) => {   // y: the line's baseline; letters hang about 20px under it
+        const dy = FAN.cy - (y + 20);
+        const edge = dy < FAN.r ? FAN.cx - Math.sqrt(FAN.r * FAN.r - dy * dy) : W - px + GAP;
+        return Math.min(W - 2 * px, edge - GAP - px);
+    };
+    const put = (ctx, text, weight, size, min, y) => {
+        const room = roomAt(y);
+        fit(ctx, text, weight, size, room, min);
+        let t = String(text);
+        if (ctx.measureText(t).width > room) {
+            const words = t.split(' ');
+            while (words.length > 1 && ctx.measureText(words.join(' ') + '…').width > room) words.pop();
+            t = words.join(' ') + '…';
+            while ([...t].length > 2 && ctx.measureText(t).width > room) t = [...t].slice(0, -2).join('') + '…';
+        }
+        ctx.fillText(t, px, y);
+    };
     const draw = async () => {
-        const W = 1080, H = 1080, px = 80, ctx = cv.getContext('2d');
+        const ctx = cv.getContext('2d');
         await Promise.all(['800 90px "Anek Bangla"', '700 44px "Anek Bangla"'].map((f) => document.fonts?.load(f, 'বাংলা hatpakha.com')));
         if (!logo.complete) await new Promise((r) => { logo.onload = logo.onerror = r; setTimeout(r, 1500); });
         ctx.fillStyle = '#FFFBF4'; ctx.fillRect(0, 0, W, H);
-        const r = 520, cx = W + 40, cy = H + 40;   // the fan in the corner
+        const { r, cx, cy } = FAN;   // the fan in the corner
         for (let i = 0; i < 26; i++) {
             ctx.beginPath(); ctx.moveTo(cx, cy);
             ctx.arc(cx, cy, r, Math.PI + i * (Math.PI / 2 / 26), Math.PI + (i + 1) * (Math.PI / 2 / 26));
@@ -32,9 +52,9 @@
         ctx.fillStyle = '#CB1B32'; fit(ctx, d.name, 800, 64, W - 2 * px, 40); ctx.fillText(d.name, px, y);
         y += 40;
         ctx.fillStyle = '#13212C';
-        (d.lines || []).slice(0, 5).forEach((l) => { y += 96; fit(ctx, l, 700, 54, W - 2 * px - 200, 34); ctx.fillText(l, px, y); });
-        ctx.fillStyle = '#4D5A63'; ctx.font = '700 38px "Anek Bangla"'; ctx.fillText(d.foot || '', px, H - 140);
-        ctx.fillStyle = '#13212C'; ctx.font = '800 54px "Anek Bangla"'; ctx.fillText('hatpakha.com', px, H - 76);
+        (d.lines || []).slice(0, 5).forEach((l) => { y += 96; put(ctx, l, 700, 54, 34, y); });
+        ctx.fillStyle = '#4D5A63'; put(ctx, d.foot || '', 700, 38, 28, H - 140);
+        ctx.fillStyle = '#13212C'; put(ctx, 'hatpakha.com', 800, 54, 40, H - 76);
     };
     const blob = () => new Promise((res) => cv.toBlob(res, 'image/png'));
     const file = async () => new File([await blob()], (d.file || 'hatpakha') + '.png', { type: 'image/png' });

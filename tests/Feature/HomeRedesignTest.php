@@ -96,12 +96,14 @@ class HomeRedesignTest extends TestCase
 
         $today = substr($html, strpos($html, 'id="today-h"'));
         $today = substr($today, 0, strpos($today, '</section>'));
-        foreach (range(2, 5) as $i) {
-            $this->assertStringContainsString('নতুন গল্প '.$i, $today, 'The four newest pieces after the one on the today card');
+        foreach (range(1, 4) as $i) {
+            $this->assertStringContainsString('নতুন গল্প '.$i, $today, 'The four newest pieces');
         }
-        $this->assertStringNotContainsString('নতুন গল্প 1', $today, 'D487: the newest piece is the first card of "আজ হাতপাখায়", not shown twice');
+        // D490: the first card of "আজ হাতপাখায়" is the piece of the day (here the editor's pick), the one /aaj/ names;
+        // it is not repeated in the list of new pieces
         $card1 = substr($html, strpos($html, 'data-today-card="piece"'), 1500);
-        $this->assertStringContainsString('নতুন গল্প 1', $card1);
+        $this->assertStringContainsString('বৃষ্টির দিন', $card1);
+        $this->assertStringNotContainsString('বৃষ্টির দিন', $today);
         $this->assertStringNotContainsString('বৃষ্টির দিন', $today);
         $this->assertStringContainsString('সকালের মুড়িতে নলেন গুড়', $today, 'The first one with its opening line');
 

@@ -12,7 +12,7 @@ use App\Models\User;
  *   next   the one clear step on: the next episode of a serial, else, for a signed-in reader, the piece they left
  *          unfinished ("যেখানে থেমেছিলেন"). It sits on top of the "পরের লেখা" cards.
  *   box    ONE box in place of three: "আজ হাতপাখায়" (today's piece, today's games), the links into the other doors
- *          (App\Support\CrossLinks: "এ নিয়ে আরও", "আপনিও লিখুন") and one quiet line for a home with children.
+ *          (App\Support\CrossLinks: "হাতপাখায় আরও", "আপনিও লিখুন") and one quiet line for a home with children.
  * Only what exists today is linked; a part with nothing to show is left out, and so is the whole box.
  */
 final class PieceEnd
@@ -24,7 +24,7 @@ final class PieceEnd
         $rows = [];
         if ($nav && ($n = $nav['next'] ?? null)) {
             $rows[] = ['kind' => 'episode', 'label' => $en ? 'Next episode' : 'পরের পর্ব', 'title' => (string) $n->title, 'url' => $n->url(),
-                'note' => $en ? null : trim((string) $post->serial?->title.($n->episode_no ? ' · পর্ব '.Bn::num((string) $n->episode_no) : ''), ' ·')];
+                'note' => $en ? null : Bn::trim((string) $post->serial?->title.($n->episode_no ? ' · পর্ব '.Bn::num((string) $n->episode_no) : ''), ' ·')];
         }
         if ($user && $user->reading_history && ! $post->isKids()) {
             $left = rescue(fn () => ReadingHistory::unfinished($user, 4)->first(fn (Post $p) => $p->id !== $post->id && ($p->language ?? 'bn') === ($post->language ?? 'bn')

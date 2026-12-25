@@ -69,13 +69,13 @@ final class Seo
             $last = end($m[0]);
             $end = mb_strlen(substr($head, 0, $last[1]));
             if ($end > $half) {
-                return rtrim(mb_substr($head, 0, $end), ' ,:;·—–-');
+                return \App\Support\Bn::rtrim(mb_substr($head, 0, $end), ' ,:;·—–-');
             }
         }
         // 3. whole words, without a connective left hanging at the end
-        $out = rtrim($head, ' ,:;·—–-');
+        $out = \App\Support\Bn::rtrim($head, ' ,:;·—–-');
         while (preg_match('/^(.+)\s(?:and|or|the|a|an|of|to|in|on|for|with|by|at|from|no|not|is|are|as|that|your|our|ও|আর|এবং|বা|কিংবা|যে|না|এই|সেই|থেকে|দিয়ে|জন্য)$/iu', $out, $w) && mb_strlen($w[1]) > $half) {
-            $out = rtrim($w[1], ' ,:;·—–-');
+            $out = \App\Support\Bn::rtrim($w[1], ' ,:;·—–-');
         }
 
         return $out;

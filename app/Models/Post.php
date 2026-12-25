@@ -414,7 +414,7 @@ class Post extends Model
         $by = $this->authors->reject(fn ($a) => $a->is_desk)->map(fn ($a) => $a->publicName())->filter()->implode(', ');
         $more = trim(implode(' · ', array_filter([str_contains($d, $this->title) ? $by : '“'.$this->title.'”'.($by ? ', '.$by : ''), $this->section?->name_bn, 'হাতপাখা'])));
 
-        return rtrim(mb_substr(rtrim($d, ' ।.').($d !== '' ? '। ' : '').$more, 0, 155));
+        return rtrim(mb_substr(\App\Support\Bn::rtrim($d, ' ।.').($d !== '' ? '। ' : '').$more, 0, 155));
     }
 
     private function describe(): string
@@ -434,7 +434,7 @@ class Post extends Model
             return '“'.$this->title.'”'.($by ? ', '.$by : '').' · '.($this->section?->name_bn ?? 'লেখা').', হাতপাখা';
         }
 
-        return mb_strlen($text) > 155 ? rtrim(mb_substr($text, 0, 154), " /,।").'…' : $text;
+        return mb_strlen($text) > 155 ? \App\Support\Bn::rtrim(mb_substr($text, 0, 154), ' /,।').'…' : $text;
     }
 
     /** Title for social previews: the piece and its writer, as on the page (D88). */

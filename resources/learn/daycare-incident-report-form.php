@@ -21,7 +21,7 @@ return [
             ['t' => 'text', 'k' => 'room', 'label' => 'Room or class', 'max' => 30],
         ]],
         ['Tick boxes', [
-            ['t' => 'area', 'k' => 'kinds', 'label' => 'Types of incident', 'rows' => 6, 'value' => "Fall\nBump or bruise\nCut or scrape\nBite\nIllness\nBehaviour", 'hint' => 'One per line, up to 10. "Other" is always added.'],
+            ['t' => 'area', 'k' => 'kinds', 'label' => 'Types of incident', 'rows' => 6, 'value' => "Fall\nBump or bruise\nCut or scrape\nBite\nIllness\nBehavior", 'hint' => 'One per line, up to 10. "Other" is always added.'],
             ['t' => 'area', 'k' => 'care', 'label' => 'What staff did', 'rows' => 5, 'value' => "Comforted\nCleaned with soap and water\nIce or cold pack\nBandage\nRest", 'hint' => 'One per line, up to 10. "Other" is always added.'],
         ]],
     ],
@@ -51,7 +51,7 @@ return [
     ],
     'faq' => [
         ['Is this an accident report or an incident report?',
-            'It serves as both. The tick boxes cover injuries such as falls, bumps and bites as well as illness and behaviour, and you can change them to your own list.'],
+            'It serves as both. The tick boxes cover injuries such as falls, bumps and bites as well as illness and behavior, and you can change them to your own list.'],
         ['Can I change the tick boxes?',
             'Yes. Each list is a text box with one item per line. What you type stays in your browser and is not sent anywhere.'],
         ['Can I type the child\'s details before printing?',

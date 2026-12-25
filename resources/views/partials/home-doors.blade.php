@@ -17,7 +17,7 @@
 <section class="dr {{ $drEn ? 'dr-en' : '' }}" id="{{ $drEn ? 'doors' : 'ja-ache' }}" aria-labelledby="{{ $drEn ? 'doors' : 'ja-ache' }}-h" data-home="doors" @if ($drEn) lang="en" @endif>
     <div class="dr-in">
         <h2 class="dr-h" id="{{ $drEn ? 'doors' : 'ja-ache' }}-h">{{ $drEn ? 'What is on Hatpakha' : 'হাতপাখায় যা আছে' }}</h2>
-        <p class="dr-s">{{ $drEn ? 'Read, write, play, learn and print. Reading and publishing are free, since 2012.' : 'পড়া, লেখা, খেলা, শেখা, ছাপা। পড়া ও লেখা প্রকাশ বিনামূল্যে, ২০১২ থেকে।' }}</p>
+        <p class="dr-s">{{ $drEn ? 'Read, write, play, learn Bengali and print. Reading is free, and so is publishing your writing.' : 'পড়া, লেখা, খেলা, শেখা, ছাপা। পড়া ও লেখা প্রকাশ বিনামূল্যে, ২০১২ থেকে।' }}</p>
         <ul class="dr-g">
             @foreach (\App\Support\Doors::list($drEn ? 'en' : 'bn') as $d)
                 <li>

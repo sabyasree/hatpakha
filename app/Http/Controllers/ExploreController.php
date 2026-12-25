@@ -19,7 +19,7 @@ class ExploreController extends Controller
     {
         $url = Url::to(EnglishMenu::EXPLORE);
         $doors = DoorsMenu::english();
-        $description = 'Everything on Hatpakha in one place: poems and stories in English, sending your own writing, daily word puzzles, Bengali lessons, free printables and pages for kids.';
+        $description = 'Everything on Hatpakha on one page: writing in English, how to send your own, a daily book puzzle, Bengali lessons, free printables and pages for kids.';
         $seo = new Seo(
             title: 'What is on Hatpakha: read, write, play, learn Bengali, print',
             description: $description,

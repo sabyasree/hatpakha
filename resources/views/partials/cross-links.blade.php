@@ -8,7 +8,7 @@
             <h2 class="xl-h" id="xl-{{ $xlBox['key'] }}-h">{{ $xlBox['title'] }}</h2>
             <ul class="xl-list">
                 @foreach ($xlBox['links'] as $xlLink)
-                    <li><a href="{{ $xlLink['url'] }}" @if ($xlLink['lang']) lang="{{ $xlLink['lang'] }}" @endif><b>{{ $xlLink['label'] }}</b><span class="xl-door">{{ $xlLink['door'] }}</span></a></li>
+                    <li><a href="{{ $xlLink['url'] }}" @if ($xlLink['lang']) lang="{{ $xlLink['lang'] }}" @endif @if ($xlLink['hreflang'] ?? null) hreflang="{{ $xlLink['hreflang'] }}" @endif><b>{{ $xlLink['label'] }}</b><span class="xl-door">{{ $xlLink['door'] }}</span></a></li>
                 @endforeach
             </ul>
         </div>
