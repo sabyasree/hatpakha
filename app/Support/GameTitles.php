@@ -91,7 +91,8 @@ final class GameTitles
             $title .= ', '.$multi;
         }
         $when = self::label($kind, $period);
-        $url = Url::to('/khela/board').'#hall';
+        // D495: the winner's own page (a card to keep and share); the roll of honour if it cannot be made
+        $url = ArcadeStage::titleUrl($userId, $kind, $period) ?? Url::to('/khela/board').'#hall';
         // D329: a week's title is told on the phone and on the site only; a letter every week would be too many
         if ($kind !== 'week' && filled($user->email) && ! $user->mail_opt_out && $user->hasVerifiedEmail()) {
             $user->notify(new \App\Notifications\TemplateMail('game_title', ['{খেতাব}' => $title, '{সময়}' => $when, '{স্থান}' => self::PLACES[$place], '{পয়েন্ট}' => Bn::num(number_format($points))], $url));
@@ -183,6 +184,8 @@ final class GameTitles
     {
         $rows = DB::table('game_titles')->join('users', 'users.id', '=', 'game_titles.user_id')->orderByDesc('period')->orderBy('place')
             ->where(fn ($query) => $query->whereNull('users.role')->orWhere('users.role', '!=', \App\Enums\Role::Admin->value))   // the admin is never on a board (owner, 2026-11-27)
+            // D495: a winner who later hid their name from the boards, or was kept off by the desk, is not named on the roll either
+            ->where(fn ($query) => $query->whereNull('users.board_hidden')->orWhere('users.board_hidden', false))->whereNull('users.game_blocked_at')->whereNull('users.spam_reason')
             ->get(['game_titles.user_id', 'kind', 'period', 'place', 'points', 'users.name']);
         $names = \App\Models\Author::whereIn('user_id', $rows->pluck('user_id')->unique())->whereNotNull('display_name_bn')->pluck('display_name_bn', 'user_id');
         $list = fn (string $kind) => $rows->where('kind', $kind)->map(fn ($r) => ['period' => $r->period, 'label' => self::label($kind, $r->period), 'place' => (int) $r->place,

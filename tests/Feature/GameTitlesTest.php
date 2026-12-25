@@ -129,7 +129,7 @@ class GameTitlesTest extends TestCase
         \Illuminate\Support\Facades\Notification::assertSentTo($a, \App\Notifications\TemplateMail::class, function ($n) use ($a) {
             $mail = $n->toMail($a);
 
-            return $n->key === 'game_title' && str_contains($mail->subject, 'মাসের সেরা') && str_contains(implode(' ', $mail->introLines), 'ডিসেম্বর ২০২৬') && str_contains((string) $mail->actionUrl, '/khela/board/#hall');
+            return $n->key === 'game_title' && str_contains($mail->subject, 'মাসের সেরা') && str_contains(implode(' ', $mail->introLines), 'ডিসেম্বর ২০২৬') && str_contains((string) $mail->actionUrl, '/khela/bijoyi/t');
         });
         \Illuminate\Support\Facades\Notification::assertSentTo($b, \App\Notifications\TemplateMail::class, fn ($n) => $n->values['{খেতাব}'] === 'মাসের সেরা তিনে' && $n->values['{স্থান}'] === 'দ্বিতীয়');
         \Illuminate\Support\Facades\Notification::assertNotSentTo($quiet, \App\Notifications\TemplateMail::class);

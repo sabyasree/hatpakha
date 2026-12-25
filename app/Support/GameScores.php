@@ -397,7 +397,7 @@ final class GameScores
             }
             $rank += $r['hidden'] ? 0 : 1;
             $count += $r['hidden'] ? 0 : 1;
-            $row = ['rank' => $r['hidden'] ? 0 : $rank, 'user_id' => $r['user_id'], 'name' => $r['name'], 'points' => $r['points'], 'days' => $r['days'], 'months' => $r['months'], 'me' => $r['user_id'] === $me?->id];
+            $row = ['rank' => $r['hidden'] ? 0 : $rank, 'user_id' => $r['user_id'], 'name' => $r['name'], 'points' => $r['points'], 'days' => $r['days'], 'months' => $r['months'], 'seconds' => $r['seconds'], 'me' => $r['user_id'] === $me?->id];
             if ($row['me']) {
                 // only the next step up is told: never who is behind
                 $mine = $row + ['gap' => $above !== null && ! $r['hidden'] && $rank > 1 ? max(1, $above - $r['points'] + 1) : null];

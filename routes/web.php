@@ -68,6 +68,8 @@ Route::post('/khela/score', [\App\Http\Controllers\GameController::class, 'score
 // a winner's own page, and LAST of every /khela/… address: a new game's page. A slug that is not a ready game is 404.
 Route::post('/khela/arcade/start', [\App\Http\Controllers\ArcadeController::class, 'start'])->middleware(['auth', 'throttle:40,1'])->name('arcade.start');
 Route::post('/khela/arcade/score', [\App\Http\Controllers\ArcadeController::class, 'score'])->middleware(['auth', 'throttle:40,1'])->name('arcade.score');
+Route::get('/khela/bijoyi/{token}', [\App\Http\Controllers\ArcadeController::class, 'winner'])->where('token', '[tg][a-z0-9_\-]{1,110}')->name('arcade.winner');   // D495
+Route::post('/khela/bijoyi/{token}/picture', [\App\Http\Controllers\ArcadeController::class, 'winnerPicture'])->where('token', '[tg][a-z0-9_\-]{1,110}')->middleware(['auth', 'throttle:6,1'])->name('arcade.winner.picture');
 Route::get('/khela/{slug}', [\App\Http\Controllers\ArcadeController::class, 'play'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('arcade.play');
 Route::get('/app', [\App\Http\Controllers\AppController::class, 'page'])->name('app');
 // D169: বাংলা / English for the sign-in pages, account and menus. Back to the same page (on-site paths only).

@@ -474,8 +474,8 @@ class GameController extends Controller
         $boards = ['today' => GameScores::board('today', $me), 'sweek' => GameScores::board('sweek', $me), 'month' => GameScores::board('month', $me), 'year' => GameScores::board('year', $me)];
         $ids = array_values(array_unique(array_merge(...array_map(fn ($b) => array_column($b['rows'], 'user_id'), array_values($boards)))));
 
-        return view('game-board', ['newcomers' => GameScores::newcomers($me), 'boards' => $boards, 'me' => $me, 'hall' => GameTitles::hall(), 'marks' => GameTitles::marks(), 'levels' => GameScores::levelNames($ids), 'seo' => new Seo(
-            title: 'খেলার লিডারবোর্ড: মাসের সেরা, বছরের সেরা',
+        return view('game-board', ['stage' => \App\Support\ArcadeStage::games($me), 'newcomers' => GameScores::newcomers($me), 'boards' => $boards, 'me' => $me, 'hall' => GameTitles::hall(), 'marks' => GameTitles::marks(), 'levels' => GameScores::levelNames($ids), 'seo' => new Seo(
+            title: 'সেরাদের মঞ্চ: খেলার লিডারবোর্ড, সপ্তাহ, মাস ও বছরের সেরা',
             description: 'হাতপাখার শব্দ-খেলা, ধাঁধা, শব্দজব্দ আর প্রবাদ পূরণে আজ, এ মাসে আর এ বছরে কারা এগিয়ে; আর আগের মাস ও বছরের সেরাদের নাম।',
             canonical: Url::to('/khela/board'),
             jsonLd: self::ld('লিডারবোর্ড', Url::to('/khela/board'), '', game: false),

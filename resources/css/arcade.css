@@ -196,3 +196,54 @@
 
 /* while a round is on, the site's bottom bar steps aside on a phone (it would sit over the controls) */
 html[data-playing] [data-bottom-nav] { display: none; }
+
+/* ---- D495: সেরাদের মঞ্চ (the stage), sky like the hub ---- */
+.hp-stage-hero { position: relative; overflow: hidden; border: 2px solid var(--color-navy); border-radius: 1.5rem; background: var(--color-sky-light) radial-gradient(rgba(19,33,44,.14) 1.2px, transparent 1.6px) 0 0 / 12px 12px; padding: 1.1rem 1rem 0; text-align: center; color: var(--color-navy); box-shadow: 4px 4px 0 var(--color-navy); }
+.hp-stage-hero::before { content: ''; position: absolute; left: 50%; bottom: -14rem; width: 34rem; height: 34rem; transform: translateX(-50%); border-radius: 999px; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.34) 0 10deg, transparent 10deg 20deg); pointer-events: none; }
+.hp-stage-hero > * { position: relative; }
+.hp-stage-hero h1 span { display: inline-block; transform: rotate(-2deg); border: 3px solid var(--color-navy); border-radius: 1rem; background: var(--color-red); padding: .1rem 1.1rem .25rem; font-family: var(--font-hand, var(--font-display)); font-size: 2.5rem; font-weight: 400; line-height: 1.25; color: #fff; box-shadow: 4px 4px 0 var(--color-navy); }
+.hp-stage-week { margin-top: .8rem; font-weight: 700; line-height: 1.5; }
+.hp-stage-week b { display: inline-block; border: 2px solid var(--color-navy); border-radius: .6rem; background: #fff; padding: 0 .5rem; white-space: nowrap; }
+.hp-stage-note { margin: 0 -1rem; border-top: 2px solid var(--color-navy); background: #fff; padding: .5rem 1rem; font-size: .95rem; font-weight: 700; }
+.hp-stage-none { margin: 1.2rem 0; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; }
+.hp-stage-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: .4rem; margin: 1rem auto 0; max-width: 34rem; min-height: 15.5rem; }
+.hp-stage-podium li { display: flex; min-width: 0; flex-direction: column; align-items: center; }
+.hp-stage-podium .is-1 { order: 2; } .hp-stage-podium .is-2 { order: 1; } .hp-stage-podium .is-3 { order: 3; }
+.hp-stage-name { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+.hp-stage-podium .is-1 .hp-stage-name { border: 2px solid var(--color-navy); border-radius: .8rem; background: #fff; padding: .1rem .6rem; font-family: var(--font-hand, var(--font-display)); font-size: 1.55rem; font-weight: 400; box-shadow: 3px 3px 0 var(--color-navy); }
+.hp-stage-pts { margin: .2rem 0 .35rem; font-size: .9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hp-stage-block { display: flex; width: 100%; height: 3.6rem; align-items: center; justify-content: center; border: 2px solid var(--color-navy); border-bottom: 0; border-radius: .9rem .9rem 0 0; background: #fff; font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; line-height: 1; }
+.hp-stage-podium .is-1 .hp-stage-block { height: 6rem; background: var(--color-peach); font-size: 3.4rem; }
+.hp-stage-podium .is-3 .hp-stage-block { height: 2.8rem; background: var(--color-pink); }
+@media (min-width: 768px) { .hp-stage-hero h1 span { font-size: 3.2rem; } .hp-stage-podium { max-width: 42rem; gap: .8rem; } .hp-stage-name { font-size: 1.25rem; } .hp-stage-podium .is-1 .hp-stage-name { font-size: 2.1rem; } }
+
+.hp-stage-game { margin-top: .8rem; border: 2px solid var(--color-navy); border-radius: 1.3rem; background: var(--color-peach-light); padding: .6rem; }
+.hp-stage-game-h { display: flex; align-items: center; gap: .6rem; }
+.hp-stage-game-h .hp-arc-tile { width: 2.9rem; height: 2.9rem; font-size: 1rem; border-radius: .8rem; }
+.hp-stage-game-h b { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
+.hp-stage-game-h small { font-size: .85rem; font-weight: 700; color: var(--color-ink2); }
+.hp-stage-game .hp-arc-rows { margin-top: .5rem; border-radius: 1rem; }
+.hp-stage-game .hp-arc-rows li { min-height: 44px; }
+.hp-stage-more summary { display: inline-flex; min-height: 44px; cursor: pointer; align-items: center; font-weight: 700; color: var(--color-sky-night); text-decoration: underline; }
+.hp-stage-more .hp-arc-rows li:first-child .hp-arc-rank { background: var(--color-peach-light); color: var(--color-navy); }
+.hp-stage-more .hp-arc-rows li:first-child .hp-arc-who { font-family: inherit; font-size: inherit; font-weight: inherit; }
+.hp-stage-last { margin-top: .45rem; font-size: .95rem; }
+.hp-stage-last a { font-weight: 700; color: var(--color-sky-night); text-decoration: underline; }
+.hp-stage-past { margin-top: .6rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.hp-stage-past li { display: flex; min-width: 0; flex-direction: column; align-items: center; border: 2px solid var(--color-navy); border-radius: 1.1rem; background: var(--color-peach-light); padding: .6rem .3rem; text-align: center; }
+.hp-stage-past b { max-width: 100%; overflow-wrap: anywhere; font-family: var(--font-display); font-weight: 800; line-height: 1.2; }
+.hp-stage-past span { font-size: .9rem; font-weight: 800; }
+.hp-stage-past a { margin-top: .2rem; font-size: .85rem; font-weight: 700; color: var(--color-sky-night); text-decoration: underline; }
+
+/* a winner's card: paper, like a certificate */
+.hp-win-card { margin-top: .5rem; border: 3px solid var(--color-navy); border-radius: .6rem; background: var(--color-paper); padding: .55rem; box-shadow: 6px 6px 0 var(--color-navy); }
+.hp-win-in { position: relative; border: 2px solid var(--color-peach); outline: 1px dashed var(--color-red); outline-offset: -7px; padding: 1.6rem 1rem 1.4rem; text-align: center; }
+.hp-win-fan { display: block; margin: 0 auto; width: 7.5rem; height: 4rem; }
+.hp-win-top { margin-top: .4rem; font-size: .9rem; font-weight: 700; }
+.hp-win-title { font-family: var(--font-hand, var(--font-display)); font-size: 2rem; line-height: 1.3; color: var(--color-red); }
+.hp-win-name { margin: .2rem auto .7rem; max-width: 92%; border-bottom: 2px solid var(--color-navy); padding-bottom: .5rem; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 2.3rem; font-weight: 800; line-height: 1.2; }
+.hp-win-line { font-family: var(--font-serif); line-height: 1.7; }
+.hp-win-logo { display: block; margin: .9rem auto 0; height: 2rem; width: auto; }
+.hp-win-seal { position: absolute; right: .9rem; bottom: .9rem; display: flex; width: 4.4rem; height: 4.4rem; transform: rotate(-12deg); align-items: center; justify-content: center; border: 2px solid var(--color-red); border-radius: 999px; outline: 1px dashed var(--color-red); outline-offset: -5px; font-size: .68rem; font-weight: 800; line-height: 1.25; color: var(--color-red); }
+@media (max-width: 420px) { .hp-win-seal { position: static; margin: .8rem auto 0; } }
+@media (min-width: 640px) { .hp-win-title { font-size: 2.6rem; } .hp-win-name { font-size: 3.2rem; } }

@@ -165,4 +165,53 @@ class ArcadeController extends Controller
             'board' => view('arcade.board-rows', ['board' => $board, 'g' => $g, 'lang' => $lang])->render(),
             'week' => WeeklyQuiz::week($day)]);
     }
+
+    /**
+     * D495: GET /khela/bijoyi/{token}/: a winner's own page: a card like a certificate, to keep and to share. Never
+     * indexed. The address holds a number and a signature, nothing personal; a player who hid their name has no page.
+     */
+    public function winner(Request $request, string $token)
+    {
+        $w = \App\Support\ArcadeStage::winner($token);
+        abort_unless($w, 404);
+        $me = $request->user();
+        $request->attributes->set('hp.no_ads', true);
+
+        return view('arcade.winner', ['w' => $w, 'mine' => $me && $me->id === $w['user_id'], 'url' => \App\Support\ArcadeStage::url($token),
+            'seo' => new Seo(
+                title: $w['name'].': '.$w['title'].' · খেলাঘর',
+                description: $w['name'].' '.$w['when'].' হাতপাখার খেলাঘরে '.$w['line'],
+                canonical: \App\Support\ArcadeStage::url($token),
+                noindex: true,
+                image: \App\Support\ArcadeStage::pictureUrl($token),
+                shareTitle: $w['name'].': হাতপাখার খেলাঘরে '.$w['title'],
+            )]);
+    }
+
+    /**
+     * The winner's card as the page's share picture: drawn in the winner's own browser (our fonts shape Bengali; GD
+     * cannot), sent here once, checked and kept, exactly as a certificate's picture is (CertificateController).
+     * Only the winner themselves may send it; only a real PNG of the card's shape is kept.
+     */
+    public function winnerPicture(Request $request, string $token)
+    {
+        $w = \App\Support\ArcadeStage::winner($token);
+        abort_unless($w, 404);
+        abort_unless($request->user()?->id === $w['user_id'], 403);
+        $data = (string) $request->input('png', '');
+        abort_unless(str_starts_with($data, 'data:image/png;base64,') && strlen($data) < 4_000_000, 422);
+        $bin = base64_decode(substr($data, 22), true);
+        $info = $bin ? @getimagesizefromstring($bin) : false;
+        abort_unless($info && $info[2] === IMAGETYPE_PNG && $info[0] >= 1200 && $info[0] <= 2400 && abs($info[0] / max(1, $info[1]) - 1200 / 630) < 0.03, 422);
+        $src = @imagecreatefromstring($bin);
+        abort_unless($src, 422);
+        $out = imagecreatetruecolor(1200, 630);
+        imagecopyresampled($out, $src, 0, 0, 0, 0, 1200, 630, imagesx($src), imagesy($src));
+        @mkdir(public_path('media/og'), 0755, true);
+        imagejpeg($out, public_path(\App\Support\ArcadeStage::picturePath($token)), 86);
+        imagedestroy($src);
+        imagedestroy($out);
+
+        return response()->json(['ok' => true]);
+    }
 }

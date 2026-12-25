@@ -197,6 +197,19 @@ final class Arcade
     /** @var array<string, array<string, mixed>>|null */
     private static ?array $all = null;
 
+    /**
+     * For tests only: stands in for the games' detail files (fn (string $slug, array $real): array), so a test can see
+     * the pages with every planned game ready, or with a children's game ready. Never set outside a test.
+     */
+    public static ?\Closure $detailUsing = null;
+
+    /** A detail every planned game can be given in a test: ready, with a plain score rule. */
+    public static function fakeDetail(string $slug, array $real = []): array
+    {
+        return $real + ['ready' => true, 'fun' => 4, 'since' => '2026-12-20', 'how' => ['খেলুন।'], 'qa' => [],
+            'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 1000, 'min_secs' => 3, 'per_sec' => 20, 'base' => 100]];
+    }
+
     /** For tests: forget what was read from the files. */
     public static function flush(): void
     {
@@ -212,8 +225,9 @@ final class Arcade
     public static function detail(string $slug): array
     {
         $file = self::detailPath($slug);
+        $real = preg_match('/^[a-z0-9-]+$/', $slug) && is_file($file) ? (array) require $file : [];
 
-        return preg_match('/^[a-z0-9-]+$/', $slug) && is_file($file) ? (array) require $file : [];
+        return self::$detailUsing ? (array) (self::$detailUsing)($slug, $real) : $real;
     }
 
     public static function detailPath(string $slug): string

@@ -89,7 +89,7 @@ final class ArcadeScores
         return null;
     }
 
-    private static function low(array $game): bool
+    public static function low(array $game): bool
     {
         return ($game['score']['dir'] ?? 'high') === 'low';
     }
@@ -183,26 +183,112 @@ final class ArcadeScores
             if ($rows->isEmpty()) {
                 return [];
             }
-            $users = DB::table('users')->whereIn('id', $rows->pluck('user_id'))->get(['id', 'name', 'role', 'board_hidden', 'game_blocked_at', 'spam_reason'])->keyBy('id');
-            $names = \App\Models\Author::whereIn('user_id', $rows->pluck('user_id'))->whereNotNull('display_name_bn')->pluck('display_name_bn', 'user_id');
-            $out = [];
-            foreach ($rows as $r) {
-                $u = $users[$r->user_id] ?? null;
-                if (! $u || $u->spam_reason !== null) {
-                    continue;
-                }
-                // the same people stay off as on the league (GameScores::ranking): hidden by choice, kept off by the desk, the site's admin
-                $out[] = ['user_id' => (int) $r->user_id, 'name' => (string) ($names[$r->user_id] ?? $u->name),
-                    'hidden' => $u->board_hidden || $u->game_blocked_at || $u->role === \App\Enums\Role::Admin->value,
-                    'score' => (int) $r->total, 'level' => $level[$r->user_id] ?? '', 'days' => (int) $r->days, 'secs' => (int) $r->secs, 'at' => (string) $r->at];
+            return self::order($game, self::named($rows->map(fn ($r) => ['user_id' => (int) $r->user_id, 'score' => (int) $r->total, 'level' => $level[$r->user_id] ?? '',
+                'days' => (int) $r->days, 'secs' => (int) $r->secs, 'at' => (string) $r->at])->all()));
+        });
+    }
+
+    /**
+     * Puts the names on a board's rows and leaves out the accounts closed as spam. The same people stay off as on
+     * the league (GameScores::ranking): hidden by choice, kept off by the desk, the site's admin: marked `hidden`.
+     */
+    private static function named(array $rows): array
+    {
+        $ids = array_values(array_unique(array_column($rows, 'user_id')));
+        if (! $ids) {
+            return [];
+        }
+        $users = DB::table('users')->whereIn('id', $ids)->get(['id', 'name', 'role', 'board_hidden', 'game_blocked_at', 'spam_reason'])->keyBy('id');
+        $names = \App\Models\Author::whereIn('user_id', $ids)->whereNotNull('display_name_bn')->pluck('display_name_bn', 'user_id');
+        $out = [];
+        foreach ($rows as $r) {
+            $u = $users[$r['user_id']] ?? null;
+            if (! $u || $u->spam_reason !== null) {
+                continue;
             }
-            usort($out, fn ($a, $b) => match (true) {
-                $game['classic'] => [$b['score'], $a['secs'], $a['at'], $a['user_id']] <=> [$a['score'], $b['secs'], $b['at'], $b['user_id']],
-                // a daily puzzle scored "lower is better": more days first, a week of puzzles beats one fast day
-                $daily && $low => [$b['days'], $a['score'], $a['at'], $a['user_id']] <=> [$a['days'], $b['score'], $b['at'], $b['user_id']],
-                $low => [$a['score'], $a['at'], $a['user_id']] <=> [$b['score'], $b['at'], $b['user_id']],
-                default => [$b['score'], $a['at'], $a['user_id']] <=> [$a['score'], $b['at'], $b['user_id']],
-            });
+            $out[] = $r + ['name' => (string) ($names[$r['user_id']] ?? $u->name), 'hidden' => $u->board_hidden || $u->game_blocked_at || $u->role === \App\Enums\Role::Admin->value];
+        }
+
+        return $out;
+    }
+
+    /** A game's rows, best first. */
+    private static function order(array $game, array $out): array
+    {
+        $low = self::low($game);
+        $daily = $game['classic'] || $game['kind'] === 'daily';
+        usort($out, fn ($a, $b) => match (true) {
+            $game['classic'] => [$b['score'], $a['secs'], $a['at'], $a['user_id']] <=> [$a['score'], $b['secs'], $b['at'], $b['user_id']],
+            // a daily puzzle scored "lower is better": more days first, a week of puzzles beats one fast day
+            $daily && $low => [$b['days'], $a['score'], $a['at'], $a['user_id']] <=> [$a['days'], $b['score'], $b['at'], $b['user_id']],
+            $low => [$a['score'], $a['at'], $a['user_id']] <=> [$b['score'], $b['at'], $b['user_id']],
+            default => [$b['score'], $a['at'], $a['user_id']] <=> [$a['score'], $b['at'], $b['user_id']],
+        });
+
+        return $out;
+    }
+
+    /**
+     * D495 (সেরাদের মঞ্চ): every game's week at once, for the page that shows them all: two reads of the scores (the
+     * older games' and the new ones'), two of the people, whatever the number of games; kept two minutes like every
+     * board. The same rows and the same order as ranking() gives game by game. Games nobody played are left out.
+     *
+     * @return array<string, list<array{user_id:int,name:string,hidden:bool,score:int,level:string,days:int}>>
+     */
+    public static function rankings(?string $week = null): array
+    {
+        $week ??= WeeklyQuiz::week();
+
+        return Cache::remember('hp.arcade.boards.'.$week, $week === WeeklyQuiz::week() ? 120 : 86400, function () use ($week) {
+            $games = array_filter(Arcade::ready(), fn ($g) => Arcade::hasBoard($g));
+            $acc = [];   // slug => user => [total, days, secs, at, best, level]
+            $add = function (string $slug, int $user, int $n, string $day, int $secs, string $at, string $level = '', string $how = 'sum') use (&$acc) {
+                $a = $acc[$slug][$user] ?? ['total' => null, 'days' => [], 'secs' => 0, 'at' => '9999', 'level' => ''];
+                $better = $a['total'] === null || ($how === 'min' ? $n < $a['total'] : $n > $a['total']);
+                if ($how === 'sum') {
+                    $a['total'] = (int) $a['total'] + $n;
+                } elseif ($better) {
+                    $a['total'] = $n;
+                    $a['level'] = $level;
+                }
+                $a['days'][$day] = true;
+                $a['secs'] += $secs;
+                $a['at'] = min($a['at'], $at);
+                $acc[$slug][$user] = $a;
+            };
+            $slugOf = [];
+            foreach (Arcade::CLASSIC_KEYS as $slug => $keys) {
+                if (isset($games[$slug])) {
+                    $slugOf += array_fill_keys($keys, $slug);
+                }
+            }
+            if ($slugOf) {
+                foreach (DB::table('game_scores')->whereIn('game', array_keys($slugOf))->whereBetween('day', [$week, Carbon::parse($week)->addDays(6)->toDateString()])
+                    ->get(['user_id', 'game', 'day', 'points', 'seconds', 'created_at']) as $r) {
+                    $add($slugOf[$r->game], (int) $r->user_id, (int) $r->points, substr((string) $r->day, 0, 10), (int) $r->seconds, (string) $r->created_at);
+                }
+            }
+            foreach (DB::table('arcade_scores')->where('week', $week)->get(['user_id', 'slug', 'level', 'day', 'rank_score', 'seconds', 'updated_at']) as $r) {
+                $g = $games[$r->slug] ?? null;
+                if ($g && ! $g['classic']) {
+                    $multi = count(Arcade::levels($g)) > 1;
+                    $add($r->slug, (int) $r->user_id, (int) $r->rank_score, substr((string) $r->day, 0, 10), (int) $r->seconds, (string) $r->updated_at,
+                        $multi ? (string) $r->level : '', $g['kind'] === 'daily' ? 'sum' : (self::low($g) ? 'min' : 'max'));
+                }
+            }
+            $flat = [];
+            foreach ($acc as $slug => $users) {
+                foreach ($users as $user => $a) {
+                    $flat[] = ['slug' => $slug, 'user_id' => $user, 'score' => (int) $a['total'], 'level' => $a['level'], 'days' => count($a['days']), 'secs' => $a['secs'], 'at' => $a['at']];
+                }
+            }
+            $out = [];
+            foreach (self::named($flat) as $r) {
+                $out[$r['slug']][] = array_diff_key($r, ['slug' => 1]);
+            }
+            foreach ($out as $slug => $rows) {
+                $out[$slug] = self::order($games[$slug], $rows);
+            }
 
             return $out;
         });
@@ -213,13 +299,13 @@ final class ArcadeScores
      *
      * @return array{rows: list<array{rank:int,user_id:int,name:string,score:int,level:string,me:bool}>, mine: ?array, count:int}
      */
-    public static function board(array $game, ?User $me = null, ?string $week = null, int $top = self::TOP): array
+    public static function board(array $game, ?User $me = null, ?string $week = null, int $top = self::TOP, ?array $ranking = null): array
     {
         $rows = [];
         $mine = null;
         $rank = 0;
         $above = null;
-        foreach (self::ranking($game, $week) as $r) {
+        foreach ($ranking ?? self::ranking($game, $week) as $r) {
             $isMe = $r['user_id'] === $me?->id;
             $row = ['rank' => 0, 'user_id' => $r['user_id'], 'name' => $r['name'], 'score' => $r['score'], 'level' => $r['level'], 'me' => $isMe];
             if ($r['hidden']) {
@@ -247,8 +333,9 @@ final class ArcadeScores
     public static function champions(?string $week = null): array
     {
         $out = [];
+        $all = self::rankings($week);
         foreach (Arcade::ready() as $g) {
-            $first = Arcade::hasBoard($g) ? (self::board($g, null, $week, 1)['rows'][0] ?? null) : null;
+            $first = isset($all[$g['slug']]) ? (self::board($g, null, $week, 1, $all[$g['slug']])['rows'][0] ?? null) : null;
             if ($first) {
                 $out[] = ['game' => $g, 'name' => $first['name'], 'score' => $first['score'], 'user_id' => $first['user_id']];
             }
