@@ -38,14 +38,20 @@
     <x-author-card :author="$a" compact />
 @endforeach
 
-{{-- 3. More to read, right after the card (A5): cards in one line (owner: "cards, in one line, horizontal scroll") --}}
-@if ($related->isNotEmpty())
+{{-- 3. More to read, right after the card (A5): cards in one line (owner: "cards, in one line, horizontal scroll").
+     Part D: on top of the cards, the one clear step on (the next episode; for a signed-in reader, where they stopped). --}}
+@php
+    $peNext = rescue(fn () => \App\Support\PieceEnd::next($post, $me, $nav ?? null), [], false);
+@endphp
+@if ($related->isNotEmpty() || $peNext)
     <section class="mt-10" aria-labelledby="next-h">
         <div class="flex items-baseline justify-between gap-3">
             <h2 id="next-h" class="font-display text-3xl font-extrabold">{{ __('পরের লেখা') }}</h2>
             @if ($related->count() > 2)<span class="text-sm font-bold text-ink2 sm:hidden" aria-hidden="true">{{ __('পাশে সরান →') }}</span>@endif
         </div>
+        @include('partials.piece-next')
         {{-- computers: three cards side by side (2026-12); phones keep the line that scrolls sideways --}}
+        @if ($related->isNotEmpty())
         <ul class="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0" tabindex="0" aria-label="{{ __('পরের লেখা') }}">
             @foreach ($related as $r)
                 <li class="w-[44%] flex-none snap-start sm:w-[calc(25%-.6rem)] md:w-auto {{ $loop->index >= 3 ? 'md:hidden' : '' }}">
@@ -64,6 +70,7 @@
                 </li>
             @endforeach
         </ul>
+        @endif
     </section>
 @endif
 
@@ -80,8 +87,9 @@
 {{-- 4a. Today's riddle, one compact card (D450) --}}
 @include('partials.piece-riddle')
 
-{{-- 4a2. D487: a few links into the other doors ("এ নিয়ে আরও", "আপনিও লিখুন"); the games are not linked again where the riddle card is --}}
-@include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forPiece($post, ! $kids && ($post->language ?? 'bn') === 'bn' && filled(rescue(fn () => \App\Support\WordGame::riddle()['words'][0]['clue'] ?? null, null, false)))])
+{{-- 4a2. D487 + part D: ONE box: "আজ হাতপাখায়", the links into the other doors ("এ নিয়ে আরও", "আপনিও লিখুন") and one quiet
+     line for a home with children; the games are not linked again where the riddle card is --}}
+@include('partials.piece-end', ['pe' => rescue(fn () => \App\Support\PieceEnd::box($post, ! $kids && ($post->language ?? 'bn') === 'bn' && filled(rescue(fn () => \App\Support\WordGame::riddle()['words'][0]['clue'] ?? null, null, false))), null, false)])
 
 {{-- 4b. The first ad (owner, 2026-12-02, D371: never between "পড়ে কেমন লাগল?" and the next piece to read): after the writer,
      "পরের লেখা" and the topic pages, before the comments; a rule and clear space above it. A children's piece keeps its one ad here. --}}

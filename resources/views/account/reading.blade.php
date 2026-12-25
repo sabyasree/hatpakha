@@ -15,6 +15,7 @@
 @endphp
 <x-layouts.app :seo="$seo">
     <x-account-shell tab="reading" :user="$user" :author="$author" :counts="$counts" :two-factor-on="$twoFactorOn" :cert-count="$certCount">
+        @include('partials.since-last', ['class' => 'mb-6'])
         {{-- D237: the reading habit, said kindly; never a scolding when a day is missed --}}
         @if ($readStreak && $readStreak['best'] > 0)
             <div class="mb-6 flex items-center gap-4 rounded-2xl border-2 border-navy bg-peach-light p-4" role="status">

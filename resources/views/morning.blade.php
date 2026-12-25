@@ -21,6 +21,8 @@
             @if ($festival)<p class="mt-1 text-ink2">সামনে: <a href="{{ $festival[2] }}" class="font-bold text-ink underline underline-offset-4">{{ $festival[0] }}</a>, {{ Cal::short($festival[1]) }}</p>@endif
         </header>
 
+        @include('partials.since-last')
+
         @if ($piece)
             <section aria-labelledby="aaj-lekha" class="mt-6" data-morning="piece">
                 <h2 id="aaj-lekha" class="{{ $h2 }}">আজকের লেখা</h2>

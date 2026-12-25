@@ -216,6 +216,10 @@
                 @endforeach
                 @if ($posts->count() >= 3)<x-ad-slot spot="list" :height="250" />@endif   {{-- D361 (B3): from 3 pieces (was 6); fewer is a thin page, no ad --}}
                 <div class="mt-8">{{ $posts->links('pagination.hatpakha') }}</div>
+                {{-- Part D: a writer of children's pieces: one quiet line to the children's door --}}
+                @if (($kidsHub = \App\Support\PieceEnd::kidsHub()) && $posts->getCollection()->contains(fn ($p) => $p->isKids()))
+                    <p class="mt-6 text-lg" data-kids-line>ছোটদের জন্য আরও: <a href="{{ $kidsHub }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">ছড়া, বাংলা শেখা আর ছাপার পাতা →</a></p>
+                @endif
             </div>
         </section>
 

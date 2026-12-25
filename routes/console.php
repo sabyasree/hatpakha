@@ -165,3 +165,9 @@ Schedule::call(fn () => \App\Support\Akshorjal::learn())->name('akshorjal learns
 Schedule::call(function () { \App\Support\GameCommunity::screen(); \App\Support\GameCommunity::screenRiddles(); })->name('game talk and riddles screened')->hourlyAt(12)->withoutOverlapping(30);
 // D464: copies of guest pages kept for a database outage are removed after a week
 Schedule::call(fn () => \App\Http\Middleware\StaleCopy::prune())->name('old page copies removed')->dailyAt('04:40')->timezone('Asia/Kolkata');
+
+// Part D: the notes behind the owner's switches in /desk → নিজে থেকে চলা কাজ (Handover::NOTES), all OFF until switched on.
+// While a switch is off its job is not even started (->when), and the job itself checks again before it sends.
+Schedule::call(fn () => \App\Support\ComeBack::hourly())->name('come-back notes (reads, welcome)')->hourlyAt(15)->when(fn () => \App\Support\ComeBack::anyOn())->withoutOverlapping(30);
+Schedule::call(fn () => \App\Support\ComeBack::followers())->name('come-back notes (new followers)')->weeklyOn(0, '10:10')->timezone('Asia/Kolkata')->when(fn () => \App\Support\Handover::sends('followers'))->withoutOverlapping(30);
+Schedule::call(fn () => \App\Support\Visits::prune())->name('old visit days')->dailyAt('03:50')->timezone('Asia/Kolkata');

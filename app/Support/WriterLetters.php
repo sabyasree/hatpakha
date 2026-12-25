@@ -29,6 +29,8 @@ final class WriterLetters
         'piece_live' => 'লেখা প্রকাশিত', 'submission_received' => 'লেখা পাওয়া গেছে', 'submission_again' => 'বাছাই হওয়া লেখা আবার পাওয়া গেছে', 'new_comments' => 'লেখায় মন্তব্য', 'comment_reply' => 'মন্তব্যের উত্তর', 'adda_reply' => 'আড্ডায় উত্তর',
         'kolom_picked' => 'পাঠকের কলমে বাছাই', 'game_title' => 'খেলার খেতাব', 'new_from_writer' => 'অনুসরণকারীকে: নতুন লেখা', 'new_episode' => 'অনুসরণকারীকে: নতুন পর্ব',
         'relaunch' => 'ফিরে আসার চিঠি', 'desk_letter' => 'ডেস্ক থেকে চিঠি',
+        // Part D: the notes behind the owner's switches (Handover::NOTES)
+        'reads_mark' => 'পাঠক-সংখ্যার খবর', 'new_followers' => 'নতুন অনুসরণকারীর খবর', 'welcome_1' => 'স্বাগত চিঠি ১', 'welcome_2' => 'স্বাগত চিঠি ২', 'welcome_3' => 'স্বাগত চিঠি ৩',
     ];
 
     public static function mark(MailMessage $mail, string $kind, ?Post $post = null): MailMessage

@@ -78,9 +78,9 @@ class DoorsMenu
                 ['English', [$live['english'] ? $l('English writing', EnglishMenu::englishHome(), 'en') : null, $l('Gitanjali, song by song', Gitanjali::url(), 'en')]],
             ],
             'write' => [
-                ['লেখা পাঠান', [$l('লেখা পাঠান', '/submit'), $l('লেখা পাঠানোর নিয়ম', '/submissions'), $l('লেখার ডাক', '/lekhar-dak'), $l('গল্প-কবিতা লিখুন', '/golpo-kobita-likhun')]],
+                ['লেখা পাঠান', [$l('লেখা পাঠান', '/submit'), $l('লেখা পাঠানোর নিয়ম', '/submissions'), $l('লেখার ডাক', '/lekhar-dak'), $l('গল্প-কবিতা লিখুন', '/golpo-kobita-likhun'), $l('লেখকদের কাছে আমাদের কথা', WriterPromise::PATH)]],
                 ['সবাই মিলে', [$l('পাঠকের কলম', '/kolom'), $l('হাতপাখা আড্ডা', '/adda'), $l('আড্ডার নিয়ম', '/adda/niyom'), $l('পরিবারের হাতপাখা', '/poribar')]],
-                ['লেখকের জন্য', [$l('লেখকের নিজের পাতা', '/lekhoker-pata'), $l('বাংলা টাইপিং', '/bangla-typing'), $l('লেখকেরা', '/lekhok')]],
+                ['লেখকের জন্য', [$l('লেখকের নিজের পাতা', '/lekhoker-pata'), $l('বাংলা টাইপিং', '/bangla-typing'), $l('লেখকেরা', '/lekhok'), $l('লেখকদের সম্মান-ফলক', WallOfHonour::PATH)]],
             ],
             'play' => [
                 ['আজ', [$l('আজকের খেলা', '/khela/aaj'), $l('শব্দ-খেলা', '/khela'), $l('ধাঁধা', '/khela/dhadha'), $l('শব্দজব্দ', WordGame::crosswordUrl('medium')), $l('পত্রিকা-কুইজ', '/khela/quiz')]],

@@ -27,6 +27,8 @@
                 <p class="font-bold">উত্তর {{ \App\Support\Review::REPLY_TEXT }}</p>
                 @if ($replyLine = \App\Support\WriterJourney::replyLine())<p class="mt-1" data-reply-time>{{ $replyLine }}।</p>@endif
             </div>
+            <a href="{{ \App\Support\WriterPromise::url() }}" class="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-navy bg-white px-4 py-2 font-bold hover:bg-peach-light" data-promise-link>
+                <span>লেখকদের কাছে আমাদের কথা<span class="block text-sm font-medium text-ink2">উত্তর কবে পাবেন, লেখার স্বত্ব কার, কোনো খরচ আছে কি না</span></span><span aria-hidden="true">→</span></a>
             <a href="{{ \App\Support\Url::to('/lekhar-dak') }}" class="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-navy bg-white px-4 py-2 font-bold hover:bg-peach-light">
                 <span>লেখার ডাক<span class="block text-sm font-medium text-ink2">সামনের সংখ্যা, এ সপ্তাহের পাঠকের কলম, প্রতিযোগিতা আর সম্পাদক যা খুঁজছেন</span></span><span aria-hidden="true">›</span></a>
             {{-- After the rules, the next step (mobile UX review) --}}

@@ -255,7 +255,11 @@ class PlatformHomeTest extends TestCase
         $post = $this->makePost(['slug' => 'shiter-kobita', 'title' => 'শীতের কবিতা']);
         cache()->flush();
         $html = $this->get($post->url())->assertOk()->getContent();
-        $boxes = $this->boxes($html);
+        // Part D: ONE box under a piece ("আজ হাতপাখায়" and the links into the other doors), not two or three
+        $this->assertSame([], $this->boxes($html), 'no separate cross-link boxes under a piece any more');
+        $this->assertSame(1, preg_match_all('/<aside class="xl xl-piece print:hidden" data-piece-end.*?<\/aside>/s', $html, $one));
+        preg_match_all('/<section data-cross-links="[\w-]+".*?<\/section>/s', $one[0][0], $m);
+        $boxes = $m[0];
         $this->assertCount(2, $boxes);
         $this->assertStringContainsString('>এ নিয়ে আরও</h2>', $boxes[0]);
         $this->assertStringContainsString('>আপনিও লিখুন</h2>', $boxes[1]);
@@ -266,8 +270,9 @@ class PlatformHomeTest extends TestCase
             $this->assertLessThanOrEqual(4, count($links));
             $this->assertSame(count($links), substr_count($box, '<a '), 'no link twice in a box');
             $this->assertAllOpen($links, $html, 'a piece');
-            $this->assertStringContainsString('print:hidden', $box);
         }
+        $all = $this->hrefs($one[0][0]);
+        $this->assertSame(count($all), count(array_unique($all)), 'no link twice in the whole box');
 
         // a children's piece stays short (D101): no boxes
         $kids = $this->makePost(['slug' => 'chhora', 'title' => 'ছড়া', 'section_id' => Section::where('slug', Section::KIDS)->value('id')]);

@@ -11,6 +11,8 @@
         <h1 class="font-display text-5xl font-extrabold md:text-6xl" style="font-stretch: 80%">লেখকেরা</h1>
         <p class="mt-2 font-serif text-lg text-ink2">২০১২ থেকে হাতপাখায় লিখেছেন {{ Bn::num((string) $count) }} জন। নামের প্রথম অক্ষর ছুঁয়ে বা নাম লিখে খুঁজুন।</p>
 
+        <p class="mt-2"><a href="{{ \App\Support\WallOfHonour::url() }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4" data-wall-link>লেখকদের সম্মান-ফলক →</a></p>
+
         <form action="{{ Url::to('/lekhok') }}" method="get" role="search" class="mt-5 flex w-full gap-2 md:w-[30rem]">
             <label for="writer-q" class="sr-only">লেখকের নাম</label>
             <input id="writer-q" type="search" name="q" value="{{ $q }}" maxlength="60" placeholder="লেখকের নাম লিখুন" class="h-12 min-w-0 flex-1 rounded-full border-2 border-navy bg-white px-5 text-lg">
