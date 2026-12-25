@@ -22,7 +22,7 @@ class ArcadeShellTest extends TestCase
         '#FFFBF4', '#4D5A63', '#E8DCCB', '#DDF1FA', '#FFFFFF', '#000000'];
 
     /** The game files that still paint a colour outside the logo palette (their owners' list). It may only get shorter. */
-    private const OFF_PALETTE = ['belun-phatao', 'dhaker-taal', 'it-sajao', 'laphao', 'okkhor-brishti', 'saper-khabar', 'thik-somoye'];
+    private const OFF_PALETTE = [];   // the seven reflex games that painted #0c161e were put right in the rework: no game is off the palette now
 
     protected function setUp(): void
     {

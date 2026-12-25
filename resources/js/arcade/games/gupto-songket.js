@@ -148,7 +148,7 @@ const play = (stage, ctx, rule, rnd) => {
     pal.forEach((_, i) => { map[i + 1] = () => place(i); map['০১২৩৪৫৬৭৮৯'[i + 1]] = () => place(i); });
     ctx.keys(map);
     draw();
-    return {};
+    return { redraw: draw };   // the digits switch: the tries left and the counts beside each try are written again
 };
 
 hpArcade.mount('gupto-songket', {

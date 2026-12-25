@@ -308,9 +308,20 @@ class ArcadeWordBTest extends TestCase
         }
         $this->assertNull($bs['parts'](explode(' ', 'শিক্ষক বললেন কাল সবাই খাতা আনবে')), 'two clauses: left out');
         // pairs that belong together are one part, so a line that pulls them apart is not counted as right
-        foreach ($bs['read'] as $packed) {
-            $words = explode(' ', str_replace('|', ' ', $packed));
-            $this->assertSame($packed, $bs['parts']($words), 'a sentence of the list, its parts written out');
+        $this->assertCount(92, $o::OVERRIDES, 'the sentences read by hand live in the class, not in the game\'s file');
+        $this->assertArrayNotHasKey('read', $bs);
+        $listed = [];
+        foreach ($this->content('sentences-bn') as $rows) {
+            foreach ($rows as [, $words]) {
+                $listed[implode(' ', $words)] = true;
+            }
+        }
+        foreach ($o::OVERRIDES as $key => $packed) {
+            $this->assertArrayHasKey($key, $listed, 'a sentence read by hand that is not in the list: '.$key);
+            $this->assertSame($packed, $bs['parts'](explode(' ', $key)));
+            if ($packed !== null) {
+                $this->assertSame($key, str_replace('|', ' ', $packed), 'the parts are the sentence\'s own words in their own order');
+            }
         }
         $sparrow = array_map(fn ($c) => explode(' ', $c), explode('|', $bs['parts'](explode(' ', 'চড়ুই পাখি ঘরে বাসা বাঁধে'))));
         $this->assertTrue($o::accepts($sparrow, explode(' ', 'ঘরে চড়ুই পাখি বাসা বাঁধে')));

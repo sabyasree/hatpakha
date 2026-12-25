@@ -36,6 +36,8 @@ const KIT_CSS = `
 .dv-pop { animation: hp-arc-pop .28s ease-out; }
 .dv-shake { animation: hp-arc-shake .25s; }
 @media (max-width: 359px) { .dv-chip { gap: .25rem; padding: .25rem .3rem; } .dv-chip b { font-size: .8rem; } .dv-chip small { font-size: .72rem; } .dv-chip em { font-size: 1.1rem; } .dv-pc { width: 1.15rem; height: 1.15rem; } .dv-opts .hp-arc-k, .dv-foot .hp-arc-k { padding: 0 .55rem; font-size: .88rem; } }
+/* 360 wide: the three buttons under the board stay on one row, so the last one is not pushed under the screen's edge */
+@media (max-width: 380px) { .dv-foot { gap: .4rem; flex-wrap: nowrap; } .dv-foot .hp-arc-row { gap: .3rem; flex-wrap: nowrap; } .dv-foot .hp-arc-k { padding: 0 .45rem; font-size: .9rem; white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { .dv * { animation: none !important; transition: none !important; } }
 `;
 const versus = (stage, ctx, o) => {

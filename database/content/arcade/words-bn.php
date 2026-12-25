@@ -9,11 +9,14 @@
  *   sohoj   2-3 letters, no conjunct (যুক্তাক্ষর), everyday words
  *   majhari 4 letters, or 3 letters with a conjunct, everyday words
  *   kothin  4-6 letters from the harder, more literary lists (well known, less everyday)
- * Counts: sohoj 989, majhari 626, kothin 641.
+ * Counts: sohoj 989, majhari 620, kothin 641.
  * Source: all but the rows marked 'new' come from lists already checked in this repo: word-game(-2).php ('word-game'),
  * word-game-hard(-2).php ('word-game-hard'), the noun part of akshorjal-words.php ('akshorjal'), learn-course.php
  * ('learn-course') and one-word.php answers ('one-word'). Left out on purpose: place and personal names, verb forms,
  * and the second spelling where akshorjal lists two (the West Bengal form is kept). 'new' rows were added by hand.
+ * After the play-test seven proper names that had come in with the older lists (a peak, a river, a town, a fort, the
+ * caves, Indra's elephant, a book) and one inflected form were taken out here, at the source.
+ * Two plain compounds (নীলাকাশ, সমুদ্রতট) were added to the hard list, so the word search still rests a word 180 days.
  * Generated once from those lists; edit this file by hand from now on. ArcadeContentTest checks every row.
  */
 return [
@@ -1141,11 +1144,6 @@ return [
         ['মহাদেশ', 4, 'word-game'],
         ['মানচিত্র', 4, 'word-game'],
         ['পলিমাটি', 4, 'word-game'],
-        ['এভারেস্ট', 4, 'word-game'],
-        ['ভাগীরথী', 4, 'word-game'],
-        ['নবদ্বীপ', 4, 'word-game'],
-        ['লালকেল্লা', 4, 'word-game'],
-        ['অজন্তা', 3, 'word-game'],
         ['কুঁড়েঘর', 4, 'word-game'],
         ['গোলাঘর', 4, 'word-game'],
         ['বীজতলা', 4, 'word-game'],
@@ -1588,7 +1586,6 @@ return [
         ['অনুষ্ঠান', 4, 'akshorjal'],
         ['সন্ধেবেলা', 4, 'akshorjal'],
         ['ছোটকাকা', 4, 'new'],
-        ['গল্পের', 3, 'new'],
         ['ক্যামেরা', 3, 'new'],
         ['পরিচয়', 4, 'akshorjal'],
         ['উপকার', 4, 'akshorjal'],
@@ -1849,7 +1846,6 @@ return [
         ['লোককথা', 4, 'word-game-hard'],
         ['উপকথা', 4, 'word-game-hard'],
         ['নীতিকথা', 4, 'word-game-hard'],
-        ['আরব্যরজনী', 6, 'word-game-hard'],
         ['গোলকধাঁধা', 5, 'word-game-hard'],
         ['মায়াজাল', 4, 'word-game-hard'],
         ['ইন্দ্রজাল', 4, 'word-game-hard'],
@@ -1965,7 +1961,6 @@ return [
         ['মধুকর', 4, 'word-game-hard'],
         ['শুকসারি', 4, 'word-game-hard'],
         ['কলতান', 4, 'word-game-hard'],
-        ['ঐরাবত', 4, 'word-game-hard'],
         ['বিষধর', 4, 'word-game-hard'],
         ['শারদীয়', 4, 'word-game-hard'],
         ['ঋতুরাজ', 4, 'word-game-hard'],
@@ -2278,5 +2273,7 @@ return [
         ['ক্ষতিকর', 4, 'one-word'],
         ['স্বাস্থ্যকর', 4, 'one-word'],
         ['মনোহর', 4, 'one-word'],
+        ['নীলাকাশ', 4, 'new'],
+        ['সমুদ্রতট', 5, 'new'],
     ],
 ];

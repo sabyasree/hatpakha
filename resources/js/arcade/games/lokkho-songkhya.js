@@ -116,6 +116,8 @@ hpArcade.mount('lokkho-songkhya', {
             draw();
             ctx.finish({
                 score, won: exact, quality: score / 100, detail: { steps: lines.length, gap },
+                // the proof the shell asks for before its sheet may say "খুব কাছে": how far, and how near counts
+                miss: exact ? 0 : gap, close: 10,
                 // stars: on target 1; within one step of the shortest way 2; by the shortest way 3
                 stars: exact ? (lines.length <= puzzle.steps ? 3 : lines.length <= puzzle.steps + 1 ? 2 : 1) : 0,
                 // "so close" only when it was: within ten of the target

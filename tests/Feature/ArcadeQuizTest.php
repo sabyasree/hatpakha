@@ -38,6 +38,7 @@ class ArcadeQuizTest extends TestCase
             $g = Arcade::find($slug);
             $this->assertNotNull($g, $slug);
             $this->assertNull($this->detail($slug)['fun'] ?? null, 'the play-tester sets the mark (in the registry, Arcade::FUN), not the author');
+            $this->assertSame(Arcade::FUN[$slug], $g['fun'], $slug.': the page carries the play-tester\'s mark from the registry, whatever it is today');
             foreach (['how', 'qa', 'score', 'pool', 'data'] as $key) {
                 $this->assertArrayHasKey($key, $g, $slug.' '.$key);
             }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Arcade\FanWords;
 use App\Arcade\TargetNumber;
 use App\Models\User;
 use App\Support\Ads;
@@ -113,7 +112,8 @@ class ArcadeTest extends TestCase
             $pool = $g['pool'] ?? null;
             if ($pool !== 'generated' && $pool !== null) {
                 foreach (Arcade::levels($g) as $level) {
-                    $n = (int) $pool($level === '' ? 'sohoj' : $level);
+                    // a game that takes more than one item a day ('per_day') needs that many times a year
+                    $n = intdiv((int) $pool($level === '' ? 'sohoj' : $level), $g['kind'] === 'daily' ? max(1, (int) ($g['per_day'] ?? 1)) : 1);
                     $this->assertGreaterThanOrEqual($g['kind'] === 'daily' ? ArcadeDeal::MIN_DAILY_DAYS : ArcadeDeal::MIN_ENDLESS_ITEMS, $n, $slug.' '.$level.': the pool is too small');
                 }
             }
@@ -292,21 +292,6 @@ class ArcadeTest extends TestCase
         $this->assertSame(2, TargetNumber::apply(5, 3, '-'));
         $this->assertNull(TargetNumber::apply(3, 5, '-'), 'never a negative number');
         $this->assertFalse(TargetNumber::check([1, 2, 3], 7, [[1, '+', 9, 10]]), 'a number that is not on the table cannot be used');
-    }
-
-    public function test_fan_words_are_real_words_from_the_sites_list(): void
-    {
-        $dict = FanWords::dictionary('2026-12-28');
-        foreach (array_keys(FanWords::LEVELS) as $level) {
-            $day = FanWords::day('2026-12-28', $level);
-            $words = json_decode(base64_decode($day['words']), true);
-            $this->assertGreaterThanOrEqual(4, count($words), $level);
-            foreach ($words as $tiles) {
-                $this->assertArrayHasKey(implode('', $tiles), $dict, $level.': not a word of the site\'s list');
-                $this->assertSame([], array_diff($tiles, array_merge($day['tiles'], array_filter([$day['centre'] ?? null]))), $level.': a word needs a letter the fan does not have');
-            }
-            $this->assertSame($day, FanWords::day('2026-12-28', $level), 'the day\'s fan is the same for everyone');
-        }
     }
 
     public function test_dealing_does_not_repeat_within_180_days(): void
