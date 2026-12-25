@@ -627,6 +627,38 @@ class ArcadeEnglishTest extends TestCase
             $this->assertFalse(in_array('screwdriver', $items, true) && str_contains($why, 'drink'), implode(' ', $items));
             $this->assertStringNotContainsString('rhyme', $why);
         }
+        // D500, the second audit: three things that only share what they are NOT can be split another way; mercury is
+        // the only liquid among metals; no reason line calls a tabla "struck or shaken"; numbers with a second odd one
+        foreach ($flat as [$items, $odd, $why]) {
+            $this->assertDoesNotMatchRegularExpression('/^The other three (are not|live in the sea but are not|are elements that are not) /', $why, $why);
+            $this->assertFalse(in_array('mercury', $items, true) && str_starts_with($why, 'The other three are metals;'), implode(' ', $items));
+            $this->assertStringNotContainsString('struck or shaken', $why);
+            $this->assertStringNotContainsString('is a bone.', $why);
+            $this->assertFalse(str_contains($why, 'are senses;') && str_contains($why, 'is a feeling.'), $why.': touch is a feeling too');
+        }
+        $num = array_flip(['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']);
+        $tests = [fn ($x) => $x % 3 === 0, fn ($x) => $x % 4 === 0, fn ($x) => $x % 5 === 0, fn ($x) => in_array($x, [2, 3, 5, 7, 11, 13, 17, 19], true), fn ($x) => in_array($x, [1, 4, 9, 16], true), fn ($x) => $x < 10];
+        foreach ($flat as [$items, $odd]) {
+            if (count(array_intersect_key(array_flip($items), $num)) === 4) {
+                foreach ($tests as $t => $test) {
+                    $hits = array_map(fn ($w) => $test($num[$w]), $items);
+                    foreach ([true, false] as $want) {
+                        if (count(array_keys($hits, $want, true)) === 1) {
+                            $this->assertSame($odd, array_search($want, $hits, true), implode(' ', $items).': another number stands alone (rule '.$t.')');
+                        }
+                    }
+                }
+            }
+        }
+        foreach ($data['en'] as $level => $rows) {
+            $this->assertGreaterThanOrEqual(ArcadeDeal::MIN_ENDLESS_ITEMS, count($rows), $level);
+        }
+        // no repeats in a run: the game keeps what it has shown (no odd word twice, no kind twice in three)
+        $js = (string) file_get_contents(Arcade::scriptPath('odd-word-out'));
+        $this->assertStringContainsString("kind: why.split(';')[0]", $js);
+        $this->assertStringContainsString('ctx.bag', $js);
+        $easy = (Arcade::all()['odd-word-out']['data'])(self::DAY, 'sohoj');
+        $this->assertCount(60, json_decode($this->unpack($easy['more']), true), 'Easy mixes in sets of the next level, so it is not one glance each time');
         // Bengali: the doubtful kinds
         foreach (array_merge(...array_values($data['bn'])) as [$items, $odd, $why]) {
             $o = $items[$odd];

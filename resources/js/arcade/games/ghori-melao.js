@@ -28,11 +28,12 @@ const wrap = (m) => ((m % 720) + 720) % 720;
 /* the hands read the wrong way round: 3:00 taken for 12:15 */
 const swapped = (m) => { const h = Math.floor(m / 60), mm = m % 60; return mm % 5 ? null : wrap((mm / 5) * 60 + h * 5); };
 /* question number i: { type: 'read' | 'set', m, form, step, choices: [m…] (read only) } */
-const make = (rnd, level, i) => {
+const make = (rnd, level, i, avoid = []) => {
     const step = stepOf(level, i);
     for (let guard = 0; guard < 200; guard++) {
         const m = rnd.int(720 / step) * step;
-        const type = i === 0 ? 'read' : i === 1 ? 'set' : rnd.int(2) ? 'read' : 'set';
+        if (guard < 150 && avoid.includes(m)) continue;      // D500: the same time is not asked again within six questions
+        const type = i % 2 ? 'set' : 'read';                  // D500: reading and setting take turns, as the page says
         const form = level === 'kothin' && (i >= 4 || rnd.int(2)) ? rnd.pick(['clock', 'am', 'pm']) : 'words';
         if (type === 'set') return { type, m, form, step };
         const sw = swapped(m);
@@ -88,6 +89,7 @@ const play = (limit) => (stage, ctx) => {
     const from = path ? Math.min(12, Math.floor((ctx.stage - 1) / 4)) : 0;
     const hit = ctx.milestones([50, 100, 200, 400, 800]);
     let i = 0, q = null, lives = 3, score = 0, right = 0, over = false, locked = true, due = 0, t0 = 0;
+    const asked = [];
     let H = 0, M = 0, grab = null;                   // the hands in a SET question: hour 0-11, minute 0-59
     const s = (tag, attrs, kids) => el(tag, { svg: true, ...attrs }, kids);
     const livesEl = el('span', { class: 'gm-lives' });
@@ -132,7 +134,8 @@ const play = (limit) => (stage, ctx) => {
         [...pick.children].forEach((b, k) => { b.textContent = label(q.choices[k], q.form); });
     }
     function next() {
-        q = make(rnd, level, from + i);
+        q = make(rnd, level, from + i, asked);
+        asked.push(q.m); if (asked.length > 5) asked.shift();
         locked = false;
         const set = q.type === 'set';
         pick.hidden = set; setRow.hidden = !set;
@@ -158,7 +161,9 @@ const play = (limit) => (stage, ctx) => {
         if (over || locked || !q || q.type !== 'set') return;
         ctx.start();
         const st = q.step === 60 ? 0 : q.step;
-        H = (H + dh + 12) % 12; M = (M + dm * st + 60) % 60;
+        // D500: the minute hand carries the hour, as on a real clock: one step back from 7:00 is 6:45, not 7:45
+        const now = ((H + dh) * 60 + M + dm * st + 720) % 720;
+        H = Math.floor(now / 60); M = now % 60;
         hands(H, M); ctx.sound('tap'); face();
     }
     const answer = (k) => { if (!over && !locked && q && q.type === 'read') settle(q.choices[k] === q.m, false, k); };
@@ -214,7 +219,12 @@ const play = (limit) => (stage, ctx) => {
     const far = (a, b) => Math.min((a - b + 360) % 360, (b - a + 360) % 360);
     const follow = (e) => {
         const a = angle(e), st = q.step === 60 ? 0 : q.step;
-        if (grab === 'm') M = (Math.round(a / 6 / st) * st) % 60; else H = Math.round((a - M / 2) / 30 + 12) % 12;
+        if (grab === 'm') {
+            const to = (Math.round(a / 6 / st) * st) % 60;
+            // dragged past the twelve: the hour goes with it (forward from :45 and later to before :15, or back)
+            if (M >= 45 && to < 15) H = (H + 1) % 12; else if (M < 15 && to >= 45) H = (H + 11) % 12;
+            M = to;
+        } else H = Math.round((a - M / 2) / 30 + 12) % 12;
         hands(H, M);
     };
     ctx.on(dial, 'pointerdown', (e) => {

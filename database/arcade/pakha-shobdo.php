@@ -8,19 +8,21 @@
  *    a verb ending such as করব or খেলছি). The fan grows from one such word, dealt through ArcadeDeal (so it rests 180
  *    days in every word game), then takes the অক্ষর that open the most target words.
  *  - every other real word that the fan can spell (its 'accept' list: verb forms, pronouns, bookish words, and the
- *    words অক্ষরজাল has learnt from the magazine) is COUNTED when a player makes it, as a বাড়তি শব্দ worth one point.
+ *    words অক্ষরজাল has learnt from the magazine) is COUNTED when a player makes it, as a বাড়তি শব্দ: full points for
+ *    its length (D500; it was one point), towards the day's target too, only outside the count of words to find.
+ *    A word in neither list is not "wrong" (D500): the game says it is not in the list and offers "যোগ করতে বলুন".
  *    Nobody is told "not a word" for কবর or রব again, and nobody has to guess a verb form to finish the day.
  * The first builder (App\Arcade\FanWords) is gone: nothing read it any more.
  *
  * What honestly changes with the level:
  *   সহজ    five অক্ষর, any of them may be left out; half of the day's points is full marks
  *   মাঝারি  six অক্ষর, the middle one must be in every word; six tenths is full marks
- *   কঠিন   seven অক্ষর grown from a longer word, the middle one must be in every word; seven tenths is full marks
+ *   কঠিন   seven অক্ষর grown from a longer word, the middle one must be in every word; six tenths is full marks (D500)
  */
 $rules = [
     'sohoj' => ['tiles' => 5, 'centre' => false, 'seed' => 3, 'full' => 0.5, 'few' => 8],
     'majhari' => ['tiles' => 6, 'centre' => true, 'seed' => 3, 'full' => 0.6, 'few' => 8],
-    'kothin' => ['tiles' => 7, 'centre' => true, 'seed' => 4, 'full' => 0.7, 'few' => 8],
+    'kothin' => ['tiles' => 7, 'centre' => true, 'seed' => 4, 'full' => 0.6, 'few' => 8],
 ];
 $maxWords = 30;      // a day never asks for more than this (the longest are kept, then the shortest)
 $letters = fn (string $w): array => \App\Support\WordGame::letters($w);
@@ -141,7 +143,10 @@ $build = function (string $root, string $level, int $seed, ?string $day = null) 
     $outer = (new \App\Arcade\Rand($seed))->shuffle(array_values(array_diff($have, [$centre])));
 
     return [
-        'tiles' => $outer, 'centre' => $centre, 'min' => 2, 'count' => count($words), 'total' => $total, 'full' => (int) ceil($total * $rule['full']),
+        'tiles' => $outer, 'centre' => $centre, 'min' => 2, 'count' => count($words), 'total' => $total,
+        // D500: the target is a share of the plain word points; the root word's ten are a bonus on top, not part of the bar a
+        // player must clear (ten of thirteen words on hard gave no star while the root was missing)
+        'full' => (int) ceil(($total - (isset($asked[$root]) ? 10 : 0)) * $rule['full']),
         // not for reading over a shoulder: the list travels packed, as the older games' answers do
         'words' => base64_encode(json_encode(array_map(fn ($w) => $target[$w], $words), JSON_UNESCAPED_UNICODE)),
         'root' => $sum($root),                  // the word the fan grew from: ten points more
@@ -186,23 +191,24 @@ return [
         'পাখার অক্ষরগুলোতে টোকা দিয়ে শব্দ বানান, তারপর "জমা দিন"। একই অক্ষর একটা শব্দে যত বার খুশি ব্যবহার করা যায়।',
         'মাঝারি আর কঠিন ধাপে পাখার গোড়ার লাল অক্ষরটা প্রতিটা শব্দে থাকতেই হবে।',
         'দুই অক্ষরের শব্দে ২ পয়েন্ট, তিনে ৪, চারে ৭, পাঁচ বা তার বেশিতে ১০। রোজের পাখা একটা শব্দ থেকে গড়া: সেই "মূল শব্দ" পেলে আরও ১০।',
-        'উপরে যে ক\'টা শব্দ গোনা হয়, সেগুলো চেনা অভিধানের শব্দ। তার বাইরে অন্য কোনো ঠিক শব্দ বানালে (যেমন ক্রিয়ার রূপ "করব", "বলল") সেটা "বাড়তি শব্দ": ১ পয়েন্ট, গোনার বাইরে।',
-        'মাপকাঠির দাগটা দিনের লক্ষ্য: সেখানে পৌঁছলে একটা তারা, দশে আট ভাগ শব্দ পেলে দুটো, সব ক\'টা পেলে তিনটে।',
+        'উপরে যে ক\'টা শব্দ গোনা হয়, সেগুলো চেনা অভিধানের শব্দ। তার বাইরে অন্য কোনো ঠিক শব্দ বানালে (যেমন ক্রিয়ার রূপ "করব", "বলল") সেটা "বাড়তি শব্দ": অক্ষর গুনে পুরো পয়েন্টই পায় আর লক্ষ্যের দিকে এগোয়, শুধু উপরের শব্দ-গোনায় ধরা হয় না।',
+        'কোনো শব্দ আমাদের তালিকায় না থাকলে খেলা শুধু সেটা জানায়: কিছু কাটা যায় না। শব্দটা ঠিক মনে হলে পাখার নিচে "এই শব্দটা যোগ করতে বলুন" টিপুন।',
+        'মাপকাঠির দাগটা দিনের লক্ষ্য (মূল শব্দের বাড়তি ১০ বাদ দিয়ে হিসেব করা): সেখানে পৌঁছলে একটা তারা, সঙ্গে দশে আট ভাগ শব্দ পেলে দুটো, সব ক\'টা পেলে তিনটে।',
         'অক্ষর গুলিয়ে নিতে "ঘোরান" টিপুন। শব্দ মনে না এলে একটু পরে ফিরে আসুন: দিনভর খেলা জমা থাকে।',
         'আর পারছেন না মনে হলে "আজকের মতো শেষ" দু\'বার টিপুন; তখন বাকি শব্দগুলোও দেখা যাবে। পাখার নিচে গতকালের শব্দগুলোও থাকে।',
     ],
     'levels' => [
         'sohoj' => 'পাঁচটা অক্ষর; যে কোনো অক্ষর বাদ দেওয়া চলে। দিনের মোট পয়েন্টের অর্ধেক পেলেই পুরো নম্বর।',
         'majhari' => 'ছ\'টা অক্ষর; গোড়ার লাল অক্ষরটা প্রতিটা শব্দে চাই। দশে ছয় ভাগ পেলে পুরো নম্বর।',
-        'kothin' => 'সাতটা অক্ষর, লম্বা শব্দ থেকে গড়া; লাল অক্ষরটা প্রতিটা শব্দে চাই। দশে সাত ভাগ পেলে পুরো নম্বর।',
+        'kothin' => 'সাতটা অক্ষর, লম্বা শব্দ থেকে গড়া; লাল অক্ষরটা প্রতিটা শব্দে চাই। দশে ছয় ভাগ পেলে পুরো নম্বর।',
     ],
     'qa' => [
-        ['কোন শব্দগুলো ধরা হয়?', 'দু\'রকম। যে শব্দগুলো খুঁজতে বলা হয় সেগুলো রোজকার চেনা বিশেষ্য-বিশেষণ: ক্রিয়ার রূপ (করব, খেলছি) খুঁজতে বলা হয় না। আর হাতপাখার বড় শব্দ-তালিকার অন্য যে কোনো শব্দ বানালে সেটা "বাড়তি শব্দ" হিসেবে ধরা পড়ে। নাম, গালাগাল বা বানানো শব্দ তালিকায় নেই। তবু কোনো ঠিক শব্দ ধরা না পড়লে ফলাফলের নিচে "কোনো শব্দ বা প্রশ্নে ভুল দেখলেন? জানান" থেকে আমাদের লিখুন।'],
+        ['কোন শব্দগুলো ধরা হয়?', 'দু\'রকম। যে শব্দগুলো খুঁজতে বলা হয় সেগুলো রোজকার চেনা বিশেষ্য-বিশেষণ: ক্রিয়ার রূপ (করব, খেলছি) খুঁজতে বলা হয় না। আর হাতপাখার বড় শব্দ-তালিকার অন্য যে কোনো শব্দ বানালে সেটা "বাড়তি শব্দ" হিসেবে পুরো পয়েন্ট পায়। নাম, গালাগাল বা বানানো শব্দ তালিকায় নেই। হাতে গড়া তালিকায় কোনো ঠিক শব্দ বাদ পড়তেই পারে: তখন কিছু কাটা যায় না, আর পাখার নিচের "এই শব্দটা যোগ করতে বলুন" থেকে এক টোকায় আমাদের জানানো যায়।'],
         ['"অক্ষর" বলতে কী বোঝানো হচ্ছে?', 'বাংলায় যেভাবে গোনা হয়: ব্যঞ্জনের সঙ্গে তার কার আর যুক্তাক্ষর মিলে একটা অক্ষর। যেমন "প্রজাপতি" শব্দে চারটে: প্র, জা, প, তি।'],
         ['একই অক্ষরগুলো কি আবার ফিরে আসবে?', 'যে শব্দ থেকে দিনের পাখা গড়া হয়, সেটা অন্তত ছ\'মাস হাতপাখার কোনো শব্দের খেলায় ফেরে না।'],
     ],
     // the day's points; a day never holds more than 40 words, so 400 is out of reach
-    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 400, 'min_secs' => 5, 'per_sec' => 6, 'base' => 20],
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 900, 'min_secs' => 5, 'per_sec' => 6, 'base' => 20],
     // PLAN 2 (D3): the words a day's fan may grow from, per level; ArcadeRegistryTest wants a year of them
     'pool' => fn (string $level) => count($seeds($level)),
     'per_day' => 2,

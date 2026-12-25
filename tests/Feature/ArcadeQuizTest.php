@@ -144,7 +144,7 @@ class ArcadeQuizTest extends TestCase
         $this->assertSame($one, ($g['data'])('2026-12-25', ''), 'the same slice all day');
         $this->assertNotSame($one['p'], $two['p'], 'another slice the next day');
         // three tiers of pairs, then the "more than double?" questions that the top of the ramp alternates with
-        $this->assertSame([60, 50, 30, 40], array_map('count', $one['p']));
+        $this->assertSame([90, 70, 40, 40], array_map('count', $one['p']));
         $this->assertLessThan(30000, strlen(gzencode(json_encode($one))), 'a slice, not the list');
         $file = require database_path('content/arcade/quiz-higher-lower.php');
         $cats = array_keys($file['categories']);
@@ -186,6 +186,43 @@ class ArcadeQuizTest extends TestCase
             $this->assertLessThanOrEqual(intdiv(count($rows), 3) + 1, max($per), 'a run is a mix of subjects');
             if ($tier < 3) {
                 $this->assertLessThanOrEqual(intdiv(count($rows), 5) + 1, $per['atom'] ?? 0, 'the top of the ramp is not a table of elements');
+            }
+        }
+        // D500: no thing twice in a run. The day's slice lets a run go on for 40 questions with two new things each time
+        $used = [];
+        for ($n = 0; $n < 40; $n++) {
+            $want = $n < 8 ? 0 : ($n < 18 ? 1 : ($n % 2 ? 3 : 2));
+            $row = null;
+            foreach (array_unique([$want, 2, 1, 3, 0]) as $tier) {
+                foreach ($one['p'][$tier] as $r) {
+                    if (! isset($used[$r[1]]) && ! isset($used[$r[3]])) {
+                        $row = $r;
+                        break 2;
+                    }
+                }
+            }
+            $this->assertNotNull($row, 'question '.($n + 1).': the day has a pair of two new things');
+            $used[$row[1]] = $used[$row[3]] = true;
+        }
+        $js = (string) file_get_contents(resource_path('js/arcade/games/beshi-na-kom.js'));
+        $this->assertStringContainsString('!things.has(r[1]) && !things.has(r[3])', $js, 'the game takes only pairs of two things new to the run');
+        $this->assertStringNotContainsString('কাছাকাছি', $js, 'measured pairs are 10% or more apart: no tier is called close');
+        // two figures of one pair are written the same way (never "১০.৫ হাজার" beside ৭,০৯৬)
+        foreach (array_merge(...$one['p'], ...$two['p']) as $row) {
+            if (str_contains($row[2], 'বর্গকিমি')) {
+                $this->assertStringNotContainsString('হাজার', $row[2].$row[4]);
+                $short = fn (string $f): bool => str_contains($f, 'লক্ষ') || str_contains($f, 'কোটি');
+                $this->assertTrue($short($row[2]) === $short($row[4]) || str_contains($row[2].$row[4], 'কোটি'), $row[2].' / '.$row[4]);
+            }
+        }
+        // Neptune's year: one round figure (two NASA figures differ by under 1%), cited in the file
+        $this->assertStringContainsString('neptunefact.html', $file['categories']['pyear'][3]);
+        foreach ($file['pairs'] as $rows) {
+            foreach ($rows as $r) {
+                if ($r[0] === 'pyear' && in_array('নেপচুন', [$r[1], $r[3]], true)) {
+                    $this->assertContains(60000, [$r[2], $r[4]]);
+                    $this->assertGreaterThanOrEqual(1.9, max($r[2], $r[4]) / min($r[2], $r[4]), 'no pair turns on the disagreement');
+                }
             }
         }
         $this->assertFalse(($g['fair'])(['atom', 'সোনা', 79, 'প্ল্যাটিনাম', 78]));

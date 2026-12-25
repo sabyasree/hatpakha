@@ -57,7 +57,8 @@ const play = (stage, ctx, short) => {
     }
     let path = [], over = false, drag = null, at = 0, last = '', left = short ? 60 : 0, saidNear = false, sure = false;
     const asked = () => [...found.values()].reduce((a, b) => a + b, 0);
-    const score = () => asked() + more.size;
+    const morePts = () => [...more].reduce((n, w) => n + points(ctx.clusters(w).length), 0);      // D500: a বাড়তি শব্দ scores by its length, like any word
+    const score = () => asked() + morePts();
     const save = () => { if (keep) ctx.store.set('day', { date: ctx.day, level: ctx.level, found: [...found.keys()], more: [...more] }); };
 
     const bar = el('i');
@@ -98,7 +99,7 @@ const play = (stage, ctx, short) => {
         if (missed) missed.filter((w) => !found.has(w)).forEach((w) => rows.push(el('li', { class: 'is-missed', text: w })));
         list.replaceChildren(...rows);
         ctx.score(score());
-        bar.style.transform = 'scaleX(' + Math.min(1, asked() / d.total) + ')';
+        bar.style.transform = 'scaleX(' + Math.min(1, score() / d.total) + ')';
         count.textContent = (short ? digits(Math.max(0, left)) + t(' সে. · ', ' s · ') : '') + digits(found.size) + ' / ' + digits(d.count) + t(' শব্দ', ' words') + (more.size ? t(' · বাড়তি ', ' · extra ') + digits(more.size) : '');
     }
     function push(i) {
@@ -119,19 +120,22 @@ const play = (stage, ctx, short) => {
         if (path.length < d.min) return nope(t('অন্তত ' + digits(d.min) + ' অক্ষরের শব্দ চাই', 'At least ' + d.min + ' letters'));
         if (found.has(word) || more.has(word)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
         if (!sums.has(sum(word))) {
-            if (!extras.has(sum(word))) return ctx.refused(word), nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
-            // a real word the grid does not ask for (a verb form, a rare word): it counts, one point, outside the tally
+            // D500: a word the list does not have is not "wrong": no buzz, no shake, nothing lost; the player may ask for it
+            if (!extras.has(sum(word))) { ctx.refused(word); ctx.sound('tap'); ctx.toast(t('"' + word + '" আমাদের তালিকায় নেই · নিচে "যোগ করতে বলুন"', '"' + word + '" is not in our list · ask us to add it below')); path = []; ctx.later(draw, 300); return; }
+            // a real word the grid does not ask for (a verb form, a rare word): full points for its length, outside the count
+            const before = score();
             more.add(word); last = word;
             shown.classList.add('is-good');
             ctx.sound('good'); ctx.haptic(15);
-            ctx.toast(t('বাড়তি শব্দ · +' + digits(1), 'Extra word · +1'), 'is-good');
+            if (before < d.full && score() >= d.full) ctx.toast(t('লক্ষ্য পূরণ! আরও শব্দ আছে', 'Target reached! There are more'), 'is-good');
+            else ctx.toast(t('বাড়তি শব্দ · +' + digits(points(path.length)), 'Extra word · +' + points(path.length)), 'is-good');
             ctx.announce(word + t(', বাড়তি শব্দ', ', extra word'));
             path = [];
             ctx.later(draw, 420);
             save(); drawList();
             return;
         }
-        const p = points(path.length), before = asked();
+        const p = points(path.length), before = score();
         found.set(word, p); last = word;
         const rest = d.count - found.size, s = before + p;
         path.forEach((i) => { boxes[i].classList.add('is-good'); if (!ctx.reduced) { boxes[i].classList.remove('hp-arc-pop'); void boxes[i].offsetWidth; boxes[i].classList.add('hp-arc-pop'); } });
@@ -157,10 +161,11 @@ const play = (stage, ctx, short) => {
         try { missed = d.words ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.words), (c) => c.charCodeAt(0)))) : null; } catch (e) { missed = null; }
         drawList(missed);
         if (keep) ctx.store.set('day', null);
-        const s = asked(), all = found.size === d.count, won = s >= d.full, rest = d.count - found.size;
+        const s = score(), all = found.size === d.count, won = s >= d.full, rest = d.count - found.size;
+        endBtn.textContent = endText;
         ctx.finish({
             score: score(), won, quality: Math.min(1, s / d.full), stars: all ? 3 : won && found.size >= d.count * .8 ? 2 : won ? 1 : 0, detail: { words: found.size, of: d.count, extra: more.size },
-            title: all ? t('সব ক\'টা শব্দ!', 'Every word!') : won ? t('লক্ষ্য পূরণ!', 'Target reached!') : t('আজ এই পর্যন্ত', 'That is it for now'),
+            title: all ? t('সব ক\'টা শব্দ!', 'Every word!') : won ? t('লক্ষ্য পূরণ!', 'Target reached!') : ctx.mode === 'path' ? t('এই ছক এই পর্যন্ত', 'That is it for this grid') : t('আজ এই পর্যন্ত', 'That is it for now'),
             text: t(digits(d.count) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ পেয়েছেন', 'You found ' + found.size + ' of ' + d.count + ' words')
                 + (more.size ? t(', সঙ্গে ' + digits(more.size) + 'টা বাড়তি', ', and ' + more.size + ' extra') : '')
                 + (won ? (rest ? t(' · আর ' + digits(rest) + 'টা পেলে তিন তারা', ' · ' + rest + ' more for three stars') : '') : t(' · লক্ষ্য থেকে ' + digits(d.full - s) + ' পয়েন্ট দূরে', ' · ' + (d.full - s) + ' points short of the target')),

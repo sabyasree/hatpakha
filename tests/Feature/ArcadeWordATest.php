@@ -247,6 +247,31 @@ class ArcadeWordATest extends TestCase
     }
 
     /** The play-test's gravest finding: everyday words were refused while verb forms were what the puzzle asked for. */
+    /** D500: no word is "refused" in শব্দ-ছক and পাখা-শব্দ, and every word that counts scores by its length. */
+    public function test_a_word_outside_the_list_costs_nothing_and_an_extra_word_scores_in_full(): void
+    {
+        $book = array_map('array_flip', require database_path('content/arcade/accept-bn.php'));
+        // the words the second blind test tried: all count; the standard ones may be asked for
+        foreach (['অশান্ত', 'ইমান', 'মানব', 'নিহত', 'রসনা', 'পিল', 'লন', 'কিবা', 'সরলা', 'ফরমাস'] as $word) {
+            $this->assertArrayHasKey($word, $book['accept'], $word);
+        }
+        foreach (['অশান্ত', 'ইমান', 'মানব', 'নিহত', 'রসনা'] as $word) {
+            $this->assertArrayHasKey($word, $book['target'], $word);
+        }
+        foreach (['shobdo-chhok', 'pakha-shobdo'] as $slug) {
+            $js = (string) file_get_contents(Arcade::scriptPath($slug));
+            $this->assertStringContainsString('আমাদের তালিকায় নেই', $js, $slug.': the word is not called wrong');
+            $this->assertStringContainsString('const score = () => asked() + morePts();', $js, $slug.': an extra word scores by its length');
+            foreach (['অভিধানে নেই', 'ভুল শব্দ', 'শব্দ নয়'] as $harsh) {
+                $this->assertStringNotContainsString($harsh, $js, $slug);
+            }
+            $d = Arcade::detail($slug);
+            $this->assertStringNotContainsString('১ পয়েন্ট', implode(' ', array_merge($d['how'], array_column($d['qa'], 1))), $slug.': no "one point only" for an extra word');
+        }
+        // পাখা-শব্দ: the rank is for the words asked for; three stars on hard no longer need every word and the +10
+        $this->assertStringContainsString('asked() / total', (string) file_get_contents(Arcade::scriptPath('pakha-shobdo')));
+    }
+
     public function test_everyday_words_count_and_verb_forms_are_never_asked_for(): void
     {
         $book = array_map('array_flip', require database_path('content/arcade/accept-bn.php'));

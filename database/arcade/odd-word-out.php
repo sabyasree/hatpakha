@@ -2,12 +2,18 @@
 
 /**
  * D494: Odd Word Out. Four words, three belong together: tap the one that does not, and see why.
- * Sets: database/content/arcade/odd-one-out.php, its English sets (336 / 412 / 332 at the three levels), each with
+ * Sets: database/content/arcade/odd-one-out.php, its English sets (336 / 393 / 313 at the three levels), each with
  * the index of the odd one and a one-line reason. The game itself: resources/js/arcade/games/odd-word-out.js.
  *
  * The phone gets the day's slice of 100 sets a level (the next window of a fixed mixed order every day), never the
  * list; the shell's bag deals them, none twice until all have come. The index of the odd one travels inside a packed
  * string with the set, not as a readable field.
+ *
+ * D500 (after the blind re-test): Easy is no longer only "a vehicle among fruits": after its first three sets two in
+ * three come from the Medium list (the day's `more`, 60 sets), so Easy still needs a second of thought. In a run no
+ * word is the odd one twice, no kind comes twice in three sets and no word comes back within four sets (the sets are
+ * combinations of a few kinds, so "saxophone" was the answer three times in one run). The sets were audited again:
+ * see the note in odd-one-out.php.
  */
 $sets = static function (): array {
     static $out = null;
@@ -61,24 +67,30 @@ return [
         'Four words are on the table. Three of them belong together; tap the one that does not.',
         'Right or wrong, the game tells you why: what the three have in common and what the odd one is.',
         'A right answer scores 10 points, plus up to 5 for speed. Three wrong answers (or three times out of time) end the run.',
+        'In one run no word is the odd one twice, and the same kind of set does not come twice in a row.',
         'It speeds up as you go: 10 seconds a set for the first five, then 8, then 6 and a half, and 5 seconds from the sixteenth set. From the eleventh set every right answer counts double.',
         'One star for 60 points, two for 160, three for 320. At Hard, where the sets take knowing: 50, 130 and 260.',
         'In a hurry? While the reason of a right answer is shown, tap any card to move on at once.',
     ],
     'levels' => [
-        'sohoj' => 'The odd one comes from far away: a vehicle among fruits, a color among animals.',
+        'sohoj' => 'The first three sets are plain: the odd one comes from far away (a vehicle among fruits). After that most sets are neighbors: a flower among fruits, a baby animal among grown ones.',
         'majhari' => 'The odd one is a neighbor: a flower among fruits, a vegetable among fruits, a vowel among consonants, an odd number among even ones.',
         'kothin' => 'The odd one is easy to mix up, and you have to know the two kinds apart: a newt among reptiles, a starfish among fish, a drum among string instruments, a star among planets, a capital among countries.',
     ],
     'qa' => [
         ['Could two answers be right?', 'The sets are built so that only one is: three words come from one plain kind (fruits, birds, planets, even numbers) and the fourth from a kind none of the three can belong to. A word that fits both kinds of a set is kept out of it, and any set a player could fairly argue with has been taken out. If you still meet one, tell us with the link under the result.'],
         ['Is it good for children?', 'Yes, the Easy level suits school children who can read English; the reason after every set makes it a small lesson in sorting things into kinds. There are no ads before a round and no chat.'],
-        ['Will I get the same sets again?', 'Each day brings a different 100 sets at every level, and inside a day a set does not come back until you have seen the others.'],
+        ['Will I get the same sets again?', 'Each day brings a different 100 sets at every level, and a set does not come back until you have seen the others. Inside one run no word is the odd one twice.'],
     ],
     // an honest best: a set every second and a half at 30 points
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 6000, 'min_secs' => 6, 'per_sec' => 22, 'base' => 40],
     'pool' => fn (string $level) => count($sets()[$level]),
     'pool_kind' => 'item',
-    'data' => fn (string $day, string $level) => ['sets' => base64_encode(strrev(json_encode(array_map(fn ($r) => [implode('|', $r[0]), $r[1], $r[2]], $slice($day, $level)))))],
+    'data' => function (string $day, string $level) use ($slice): array {
+        $pack = fn (array $rows): string => base64_encode(strrev(json_encode(array_map(fn ($r) => [implode('|', $r[0]), $r[1], $r[2]], $rows))));
+
+        // Easy also gets 60 of the day's Medium sets: after three plain sets, two in three are neighbors (D500)
+        return ['sets' => $pack($slice($day, $level))] + ($level === 'sohoj' ? ['more' => $pack($slice($day, 'majhari', 60))] : []);
+    },
     'sets' => $sets,
 ];

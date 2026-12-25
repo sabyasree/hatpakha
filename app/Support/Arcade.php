@@ -22,37 +22,46 @@ final class Arcade
     public const FUN_MIN = 4;
 
     /**
-     * The play-testers' marks (1 to 5), from the reports of people who did not write the game (word, math, logic,
-     * English and action shelves, 2026-12-25). The lead's record: a mark here stands over a detail file's own 'fun'. A game not
-     * listed has not had its report yet (null). After a rework the game is played again and its mark changed here:
-     * the 22 games reworked on 2026-12-25 keep their FIRST tester's mark until the blind re-test reports. A developer's
-     * own estimate of a rework is never written here.
+     * The play-testers' marks (1 to 5), from the reports of people who did not write the game. The lead's record: a
+     * mark here stands over a detail file's own 'fun'. A game not listed has not had its report yet (null). A
+     * developer's own estimate of a rework is never written here.
+     * First play-tests (word, math, logic, English and action shelves, 2026-12-25); then the 25 reworked or new games
+     * were played again by two fresh testers who had not read the developers' reports (blind re-tests A and B,
+     * 2026-12-25), and their marks are written here exactly as given (D500).
      * `php artisan hatpakha:arcade-status` prints the gate; config('arcade.fun_gate') closes it (see ready()).
      */
     public const FUN = [
-        // word
-        'elomelo' => 4, 'shobdo-chhok' => 3, 'char-ghor' => 4, 'pakha-shobdo' => 3, 'banan-dour' => 4, 'somarthok-jor' => 4, 'kar-boshao' => 4,
+        // word (re-test A: pakha-shobdo 4; shobdo-chhok, shobdo-shikol and bakyo-sajao 3 again)
+        'elomelo' => 4, 'shobdo-chhok' => 3, 'char-ghor' => 4, 'pakha-shobdo' => 4, 'banan-dour' => 4, 'somarthok-jor' => 4, 'kar-boshao' => 4,
         'shobdo-khoj' => 4, 'juktakkhor-goro' => 4, 'shobdo-shikol' => 3, 'biporit-jor' => 4, 'chhondo-melao' => 4, 'bakyo-sajao' => 3,
         'ek-okkhor-bodol' => 4, 'banan-goyenda' => 4,
-        // English (and the two quizzes its tester played)
+        // English and the two quizzes its tester played (re-test A: word-chain 4, letter-fan 4; odd-word-out and beshi-na-kom 3 again)
         'five-tries' => 4, 'letter-fan' => 4, 'anagram-sprint' => 4, 'bangla-english-match' => 4, 'word-ladder' => 4, 'missing-vowels' => 4,
-        'word-chain' => 2, 'odd-word-out' => 3, 'type-sprint' => 4, 'age-pore' => 4, 'beshi-na-kom' => 3,
-        // math
-        'lokkho-songkhya' => 4, 'chinho-boshao' => 4, 'chobbish-banao' => 5, 'dhara-puron' => 4, 'songkhya-pyramid' => 4, 'jadu-borgo' => 3,
-        'khoper-onko' => 3, 'daripalla' => 4, 'bhognangsho-melao' => 4, 'dosh-melao' => 5, 'taka-gono' => 3, 'dhape-dhape' => 4, 'guner-chhok' => 4,
-        // logic and memory
-        'prodip-jalo' => 4, 'chhoto-sudoku' => 4, 'gupto-songket' => 4, 'sorao' => 3, 'chhobi-chhok' => 4, 'ek-tane' => 4, 'setu-bandho' => 4,
-        'joler-nol' => 4, 'rong-dhalo' => 4, 'bol-sajao' => 4, 'rani-boshao' => 4, 'phul-khojo' => 4, 'tin-khunti' => 3, 'golokdhadha' => 3,
-        'mil-khojo' => 3, 'ek-theke-pochish' => 4, 'jora-melao' => 3, 'sur-mone-rakho' => 4, 'rong-na-naam' => 4, 'ki-bodlalo' => 4,
-        'poth-mone-rakho' => 4,
-        // reflex, children's and two-player games
-        'aam-kuro' => 4, 'ghuri-orao' => 4, 'saper-khabar' => 4, 'it-sajao' => 3, 'okkhor-brishti' => 3, 'belun-phatao' => 4, 'laphao' => 4,
+        'word-chain' => 4, 'odd-word-out' => 3, 'type-sprint' => 4, 'age-pore' => 4, 'beshi-na-kom' => 3,
+        // math (re-test A: jadu-borgo, khoper-onko, taka-gono and the new ghori-melao 4)
+        'lokkho-songkhya' => 4, 'chinho-boshao' => 4, 'chobbish-banao' => 5, 'dhara-puron' => 4, 'songkhya-pyramid' => 4, 'jadu-borgo' => 4,
+        'khoper-onko' => 4, 'daripalla' => 4, 'bhognangsho-melao' => 4, 'dosh-melao' => 5, 'taka-gono' => 4, 'dhape-dhape' => 4, 'guner-chhok' => 4,
+        'ghori-melao' => 4,
+        // logic and memory (re-test B: sorao, tin-khunti, golokdhadha, mil-khojo, jora-melao 4; re-test A: the new ronger-dhara 4)
+        'prodip-jalo' => 4, 'chhoto-sudoku' => 4, 'gupto-songket' => 4, 'sorao' => 4, 'chhobi-chhok' => 4, 'ek-tane' => 4, 'setu-bandho' => 4,
+        'joler-nol' => 4, 'rong-dhalo' => 4, 'bol-sajao' => 4, 'rani-boshao' => 4, 'phul-khojo' => 4, 'tin-khunti' => 4, 'golokdhadha' => 4,
+        'mil-khojo' => 4, 'ek-theke-pochish' => 4, 'jora-melao' => 4, 'sur-mone-rakho' => 4, 'rong-na-naam' => 4, 'ki-bodlalo' => 4,
+        'poth-mone-rakho' => 4, 'ronger-dhara' => 4,
+        // reflex, children's and two-player games (re-test B: it-sajao, ki-diye-shuru, bindu-joro, katakuti, ke-age, sholo-guti 4; okkhor-brishti 3 again)
+        'aam-kuro' => 4, 'ghuri-orao' => 4, 'saper-khabar' => 4, 'it-sajao' => 4, 'okkhor-brishti' => 3, 'belun-phatao' => 4, 'laphao' => 4,
         'dhaker-taal' => 4, 'thik-somoye' => 4, 'nouka-bao' => 4,
-        'borno-cheno' => 4, 'chhobi-shobdo' => 4, 'gunte-shikhi' => 5, 'ki-diye-shuru' => 2, 'rong-cheno' => 4, 'akar-melao' => 4,
-        'chhaya-melao' => 4, 'bindu-joro' => 3,
-        'katakuti' => 3, 'ghor-dokhol' => 4, 'ke-age' => 3, 'char-sari' => 4, 'sholo-guti' => 3, 'guti-katakati' => 4, 'ulte-dokhol' => 4,
+        'borno-cheno' => 4, 'chhobi-shobdo' => 4, 'gunte-shikhi' => 5, 'ki-diye-shuru' => 4, 'rong-cheno' => 4, 'akar-melao' => 4,
+        'chhaya-melao' => 4, 'bindu-joro' => 4,
+        'katakuti' => 4, 'ghor-dokhol' => 4, 'ke-age' => 4, 'char-sari' => 4, 'sholo-guti' => 4, 'guti-katakati' => 4, 'ulte-dokhol' => 4,
         'pashar-dour' => 4,
     ];
+
+    /**
+     * D500: games whose mark above is older than their code: scored 3 in the blind re-test and changed again since
+     * (or, শব্দ-শিকল, held back: no 'ready' in its detail file). The mark stays at 3 until someone other than the
+     * developer has played the new version; `hatpakha:arcade-status --held` lists them with "play again".
+     */
+    public const REPLAY = ['shobdo-chhok', 'bakyo-sajao', 'shobdo-shikol', 'odd-word-out', 'beshi-na-kom', 'okkhor-brishti'];
 
     /** The longest slug the tables hold (arcade_scores.slug, arcade_bests.slug, arcade_plays.slug). */
     public const SLUG_MAX = 32;
@@ -139,7 +148,7 @@ final class Arcade
         'shobdo-shikol' => ['শব্দ-শিকল', 'Word Chain (Bengali)', 'word', 'bn', 'endless', 'free', false, 'শেষ অক্ষরে শব্দ জুড়ুন, সঙ্গীকে আটকান', 'Link words by their last letter and leave your partner stuck', 'gold', 'শি', 2],
         'biporit-jor' => ['বিপরীত জোড়', 'Opposites', 'word', 'bn', 'endless', 'free', false, 'উল্টো মানের দুটো শব্দ জোড়ায় মেলান', 'Pair each word with its opposite', 'navy', 'বি', 2],
         'chhondo-melao' => ['ছন্দ মেলাও', 'Find the Rhyme', 'word', 'bn', 'endless', 'member', false, 'কোন শব্দটা ছন্দে মেলে?', 'Which word rhymes?', 'pink', 'ছ', 2],
-        'bakyo-sajao' => ['বাক্য সাজাও', 'Sentence Order', 'word', 'bn', 'endless', 'free', false, 'এলোমেলো শব্দ সাজিয়ে বাক্য গড়ুন', 'Put the words in order to make the sentence', 'sky', 'বা', 2],
+        'bakyo-sajao' => ['বাক্য সাজাও', 'Sentence Order', 'word', 'bn', 'endless', 'free', false, 'এলোমেলো শব্দ সাজিয়ে চেনা প্রবাদটা গড়ুন', 'Put the words of a well-known saying back in order', 'sky', 'বা', 2],
         'ek-okkhor-bodol' => ['এক অক্ষর বদল', 'One Letter Change', 'word', 'bn', 'endless', 'member', false, 'একটা অক্ষর বদলে নতুন শব্দ বানান', 'Change one letter to make a new word', 'peach', '১', 2],
         'banan-goyenda' => ['বানান-গোয়েন্দা', 'Spelling Detective', 'word', 'bn', 'daily', 'free', false, 'সারির ভুল বানানটা ধরুন', 'Find the one misspelt word in the row', 'red', 'গো', 2],
         // English
@@ -302,7 +311,8 @@ final class Arcade
                 'how' => (array) ($d['how'] ?? []), 'qa' => (array) ($d['qa'] ?? []), 'score' => (array) ($d['score'] ?? []),
                 'levels' => $kids ? array_intersect_key((array) ($d['levels'] ?? []), ['sohoj' => 1]) : array_intersect_key((array) ($d['levels'] ?? []), self::LEVELS)]
                 // PLAN 3 (9): the play-tester's mark, 1 to 5; a game goes ready only at 4 or more. Kept here, never shown publicly.
-                + ['fun' => $fun, 'built' => ($d['ready'] ?? false) === true]
+                // 'held': the detail file has no 'ready' and says why under 'held': built once, kept back by the lead (D500)
+                + ['fun' => $fun, 'built' => ($d['ready'] ?? false) === true, 'held' => ! array_key_exists('ready', $d) && ! empty($d['held'])]
                 + array_diff_key($d, array_flip(['ready', 'since', 'how', 'qa', 'score', 'levels', 'fun']));
         }
 

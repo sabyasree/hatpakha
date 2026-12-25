@@ -9,8 +9,11 @@
  * against database/content/arcade/accept-bn.php (D496, after the play-test):
  *  - its 'target' words that can be traced are the words the player is ASKED to find (common dictionary words, never
  *    a verb ending such as পারল or an inflected pronoun such as তাদের); they make the count, the target and the stars;
- *  - every other word of its 'accept' list (and of অক্ষরজাল's learnt words) that can be traced COUNTS as a বাড়তি শব্দ,
- *    one point, outside the count. So নালা, পতন or নত are never refused, and nobody has to guess a verb form.
+ *  - every other word of its 'accept' list (and of অক্ষরজাল's learnt words) that can be traced COUNTS as a বাড়তি শব্দ:
+ *    full points for its length (D500; it was one point), towards the target too, only outside the count of words to
+ *    find. So নালা, পতন or নত are never refused, and nobody has to guess a verb form.
+ *  - D500: a traced path that is in neither list is not "wrong": the game says the word is not in the list and offers
+ *    "যোগ করতে বলুন"; nothing is lost and nothing buzzes. A hand list will always miss a word.
  * A grid with too few or too many words to find is thrown away and made again. Nothing is invented.
  *
  * The browser gets the cells and, for each word, six letters of a checksum (never the list in the clear); the day's
@@ -201,7 +204,8 @@ return [
         'ছকের অক্ষরগুলোর উপর দিয়ে আঙুল টেনে শব্দ বানান: এক ঘর থেকে পাশের, উপর-নিচের বা কোনাকুনি ঘরে যাওয়া যায়। আঙুল তুললেই শব্দটা জমা পড়ে।',
         'টানতে অসুবিধা হলে ঘরে ঘরে টোকা দিন, তারপর "জমা দিন"। একটা শব্দে একই ঘর দু\'বার চলে না।',
         'দুই অক্ষরের শব্দে ২ পয়েন্ট, তিনে ৪, চারে ৭, পাঁচ বা বেশিতে ১০। উপরে লেখা থাকে ছকে মোট ক\'টা শব্দ খুঁজতে হবে: সেগুলো চেনা অভিধানের শব্দ।',
-        'তার বাইরে অন্য কোনো ঠিক শব্দ টানলে (যেমন ক্রিয়ার রূপ "পারল", বা "তাদের") সেটা "বাড়তি শব্দ": ১ পয়েন্ট, গোনার বাইরে।',
+        'তার বাইরে অন্য কোনো ঠিক শব্দ টানলে (যেমন ক্রিয়ার রূপ "পারল", বা "তাদের") সেটা "বাড়তি শব্দ": অক্ষর গুনে পুরো পয়েন্টই পায় আর লক্ষ্যের দিকে এগোয়, শুধু উপরের শব্দ-গোনায় ধরা হয় না।',
+        'কোনো শব্দ আমাদের তালিকায় না থাকলে খেলা শুধু সেটা জানায়: কিছু কাটা যায় না। শব্দটা ঠিক মনে হলে ছকের নিচে "এই শব্দটা যোগ করতে বলুন" টিপুন।',
         'দিনের লক্ষ্য-পয়েন্টে পৌঁছলে একটা তারা, দশে আট ভাগ শব্দ পেলে দুটো, সব শব্দ পেলে তিনটে। আর পারছেন না মনে হলে "এখানেই শেষ" দু\'বার টিপুন; বাকি শব্দগুলো তখন দেখা যাবে (পথের ছকেও)।',
         'রোজকার ছকের পরে আরও খেলতে চাইলে "পথ" খুলুন: প্রতি ধাপে ষাটটা করে ছক।',
     ],
@@ -211,12 +215,12 @@ return [
         'kothin' => 'চার ঘর × চার ঘরের ছক, যুক্তাক্ষর-সহ কঠিন শব্দ; অন্তত তিন অক্ষরের শব্দ চাই। দশে সাত ভাগ পয়েন্ট লক্ষ্য।',
     ],
     'qa' => [
-        ['ছকে ঠিক কোন শব্দগুলো ধরা হয়?', 'ছক বানানোর পর কম্পিউটার নিজে গোটা ছক খুঁজে দেখে। রোজকার চেনা বিশেষ্য-বিশেষণ যত টানা যায়, সেগুলোই খুঁজতে বলা হয়; ক্রিয়ার রূপ (পারল, মারি) খুঁজতে বলা হয় না। হাতপাখার বড় শব্দ-তালিকার অন্য যে কোনো শব্দ টানলে সেটা "বাড়তি শব্দ" হিসেবে ধরা পড়ে। নাম বা বানানো শব্দ ধরা হয় না। তবু কোনো ঠিক শব্দ ধরা না পড়লে ফলাফলের নিচে "কোনো শব্দ বা প্রশ্নে ভুল দেখলেন? জানান" থেকে আমাদের লিখুন।'],
+        ['ছকে ঠিক কোন শব্দগুলো ধরা হয়?', 'ছক বানানোর পর কম্পিউটার নিজে গোটা ছক খুঁজে দেখে। রোজকার চেনা বিশেষ্য-বিশেষণ যত টানা যায়, সেগুলোই খুঁজতে বলা হয়; ক্রিয়ার রূপ (পারল, মারি) খুঁজতে বলা হয় না। হাতপাখার বড় শব্দ-তালিকার অন্য যে কোনো শব্দ টানলে সেটা "বাড়তি শব্দ" হিসেবে পুরো পয়েন্ট পায়। নাম বা বানানো শব্দ ধরা হয় না। হাতে গড়া তালিকায় কোনো ঠিক শব্দ বাদ পড়তেই পারে: তখন কিছু কাটা যায় না, আর ছকের নিচের "এই শব্দটা যোগ করতে বলুন" থেকে এক টোকায় আমাদের জানানো যায়।'],
         ['সবাই কি একই ছক পান?', 'হ্যাঁ। প্রতি ধাপে রোজ একটা ছক, সবার জন্য একই। নতুন ছক আসে রাত বারোটায় (ভারতের সময়)।'],
         ['"অক্ষর" বলতে কী বোঝানো হচ্ছে?', 'বাংলায় যেভাবে গোনা হয়: ব্যঞ্জনের সঙ্গে তার কার আর যুক্তাক্ষর মিলে একটা অক্ষর, একটা ঘর। যেমন "ক্লান্তি" শব্দে দুটো ঘর: ক্লা আর ন্তি।'],
     ],
-    // a day never asks for more than 24 words of at most 10 points each; the বাড়তি শব্দ add one point each
-    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 240, 'min_secs' => 4, 'per_sec' => 5, 'base' => 20],
+    // a day never asks for more than 24 words of at most 10 points each; the বাড়তি শব্দ score by their length too (D500)
+    'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 600, 'min_secs' => 4, 'per_sec' => 5, 'base' => 20],
     // the words a day's grid may grow from (one a day, through the ledger)
     'pool' => fn (string $level) => count($lists($level)[0]),
     'pool_kind' => 'word',

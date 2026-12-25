@@ -53,12 +53,13 @@ const plan = (level, i) => {
     return i < 4 ? [1, 8, 95, [50, 100]] : i < 9 ? [2, 30, 190, [100, 200]] : [2 + (i % 2), 110, 480, [200, 500]];
 };
 /* customer i of a level: { things: [[bn, en, price]…], total, paid?, target, hide, give, tray: [[value, coin?, limit?]…], out?, min, secs }.
+   `prices` (a Map, name → price) keeps one price for a thing through a run;
    `used` (a Set of amounts) keeps an amount from coming twice in a run; `recent` (names) keeps the last few things
    from being bought again straight away. */
-const make = (rnd, level, i, used, recent = []) => {
+const make = (rnd, level, i, used, recent = [], prices = null) => {
     const [count, lo, hi, notes] = plan(level, i);
     for (let guard = 0; guard < 600; guard++) {
-        const things = rnd.shuffle(SHOP.filter((x) => !recent.includes(x[0]))).slice(0, count).map(([bn, en, a, b]) => [bn, en, a + rnd.int(b - a + 1)]);
+        const things = rnd.shuffle(SHOP.filter((x) => !recent.includes(x[0]))).slice(0, count).map(([bn, en, a, b]) => [bn, en, prices?.get(bn) ?? a + rnd.int(b - a + 1)]);
         const total = things.reduce((s, x) => s + x[2], 0);
         if (total < lo || total > hi) continue;
         const q = { things, total, target: total, hide: false, give: false, tray: TRAY[level].map((x) => [...x]), secs: 0 };
@@ -86,6 +87,8 @@ const make = (rnd, level, i, used, recent = []) => {
         q.min = fewest(q.target, q.tray);
         if (q.min > 10) continue;
         if (used) used.add(q.target);
+        // D500: this shop has one price for a thing: what an eraser cost the first buyer of a run it costs the next
+        if (prices) things.forEach((x) => prices.set(x[0], x[2]));
         return q;
     }
     return null;
@@ -101,6 +104,7 @@ const MARKS = { majhari: [6, 12, 20], kothin: [5, 10, 16] };
 const SET = 10;
 
 const play = (short) => (stage, ctx) => {
+    const prices = new Map();
     const { t, el, digits } = ctx;
     const level = ctx.level || 'sohoj';
     const limit = short || (level === 'sohoj' ? SET : 0);
@@ -262,8 +266,9 @@ const play = (short) => (stage, ctx) => {
         if (over) return;
         if (lives <= 0 || (limit && i >= limit)) return end();
         const before = q;
-        q = make(rnd, level, short ? Math.round(i * SET / short) : i, used, recent);
-        if (!q) { used.clear(); q = make(rnd, level, i, used); }
+        q = make(rnd, level, short ? Math.round(i * SET / short) : i, used, recent, prices);
+        if (!q) { used.clear(); q = make(rnd, level, i, used, [], prices); }
+        if (!q) q = make(rnd, level, i, null);
         recent.push(...q.things.map((x) => x[0]));
         recent.splice(0, Math.max(0, recent.length - 6));
         plate = []; busy = false; shown = false;

@@ -74,7 +74,8 @@ class ArcadeWordBTest extends TestCase
     {
         foreach (self::SLUGS as $slug) {
             $d = $this->detail($slug);
-            foreach (['ready', 'fun', 'since', 'how', 'qa', 'score', 'pool', 'pool_kind', 'data'] as $key) {
+            // D500: শব্দ-শিকল is held back: its file says why and has no 'ready'
+            foreach ([$slug === 'shobdo-shikol' ? 'held' : 'ready', 'fun', 'since', 'how', 'qa', 'score', 'pool', 'pool_kind', 'data'] as $key) {
                 $this->assertArrayHasKey($key, $d, $slug.': '.$key);
             }
             $this->assertNull($d['fun'], $slug.': the play-tester sets the mark');
@@ -99,13 +100,11 @@ class ArcadeWordBTest extends TestCase
         // the pools are what the lists really hold
         $this->assertSame(array_sum(array_map(fn ($r) => count($r[2]), $this->content('juktakkhor-bn'))), $this->detail('juktakkhor-goro')['pool'](''));
         $this->assertSame(array_sum(array_map('count', $this->content('antonyms-bn'))), $this->detail('biporit-jor')['pool'](''));
-        // D496: only the sentences whose right orders can be told are played
-        $kept = 0;
-        foreach ($this->content('sentences-bn') as $rows) {
-            $kept += count(array_filter($rows, fn (array $r): bool => $this->detail('bakyo-sajao')['parts']($r[1]) !== null));
-        }
-        $this->assertSame($kept, $this->detail('bakyo-sajao')['pool'](''));
-        $this->assertGreaterThanOrEqual(300, $kept, 'an endless game needs 300');
+        // D500: বাক্য সাজাও plays the checked sayings of প্রবাদ পূরণ (three words or more, the loose ones left out)
+        $bs = $this->detail('bakyo-sajao');
+        $this->assertArrayNotHasKey('held', $this->detail('bakyo-sajao'));
+        $this->assertSame(array_sum(array_map('count', $bs['sayings']())), $bs['pool'](''));
+        $this->assertGreaterThanOrEqual(300, $bs['pool'](''), 'an endless game needs 300');
         $this->assertSame(378, $this->detail('banan-goyenda')['pool'](''));
     }
 
@@ -235,29 +234,59 @@ class ArcadeWordBTest extends TestCase
         }
         $this->assertSame(count($words), count(array_unique($words)));
 
-        // sentences: the stored words in the stored order, as parts ("part|part|closing part"), and no word with a space in it
-        $stored = [];
-        foreach ($this->content('sentences-bn') as $tier => $rows) {
-            foreach ($rows as [$text, $parts]) {
-                $this->assertSame($parts, explode(' ', implode(' ', $parts)), $text);
-                $stored[$tier][implode(' ', $parts)] = true;
+        // D500: the lines of বাক্য সাজাও are sayings with one known order: every row is a row of the checked proverb list,
+        // with its own meaning, sorted by length; nothing loose, nothing with a comma or a dash on a tile
+        $checked = [];
+        foreach (require database_path('content/proverbs.php') as [$saying, , $meaning]) {
+            $checked[$saying] = $meaning;
+        }
+        $bs = $this->detail('bakyo-sajao');
+        $all = $bs['sayings']();
+        $this->assertCount(4, $all);
+        foreach ($all as $tier => $rows) {
+            foreach ($rows as $row) {
+                [$saying, $meaning] = explode('|', $row);
+                $this->assertSame($checked[$saying] ?? null, $meaning, $saying.': a saying of the checked list, with its meaning');
+                $n = count(explode(' ', $saying));
+                $this->assertTrue([$n === 3, $n === 4, $n === 5 || $n === 6, $n >= 7][$tier], $saying);
+                $this->assertMatchesRegularExpression('/^[\x{0980}-\x{09FF} ]+$/u', $saying);
+                $this->assertNotContains($saying, $bs['loose'], $saying.' is said in more than one order');
             }
         }
-        $lists = $this->detail('bakyo-sajao')['data'](self::DAY, '')['lists'];
-        $this->assertSame([45, 45, 45], array_map('count', $lists));
-        foreach (['sohoj', 'majhari', 'kothin'] as $i => $tier) {
-            foreach ($lists[$i] as $s) {
-                $this->assertArrayHasKey(str_replace('|', ' ', $s), $stored[$tier]);
-                $this->assertGreaterThanOrEqual(2, count(explode('|', $s)), $s);
-            }
+        foreach ($bs['loose'] as $saying) {
+            $this->assertArrayHasKey($saying, $checked, 'a saying left out that is not in the list: '.$saying);
         }
-        $this->assertSame(4, count(explode(' ', str_replace('|', ' ', $lists[0][0]))));
+        // the testers' sentences are gone with the free sentences: no line of the game is one of them
+        $flat = implode("\n", array_merge(...$all));
+        foreach (['খাওয়ার আগে', 'পুজোয় ঠাকুর', 'আমার বন্ধু ছবি'] as $free) {
+            $this->assertStringNotContainsString($free, $flat);
+        }
+        $lists = $bs['data'](self::DAY, '')['lists'];
+        $this->assertSame([40, 40, 40, min(40, count($all[3]))], array_map('count', $lists));
+        foreach ($lists as $i => $rows) {
+            $this->assertSame([], array_diff($rows, $all[$i]));
+            $this->assertSame(count($rows), count(array_unique($rows)));
+        }
+        // the browser's reading: only the saying's own order is right, and the words in their right places are told
+        $js = 'let g; globalThis.hpArcade = { mount: (s, d) => { g = d; } };'
+            .'await import('.json_encode('file://'.resource_path('js/arcade/games/bakyo-sajao.js')).');'
+            .'const w = ["অতি", "লোভে", "তাঁতি", "নষ্ট"]; const perms = (a) => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]));'
+            .'let ok = 0; for (const line of perms(w)) if (g.read(w, line).ok) ok++;'
+            .'const part = g.read(w, ["অতি", "তাঁতি", "লোভে", "নষ্ট"]);'
+            .'const twin = g.read(["আগে", "গেলে", "বাঘে", "খায়"], ["আগে", "গেলে", "বাঘে", "খায়"]).ok;'
+            .'console.log(JSON.stringify([ok, part.ok, part.at, twin, g.read(w, w.slice(0, 3)).ok]));';
+        $run = new \Symfony\Component\Process\Process(['node', '--input-type=module', '-e', $js]);
+        $run->run();
+        $this->assertTrue($run->isSuccessful(), $run->getErrorOutput());
+        $this->assertSame([1, false, [true, false, false, true], true, false], json_decode(trim($run->getOutput()), true), 'one order of 24 is right');
     }
 
     /** D496: a correct Bengali word order is never marked wrong. */
     public function test_a_sentence_is_right_in_every_order_its_parts_allow(): void
     {
+        // D500: no game plays the free sentences now (বাক্য সাজাও asks for sayings); the class is kept and still tested
         $o = \App\Arcade\SentenceOrder::class;
+        $partsOf = fn (array $words): ?string => ($c = $o::chunks($words)) ? $o::pack($c) : null;
         $parts = $o::chunks(['আমি', 'রোজ', 'স্কুলে', 'যাই']);
         $this->assertSame('আমি|রোজ|স্কুলে|যাই', $o::pack($parts));
         foreach (['আমি রোজ স্কুলে যাই', 'রোজ আমি স্কুলে যাই', 'স্কুলে আমি রোজ যাই'] as $ok) {
@@ -283,7 +312,7 @@ class ArcadeWordBTest extends TestCase
         $cases = [];
         foreach ($this->content('sentences-bn') as $rows) {
             foreach ($rows as [, $words]) {
-                if (! ($packed = $this->detail('bakyo-sajao')['parts']($words))) {
+                if (! ($packed = $partsOf($words))) {
                     continue;
                 }
                 $parts = array_map(fn ($c) => explode(' ', $c), explode('|', $packed));
@@ -300,7 +329,7 @@ class ArcadeWordBTest extends TestCase
         $this->assertGreaterThanOrEqual(300, count($cases));
 
         // the play-tester's own lines: each was a right sentence that was refused
-        $bs = $this->detail('bakyo-sajao');
+        $bs = ['parts' => $partsOf];
         foreach ([['রাতে আকাশে তারা ফোটে', 'রাতে তারা আকাশে ফোটে'], ['চাঁদের আলোয় উঠোন ভরে গেছে', 'উঠোন চাঁদের আলোয় ভরে গেছে'],
             ['স্কুলের বাগানে আমরা নিজেরাই ফুলগাছ লাগিয়েছি', 'আমরা নিজেরাই স্কুলের বাগানে ফুলগাছ লাগিয়েছি']] as [$stored, $said]) {
             $parts = array_map(fn ($c) => explode(' ', $c), explode('|', (string) $bs['parts'](explode(' ', $stored))));
@@ -309,7 +338,6 @@ class ArcadeWordBTest extends TestCase
         $this->assertNull($bs['parts'](explode(' ', 'শিক্ষক বললেন কাল সবাই খাতা আনবে')), 'two clauses: left out');
         // pairs that belong together are one part, so a line that pulls them apart is not counted as right
         $this->assertCount(92, $o::OVERRIDES, 'the sentences read by hand live in the class, not in the game\'s file');
-        $this->assertArrayNotHasKey('read', $bs);
         $listed = [];
         foreach ($this->content('sentences-bn') as $rows) {
             foreach ($rows as [, $words]) {
@@ -326,18 +354,7 @@ class ArcadeWordBTest extends TestCase
         $sparrow = array_map(fn ($c) => explode(' ', $c), explode('|', $bs['parts'](explode(' ', 'চড়ুই পাখি ঘরে বাসা বাঁধে'))));
         $this->assertTrue($o::accepts($sparrow, explode(' ', 'ঘরে চড়ুই পাখি বাসা বাঁধে')));
         $this->assertFalse($o::accepts($sparrow, explode(' ', 'পাখি ঘরে চড়ুই বাসা বাঁধে')));
-        $this->assertSame(301, array_sum(array_map('count', $bs['data'](self::DAY, '')['lists'])) > 0 ? $bs['pool']('') : 0);
-        $file = tempnam(sys_get_temp_dir(), 'bs').'.json';
-        file_put_contents($file, json_encode($cases, JSON_UNESCAPED_UNICODE));
-        $js = 'import { readFileSync } from "node:fs"; let g; globalThis.hpArcade = { mount: (s, d) => { g = d; } };'
-            .'await import('.json_encode('file://'.resource_path('js/arcade/games/bakyo-sajao.js')).');'
-            .'let bad = 0; for (const [p, rows] of JSON.parse(readFileSync('.json_encode($file).', "utf8"))) { const parts = p.split("|").map((c) => c.split(" "));'
-            .' for (const [line, ok] of rows) if (g.read(parts, line).ok !== ok) { bad++; console.log(p, line.join(" "), ok); } } console.log("bad " + bad);';
-        $run = new \Symfony\Component\Process\Process(['node', '--input-type=module', '-e', $js]);
-        $run->run();
-        @unlink($file);
-        $this->assertTrue($run->isSuccessful(), $run->getErrorOutput());
-        $this->assertStringContainsString('bad 0', $run->getOutput(), $run->getOutput());
+        $this->assertCount(301, $cases);
     }
 
     public function test_every_ladder_is_solvable_in_exactly_the_steps_it_says(): void
@@ -516,7 +533,7 @@ class ArcadeWordBTest extends TestCase
     {
         // [slug, level, a strong honest score, the seconds it took, a score nobody can reach in ten seconds]
         $runs = [
-            ['juktakkhor-goro', '', 770, 75, 2000], ['shobdo-shikol', '', 420, 110, 1500], ['biporit-jor', '', 900, 100, 2000],
+            ['juktakkhor-goro', '', 770, 75, 2000], ['biporit-jor', '', 900, 100, 2000],
             ['chhondo-melao', '', 1190, 80, 3000], ['bakyo-sajao', '', 1200, 120, 2000], ['ek-okkhor-bodol', 'kothin', 150, 60, 151],
             ['banan-goyenda', '', 100, 20, 101],
         ];

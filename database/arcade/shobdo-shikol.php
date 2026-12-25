@@ -42,8 +42,16 @@ $ends = static function (array $names) use ($index): array {
 };
 
 return [
-    'ready' => true,
-    'fun' => null,   // PLAN 3 (9): the play-tester's mark (1-5) goes here
+    /*
+     * D500: HELD BACK for this release (no 'ready' key: no page, no tile, no sitemap line). Two blind play-tests gave
+     * it 3. The second found the trap idea drowned by tiles marked "আটকাবে!" and a small pool that repeats; under that
+     * is a weaker fault no marking fixes: the player only picks from tiles, so there is no word knowledge to show, and
+     * a "partner" with a bag of two words a letter is a rule made up to give the tiles a purpose. A third version of
+     * the same idea would be a third weak version. To come back it needs free entry (type the word, checked against
+     * accept-bn.php like পাখা-শব্দ) and a partner who plays from the whole list. The file and the script stay.
+     */
+    'held' => 'D500: scored 3 in two blind play-tests; picking tiles shows no word knowledge. Needs free entry and a real partner.',
+    'fun' => null,   // PLAN 3 (9): the play-tester's mark lives in Arcade::FUN
     'since' => '2026-12-25',
     'how' => [
         'সঙ্গী একটা শব্দ বলবে। তার শেষ অক্ষর দিয়ে শুরু হয়, এমন একটা শব্দ নিচের টালি থেকে বেছে নিন। যেমন "কলম"-এর পরে "মাছ", তার পরে "ছবি"। শেষ অক্ষর মানে শেষের মূল অক্ষরটা, কার বাদ দিয়ে: "নদী"-র দ, "পাখি"-র খ, "বৃষ্টি"-র ট।',

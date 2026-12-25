@@ -12,7 +12,8 @@ use Illuminate\Console\Command;
  * browser gets it, and for a daily game dealt from a list how many days of content are left. Changes nothing.
  *
  *   php artisan hatpakha:arcade-status            every new game
- *   php artisan hatpakha:arcade-status --held     only what the gate keeps (or would keep) back
+ *   php artisan hatpakha:arcade-status --held     only what the gate keeps (or would keep) back, what the lead holds
+ *                                                 back, and what changed since its mark (to be played again)
  *   php artisan hatpakha:arcade-status --json     the same as JSON
  */
 class ArcadeStatus extends Command
@@ -25,7 +26,8 @@ class ArcadeStatus extends Command
     {
         $rows = self::rows();
         if ($this->option('held')) {
-            $rows = array_values(array_filter($rows, fn ($r) => $r['built'] && ($r['fun'] === null || $r['fun'] < Arcade::FUN_MIN)));
+            // under the mark or unmarked, held back by the lead (no 'ready'), or changed since its mark and to be played again
+            $rows = array_values(array_filter($rows, fn ($r) => ($r['built'] && ($r['fun'] === null || $r['fun'] < Arcade::FUN_MIN)) || $r['held'] || $r['replay']));
         }
         if ($this->option('json')) {
             $this->line(json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
@@ -33,7 +35,7 @@ class ArcadeStatus extends Command
             return self::SUCCESS;
         }
         $this->table(['game', 'shelf', 'kind', 'levels', 'built', 'shown', 'fun', 'gate', 'script gz', 'days left'], array_map(fn ($r) => [
-            $r['slug'], $r['group'], $r['kind'], $r['levels'], $r['built'] ? 'yes' : '-', $r['ready'] ? 'yes' : '-', $r['fun'] ?? '?', $r['gate'],
+            $r['slug'], $r['group'], $r['kind'], $r['levels'], $r['built'] ? 'yes' : ($r['held'] ? 'held back' : '-'), $r['ready'] ? 'yes' : '-', $r['fun'] ?? '?', $r['gate'].($r['replay'] ? ' · play again' : ''),
             $r['kb'] === null ? '-' : number_format($r['kb'], 2).' KB', $r['days'] === null ? '-' : $r['days'],
         ], $rows));
 
@@ -47,6 +49,10 @@ class ArcadeStatus extends Command
         $this->line(sprintf('Marked %d or more: %d. Under %d (kept back when the gate is on): %d%s', Arcade::FUN_MIN,
             count($built) - count($under) - count($unmarked), Arcade::FUN_MIN, count($under), $under ? ': '.implode(', ', array_column($under, 'slug')).'.' : '.'));
         $this->line(sprintf('No mark yet (kept back only when the gate is strict): %d%s', count($unmarked), $unmarked ? ': '.implode(', ', array_column($unmarked, 'slug')).'.' : '.'));
+        $held = array_filter($all, fn ($r) => $r['held']);
+        $this->line(sprintf('Held back by the lead (no page whatever the gate says): %d%s', count($held), $held ? ': '.implode(', ', array_column($held, 'slug')).'.' : '.'));
+        $replay = array_filter($all, fn ($r) => $r['replay']);
+        $this->line(sprintf('Changed since their mark, to be played again by a tester: %d%s', count($replay), $replay ? ': '.implode(', ', array_column($replay, 'slug')).'.' : '.'));
         $low = array_filter($all, fn ($r) => $r['days'] !== null && $r['days'] < ArcadeDeal::WARN_DAYS);
         if ($low) {
             $this->warn('Under '.ArcadeDeal::WARN_DAYS.' days of content left: '.implode(', ', array_map(fn ($r) => $r['slug'].' ('.$r['days'].')', $low)).'.');
@@ -59,7 +65,9 @@ class ArcadeStatus extends Command
      * One row a new game. `gate`: ok | under | no mark; `kb`: the built script, gzipped (null before `npm run build`);
      * `days`: the fewest days of dealt content left over the game's levels (null: not a daily game dealt from a list).
      *
-     * @return list<array{slug:string,group:string,kind:string,levels:string,built:bool,ready:bool,fun:?int,gate:string,kb:?float,days:?int}>
+     * `held`: built once and kept back by the lead (a detail file without 'ready'); `replay`: changed since its mark.
+     *
+     * @return list<array{slug:string,group:string,kind:string,levels:string,built:bool,held:bool,replay:bool,ready:bool,fun:?int,gate:string,kb:?float,days:?int}>
      */
     public static function rows(): array
     {
@@ -84,7 +92,7 @@ class ArcadeStatus extends Command
                 }
             }
             $rows[] = ['slug' => $slug, 'group' => $g['group'], 'kind' => $g['kind'], 'levels' => implode(' ', array_map(fn ($l) => Arcade::LEVELS[$l][2] ?? '-', $levels)) ?: '-',
-                'built' => $built, 'ready' => (bool) $g['ready'], 'fun' => $g['fun'],
+                'built' => $built, 'held' => (bool) ($g['held'] ?? false), 'replay' => in_array($slug, Arcade::REPLAY, true), 'ready' => (bool) $g['ready'], 'fun' => $g['fun'],
                 'gate' => $g['fun'] === null ? 'no mark' : ($g['fun'] >= Arcade::FUN_MIN ? 'ok' : 'under'), 'kb' => $kb, 'days' => $days];
         }
 

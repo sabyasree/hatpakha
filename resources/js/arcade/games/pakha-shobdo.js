@@ -65,7 +65,9 @@ hpArcade.mount('pakha-shobdo', {
         let word = [], order = [...d.tiles], over = Boolean(ctx.played()) || mine.done, last = null, sure = false;
         const total = d.total;
         const asked = () => [...found].reduce((n, k) => n + points(byKey.get(k)), 0);     // points of the words asked for
-        const score = () => asked() + more.size;
+        const lenPts = (n) => ({ 2: 2, 3: 4, 4: 7 }[n] ?? (n >= 5 ? 10 : 0));
+        const morePts = () => [...more].reduce((n, w) => n + lenPts(ctx.clusters(w).length), 0);      // D500: a বাড়তি শব্দ scores by its length
+        const score = () => asked() + morePts();
         const save = () => ctx.store.set('day', { date: ctx.day, level: ctx.level, found: [...found], more: [...more], done: over });
 
         const rank = el('span', { class: 'ps-rank' });
@@ -120,10 +122,11 @@ hpArcade.mount('pakha-shobdo', {
             const gotRoot = [...found].some((k) => isRoot(byKey.get(k)));
             note.textContent = (gotRoot ? t('★ মূল শব্দ পেয়েছেন', '★ Root word found') : t('★ মূল শব্দ পেলে +' + digits(10), '★ Root word: +10'))
                 + (more.size ? t(' · বাড়তি শব্দ ' + digits(more.size) + 'টা', ' · ' + more.size + ' extra') : '');
-            const s = score(), share = total ? Math.min(1, asked() / total) : 0;
+            const s = score(), share = total ? Math.min(1, s / total) : 0;
             ctx.score(s);
             bar.style.width = Math.min(100, share * 100) + '%';
-            rank.textContent = [...RANKS].reverse().find(([from]) => share >= from)[1];
+            const hunt = total ? Math.min(1, asked() / total) : 0;      // the rank is for the words asked for; a বাড়তি শব্দ moves the bar only
+            rank.textContent = [...RANKS].reverse().find(([from]) => hunt >= from)[1];
             count.textContent = digits(found.size) + ' / ' + digits(answers.length);
         }
 
@@ -148,12 +151,13 @@ hpArcade.mount('pakha-shobdo', {
             const plain = word.join('');
             if (found.has(k) || more.has(plain)) return nope(t('এটা আগেই পেয়েছেন', 'Already found'));
             if (!byKey.has(k)) {
-                if (!extras.has(sum(plain))) return ctx.refused(plain), nope(t('এই শব্দটা আমাদের তালিকায় পেলাম না', 'Not found in our word list'));
-                // a real word that the day does not ask for (a verb form, a rare word): it counts, one point, outside the tally
+                // D500: a word the list does not have is not "wrong": no buzz, no shake, nothing lost; the player may ask for it
+                if (!extras.has(sum(plain))) { ctx.refused(plain); ctx.sound('tap'); ctx.toast(t('"' + plain + '" আমাদের তালিকায় নেই · নিচে "যোগ করতে বলুন"', '"' + plain + '" is not in our list · ask us to add it below')); word = []; ctx.later(drawWord, 350); return; }
+                // a real word that the day does not ask for (a verb form, a rare word): full points for its length, outside the count
                 more.add(plain); last = plain;
                 shown.classList.add('is-good');
                 ctx.sound('good'); ctx.haptic(15);
-                ctx.toast(t('বাড়তি শব্দ · +' + digits(1), 'Extra word · +1'), 'is-good');
+                ctx.toast(t('বাড়তি শব্দ · +' + digits(lenPts(word.length)), 'Extra word · +' + lenPts(word.length)), 'is-good');
                 ctx.announce(plain + t(', বাড়তি শব্দ', ', extra word'));
                 word = []; ctx.later(drawWord, 450);
                 save(); drawList();
@@ -174,13 +178,14 @@ hpArcade.mount('pakha-shobdo', {
             if (over) return;
             over = true; save(); drawFan(); drawList(true);
             [del, mix, send, endBtn].forEach((b) => { b.disabled = true; });
-            const s = score(), a = asked(), all = found.size === answers.length, short = Math.max(0, d.full - a);
+            endBtn.textContent = endText;
+            const s = score(), a = s, all = found.size === answers.length, short = Math.max(0, d.full - a);
             ctx.finish({
                 score: s, won: a >= d.full, quality: Math.min(1, a / d.full), stars: all ? 3 : a >= d.full ? (found.size >= answers.length * .8 ? 2 : 1) : 0, detail: { words: found.size, of: answers.length, extra: more.size },
                 title: all ? t('সব ক\'টা শব্দ!', 'Every word!') : s >= d.full ? t('দারুণ শব্দ-শিকার!', 'A fine haul of words!') : t('আজ এই পর্যন্ত', 'That is it for today'),
                 text: t(digits(answers.length) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ পেয়েছেন', 'You found ' + found.size + ' of ' + answers.length + ' words')
                     + (more.size ? t(', সঙ্গে ' + digits(more.size) + 'টা বাড়তি', ', and ' + more.size + ' extra') : '')
-                    + (short ? t(' · লক্ষ্য থেকে ' + digits(short) + ' পয়েন্ট দূরে', ' · ' + short + ' points short of the target') : !all ? t(' · বাকিগুলো নিচে দেখুন', ' · the rest are below') : ''),
+                    + (short ? t(' · লক্ষ্য থেকে ' + digits(short) + ' পয়েন্ট দূরে', ' · ' + short + ' points short of the target') : !all ? t(' · বাকিগুলো শব্দের তালিকায় দেখুন', ' · the rest are in the word list') : ''),
                 share: t(digits(answers.length) + 'টার মধ্যে ' + digits(found.size) + 'টা শব্দ', found.size + ' of ' + answers.length + ' words'),
                 card: t(digits(found.size) + 'টা শব্দ পেয়েছি', found.size + ' words found'),
             });

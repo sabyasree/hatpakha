@@ -79,7 +79,8 @@ const RULES = {
 };
 /* which rules a level may ask at question i (0…), and where the hidden tile may be */
 const MENU = {
-    sohoj: (i) => (i < 3 ? ['unit'] : i < 7 ? ['unit', 'unit', 'two'] : ['unit', 'two', 'grow']),
+    // D500: easy takes its kinds by turns (it was "the same tiles come round" seven times in twelve)
+    sohoj: (i) => (i < 2 ? ['unit'] : i < 7 ? [['two'], ['unit'], ['grow']][(i - 2) % 3] : [['turn'], ['two'], ['grow'], ['unit']][(i - 7) % 4]),
     majhari: (i) => (i < 4 ? ['unit', 'two', 'grow'] : i < 8 ? ['two', 'grow', 'turn'] : ['two', 'turn', 'three', 'table']),
     kothin: (i) => (i < 5 ? ['two', 'turn', 'three', 'table'] : ['three', 'turn', 'table', 'table']),
 };
@@ -175,8 +176,9 @@ const play = (limit) => (stage, ctx) => {
         draw(false);
         msg.textContent = q.table ? t('ছকের ফাঁকা ঘরে কোনটা বসবে?', 'Which tile belongs in the empty place of the table?') : i ? t('ফাঁকা ঘরে কোনটা বসবে?', 'Which tile belongs in the empty place?') : t('টালিগুলো একটা নিয়মে সাজানো। ফাঁকা ঘরে কোনটা বসবে?', 'The tiles follow a rule. Which one belongs in the empty place?');
         if (!path && !brief) {
-            if (from + i === 3 && level === 'sohoj') ctx.toast(t('এবার তিনটে টালির ধারা!', 'Now patterns of three!'));
-            if (from + i === 7 && level === 'sohoj') ctx.toast(t('এবার গোনার ধারাও আসবে!', 'Counting patterns join in!'));
+            if (from + i === 2 && level === 'sohoj') ctx.toast(t('এবার আকার আর রং আলাদা তালে!', 'Now shape and colour keep their own time!'));
+            if (from + i === 4 && level === 'sohoj') ctx.toast(t('এবার গোনার ধারা!', 'A counting pattern now!'));
+            if (from + i === 7 && level === 'sohoj') ctx.toast(t('এবার ঘুরন্ত ত্রিভুজও আসবে!', 'Turning triangles join in!'));
             if (from + i === 4 && level === 'majhari') ctx.toast(t('এবার ঘুরন্ত ত্রিভুজ, আর ফাঁকা ঘর যেখানে খুশি!', 'Turning triangles now, and the gap can be anywhere!'));
             if (from + i === 8 && level === 'majhari') ctx.toast(t('এবার ছকও আসবে!', 'Tables join in!'));
             if (from + i === 5 && level === 'kothin') ctx.toast(t('এবার ছক বেশি!', 'More tables now!'));
@@ -198,7 +200,8 @@ const play = (limit) => (stage, ctx) => {
         const want = key(q.seq[q.hide]), ok = k >= 0 && key(q.choices[k]) === want;
         [...pick.children].forEach((b, j) => { b.disabled = true; if (key(q.choices[j]) === want) b.classList.add('is-good'); else if (j === k) b.classList.add('is-bad'); });
         draw(true);
-        const why = t(q.say[0], q.say[1]);
+        // D500: the numbers in a Bengali line are Bengali digits (or Latin, as the player's switch says), never "2টা"
+        const why = t(q.say[0].replace(/[০-৯]/g, (c) => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\d+/g, (m) => digits(m)), q.say[1]);
         if (ok) {
             const fast = secs && t0 ? Math.max(0, Math.round(5 * (1 - (Date.now() - t0) / (secs * 1000)))) : 0;
             score += 10 + fast; right++;

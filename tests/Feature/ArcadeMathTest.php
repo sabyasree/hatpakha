@@ -287,13 +287,18 @@ class ArcadeMathTest extends TestCase
         const REAL = [1, 2, 5, 10, 20, 50, 100, 200, 500];
         for (const l of LEVELS) {
             if (g.TRAY[l].some(([v]) => !REAL.includes(v))) fail('taka tray', l);
+            let again = 0;
             for (let s = 1; s <= 200; s++) {
-                const r = rng(s), used = new Set(), amounts = [];
+                const r = rng(s), used = new Set(), amounts = [], tags = new Map(), kept = new Map();
                 for (let i = 0; i < (l === 'sohoj' ? 10 : 30); i++) {
-                    const q = g.make(r, l, i, used);
+                    let q = g.make(r, l, i, used, [], kept);
+                    // as the game does: if the kept prices leave no new amount (about 1 run in 100, at the last easy purse), amounts start again; a price never changes
+                    if (!q) { used.clear(); amounts.length = 0; again++; q = g.make(r, l, i, used, [], kept); }
                     if (!q || !g.fits(q, l)) { fail('taka', l, s, i, JSON.stringify(q)); continue; }
                     if (q.paid && (!REAL.includes(q.paid) || q.paid - q.total !== q.target)) fail('taka paid', JSON.stringify(q));
                     if (amounts.includes(q.target)) fail('taka: an amount twice in a run', l, s, i, q.target);
+                    // D500: a thing keeps its price through a run
+                    for (const [bn, , price] of q.things) { if (tags.has(bn) && tags.get(bn) !== price) fail('taka: one thing, two prices in a run', l, s, i, bn); tags.set(bn, price); }
                     amounts.push(q.target);
                     if (q.things.length !== g.plan(l, i)[0]) fail('taka things', l, s, i);
                     // the easy purse: on the 7th, 9th and 10th purchase largest-first is not the way
@@ -302,6 +307,7 @@ class ArcadeMathTest extends TestCase
                     if (l === 'kothin' && i >= 13 && (!q.out || q.tray.some((x) => x[0] === q.out))) fail('taka till', s, i);
                 }
             }
+            if (again > 6) fail('taka: amounts start again too often', l, again);
         }
         if (g.fewest(47, [1, 2, 5, 10, 20, 50, 100]) !== 4 || g.fewest(6, [1, 3, 4]) !== 2) fail('taka fewest');
         // a purse with one ₹5, three ₹2 and no ₹1: six rupees is 2 + 2 + 2, and largest-first gets stuck

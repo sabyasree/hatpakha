@@ -86,13 +86,16 @@ class ArcadeNewTest extends TestCase
         // রঙের ধারা: of every tile there is, exactly one keeps the rule in the hidden place, and it is among the four once
         let g = load('ronger-dhara');
         out.tiles = g.EVERY.length;
-        for (const l of LEVELS) for (let s = 1; s <= 200; s++) { const r = rng(s); for (let i = 0; i < 25; i++) {
+        for (const l of LEVELS) for (let s = 1; s <= 200; s++) { const r = rng(s); let last = ''; for (let i = 0; i < 25; i++) {
             const q = g.make(r, l, i);
             if (!q || !g.fits(q)) { fail('dhara', l, s, i); continue; }
             (out.kinds[l] ??= {})[q.kind] = 1;
             if (g.fills(q).length !== 1) fail('dhara: more than one tile fits', l, s, i);
             if (l === 'sohoj' && (q.hide !== q.seq.length - 1 || q.table)) fail('dhara: easy hides only the last tile of a line', s, i);
-            if (l === 'sohoj' && i < 3 && q.kind !== 'unit') fail('dhara: easy starts with a plain repeat', s, i);
+            if (l === 'sohoj' && i < 2 && q.kind !== 'unit') fail('dhara: easy starts with a plain repeat', s, i);
+            // D500: easy takes its kinds by turns: never the same kind of rule twice running after the first two
+            if (l === 'sohoj' && i >= 2 && q.kind === last) fail('dhara: easy asks one kind twice running', s, i);
+            last = q.kind;
         } }
         // a question with a second tile that would also fit must be thrown out by the check
         const two = g.make(rng(7), 'sohoj', 0);
@@ -107,6 +110,7 @@ class ArcadeNewTest extends TestCase
             (out.forms[l] ??= {})[q.type + ':' + q.form] = 1;
             if (q.m % g.stepOf(l, i)) fail('ghori step', l, s, i);
             if (i === 0 && q.type !== 'read') fail('ghori: the first question is a reading');
+            if (q.type !== (i % 2 ? 'set' : 'read')) fail('ghori: reading and setting take turns (D500)', l, s, i);
             if (q.type === 'read' && q.choices.filter((c) => g.say(c, q.form)[0] === g.say(q.m, q.form)[0]).length !== 1) fail('ghori: two choices read alike', l, s, i);
         } }
         if (g.stepOf('sohoj', 0) !== 60 || g.stepOf('sohoj', 6) !== 30 || g.stepOf('majhari', 0) !== 15 || g.stepOf('majhari', 8) !== 5 || g.stepOf('kothin', 4) !== 1) fail('ghori steps');
@@ -137,7 +141,7 @@ class ArcadeNewTest extends TestCase
         }
         $this->assertSame([], $got['bad']);
         $this->assertSame(4 * 3 * 3 + 4 * 3 * 4, $got['out']['tiles'], 'four shapes, four colours, one to three; a triangle also turns');
-        $this->assertEqualsCanonicalizing(['unit', 'two', 'grow'], array_keys($got['out']['kinds']['sohoj']));
+        $this->assertEqualsCanonicalizing(['unit', 'two', 'grow', 'turn'], array_keys($got['out']['kinds']['sohoj']));
         $this->assertEqualsCanonicalizing(['unit', 'two', 'grow', 'turn', 'three', 'table'], array_keys($got['out']['kinds']['majhari']));
         $this->assertEqualsCanonicalizing(['two', 'turn', 'three', 'table'], array_keys($got['out']['kinds']['kothin']));
         // the everyday Bengali for a time, written out so a change of wording is seen
@@ -157,7 +161,11 @@ class ArcadeNewTest extends TestCase
         $this->get('/khela/baghbondi/')->assertNotFound();
         // every other new game has its two files; only কার লেখা? may wait (it needs enough published pieces)
         $waiting = array_keys(array_filter($all, fn ($g) => ! $g['classic'] && ! $g['ready']));
-        $this->assertSame([], array_values(array_diff($waiting, ['baghbondi', 'kar-lekha'])));
+        // D500: শব্দ-শিকল is held back by the lead after two play-tests (its files stay; no page)
+        $this->assertSame([], array_values(array_diff($waiting, ['baghbondi', 'kar-lekha', 'shobdo-shikol'])));
+        $this->assertContains('shobdo-shikol', $waiting);
+        $this->assertTrue($all['shobdo-shikol']['held']);
+        $this->get('/khela/shobdo-shikol/')->assertNotFound();
         foreach ($all as $slug => $g) {
             if (! $g['classic'] && $slug !== 'baghbondi') {
                 $this->assertFileExists(Arcade::scriptPath($slug));

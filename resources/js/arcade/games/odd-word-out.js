@@ -4,8 +4,26 @@
 
 function play(stage, ctx, shortRound) {
     const { el } = ctx;
-    const sets = JSON.parse([...atob(ctx.data.sets)].reverse().join('')).map(([words, odd, why]) => ({ words: words.split('|'), odd, why }));
-    const next = ctx.bag('s' + ctx.level, sets.length);
+    // a set's kind: what its three have in common ("The other three are fruits"), whatever the odd one is
+    const unpack = (packed) => JSON.parse([...atob(packed)].reverse().join('')).map(([words, odd, why]) => { const w = words.split('|'); return { words: w, odd, why, kind: why.split(';')[0] }; });
+    const sets = unpack(ctx.data.sets), more = ctx.data.more ? unpack(ctx.data.more) : [];
+    const bagA = ctx.bag('s' + ctx.level, sets.length), bagB = more.length ? ctx.bag('m' + ctx.level, more.length) : null;
+    /* D500: no word is the odd one twice in a run, no kind twice in three sets, no word back within four sets (the sets
+       are combinations of a few kinds). Easy takes two in three from the Medium list after its first three sets. */
+    const odds = new Set(), recent = [];
+    const next = () => {
+        const fromMore = bagB && asked >= 3 && asked % 3 !== 0;
+        let pick = null;
+        for (let go = 0; go < 12; go++) {
+            const c = fromMore ? more[bagB()] : sets[bagA()];
+            pick = c;
+            const near = recent.slice(-4), kinds = recent.slice(-2).map((r) => r.kind);
+            if (go < 11 && (odds.has(c.words[c.odd]) || kinds.includes(c.kind) || near.some((r) => r.words.some((w) => c.words.includes(w))))) continue;
+            break;
+        }
+        odds.add(pick.words[pick.odd]); recent.push(pick);
+        return pick;
+    };
     const hit = ctx.milestones([50, 100, 200, 300, 500, 1000]);
     const STARS = shortRound ? [40, 80, 115] : ctx.level === 'kothin' ? [50, 130, 260] : [60, 160, 320];
     const secsFor = (n) => (n < 5 ? 10 : n < 10 ? 8 : n < 15 ? 6.5 : 5);
@@ -55,7 +73,7 @@ function play(stage, ctx, shortRound) {
         livesBox.setAttribute('aria-label', lives + (lives === 1 ? ' life left' : ' lives left'));
     }
     function deal() {
-        set = sets[next()];
+        set = next();
         total = left = secsFor(asked);
         open = true; waiting = null;
         grid.replaceChildren(...set.words.map((w, i) => el('button', { type: 'button', class: 'hp-arc-k' + (ctx.reduced ? '' : ' hp-arc-pop'), text: w, onclick: () => answer(i) })));

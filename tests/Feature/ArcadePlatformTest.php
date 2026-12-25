@@ -350,7 +350,7 @@ class ArcadePlatformTest extends TestCase
             $this->assertTrue($cfg($slug)['ask'], $slug);
             $this->assertStringContainsString('ctx.refused(', (string) file_get_contents(Arcade::scriptPath($slug)), $slug.': the game tells the shell which word it refused');
         }
-        $this->assertFalse($cfg('shobdo-shikol')['ask'], 'its words are picked from tiles: nothing is refused');
+        $this->assertFalse($cfg('banan-dour')['ask'], 'its words are picked, not typed: nothing is refused');
         $this->assertFalse($cfg('lokkho-songkhya')['ask']);
         $shell = (string) file_get_contents(resource_path('js/arcade/shell.js'));
         $this->assertStringContainsString('এই শব্দটা যোগ করতে বলুন', $shell);

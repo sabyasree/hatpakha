@@ -12,6 +12,15 @@
  * no unit against one a hundred times its size); the figures are said as a reader would write them (১৯.১ লক্ষ বর্গকিমি,
  * পারমাণবিক সংখ্যা ২৮); the headline names what is measured and the lower card asks the question the buttons answer.
  * Nothing in the checked file is changed: the pairs left out are left out of play only.
+ *
+ * D500 (after the blind re-test, "the Danube three times in 17 questions"): the list has 1,234 pairs but only 156
+ * things, so the fault was things, not pairs. Now no thing comes twice in one run (the game picks only pairs whose two
+ * things are both new to the run), a browser remembers the pairs it has shown and the things of its last run and
+ * takes others first, and the subject changes from one question to the next where it can. The day's slice is larger
+ * for that (90 / 70 / 40 pairs and 40 "double?" questions). A run that has used every thing of the day ends as won.
+ * "Close" is no longer said of a tier: measured pairs are always 10% or more apart, so K2 against Aconcagua is a hard
+ * pair, not a close one. Two figures of one pair are written in the same way (১০,৫০০, not "১০.৫ হাজার" beside ৭,০৯৬).
+ * Neptune's year is a round 60,000 days (two NASA figures differ; see the note in quiz-higher-lower.php).
  */
 $file = fn (): array => require database_path('content/arcade/quiz-higher-lower.php');
 /** what is measured, as the stage's headline, and as the question on the lower card ("এর … বেশি, না কম?") */
@@ -30,7 +39,10 @@ $group = static function (int|float $n): string {      // 1234567 → 12,34,567
     return preg_replace('/\B(?=(\d{2})+$)/', ',', substr($s, 0, -3)).','.substr($s, -3);
 };
 $dec = static fn (float $n): string => rtrim(rtrim(number_format($n, 1, '.', ''), '0'), '.');
-$area = static function (float $km2) use ($group, $dec): string {
+$area = static function (float $km2, bool $plain = false) use ($group, $dec): string {
+    if ($plain) {
+        return $group($km2).' বর্গকিমি';      // beside a figure under a lakh both are written out in full
+    }
     if ($km2 >= 1e7) {
         $lakh = (int) round($km2 / 1e5);
 
@@ -40,20 +52,20 @@ $area = static function (float $km2) use ($group, $dec): string {
         return $dec($km2 / 1e5).' লক্ষ বর্গকিমি';
     }
 
-    return $km2 >= 1e4 ? $dec($km2 / 1e3).' হাজার বর্গকিমি' : $group($km2).' বর্গকিমি';
+    return $group($km2).' বর্গকিমি';
 };
 // figures that are whole by definition are shown without "প্রায়"
 $exact = ['এক সেন্টিমিটার', 'এক মিটার', 'এক কিলোমিটার', 'এক গ্রাম', 'এক কিলোগ্রাম', 'এক কুইন্টাল', 'এক টন'];
 /** a figure as a reader would write it; the file's own numbers are not changed, only the unit they are said in */
-$figure = static function (string $cat, string $name, int|float $v) use ($group, $dec, $area, $exact): string {
+$figure = static function (string $cat, string $name, int|float $v, bool $plain = false) use ($group, $dec, $area, $exact): string {
     $text = match ($cat) {
         'mount' => $group($v).' মিটার',
         'river' => $group($v).' কিলোমিটার',
         'pdia' => $group($v).' কিলোমিটার',
         'pyear' => $group($v).' দিন',
         'cont', 'ocean' => $area($v * 1e5),
-        'carea' => $area($v * 1e3),
-        'sarea' => $area($v),
+        'carea' => $area($v * 1e3, $plain),
+        'sarea' => $area($v, $plain),
         'atom' => 'পারমাণবিক সংখ্যা '.$v,
         'melt' => $group($v).' ডিগ্রি সেলসিয়াস',
         'len' => $v < 1e6 ? $dec($v / 10).' সেন্টিমিটার' : $group($v / 1000).' মিটার',
@@ -83,7 +95,10 @@ $slice = function (string $day) use ($file, $measures, $figure, $fair): array {
     $data = $file();
     $cats = array_keys($data['categories']);
     $out = ['c' => array_map(fn (string $id) => $measures[$id] ?? [$data['categories'][$id][0], 'মাপ'], $cats), 'p' => []];
-    $show = fn (array $r, array $more = []) => array_merge([array_search($r[0], $cats, true), $r[1], $figure($r[0], $r[1], $r[2]), $r[3], $figure($r[0], $r[3], $r[4]), $r[4] > $r[2] ? 1 : 0], $more);
+    // the two figures of a pair are written the same way: if one area is under a lakh (and the other under a crore), both in full
+    $km2 = fn (string $cat, int|float $v): float => $cat === 'carea' ? $v * 1e3 : (float) $v;
+    $full = fn (array $r): bool => in_array($r[0], ['carea', 'sarea'], true) && min($km2($r[0], $r[2]), $km2($r[0], $r[4])) < 1e5 && max($km2($r[0], $r[2]), $km2($r[0], $r[4])) < 1e7;
+    $show = fn (array $r, array $more = []) => array_merge([array_search($r[0], $cats, true), $r[1], $figure($r[0], $r[1], $r[2], $full($r)), $r[3], $figure($r[0], $r[3], $r[4], $full($r)), $r[4] > $r[2] ? 1 : 0], $more);
     /* a tier of the day: a mix, no more than a third from one category, atomic numbers at most one in five, and no one
        thing in more than three pairs (the same summit again and again shows how small a list is) */
     $pick = function (array $rows, int $take, string $salt) use ($day): array {
@@ -104,7 +119,7 @@ $slice = function (string $day) use ($file, $measures, $figure, $fair): array {
 
         return $picked;
     };
-    foreach (['sohoj' => 60, 'majhari' => 50, 'kothin' => 30] as $level => $take) {
+    foreach (['sohoj' => 90, 'majhari' => 70, 'kothin' => 40] as $level => $take) {
         $out['p'][] = array_map($show, $pick(array_values(array_filter($data['pairs'][$level], $fair)), $take, $level));
     }
     /* the fourth kind of question, late in a run: "is it more than double?" Asked only where the answer is clear:
@@ -127,20 +142,21 @@ return [
     'since' => '2026-12-25',
     'how' => [
         'সবার উপরে লেখা থাকে কী মাপা হচ্ছে (যেমন "শৃঙ্গের উচ্চতা")। উপরের জিনিসটার মাপ লেখা আছে। নিচেরটার মাপ তার চেয়ে বেশি, না কম? "বেশি" বা "কম" টিপুন। উত্তর দিলেই নিচের মাপটাও দেখা যাবে।',
-        'ঠিক হলে পয়েন্ট: শুরুর সহজ জোড়ায় ১, মাঝের জোড়ায় ২, কাছাকাছি মাপের কঠিন জোড়ায় ৩। তিনটে ভুল হলে খেলা শেষ।',
+        'ঠিক হলে পয়েন্ট: শুরুর সহজ জোড়ায় ১, মাঝের জোড়ায় ২, কঠিন জোড়ায় ৩। তিনটে ভুল হলে খেলা শেষ।',
+        'এক দফায় কোনো জিনিস (একটা নদী, একটা শৃঙ্গ, একটা দেশ) দু\'বার আসে না, আর পরপর প্রশ্নে বিষয় বদলায়। দিনের সব জিনিস একবার করে দেখা হয়ে গেলে দফা সেখানেই জিতে শেষ হয়।',
         'খেলা ধাপে ধাপে কঠিন হয়: প্রথম আটটা জোড়ায় একটা মাপ অন্যটার অন্তত দ্বিগুণ; তারপর ফারাক কমে; দশটা উত্তরের পর ঘড়ি চালু হয় (প্রথমে ১২ সেকেন্ড, পরে কমতে কমতে ৬)।',
-        'আঠারোটা উত্তরের পর দু\'রকম প্রশ্ন পালা করে আসে: খুব কাছাকাছি মাপের জোড়া, আর একটা নতুন প্রশ্ন: নিচেরটা কি উপরেরটার দ্বিগুণের বেশি, না দ্বিগুণের কম? তখন বোতামের লেখাও বদলে যায়।',
+        'আঠারোটা উত্তরের পর দু\'রকম প্রশ্ন পালা করে আসে: কঠিন জোড়া (ফারাক সবচেয়ে কম), আর একটা নতুন প্রশ্ন: নিচেরটা কি উপরেরটার দ্বিগুণের বেশি, না দ্বিগুণের কম? তখন বোতামের লেখাও বদলে যায়।',
         'পরপর পাঁচটা ঠিক হলে হারানো একটা সুযোগ ফিরে আসে (তিনটের বেশি জমে না)।',
         '১০ পয়েন্টে একটা তারা, ৩০-এ দুটো, ৬০-এ তিনটে। কম্পিউটারে উপরের তীর = বেশি, নিচের তীর = কম।',
     ],
     'qa' => [
         ['মাপগুলো কতটা ঠিক?', 'এগুলো প্রচলিত তথ্যসূত্রের মোটামুটি মাপ (যেমন গ্রহের মাপ নাসার তথ্যপত্র থেকে), তাই "প্রায়" লেখা থাকে: তুলনার জন্য, মুখস্থ করার জন্য নয়। বইয়ে বইয়ে অল্প তফাত থাকে বলে শুধু সেই জোড়াই রাখা হয়েছে, যেখানে দুটো মাপে অন্তত দশ ভাগের এক ভাগ ফারাক। পারমাণবিক সংখ্যার জোড়ায় ফারাক অন্তত আট, যাতে আন্দাজ নয়, ভেবে বলা যায়।'],
         ['কোন কোন বিষয় আসে?', 'বারো রকম: শৃঙ্গ, নদী, গ্রহের আকার আর বছর, মহাদেশ, মহাসাগর, দেশ ও ভারতের রাজ্যের আয়তন, মৌলের পারমাণবিক সংখ্যা, ধাতুর গলনাঙ্ক, দৈর্ঘ্য আর ওজনের একক। জনসংখ্যা বা রেকর্ডের মতো যা বদলায়, তা নেই।'],
-        ['একই জোড়া কি বারবার আসবে?', 'রোজ পৌনে দুশোর মতো জোড়া নতুন করে বাছা হয়, আর সেগুলো শেষ না হওয়া পর্যন্ত কোনো জোড়া দু\'বার আসে না।'],
+        ['একই জোড়া কি বারবার আসবে?', 'রোজ আড়াইশোর মতো জোড়া নতুন করে বাছা হয়। এক দফায় কোনো জিনিস দু\'বার আসে না; আর আগের দফাগুলোয় যে জোড়া দেখেছেন, পরের দফায় সেগুলো বাদ দিয়ে অন্য জোড়া আগে আসে।'],
     ],
     // at most one answer in about 1.5 seconds, 3 points each at the hard end
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 3000, 'min_secs' => 4, 'per_sec' => 3, 'base' => 10],
-    'ramp' => 'প্রথম ৮টা জোড়ায় মাপের ফারাক দ্বিগুণ বা বেশি; ৯ থেকে ১৮ নম্বরে ১.৩ থেকে ২ গুণ; তারপর ১.৩ গুণের কম জোড়া আর "দ্বিগুণের বেশি, না কম?" প্রশ্ন পালা করে। ১০টা উত্তরের পর প্রতি প্রশ্নে ঘড়ি: ১২ সেকেন্ড থেকে কমে ৬।',
+    'ramp' => 'প্রথম ৮টা জোড়ায় মাপের ফারাক দ্বিগুণ বা বেশি; ৯ থেকে ১৮ নম্বরে ১.৩ থেকে ২ গুণ; তারপর ১.৩ গুণের কম ফারাকের জোড়া আর "দ্বিগুণের বেশি, না কম?" প্রশ্ন পালা করে। ১০টা উত্তরের পর প্রতি প্রশ্নে ঘড়ি: ১২ সেকেন্ড থেকে কমে ৬।',
     // every pair of the checked file may come up; one level, so the same number whatever is asked
     'pool' => fn (string $level) => array_sum(array_map('count', $file()['pairs'])),
     'pool_kind' => 'question',

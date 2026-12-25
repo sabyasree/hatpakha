@@ -208,7 +208,7 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
 
 ## 9. What changed at integration (D496)
 - **The count is the ready count.** 100 tiles are planned (`Arcade::PLANNED`); every number a visitor sees comes from
-  `count(Arcade::ready())`. Today: 99 with enough published pieces for কার লেখা?, 98 without. বাঘবন্দি stays in the
+  `count(Arcade::ready())`. Today (D500): 98 with enough published pieces for কার লেখা?, 97 without. বাঘবন্দি stays in the
   registry, not ready and without files, until the owner settles its winning rule.
 - **পার্বণ কুইজ and মানচিত্র are gone** (their facts could not be vouched for). In their place, two games that need
   no outside fact: **ঘড়ি মেলাও** (`ghori-melao`, math: read a clock, set its hands) and **রঙের ধারা**
@@ -219,6 +219,7 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
   joining word, something after the verb) is left out: 301 of the 403 are played. A new sentence in
   `sentences-bn.php` is picked up by itself; if the rules read it wrongly, put its parts (or `null`) in
   `SentenceOrder::OVERRIDES` (D498: the 91 sentences read by hand are there too, not in the detail file).
+  **D500: the game no longer plays these sentences** (see section 12); the class and the list stay, tested, unused.
 - **কার লেখা?** leaves out a writer who switched off being tagged (`authors.social_tag_opt_out`, D401): the only
   switch a writer has. First Lines and the weekly quiz have no such rule; featured comments use the reader's own
   `comments.feature_opt_out`.
@@ -282,8 +283,8 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
   শব্দের অভিযোগ list (`POST /khela/arcade/report` with `reason: 'add'`; the same table, sender hash and throttle as
   a word report, guests included). `App\Support\WordReports::ASK_GAMES` names the games that may ask (pakha-shobdo,
   shobdo-chhok, letter-fan, word-chain, five-tries, anagram-sprint); `askable()` lets through one plain word in the
-  game's own script only. The link goes away when the next round begins. শব্দ-শিকল does not offer it: its words are
-  picked from tiles, nothing is typed. A person at the desk decides; nothing is added by itself.
+  game's own script only. The link goes away when the next round begins. A game whose words are
+  picked from tiles does not offer it. A person at the desk decides; nothing is added by itself.
 - **`per_day`** in a detail file's pool says how many items a day's deal uses up (pakha-shobdo: 2); the desk's
   days-left line divides by it.
 - **The shell:** a toast with no place given sits above the stage (`.hp-arc-toast.is-over`) when the stage begins
@@ -302,3 +303,41 @@ Touch targets 44px or more; works at 320px wide and with a keyboard (`ctx.keys`)
   24 through the test handle (puzzles a random hand cannot finish); 88 of 88 showed a result sheet. All 63 `short()`
   rounds were played inside পাঁচমিশালি to their end, none by the 75-second cap. The stage of every game at every
   level fits at 390×844; at 360×740 কী বদলাল (medium) cuts its own start button by 5px.
+
+## 12. After the blind re-test (D500): what a second 3 means
+- **The marks.** `Arcade::FUN` now holds the two blind re-testers' marks for the 25 games they played, as given.
+  Nineteen are at 4. Six are at 3: shobdo-chhok, bakyo-sajao, shobdo-shikol, odd-word-out, beshi-na-kom,
+  okkhor-brishti. All six were changed after that mark, so `Arcade::REPLAY` names them: a 3 that describes an older
+  version. A developer never raises a mark; a tester plays the game again and the lead writes the new mark.
+  `php artisan hatpakha:arcade-status --held` lists every game under the mark, held back, or waiting to be played again.
+- **Held back by the lead: `'held' => 'why'` in the detail file, and no `'ready'` key.** The game stays in the
+  registry with its files, has no page and no tile whatever the gate says, and `Arcade::all()[slug]['held']` is true.
+  (A game that simply omits `ready`, like কার লেখা? without enough pieces, is waiting, not held.) **শব্দ-শিকল is held**:
+  picking the next word from tiles shows no word knowledge, and two reworks of marking and scoring did not change
+  that. It needs free entry of a word and a partner that answers from the same list; that is a new game, not a patch.
+- **বাক্য সাজাও asks for sayings, not free sentences.** A Bengali sentence has many right orders, so a tester's
+  correct sentence was still judged against one. A saying has one order because it is known. The lines are the
+  checked sayings of `database/content/proverbs.php` (the list প্রবাদ পূরণ plays) with three words or more: 362 of
+  them, in four lengths (3 words: 82, 4: 152, 5-6: 95, 7 and more: 33). The saying's meaning is shown as the clue.
+  Left out by hand (`loose` in the detail file): sayings whose two halves are said either way round, ones with a
+  word that moves freely, the "X যার Y তার" kind, and farming verses few people know. From the ninth saying one tile
+  is a word from another saying. A wrong try keeps the words that are in place and costs 3 seconds.
+- **No word is "refused" in শব্দ-ছক and পাখা-শব্দ.** A word outside the list gets the plain line
+  '"…" আমাদের তালিকায় নেই · নিচে "যোগ করতে বলুন"': no buzz, no shake, no fine, no broken run. A বাড়তি শব্দ (in
+  `accept`, not among the day's asked words) scores by its length exactly like an asked one and counts toward the
+  target; only the rank word and the "N / M" count are about the asked words. পাখা-শব্দ on hard: three stars at 60%
+  of the full score counted without the root word's +10.
+- **Odd Word Out is English only.** The Bengali sets of `odd-one-out.php` are not played as odd-one-out by any game
+  (চার-ঘর reads their kinds). The English sets were audited again by one rule: exactly one member breaks ONE stated,
+  checkable property and no other reading gives another odd one (the file's docblock lists what went). Counts
+  336 / 393 / 313. A run never shows an odd word twice, a kind twice in three sets, or a word again within four;
+  sets come from a per-player bag per level; Easy mixes in Medium sets from the fourth set on.
+- **বেশি না কম: no thing twice in a run.** A pair is taken only if both its things are new to the run, pairs the
+  player has not seen come first (kept in `ctx.store`), and the run ends with "আজকের সব জোড়া শেষ!" when the day has
+  no such pair left (about 45 to 53 questions). The day's slice is 90 / 70 / 40 pairs and 40 "double?" pairs. Two
+  areas of one pair are written the same way. No tier is called "close": measured pairs are 10% or more apart.
+  Neptune's year is the round 60,000 days (NASA gives 59,800 tropical and 60,189 sidereal; cited in the file) and
+  every pair with it is at least 1.9 times apart.
+- **Small things:** Letter Fan's "Finish for today" asks once more; টাকা গোনো keeps one price per thing in a run;
+  ঘড়ি মেলাও's minute buttons and drag carry the hour, reading and setting take turns; রঙের ধারা's easy level takes its
+  kinds of rule by turns after two plain repeats, and its reason lines use the page's digits.
