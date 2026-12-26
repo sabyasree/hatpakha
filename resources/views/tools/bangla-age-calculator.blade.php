@@ -5,7 +5,7 @@
     use App\Support\Bn;
     $n = fn ($v) => Bn::num((string) $v);
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     <article class="tl-page">
         <x-side-ad :wide="true" />
         @include('tools.partials.head', ['lead' => 'জন্মতারিখ দিন: বয়স কত বছর, মাস আর দিন, আজ বা যেকোনো তারিখে, যেমন চাকরির বিজ্ঞপ্তির তারিখে। সঙ্গে বাংলা জন্মতারিখ আর পরের জন্মদিন।', 'leadEn' => 'Exact age in years, months and days on any date.',

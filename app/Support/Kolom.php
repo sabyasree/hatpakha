@@ -197,9 +197,9 @@ final class Kolom
                 continue;
             }
             $link = Url::to('/kolom/'.$p->slug.'/'.$e->id);   // D453: the entry's own page, with the card to share
-            $wa = 'https://wa.me/?text='.rawurlencode('“'.Str::limit(preg_replace('/\s+/u', ' ', $e->body), 300).'” — '.$e->shownName()."\nহাতপাখার পাঠকের কলমে আমার লেখা: ".$link);
+            $wa = ShareTags::whatsapp('“'.Str::limit(preg_replace('/\s+/u', ' ', $e->body), 300).'” — '.$e->shownName()."\nহাতপাখার পাঠকের কলমে আমার লেখা: ".$link, 'kolom');   // D520
             rescue(fn () => $u->notify(new \App\Notifications\TemplateMail('kolom_picked', [
-                '{বিষয়}' => $p->title, '{লেখা}' => '“'.Str::limit(preg_replace('/\s+/u', ' ', $e->body), 400).'”', '{হোয়াটসঅ্যাপ}' => $wa, '{ফেসবুক}' => 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($link),
+                '{বিষয়}' => $p->title, '{লেখা}' => '“'.Str::limit(preg_replace('/\s+/u', ' ', $e->body), 400).'”', '{হোয়াটসঅ্যাপ}' => $wa, '{ফেসবুক}' => ShareTags::facebook($link),
             ], $link)), null, true);
         }
     }

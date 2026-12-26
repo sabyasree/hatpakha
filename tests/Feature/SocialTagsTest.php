@@ -65,7 +65,7 @@ class SocialTagsTest extends TestCase
         try {
             $s = $this->social($this->writer(['instagram' => 'https://instagram.com/rina.poems']), ['featured_image_path' => 'wp-content/uploads/test-tag/a.jpg']);
             $this->assertTrue(InstagramPage::publish($s)[0]);
-            Http::assertSent(fn ($r) => str_ends_with($r->url(), '/media') && $r['caption'] === "নদীর গান\n#হাতপাখা\n\n@rina.poems");
+            Http::assertSent(fn ($r) => str_ends_with($r->url(), '/media') && $r['caption'] === "নদীর গান\n#hatpakha #hatpakhamagazine #হাতপাখা\n\n@rina.poems");
         } finally {
             @unlink($file);
         }
@@ -87,7 +87,7 @@ class SocialTagsTest extends TestCase
 
         $long = $this->social($a, [], ['facebook' => str_repeat('অনেক লম্বা কথা। ', 40)]);
         [$text] = BufferPosts::text($long, 'x');
-        $this->assertMatchesRegularExpression('~@RinaSen_\n\nhttp\S+$~u', $text, 'The name before the link, the link last');
+        $this->assertMatchesRegularExpression('~@RinaSen_\n\n#hatpakha #hatpakhamagazine\n\nhttp\S+$~u', $text, 'The name, then the two tags (D520), the link last');
         $this->assertLessThanOrEqual(280, mb_strlen((string) preg_replace('~https?://\S+~', str_repeat('x', 23), $text)), 'X counts a link as 23');
 
         $already = $this->social($a, [], ['facebook' => 'কবিতা লিখেছেন @RinaSen_']);

@@ -8,7 +8,7 @@
         ['r', 'র'], ['l', 'ল'], ['sh', 'শ'], ['Sh', 'ষ'], ['s', 'স'], ['h', 'হ'], ['R', 'ড়'], ['y', 'য় / ্য'], ['w', '্ব'], ['ng', 'ং'], ['^', 'ঁ'], ['t``', 'ৎ'],
         ['a', 'া / আ'], ['i', 'ি / ই'], ['I', 'ী / ঈ'], ['u', 'ু / উ'], ['U', 'ূ / ঊ'], ['rri', 'ৃ / ঋ'], ['e', 'ে / এ'], ['OI', 'ৈ / ঐ'], ['O', 'ো / ও'], ['OU', 'ৌ / ঔ'], ['.', '।'], ['$', '৳']];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/typing.js')
     <article class="tl-page" data-typing data-tool="typing">
         <x-side-ad :wide="true" />

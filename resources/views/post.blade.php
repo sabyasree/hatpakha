@@ -1,10 +1,10 @@
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line($post)">
     @php
         // D281: where the reader is in a serial (published episodes, in order), worked out once
         $nav = $post->serial_id && $post->serial?->isPublic() ? \App\Support\EpisodeNav::for($post) : null;
         // পরে পড়ব: the same answer for the side rail and the buttons under the piece
         $saved = auth()->check() && \Illuminate\Support\Facades\DB::table('saved_posts')->where(['user_id' => auth()->id(), 'post_id' => $post->id])->exists();
-        $waShare = 'https://wa.me/?text='.rawurlencode(($post->share_text ?: $post->title).' — '.$post->url());
+        $waShare = \App\Support\ShareTags::whatsapp(($post->share_text ?: $post->title).' — '.$post->url(), $post);
         // D369: where "back" goes when the reader did not come from another Hatpakha page (Facebook, WhatsApp, a new tab)
         $backTo = $post->serial_id && $post->serial?->isPublic() ? [$post->serial->title, $post->serial->url()]
             : ($post->section ? [$post->section->name_bn, $post->section->url()] : [__('হোম'), url('/').'/']);

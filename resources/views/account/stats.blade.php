@@ -7,7 +7,7 @@
     $writerName = $authors->first()?->publicName() ?? $user->name;
     $shares = \App\Support\ShareKit::counts($s['rows']->map(fn ($r) => $r['post']->id)->all());   // D374
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('writer')">
     <x-account-shell tab="writings" :user="$user" :author="$author" :counts="$counts" :two-factor-on="$twoFactorOn" :cert-count="$certCount">
         <a href="{{ \App\Support\Url::to('/account/writings') }}" class="inline-flex min-h-11 items-center text-sm font-bold text-sky-night underline">← {{ __('আমার লেখা') }}</a>
         <h2 class="font-display text-3xl font-extrabold">{{ __('আমার পাঠক') }}</h2>
@@ -92,5 +92,5 @@
         {{-- The share card ("আমার লেখা হাতপাখায়"): drawn in the browser, so Bengali letters come out right. --}}
         @include('partials.share-card-dialog')
     </x-account-shell>
-    <script src="{{ asset('js/hp-share-card.js') }}?v=4" defer></script>
+    <script src="{{ asset('js/hp-share-card.js') }}?v=5" defer></script>
 </x-layouts.app>

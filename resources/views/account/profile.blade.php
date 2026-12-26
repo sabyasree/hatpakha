@@ -9,7 +9,7 @@
     // a writer with published pieces gets the one-step-at-a-time "লেখকের ঘর সাজান" (D337), the profile form as step ১
     $ghorOn = $writer && $author && ! $author->is_desk && \App\Models\Post::published()->whereHas('authors', fn ($q) => $q->whereKey($author->id))->exists();
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('reader')">
     <x-account-shell tab="profile" :user="$user" :author="$author" :counts="$counts" :two-factor-on="$twoFactorOn" :cert-count="$certCount">
         @if ($writer && ! $ghorOn)
             <p class="text-ink2">{{ __('এই তথ্য আপনার লেখক-পাতায় আর প্রতিটি লেখার নিচে পাঠকেরা দেখেন।') }}@if ($author && $author->published_count > 0) <a href="{{ $author->url() }}" class="font-bold text-sky-night underline">{{ __('লেখক-পাতাটি দেখুন') }}</a>@endif</p>

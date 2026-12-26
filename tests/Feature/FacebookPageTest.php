@@ -38,7 +38,7 @@ class FacebookPageTest extends TestCase
         [$ok, $id] = FacebookPage::publish($s, null);
         $this->assertTrue($ok);
         $this->assertSame('307497312677802_111', $id);
-        Http::assertSent(fn ($r) => str_contains($r->url(), '/307497312677802/feed') && $r['message'] === 'নতুন কবিতা: নদীর গান'
+        Http::assertSent(fn ($r) => str_contains($r->url(), '/307497312677802/feed') && $r['message'] === "নতুন কবিতা: নদীর গান\n\n#hatpakha #hatpakhamagazine"   // D520
             && $r['link'] === $s->subject->url().'?utm_source=facebook&utm_medium=social&utm_campaign='.$s->kind.'&utm_content=sp'.$s->id && $r['appsecret_proof'] === hash_hmac('sha256', 'page-token', 'secret'));
         $s->refresh();
         $this->assertSame('posted', $s->status);

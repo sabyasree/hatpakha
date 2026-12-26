@@ -3,7 +3,7 @@
 @php
     $stats = [['words', 'শব্দ'], ['graphemes', 'অক্ষর (যুক্তাক্ষর এক)'], ['chars', 'ক্যারেক্টার (স্পেসসহ)'], ['charsNoSpace', 'ক্যারেক্টার (স্পেস ছাড়া)'], ['sentences', 'বাক্য'], ['lines', 'লাইন'], ['paragraphs', 'অনুচ্ছেদ']];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="counter">
         <x-side-ad :wide="true" />

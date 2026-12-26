@@ -6,7 +6,7 @@
     $sizes = ['post' => ['সাধারণ', 'ফেসবুক, হোয়াটসঅ্যাপ'], 'square' => ['বর্গ', 'ইনস্টাগ্রাম'], 'tall' => ['লম্বা', 'স্ট্যাটাস, স্টোরি'], 'wide' => ['চওড়া', 'ফেসবুক পোস্ট']];
     $text = ShareKit::text($post, 'l');
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line($post)">
     <section class="mx-auto max-w-[560px] px-5 pb-12 pt-8" data-kit data-title="{{ $post->title }}" data-by="{{ $by }}" data-section="{{ $post->section?->name_bn }}"
         data-size="{{ $size }}" data-to="{{ $to }}" data-text="{{ $text }}" data-ig-link="{{ ShareKit::link($post, 'i') }}"
         @if ($post->featured_image_path) data-cover="{{ asset($post->featured_image_path) }}" @endif>
@@ -46,5 +46,5 @@
 
         <a href="{{ $post->url() }}" class="mt-6 flex min-h-11 items-center justify-center font-bold text-sky-night underline">লেখাটি পড়ুন →</a>
     </section>
-    <script src="{{ asset('js/hp-share-card.js') }}?v=4" defer></script>
+    <script src="{{ asset('js/hp-share-card.js') }}?v=5" defer></script>
 </x-layouts.app>

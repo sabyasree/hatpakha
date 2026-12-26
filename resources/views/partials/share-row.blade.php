@@ -12,10 +12,10 @@
 <div data-md-skip id="share" data-share-block class="mb-8 scroll-mt-24 rounded-2xl transition-shadow">
     <p class="text-center text-sm font-bold text-ink2">{{ __('ভালো লাগলে বন্ধুকে পাঠান') }}</p>
     <div class="mt-2 flex flex-wrap items-center justify-center gap-2" data-share-row>
-        <a href="https://wa.me/?text={{ rawurlencode(($post->share_text ?: $post->title).' — '.$post->url()) }}" rel="noopener" target="_blank" class="{{ $btn }} border-red bg-white text-red" aria-label="{{ __('হোয়াটসঅ্যাপে পাঠান') }}">{{ __('হোয়াটসঅ্যাপ') }}</a>
-        <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($post->url()) }}" rel="noopener" target="_blank" class="{{ $btn }} border-navy bg-white" aria-label="{{ __('ফেসবুকে শেয়ার') }}">{{ __('ফেসবুক') }}</a>
+        <a href="{{ \App\Support\ShareTags::whatsapp(($post->share_text ?: $post->title).' — '.$post->url(), $post) }}" rel="noopener" target="_blank" class="{{ $btn }} border-red bg-white text-red" aria-label="{{ __('হোয়াটসঅ্যাপে পাঠান') }}">{{ __('হোয়াটসঅ্যাপ') }}</a>
+        <a href="{{ \App\Support\ShareTags::facebook($post->url()) }}" rel="noopener" target="_blank" class="{{ $btn }} border-navy bg-white" aria-label="{{ __('ফেসবুকে শেয়ার') }}">{{ __('ফেসবুক') }}</a>
         {{-- D391: Telegram, read a lot in Bangladesh --}}
-        <a href="https://t.me/share/url?url={{ rawurlencode($post->url()) }}&amp;text={{ rawurlencode($post->share_text ?: $post->title) }}" rel="noopener" target="_blank" class="{{ $btn }} border-navy bg-white" aria-label="{{ __('টেলিগ্রামে পাঠান') }}">{{ __('টেলিগ্রাম') }}</a>
+        <a href="{{ \App\Support\ShareTags::telegram($post->url(), $post->share_text ?: $post->title, $post) }}" rel="noopener" target="_blank" class="{{ $btn }} border-navy bg-white" aria-label="{{ __('টেলিগ্রামে পাঠান') }}">{{ __('টেলিগ্রাম') }}</a>
         @auth
             <form method="POST" action="{{ route('save', $post) }}" data-toggle="save">@csrf
                 <button class="{{ $btn }} border-navy {{ $saved ? 'bg-navy text-white' : 'bg-white' }}" aria-pressed="{{ $saved ? 'true' : 'false' }}"

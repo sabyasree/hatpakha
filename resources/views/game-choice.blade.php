@@ -12,7 +12,7 @@
         'items' => array_map(fn ($q) => ['p' => $banan ? 'কোন বানানটি ঠিক?' : $q['prompt'], 'a' => base64_encode($q['answer']), 'o' => $q['options'], 'n' => $q['note'],
             'm' => (($m = \App\Support\InMagazine::line($q['answer'])) ? base64_encode(json_encode($m, JSON_UNESCAPED_UNICODE)) : null)], $game['items'])];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('game')">
     <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @unless ($locked) data-choice @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
         @include('partials.practice-banner')
         @include('partials.game-nav', ['on' => $kind])
@@ -61,6 +61,6 @@
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>
         <script src="{{ asset('js/hp-report.js') }}?v=1" defer></script>
         <script src="{{ asset('js/hp-mag.js') }}?v=1" defer></script>
-        <script src="{{ asset('js/hp-choice.js') }}?v=5" defer></script>
+        <script src="{{ asset('js/hp-choice.js') }}?v=6" defer></script>
     @endunless
 </x-layouts.app>

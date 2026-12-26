@@ -114,7 +114,7 @@ class LinkedInPageTest extends TestCase
         $this->assertTrue($ok, $id);
         $this->assertSame('urn:li:share:777', $id);
         Http::assertSent(fn ($r) => $r->url() === 'https://api.linkedin.com/rest/posts' && $r->hasHeader('LinkedIn-Version', '202609')
-            && $r['author'] === 'urn:li:organization:12345' && $r['commentary'] === 'নতুন কবিতা: নদীর গান \#বাংলা'
+            && $r['author'] === 'urn:li:organization:12345' && $r['commentary'] === "নতুন কবিতা: নদীর গান \\#বাংলা\n\n\\#hatpakha \\#hatpakhamagazine"   // D520
             && $r['content']['article']['source'] === $s->subject->url().'?utm_source=linkedin&utm_medium=social&utm_campaign=piece&utm_content=sp'.$s->id
             && $r['content']['article']['title'] === 'নদীর গান (কবিতা)' && $r['visibility'] === 'PUBLIC');
         $this->assertSame('https://www.linkedin.com/feed/update/urn:li:share:777/', LinkedInPage::linkTo($s->fresh()));
@@ -190,7 +190,7 @@ class LinkedInPageTest extends TestCase
 
         $games = \App\Support\Url::to('/khela/dhadha');
         Http::assertSent(fn ($r) => $r->url() === 'https://api.linkedin.com/rest/posts'
-            && $r['commentary'] === LinkedInPage::escape('আজকের ধাঁধা: '.$answer['clue'].' পারবেন?')
+            && $r['commentary'] === LinkedInPage::escape('আজকের ধাঁধা: '.$answer['clue']." পারবেন?\n\n#hatpakha #hatpakhamagazine")
             && $r['content']['article']['source'] === $games.'?utm_source=linkedin&utm_medium=social&utm_campaign=riddle&utm_content=sp'.$riddle->id
             && $r['content']['article']['thumbnail'] === 'urn:li:image:9'
             && ! str_contains($r['commentary'], 'কাল সকালে') && ! str_contains($r['commentary'], 'উত্তর') && ! str_contains($r['commentary'], $answer['answer']));

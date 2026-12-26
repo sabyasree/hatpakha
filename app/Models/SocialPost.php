@@ -15,6 +15,24 @@ class SocialPost extends Model
         return ['texts' => 'array', 'posted_at' => 'datetime', 'fb_scheduled_at' => 'datetime', 'design' => 'array', 'media' => 'array', 'metrics' => 'array', 'slot_at' => 'datetime', 'comment_at' => 'datetime', 'metrics_at' => 'datetime'];
     }
 
+    /**
+     * D520: a new post carries #hatpakha #hatpakhamagazine in the words for each network, whoever wrote them (a
+     * template or the AI). On Facebook they stand before the link, which stays last. Posts made before this get the
+     * tags when they are sent (FacebookPage, InstagramPage, BufferPosts, TelegramChannel, YouTubeChannel).
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (SocialPost $s): void {
+            $texts = (array) $s->texts;
+            foreach (['facebook', 'instagram', 'whatsapp', 'telegram'] as $net) {
+                if (is_string($texts[$net] ?? null) && trim($texts[$net]) !== '') {
+                    $texts[$net] = \App\Support\ShareTags::ensure($texts[$net], $net === 'facebook');
+                }
+            }
+            $s->texts = $texts;
+        });
+    }
+
     public function subject(): MorphTo
     {
         return $this->morphTo();

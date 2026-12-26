@@ -264,7 +264,7 @@
 
         <div class="mt-12 rounded-2xl border-2 border-navy bg-white p-5 text-center" data-share>
             <p class="text-lg font-bold">যে বন্ধু লেখেন, বা যাঁর ছেলেমেয়ে বিদেশে বাংলা শিখছে, তাঁকে পাঠিয়ে দিন।</p>
-            <a href="https://wa.me/?text={{ rawurlencode($share) }}" target="_blank" rel="noopener" class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 font-bold text-white shadow-[3px_3px_0_#13212C]">হোয়াটসঅ্যাপে পাঠান</a>
+            <a href="{{ \App\Support\ShareTags::whatsapp($share, 'piece') }}" target="_blank" rel="noopener" class="mt-3 inline-flex h-12 items-center rounded-full bg-red px-6 font-bold text-white shadow-[3px_3px_0_#13212C]">হোয়াটসঅ্যাপে পাঠান</a>
         </div>
 
         <div class="relative mt-6 overflow-hidden rounded-2xl border-2 border-navy bg-sky-tint p-5 pt-14 text-center">

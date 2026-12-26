@@ -44,7 +44,7 @@
     ]));
     $facts = [[\App\Support\Bn::num(count($D::PURPOSES)).' রকম', 'দরখাস্ত ও চিঠি'], ['দুই নিয়মে', 'বাংলাদেশ ও পশ্চিমবঙ্গ'], ['A4', 'ছাপুন বা কপি করুন']];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="application">
         <x-side-ad :wide="true" />

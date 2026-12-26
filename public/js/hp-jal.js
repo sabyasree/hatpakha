@@ -2,6 +2,7 @@
    words are known in advance, so a find is checked at once. Three minutes from "শুরু করুন"; the clock keeps its
    time across a reload (the start is kept in this browser). */
 (function () {
+    const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags)
     const root = document.querySelector('[data-jal]');
     if (!root) return;
     const data = JSON.parse(root.querySelector('[data-jal-data]').textContent);
@@ -159,7 +160,7 @@
             li.className = 'rounded-full border-2 px-3 py-1 font-serif text-lg ' + (got ? 'border-navy bg-navy text-white' : 'border-rule bg-white text-ink2');
             li.textContent = (got ? '✓ ' : '') + w; all.appendChild(li);
         });
-        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText());
+        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(tg(shareText()));
         if (window.hpMagLine && (data.mag || []).length) { const box = $('mag-list'); box.textContent = ''; data.mag.forEach((m) => box.append(window.hpMagLine(m))); $('mag').hidden = false; }
         const url = root.dataset.scoreUrl;
         if (url) {
@@ -169,7 +170,7 @@
         }
     }
     $('share').addEventListener('click', async () => {
-        const t = shareText();
+        const t = tg(shareText());
         if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* closed */ } return; }
         try { await navigator.clipboard.writeText(t); $('share-msg').textContent = 'কপি হয়েছে। যেখানে খুশি পেস্ট করুন।'; } catch (e) { location.href = $('wa').href; }
     });

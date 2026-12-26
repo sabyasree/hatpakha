@@ -10,7 +10,7 @@
     <p class="font-bold">{{ __('এ পর্যন্ত এসেছেন') }}: {{ \App\Support\Bn::num((string) $friends) }} {{ __('জন') }}</p>
     <p class="mt-2 rounded-xl bg-peach-light p-3 leading-relaxed">{{ $week['text'] }}</p>
     <div class="mt-3 flex flex-wrap gap-2">
-        <a href="https://wa.me/?text={{ rawurlencode($week['text']) }}" target="_blank" rel="noopener" class="flex h-12 items-center rounded-full bg-red px-5 font-bold text-white shadow-[3px_3px_0_#13212C]">{{ __('হোয়াটসঅ্যাপে পাঠান') }}</a>
+        <a href="{{ \App\Support\ShareTags::whatsapp($week['text'], 'reader') }}" target="_blank" rel="noopener" class="flex h-12 items-center rounded-full bg-red px-5 font-bold text-white shadow-[3px_3px_0_#13212C]">{{ __('হোয়াটসঅ্যাপে পাঠান') }}</a>
         <button type="button" data-copy="{{ $week['text'] }}" data-copied="{{ __('✓ কপি হয়েছে') }}" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-bold">{{ __('লেখাটি কপি করুন') }}</button>
         <button type="button" data-copy="{{ $link }}" data-copied="{{ __('✓ কপি হয়েছে') }}" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-bold">{{ __('শুধু লিংক কপি') }}</button>
     </div>

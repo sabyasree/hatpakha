@@ -5,7 +5,7 @@
     use App\Support\BanglaDate;
     use App\Support\Bn;
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     <article class="tl-page">
         <x-side-ad :wide="true" />
         @include('tools.partials.head', ['lead' => 'যেকোনো ইংরেজি তারিখের বাংলা তারিখ, বার আর ঋতু: বাংলাদেশ আর পশ্চিমবঙ্গ, দুই ক্যালেন্ডারেই। বাংলা থেকে ইংরেজিও।', 'leadEn' => 'English to Bengali date, and back.',

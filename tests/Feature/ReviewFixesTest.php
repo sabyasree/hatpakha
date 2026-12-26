@@ -440,7 +440,7 @@ class ReviewFixesTest extends TestCase
                 $this->assertLessThan($fanLeft, 80 + $room, 'the line at '.$y.' against the fan at '.$at);
             }
         }
-        $this->assertStringContainsString('hp-my-card.js\') }}?v=2', file_get_contents(resource_path('views/partials/my-card.blade.php')));
+        $this->assertStringContainsString('hp-my-card.js\') }}?v=3', file_get_contents(resource_path('views/partials/my-card.blade.php')));
     }
 
     public function test_the_wall_leaves_out_bylines_nobody_has_claimed(): void
