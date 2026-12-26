@@ -34,6 +34,8 @@ const play = (stage, ctx, short) => {
         .rd-keys .hp-arc-k[aria-disabled="true"] { opacity: .62; }
         @media (max-width: 359px) { .rd-keys.is-many { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } }
         .rd-hint { text-align: center; color: var(--color-peach-light); }
+        /* D509: a small phone: lower colour keys and a smaller line */
+        @media (max-width: 380px) and (max-height: 680px) { .rd { gap: .4rem; } .rd-keys .hp-arc-k { min-height: 46px; } .rd-hint { font-size: .82rem; line-height: 1.3; } }
         @media (prefers-reduced-motion: reduce) { .rd-c.is-new, .rd-left.is-low { animation: none; } .rd-pct i { transition: none; } }
     `);
 

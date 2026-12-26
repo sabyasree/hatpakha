@@ -67,7 +67,9 @@ const play = (stage, ctx, p) => {
         .jn-top b { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--color-peach); }
         .jn-goal { border-radius: 999px; background: var(--color-red); padding: .15rem .8rem; color: #fff; white-space: nowrap; }
         .jn-b { display: grid; width: min(100%, 23rem, 54vh); gap: 3px; }
-        @media (max-width: 359px) { .jn-b.is-7 { width: calc(100% + 1.2rem); margin-inline: -.6rem; gap: 2px; } }
+        @media (max-width: 359px) { .jn-b.is-7 { width: calc(100% + 1.5rem); margin-inline: -.75rem; gap: 2px; } }
+        /* D509: a small phone: a smaller line under the board */
+        @media (max-width: 380px) and (max-height: 680px) { .jn { gap: .35rem; } .jn-say { font-size: .85rem; line-height: 1.3; } }
         .jn-c.is-hint { outline: 4px solid var(--color-peach); outline-offset: -3px; animation: hp-arc-pop .5s ease-out 2; }
         .jn-acts .hp-arc-k { font-size: .95rem; }
         .jn-c { position: relative; aspect-ratio: 1; min-width: 0; border-radius: .5rem; background: var(--color-sky-night); padding: 0; color: var(--color-rule); }

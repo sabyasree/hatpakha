@@ -49,6 +49,8 @@ const play = (stage, ctx, puzzle) => {
         .cc-mode { display: grid; width: 100%; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; }
         .cc-mode .hp-arc-k { min-height: 50px; }
         .cc-say { min-height: 1.4rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
+        /* D509: a small phone: the window on a big board ends where the two buttons can still stand under it */
+        @media (max-width: 380px) and (max-height: 760px) { .cc { gap: .35rem; } .cc-w.is-zoom { max-height: min(31rem, 62vh, calc(100dvh - 268px)); } .cc-say { font-size: .85rem; line-height: 1.3; } .cc-mode .hp-arc-k { min-height: 44px; } }
     `);
     // a cell: 0 untouched, 1 filled (always right), 2 the player's ✕, 3 a wrong fill (marked, counted)
     let s = Array(n * n).fill(0), cross = false, slips = 0, over = false, paint = null;

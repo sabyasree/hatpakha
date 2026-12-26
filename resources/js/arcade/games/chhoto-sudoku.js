@@ -67,7 +67,9 @@ const play = (stage, ctx, puzzle) => {
         .cs-acts { display: grid; width: 100%; grid-template-columns: 1fr; gap: .5rem; }
         .cs-say { min-height: 1.4rem; text-align: center; font-weight: 700; color: var(--color-peach-light); }
         /* D507: 320 wide, 640 high: a smaller board and lower keys, so the tool row is in the first screen too */
-        @media (max-width: 380px) and (max-height: 680px) { .cs { gap: .4rem; } .cs-b, .cs-b.is-6 { width: min(100%, calc(100dvh - 392px)); margin-inline: 0; } .cs-c { font-size: 1.3rem; } .cs-pad .hp-arc-k, .cs-pad.is-6 .hp-arc-k { min-height: 42px; font-size: 1.35rem; } .cs-acts .hp-arc-k { min-height: 42px; } }
+        @media (max-width: 380px) and (max-height: 680px) { .cs { gap: .4rem; } .cs-b { width: min(100%, calc(100dvh - 392px)); margin-inline: 0; } .cs-c { font-size: 1.3rem; } .cs-pad .hp-arc-k, .cs-pad.is-6 .hp-arc-k { min-height: 42px; font-size: 1.35rem; } .cs-acts .hp-arc-k { min-height: 42px; }
+            /* D509: six by six: the board keeps the full width (squares of 40px and more), the six keys stand in one row, the line is smaller */
+            .cs-b.is-6 { width: calc(100% + .5rem); margin-inline: -.25rem; } .cs-pad.is-6 { grid-auto-flow: column; grid-template-columns: none; gap: .25rem; } .cs.is-6 { gap: .3rem; } .cs.is-6 .cs-say { font-size: .85rem; line-height: 1.3; } }
     `);
     let g = [...given], sel = g.indexOf(0), slips = 0, hints = 0, over = false;
 
@@ -83,7 +85,7 @@ const play = (stage, ctx, puzzle) => {
     const keys = [...Array(n).keys()].map((k) => el('button', { type: 'button', class: 'hp-arc-k', onclick: () => put(k + 1) }));
     const left = el('b'), slip = el('b');
     const say = el('p', { class: 'cs-say', 'aria-live': 'polite' });
-    stage.append(el('div', { class: 'cs' }, [
+    stage.append(el('div', { class: 'cs is-' + n }, [
         el('div', { class: 'cs-top' }, [el('span', {}, [t('ফাঁকা ', 'Empty '), left]), el('span', {}, [t('হোঁচট ', 'Slips '), slip])]),
         board, say,
         el('div', { class: 'cs-pad is-' + n, role: 'group', 'aria-label': t('সংখ্যা', 'Numbers') }, keys),

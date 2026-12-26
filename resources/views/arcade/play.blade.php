@@ -44,6 +44,8 @@
                 </a>
                 <div class="hp-arc-top-n">
                     <h1 data-arc-keep>{{ $name }}</h1>
+                    {{-- D509: an English game's page says in Bengali what the game is (the card's own line), small, under its English name --}}
+                    @if ($en && preg_match('/\p{Bengali}/u', $hintBn = Arcade::hintBn($g)))<p class="hp-arc-bnhint" lang="bn" data-arc-bnhint>{{ $hintBn }}</p>@endif
                     <p class="hp-arc-pitch">{{ Arcade::pitch($g) }}</p>
                 </div>
                 <span class="hp-arc-score" data-arc-score aria-hidden="true"></span>

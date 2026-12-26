@@ -119,6 +119,8 @@ const play = (short) => (stage, ctx) => {
         .tg-queue i { display: block; width: 1.5rem; height: 1.5rem; margin-left: -.5rem; border: 2px solid var(--color-navy); border-radius: 50% 50% 45% 45%; background: var(--color-peach-light); opacity: .55; }
         .tg-queue i:first-child { width: 2.3rem; height: 2.3rem; margin-left: 0; background: var(--color-peach); opacity: 1; }
         @media (max-width: 360px) { .tg-queue { display: none; } .tg-ask { grid-template-columns: 1fr auto; } }
+        /* D509: a small phone: a long request (three lines) still leaves the tool row in the first screen */
+        @media (max-width: 380px) and (max-height: 680px) { .tg { gap: .3rem; } .tg-ask { padding: .3rem .5rem; } .tg-plate { min-height: 5.6rem; } }
         .tg-what { min-width: 0; font-weight: 700; line-height: 1.35; color: var(--color-peach-light); }
         .tg-what b { color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .tg-goal { border: 2px solid #fff; border-radius: .9rem; background: var(--color-red); padding: .05rem .7rem; font-family: var(--font-display); font-size: 1.9rem; line-height: 1.25; color: #fff; font-variant-numeric: tabular-nums; }

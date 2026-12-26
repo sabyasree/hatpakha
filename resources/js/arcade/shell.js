@@ -347,6 +347,8 @@ const makeCtx = (round) => {
         palette: PALETTE,
         /* the digits switch was used: fn(bengali) is called so the game can draw its numbers again (a handle's redraw() does the same) */
         onDigits: (fn) => { round.digitFns.push(fn); },
+        /* D509: a game hides the level tabs while they mean nothing (two players on one phone) and shows them again */
+        levelRow: (on) => { const row = $('[data-arc-levels]'); if (row) row.hidden = !on; },
         best: () => bestOf(),
         store: { get: (k, fallback) => mine.kv?.[k] ?? fallback, set: (k, v) => { (mine.kv ??= {})[k] = v; saveMine(); } },
         /* today's result of a daily puzzle at this level, if it was already played here: { score, won, detail } */
@@ -520,7 +522,8 @@ const begin = (opts = {}) => {
     }
     if (done) { const d = done; const r = { score: d.score, won: d.won, text: d.text, share: d.share, card: d.card, stars: d.stars, record: d.record };
         drawSheet({ quiet: true, head: d.head || t('আজকের খেলা হয়ে গেছে', "Today's game is done"), tone: d.won && d.score > 0 ? 'kept' : 'calm', score: d.score, stars: d.stars || 0, coin: true, won: d.won, lines: d.text ? [[d.text, 'is-note']] : [], boxes: [],
-            buttons: [cfg.kids ? null : act('button', 'is-share', 'share', t('শেয়ার করুন', 'Share'), '', { type: 'button', onclick: () => share(r) }), cfg.next?.[0] ? act('a', 'is-next', 'next', t('পরের খেলা', 'Next game'), cfg.next[0].name, { href: cfg.next[0].url }) : null] }); }
+            buttons: [stagesOf() && !cfg.kids && !cfg.mix ? act('button', 'is-again', 'next', t('পথে খেলুন', 'Play the path'), t(digits(stagesOf()) + 'টা ধাপ', plural(stagesOf(), 'stage')), { type: 'button', 'data-again': 'path', onclick: () => setMode('path') }) : null,
+                cfg.kids ? null : act('button', 'is-share', 'share', t('শেয়ার করুন', 'Share'), '', { type: 'button', onclick: () => share(r) }), cfg.next?.[0] ? act('a', 'is-next', 'next', t('পরের খেলা', 'Next game'), cfg.next[0].name, { href: cfg.next[0].url }) : null] }); }
     if (round.tools && stage.lastElementChild !== round.tools) stage.append(round.tools);
     if (cfg.mix) {                                            // which of the five this is, said for a moment
         const tip = el('p', { class: 'hp-arc-toast is-low', role: 'status', text: digits(mixAt + 1) + ' / ' + digits(cfg.mix.length) + ' · ' + cfg.mix[mixAt].name });
@@ -745,7 +748,9 @@ const finish = (round, result) => {
     if (!cfg.member) { beacon('finish'); return; }
     /* a member's score goes to the server; the rank box says what came back. A score that could not be saved is said
        plainly (never a silent sheet that looks as if all went well). */
-    const failed = () => { if (rankBox) { rankBox.classList.add('is-failed'); rankBox.replaceChildren(el('small', { text: t('সেরাদের তালিকা', 'The leaderboard') }), el('span', { role: 'alert', text: t('ফলটা জমা পড়ল না: নেট দেখে আর একবার খেলে দেখুন। আপনার সেরা এই ফোন বা কম্পিউটারে রইল।', 'This result could not be saved: check your connection and play once more. Your best is kept on this device.') })); } };
+    const failed = () => { if (rankBox) { rankBox.classList.add('is-failed'); rankBox.replaceChildren(el('small', { text: t('সেরাদের তালিকা', 'The leaderboard') }), el('span', { role: 'alert', text: dayOver ? t('ফলটা জমা পড়ল না: নেট দেখে নিন। আজকের ফল এই ফোন বা কম্পিউটারে রইল।', 'This result could not be saved: check your connection. Today\'s result is kept on this device.') : t('ফলটা জমা পড়ল না: নেট দেখে আর একবার খেলে দেখুন। আপনার সেরা এই ফোন বা কম্পিউটারে রইল।', 'This result could not be saved: check your connection and play once more. Your best is kept on this device.') })); } };
+    // D509: a round ended before its first move (a stop at once) never asked for a token: there is nothing to send, and nothing failed
+    if (!round.token) { rankBox?.remove(); return; }
     Promise.resolve(round.token).then((token) => (token ? post(cfg.score, { token, score, won: Boolean(result.won), quality: result.quality ?? (result.won ? 1 : 0), detail: result.detail && typeof result.detail === 'object' ? result.detail : null }) : null))
         .then((j) => {
             // refused as unbelievable (422) or sent twice (409): the server has its reasons, the sheet stays as it is; anything else that is not a yes is said
@@ -831,12 +836,14 @@ const drawDone = (d) => {
     stage.hidden = true;                                      // the result stands where the stage was: the first thing on the screen
     const result = { score: d.score, won: d.won, text: d.text, share: d.share, card: d.card, stars: d.stars, record: d.record };
     const pick = (cfg.next || []).find((o) => !(all.recent || []).includes(o.slug)) || cfg.next?.[0];
-    const run = streak();
+    const run = streak(), hasPath = Boolean(stagesOf()) && !cfg.kids && !cfg.mix;
     drawSheet({
         quiet: true, head: t('আজকের খেলা হয়ে গেছে', "Today's game is done"), sub: d.head && d.head !== t('আজকের খেলা হয়ে গেছে', "Today's game is done") ? d.head : '', tone: d.won && d.score > 0 ? 'kept' : 'calm', score: d.score, stars: d.stars || 0, coin: true, won: d.won,
-        lines: [...(d.text ? [[d.text, 'is-note']] : []), [t('নতুন খেলা আসে রাত বারোটায় (ভারতের সময়)। ততক্ষণ অনুশীলন চলুক।', 'A new game arrives at midnight, India time. Practise until then.'), 'is-note']],
+        // D509: the kept sheet offers what the first one offered: the পথ where the game has one, else practice
+        lines: [...(d.text ? [[d.text, 'is-note']] : []), [t('নতুন খেলা আসে রাত বারোটায় (ভারতের সময়)।', 'A new game arrives at midnight, India time.') + (hasPath ? t(' ততক্ষণ পথের ধাপগুলো খেলুন।', ' Until then, play the stages of the path.') : t(' ততক্ষণ অনুশীলন চলুক।', ' Practise until then.')), 'is-note']],
         boxes: cfg.kids ? [] : [run >= 1 ? box(t('টানা খেলা', 'Days in a row'), plural(run, t('দিন', 'day')), [weekDots()], 'is-run') : null, bestOf() !== null && !(cfg.dir !== 'low' && bestOf() === 0) ? box(t('আপনার সেরা', 'Your best'), unit(bestOf()), levelName()) : null].filter(Boolean),
-        buttons: [act('button', 'is-again', 'again', t('অনুশীলন করুন', 'Practise'), '', { type: 'button', onclick: () => begin({ practice: true, focus: true, again: true }) }),
+        buttons: [hasPath ? act('button', 'is-again', 'next', t('পথে খেলুন', 'Play the path'), t(digits(stagesOf()) + 'টা ধাপ', plural(stagesOf(), 'stage')), { type: 'button', 'data-again': 'path', onclick: () => setMode('path') })
+            : act('button', 'is-again', 'again', t('অনুশীলন করুন', 'Practise'), t('পয়েন্ট ছাড়া', 'no points'), { type: 'button', 'data-again': 'practice', onclick: () => begin({ practice: true, focus: true, again: true }) }),
             cfg.kids ? null : act('button', 'is-share', 'share', t('শেয়ার করুন', 'Share'), '', { type: 'button', onclick: () => share(result) }),
             pick ? act('a', 'is-next', 'next', t('পরের খেলা', 'Next game'), pick.name, { href: pick.url }) : null],
         extra: cfg.member && !cfg.kids ? el('div', { class: 'hp-arc-sheet-x' }, [el('a', { href: MINE_URL, text: t('আমার খেলা →', 'My games →') })]) : null,

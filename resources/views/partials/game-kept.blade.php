@@ -22,7 +22,7 @@
         <p class="font-hand text-3xl text-red">{{ $week ?? false ? 'এ সপ্তাহেরটা হয়ে গেছে' : 'আজকেরটা হয়ে গেছে' }}</p>
         <p class="mt-1 text-2xl font-extrabold" data-kept-points>{{ \App\Support\Bn::num((string) $keptPoints) }} পয়েন্ট</p>
         <p class="mt-2 font-bold">আপনার ফল খাতায় উঠে আছে। আজ মোট {{ \App\Support\Bn::num((string) $keptTotal) }} পয়েন্ট।</p>
-        <p class="mt-1 text-ink2">খেলাটা অন্য ফোন বা কম্পিউটারে খেলেছিলেন, তাই উত্তরগুলো এখানে নেই। দিনে একবারই পয়েন্ট ওঠে।</p>
+        <p class="mt-1 text-ink2">খেলাটা অন্য ফোন বা কম্পিউটারে খেলেছিলেন, তাই উত্তরগুলো এখানে নেই। {{ $week ?? false ? 'সপ্তাহে' : 'দিনে' }} একবারই পয়েন্ট ওঠে।</p>
         <div class="mt-4 grid gap-2">
             <button type="button" data-kept-share data-text="{{ $keptText }}" class="flex h-12 items-center justify-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">বন্ধুদের দেখান</button>
             <a href="https://wa.me/?text={{ rawurlencode($keptText) }}" target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-6 font-bold">WhatsApp-এ পাঠান</a>

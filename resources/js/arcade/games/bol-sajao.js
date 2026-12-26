@@ -32,6 +32,8 @@ const play = (stage, ctx, short) => {
         .bs-b6 { border-color: var(--color-paper); background: var(--color-navy); color: #fff; }
         .bs-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
         .bs-acts .hp-arc-k { font-size: .95rem; }
+        /* D509: a small phone: lower tubes, so two rows of them and the tool row stay in the first screen */
+        @media (max-width: 380px) and (max-height: 680px) { .bs { gap: .4rem; } .bs-rack { gap: 1.5rem .4rem; padding-top: 1.2rem; } .bs-tube { height: calc(4 * 2.4rem + 1rem); } .bs-ball { width: min(2.25rem, 100% - 8px); font-size: 1rem; } }
         @media (prefers-reduced-motion: reduce) { .bs-ball { transition: none; } .bs-ball.is-in { animation: none; } }
     `);
 

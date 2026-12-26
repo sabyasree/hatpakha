@@ -97,6 +97,8 @@ const play = (stage, ctx, short) => {
         .gd-fog.is-off { opacity: 0; }
         .gd-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
         .gd-keys .hp-arc-k { min-height: 52px; font-size: 1.5rem; }
+        /* D509: a small phone: the arrows and the line under a tall maze stay in the first screen */
+        @media (max-width: 380px) and (max-height: 680px) { .gd { gap: .3rem; } .gd-keys .hp-arc-k { min-height: 44px; } .gd-say { font-size: .8rem; line-height: 1.25; } }
         .gd-pulse { animation: hp-arc-pop .8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
         @media (prefers-reduced-motion: reduce) { .gd-me, .gd-fog { transition: none; } .gd-pulse, .gd-hit { animation: none; } }
     `);

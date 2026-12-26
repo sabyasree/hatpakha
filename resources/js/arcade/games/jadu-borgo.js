@@ -115,6 +115,8 @@ const play = (runSecs) => (stage, ctx) => {
         .jb-tray .hp-arc-k { min-width: 0; min-height: 48px; padding: 0; font-family: var(--font-display); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
         .jb-tray .hp-arc-k[disabled] { visibility: hidden; }
         .jb-tray .hp-arc-k.is-soft { font-family: var(--font-sans); font-size: .9rem; }
+        /* D509: a small phone: lower keys and a smaller line, so the hint button is in the first screen on every level */
+        @media (max-width: 380px) and (max-height: 680px) { .jb { gap: .3rem; } .jb-s { min-height: 24px; } .jb-tip { font-size: .85rem; line-height: 1.3; } .jb-tray .hp-arc-k { min-height: 42px; } }
     `);
     const hit = ctx.milestones([100, 250, 500]);
     let p = null, n = 0, LS = [], vals = [], answer = [], at = -1, over = false, busy = false;

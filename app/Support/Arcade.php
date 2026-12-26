@@ -55,6 +55,8 @@ final class Arcade
         'chhaya-melao' => 4, 'bindu-joro' => 4,
         'katakuti' => 4, 'ghor-dokhol' => 4, 'ke-age' => 4, 'char-sari' => 4, 'sholo-guti' => 4, 'guti-katakati' => 4, 'ulte-dokhol' => 4,
         'pashar-dour' => 4,
+        // ভেলাডুবি as a match of three ponds: an independent play-test (20 matches), 4; its should-fix list was done in D509
+        'bhela-dubi' => 4,
     ];
 
     /**
@@ -369,6 +371,9 @@ final class Arcade
      */
     public static ?\Closure $detailUsing = null;
 
+    /** Tests only: slug => mark, standing over FUN (every ready game has a tester's mark now, so the gate's test makes a weak one up). */
+    public static array $funUsing = [];
+
     /** A detail every planned game can be given in a test: ready, with a plain score rule. */
     public static function fakeDetail(string $slug, array $real = []): array
     {
@@ -426,7 +431,7 @@ final class Arcade
         }
         foreach (self::NEW as $slug => [$bn, $en, $group, $lang, $kind, $tier, $kids, $pitch, $pitchEn, $colour, $tile, $minutes]) {
             $d = self::detail($slug);
-            $fun = self::FUN[$slug] ?? (isset($d['fun']) ? (int) $d['fun'] : null);
+            $fun = self::$funUsing[$slug] ?? self::FUN[$slug] ?? (isset($d['fun']) ? (int) $d['fun'] : null);
             $out[$slug] = ['slug' => $slug, 'bn' => $bn, 'en' => $en, 'group' => $group, 'lang' => $lang, 'kind' => $kind, 'rhythm' => $kind === 'daily' ? 'daily' : 'endless',
                 'tier' => $tier, 'kids' => $kids, 'pitch' => $pitch, 'pitch_en' => $pitchEn, 'colour' => $colour, 'tile' => $tile, 'minutes' => $minutes,
                 'ready' => ($d['ready'] ?? false) === true && self::passesGate($fun),

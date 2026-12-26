@@ -32,6 +32,10 @@ const play = (stage, ctx, short) => {
         .pk-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
         .pk-modes .hp-arc-k { min-height: 50px; font-size: 1rem; }
         .pk-say { min-height: 2.6rem; text-align: center; color: var(--color-peach-light); }
+        /* D509: a small phone. The bed of ten rows runs to the stage's edges (tiles of 40px), the two buttons are lower,
+           and on the shortest screens its line is kept for screen readers only (the tiles and the hearts say the same). */
+        @media (max-width: 380px) and (max-height: 760px) { .pk { gap: .3rem; } .pk-modes .hp-arc-k { min-height: 44px; } .pk-say { min-height: 1.3rem; font-size: .85rem; line-height: 1.3; } }
+        @media (max-width: 380px) and (max-height: 680px) { .pk-bed.is-7 { margin-inline: -.75rem; border-width: 0; padding: 0; border-radius: .5rem; } .pk.is-tall .pk-say { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .pk-modes .hp-arc-k { min-height: 42px; } }
         @media (prefers-reduced-motion: reduce) { .pk-c.is-open, .pk-c.is-flower svg { animation: none; } }
     `);
 
@@ -88,7 +92,7 @@ const play = (stage, ctx, short) => {
     const bDig = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('⛏ খুঁড়ি', '⛏ Dig'), onclick: () => { mode = 0; draw(); } });
     const bMark = el('button', { type: 'button', class: 'hp-arc-k is-soft', text: t('⚑ ফুল আছে', '⚑ A flower here'), onclick: () => { mode = 1; draw(); } });
     const say = el('p', { class: 'pk-say', 'aria-live': 'polite', text: t('যে কোনো ঘরে টোকা দিন: প্রথম টোকায় কখনও ফুল পড়ে না।', 'Tap any tile: the first tap never lands on a flower.') });
-    stage.append(el('div', { class: 'pk', style: `--w: ${W}; --h: ${H}` }, [
+    stage.append(el('div', { class: 'pk' + (H > 8 ? ' is-tall' : ''), style: `--w: ${W}; --h: ${H}` }, [
         el('p', { class: 'pk-top' }, [el('span', {}, [t('ফুল বাকি ', 'Flowers left '), leftB]), heartsB, el('span', {}, [timeB])]),
         bed, el('div', { class: 'pk-modes' }, [bDig, bMark]), say,
     ]));

@@ -97,6 +97,8 @@ const play = (stage, ctx, short) => {
         .tk-acts { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
         .tk-acts .hp-arc-k { font-size: .95rem; }
         .tk-say { min-height: 1.5rem; text-align: center; color: var(--color-peach-light); }
+        /* D509: a small phone: the rule and the line are smaller */
+        @media (max-width: 380px) and (max-height: 680px) { .tk { gap: .4rem; } .tk-rule { padding: .25rem .5rem; font-size: .88rem; line-height: 1.3; } .tk-say { font-size: .85rem; line-height: 1.3; } }
         @media (prefers-reduced-motion: reduce) { .tk-ring.is-in { animation: none; } }
     `);
 

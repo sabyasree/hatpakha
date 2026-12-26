@@ -35,6 +35,7 @@ class ArcadeShellTest extends TestCase
     protected function tearDown(): void
     {
         Arcade::$detailUsing = null;
+        Arcade::$funUsing = [];
         Arcade::flush();
         Carbon::setTestNow();
         parent::tearDown();
@@ -219,9 +220,8 @@ class ArcadeShellTest extends TestCase
 
     public function test_the_fun_gate_is_off_by_default_and_keeps_weak_games_back_when_on(): void
     {
-        // D506: no built game is marked under 4 any more, so one is made up: ভেলাডুবি has no tester's mark yet, and
-        // its detail file's own mark then counts
-        Arcade::$detailUsing = fn (string $slug, array $real) => $slug === 'bhela-dubi' ? ['fun' => 3] + $real : $real;
+        // D506: no built game is marked under 4 any more (D509: ভেলাডুবি has its tester's 4 too), so a weak mark is made up
+        Arcade::$funUsing = ['bhela-dubi' => 3];
         Arcade::flush();
         $this->assertFalse(config('arcade.fun_gate'));
         $this->assertNotNull(Arcade::find('bhela-dubi'));
@@ -277,7 +277,7 @@ class ArcadeShellTest extends TestCase
         }
         \Illuminate\Support\Facades\Artisan::call('hatpakha:arcade-status', ['--held' => true]);
         $held = \Illuminate\Support\Facades\Artisan::output();
-        foreach (['shobdo-shikol', 'odd-word-out', 'bhela-dubi'] as $slug) {   // the two held back, and the one with no mark yet
+        foreach (['shobdo-shikol', 'odd-word-out'] as $slug) {   // the two held back
             $this->assertStringContainsString($slug, $held);
         }
         $this->assertStringContainsString('held back', $held);
@@ -285,7 +285,8 @@ class ArcadeShellTest extends TestCase
         $this->assertStringNotContainsString('pakha-shobdo', $held);
         $this->assertArrayNotHasKey('baghbondi', $rows, 'D504: left out, replaced by ভেলাডুবি');
         $this->assertTrue($rows['bhela-dubi']['built']);
-        $this->assertNull($rows['bhela-dubi']['fun'], 'a new game has no mark until a tester gives one');
+        $this->assertSame(4, $rows['bhela-dubi']['fun'], 'D509: the independent play-test of the match of three ponds');
+        $this->assertStringNotContainsString('bhela-dubi', $held);
         $this->assertSame('daily', $rows['pakha-shobdo']['kind']);
         $this->assertIsInt($rows['pakha-shobdo']['days']);
         $this->assertNull($rows['aam-kuro']['days'], 'an endless game has no days to run out of');

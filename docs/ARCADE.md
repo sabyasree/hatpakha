@@ -610,3 +610,56 @@ everyday words in mind (এলোমেলো, ধাপে ধাপে, সর
 **আজকের তিন.** `Arcade::three($day)`: `Arcade::THREE` (শব্দপাখা, এক টানে) and one more free new daily game in
 Bengali, by the day number through the sorted list. `Arcade::surprise($day)` is the no-JavaScript target of "হঠাৎ খেলা".
 
+## 19. Every level above the fold, the Bengali line on English pages, ভেলাডুবি's levels (D509)
+
+**Every level fits.** Measured in a browser on 2026-12-26, all 207 game-levels of the 87 shell games (level picked by
+its tab, round started): 320×640 (twice, for the deals that change), 360×740, 390×844 and 1280×720: no stage ends
+under the fold at any of them (§18's list of eight is closed). The rules that do it are in the game files, each under
+a `D509` comment, inside `@media (max-width: 380px) and (max-height: 680px)` (ছবির ছক and ফুল খোঁজো up to 760px
+high): smaller gaps and help lines, never a hidden control. What each gives up:
+
+| game | at 320×640 |
+|---|---|
+| বল সাজাও | lower tubes, closer rows |
+| ছোট সুডোকু 6×6 | the board keeps the stage's width (squares 41px, were 37), the number keys in one row |
+| ফুল খোঁজো 7×10 | the bed runs edge to edge (tiles 40px, were 38); on that bed the line under it is for screen readers only |
+| জলের নল 7×7 | the board runs edge to edge under 360px (cells 40px, were 39) |
+| ছবির ছক, গোলকধাঁধা, জাদুবর্গ, রং ঢালো, তিন খুঁটি, কে আগে?, টাকা গোনো | smaller gaps, shorter help line, keys 42 to 46px |
+
+Targets still under 40px at 320 wide, none made smaller here: অমিল খোঁজো's spots (24 to 35px, the picture's own
+scale), Five Tries and Word Ladder keys (37px wide, 48 high), 8×8 boards (36px), ষোলো গুটি (39px), রানি বসাও hard
+(37px), শব্দ খোঁজো hard (38px), সেতু বাঁধো's bridges (38px), চার সারি's columns (37px wide, full height).
+
+**The Bengali line on an English game's page.** `arcade/play.blade.php` prints the card's Bengali line
+(`Arcade::hintBn`) under the English `<h1>` as `<p class="hp-arc-bnhint" lang="bn" data-arc-bnhint>`: one line,
+12px, cut with an ellipsis if it ever runs long; the page stays `lang="en"`. Bengali games' pages have no such line.
+First Lines (its own page) carries it as `.fl-bn`.
+
+**The sheet of a finished day.** (1) The sheet kept for the rest of the day offers what the first one offered: "পথে
+খেলুন" where the game has a পথ, else practice; its line says "ততক্ষণ পথের ধাপগুলো খেলুন". (2) A round stopped
+before its first move asks for no token, so nothing is sent and nothing "could not be saved". (3) A daily result
+that did not reach the server says so without "play once more" (the day's one go is used; the result stays in the
+browser). (4) A game's lost-day line must be true on a later visit too: no "above", no "the board shows".
+
+**`ctx.levelRow(on)`** shows or hides the level tabs. The two-player kit calls it: no level tabs in দু'জনে mode.
+**The kit's new-game guard.** A game may set `v.guard = { on: () => bool, clear: () => void }`; while `on()` is
+true, "নতুন দান" asks first ("আবার টিপুন", four seconds). All nine files carry the same kit text.
+
+**ভেলাডুবি.** A running match is kept in the browser per level (and for দু'জনে), so a reload, a level tab or
+leaving the page loses nothing; "নতুন দান" asks before it throws a running match away. Ponds won in this match are
+three pips on each player's chip; matches won are a labelled line ("এ পর্যন্ত জেতা দান: আপনি N · কম্পিউটার N").
+Levels, by seeded simulation (`tests/js/bhela-dubi.check.mjs`, which fails outside these bands):
+
+| level | computer | a beginner wins | random taps win | a careful player wins |
+|---|---|---|---|---|
+| সহজ | one hop ahead, mostly blind to the other raft; in its first six hops of a pond it never takes a hop into a dead end when another is open | 65% of matches (was 72%) | 36% (was 43%) | |
+| মাঝারি | unchanged | 37% | 15% | 99% |
+| কঠিন | six hops ahead, with a small slip (6%) | 0% | | 22% of matches, about one in four or five (was about one in ten) |
+
+Its mark is 4 (independent play-test, 2026-12-26), in `Arcade::FUN`. `Arcade::$funUsing` lets a test give a game a
+weaker mark; nothing else sets it.
+
+**How-to texts.** Every label a how-to puts in quotes was checked against the game's script and the shell (a test
+keeps it so). Corrected: চার ঘর named a button that is now the shell's "ইশারা"; বেশি না কম? described its heading
+instead of quoting it. The weekly quiz's "played on another device" card said "দিনে একবারই": now "সপ্তাহে".
+

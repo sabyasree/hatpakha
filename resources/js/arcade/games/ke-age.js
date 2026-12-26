@@ -69,6 +69,8 @@ const versus = (stage, ctx, o) => {
         },
         pair(a, ca, b, cb) { api.sides(api.ai ? [['আপনি', ca], ['কম্পিউটার', cb, 1]] : [[a, ca], [b, cb]]); },
         bot: (i) => Boolean(sides[i] && sides[i][2]),
+        chip: (i) => chips[i],
+        won: () => tally().w,
         name: (i) => sides[i][0],
         count(i, text) { chips[i].querySelector('small').textContent = text; },
         turn(i, text) {
@@ -99,12 +101,19 @@ const versus = (stage, ctx, o) => {
     const fresh = () => {
         gen++;
         [opts, body, foot].forEach((n) => n.replaceChildren());
+        api.guard = null;
+        ctx.levelRow?.(mode() === 'ai');          // D509: the level tabs mean nothing with two players: they step aside
         msg.textContent = '';
         api.paint = null;
         o.play(api);
         foot.append(
             el('div', { class: 'hp-arc-row', role: 'group', 'aria-label': 'কার সঙ্গে খেলবেন' }, [['ai', 'কম্পিউটারের সঙ্গে'], ['2p', 'দু\'জনে']].map(([k, label]) => el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-pressed': String(mode() === k), text: o.many && k === '2p' ? 'বন্ধুরা মিলে' : label, onclick: () => { ctx.sound('tap'); S.set('m', k); fresh(); } }))),
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-label': 'নতুন দান', text: 'নতুন দান', onclick: () => { ctx.sound('tap'); fresh(); } }),
+            /* D509: a game that would be lost by it (api.guard, set by the game) is asked for once: the first tap only asks */
+            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'data-dv-new': '', text: 'নতুন দান', onclick: (e) => {
+                const b = e.currentTarget; ctx.sound('tap');
+                if (api.guard?.on() && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'আবার টিপুন'; api.say('চলতি দান মুছে যাবে। নতুন দান চাইলে আবার টিপুন।'); ctx.announce('চলতি দান মুছে যাবে। নতুন দান চাইলে আবার টিপুন।'); ctx.later(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'নতুন দান'; } }, 4000); return; }
+                api.guard?.clear(); fresh();
+            } }),
         );
     };
     ctx.on(body, 'pointerdown', () => ctx.start());
@@ -184,6 +193,8 @@ hpArcade.mount('ke-age', {
 .ka-keys .hp-arc-k { min-height: 56px; font-family: var(--font-display); font-size: 1.7rem; }
 .ka-two .ka-keys .hp-arc-k { min-height: 48px; font-size: 1.4rem; }
 .ka-two .ka-top b { font-size: 1.6rem; }
+/* D509: a small phone: every card of rules (two rows of keys, a long track) ends above the fold */
+@media (max-width: 380px) and (max-height: 680px) { .ka-rule { padding: .2rem .5rem; line-height: 1.25; } .ka-rule b { font-size: 1.05rem; } .ka-rule span { font-size: .85rem; } .ka-row { gap: .2rem; margin-top: .3rem; } .ka-top b { font-size: 1.6rem; } .ka-two .ka-top b { font-size: 1.3rem; } .ka-track { grid-template-columns: repeat(10, 1fr); gap: 3px; } .ka-track i { border-width: 1.5px; font-size: .72rem; } .ka-keys .hp-arc-k { min-height: 46px; font-size: 1.45rem; } .ka-two .ka-keys .hp-arc-k { min-height: 42px; font-size: 1.3rem; } .ka-ban { margin-top: .15rem; font-size: .82rem; } }
 .ka-ban { min-height: 1.3rem; margin-top: .3rem; text-align: center; font-size: .9rem; color: var(--color-peach); }
 `,
             play(v) {

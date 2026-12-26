@@ -69,6 +69,8 @@ const versus = (stage, ctx, o) => {
         },
         pair(a, ca, b, cb) { api.sides(api.ai ? [['আপনি', ca], ['কম্পিউটার', cb, 1]] : [[a, ca], [b, cb]]); },
         bot: (i) => Boolean(sides[i] && sides[i][2]),
+        chip: (i) => chips[i],
+        won: () => tally().w,
         name: (i) => sides[i][0],
         count(i, text) { chips[i].querySelector('small').textContent = text; },
         turn(i, text) {
@@ -99,12 +101,19 @@ const versus = (stage, ctx, o) => {
     const fresh = () => {
         gen++;
         [opts, body, foot].forEach((n) => n.replaceChildren());
+        api.guard = null;
+        ctx.levelRow?.(mode() === 'ai');          // D509: the level tabs mean nothing with two players: they step aside
         msg.textContent = '';
         api.paint = null;
         o.play(api);
         foot.append(
             el('div', { class: 'hp-arc-row', role: 'group', 'aria-label': 'কার সঙ্গে খেলবেন' }, [['ai', 'কম্পিউটারের সঙ্গে'], ['2p', 'দু\'জনে']].map(([k, label]) => el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-pressed': String(mode() === k), text: o.many && k === '2p' ? 'বন্ধুরা মিলে' : label, onclick: () => { ctx.sound('tap'); S.set('m', k); fresh(); } }))),
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-label': 'নতুন দান', text: 'নতুন দান', onclick: () => { ctx.sound('tap'); fresh(); } }),
+            /* D509: a game that would be lost by it (api.guard, set by the game) is asked for once: the first tap only asks */
+            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'data-dv-new': '', text: 'নতুন দান', onclick: (e) => {
+                const b = e.currentTarget; ctx.sound('tap');
+                if (api.guard?.on() && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'আবার টিপুন'; api.say('চলতি দান মুছে যাবে। নতুন দান চাইলে আবার টিপুন।'); ctx.announce('চলতি দান মুছে যাবে। নতুন দান চাইলে আবার টিপুন।'); ctx.later(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'নতুন দান'; } }, 4000); return; }
+                api.guard?.clear(); fresh();
+            } }),
         );
     };
     ctx.on(body, 'pointerdown', () => ctx.start());
@@ -158,6 +167,9 @@ const think = (G, s, lv, later, done) => {
         // one that loses at once.
         if (lv.blind && Math.random() < lv.blind) from = best;
         else if (lv.slip && top < 9e5 && Math.random() < lv.slip) { const ok = best.filter((x) => x.v > -9e5); if (ok.length) from = ok; }
+        // D509: lv.safe (a number of the computer's own hops): in its first hops of a pond even a move made without looking
+        // never lands where there is no hop onward while another raft is open (G.dead), unless the hop wins at once.
+        if (lv.safe && G.dead && top < 9e5 && G.hops(s) < 2 * lv.safe) { const open = best.filter((x) => !G.dead(s, x.m)); if (open.length) { const ok = from.filter((x) => open.includes(x)); from = ok.length ? ok : open; } }
         const m = from[Math.floor(Math.random() * from.length)].m;
         later(() => done(m), Math.max(0, (lv.wait ?? 450) - (performance.now() - t0)));
     };
@@ -197,6 +209,10 @@ const bhelaDubiRules = (W = 6, H = 7, NH = 4, NS = 4) => {
         /* the side that has to move and cannot has lost: there is no level game */
         end: (s) => { const me = s.p[s.t], you = s.p[1 - s.t]; for (const j of NB[me]) if (s.b[j] && j !== you) return null; return s.t ? 1e6 : -1e6; },
         reach: (s, side) => flood(s.b, s.p[side], s.p[1 - side], dist),
+        /* how many hops this pond has seen (each hop takes one turn of carrying from a raft) */
+        hops: (s) => { let left = 0; for (let i = 0; i < N; i++) left += s.b[i]; return N - NH + NS - left; },
+        /* would the mover stand on a raft with no hop onward after hopping to j? (the raft left behind has sunk or lost a turn by then) */
+        dead: (s, j) => { const n = G.play(s, j); return !NB[j].some((k) => n.b[k] && k !== n.p[n.t]); },
         val: (s) => {
             const a = flood(s.b, s.p[0], s.p[1], dist), z = flood(s.b, s.p[1], s.p[0], dist2);
             let mine = 0, yours = 0, both = 0;
@@ -224,9 +240,12 @@ const bhelaDubiRules = (W = 6, H = 7, NH = 4, NS = 4) => {
     };
     return G;
 };
-/* সহজ hardly looks: four hops in five go to any raft at all. মাঝারি looks three hops ahead for a trap but does not
-   count the water. কঠিন counts it, as far ahead as the time allows. Set by play (tests/js/bhela-dubi.check.mjs). */
-const BHELA_LV = { sohoj: { d: 1, near: 1, blind: .6 }, majhari: { d: 3, near: 1, blind: .47 }, kothin: { d: 14, ms: 900, deep: 1 } };
+/* সহজ hardly looks: three hops in five go to any raft at all, but in its first six hops of a pond never to a raft with
+   no way on (D509: it used to corner itself within seconds, and random tapping won). মাঝারি looks three hops ahead for
+   a trap but does not count the water. কঠিন counts it six hops ahead and, once the two are cut apart, each side's
+   longest walk; about one hop in sixteen it plays any hop that does not lose at once (D509: at fourteen hops ahead and
+   no loose hop a careful player won no match in six). Set by play (tests/js/bhela-dubi.check.mjs). */
+const BHELA_LV = { sohoj: { d: 1, near: 1, blind: .6, safe: 6 }, majhari: { d: 3, near: 1, blind: .47 }, kothin: { d: 6, ms: 900, deep: 1, slip: .06 } };
 /* D507: a game (দান) is a match of ponds: whoever wins three ponds first has the game. One pond was over in twenty to
    thirty seconds; a match takes three to five minutes. The two strengths above were set again by play so that a
    beginner still wins about two MATCHES in three on সহজ and one in three on মাঝারি. */
@@ -257,23 +276,42 @@ hpArcade.mount('bhela-dubi', {
 .bd-match { margin-bottom: .35rem; text-align: center; font-size: .88rem; line-height: 1.3; color: var(--color-peach-light); }
 .bd-match b { color: var(--color-peach); }
 .bd-match span { white-space: nowrap; }
+.bd-match .bd-tally { display: block; font-size: .92em; opacity: .85; }
+.is-bd .dv-chip em { display: none; }
+.bd-pips { display: flex; flex: none; gap: 3px; }
+.bd-pips i { width: 11px; height: 11px; border: 2px solid var(--color-peach); border-radius: 99px; }
+@media (max-width: 420px) { .bd-pips { flex-direction: column-reverse; gap: 2px; } .bd-pips i { width: 9px; height: 9px; } }
+.bd-pips i.is-on { background: var(--color-peach); }
 @keyframes bd-sink { to { transform: scale(.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bd button.is-sink::after { display: none; } }
 @media (max-width: 359px) { .bd { gap: 3px; margin-inline: -.9rem; padding: 4px; } }
-@media (max-width: 380px) and (max-height: 760px) { .bd-match { margin: -.5rem 0 .05rem; font-size: .8rem; line-height: 1.15; } .bd { gap: 3px; padding: 4px; } }
+@media (max-width: 380px) and (max-height: 760px) { .bd-match { margin: -.25rem 0 .05rem; font-size: .8rem; line-height: 1.15; } .bd-match span:not(.bd-tally) { display: none; } .bd-match .bd-tally { display: inline; font-size: 1em; } .bd { gap: 3px; padding: 4px; } }
 `,
             play(v) {
                 const { el } = v, d = ctx.digits, G = bhelaDubiRules(), LV = BHELA_LV[ctx.level] || BHELA_LV.sohoj;
                 v.pair('লাল', 'dv-a', 'সোনালি', 'dv-b');
-                const won = [0, 0], opener = v.first();
-                let pond = 0, s = G.start(opener, LV.deep), busy = false, over = false, sunk = -1;
-                let first = s.b.slice();                       // what the pond began with: a raft that sank is drawn apart from water that was always there
+                v.body.parentNode.classList.add('is-bd');
+                /* D509: a match under way is kept in this browser (one for each level, one for two players), so a reload,
+                   a look at another level or a way out of the page does not throw it away; "নতুন দান" asks first. */
+                const KEY = 'run' + (v.ai ? ctx.level : '2p');
+                const kept = (() => { const k = ctx.store.get(KEY, null); try { if (k && k.b.length === G.N && k.first.length === G.N && k.won.length === 2 && Math.max(...k.won) < BHELA_PONDS && k.p[0] !== k.p[1] && k.b[k.p[0]] && k.b[k.p[1]] && (k.t === 0 || k.t === 1)) return k; } catch (e) { /* not a match of ours */ } return null; })();
+                const won = kept ? [kept.won[0] | 0, kept.won[1] | 0] : [0, 0], opener = kept ? kept.opener % 2 : v.first();
+                let pond = kept ? kept.pond | 0 : 0, s = kept ? { b: Uint8Array.from(kept.b), p: kept.p.slice(0, 2), t: kept.t, deep: LV.deep } : G.start(opener, LV.deep), busy = false, over = false, sunk = -1, done = false;
+                let first = kept ? Uint8Array.from(kept.first) : s.b.slice();                       // what the pond began with: a raft that sank is drawn apart from water that was always there
+                if (kept && G.end(s) !== null) { pond++; s = G.start((opener + pond) % 2, LV.deep); first = s.b.slice(); }      // left between two ponds
+                const running = () => !done && (won[0] + won[1] > 0 || G.hops(s) > 0);
+                const keep = () => ctx.store.set(KEY, running() ? { won, pond, opener, b: Array.from(s.b), p: s.p, t: s.t, first: Array.from(first) } : null);
+                v.guard = { on: running, clear: () => ctx.store.set(KEY, null) };
+                /* the ponds won in this match stand as three pips beside each name; the matches won are named in the line above the pond */
+                const pips = [0, 1].map((k) => { const p = el('div', { class: 'bd-pips', role: 'img' }); v.chip(k).append(p); return p; });
                 const cells = [...Array(G.N).keys()].map((i) => el('button', { type: 'button', onclick: () => tap(i) }));
                 const match = el('p', { class: 'bd-match' });
                 v.body.append(match, el('div', { class: 'bd' }, cells));
                 const NAME = ['লাল', 'সোনালি'];
                 const paint = () => {
-                    match.replaceChildren(el('b', { text: 'পুকুর ' + d(pond + 1) }), ' · ' + v.name(0) + ' ' + d(won[0]) + ', ' + v.name(1) + ' ' + d(won[1]) + ' · ', el('span', { text: 'আগে ' + d(BHELA_PONDS) + 'টে পুকুর জিতলে দান' }));
+                    const tl = v.won();
+                    match.replaceChildren(el('b', { text: 'পুকুর ' + d(pond + 1) }), ' · ', el('span', { text: 'আগে ' + d(BHELA_PONDS) + 'টে পুকুর জিতলে দান ' }), el('span', { class: 'bd-tally', text: 'এ পর্যন্ত জেতা দান: ' + v.name(0) + ' ' + d(tl[0] || 0) + ' · ' + v.name(1) + ' ' + d(tl[1] || 0) }));
+                    pips.forEach((p, k) => { p.setAttribute('aria-label', 'এই দানে জেতা পুকুর ' + d(won[k])); p.replaceChildren(...[...Array(BHELA_PONDS).keys()].map((n) => el('i', { class: n < won[k] ? 'is-on' : '' }))); });
                     const ok = over || busy ? [] : G.moves(s);
                     cells.forEach((c, i) => {
                         const q = s.b[i], who = s.p.indexOf(i), can = ok.includes(i);
@@ -292,15 +330,16 @@ hpArcade.mount('bhela-dubi', {
                     ctx.sound(sunk < 0 ? 'tap' : 'tick'); ctx.haptic(12);
                     ctx.announce(v.name(side) + ': সারি ' + d(Math.floor(j / G.W) + 1) + ', ঘর ' + d(j % G.W + 1) + (sunk < 0 ? '' : '; ছেড়ে আসা ভেলা ডুবল'));
                     if (G.end(s) !== null) {
-                        over = true; won[side]++; paint();
+                        over = true; won[side]++; done = won[side] >= BHELA_PONDS; keep(); paint();
                         cells[j].classList.add('dv-pop');
                         const why = (!v.ai ? NAME[s.t] + ' ঘুঁটির' : v.bot(s.t) ? 'কম্পিউটারের' : 'আপনার') + ' আর লাফ দেওয়ার ভেলা নেই।';
                         if (won[side] >= BHELA_PONDS) return v.end(side, why + ' পুকুরের হিসাব ' + d(won[side]) + '–' + d(won[1 - side]) + '।', 1100);
                         // the pond is won, the game goes on: a new pond after a breath, the other side hops first
                         const line = why + ' এই পুকুর ' + (!v.ai ? NAME[side] + ' ঘুঁটির' : v.bot(side) ? 'কম্পিউটারের' : 'আপনার') + '। নতুন পুকুর আসছে…';
                         v.say(line); ctx.announce(line); ctx.sound(v.ai && v.bot(side) ? 'bad' : 'good');
-                        return v.later(() => { pond++; s = G.start((opener + pond) % 2, LV.deep); first = s.b.slice(); over = false; sunk = -1; next(); if (!v.bot(s.t)) v.say((v.ai ? 'আপনি আগে: ' : v.name(s.t) + ' আগে: ') + 'দাগ দেওয়া একটা ভেলায় লাফ দিন'); }, 2200);
+                        return v.later(() => { pond++; s = G.start((opener + pond) % 2, LV.deep); first = s.b.slice(); over = false; sunk = -1; keep(); next(); if (!v.bot(s.t)) v.say((v.ai ? 'আপনি আগে: ' : v.name(s.t) + ' আগে: ') + 'দাগ দেওয়া একটা ভেলায় লাফ দিন'); }, 2200);
                     }
+                    keep();
                     next();
                     cells[j].classList.add('dv-pop');
                 };
@@ -317,7 +356,8 @@ hpArcade.mount('bhela-dubi', {
                     v.say(i === s.p[s.t] ? 'পাশের একটা ভেলায় লাফ দিন' : i === s.p[1 - s.t] ? 'ওই ভেলায় অন্য ঘুঁটি আছে' : 'শুধু পাশের ভেলায় লাফ দেওয়া যায়: দাগ দেওয়া ভেলা বাছুন');
                 };
                 next();
-                if (!v.bot(s.t)) v.say((v.ai ? 'আপনি আগে: ' : v.name(s.t) + ' আগে: ') + 'দাগ দেওয়া একটা ভেলায় লাফ দিন');
+                if (kept) { if (!v.bot(s.t)) v.say('চলতি দান ফিরে এল। ' + (v.ai ? 'আপনার চাল' : 'এবার চাল: ' + v.name(s.t)) + ': দাগ দেওয়া একটা ভেলায় লাফ দিন'); }
+                else if (!v.bot(s.t)) v.say((v.ai ? 'আপনি আগে: ' : v.name(s.t) + ' আগে: ') + 'দাগ দেওয়া একটা ভেলায় লাফ দিন');
             },
         });
     },

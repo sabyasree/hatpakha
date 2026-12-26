@@ -139,7 +139,20 @@ class ArcadeDuoTest extends TestCase
         $this->assertStringContainsString(e($g['pitch']), $html);
 
         $js = (string) file_get_contents(Arcade::scriptPath('bhela-dubi'));
-        $this->assertStringContainsString('sohoj: { d: 1, near: 1, blind: .6 }, majhari: { d: 3, near: 1, blind: .47 }, kothin: { d: 14, ms: 900, deep: 1 }', $js);
+        $this->assertStringContainsString('sohoj: { d: 1, near: 1, blind: .6, safe: 6 }, majhari: { d: 3, near: 1, blind: .47 }, kothin: { d: 6, ms: 900, deep: 1, slip: .06 }', $js);
+        // D509 (the independent play-test, mark 4): a running match is kept in the browser and "নতুন দান" asks before it throws one away;
+        // the ponds of this match are pips beside the names, the matches won a named line; the level tabs step aside for two players
+        $this->assertSame(4, Arcade::FUN['bhela-dubi']);
+        foreach (["const KEY = 'run' + (v.ai ? ctx.level : '2p');", 'v.guard = { on: running, clear:', "class: 'bd-pips'", "'এ পর্যন্ত জেতা দান: '", '.is-bd .dv-chip em { display: none; }'] as $part) {
+            $this->assertStringContainsString($part, $js);
+        }
+        foreach (self::SHELF as $slug) {
+            $kit = (string) file_get_contents(Arcade::scriptPath($slug));
+            $this->assertStringContainsString("ctx.levelRow?.(mode() === 'ai');", $kit, $slug);
+            $this->assertStringContainsString("if (api.guard?.on() && !b.dataset.sure)", $kit, $slug);
+        }
+        $this->assertStringContainsString("levelRow: (on) => { const row = $('[data-arc-levels]'); if (row) row.hidden = !on; }", (string) file_get_contents(resource_path('js/arcade/shell.js')));
+        $this->assertStringContainsString('চলতি দান এই ফোন বা কম্পিউটারেই রাখা থাকে', $how);
         // D507: a game is a match: three ponds won (one pond lasted half a minute)
         $this->assertStringContainsString('const BHELA_PONDS = 3;', $js);
         $this->assertStringContainsString('যে আগে তিনটে পুকুর জেতে, দান তার', $how);

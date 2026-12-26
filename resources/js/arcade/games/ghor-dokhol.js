@@ -68,6 +68,8 @@ const versus = (stage, ctx, o) => {
         },
         pair(a, ca, b, cb) { api.sides(api.ai ? [['আপনি', ca], ['কম্পিউটার', cb, 1]] : [[a, ca], [b, cb]]); },
         bot: (i) => Boolean(sides[i] && sides[i][2]),
+        chip: (i) => chips[i],
+        won: () => tally().w,
         name: (i) => sides[i][0],
         count(i, text) { chips[i].querySelector('small').textContent = text; },
         turn(i, text) {
@@ -98,12 +100,19 @@ const versus = (stage, ctx, o) => {
     const fresh = () => {
         gen++;
         [opts, body, foot].forEach((n) => n.replaceChildren());
+        api.guard = null;
+        ctx.levelRow?.(mode() === 'ai');          // D509: the level tabs mean nothing with two players: they step aside
         msg.textContent = '';
         api.paint = null;
         o.play(api);
         foot.append(
             el('div', { class: 'hp-arc-row', role: 'group', 'aria-label': 'কার সঙ্গে খেলবেন' }, [['ai', 'কম্পিউটারের সঙ্গে'], ['2p', 'দু\'জনে']].map(([k, label]) => el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-pressed': String(mode() === k), text: o.many && k === '2p' ? 'বন্ধুরা মিলে' : label, onclick: () => { ctx.sound('tap'); S.set('m', k); fresh(); } }))),
-            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'aria-label': 'নতুন দান', text: 'নতুন দান', onclick: () => { ctx.sound('tap'); fresh(); } }),
+            /* D509: a game that would be lost by it (api.guard, set by the game) is asked for once: the first tap only asks */
+            el('button', { type: 'button', class: 'hp-arc-k is-soft', 'data-dv-new': '', text: 'নতুন দান', onclick: (e) => {
+                const b = e.currentTarget; ctx.sound('tap');
+                if (api.guard?.on() && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'আবার টিপুন'; api.say('চলতি দান মুছে যাবে। নতুন দান চাইলে আবার টিপুন।'); ctx.announce('চলতি দান মুছে যাবে। নতুন দান চাইলে আবার টিপুন।'); ctx.later(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'নতুন দান'; } }, 4000); return; }
+                api.guard?.clear(); fresh();
+            } }),
         );
     };
     ctx.on(body, 'pointerdown', () => ctx.start());

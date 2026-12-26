@@ -190,7 +190,7 @@ hpArcade.mount('word-ladder', {
                 score, won, quality: score / 100, stars: won ? (extra === 0 && !hints ? 3 : extra <= 2 && hints <= 1 ? 2 : 1) : 0, detail: { steps, best, hints },
                 title: !won ? 'Not this time' : extra === 0 && !hints ? 'The shortest climb!' : extra <= 2 ? 'Up the ladder!' : 'You made it',
                 text: won ? from.toUpperCase() + ' to ' + goal.toUpperCase() + ' in ' + steps + (steps === 1 ? ' step' : ' steps') + (extra > 0 ? '; it can be done in ' + best + '.' : ', the fewest there are.') + (hints ? ' Hints used: ' + hints + '.' : '')
-                    : 'The ladder above shows one way from ' + from.toUpperCase() + ' to ' + goal.toUpperCase() + ' in ' + best + ' steps.' + (daily ? '' : ' Play the stage again for a new ladder.'),
+                    : 'One way from ' + from.toUpperCase() + ' to ' + goal.toUpperCase() + ' in ' + best + ' steps: ' + route(from, goal, words).map((w) => w.toUpperCase()).join(' → ') + '.' + (daily ? '' : ' Play the stage again for a new ladder.'),
                 share: won ? 'climbed in ' + steps + ' steps (shortest: ' + best + ')' : 'not climbed today',
                 card: won ? 'Climbed in ' + steps + ' steps' : null,
             });

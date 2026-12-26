@@ -5,7 +5,10 @@
 // 2. Every pond the game deals: 4 rafts missing, 4 strong, both pieces on a raft with all rafts within reach.
 // 3. The levels are set by play. A beginner (takes a win that is there, else steps where the most rafts lie around,
 //    and looks no further) plays the computer, turn about for the first move: on সহজ the beginner wins about two
-//    games in three, on মাঝারি about one in three; someone who thinks two hops ahead seldom beats কঠিন.
+//    games in three, on মাঝারি about one in three. D509 (the independent play-test): সহজ never hops into a raft with
+//    no way on in its first six hops of a pond while another raft is open (it cornered itself in seconds and random
+//    tapping won); on কঠিন a careful player (counts the water, two hops ahead) wins about one MATCH in four or five
+//    (it was none in six), and a beginner still almost none.
 // Chance is seeded, so the numbers printed with --say are the same on every run.
 import { readFileSync } from 'node:fs';
 
@@ -70,13 +73,30 @@ const series = (lv, human, n, ponds = lab.ponds) => {
 };
 const L = lab.levels, got = { first: Math.round(100 * firsts / GAMES), longest };
 got.easy = series(L.sohoj, beginner, 300); got.mid = series(L.majhari, beginner, 300);
-got.hard = series({ ...L.kothin, d: 6 }, beginner, 30, 1); got.hardThinker = series({ ...L.kothin, d: 6 }, thinker, 40, 1);      // the hard level by single ponds, as before
+got.hard = series(L.kothin, beginner, 30, 1);      // by single ponds
+got.hardThinker = series(L.kothin, thinker, 60);     // by matches
+got.easyRandom = series(L.sohoj, (s) => any(R.moves(s)), 300);
+// D509: সহজ in its first six hops of a pond: never onto a raft with no hop onward while another raft is open
+let silly = 0, early = 0;
+for (let g = 0; g < 300; g++) {
+    let s = R.start(g % 2, 0), mine = 0;
+    while (R.end(s) === null) {
+        if (s.t === 0) { s = R.play(s, any(R.moves(s))); continue; }
+        const ms = R.moves(s), m = bot(s, L.sohoj);
+        if (mine < L.sohoj.safe) { early++; if (R.dead(s, m) && R.end(R.play(s, m)) === null && ms.some((x) => !R.dead(s, x))) silly++; }
+        mine++; s = R.play(s, m);
+    }
+}
+got.silly = silly; got.early = early;
+if (L.sohoj.safe !== 6 || early < 1000) fail('সহজ keeps out of dead ends for its first six hops', L.sohoj.safe, early);
+if (silly) fail(`সহজ hopped into a dead end ${silly} times in its first hops with another raft open`);
+if (got.easyRandom > 45) fail(`সহজ: tapping any raft wins ${got.easyRandom} matches in 100`);
 if (lab.ponds !== 3) fail('a game is three ponds won');
-if (got.easy < 55 || got.easy > 75) fail(`সহজ: a beginner wins ${got.easy} in 100 (wanted 60-70)`);
+if (got.easy < 57 || got.easy > 70) fail(`সহজ: a beginner wins ${got.easy} in 100 (wanted 60-65)`);
 if (got.mid < 25 || got.mid > 45) fail(`মাঝারি: a beginner wins ${got.mid} in 100 (wanted about 35)`);
 if (got.easy - got.mid < 15) fail(`সহজ (${got.easy}) and মাঝারি (${got.mid}) are too close`);
 if (got.hard > 10) fail(`কঠিন: a beginner wins ${got.hard} in 100`);
-if (got.hardThinker > 45) fail(`কঠিন: a player who thinks two hops ahead wins ${got.hardThinker} in 100`);
+if (got.hardThinker < 12 || got.hardThinker > 35) fail(`কঠিন: a careful player wins ${got.hardThinker} matches in 100 (wanted 20-25)`);
 if (got.first < 40 || got.first > 60) fail(`the side that hops first wins ${got.first} in 100 of games played by chance`);
 if (process.argv.includes('--say')) console.log(JSON.stringify(got));
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
