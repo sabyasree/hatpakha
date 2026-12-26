@@ -412,6 +412,9 @@ final class JsonLd
             'creditText' => 'Hatpakha',
             'creator' => self::org(),
             'copyrightNotice' => 'Hatpakha. Free to print for home and classroom use.',
+            // D514: the page that says how the pictures may be used (Search Console asked for both fields).
+            'license' => Url::to(\App\Support\KidsDoor::TERMS),
+            'acquireLicensePage' => Url::to(\App\Support\KidsDoor::TERMS),
         ], fn ($v) => $v !== null);
     }
 
