@@ -38,6 +38,11 @@
         .hp-h-todo span.n { min-width: 2.2rem; height: 2.2rem; border-radius: 999px; background: #CB1B32; color: #fff; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
         .hp-h-card ol { margin-top: .4rem; padding-left: 1.2rem; list-style: decimal; }
         .hp-h-card ol li { margin-top: .2rem; }
+        .hp-h-table { width: 100%; border-collapse: collapse; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+        .hp-h-table th { text-align: right; font-size: .8rem; opacity: .75; font-weight: 700; padding: .2rem .3rem; }
+        .hp-h-table td { padding: .22rem .3rem; border-top: 1px solid rgba(127,127,127,.15); }
+        .hp-h-table td + td { text-align: right; font-weight: 700; width: 4.5rem; }
+        .hp-h-table tr.sep td { padding-top: .6rem; border-top: 0; }
         .hp-h-card a.link { color: #1A86C2; text-decoration: underline; font-weight: 700; }
     </style>
 
@@ -164,6 +169,56 @@
             <p class="hp-h-line"><b>{{ __('এই সময়ে সাইন ইন করে এসেছেন') }}:</b> {{ $n($rt['came']) }} {{ __('জন') }} · {{ __('লেখককে এক টোকায় ধন্যবাদ') }}: {{ $n($rt['thanks']) }}</p>
             <p class="hp-muted" style="margin-top:.4rem">{{ __('“এসেছেন” মানে সাইন ইন করা অবস্থায় কোনো পাতা খুলেছেন, লেখা পড়েছেন বা খেলেছেন। পাতা খোলার হিসাব ২৫ ডিসেম্বর ২০২৬ থেকে রাখা হচ্ছে। চিঠি খোলা মাপা হয় না; লিংকে ছোঁয়ার সংখ্যা “চিঠি” ঘরে আছে।') }}</p>
         </section>
+
+        {{-- D512: growth, the খেলাঘর, and income. Always the last 7 and 30 days up to today, whatever period is chosen above. --}}
+        @php($gr = rescue(fn () => \App\Support\DeskNumbers::growth(), null, false))
+        @if ($gr)
+            <section class="hp-h-card" data-health-growth>
+                <h3>{{ __('নতুন সদস্য ও গ্রাহক') }}</h3>
+                <table class="hp-h-table">
+                    <thead><tr><th></th><th>{{ __('৭ দিনে') }}</th><th>{{ __('৩০ দিনে') }}</th></tr></thead>
+                    <tbody>
+                        <tr><td><b>{{ __('নতুন সদস্য') }}</b></td><td>{{ $n($gr['members'][0]) }}</td><td>{{ $n($gr['members'][1]) }}</td></tr>
+                        <tr class="sep"><td colspan="3"><b>{{ __('পত্রিকার চিঠির গ্রাহক') }}</b> <span class="hp-muted">({{ __('এখন') }} {{ $n($gr['lettersNow']) }} {{ __('জন') }})</span></td></tr>
+                        @foreach ([['joined', __('ঠিকানা দিয়েছেন')], ['confirmed', __('নিশ্চিত করলেন')], ['left', __('ছেড়েছেন বা চিঠি ফেরত')]] as [$k, $label])
+                            <tr><td>{{ $label }}</td><td>{{ $n($gr['letters'][$k][0]) }}</td><td>{{ $n($gr['letters'][$k][1]) }}</td></tr>
+                        @endforeach
+                        <tr class="sep"><td colspan="3"><b>{{ __('ছাপার পাতার তালিকা') }}</b> <span class="hp-muted">({{ __('এখন') }} {{ $n($gr['printablesNow']) }} {{ __('জন') }})</span></td></tr>
+                        @foreach ([['joined', __('ঠিকানা দিয়েছেন')], ['confirmed', __('নিশ্চিত করলেন')], ['left', __('ছেড়েছেন')]] as [$k, $label])
+                            <tr><td>{{ $label }}</td><td>{{ $n($gr['printables'][$k][0]) }}</td><td>{{ $n($gr['printables'][$k][1]) }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                <p class="hp-muted" style="margin-top:.4rem">{{ __('আজ পর্যন্ত শেষ ৭ ও ৩০ দিন; উপরে যে সপ্তাহ বা মাসই বাছুন, এই ঘরটি একই থাকে।') }}</p>
+            </section>
+        @endif
+        @php($ar = rescue(fn () => \App\Support\DeskNumbers::arcade(), null, false))
+        @if ($ar)
+            <section class="hp-h-card" data-health-arcade>
+                <h3>{{ __('খেলাঘর') }}</h3>
+                <div class="hp-h-big">{{ $n($ar['total']['week']) }}</div>
+                <div class="hp-muted">{{ __('বার খেলা শুরু হয়েছে, ৭ দিনে') }} ({{ __('আজ') }} {{ $n($ar['total']['today']) }} · {{ __('৩০ দিনে') }} {{ $n($ar['total']['month']) }})</div>
+                <p class="hp-h-line">{{ __('৩০ দিনে শেষ পর্যন্ত খেলা হয়েছে') }} <b>{{ $n($ar['total']['finished']) }}</b> {{ __('বার') }} · {{ __('সাইন ইন করে স্কোর রেখেছেন') }} <b>{{ $n($ar['total']['players']) }}</b> {{ __('জন') }}</p>
+                @if ($ar['rows'])
+                    <ol>@foreach (array_slice($ar['rows'], 0, 5) as $game)<li>{{ $game['name'] }} <span class="hp-muted">· {{ $n($game['month']) }} {{ __('বার') }}</span></li>@endforeach</ol>
+                @else
+                    <p class="hp-muted">{{ __('গত ৩০ দিনে খেলাঘরের কোনো খেলা হয়নি।') }}</p>
+                @endif
+                <a class="link" href="{{ \App\Filament\Pages\GameBoard::getUrl() }}#arcade">{{ __('খেলা ধরে ধরে দেখুন') }}</a>
+            </section>
+        @endif
+        @php($inc = rescue(fn () => \App\Models\Sponsor::totals(), null, false))
+        @if ($inc)
+            <section class="hp-h-card" data-health-income>
+                <h3>{{ __('স্পনসর ও আয়') }}</h3>
+                <div class="hp-h-big">{{ \App\Filament\Resources\Sponsors\SponsorResource::rupees($inc['month']) }}</div>
+                <div class="hp-muted">{{ __('এই মাসে পাওয়া') }}</div>
+                <p class="hp-h-line">{{ __('এই বছরে') }}: <b>{{ \App\Filament\Resources\Sponsors\SponsorResource::rupees($inc['year']) }}</b></p>
+                <p class="hp-h-line">{{ __('ঠিক হয়েছে, এখনও আসেনি') }}: <b>{{ \App\Filament\Resources\Sponsors\SponsorResource::rupees($inc['due']) }}</b> · {{ __('খোঁজ এসেছে') }}: <b>{{ $n($inc['open']) }}</b></p>
+                <p class="hp-muted" style="margin-top:.4rem">{{ __('আপনি "স্পনসর ও আয়" খাতায় যা লিখেছেন তার যোগফল; টাকা পাওয়ার দিন ধরে গোনা।') }}</p>
+                <a class="link" href="{{ \App\Filament\Resources\Sponsors\SponsorResource::getUrl('index') }}">{{ __('খাতা খুলুন') }}</a>
+            </section>
+        @endif
 
         {{-- AI team --}}
         @php($ai = $r['ai'])

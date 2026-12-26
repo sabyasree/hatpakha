@@ -113,13 +113,13 @@ class NewsletterResource extends Resource
             ->columns([
                 TextColumn::make('subject')->label(__('বিষয়'))->weight('bold')->wrap()->searchable()
                     ->description(fn (Newsletter $record) => __(Newsletter::SOURCES[$record->source] ?? $record->source)),
-                TextColumn::make('audience')->label(__('কাকে'))->badge()->formatStateUsing(fn ($state) => __(Newsletter::AUDIENCES[$state] ?? $state)),
+                TextColumn::make('audience')->label(__('কাকে'))->visibleFrom('md')->badge()->formatStateUsing(fn ($state) => __(Newsletter::AUDIENCES[$state] ?? $state)),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()->formatStateUsing(fn ($state) => __(Newsletter::STATUS[$state] ?? $state))
                     ->color(fn ($state) => ['draft' => 'warning', 'sent' => 'success', 'cancelled' => 'gray'][$state] ?? 'info'),
-                TextColumn::make('sent')->label(__('পাঠানো'))->formatStateUsing(fn ($state, Newsletter $record) => $record->recipients ? \App\Support\Bn::num($state.' / '.$record->recipients) : '—'),
-                TextColumn::make('clicks')->label(__('ক্লিক'))->state(fn (Newsletter $record) => $record->sent
+                TextColumn::make('sent')->label(__('পাঠানো'))->visibleFrom('md')->formatStateUsing(fn ($state, Newsletter $record) => $record->recipients ? \App\Support\Bn::num($state.' / '.$record->recipients) : '—'),
+                TextColumn::make('clicks')->label(__('ক্লিক'))->visibleFrom('md')->state(fn (Newsletter $record) => $record->sent
                     ? \App\Support\Bn::num((string) \App\Support\NewsletterLinks::stats($record)['clickers']).' '.__('জন') : '—'),
-                TextColumn::make('updated_at')->label(__('শেষ বদল'))->since(),
+                TextColumn::make('updated_at')->label(__('শেষ বদল'))->visibleFrom('md')->since(),
             ])
             ->recordActions([EditAction::make()->label(fn (Newsletter $record) => $record->editable() ? __('খুলুন') : __('দেখুন')),
                 // D512: asks first, like the same button inside a letter

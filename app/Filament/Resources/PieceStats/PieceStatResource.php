@@ -80,12 +80,12 @@ class PieceStatResource extends Resource
                     ->description(fn (Post $record) => Bn::trim(($record->authors->first()?->publicName() ?? '').' · '.($record->section?->name_bn ?? '').' · '.Bn::num((string) $record->published_at?->timezone('Asia/Kolkata')->format('d/m/Y')), ' ·')),
                 $n('views_30', '৩০ দিনে খোলা'),
                 $n('views_all', 'মোট খোলা'),
-                $n('likes_count', 'লাইক'),
-                $n('comments_n', 'মতামত'),
-                $n('saves_n', 'সেভ'),
-                $n('finished_n', 'শেষ পর্যন্ত পড়েছেন')->toggleable(),
-                $n('from_search', 'গুগল থেকে')->toggleable(isToggledHiddenByDefault: true),
-                $n('from_social', 'সোশ্যাল থেকে')->toggleable(isToggledHiddenByDefault: true),
+                $n('likes_count', 'লাইক')->visibleFrom('md'),
+                $n('comments_n', 'মতামত')->visibleFrom('md'),
+                $n('saves_n', 'সেভ')->visibleFrom('md'),
+                $n('finished_n', 'শেষ পর্যন্ত পড়েছেন')->visibleFrom('md')->toggleable(),
+                $n('from_search', 'গুগল থেকে')->visibleFrom('md')->toggleable(isToggledHiddenByDefault: true),
+                $n('from_social', 'সোশ্যাল থেকে')->visibleFrom('md')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('section_id')->label(__('বিভাগ'))->options(fn () => \App\Models\Section::orderBy('sort')->pluck('name_bn', 'id')),

@@ -83,9 +83,9 @@ class EditNewsletter extends EditRecord
                 ->visible(fn () => $this->record->sent > 0)
                 ->modalHeading(__('কে কোন লিংকে ক্লিক করেছেন'))
                 ->modalContent(fn () => new \Illuminate\Support\HtmlString(self::resultsHtml($this->record)))
-                ->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ')),
+                ->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ')),
             Action::make('preview')->label(__('ই-মেল দেখুন'))->icon('heroicon-o-eye')->color('gray')
-                ->modalHeading(fn (Newsletter $record) => $record->subject)->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ'))->modalWidth('3xl')
+                ->modalHeading(fn (Newsletter $record) => $record->subject)->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ'))->modalWidth('3xl')
                 ->modalContent(fn (Newsletter $record) => new \Illuminate\Support\HtmlString('<iframe sandbox="" style="width:100%;height:70vh;border:0;border-radius:.75rem;background:#fff" srcdoc="'
                     .e(view('emails.newsletter', ['newsletter' => $record, 'unsubscribeUrl' => '#'])->render()).'"></iframe>')),
             // D61: the copywriter rewrites the draft (same facts), optionally with the owner's note.
@@ -164,7 +164,7 @@ class EditNewsletter extends EditRecord
                 ->modalContent(fn (Newsletter $record) => new \Illuminate\Support\HtmlString(collect(NewsletterSender::failures($record))
                     ->map(fn ($c, $err) => '<div style="margin-bottom:1rem"><strong>'.e(Bn::num((string) $c)).'টি:</strong> '.e(NewsletterSender::explain($err))
                         .'<br><code style="font-size:.8rem;word-break:break-all;opacity:.75">'.e($err).'</code></div>')->implode('')))
-                ->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ')),
+                ->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ')),
             Action::make('retry')->label(__('যেগুলো যায়নি, আবার পাঠান'))->icon('heroicon-o-arrow-path')->color('success')
                 ->visible(fn (Newsletter $record) => $record->failed > 0 || ($record->status === 'cancelled' && $record->deliveries()->whereNull('sent_at')->exists()))
                 ->requiresConfirmation()

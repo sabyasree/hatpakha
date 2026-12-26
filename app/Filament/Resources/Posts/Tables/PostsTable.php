@@ -65,21 +65,21 @@ class PostsTable
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw(self::statusOrder().' '.($direction === 'desc' ? 'desc' : 'asc')))
                     ->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => match ($state) { 'published' => 'success', 'pending' => 'warning', 'archived', 'rejected' => 'gray', default => 'info' }),
-                TextColumn::make('published_at')->label(__('প্রকাশ'))->date('j M Y')->placeholder('—')->sortable()->toggleable()
+                TextColumn::make('published_at')->label(__('প্রকাশ'))->visibleFrom('md')->date('j M Y')->placeholder('—')->sortable()->toggleable()
                     // a scheduled piece also shows its hour, in Kolkata time
                     ->description(fn ($record) => $record->status === 'scheduled' && $record->published_at ? $record->published_at->timezone('Asia/Kolkata')->format('g:i A').' '.__('(ভারতীয় সময়)') : null),
-                TextColumn::make('submitted_at')->label(__('জমা'))->date('j M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('latestAiReview.score')->label(__('এআই'))->badge()->placeholder('—')
+                TextColumn::make('submitted_at')->label(__('জমা'))->visibleFrom('md')->date('j M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('latestAiReview.score')->label(__('এআই'))->visibleFrom('md')->badge()->placeholder('—')
                     // owner, 2026-11-29: sortable by the latest (non-blind) report's score, as shown
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy(\App\Models\AiReview::select('score')->whereColumn('ai_reviews.post_id', 'posts.id')->whereNull('blind_run')->orderByDesc('id')->limit(1), $direction === 'desc' ? 'desc' : 'asc'))
                     ->formatStateUsing(fn ($state) => \App\Support\Bn::num((string) $state).__('/১০'))
                     ->color(fn ($state) => $state >= 7 ? 'success' : ($state >= 5 ? 'warning' : 'gray'))
                     ->tooltip(fn (Post $record) => $record->latestAiReview?->report['summary'] ?? null)->toggleable(),
-                TextColumn::make('audit_label')->label(__('অডিট'))->badge()->placeholder('—')->sortable()
+                TextColumn::make('audit_label')->label(__('অডিট'))->visibleFrom('md')->badge()->placeholder('—')->sortable()
                     ->formatStateUsing(fn ($state, Post $p) => __(ContentAudit::LABELS[$state] ?? $state).($p->audit_decision ? ' ✓' : ''))
                     ->color(fn ($state) => match ($state) { 'remove' => 'danger', 'noindex' => 'warning', 'merge' => 'info', 'improve' => 'gray', default => 'success' })
                     ->tooltip(fn (Post $p) => implode(' · ', $p->audit_reasons ?? []))->toggleable(),
-                TextColumn::make('backlog_tier')->label(__('স্তর'))->badge()->placeholder('—')->sortable()
+                TextColumn::make('backlog_tier')->label(__('স্তর'))->visibleFrom('md')->badge()->placeholder('—')->sortable()
                     ->color(fn ($state) => match ($state) { 'A' => 'success', 'B' => 'gray', default => 'info' })
                     ->tooltip(fn (Post $p) => $p->backlog_tier ? __(ContentAudit::TIERS[$p->backlog_tier]).' · '.implode(' · ', $p->audit_reasons ?? []) : null)->toggleable(),
             ])

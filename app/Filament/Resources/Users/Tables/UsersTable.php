@@ -34,13 +34,13 @@ class UsersTable
                 TextColumn::make('role')->label(__('ভূমিকা'))->badge()
                     ->formatStateUsing(fn ($state) => UserForm::roles()[$roleValue($state)] ?? $roleValue($state))
                     ->color(fn ($state) => in_array($roleValue($state), ['editor', 'chief_editor', 'admin'], true) ? 'danger' : 'gray'),
-                IconColumn::make('is_reviewer')->label(__('যাচাইকারী'))->boolean()->trueColor('success')->falseIcon('heroicon-m-minus-small')->falseColor('gray')->toggleable(),   // D168
-                IconColumn::make('twofa')->label(__('২-ধাপ'))->boolean()
+                IconColumn::make('is_reviewer')->label(__('যাচাইকারী'))->visibleFrom('md')->boolean()->trueColor('success')->falseIcon('heroicon-m-minus-small')->falseColor('gray')->toggleable(),   // D168
+                IconColumn::make('twofa')->label(__('২-ধাপ'))->visibleFrom('md')->boolean()
                     ->state(fn (User $record) => filled($record->app_authentication_secret) || $record->hasEmailAuthentication()),
-                TextColumn::make('legacy_role')->label(__('পুরনো ভূমিকা'))->placeholder('—')->toggleable(),
-                TextColumn::make('spam_reason')->label(__('স্প্যাম'))->badge()->color('warning')->placeholder('—')->toggleable(),
-                TextColumn::make('last_login_at')->label(__('শেষ লগইন'))->since()->sortable()->placeholder(__('কখনও না')),
-                TextColumn::make('created_at')->label(__('যোগ দিয়েছেন'))->date('d M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('legacy_role')->label(__('পুরনো ভূমিকা'))->visibleFrom('md')->placeholder('—')->toggleable(),
+                TextColumn::make('spam_reason')->label(__('স্প্যাম'))->visibleFrom('md')->badge()->color('warning')->placeholder('—')->toggleable(),
+                TextColumn::make('last_login_at')->label(__('শেষ লগইন'))->visibleFrom('md')->since()->sortable()->placeholder(__('কখনও না')),
+                TextColumn::make('created_at')->label(__('যোগ দিয়েছেন'))->visibleFrom('md')->date('d M Y')->sortable()->toggleable(),   // D512: shown by default, to see who is new
             ])
             ->filters([
                 SelectFilter::make('role')->label(__('ভূমিকা'))->options(UserForm::roles()),

@@ -39,6 +39,11 @@
         .hp-day { display: flex; justify-content: space-between; gap: .75rem; padding: .45rem .1rem; border-bottom: 1px dashed rgba(127,127,127,.25); }
         .hp-day:last-child { border-bottom: 0; }
         @media (max-width: 640px) { .hp-in-counts { position: sticky; top: 4rem; z-index: 5; background: inherit; padding: .3rem 0; } .hp-in-row { padding: .7rem .8rem; } .hp-in-fyi .hp-in-sub { display: none; } .hp-in-act { width: 100%; } }
+        .hp-alarms { display: grid; gap: .6rem; }
+        .hp-alarm { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; padding: .85rem 1.1rem; border: 2px solid #CB1B32; border-left-width: 8px; border-radius: .9rem; background: rgba(203,27,50,.06); }
+        .hp-alarm-mark { flex: none; width: 2rem; height: 2rem; border-radius: 999px; background: #CB1B32; color: #fff; display: grid; place-items: center; font-weight: 800; }
+        .hp-alarm-text { flex: 1 1 18rem; min-width: 0; line-height: 1.55; }
+        .hp-alarm-text b { font-size: 1.05rem; }
         .hp-state { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
         @media (min-width: 1100px) { .hp-state { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     </style>
@@ -47,6 +52,36 @@
         <div style="font-size:1.15rem">{{ __('নমস্কার,') }} <strong>{{ $t['name'] }}</strong>{{ __('।') }}</div>
         <div class="hp-muted" style="font-size:1rem;margin-top:.15rem">{{ __('যা আপনার একটি ক্লিকের অপেক্ষায়, জরুরি আগে। প্রতিটি লাইনের বোতাম ঠিক সেই জিনিসটি খোলে।') }}</div>
     </div>
+
+    {{-- D512: alarms, only when true. Each says what it means and what to do; its button is beside it. --}}
+    @if ($t['alarms'])
+        <div class="hp-alarms" role="alert" data-desk-alarms>
+            @foreach ($t['alarms'] as $alarm)
+                <div class="hp-alarm" data-alarm="{{ $alarm['key'] }}">
+                    <span class="hp-alarm-mark" aria-hidden="true">!</span>
+                    <div class="hp-alarm-text"><b>{{ $alarm['title'] }}</b><div>{{ $alarm['body'] }}</div></div>
+                    <div class="hp-in-act">
+                        @if ($alarm['button'] === 'backupNow') {{ $this->backupNowAction }} @endif
+                        @if ($alarm['button'] === 'stuckJobs') {{ $this->stuckJobsAction }} @endif
+                        @if ($alarm['link'])
+                            <x-filament::button tag="a" :href="$alarm['link']" color="gray" size="sm">{{ $alarm['key'] === 'ai' ? __('এআই সেটিং খুলুন') : __('এআই দল খুলুন') }}</x-filament::button>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- D512: one line of growth, for the owner; the weekly report has the rest. --}}
+    @if ($t['growth'])
+        @php($g = $t['growth'])
+        <div class="hp-muted" data-desk-growth style="font-size:.95rem">
+            {{ __('সাত দিনে') }}: {{ __('নতুন সদস্য') }} <b>{{ Bn::num((string) $g['members'][0]) }}</b>
+            · {{ __('পত্রিকার চিঠিতে নতুন') }} <b>{{ Bn::num((string) $g['letters']['confirmed'][0]) }}</b>, {{ __('ছেড়েছেন') }} <b>{{ Bn::num((string) $g['letters']['left'][0]) }}</b>
+            · {{ __('ছাপার পাতার তালিকায় নতুন') }} <b>{{ Bn::num((string) $g['printables']['confirmed'][0]) }}</b>, {{ __('ছেড়েছেন') }} <b>{{ Bn::num((string) $g['printables']['left'][0]) }}</b>
+            · <a href="{{ \App\Filament\Pages\HealthReport::getUrl() }}" style="color:#1A86C2;text-decoration:underline;font-weight:700">{{ __('সাপ্তাহিক রিপোর্ট') }}</a>
+        </div>
+    @endif
 
     <div class="hp-in-counts">
         <a href="#in-today" style="background:{{ $counts['today'] ? '#CB1B32' : '#DDF1FA' }};color:{{ $counts['today'] ? '#fff' : '#13212C' }}">{{ __('আজই') }} {{ Bn::num((string) $counts['today']) }}</a>

@@ -70,8 +70,8 @@ class CommentsTable
                     ->description(fn (Comment $record) => $record->author_name.($record->user_id ? '' : __(' (অতিথি)')).' · '.($record->post?->title ?? '')),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => ['pending' => 'warning', 'approved' => 'success', 'spam' => 'gray'][$state] ?? 'gray'),
-                IconColumn::make('feature_opt_out')->label(__('চিঠিতে নয়'))->boolean()->toggleable(),
-                TextColumn::make('created_at')->label(__('কবে'))->since()->sortable(),
+                IconColumn::make('feature_opt_out')->label(__('চিঠিতে নয়'))->visibleFrom('md')->boolean()->toggleable(),
+                TextColumn::make('created_at')->label(__('কবে'))->visibleFrom('md')->since()->sortable(),
             ])
             ->recordActions([
                 Action::make('approve')->label(__('প্রকাশ'))->icon('heroicon-o-check')->color('success')

@@ -56,6 +56,11 @@ class LearnStrokes extends Page
         return __('খসড়া, দেখে অনুমোদনের অপেক্ষায়');
     }
 
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';   // D512 (D279: red = waiting for you, grey = for information): drafts to look through, not today's work
+    }
+
     protected function getViewData(): array
     {
         $order = array_flip(array_column(\App\Ai\KidsAlphabet::letters(), 0));

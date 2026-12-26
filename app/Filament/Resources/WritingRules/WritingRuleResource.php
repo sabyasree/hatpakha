@@ -75,8 +75,8 @@ class WritingRuleResource extends Resource
         return $table->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('lesson')->label(__('নির্দেশ'))->wrap()->placeholder(__('লেখা হচ্ছে…')),
-                TextColumn::make('scope')->label(__('কোথায়'))->formatStateUsing(fn ($state, WritingFeedback $record) => $record->scopeLabel()),
-                TextColumn::make('giver')->label(__('কার মতামত'))->placeholder(__('সম্পাদক'))->description(fn (WritingFeedback $r) => $r->created_at?->format('d/m/Y')),
+                TextColumn::make('scope')->label(__('কোথায়'))->visibleFrom('md')->formatStateUsing(fn ($state, WritingFeedback $record) => $record->scopeLabel()),
+                TextColumn::make('giver')->label(__('কার মতামত'))->visibleFrom('md')->placeholder(__('সম্পাদক'))->description(fn (WritingFeedback $r) => $r->created_at?->format('d/m/Y')),
                 ToggleColumn::make('active')->label(__('চালু')),
             ])
             ->recordActions([

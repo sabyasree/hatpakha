@@ -26,7 +26,7 @@ class AuditLogResource extends Resource
     protected static ?string $pluralModelLabel = 'কাজের খাতা';
     protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 6;
 
     /** Plain-language names for the logged actions. */
     public const ACTIONS = [
@@ -39,7 +39,7 @@ class AuditLogResource extends Resource
         // D512: what the owner now does from the desk instead of the command line
         'user.2fa_reset' => '২-ধাপ যাচাই মুছে দেওয়া', 'backup.run' => 'ডেটাবেসের ব্যাকআপ (ডেস্ক থেকে)',
         'jobs.retried' => 'আটকে থাকা কাজ আবার চালানো', 'jobs.cleared' => 'আটকে থাকা কাজের তালিকা মোছা',
-        'sponsor.created' => 'স্পনসরের খাতায় নতুন', 'sponsor.updated' => 'স্পনসরের খাতায় বদল', 'sponsor.deleted' => 'স্পনসরের খাতা থেকে মোছা',
+        'sponsor.created' => 'স্পনসরের খাতায় নতুন', 'sponsor.updated' => 'স্পনসরের খাতায় বদল',
     ];
 
     public static function canAccess(): bool

@@ -83,18 +83,18 @@ class PieceReviewResource extends Resource
                 TextColumn::make('post.title')->label(__('লেখা'))->wrap()->weight('bold')
                     ->description(fn (PieceReview $record) => $record->desk_read_at || $record->status !== 'done' ? null : __('● নতুন মতামত'))
                     ->url(fn (PieceReview $record) => $record->post_id ? PostResource::getUrl('edit', ['record' => $record->post_id]) : null),
-                TextColumn::make('reviewer.name')->label(__('যাচাইকারী'))->wrap(),
+                TextColumn::make('reviewer.name')->label(__('যাচাইকারী'))->visibleFrom('md')->wrap(),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()
                     ->formatStateUsing(fn ($state) => __(PieceReview::STATUSES[$state] ?? $state))
                     ->color(fn ($state) => ['done' => 'success', 'assigned' => 'warning'][$state] ?? 'gray')
                     ->description(fn (PieceReview $record) => $record->isOpen() && $record->due_on ? __('শেষ তারিখ: ').Bn::date($record->due_on) : null),
-                TextColumn::make('verdict')->label(__('মত'))->badge()->placeholder('—')
+                TextColumn::make('verdict')->label(__('মত'))->visibleFrom('md')->badge()->placeholder('—')
                     ->formatStateUsing(fn ($state) => __(PieceReview::VERDICTS[$state] ?? $state))->color(fn ($state) => $verdictColor($state)),
-                TextColumn::make('rating')->label(__('নম্বর'))->placeholder('—')
+                TextColumn::make('rating')->label(__('নম্বর'))->visibleFrom('md')->placeholder('—')
                     ->formatStateUsing(fn ($state) => Bn::num((string) $state).__(' / ৫')),
-                TextColumn::make('ai')->label(__('এআই'))->placeholder('—')
+                TextColumn::make('ai')->label(__('এআই'))->visibleFrom('md')->placeholder('—')
                     ->state(fn (PieceReview $record) => $record->post?->latestAiReview?->score ? Bn::num((string) $record->post->latestAiReview->score).__(' / ১০') : null),
-                TextColumn::make('submitted_at')->label(__('কবে'))->since()->sortable()->placeholder(__('এখনও দেননি')),
+                TextColumn::make('submitted_at')->label(__('কবে'))->visibleFrom('md')->since()->sortable()->placeholder(__('এখনও দেননি')),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('অবস্থা'))->options(\App\Support\Lang::t(PieceReview::STATUSES)),

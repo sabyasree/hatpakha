@@ -81,11 +81,11 @@ class ContactMessageResource extends Resource
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()
                     ->formatStateUsing(fn ($state) => __(['new' => 'নতুন', 'replied' => 'উত্তর দেওয়া', 'closed' => 'হয়ে গেছে', 'spam' => 'স্প্যাম'][$state] ?? $state))
                     ->color(fn ($state) => ['new' => 'danger', 'replied' => 'success', 'spam' => 'gray'][$state] ?? 'info'),
-                TextColumn::make('kind')->label(__('ফর্ম'))->formatStateUsing(fn ($state) => __(['advertise' => 'বিজ্ঞাপন', 'change' => 'লেখায় বদল'][$state] ?? 'যোগাযোগ')),
-                TextColumn::make('topic')->label(__('বিষয়'))->formatStateUsing(fn ($state, ContactMessage $record) => __($record->topicLabel())),
+                TextColumn::make('kind')->label(__('ফর্ম'))->visibleFrom('md')->formatStateUsing(fn ($state) => __(['advertise' => 'বিজ্ঞাপন', 'change' => 'লেখায় বদল'][$state] ?? 'যোগাযোগ')),
+                TextColumn::make('topic')->label(__('বিষয়'))->visibleFrom('md')->formatStateUsing(fn ($state, ContactMessage $record) => __($record->topicLabel())),
                 TextColumn::make('name')->label(__('নাম'))->searchable()->description(fn (ContactMessage $record) => $record->organisation),
                 TextColumn::make('body')->label(__('বার্তা'))->limit(70)->searchable()->wrap(),
-                TextColumn::make('created_at')->label(__('কবে'))->since()->sortable(),
+                TextColumn::make('created_at')->label(__('কবে'))->visibleFrom('md')->since()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('অবস্থা'))->default('new')
@@ -97,11 +97,18 @@ class ContactMessageResource extends Resource
                 Action::make('read')->label(__('পড়ুন'))->icon('heroicon-o-envelope-open')
                     ->modalHeading(fn (ContactMessage $record) => __($record->topicLabel()))
                     ->modalContent(fn (ContactMessage $record) => \App\Filament\Support\Safe::view('filament.partials.contact-message', ['m' => $record]))
-                    ->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ')),
+                    ->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ')),
                 Action::make('openPiece')->label(__('লেখাটি খুলুন'))->icon('heroicon-o-pencil-square')->color('gray')
                     ->visible(fn (ContactMessage $record) => (bool) $record->post())
                     ->url(fn (ContactMessage $record) => \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $record->post()])),
                 self::replyAction(),
+                // D512: a sponsor enquiry goes into the owner's record of sponsors and income (admins; desk only)
+                Action::make('toSponsor')->icon('heroicon-o-banknotes')->color('gray')
+                    ->label(fn (ContactMessage $record) => \App\Models\Sponsor::where('contact_message_id', $record->id)->exists() ? __('স্পনসরের খাতায় আছে') : __('স্পনসরের খাতায় তুলুন'))
+                    ->visible(fn (ContactMessage $record) => $record->kind === 'advertise' && \App\Filament\Resources\Sponsors\SponsorResource::canAccess())
+                    ->url(fn (ContactMessage $record) => ($s = \App\Models\Sponsor::where('contact_message_id', $record->id)->first())
+                        ? \App\Filament\Resources\Sponsors\SponsorResource::getUrl('edit', ['record' => $s])
+                        : \App\Filament\Resources\Sponsors\SponsorResource::getUrl('create').'?from='.$record->id),
                 Action::make('reply')->label(__('নিজের ই-মেল থেকে'))->icon('heroicon-o-envelope')->color('gray')
                     ->url(fn (ContactMessage $record) => 'mailto:'.rawurlencode($record->email).'?subject='.rawurlencode('Re: হাতপাখা — '.$record->topicLabel()), shouldOpenInNewTab: true),
                 $mark('replied', 'উত্তর দিয়েছি', 'heroicon-o-check', 'replied', 'success'),

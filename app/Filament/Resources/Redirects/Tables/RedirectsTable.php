@@ -17,8 +17,8 @@ class RedirectsTable
                 TextColumn::make('from_path')->label(__('পুরনো ঠিকানা'))->searchable()->limit(60)->tooltip(fn ($state) => $state),
                 TextColumn::make('status_code')->label('')->badge()->color(fn ($state) => (int) $state === 410 ? 'danger' : 'info'),
                 TextColumn::make('to_path')->label(__('নতুন ঠিকানা'))->searchable()->limit(60)->placeholder(__('সরানো হয়েছে')),
-                TextColumn::make('hits')->label(__('ভিজিট'))->numeric()->sortable(),
-                TextColumn::make('updated_at')->label(__('শেষ বদল'))->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('hits')->label(__('ভিজিট'))->visibleFrom('md')->numeric()->sortable(),
+                TextColumn::make('updated_at')->label(__('শেষ বদল'))->visibleFrom('md')->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status_code')->label(__('ধরন'))->options([301 => __('৩০১'), 410 => __('৪১০')]),

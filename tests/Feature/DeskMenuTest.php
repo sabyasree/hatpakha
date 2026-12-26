@@ -39,6 +39,7 @@ class DeskMenuTest extends TestCase
         ]],
         ['রিপোর্ট ও খাতা', 'Reports and records', [
             'সাপ্তাহিক রিপোর্ট' => 'Weekly report', 'লেখার হিসাব' => 'Piece numbers', 'পাঠক কী বলছেন' => 'What readers tell us',
+            'স্পনসর ও আয়' => 'Sponsors and income',
             'সাইটের ত্রুটি' => 'Site errors', 'কাজের খাতা' => 'Activity log',
         ]],
         ['সেটিং ও এআই', 'Settings and AI', [
@@ -65,7 +66,7 @@ class DeskMenuTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => Role::Admin]));
 
         $bn = $this->menu();
-        $this->assertSame([null, ['আজকের কাজ']], $bn[0], 'the first screen stands above the groups');
+        $this->assertSame([null, ['আজকের কাজ', 'ডেস্ক সহায়িকা']], $bn[0], 'the first screen and the guide stand above the groups');
         foreach (self::MENU as $i => [$group, , $items]) {
             $this->assertSame([$group, array_keys($items)], $bn[$i + 1]);
         }
@@ -75,7 +76,7 @@ class DeskMenuTest extends TestCase
         \App\Support\Bn::$latin = true;
         $en = $this->menu();
         \App\Support\Bn::$latin = false;
-        $this->assertSame([null, ["Today's work"]], $en[0]);
+        $this->assertSame([null, ["Today's work", 'Desk guide']], $en[0]);
         foreach (self::MENU as $i => [, $group, $items]) {
             $this->assertSame([$group, array_values($items)], $en[$i + 1]);
         }
