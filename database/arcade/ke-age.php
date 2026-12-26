@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: কে আগে (Who's First): a counting race to a target by adding 1, 2 or 3; two players on one phone, or the computer.
+ * D494: কে আগে? (Who's First): a counting race to a target by adding 1, 2 or 3; two players on one phone, or the computer.
  * A versus game: no score, no board, no league. The game itself: resources/js/arcade/games/ke-age.js.
  */
 return [

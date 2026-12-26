@@ -167,7 +167,7 @@ class ArcadeNewTest extends TestCase
         $this->assertSame(['duo', 'versus'], [$all['bhela-dubi']['group'], $all['bhela-dubi']['kind']]);
         // every other new game has its two files; only কার লেখা? may wait (it needs enough published pieces)
         $waiting = array_keys(array_filter($all, fn ($g) => ! $g['classic'] && ! $g['ready']));
-        // D500: শব্দ-শিকল is held back by the lead after two play-tests (its files stay; no page)
+        // D500: শব্দশিকল is held back by the lead after two play-tests (its files stay; no page)
         // D506: Odd Word Out too, after a third play-test at 3
         $this->assertSame([], array_values(array_diff($waiting, ['kar-lekha', 'shobdo-shikol', 'odd-word-out'])));
         foreach (['shobdo-shikol', 'odd-word-out'] as $heldSlug) {

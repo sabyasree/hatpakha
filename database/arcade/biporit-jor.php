@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: বিপরীত জোড় (Opposites), an endless run against the clock: boards of words to pair with their opposites.
+ * D494: বিপরীত শব্দ (Opposites), an endless run against the clock: boards of words to pair with their opposites.
  * No levels to choose: no level of the checked list (database/content/arcade/antonyms-bn.php: 100 everyday, 171
  * school, 87 literary pairs) reaches the 300 an endless level needs, so the three are one pool of 358 and the run
  * itself climbs from the everyday pairs to the literary ones. Nothing is made up here.

@@ -56,7 +56,7 @@ class ArcadeMineTest extends TestCase
         $this->league($u, '2026-12-02', 'cross3');
         $this->best($u, 'aam-kuro', 77);
         $col = ArcadeMine::collection($u);
-        $this->assertSame(4, $col['tried'], 'শব্দ-খেলা, ধাঁধা, শব্দজব্দ and one new game');
+        $this->assertSame(4, $col['tried'], 'অক্ষর সাজাও, ধাঁধা, শব্দজব্দ and one new game');
         $this->assertSame(count(Arcade::ready()), $col['total'], 'of the games that can be played now, never of the planned hundred');
         $this->assertSame(10, $col['next']);
         $this->assertSame(6, $col['left']);
@@ -138,8 +138,8 @@ class ArcadeMineTest extends TestCase
         $this->best($b, 'aam-kuro', 90);
         $places = collect(\App\Support\ArcadeStage::places($a))->keyBy('name');
         $this->assertSame(1, $places['সব খেলা মিলিয়ে']['rank'], 'the hidden player is not counted ahead of anyone');
-        $this->assertSame(1, $places['আম কুড়োও']['rank']);
-        $this->assertSame(1, $places['শব্দ-খেলা']['rank']);
+        $this->assertSame(1, $places['আম ধরো']['rank']);
+        $this->assertSame(1, $places['অক্ষর সাজাও']['rank']);
         $this->actingAs($a)->get('/account/profile/')->assertOk()->assertSee('এ সপ্তাহে কোথায় আছেন')->assertSee('সবার আগে আছেন')->assertDontSee('বিমল');
         $this->actingAs($b)->get('/account/profile/')->assertOk()->assertSee('নাম লুকোনো আছে')->assertDontSee('অমল');
     }

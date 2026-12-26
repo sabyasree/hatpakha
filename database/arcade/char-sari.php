@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: চার সারি (Four in a Row): drop pieces into seven columns; two players on one phone, or the computer.
+ * D494: এক সারিতে চার (Four in a Row): drop pieces into seven columns; two players on one phone, or the computer.
  * A versus game: no score, no board, no league. The game itself: resources/js/arcade/games/char-sari.js.
  */
 return [

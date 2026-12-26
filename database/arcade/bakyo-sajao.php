@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: বাক্য সাজাও (Sentence Order), an endless run against the clock: the words of a line are shuffled and are put
+ * D494: প্রবাদ সাজাও (Sentence Order), an endless run against the clock: the words of a line are shuffled and are put
  * back in order.
  *
  * D500 (after the second blind play-test): the material is now SAYINGS, not free sentences. Bengali word order is

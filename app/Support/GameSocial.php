@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 /**
  * D328 (owner: "the Social: সাপ্তাহিক লড়াই and পাড়ার দল").
  *
- * সাপ্তাহিক লড়াই: one set of ten questions a week (four spellings, three এক শব্দে প্রকাশ, three proverbs). A player
+ * সাপ্তাহিক লড়াই: one set of ten questions a week (four spellings, three এক কথায় প্রকাশ, three proverbs). A player
  * plays it, gets a link and sends it to friends; whoever opens the link plays the same ten and sees everyone's
  * score on that link. No account is needed to answer a challenge (a name is enough), which is how it brings new
  * readers in. Not part of the daily points: it is between friends.

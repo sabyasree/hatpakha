@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: চার-ঘর (Four Rooms): sixteen words, four hidden groups of four; find which four live in one room.
+ * D494: চার ঘর (Four Rooms): sixteen words, four hidden groups of four; find which four live in one room.
  * The rooms and their words are read below from checked lists only (the kinds named in
  * database/content/arcade/odd-one-out.php, school-book synonyms from synonyms-bn.php), with a hand-kept note of which
  * kinds must never share a board. A board is made from a seed and then CHECKED before it is kept:

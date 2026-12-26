@@ -1,4 +1,4 @@
-/* D494: ঠিক সময়ে (Right on Time). A needle sweeps to and fro over an open hand-fan; stop it on the red mark. Each
+/* D494: কাঁটা থামাও (Right on Time). A needle sweeps to and fro over an open hand-fan; stop it on the red mark. Each
    hit makes the mark narrower and the needle quicker. Three misses end the run. Endless.
    One canvas and one big button, logo palette only; the mark is known by its place and its white edges, the bonus
    mark by its star, never by colour alone. The curve is fixed and the same for everyone (said on the page): the mark

@@ -1,4 +1,4 @@
-/* D494: সংখ্যা-পিরামিড (Number Pyramid): every brick is the sum of the two under it. Some bricks are given; fill the rest.
+/* D494: সংখ্যার পিরামিড (Number Pyramid): every brick is the sum of the two under it. Some bricks are given; fill the rest.
    The pyramid comes from the server (database/arcade/songkhya-pyramid.php), proved there to have exactly one answer.
    The answer itself is never sent: the pyramid is right when every brick is filled and every three add up.
    Tap a brick, type the number. Keys: digits, Backspace, arrows. */

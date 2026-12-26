@@ -571,3 +571,42 @@ lower opacity on `[disabled]` (a test checks every game file).
 - **The site's stylesheet is the same file as before the খেলাঘর** (app.css and app.js, to the byte, built from a clean
   checkout). A note at the top of `game-board.blade.php` names three classes only the old pages used, so the build
   keeps them; drop the note the next time app.css changes for another reason.
+
+## 18. The known issues and the new names (D507, D508)
+
+**Helper buttons: `ctx.tools`.** A game never draws its own undo, hint, restart or stop button. It calls
+`ctx.tools({ undo: fn, hint: fn, restart: fn, stop: fn }, { confirm: ['stop'] })` and gets back
+`{ el, btn, set(key, { disabled, hidden, note }) }`. The shell draws the row as the stage's last child (it keeps it
+last when the game redraws), in one order, with one icon and one word each:
+
+| key | Bengali | children | English | notes |
+|---|---|---|---|---|
+| `undo` | ফেরান | ফেরাও | Undo | takes back one move |
+| `hint` | ইশারা | ইশারা | Hint | a `note` says its cost ("−১০", "+১৫ সে.") |
+| `restart` | গোড়া থেকে | গোড়া থেকে | Restart | the same puzzle from its start |
+| `stop` | থামুন | থামো | Stop | ends the round; with `confirm` the first tap only asks ("আবার টিপুন") |
+
+"সূত্র" is a crossword clue here and nothing else; "ধাপ" is a stage of the পথ and nothing else (a day's game is
+"খেলা"). `ctx.word('undo')` gives the word for a message. `ArcadeKnownTest` fails when a game file makes a button with
+one of the old labels (কাঁটা থামাও's own "থামান" is the play itself and is let through by name).
+
+**A finished day.** `finish()` knows three cases: a daily game with a পথ offers "পথে খেলুন"; a daily game without one
+offers "অনুশীলন করুন" (পয়েন্ট ছাড়া); a game kept as it was left (`replay: false`) offers nothing. The line is the
+game's own `'tomorrow' => [bn, en]` from its detail file, else "আজকের খেলা এখানেই শেষ। কাল নতুন খেলা।". A member's
+finished levels come as `cfg.doneToday` (page) or `done` (`/khela/arcade/place/`), so another device shows the kept
+result. The older games do the same with `partials/game-kept` and `game_scores`.
+
+**Small phones.** `@media (max-width: 380px) and (max-height: 680px)` is the compact layout (shell: tool row 42px,
+the two-player kit; games: চার ঘর, ছোট সুডোকু, ঘর দখল, পাশার দৌড় up to 760px high). Measured at 320×640 on the
+default level: all 87 new games end above the fold. Still under it on their HARD level at 320×640: বল সাজাও +17,
+ছবির ছক +44, ছোট সুডোকু +29, গোলকধাঁধা +37, জাদুবর্গ +32, জলের নল +8, ফুল খোঁজো +60, রং ঢালো +20 (their boards
+already use the full width; smaller squares would go under 36px).
+
+**Names (D508).** `Arcade::WAS` is the table of old names; `Arcade::wasNote($slug)` gives the "(আগে: …)" note while
+it is due. A name is changed in the registry (`app/Support/Arcade.php`), never the slug. When a name changes again:
+add the old one to `WAS`, run the tests (`ArcadeRenameTest` reads the public pages for the old names), and keep
+everyday words in mind (এলোমেলো, ধাপে ধাপে, সরাও are also plain Bengali: a blind replace breaks sentences).
+
+**আজকের তিন.** `Arcade::three($day)`: `Arcade::THREE` (শব্দপাখা, এক টানে) and one more free new daily game in
+Bengali, by the day number through the sorted list. `Arcade::surprise($day)` is the no-JavaScript target of "হঠাৎ খেলা".
+

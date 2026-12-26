@@ -11,7 +11,7 @@
     @include('arcade.tile', ['g' => $g, 'inline' => $inline ?? false, 'eager' => $eager ?? false])
     <span class="hp-arc-card-b">
         <span class="hp-arc-card-n">{{ $g['lang'] === 'en' ? $g['en'] : $cardName }}@if (\App\Support\Arcade::isNew($g)) <span class="hp-arc-new">{{ $cardEn ? 'New' : 'নতুন' }}</span>@endif</span>
-        <span class="hp-arc-card-p">{{ $g['lang'] === 'en' || $cardEn ? ($g['pitch_en'] ?: $g['pitch']) : $g['pitch'] }}</span>
+        <span class="hp-arc-card-p" @if ($g['lang'] === 'en' && ! $cardEn) lang="bn" @endif>{{ $cardEn ? ($g['pitch_en'] ?: $g['pitch']) : ($g['lang'] === 'en' ? \App\Support\Arcade::hintBn($g) : $g['pitch']) }}</span>
         <span class="hp-arc-card-m"><span class="hp-arc-chip">{{ \App\Support\Arcade::chip($g, $g['lang'] === 'en' || $cardEn ? 'en' : 'bn') }}</span>@if (! $g['classic'])<span>{{ $g['lang'] === 'en' || $cardEn ? $g['minutes'].' min' : \App\Support\Bn::num((string) $g['minutes']).' মিনিট' }}</span>@endif<span class="hp-arc-stars" data-arc-stars hidden><i>★</i><i>★</i><i>★</i><span class="sr-only"></span></span> @if (\App\Support\Arcade::locked($g, auth()->user()))<span class="hp-arc-chip">{{ $cardEn ? 'Members' : 'সদস্যদের' }}</span>@endif</span>
     </span>
 </a>

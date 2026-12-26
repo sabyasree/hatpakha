@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: ধাপে ধাপে (Number Path). One unbroken path through every cell of the grid, from 1 to the last number,
+ * D494: সংখ্যার পথ (Number Path). One unbroken path through every cell of the grid, from 1 to the last number,
  * meeting the numbered cells in order. Made here from a seed: a path that fills the grid is drawn first, some of its
  * cells get numbers, and numbers are added until a search over ALL paths finds exactly one that fits (count() stops
  * at two). The game: resources/js/arcade/games/dhape-dhape.js. Cells are numbered row by row from 0.

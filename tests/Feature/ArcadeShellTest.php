@@ -194,7 +194,7 @@ class ArcadeShellTest extends TestCase
         $this->assertSame(4, Arcade::FUN_MIN);
         $this->assertSame(5, $all['chobbish-banao']['fun']);
         // D500: the blind re-tests' marks, exactly as the two testers gave them; D506: the six they left at 3 as the
-        // third tester (re-test C) marked them after their rework (শব্দ-শিকল was not played again: held back at 3)
+        // third tester (re-test C) marked them after their rework (শব্দশিকল was not played again: held back at 3)
         $again = ['pakha-shobdo' => 4, 'word-chain' => 4, 'letter-fan' => 4, 'jadu-borgo' => 4, 'khoper-onko' => 4, 'taka-gono' => 4, 'ghori-melao' => 4,
             'ronger-dhara' => 4, 'shobdo-chhok' => 4, 'bakyo-sajao' => 4, 'shobdo-shikol' => 3, 'odd-word-out' => 3, 'beshi-na-kom' => 4,
             'tin-khunti' => 4, 'sorao' => 4, 'golokdhadha' => 4, 'mil-khojo' => 4, 'jora-melao' => 4, 'it-sajao' => 4, 'ki-diye-shuru' => 4, 'bindu-joro' => 4,

@@ -36,7 +36,7 @@ class Doors
     public const MENU_WORDS = [
         'আরও' => 'অন্যান্য বিভাগ', '৫ মিনিটের লেখা' => '৫ মিনিটের পাঠ',
         'সংখ্যা কথায়' => 'সংখ্যাকে কথায় লিখুন', 'জমির মাপ' => 'জমির মাপজোক', 'ক্যালেন্ডার PDF' => 'ক্যালেন্ডার (PDF)', 'ছবিতে বাংলা লেখা' => 'ছবিতে বাংলা লিখুন',
-        'শব্দ-খেলা' => 'শব্দের খেলা', 'বানান-যাচাই' => 'বানান যাচাই', 'পত্রিকা-কুইজ' => 'পত্রিকার কুইজ',   // D493: the games, where a menu or a card names them
+        'শব্দ-খেলা' => 'অক্ষর সাজাও', 'বানান-যাচাই' => 'বানান যাচাই', 'পত্রিকা-কুইজ' => 'পত্রিকার কুইজ',   // D493, D508: the games, where a menu or a card names them
         'Christmas' => 'বড়দিন (Christmas)', 'Independence Day (15 August)' => 'স্বাধীনতা দিবস (Independence Day, 15 August)', 'Republic Day (26 January)' => 'প্রজাতন্ত্র দিবস (Republic Day, 26 January)',
     ];
 
@@ -63,8 +63,8 @@ class Doors
         '/about-hatpakha' => 'আমাদের কথা', '/hatpakhay-ki-ache' => 'হাতপাখা ঘুরে দেখুন', '/contact-us' => 'সাহায্য ও যোগাযোগ', '/advertise' => 'বিজ্ঞাপন',
         '/pashe-thakun' => 'পাশে থাকুন', '/app' => 'মোবাইলে হাতপাখা',
         // খেলুন
-        '/khela/aaj' => 'আজকের খেলা', '/khela' => 'শব্দের খেলা', '/khela/dhadha' => 'ধাঁধা', '/khela/quiz' => 'পত্রিকার কুইজ', '/khela/probad' => 'প্রবাদ পূরণ',
-        '/khela/banan' => 'বানান যাচাই', '/khela/ek-shobde' => 'এক শব্দে প্রকাশ', '/khela/akshorjal' => 'অক্ষরজাল', '/khela/lorai' => 'সাপ্তাহিক লড়াই', '/khela/dol' => 'দল',
+        '/khela/aaj' => 'আজকের খেলা', '/khela' => 'অক্ষর সাজাও', '/khela/dhadha' => 'ধাঁধা', '/khela/quiz' => 'পত্রিকার কুইজ', '/khela/probad' => 'প্রবাদ পূরণ',
+        '/khela/banan' => 'বানান যাচাই', '/khela/ek-shobde' => 'এক কথায় প্রকাশ', '/khela/akshorjal' => 'অক্ষরজাল', '/khela/lorai' => 'সাপ্তাহিক লড়াই', '/khela/dol' => 'দল',
         '/khela/board' => 'সেরাদের তালিকা', '/khela/purono' => 'খেলার সংগ্রহশালা', '/khela/dhadha/uttor' => 'ধাঁধার উত্তর',
         // জানুন ও শিখুন
         '/aaj' => 'আজকের হাতপাখা', '/janun' => 'জেনে রাখুন', '/janun/learn-bengali' => 'বাংলা শিখি', '/bornomala' => 'বর্ণমালা',

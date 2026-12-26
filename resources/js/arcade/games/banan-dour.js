@@ -1,8 +1,8 @@
-/* D494: বানান দৌড় (Spelling Sprint): sixty seconds; a word in two to four spellings, tap the right one.
+/* D494: বানানের দৌড় (Spelling Sprint): sixty seconds; a word in two to four spellings, tap the right one.
    Right: 10 points and 2 more for each right answer in a row (up to 30); wrong: the right spelling is shown, three
    seconds go (five on the hard level) and the run starts again. Half-way one more spelling joins; the last fifteen
    seconds count double. A runner moves along the track with every right answer. The words are the day's slice of the
-   checked বানান-যাচাই list (database/arcade/banan-dour.php): right spelling, real common mistakes, the reason. */
+   checked বানান যাচাই list (database/arcade/banan-dour.php): right spelling, real common mistakes, the reason. */
 
 const play = (stage, ctx, short) => {
     const { t, el, digits } = ctx;

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: কী দিয়ে শুরু (Starts With), a children's game (ages 5 to 8): no board, no ads, no clock, nothing to lose.
+ * D494: প্রথম বর্ণ কোনটি? (Starts With), a children's game (ages 5 to 8): no board, no ads, no clock, nothing to lose.
  * The words are the site's own (database/content/arcade/kids-pictures.php); the drawings are in the game file,
  * resources/js/arcade/games/ki-diye-shuru.js.
  */

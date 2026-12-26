@@ -32,7 +32,7 @@ final class WordReports
 
             return array_values(array_unique($out));
         }
-        if (isset(WordChoice::GAMES[$game])) {   // D328: বানান-যাচাই, এক শব্দে প্রকাশ
+        if (isset(WordChoice::GAMES[$game])) {   // D328: বানান যাচাই, এক কথায় প্রকাশ
             foreach ([now('Asia/Kolkata'), now('Asia/Kolkata')->subDay()] as $day) {
                 $out = array_merge($out, array_column(WordChoice::day($game, $day)['items'], 'answer'));
             }
@@ -64,7 +64,7 @@ final class WordReports
         return true;
     }
 
-    /** The mark of a report from a খেলাঘর game: the game's name is kept in front of the word ("পাখা-শব্দ: …"). */
+    /** The mark of a report from a খেলাঘর game: the game's name is kept in front of the word ("শব্দপাখা: …"). */
     public const ARCADE = 'arcade';
 
     /**
@@ -125,7 +125,7 @@ final class WordReports
 
                 continue;
             }
-            // D328: for a spelling the "clue" is the wrong spellings shown beside it; for এক শব্দে প্রকাশ, the phrase
+            // D328: for a spelling the "clue" is the wrong spellings shown beside it; for এক কথায় প্রকাশ, the phrase
             $clue = $game === 'banan' ? 'ভুল বানান হিসেবে দেখানো: '.implode(', ', (array) $row[1]) : ($game === 'ekshobde' ? $row[0] : ($game === 'probad' ? 'যে শব্দ বাদ: '.$row[1].'; মানে: '.$row[2] : $row[1 - $k]));
             $items[$key] = ['game' => $game, 'word' => $word, 'clue' => $clue, 'reports' => $reports];
         }
@@ -165,7 +165,7 @@ final class WordReports
     }
 
     /**
-     * Every list a reported শব্দ-খেলা word or ধাঁধা can come from, with the corrections already made: the everyday
+     * Every list a reported অক্ষর সাজাও word or ধাঁধা can come from, with the corrections already made: the everyday
      * list, the harder one, and the festival words (D331). Owner, 2026-12-13 ("yes, fix it"): a report on a harder or
      * a festival word used to be closed as "already changed" because only the everyday list was searched.
      */

@@ -233,7 +233,7 @@ class ArcadeMathTest extends TestCase
         if (!g.heavy(4) || !g.heavy(9) || g.heavy(0) || g.heavy(5)) fail('dari heavy');
         if (g.SET !== 20 || g.MARKS.sohoj[2] > 16 * 10 + 4 * 20) fail('dari easy marks');
 
-        // জাদু-বর্গ (reworked): for every step of a level's run, the tray can be laid out in exactly one way, and that
+        // জাদুবর্গ (reworked): for every step of a level's run, the tray can be laid out in exactly one way, and that
         // way is a magic square; the easy level goes one line at a time, the hard level never does (lines must be
         // weighed together), the middle level starts with the centre rule and goes on to 4×4
         g = load('jadu-borgo');
@@ -364,7 +364,7 @@ class ArcadeMathTest extends TestCase
         $this->assertFalse($even([0, 2, 1, 4, 3], 5));
         $this->assertFalse($even([0, 2, 1, 3], 4));
 
-        // সংখ্যা-পিরামিড: the tip no longer points at a pink brick that is not there: a given brick is marked too
+        // সংখ্যার পিরামিড: the tip no longer points at a pink brick that is not there: a given brick is marked too
         $pyr = $js('songkhya-pyramid');
         $this->assertStringNotContainsString('গোলাপি ইট দেখুন', $pyr);
         $this->assertStringContainsString("'sp-b' + (wrongAt(r, c) ? ' is-bad' : '')", $pyr);
@@ -372,7 +372,7 @@ class ArcadeMathTest extends TestCase
         // লক্ষ্য সংখ্যা: "so close" only within ten of the target
         $this->assertStringContainsString("gap <= 10 ? t('খুব কাছে গিয়েছিলেন'", $js('lokkho-songkhya'));
 
-        // জাদু-বর্গ: a line is cheered only when no line is wrong
+        // জাদুবর্গ: a line is cheered only when no line is wrong
         $jadu = $js('jadu-borgo');
         $this->assertMatchesRegularExpression('/if \(bad\) say\(.*\n\s+else if \(okLine/', $jadu);
 

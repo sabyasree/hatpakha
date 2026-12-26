@@ -332,7 +332,7 @@ class ArcadeTest extends TestCase
         $this->assertStringNotContainsString('/khela/shobdo-shikol/', $html, 'a game without a page has no tile');
         // PLAN 4 (2): their games first, under their own names, before anything new
         $first = strpos($html, 'id="ajker-khela"');
-        foreach (['শব্দ-খেলা', 'ধাঁধা', 'শব্দজব্দ', 'প্রবাদ পূরণ'] as $name) {
+        foreach (['অক্ষর সাজাও', 'ধাঁধা', 'শব্দজব্দ', 'প্রবাদ পূরণ'] as $name) {
             $at = strpos($html, $name, $first);
             $this->assertNotFalse($at, $name);
             $this->assertLessThan(strpos($html, 'data-arc-daily'), $at, $name.' comes before the new daily games');
@@ -359,22 +359,22 @@ class ArcadeTest extends TestCase
     {
         config(['arcade.none' => true]);
         $html = $this->get('/khela/aaj/')->assertOk()->getContent();
-        $this->assertStringContainsString('শব্দ-খেলা', $html);
+        $this->assertStringContainsString('অক্ষর সাজাও', $html);
     }
 
     public function test_the_menus_keep_every_older_entry_and_gain_one(): void
     {
         $play = collect(\App\Support\DoorsMenu::groups('play'))->flatMap(fn ($g) => $g[1]);
         $names = $play->pluck(0)->all();
-        foreach (['আজকের খেলা', 'শব্দের খেলা', 'ধাঁধা', 'শব্দজব্দ', 'প্রবাদ পূরণ', 'সেরাদের তালিকা'] as $old) {
+        foreach (['আজকের খেলা', 'অক্ষর সাজাও', 'ধাঁধা', 'শব্দজব্দ', 'প্রবাদ পূরণ', 'সেরাদের তালিকা'] as $old) {
             $this->assertContains($old, $names, 'the খেলুন door lost "'.$old.'"');
         }
         $this->assertContains('খেলাঘর: সব খেলা', $names);
         // the strip on the older games' pages: the same games in the same order, one new first item
         $html = $this->get('/khela/board/')->assertOk()->getContent();
         $strip = substr($html, (int) strpos($html, 'aria-label="সব খেলা"'), 4000);
-        $this->assertLessThan(strpos($strip, 'শব্দ-খেলা'), strpos($strip, 'খেলাঘর'));
-        $this->assertLessThan(strpos($strip, 'ধাঁধা'), strpos($strip, 'শব্দ-খেলা'));
+        $this->assertLessThan(strpos($strip, 'অক্ষর সাজাও'), strpos($strip, 'খেলাঘর'));
+        $this->assertLessThan(strpos($strip, 'ধাঁধা'), strpos($strip, 'অক্ষর সাজাও'));
         $this->get('/khela/')->assertOk()->assertSee('আজকের খেলা')->assertSee('খেলাঘর');
     }
 

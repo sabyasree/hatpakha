@@ -1,4 +1,4 @@
-{{-- D174 (owner): শব্দ-খেলা, the daily word jumble. Five words, the same for everyone; taps only, no keyboard.
+{{-- D174 (owner): অক্ষর সাজাও, the daily word jumble. Five words, the same for everyone; taps only, no keyboard.
      The game runs in the browser (public/js/hp-khela.js); the page itself is the same for every reader, so it caches. --}}
 @php
     use App\Support\Bn;
@@ -21,7 +21,9 @@
         <div class="flex items-end justify-between gap-3">
             <div>
                 <p class="font-hand text-2xl text-red">{{ $riddle ? 'রোজ দুটো ধাঁধা' : 'রোজ পাঁচটা শব্দ' }}</p>
-                <h1 class="font-display text-4xl font-extrabold leading-tight">{{ $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'শব্দ-খেলা') }}</h1>
+                <h1 class="font-display text-4xl font-extrabold leading-tight">{{ $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'অক্ষর সাজাও') }}</h1>
+                {{-- D508: the game's name before the খেলাঘর opened, said for thirty days so its players know it is theirs --}}
+                @if (! $riddle && ! $hard && ($was = \App\Support\Arcade::wasNote('shobdo')))<p class="text-sm font-semibold text-ink2" data-was>(আগে: {{ $was }})</p>@endif
             </div>
             <p class="text-right text-sm font-bold text-ink2">খেলা নং {{ Bn::num((string) $no) }}<br><span data-khela-streak></span></p>
         </div>
@@ -87,7 +89,7 @@
         </div>
 
         @include('partials.game-kept', ['key' => $kind, 'store' => $hard ? 'hp-dhadha2' : ($riddle ? 'hp-dhadha' : 'hp-khela'), 'id' => $game['date'], 'attr' => 'data-khela', 'hide' => '[data-khela-dots],[data-khela-board]',
-            'name' => $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'শব্দ-খেলা'), 'slug' => $kind === 'word' ? 'shobdo' : 'dhadha'])
+            'name' => $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'অক্ষর সাজাও'), 'slug' => $kind === 'word' ? 'shobdo' : 'dhadha'])
         @endif
         @if ($riddle && ! empty($yesterday) && ! $locked)
             {{-- D243: yesterday's answer, for the reader who comes back --}}

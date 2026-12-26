@@ -185,7 +185,7 @@ class ArcadeDuoTest extends TestCase
         $out = $got['out'];
 
         // the easy computer loses often to a beginner (was: a beginner won 1 game in 6 at কাটাকুটি; উল্টে দখল and
-        // চার সারি were as strong), and is still not a walkover. [won, level, lost] in hundredths, longest game in moves
+        // এক সারিতে চার were as strong), and is still not a walkover. [won, level, lost] in hundredths, longest game in moves
         foreach ($out['easy'] as $name => [$won, $level, $lost, $longest]) {
             $this->assertGreaterThanOrEqual(30, $won, $name.': a beginner wins at least three games in ten on সহজ');
             $this->assertGreaterThan(0, $lost, $name.': the easy computer still wins some');

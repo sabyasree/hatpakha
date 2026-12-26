@@ -1,4 +1,4 @@
-/* D494: কী বদলাল (What Changed): a tray of drawn things is shown for a few seconds, a curtain falls, and when it lifts
+/* D494: কী বদলাল? (What Changed): a tray of drawn things is shown for a few seconds, a curtain falls, and when it lifts
    one thing has changed. Tap the one that changed. Three slips end the run.
    The run changes as it goes (said on the page): more things on the tray, less time to look, and new kinds of change:
    first a thing is swapped for another or taken away, then a colour flips between dark and light, then two things
@@ -154,7 +154,7 @@ const play = (stage, ctx, short) => {
             detail: { rounds: round, right },
             title: score >= 300 ? t('আপনার চোখ এড়ায় না কিছুই!', 'Nothing escapes you!') : score >= 60 ? t('নজর আছে বটে!', 'A sharp eye!') : t('এবার হল না', 'Not this time'),
             text: t(digits(round) + ' দানের মধ্যে ' + digits(right) + 'টা বদল ধরেছেন।', 'You caught ' + right + ' changes in ' + round + ' rounds.') + (goal ? t(' আর ' + digits(goal - score) + ' পয়েন্টে ' + (goal === 60 ? 'প্রথম' : goal === 150 ? 'দ্বিতীয়' : 'তৃতীয়') + ' তারা।', ' ' + (goal - score) + ' more points for the ' + (goal === 60 ? 'first' : goal === 150 ? 'second' : 'third') + ' star.') : ''),
-            share: t('কী বদলাল: ' + digits(right) + 'টা বদল ধরেছি, ' + digits(score) + ' পয়েন্ট', 'What Changed: caught ' + right + ' changes, ' + score + ' points'),
+            share: t('কী বদলাল? ' + digits(right) + 'টা বদল ধরেছি, ' + digits(score) + ' পয়েন্ট', 'What Changed: caught ' + right + ' changes, ' + score + ' points'),
         }), 1500);
     }
 

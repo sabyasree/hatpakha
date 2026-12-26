@@ -1,4 +1,4 @@
-/* D494: পাখা-শব্দ (Fan Words): the day's Bengali অক্ষর sit on the blades of a fan; tap them into words.
+/* D494: শব্দপাখা (Fan Words): the day's Bengali অক্ষর sit on the blades of a fan; tap them into words.
    The fan comes from the server (database/arcade/pakha-shobdo.php) with two lists: the words asked for (common
    dictionary words, packed) and checksums of every other real word the fan spells ("বাড়তি শব্দ", one point each):
    a real word is never refused because it was not "meant", and no verb ending is ever asked for.

@@ -1,4 +1,4 @@
-/* D494: শব্দ-ছক (Word Grid): a square of Bengali অক্ষর; trace words through touching cells (sideways, up and down,
+/* D494: শব্দপথ (Word Grid): a square of Bengali অক্ষর; trace words through touching cells (sideways, up and down,
    cornerwise), no cell twice in a word. Drag a finger and lift it, or tap cell after cell and press "জমা দিন".
    The grid comes from the server already solved (database/arcade/shobdo-chhok.php): the common dictionary words in it
    are the ones to find (`sums`); every other real word that can be traced counts as a "বাড়তি শব্দ" worth one point

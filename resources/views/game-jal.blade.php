@@ -28,7 +28,7 @@
         <p class="mt-2 text-ink2">ছুঁয়ে থাকা অক্ষরে আঙুল টেনে শব্দ বানান। তিন মিনিট। দুই অক্ষরে ৫, তিনে ১০, চার বা বেশিতে ২০ পয়েন্ট।</p>
 
         @if ($locked)
-            @include('partials.game-lock', ['what' => 'অক্ষরজাল', 'easy' => ['বানান-যাচাই', Url::to('/khela/banan')]])
+            @include('partials.game-lock', ['what' => 'অক্ষরজাল', 'easy' => ['বানান যাচাই', Url::to('/khela/banan')]])
         @else
             <div data-jal-intro class="mt-5 rounded-3xl border-2 border-navy bg-white p-5 shadow-[4px_4px_0_#13212C]">
                 <p class="text-lg">আজকের জালে <b>{{ Bn::num((string) count($game['words'])) }}</b>টা শব্দ লুকিয়ে আছে। শুরু টিপলে তিন মিনিটের ঘড়ি চলবে।</p>

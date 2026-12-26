@@ -61,7 +61,7 @@ final class Arcade
      * D500: games whose mark above is older than their code (scored under 4 and changed since): the mark stays until
      * someone other than the developer has played the new version; `hatpakha:arcade-status --held` lists them with
      * "play again". D506: emptied. The third tester (re-test C, 2026-12-25) played the five that were here and the
-     * marks above are that tester's; শব্দ-শিকল and Odd Word Out are held back (no 'ready'), which the status says by itself.
+     * marks above are that tester's; শব্দশিকল and Odd Word Out are held back (no 'ready'), which the status says by itself.
      */
     public const REPLAY = [];
 
@@ -137,6 +137,83 @@ final class Arcade
         return $opened !== '' && $today >= $opened && $today <= \Illuminate\Support\Carbon::parse($opened)->addDays(self::WELCOME_DAYS - 1)->toDateString();
     }
 
+    /**
+     * D508 (owner, 2026-12-25): the games that were given a new name: slug => the name it went by. The address never
+     * changes. The old name still finds the game (the games home's search and the site's), and the two older daily
+     * games that players knew by name say "(আগে: …)" for RENAMED_DAYS days from the opening day.
+     */
+    public const WAS = [
+        'shobdo' => 'শব্দ-খেলা', 'ek-shobde' => 'এক শব্দে প্রকাশ', 'bakyo-sajao' => 'বাক্য সাজাও', 'mil-khojo' => 'মিল খোঁজো',
+        'it-sajao' => 'ইট সাজাও', 'char-sari' => 'চার সারি', 'shobdo-chhok' => 'শব্দ-ছক', 'shobdo-khoj' => 'শব্দ-খোঁজ',
+        'pakha-shobdo' => 'পাখা-শব্দ', 'elomelo' => 'এলোমেলো', 'dhape-dhape' => 'ধাপে ধাপে', 'sorao' => 'সরাও', 'age-pore' => 'আগে-পরে',
+        'aam-kuro' => 'আম কুড়োও', 'saper-khabar' => 'সাপের খাবার', 'laphao' => 'লাফাও', 'thik-somoye' => 'ঠিক সময়ে',
+        'ki-diye-shuru' => 'কী দিয়ে শুরু', 'somarthok-jor' => 'সমার্থক-জোড়', 'biporit-jor' => 'বিপরীত জোড়', 'chhondo-melao' => 'ছন্দ মেলাও',
+        'banan' => 'বানান-যাচাই', 'char-ghor' => 'চার-ঘর', 'banan-dour' => 'বানান দৌড়', 'banan-goyenda' => 'বানান-গোয়েন্দা',
+        'shobdo-shikol' => 'শব্দ-শিকল', 'songkhya-pyramid' => 'সংখ্যা-পিরামিড', 'jadu-borgo' => 'জাদু-বর্গ', 'chhobi-chhok' => 'ছবি-ছক',
+        'okkhor-brishti' => 'অক্ষর বৃষ্টি', 'chhobi-shobdo' => 'ছবি–শব্দ', 'quiz' => 'পত্রিকা-কুইজ', 'rong-na-naam' => 'রং না নাম',
+        'ki-bodlalo' => 'কী বদলাল', 'beshi-na-kom' => 'বেশি না কম', 'ke-age' => 'কে আগে', 'bangla-english-match' => 'বাংলা–ইংরেজি জোড়',
+    ];
+
+    public const RENAMED_DAYS = 30;
+
+    /** The older daily games whose page and card say what they were called before, for a while. */
+    public const WAS_SHOWN = ['shobdo', 'ek-shobde'];
+
+    /** "শব্দ-খেলা" while the note is due for this game (30 days from the opening day), else ''. */
+    public static function wasNote(string $slug): string
+    {
+        $opened = self::opened();
+        $today = now('Asia/Kolkata')->toDateString();
+        if (! in_array($slug, self::WAS_SHOWN, true) || $opened === '' || $today > \Illuminate\Support\Carbon::parse($opened)->addDays(self::RENAMED_DAYS - 1)->toDateString()) {
+            return '';
+        }
+
+        return self::WAS[$slug];
+    }
+
+    /** D508 (owner, 2026-12-25): "আজকের তিন": two daily games that are always there, and a third that changes with the day. */
+    public const THREE = ['pakha-shobdo', 'ek-tane'];
+
+    /**
+     * The day's three featured daily games: শব্দপাখা, এক টানে and one more of the new daily games, chosen by the date
+     * alone (the same for everyone that day; in Bengali or without language, free, not a children's game).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function three(?string $day = null): array
+    {
+        $day ??= ArcadeScores::day();
+        $ready = self::ready();
+        $pool = array_values(array_filter($ready, fn ($g) => ! $g['classic'] && $g['rhythm'] === 'daily' && $g['kind'] !== 'versus' && ! $g['kids']
+            && $g['lang'] !== 'en' && $g['tier'] === 'free' && ! in_array($g['slug'], self::THREE, true)));
+        usort($pool, fn ($a, $b) => strcmp($a['slug'], $b['slug']));
+        $out = array_values(array_filter(array_map(fn ($slug) => $ready[$slug] ?? null, self::THREE)));
+        if ($pool) {
+            // one after the other through the list, a new one each day
+            $out[] = $pool[intdiv((int) strtotime($day.' 00:00:00 UTC'), 86400) % count($pool)];
+        }
+
+        return $out;
+    }
+
+    /** "হঠাৎ খেলা" without JavaScript: one ready game of the day (the page's script picks by chance instead). */
+    public static function surprise(?string $day = null): ?array
+    {
+        $day ??= ArcadeScores::day();
+        $skip = array_column(self::three($day), 'slug');
+        $pool = array_values(array_filter(self::ready(), fn ($g) => ! $g['classic'] && ! $g['kids'] && $g['lang'] !== 'en' && $g['kind'] !== 'versus' && ! in_array($g['slug'], $skip, true)));
+
+        return $pool ? $pool[crc32('surprise'.$day) % count($pool)] : null;
+    }
+
+    /** D508: an English game's card on a Bengali page: its English name, and one line of Bengali saying what it is. */
+    public const HINT_BN = ['first-lines' => 'প্রথম লাইন পড়ে ইংরেজি বইটা চিনুন'];
+
+    public static function hintBn(array $g): string
+    {
+        return self::HINT_BN[$g['slug']] ?? (preg_match('/\p{Bengali}/u', $g['pitch']) ? $g['pitch'] : $g['pitch_en']);
+    }
+
     /** Tile colours, logo palette only (docs/DESIGN.md). name => [background, text]; white text only on red or navy. */
     public const COLOURS = [
         'red' => ['#CB1B32', '#FFFFFF'], 'navy' => ['#13212C', '#FFFFFF'], 'sky' => ['#DDF1FA', '#13212C'], 'blue' => ['#7CCBEE', '#13212C'],
@@ -148,14 +225,14 @@ final class Arcade
      * path, one line, colour, tile letters, needs WordChoice::open()].
      */
     private const CLASSIC = [
-        'shobdo' => ['শব্দ-খেলা', 'Word Jumble', 'word', 'bn', 'daily', '/khela', 'এলোমেলো অক্ষর সাজিয়ে পাঁচটা শব্দ', 'peach', 'শব্দ', false],
+        'shobdo' => ['অক্ষর সাজাও', 'Word Jumble', 'word', 'bn', 'daily', '/khela', 'এলোমেলো অক্ষর সাজিয়ে পাঁচটা শব্দ', 'peach', 'শব্দ', false],
         'dhadha' => ['ধাঁধা', 'Riddle', 'word', 'bn', 'daily', '/khela/dhadha', 'রোজ দুটো ধাঁধা: সহজ আর কঠিন', 'sky', 'ধাঁ', false],
         'shobdojobdo' => ['শব্দজব্দ', 'Crossword', 'word', 'bn', 'daily', '/khela/shobdojobdo', 'সূত্র দেখে ছক ভরুন: সহজ, মাঝারি, কঠিন', 'red', 'ছক', false],
         'probad' => ['প্রবাদ পূরণ', 'Proverbs', 'word', 'bn', 'daily', '/khela/probad', 'চারটে প্রবাদ, একটা করে শব্দ নেই', 'pink', 'প্র', false],
-        'banan' => ['বানান-যাচাই', 'Spelling Check', 'word', 'bn', 'daily', '/khela/banan', 'চারটে বানানের কোনটা ঠিক?', 'sky', 'বা', true],
-        'ek-shobde' => ['এক শব্দে প্রকাশ', 'In One Word', 'word', 'bn', 'daily', '/khela/ek-shobde', 'পাঁচটা কথা, এক শব্দে বলুন', 'peach', 'এক', true],
+        'banan' => ['বানান যাচাই', 'Spelling Check', 'word', 'bn', 'daily', '/khela/banan', 'চারটে বানানের কোনটা ঠিক?', 'sky', 'বা', true],
+        'ek-shobde' => ['এক কথায় প্রকাশ', 'In One Word', 'word', 'bn', 'daily', '/khela/ek-shobde', 'পাঁচটা কথা, এক শব্দে বলুন', 'peach', 'এক', true],
         'akshorjal' => ['অক্ষরজাল', 'Letter Net', 'word', 'bn', 'daily', '/khela/akshorjal', 'ষোলোটা অক্ষর, তিন মিনিট, যত শব্দ পান', 'blue', 'জাল', true],
-        'quiz' => ['পত্রিকা-কুইজ', 'Magazine Quiz', 'quiz', 'bn', 'weekly', '/khela/quiz', 'এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন', 'gold', 'কু', false],
+        'quiz' => ['পত্রিকার কুইজ', 'Magazine Quiz', 'quiz', 'bn', 'weekly', '/khela/quiz', 'এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন', 'gold', 'কু', false],
         'lorai' => ['সাপ্তাহিক লড়াই', 'Weekly Duel', 'duo', 'bn', 'weekly', '/khela/lorai', 'দশ প্রশ্ন খেলে বন্ধুদের লিঙ্ক পাঠান', 'red', 'ল', false],
         'first-lines' => ['First Lines', 'First Lines', 'english', 'en', 'daily', '/first-lines', 'Name the classic book from its opening line', 'navy', 'Aa', false],
     ];
@@ -182,26 +259,26 @@ final class Arcade
      */
     private const NEW = [
         // শব্দের খেলা
-        'elomelo' => ['এলোমেলো', 'Jumble Rush', 'word', 'bn', 'endless', 'free', false, 'শব্দ-খেলার মতোই, তবে ঘড়ি ধরে: যত পারেন', 'Unscramble Bengali words against the clock', 'pink', 'এ', 2],
-        'shobdo-chhok' => ['শব্দ-ছক', 'Word Grid', 'word', 'bn', 'daily', 'free', false, 'ছকের অক্ষরে আঙুল টেনে লুকোনো শব্দ খুঁজুন', 'Drag through the grid of letters to find the hidden words', 'sky', 'ছ', 3],
-        'char-ghor' => ['চার-ঘর', 'Four Rooms', 'word', 'bn', 'daily', 'member', false, 'মিল খুঁজে শব্দগুলোকে চার ঘরে তুলুন', 'Sort the words into their hidden groups', 'navy', '৪', 4],
-        'pakha-shobdo' => ['পাখা-শব্দ', 'Fan Words', 'word', 'bn', 'daily', 'free', false, 'পাখার অক্ষরগুলো দিয়ে যত শব্দ পারেন', 'Make words from the Bengali letters on a fan', 'red', 'পা', 4],
-        'banan-dour' => ['বানান দৌড়', 'Spelling Sprint', 'word', 'bn', 'endless', 'free', false, 'বানান-যাচাইয়ের শব্দ, ঘড়ি ধরে: ষাট সেকেন্ডে যত পারেন', 'Pick the right spelling, as many as you can in a minute', 'gold', 'বা', 1],
-        'somarthok-jor' => ['সমার্থক-জোড়', 'Synonym Pairs', 'word', 'bn', 'endless', 'free', false, 'একই মানের দুটো শব্দ জোড়ায় মেলান', 'Tap the two words that mean the same', 'blue', 'স', 2],
+        'elomelo' => ['শব্দের দৌড়', 'Jumble Rush', 'word', 'bn', 'endless', 'free', false, 'অক্ষর সাজাওর মতোই, তবে ঘড়ি ধরে: যত পারেন', 'Unscramble Bengali words against the clock', 'pink', 'এ', 2],
+        'shobdo-chhok' => ['শব্দপথ', 'Word Grid', 'word', 'bn', 'daily', 'free', false, 'পাশাপাশি অক্ষর ছুঁয়ে শব্দ গড়ুন; পথ বাঁকতে পারে', 'Drag through the grid of letters to find the hidden words', 'sky', 'ছ', 3],
+        'char-ghor' => ['চার ঘর', 'Four Rooms', 'word', 'bn', 'daily', 'member', false, 'মিল খুঁজে শব্দগুলোকে চার ঘরে তুলুন', 'Sort the words into their hidden groups', 'navy', '৪', 4],
+        'pakha-shobdo' => ['শব্দপাখা', 'Fan Words', 'word', 'bn', 'daily', 'free', false, 'পাখার অক্ষরগুলো দিয়ে যত শব্দ পারেন', 'Make words from the Bengali letters on a fan', 'red', 'পা', 4],
+        'banan-dour' => ['বানানের দৌড়', 'Spelling Sprint', 'word', 'bn', 'endless', 'free', false, 'বানান যাচাইয়ের শব্দ, ঘড়ি ধরে: ষাট সেকেন্ডে যত পারেন', 'Pick the right spelling, as many as you can in a minute', 'gold', 'বা', 1],
+        'somarthok-jor' => ['সমার্থক শব্দ', 'Synonym Pairs', 'word', 'bn', 'endless', 'free', false, 'একই মানের দুটো শব্দ জোড়ায় মেলান', 'Tap the two words that mean the same', 'blue', 'স', 2],
         'kar-boshao' => ['কার বসাও', 'Add the Signs', 'word', 'bn', 'endless', 'member', false, 'ব্যঞ্জনে ঠিক কার বসিয়ে শব্দ গড়ুন', 'Put the right vowel signs on the consonants', 'sky', 'কা', 2],
-        'shobdo-khoj' => ['শব্দ-খোঁজ', 'Word Search', 'word', 'bn', 'daily', 'free', false, 'অক্ষরের ছকে লুকোনো শব্দ খুঁজে বার করুন', 'Find the words hidden in a grid of Bengali letters', 'peach', 'খোঁ', 4],
+        'shobdo-khoj' => ['শব্দ খোঁজো', 'Word Search', 'word', 'bn', 'daily', 'free', false, 'তালিকার শব্দ ছকে সোজা লাইনে খুঁজুন', 'Find the words hidden in a grid of Bengali letters', 'peach', 'খোঁ', 4],
         'juktakkhor-goro' => ['যুক্তাক্ষর গড়ো', 'Build the Conjunct', 'word', 'bn', 'endless', 'member', false, 'কোন কোন অক্ষর জুড়ে এই যুক্তাক্ষর?', 'Pick the letters that join into the conjunct', 'pink', 'ক্ষ', 2],
-        'shobdo-shikol' => ['শব্দ-শিকল', 'Word Chain (Bengali)', 'word', 'bn', 'endless', 'free', false, 'শেষ অক্ষরে শব্দ জুড়ুন, সঙ্গীকে আটকান', 'Link words by their last letter and leave your partner stuck', 'gold', 'শি', 2],
-        'biporit-jor' => ['বিপরীত জোড়', 'Opposites', 'word', 'bn', 'endless', 'free', false, 'উল্টো মানের দুটো শব্দ জোড়ায় মেলান', 'Pair each word with its opposite', 'navy', 'বি', 2],
-        'chhondo-melao' => ['ছন্দ মেলাও', 'Find the Rhyme', 'word', 'bn', 'endless', 'member', false, 'কোন শব্দটা ছন্দে মেলে?', 'Which word rhymes?', 'pink', 'ছ', 2],
-        'bakyo-sajao' => ['বাক্য সাজাও', 'Sentence Order', 'word', 'bn', 'endless', 'free', false, 'এলোমেলো শব্দ সাজিয়ে চেনা প্রবাদটা গড়ুন', 'Put the words of a well-known saying back in order', 'sky', 'বা', 2],
+        'shobdo-shikol' => ['শব্দশিকল', 'Word Chain (Bengali)', 'word', 'bn', 'endless', 'free', false, 'শেষ অক্ষরে শব্দ জুড়ুন, সঙ্গীকে আটকান', 'Link words by their last letter and leave your partner stuck', 'gold', 'শি', 2],
+        'biporit-jor' => ['বিপরীত শব্দ', 'Opposites', 'word', 'bn', 'endless', 'free', false, 'উল্টো মানের দুটো শব্দ জোড়ায় মেলান', 'Pair each word with its opposite', 'navy', 'বি', 2],
+        'chhondo-melao' => ['অন্ত্যমিল', 'Find the Rhyme', 'word', 'bn', 'endless', 'member', false, 'কোন শব্দটা ছন্দে মেলে?', 'Which word rhymes?', 'pink', 'ছ', 2],
+        'bakyo-sajao' => ['প্রবাদ সাজাও', 'Sentence Order', 'word', 'bn', 'endless', 'free', false, 'এলোমেলো শব্দ সাজিয়ে চেনা প্রবাদটা গড়ুন', 'Put the words of a well-known saying back in order', 'sky', 'বা', 2],
         'ek-okkhor-bodol' => ['এক অক্ষর বদল', 'One Letter Change', 'word', 'bn', 'endless', 'member', false, 'একটা অক্ষর বদলে নতুন শব্দ বানান', 'Change one letter to make a new word', 'peach', '১', 2],
-        'banan-goyenda' => ['বানান-গোয়েন্দা', 'Spelling Detective', 'word', 'bn', 'daily', 'free', false, 'সারির ভুল বানানটা ধরুন', 'Find the one misspelt word in the row', 'red', 'গো', 2],
+        'banan-goyenda' => ['বানান গোয়েন্দা', 'Spelling Detective', 'word', 'bn', 'daily', 'free', false, 'সারির ভুল বানানটা ধরুন', 'Find the one misspelt word in the row', 'red', 'গো', 2],
         // English
         'five-tries' => ['পাঁচ চেষ্টা', 'Five Tries', 'english', 'en', 'daily', 'free', false, 'পাঁচ বারে ইংরেজি শব্দটা ধরুন', 'Find the hidden English word in five tries', 'sky', '5', 3],
         'letter-fan' => ['লেটার ফ্যান', 'Letter Fan', 'english', 'en', 'daily', 'free', false, 'পাখার সাত অক্ষরে ইংরেজি শব্দ', 'Make words from seven letters on a fan', 'red', 'Aa', 4],
         'anagram-sprint' => ['অ্যানাগ্রাম স্প্রিন্ট', 'Anagram Sprint', 'english', 'en', 'endless', 'free', false, 'এলোমেলো ইংরেজি অক্ষর সাজান', 'Unscramble as many words as you can in a minute', 'gold', 'ab', 1],
-        'bangla-english-match' => ['বাংলা–ইংরেজি জোড়', 'Bangla–English Match', 'english', 'en', 'endless', 'free', false, 'বাংলা শব্দের সঙ্গে ইংরেজি মানে মেলান', 'Pair each Bengali word with its English meaning', 'peach', 'কA', 2],
+        'bangla-english-match' => ['বাংলা–ইংরেজি মিল', 'Bangla–English Match', 'english', 'en', 'endless', 'free', false, 'বাংলা শব্দের সঙ্গে ইংরেজি মানে মেলান', 'Pair each Bengali word with its English meaning', 'peach', 'কA', 2],
         'word-ladder' => ['ওয়ার্ড ল্যাডার', 'Word Ladder', 'english', 'en', 'daily', 'member', false, 'একটা করে অক্ষর বদলে শব্দ থেকে শব্দে', 'Change one letter at a time to reach the last word', 'navy', 'Z', 3],
         'missing-vowels' => ['মিসিং ভাওয়েলস', 'Missing Vowels', 'english', 'en', 'endless', 'free', false, 'স্বরবর্ণ বসিয়ে কথাটা ফেরান', 'Put the vowels back to read the phrase', 'pink', 'Bk', 2],
         'word-chain' => ['ওয়ার্ড চেন', 'Word Chain', 'english', 'en', 'endless', 'free', false, 'শেষ অক্ষর দিয়ে পরের ইংরেজি শব্দ', 'Each word starts with the last letter of the one before', 'gold', 'Ab', 3],
@@ -212,23 +289,23 @@ final class Arcade
         'chinho-boshao' => ['চিহ্ন বসাও', 'Place the Signs', 'math', 'both', 'daily', 'free', false, 'ঠিক চিহ্ন বসিয়ে অঙ্কটা মেলান', 'Put in the operators that make the sum true', 'sky', '±', 2],
         'chobbish-banao' => ['২৪ বানাও', 'Make 24', 'math', 'both', 'endless', 'free', false, 'চারটে সংখ্যা দিয়ে ঠিক ২৪', 'Use four numbers to make exactly 24', 'navy', '২৪', 2],
         'dhara-puron' => ['ধারা পূরণ', 'Next in Line', 'math', 'both', 'endless', 'free', false, 'ধারার পরের সংখ্যাটা কত?', 'What comes next in the sequence?', 'gold', '…', 2],
-        'songkhya-pyramid' => ['সংখ্যা-পিরামিড', 'Number Pyramid', 'math', 'both', 'daily', 'member', false, 'নিচের দুটো ইটের যোগফল উপরের ইটে', 'Each brick is the sum of the two below it', 'peach', '△', 3],
-        'jadu-borgo' => ['জাদু-বর্গ', 'Magic Square', 'math', 'both', 'endless', 'member', false, 'হারানো সংখ্যা বসিয়ে জাদু-বর্গ মেলান, তিন মিনিটে যত পারেন', 'Put the missing numbers back into magic squares, as many as you can in three minutes', 'pink', '▦', 3],
+        'songkhya-pyramid' => ['সংখ্যার পিরামিড', 'Number Pyramid', 'math', 'both', 'daily', 'member', false, 'নিচের দুটো ইটের যোগফল উপরের ইটে', 'Each brick is the sum of the two below it', 'peach', '△', 3],
+        'jadu-borgo' => ['জাদুবর্গ', 'Magic Square', 'math', 'both', 'endless', 'member', false, 'হারানো সংখ্যা বসিয়ে জাদুবর্গ মেলান, তিন মিনিটে যত পারেন', 'Put the missing numbers back into magic squares, as many as you can in three minutes', 'pink', '▦', 3],
         'khoper-onko' => ['খোপের অঙ্ক', 'Cage Sums', 'math', 'both', 'daily', 'member', false, 'খোপে খোপে হিসেব মিলিয়ে ছক ভরুন', 'Fill the grid so every cage makes its number', 'blue', '⊞', 5],
         'daripalla' => ['দাঁড়িপাল্লা', 'Balance the Scale', 'math', 'both', 'endless', 'free', false, 'পাল্লা সমান করুন: অজানা ওজনটা কত?', 'Balance the scale: what is the unknown weight?', 'gold', '⚖', 2],
         'bhognangsho-melao' => ['ভগ্নাংশ মেলাও', 'Match the Fractions', 'math', 'both', 'endless', 'free', false, 'সমান ভগ্নাংশ জোড়ায় মেলান', 'Pair the fractions that are equal', 'peach', '½', 2],
-        'dosh-melao' => ['দশ মেলাও', 'Make Ten', 'math', 'both', 'endless', 'free', false, 'যে জোড়ায় দশ বা একশো হয়, সেটা সরান', 'Clear the pairs that make 10 or 100', 'gold', '১০', 2],
+        'dosh-melao' => ['দশ মেলাও', 'Make Ten', 'math', 'both', 'endless', 'free', false, 'সহজে দশ মেলান; কঠিন স্তরে একশোও', 'Clear the pairs that make 10 or 100', 'gold', '১০', 2],
         'taka-gono' => ['টাকা গোনো', 'Count the Money', 'math', 'both', 'endless', 'free', false, 'দোকানের কেনাবেচা: ঠিক টাকাটা গুনে দিন, কম টুকরোয়', 'At the shop: count out the exact money in as few pieces as you can', 'peach', '₹', 3],
-        'dhape-dhape' => ['ধাপে ধাপে', 'Number Path', 'math', 'both', 'daily', 'member', false, 'এক থেকে শেষ সংখ্যা পর্যন্ত পথ টানুন', 'Draw the path from 1 to the last number through the grid', 'sky', '১→', 3],
+        'dhape-dhape' => ['সংখ্যার পথ', 'Number Path', 'math', 'both', 'daily', 'member', false, 'এক থেকে শেষ সংখ্যা পর্যন্ত পথ টানুন', 'Draw the path from 1 to the last number through the grid', 'sky', '১→', 3],
         'guner-chhok' => ['গুণের ছক', 'Times Grid', 'math', 'both', 'endless', 'free', false, 'গুণের ছক ভরুন, ঘড়ির সঙ্গে পাল্লা', 'Fill the times-table grid against the clock', 'blue', '×৭', 2],
         // D496: in place of the two fact quizzes that could not be vouched for (পার্বণ কুইজ, মানচিত্র): made here, no outside facts
         'ghori-melao' => ['ঘড়ি মেলাও', 'Set the Clock', 'math', 'both', 'endless', 'free', false, 'ঘড়ি দেখে সময় বলুন, কাঁটা ঘুরিয়ে সময় মেলান', 'Read the clock, and set its hands to the time', 'blue', '◷', 2],
         // সংখ্যা ও বুদ্ধি
         'prodip-jalo' => ['প্রদীপ জ্বালো', 'Light the Lamps', 'logic', 'both', 'daily', 'free', false, 'টিপলে পাশেরগুলোও বদলায়: সব প্রদীপ জ্বালুন', 'A tap flips the neighbours too: light every lamp', 'gold', '✦', 3],
-        'chhoto-sudoku' => ['ছোট সুডোকু', 'Mini Sudoku', 'logic', 'both', 'daily', 'free', false, 'ছোট ছকের সুডোকু, বাংলা সংখ্যায়', 'A small sudoku, in Bengali or Western digits', 'sky', '৬', 4],
+        'chhoto-sudoku' => ['ছোট সুডোকু', 'Mini Sudoku', 'logic', 'both', 'daily', 'free', false, 'ছোট ছকের সুডোকু, বাংলা বা ইংরেজি সংখ্যায়', 'A small sudoku, in Bengali or Western digits', 'sky', '৬', 4],
         'gupto-songket' => ['গুপ্ত সংকেত', 'Secret Code', 'logic', 'both', 'endless', 'member', false, 'ইশারা দেখে চার ঘরের সংকেত ভাঙুন', 'Crack the four-place code from the hints', 'navy', '?', 3],
-        'sorao' => ['সরাও', 'Slide', 'logic', 'both', 'endless', 'free', false, 'টালি সরিয়ে ছবি জুড়ুন', 'Slide the tiles to put the picture back together', 'peach', '⇄', 3],
-        'chhobi-chhok' => ['ছবি-ছক', 'Picture Grid', 'logic', 'both', 'daily', 'member', false, 'সংখ্যার ইশারায় ঘর ভরে ছবি ফোটান', 'Fill the cells from the counts to show a picture', 'pink', '▚', 5],
+        'sorao' => ['ছবি সাজাও', 'Slide', 'logic', 'both', 'endless', 'free', false, 'টালি সরিয়ে ছবি জুড়ুন', 'Slide the tiles to put the picture back together', 'peach', '⇄', 3],
+        'chhobi-chhok' => ['ছবির ছক', 'Picture Grid', 'logic', 'both', 'daily', 'member', false, 'সংখ্যার ইশারায় ঘর ভরে ছবি ফোটান', 'Fill the cells from the counts to show a picture', 'pink', '▚', 5],
         'ek-tane' => ['এক টানে', 'One Stroke', 'logic', 'both', 'daily', 'member', false, 'আঙুল না তুলে সব ঘর ছুঁয়ে যান', 'Pass through every cell without lifting your finger', 'blue', '∿', 3],
         'setu-bandho' => ['সেতু বাঁধো', 'Build Bridges', 'logic', 'both', 'daily', 'member', false, 'দ্বীপে দ্বীপে ঠিক ক\'টা সেতু, মিলিয়ে বাঁধুন', 'Join the islands with the right number of bridges', 'sky', '═', 4],
         'joler-nol' => ['জলের নল', 'Water Pipes', 'logic', 'both', 'endless', 'free', false, 'নল ঘুরিয়ে জল পৌঁছে দিন', 'Turn the pipes until the water gets through', 'blue', '╚', 3],
@@ -238,35 +315,35 @@ final class Arcade
         'phul-khojo' => ['ফুল খোঁজো', 'Find the Flowers', 'logic', 'both', 'endless', 'member', false, 'সংখ্যার ইশারায় লুকোনো ফুল খুঁজুন', 'Work out where the flowers hide from the number clues', 'peach', '✿', 3],
         'tin-khunti' => ['তিন খুঁটি', 'Three Pegs', 'logic', 'both', 'endless', 'free', false, 'ছড়ানো চাকতি ঠিক খুঁটিতে তুলুন, কম চালে', 'Gather the scattered rings onto the right pegs in as few moves as you can', 'red', '⫴', 3],
         'golokdhadha' => ['গোলকধাঁধা', 'Maze', 'logic', 'both', 'daily', 'free', false, 'রোজ নতুন গোলকধাঁধা: প্রদীপ জ্বেলে দরজায় পৌঁছন', 'A new maze every day: light the lamps, then reach the door', 'sky', '▞', 2],
-        'mil-khojo' => ['মিল খোঁজো', 'Spot the Difference', 'logic', 'both', 'endless', 'member', false, 'দুই ছবির অমিল খুঁজুন', 'Four kinds of scene: find what differs between the two pictures', 'gold', '◑', 3],
+        'mil-khojo' => ['অমিল খোঁজো', 'Spot the Difference', 'logic', 'both', 'endless', 'member', false, 'দুই ছবির অমিল খুঁজুন', 'Four kinds of scene: find what differs between the two pictures', 'gold', '◑', 3],
         'ronger-dhara' => ['রঙের ধারা', 'Pattern Line', 'logic', 'both', 'endless', 'free', false, 'রং আর আকারের ধারায় এরপর কোনটা?', 'Which tile carries the pattern of colours and shapes on?', 'pink', '●▲', 2],
         // স্মৃতি
         'ek-theke-pochish' => ['১ থেকে ২৫', 'One to 25', 'memory', 'both', 'endless', 'free', false, 'এক থেকে পঁচিশ পরপর টিপুন, যত জলদি পারেন', 'Tap 1 to 25 in order, as fast as you can', 'sky', '২৫', 1],
-        'jora-melao' => ['জোড়া মেলাও', 'Match the Pairs', 'memory', 'both', 'endless', 'free', false, 'তাস উল্টে জোড়া খুঁজুন; ভুল গোনা থাকে', 'Board after board: turn the cards and match them before your mistakes run out', 'pink', '❖', 2],
+        'jora-melao' => ['জোড়া মেলাও', 'Match the Pairs', 'memory', 'both', 'endless', 'free', false, 'তাস উল্টে জোড়া খুঁজুন; ভুল ফুরোলে খেলা শেষ', 'Board after board: turn the cards and match them before your mistakes run out', 'pink', '❖', 2],
         'sur-mone-rakho' => ['সুর মনে রাখো', 'Remember the Tune', 'memory', 'both', 'endless', 'free', false, 'আলো আর সুরের ক্রম মনে রেখে ফিরিয়ে দিন', 'Repeat the growing pattern of lights', 'navy', '♪', 2],
-        'rong-na-naam' => ['রং না নাম', 'Colour or Name', 'memory', 'both', 'endless', 'member', false, 'লেখা নয়, কালির রংটা বলুন', 'Tap the colour of the ink, not the word', 'red', 'রং', 1],
-        'ki-bodlalo' => ['কী বদলাল', 'What Changed', 'memory', 'both', 'endless', 'free', false, 'ছবিতে কোনটা বদলে গেল?', 'What changed in the picture?', 'peach', '?', 2],
+        'rong-na-naam' => ['রং না নাম?', 'Colour or Name', 'memory', 'both', 'endless', 'member', false, 'লেখা নয়, কালির রংটা বলুন', 'Tap the colour of the ink, not the word', 'red', 'রং', 1],
+        'ki-bodlalo' => ['কী বদলাল?', 'What Changed', 'memory', 'both', 'endless', 'free', false, 'ছবিতে কোনটা বদলে গেল?', 'What changed in the picture?', 'peach', '?', 2],
         'poth-mone-rakho' => ['পথ মনে রাখো', 'Remember the Path', 'memory', 'both', 'endless', 'member', false, 'পথটা দেখে মনে রাখুন, তারপর হাঁটুন', 'Watch the path, then walk it from memory', 'sky', '⋰', 2],
         // কুইজ
-        'age-pore' => ['আগে-পরে', 'Before or After', 'quiz', 'bn', 'daily', 'member', false, 'কোনটা আগে ঘটেছিল?', 'Which came first?', 'peach', '⇅', 2],
-        'beshi-na-kom' => ['বেশি না কম', 'More or Less', 'quiz', 'bn', 'endless', 'free', false, 'পরেরটা বেশি, না কম?', 'Is the next one more or less?', 'sky', '≷', 2],
+        'age-pore' => ['কোনটা আগে?', 'Before or After', 'quiz', 'bn', 'daily', 'member', false, 'কোনটা আগে ঘটেছিল?', 'Which came first?', 'peach', '⇅', 2],
+        'beshi-na-kom' => ['বেশি না কম?', 'More or Less', 'quiz', 'bn', 'endless', 'free', false, 'পরেরটা বেশি, না কম?', 'Is the next one more or less?', 'sky', '≷', 2],
         'kar-lekha' => ['কার লেখা?', 'Who Wrote It?', 'quiz', 'bn', 'daily', 'free', false, 'হাতপাখার লেখা দেখে লেখককে চিনুন', 'Name the writer of a Hatpakha piece', 'red', '✎', 2],
         // ঝটপট
-        'aam-kuro' => ['আম কুড়োও', 'Mango Catch', 'reflex', 'both', 'endless', 'free', false, 'ঝুড়ি সরিয়ে পড়ন্ত আম ধরুন', 'Move the basket and catch the falling mangoes', 'gold', 'আম', 2],
+        'aam-kuro' => ['আম ধরো', 'Mango Catch', 'reflex', 'both', 'endless', 'free', false, 'ঝুড়ি সরিয়ে পড়ন্ত আম ধরুন', 'Move the basket and catch the falling mangoes', 'gold', 'আম', 2],
         'ghuri-orao' => ['ঘুড়ি ওড়াও', 'Fly the Kite', 'reflex', 'both', 'endless', 'free', false, 'হাওয়া বুঝে ঘুড়ি বাঁচিয়ে ওড়ান', 'Ride the wind and keep the kite flying', 'sky', '◆', 2],
-        'saper-khabar' => ['সাপের খাবার', 'Snake Supper', 'reflex', 'both', 'endless', 'free', false, 'সাপকে খাওয়ান, লম্বা করুন; দেয়াল বাঁচিয়ে', 'Eat, grow and keep off the walls', 'navy', 'ऽ', 2],
-        'it-sajao' => ['ইট সাজাও', 'Brick Letters', 'reflex', 'both', 'endless', 'member', false, 'ব্যাটে বল ফিরিয়ে অক্ষরের ইট ভাঙুন', 'Bat the ball back and break the brick letters', 'red', '▬', 2],
-        'okkhor-brishti' => ['অক্ষর বৃষ্টি', 'Letter Rain', 'reflex', 'bn', 'endless', 'free', false, 'যে অক্ষর ডাকা হল, সেটাই ধরুন', 'Tap the letter that is called as letters fall', 'blue', 'অ', 2],
+        'saper-khabar' => ['সাপের খিদে', 'Snake Supper', 'reflex', 'both', 'endless', 'free', false, 'সাপকে খাওয়ান, লম্বা করুন; দেয়াল বাঁচিয়ে', 'Eat, grow and keep off the walls', 'navy', 'ऽ', 2],
+        'it-sajao' => ['ইট ভাঙো', 'Brick Letters', 'reflex', 'both', 'endless', 'member', false, 'ব্যাটে বল ফিরিয়ে অক্ষরের ইট ভাঙুন', 'Bat the ball back and break the brick letters', 'red', '▬', 2],
+        'okkhor-brishti' => ['অক্ষরবৃষ্টি', 'Letter Rain', 'reflex', 'bn', 'endless', 'free', false, 'যে অক্ষর ডাকা হল, সেটাই ধরুন', 'Tap the letter that is called as letters fall', 'blue', 'অ', 2],
         'belun-phatao' => ['বেলুন ফাটাও', 'Pop the Balloons', 'reflex', 'both', 'endless', 'free', false, 'শুধু ঠিক বেলুনগুলো ফাটান', 'Pop only the right ones', 'pink', '○', 2],
-        'laphao' => ['লাফাও', 'Jump', 'reflex', 'both', 'endless', 'free', false, 'এক টোকায় লাফ: বাধা পেরিয়ে চলুন', 'One tap to jump: keep clear of what is in the way', 'gold', '⤴', 2],
+        'laphao' => ['লাফিয়ে চলো', 'Jump', 'reflex', 'both', 'endless', 'free', false, 'এক টোকায় লাফ: বাধা পেরিয়ে চলুন', 'One tap to jump: keep clear of what is in the way', 'gold', '⤴', 2],
         'dhaker-taal' => ['ঢাকের তাল', 'Drum Beat', 'reflex', 'both', 'endless', 'member', false, 'তালে তালে টোকা দিন', 'Tap in time with the beat', 'red', '♬', 2],
-        'thik-somoye' => ['ঠিক সময়ে', 'Right on Time', 'reflex', 'both', 'endless', 'free', false, 'কাঁটাটা ঠিক দাগে থামান', 'Stop the pointer on the mark', 'navy', '◔', 1],
+        'thik-somoye' => ['কাঁটা থামাও', 'Right on Time', 'reflex', 'both', 'endless', 'free', false, 'কাঁটাটা ঠিক দাগে থামান', 'Stop the pointer on the mark', 'navy', '◔', 1],
         'nouka-bao' => ['নৌকা বাও', 'Row the Boat', 'reflex', 'both', 'endless', 'free', false, 'দুই পাড় বাঁচিয়ে নৌকা বেয়ে চলুন', 'Steer the boat between the banks', 'sky', '⛵', 2],
         // ছোটদের: no ads, no boards, no reminders, no sign-in prompt
         'borno-cheno' => ['বর্ণ চেনো', 'Know the Letters', 'kids', 'bn', 'endless', 'free', true, 'কোনটা ক? ঠিক বর্ণে টোকা দাও', 'Find the Bengali letter that is shown', 'pink', 'ক', 2],
-        'chhobi-shobdo' => ['ছবি–শব্দ', 'Picture and Word', 'kids', 'bn', 'endless', 'free', true, 'ছবির সঙ্গে ঠিক শব্দ মেলাও', 'Match the picture to its word', 'gold', 'ছ', 2],
+        'chhobi-shobdo' => ['ছবি আর শব্দ', 'Picture and Word', 'kids', 'bn', 'endless', 'free', true, 'ছবির সঙ্গে ঠিক শব্দ মেলাও', 'Match the picture to its word', 'gold', 'ছ', 2],
         'gunte-shikhi' => ['গুনতে শিখি', 'Learn to Count', 'kids', 'both', 'endless', 'free', true, 'ক\'টা আছে? গুনে সংখ্যায় টোকা দাও', 'Count the things and tap the number', 'sky', '১২৩', 2],
-        'ki-diye-shuru' => ['কী দিয়ে শুরু', 'Starts With', 'kids', 'bn', 'endless', 'free', true, 'ছবির নামটা কোন বর্ণ দিয়ে শুরু?', 'Which letter does the picture\'s name begin with?', 'peach', 'অ', 2],
+        'ki-diye-shuru' => ['প্রথম বর্ণ কোনটি?', 'Starts With', 'kids', 'bn', 'endless', 'free', true, 'ছবির নামটা কোন বর্ণ দিয়ে শুরু?', 'Which letter does the picture\'s name begin with?', 'peach', 'অ', 2],
         'rong-cheno' => ['রং চেনো', 'Know the Colours', 'kids', 'bn', 'endless', 'free', true, 'ছবি রাঙাও, রঙের নাম বলো', 'Know the colours: paint the picture, name the colour', 'pink', 'রং', 2],
         'akar-melao' => ['আকার মেলাও', 'Match the Shapes', 'kids', 'both', 'endless', 'free', true, 'একই আকার জোড়ায় মেলাও', 'Match each shape to its pair', 'sky', '△', 2],
         'chhaya-melao' => ['ছায়া মেলাও', 'Match the Shadow', 'kids', 'both', 'endless', 'free', true, 'কোন ছায়াটা কার?', 'Which shadow belongs to which thing?', 'navy', '◖', 2],
@@ -274,12 +351,12 @@ final class Arcade
         // দু'জনে: one phone, two players, or against the computer
         'katakuti' => ['কাটাকুটি', 'Noughts and Crosses', 'duo', 'both', 'versus', 'free', false, 'নিজের চিহ্ন এক সারিতে, দু\'জনে বা কম্পিউটারের সঙ্গে', 'Get your marks in a row, with a friend or the computer', 'sky', '✕', 1],
         'ghor-dokhol' => ['ঘর দখল', 'Dots and Boxes', 'duo', 'both', 'versus', 'free', false, 'দাগ টেনে ঘর বন্ধ করুন, ঘর আপনার', 'Draw a line, close a box, keep it', 'peach', '⊡', 4],
-        'ke-age' => ['কে আগে', 'Who\'s First', 'duo', 'both', 'versus', 'free', false, 'প্রতি দানে নতুন নিয়ম: গুনে গুনে কে জেতে?', 'A new rule each game: who counts their way to the win?', 'red', '+৩', 1],
-        'char-sari' => ['চার সারি', 'Four in a Row', 'duo', 'both', 'versus', 'member', false, 'ঘুঁটি ফেলে চারটে এক সারিতে', 'Drop discs to get four in a row', 'navy', '●', 3],
+        'ke-age' => ['কে আগে?', 'Who\'s First', 'duo', 'both', 'versus', 'free', false, 'প্রতি দানে নতুন নিয়ম: গুনে গুনে কে জেতে?', 'A new rule each game: who counts their way to the win?', 'red', '+৩', 1],
+        'char-sari' => ['এক সারিতে চার', 'Four in a Row', 'duo', 'both', 'versus', 'member', false, 'ঘুঁটি ফেলে চারটে এক সারিতে', 'Drop discs to get four in a row', 'navy', '●', 3],
         'bhela-dubi' => ['ভেলাডুবি', 'Sinking Rafts', 'duo', 'both', 'versus', 'member', false, 'পাশের ভেলায় লাফ, ছেড়ে আসা ভেলা ডোবে: যে আটকায় সে হারে', 'Hop to the next raft; the one you leave sinks. Get stuck and you lose', 'gold', '≈', 3],
         'sholo-guti' => ['ষোলো গুটি', 'Sixteen Pieces', 'duo', 'both', 'versus', 'member', false, 'বাংলার পুরোনো গুটি-কাটার খেলা', 'Bengal\'s old capture game on a lined board', 'peach', '১৬', 6],
         'guti-katakati' => ['গুটি কাটাকাটি', 'Draughts', 'duo', 'both', 'versus', 'free', false, 'লাফিয়ে গুটি কাটুন', 'Jump over the other side\'s pieces to take them', 'navy', '◉', 6],
-        'ulte-dokhol' => ['উল্টে দখল', 'Flip and Capture', 'duo', 'both', 'versus', 'member', false, 'আট ঘরের ছকে ঘিরে ধরে দখল', 'Capture by flanking on an eight-by-eight board', 'blue', '◒', 6],
+        'ulte-dokhol' => ['উল্টে দখল', 'Flip and Capture', 'duo', 'both', 'versus', 'member', false, '৮×৮ ছকে ঘিরে ধরে দখল', 'Capture by flanking on an eight-by-eight board', 'blue', '◒', 6],
         'pashar-dour' => ['পাশার দৌড়', 'Dice Race', 'duo', 'both', 'versus', 'free', false, 'পাশা ফেলে কে আগে ঘরে পৌঁছয়', 'Roll the dice and race home', 'red', '⚅', 4],
     ];
 
@@ -474,7 +551,7 @@ final class Arcade
 
     /**
      * What is typed in the games home's search box and a game's own words are folded the same way before they are
-     * compared, so that "শব্দ খেলা" finds শব্দ-খেলা, "ধাধা" ধাঁধা, "অংক" অঙ্ক and "দুজন" দু'জনে: lower case; the nukta,
+     * compared, so that "শব্দ খেলা" finds অক্ষর সাজাও, "ধাধা" ধাঁধা, "অংক" অঙ্ক and "দুজন" দু'জনে: lower case; the nukta,
      * the chandrabindu and the joiners dropped; ঙ্ = ং; long and short i/u, ণ/ন and ষ/স/শ the same; Bengali digits as
      * 0-9; then everything that is not a letter or a digit (spaces, hyphens, apostrophes) dropped. The `|` between
      * two phrases is kept. The view's script folds with the same steps (uxfix-contract.md; ArcadeSearchTest).
@@ -527,7 +604,7 @@ JS;
     /** A game's own phrases: its names, slug, lines and other names. @return list<string> */
     private static function ownPhrases(array $g): array
     {
-        return [$g['bn'], $g['en'], str_replace('-', ' ', $g['slug']), $g['pitch'], $g['pitch_en'], ...explode(',', self::SEARCH_GAMES[$g['slug']] ?? '')];
+        return [$g['bn'], $g['en'], str_replace('-', ' ', $g['slug']), $g['pitch'], $g['pitch_en'], self::WAS[$g['slug']] ?? '', self::HINT_BN[$g['slug']] ?? '', ...explode(',', self::SEARCH_GAMES[$g['slug']] ?? '')];
     }
 
     /** Everything a game is found by on the games home, folded, phrases joined by "|". */

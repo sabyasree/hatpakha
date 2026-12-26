@@ -1,4 +1,4 @@
-/* D494: আম কুড়োও (Mango Catch): mangoes fall from the tree; move the basket under them. Endless: three mangoes on
+/* D494: আম ধরো (Mango Catch): mangoes fall from the tree; move the basket under them. Endless: three mangoes on
    the ground end the run. Drawn on one canvas with shapes only (no pictures to download), logo palette only.
    The run gets harder on a fixed curve, the same for everyone (said on the page): every ten mangoes the fall is 8%
    faster (up to 2.5 times) and the gap between mangoes 6% shorter (down to 0.45 s). From the 10th mango a parrot

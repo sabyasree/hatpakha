@@ -1,4 +1,4 @@
-/* D494: চার সারি (Four in a Row). Drop a কড়ি into one of seven columns; it falls to the lowest free place.
+/* D494: এক সারিতে চার (Four in a Row). Drop a কড়ি into one of seven columns; it falls to the lowest free place.
    Four of your own in a line, any way, win. Two players on one phone, or the computer at three strengths:
    it searches the game tree (minimax with alpha-beta cuts): one move ahead and often carelessly at সহজ, as deep
    as the clock allows at কঠিন. Own look: a navy rack with paper holes, red and peach কড়ি. */

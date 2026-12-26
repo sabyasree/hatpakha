@@ -1,4 +1,4 @@
-/* D494: আগে-পরে (Before or After): six "which came first?" pairs and one "put these four in order", the same for
+/* D494: কোনটা আগে? (Before or After): six "which came first?" pairs and one "put these four in order", the same for
    everyone each day. The round is made and proved on the server (database/arcade/age-pore.php) from the checked list
    of dated events; years are shown only after an answer, with how far apart the two were. */
 

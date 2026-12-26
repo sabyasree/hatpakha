@@ -3,7 +3,7 @@
 namespace App\Arcade;
 
 /**
- * D496: বাক্য সাজাও must never mark a correct Bengali word order wrong, and Bengali word order is loose: "আমি রোজ
+ * D496: প্রবাদ সাজাও must never mark a correct Bengali word order wrong, and Bengali word order is loose: "আমি রোজ
  * স্কুলে যাই" and "রোজ আমি স্কুলে যাই" are both right. So a sentence is not kept as one order but as its PARTS
  * (পদগুচ্ছ): words that must stay together, in their order ("লাল গোলাপ", "টেবিলের উপর", "ভিজে গেছে"). An order is
  * right when every part is whole and the last part (the verb, in plain written Bengali) closes the sentence; the parts

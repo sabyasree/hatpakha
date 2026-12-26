@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: ঠিক সময়ে (Right on Time), an endless timing game: stop the needle on the mark. No levels to choose: the
+ * D494: কাঁটা থামাও (Right on Time), an endless timing game: stop the needle on the mark. No levels to choose: the
  * run gets harder on a fixed curve, the same for everyone. The game itself: resources/js/arcade/games/thik-somoye.js.
  */
 return [

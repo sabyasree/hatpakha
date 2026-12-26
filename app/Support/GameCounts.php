@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 final class GameCounts
 {
     /** The games as their address says them, and "piece": the riddle shown under a piece. */
-    public const GAMES = ['shobdo' => 'শব্দ-খেলা', 'dhadha' => 'ধাঁধা', 'shobdojobdo' => 'শব্দজব্দ', 'probad' => 'প্রবাদ পূরণ', 'banan' => 'বানান-যাচাই',
-        'ek-shobde' => 'এক শব্দে প্রকাশ', 'akshorjal' => 'অক্ষরজাল', 'quiz' => 'পত্রিকা-কুইজ', 'lorai' => 'লড়াই', 'piece' => 'লেখার নিচের ধাঁধা'];
+    public const GAMES = ['shobdo' => 'অক্ষর সাজাও', 'dhadha' => 'ধাঁধা', 'shobdojobdo' => 'শব্দজব্দ', 'probad' => 'প্রবাদ পূরণ', 'banan' => 'বানান যাচাই',
+        'ek-shobde' => 'এক কথায় প্রকাশ', 'akshorjal' => 'অক্ষরজাল', 'quiz' => 'পত্রিকার কুইজ', 'lorai' => 'লড়াই', 'piece' => 'লেখার নিচের ধাঁধা'];
 
     /** open: the page was opened. start: the first tap in the game. finish: the result showed. share: a share button. tap: the riddle under a piece was tapped. */
     public const EVENTS = ['open', 'start', 'finish', 'share', 'tap'];

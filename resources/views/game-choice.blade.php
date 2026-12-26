@@ -1,11 +1,11 @@
-{{-- D328: বানান-যাচাই and এক শব্দে প্রকাশ. Five questions a day, four choices, one try; the rule or a note after each.
+{{-- D328: বানান যাচাই and এক কথায় প্রকাশ. Five questions a day, four choices, one try; the rule or a note after each.
      Big buttons, no keyboard. Runs in the browser (public/js/hp-choice.js). --}}
 @php
     use App\Support\Bn;
     use App\Support\Url;
     $locked = ! empty($locked);
     $banan = $kind === 'banan';
-    $name = $banan ? 'বানান-যাচাই' : 'এক শব্দে প্রকাশ';
+    $name = $banan ? 'বানান যাচাই' : 'এক কথায় প্রকাশ';
     $url = Url::to($banan ? '/khela/banan' : '/khela/ek-shobde');
     $payload = ['practice' => ! empty($practice)] + \App\Http\Controllers\GameController::shareFor(($kind === 'banan' ? 'banan' : 'ek-shobde'), $game['date']) + ['mode' => 'daily', 'game' => $kind, 'key' => $kind, 'id' => $game['date'], 'date' => $game['date'], 'no' => $game['no'], 'title' => 'হাতপাখা '.$name,
         'url' => $url, 'points' => \App\Support\WordChoice::POINTS, 'label' => $banan ? 'শব্দ' : 'প্রশ্ন', 'report' => true, 'showPrompt' => ! $banan,
@@ -20,13 +20,14 @@
             <div>
                 <p class="font-hand text-xl text-red">{{ $banan ? 'রোজ পাঁচটা বানান' : 'রোজ পাঁচটা কথা, এক শব্দে' }}</p>
                 <h1 class="font-display text-4xl font-extrabold leading-tight">{{ $name }}</h1>
+                @if ($kind === 'ekshobde' && ($was = \App\Support\Arcade::wasNote('ek-shobde')))<p class="text-sm font-semibold text-ink2" data-was>(আগে: {{ $was }})</p>@endif
             </div>
             <p class="text-right text-sm font-bold text-ink2">খেলা নং {{ Bn::num((string) $game['no']) }}</p>
         </div>
         <p class="mt-1 text-ink2">{{ $banan ? 'একটাই ঠিক; উত্তরের পরে নিয়ম দেখাবে।' : 'কথাটা এক শব্দে কী হবে, বেছে নিন।' }} ঠিক হলে ২০ পয়েন্ট।</p>
 
         @if ($locked)
-            @include('partials.game-lock', ['what' => $name, 'easy' => ['বানান-যাচাই', Url::to('/khela/banan')]])
+            @include('partials.game-lock', ['what' => $name, 'easy' => ['বানান যাচাই', Url::to('/khela/banan')]])
         @else
             @include('partials.choice-board', ['count' => count($game['items'])])
             <script type="application/json" data-c-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>

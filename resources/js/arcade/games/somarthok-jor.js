@@ -1,4 +1,4 @@
-/* D494: সমার্থক-জোড় (Synonym Pairs): a board of words; tap the two that mean the same and the pair goes.
+/* D494: সমার্থক শব্দ (Synonym Pairs): a board of words; tap the two that mean the same and the pair goes.
    Endless, against a clock that a cleared board winds back a little. No levels: the run itself climbs from everyday
    pairs through school-book words to literary ones, the board grows from three pairs to six, and from the fifth
    board one word stands alone with no partner. Pairs: the day's slice of the checked synonym list

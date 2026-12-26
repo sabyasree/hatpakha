@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: ছন্দ মেলাও (Find the Rhyme), an endless run with no levels to choose: it gets harder on a fixed curve.
+ * D494: অন্ত্যমিল (Find the Rhyme), an endless run with no levels to choose: it gets harder on a fixed curve.
  * The rhyme groups are the checked ones of database/content/arcade/rhymes-bn.php (153 sounds, 721 words; every word
  * in one group only, so a word of another group is always a safe wrong answer). Nothing is made up here.
  * The game itself: resources/js/arcade/games/chhondo-melao.js.

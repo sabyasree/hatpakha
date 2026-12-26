@@ -1,4 +1,4 @@
-/* D494: শব্দ-শিকল (Word Chain), reworked after the play-test (D496): it was "find the tile that starts with X".
+/* D494: শব্দশিকল (Word Chain), reworked after the play-test (D496): it was "find the tile that starts with X".
    Now it is the real parlour game: hand your partner a letter they cannot answer.
    The partner says a word; the player picks a word that begins with its last letter. Every tile shows the letter it
    hands over and how many words the partner still has for that letter in this chain (dots). The partner's bag is
@@ -180,7 +180,7 @@ const game = (short) => function (stage, ctx) {
             title: stars >= 3 ? t('শিকল-ওস্তাদ!', 'Chain master!') : corners ? t('সঙ্গীকে ' + digits(corners) + ' বার আটকালেন', 'You stuck your partner ' + corners + ' times') : links ? t(digits(links) + 'টা শব্দ জুড়লেন', links + ' words linked') : t('শিকল গড়া হল না', 'No chain this time'),
             text: (corners ? t('সবচেয়ে লম্বা টানা শিকল: আপনার ' + digits(best) + 'টা শব্দ।', 'Longest chain: ' + best + ' of your words.') : links ? t('সঙ্গীকে আটকাতে একই অক্ষর বারবার ধরিয়ে দিন: ফোঁটা ফুরোলেই সে আটকাবে।', 'To stick your partner, hand over the same letter until the dots run out.') : t('সঙ্গীর শব্দের শেষ অক্ষর দিয়ে শুরু, এমন শব্দ বাছুন।', 'Pick a word that starts with the last letter of your partner\'s.'))
                 + (to && to - score <= 25 && score ? t(' আর ' + digits(to - score) + ' পয়েন্টে আরও একটা তারা!', ' ' + (to - score) + ' more points for another star!') : ''),
-            share: t('শব্দ-শিকলে সঙ্গীকে ' + digits(corners) + ' বার আটকেছি', 'I stuck my partner ' + corners + ' times'),
+            share: t('শব্দশিকলে সঙ্গীকে ' + digits(corners) + ' বার আটকেছি', 'I stuck my partner ' + corners + ' times'),
             card: t(digits(corners) + ' বার আটক', corners + ' times stuck'),
         });
     }

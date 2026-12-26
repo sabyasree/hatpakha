@@ -4,7 +4,7 @@
  * D494: কার লেখা? (Who Wrote It?). Built only from the magazine's own published pieces, read from the database when
  * the day's round is made: a title or an opening line, and the reader names the writer. Nothing here is invented.
  *
- * Which pieces may be asked (the weekly পত্রিকা-কুইজ's rule, made stricter): published, Bengali, not hidden from
+ * Which pieces may be asked (the weekly পত্রিকার কুইজ's rule, made stricter): published, Bengali, not hidden from
  * search, not written or drafted by the desk, not an editorial, not a serial's episode, with exactly one writer whose
  * byline is a real name and who has not asked to be left out of our social posts. The game shows itself only when
  * there are at least 40 such pieces by at least 8 writers; with fewer it has no page and no tile.

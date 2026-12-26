@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class GameScores
 {
-    public const GAMES = ['word' => 'শব্দ-খেলা', 'riddle' => 'ধাঁধা', 'riddle2' => 'ধাঁধা (কঠিন)', 'cross' => 'শব্দজব্দ', 'cross1' => 'শব্দজব্দ (সহজ)', 'cross3' => 'শব্দজব্দ (কঠিন)', 'probad' => 'প্রবাদ পূরণ',
-        'banan' => 'বানান-যাচাই', 'ekshobde' => 'এক শব্দে প্রকাশ', 'jal' => 'অক্ষরজাল', 'quiz' => 'পত্রিকা-কুইজ'];
+    public const GAMES = ['word' => 'অক্ষর সাজাও', 'riddle' => 'ধাঁধা', 'riddle2' => 'ধাঁধা (কঠিন)', 'cross' => 'শব্দজব্দ', 'cross1' => 'শব্দজব্দ (সহজ)', 'cross3' => 'শব্দজব্দ (কঠিন)', 'probad' => 'প্রবাদ পূরণ',
+        'banan' => 'বানান যাচাই', 'ekshobde' => 'এক কথায় প্রকাশ', 'jal' => 'অক্ষরজাল', 'quiz' => 'পত্রিকার কুইজ'];
 
     /**
      * D243 (owner: "plan properly for the points, make like proper games"; with a game designer): four games, each
@@ -23,16 +23,16 @@ final class GameScores
      * group => [name, the game keys in it]
      */
     public const GROUPS = [
-        'word' => ['শব্দ-খেলা', ['word']],
+        'word' => ['অক্ষর সাজাও', ['word']],
         'riddle' => ['ধাঁধা', ['riddle', 'riddle2']],
         'cross' => ['শব্দজব্দ', ['cross1', 'cross', 'cross3']],
         'probad' => ['প্রবাদ পূরণ', ['probad']],
         // D328 (owner: "don't remove the existing numbers"): four more games, each also 100 a day; the day still
         // counts the best three, so a full day stays 300 and every score so far keeps its meaning
-        'banan' => ['বানান-যাচাই', ['banan']],
-        'ekshobde' => ['এক শব্দে প্রকাশ', ['ekshobde']],
+        'banan' => ['বানান যাচাই', ['banan']],
+        'ekshobde' => ['এক কথায় প্রকাশ', ['ekshobde']],
         'jal' => ['অক্ষরজাল', ['jal']],
-        'quiz' => ['পত্রিকা-কুইজ', ['quiz']],   // weekly: counts on the day it is played
+        'quiz' => ['পত্রিকার কুইজ', ['quiz']],   // weekly: counts on the day it is played
     ];
 
     public const DAY_MAX = 300;
@@ -207,7 +207,7 @@ final class GameScores
     /**
      * D330 (game designers: eight games is too much choice; a set of three makes the daily habit): today's three for
      * a player: the two they played most in the last two weeks, and one they have not played this week, so they meet
-     * the others in turn. A guest or a new player: শব্দ-খেলা, বানান-যাচাই, ধাঁধা. @return list<string> group keys
+     * the others in turn. A guest or a new player: অক্ষর সাজাও, বানান যাচাই, ধাঁধা. @return list<string> group keys
      */
     public static function suggest(?User $user): array
     {

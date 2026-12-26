@@ -1,4 +1,4 @@
-/* D494: ইট সাজাও (Brick Letters). A bat, a ball and a wall of bricks laid out as a Bengali letter. The walls spell
+/* D494: ইট ভাঙো (Brick Letters). A bat, a ball and a wall of bricks laid out as a Bengali letter. The walls spell
    real words, letter by letter (জল, কলম, ঘর…): clear a letter and the next one of the word is laid. Three balls; endless.
    One canvas, shapes only, logo palette only.
    Each wall is drawn from the letter itself (the letter is painted small, in its true proportions, and every covered

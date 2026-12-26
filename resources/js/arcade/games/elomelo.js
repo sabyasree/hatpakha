@@ -1,4 +1,4 @@
-/* D494: এলোমেলো (Jumble Rush): the অক্ষর of a real word lie mixed up; tap them into order before the clock runs out.
+/* D494: শব্দের দৌড় (Jumble Rush): the অক্ষর of a real word lie mixed up; tap them into order before the clock runs out.
    Endless: sixty seconds, and every right word gives a little time back (3 s, then 2, then 1), so a run lasts a
    minute or three. New things on the way: golden words from the 6th, a spare অক্ষর from the 11th, tiles that swap
    places by themselves from the 21st. The words are the day's slice from the server (database/arcade/elomelo.php):

@@ -5,7 +5,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * D494: আগে-পরে (Before or After). The day's round is made here from the checked list of dated events
+ * D494: কোনটা আগে? (Before or After). The day's round is made here from the checked list of dated events
  * (database/content/arcade/quiz-before-after.php: fact-checked 2026-12-25): six "which came first?" pairs and one
  * "put these four in order". Levels differ by how far apart the years are. No two events of a question share a year,
  * so every question has one answer. The game itself: resources/js/arcade/games/age-pore.js.

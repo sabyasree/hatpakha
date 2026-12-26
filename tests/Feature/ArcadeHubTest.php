@@ -11,7 +11,7 @@ use Tests\TestCase;
 /**
  * D499: the games home after the blind re-test. The shelves are one tap from the first screen (a row of chips under
  * the sign), today's games come first under their old names, the player's own row (or six games to start with)
- * stands right under them, and every shelf is one row. No address moved: /khela/ is still শব্দ-খেলা and says where
+ * stands right under them, and every shelf is one row. No address moved: /khela/ is still অক্ষর সাজাও and says where
  * the খেলাঘর is.
  */
 class ArcadeHubTest extends TestCase
@@ -72,11 +72,13 @@ class ArcadeHubTest extends TestCase
         $this->assertStringNotContainsString('<ul class="-mx-5 mt-2 flex gap-2', $html);
         $block = substr($html, (int) strpos($html, 'data-arc-dailies'), (int) strpos($html, 'data-arc-yours ') - (int) strpos($html, 'data-arc-dailies'));
         $last = -1;
-        foreach (['শব্দ-খেলা', 'বানান-যাচাই', 'ধাঁধা', 'শব্দজব্দ', 'প্রবাদ পূরণ', 'এক শব্দে প্রকাশ', 'অক্ষরজাল', 'পত্রিকা-কুইজ'] as $name) {
+        foreach (['অক্ষর সাজাও', 'বানান যাচাই', 'ধাঁধা', 'শব্দজব্দ', 'প্রবাদ পূরণ', 'এক কথায় প্রকাশ', 'অক্ষরজাল', 'পত্রিকার কুইজ'] as $name) {
             $this->assertStringContainsString('<b>'.$name.'</b>', $block, $name.' is in today\'s games under its own name');
         }
-        $this->assertGreaterThan($last, strpos($block, 'পত্রিকা-কুইজ'));
-        $this->assertSame(3, substr_count($block, 'class="hp-kg-old-star"'), 'today\'s three are marked');
+        $this->assertGreaterThan($last, strpos($block, 'পত্রিকার কুইজ'));
+        // D508: "আজকের তিন" are three featured games above this list now (ArcadeRenameTest); the older games carry no star
+        $this->assertSame(0, substr_count($block, 'class="hp-kg-old-star"'));
+        $this->assertSame(3, substr_count($html, 'data-three="'), 'today\'s three stand above');
         // the filters no longer hide the shelves (they stand above the list now)
         $this->assertStringNotContainsString('shelves.hidden', $html);
     }
@@ -105,7 +107,7 @@ class ArcadeHubTest extends TestCase
     public function test_khela_is_still_the_word_game_and_says_where_the_arcade_is(): void
     {
         $page = $this->get('/khela/')->assertOk();
-        $page->assertSee('শব্দ-খেলা')->assertSee('data-khela', false);
+        $page->assertSee('অক্ষর সাজাও')->assertSee('data-khela', false);
         $html = $page->getContent();
         $this->assertMatchesRegularExpression('/<a href="'.preg_quote(Url::to('/khela/aaj'), '/').'"[^>]*data-arc-door/', $html);
         $this->assertStringContainsString('সব '.\App\Support\Bn::num((string) count(Arcade::ready())).'টি খেলা এক জায়গায়', $html);

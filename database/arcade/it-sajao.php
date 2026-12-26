@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: ইট সাজাও (Brick Letters), an endless reflex game: a bat, a ball, and walls of bricks laid out as Bengali
+ * D494: ইট ভাঙো (Brick Letters), an endless reflex game: a bat, a ball, and walls of bricks laid out as Bengali
  * letters that spell real words, letter by letter (জল, কলম, ঘর…: the list is in the game file). No levels to choose:
  * the run gets harder on a fixed curve, the same for everyone.
  * The game itself: resources/js/arcade/games/it-sajao.js.

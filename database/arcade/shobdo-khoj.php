@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: শব্দ-খোঁজ (Word Search): a grid of Bengali অক্ষর with the day's listed words hidden in straight lines.
+ * D494: শব্দ খোঁজো (Word Search): a grid of Bengali অক্ষর with the day's listed words hidden in straight lines.
  * Words: database/content/arcade/words-bn.php only. The server chooses the words; the grid is laid out in the browser
  * from the day's seed (the same for everyone) and PROVED there before it is shown: every listed word must stand in
  * the grid exactly once, counting all eight directions (resources/js/arcade/games/shobdo-khoj.js).

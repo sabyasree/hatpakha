@@ -7,10 +7,10 @@
  * The danger in this game is a second right answer (ক_ল is কাল, কোল, কুল and কিল). So every choice offered beside the
  * right one is checked here, on the server, and a sign is offered as a wrong choice only when
  *   - the word it would make is in none of the site's word lists (Akshorjal::dictionary(), words-bn, the right
- *     spellings of the বানান-যাচাই lists), and
+ *     spellings of the বানান যাচাই lists), and
  *   - it is not one of the pairs in which Bengali often has two accepted forms (ি/ী, ু/ূ, া/ে as in বিকাল/বিকেল,
  *     া/ো, ি/ে as in ভিতর/ভেতর, ু/ো, ে/ৈ, ো/ৌ): those are never set against each other,
- *   - unless that very spelling is listed as a known mistake in the checked বানান-যাচাই list (then it is a fair choice).
+ *   - unless that very spelling is listed as a known mistake in the checked বানান যাচাই list (then it is a fair choice).
  * Two-অক্ষর words are left out (too many of them change into another word with one sign).
  * The browser gets a day's slice of 120 words a level. The game itself: resources/js/arcade/games/kar-boshao.js.
  */

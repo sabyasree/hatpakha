@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: ছবি-ছক (Picture Grid), a daily nonogram: the numbers beside each row and above each column say how long the
+ * D494: ছবির ছক (Picture Grid), a daily nonogram: the numbers beside each row and above each column say how long the
  * runs of filled cells are; fill the grid and a picture shows.
  *
  * Two kinds of grid. The day's puzzle is a নকশা, a mirror-symmetric pattern made from the day's seed. Every fifth
@@ -190,7 +190,7 @@ $pattern = static function (int $seed, string $level) use ($sizes, $clues, $solv
             return [$pack($rows), implode('', array_map('implode', $rows))];
         }
     }
-    throw new \RuntimeException('ছবি-ছক: no pattern for seed '.$seed.' at '.$level);
+    throw new \RuntimeException('ছবির ছক: no pattern for seed '.$seed.' at '.$level);
 };
 
 return [

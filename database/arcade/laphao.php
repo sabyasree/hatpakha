@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: লাফাও (Jump), an endless one-tap runner. No levels to choose: the run gets harder on a fixed curve, the same
+ * D494: লাফিয়ে চলো (Jump), an endless one-tap runner. No levels to choose: the run gets harder on a fixed curve, the same
  * for everyone. The game itself: resources/js/arcade/games/laphao.js.
  */
 return [

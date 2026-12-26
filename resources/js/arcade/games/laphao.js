@@ -1,4 +1,4 @@
-/* D494: লাফাও (Jump). A rabbit runs along a village path at night; one tap makes it jump, a longer press a higher
+/* D494: লাফিয়ে চলো (Jump). A rabbit runs along a village path at night; one tap makes it jump, a longer press a higher
    jump. Stones, pots and puddles are jumped over; a low-flying owl is run under. One bump ends the run. Endless.
    One canvas, shapes only, logo palette only. The curve is fixed and the same for everyone (said on the page): the
    rabbit runs faster with time (210 → 400); puddles from 30 s, owls from 60 s, pairs of things from 90 s, rolling

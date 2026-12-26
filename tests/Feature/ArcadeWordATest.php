@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
- * D494: the seven word games of the শব্দের খেলা shelf (group wordA): এলোমেলো, শব্দ-ছক, চার-ঘর, বানান দৌড়, সমার্থক-জোড়,
- * কার বসাও, শব্দ-খোঁজ. Their pages, their detail files, and above all what the server deals them: real words only,
+ * D494: the seven word games of the শব্দের খেলা shelf (group wordA): এলোমেলো, শব্দপথ, চার ঘর, বানানের দৌড়, সমার্থক শব্দ,
+ * কার বসাও, শব্দ খোঁজো. Their pages, their detail files, and above all what the server deals them: real words only,
  * one right answer only.
  */
 class ArcadeWordATest extends TestCase
@@ -247,7 +247,7 @@ class ArcadeWordATest extends TestCase
     }
 
     /** The play-test's gravest finding: everyday words were refused while verb forms were what the puzzle asked for. */
-    /** D500: no word is "refused" in শব্দ-ছক and পাখা-শব্দ, and every word that counts scores by its length. */
+    /** D500: no word is "refused" in শব্দপথ and শব্দপাখা, and every word that counts scores by its length. */
     public function test_a_word_outside_the_list_costs_nothing_and_an_extra_word_scores_in_full(): void
     {
         $book = array_map('array_flip', require database_path('content/arcade/accept-bn.php'));
@@ -268,7 +268,7 @@ class ArcadeWordATest extends TestCase
             $d = Arcade::detail($slug);
             $this->assertStringNotContainsString('১ পয়েন্ট', implode(' ', array_merge($d['how'], array_column($d['qa'], 1))), $slug.': no "one point only" for an extra word');
         }
-        // পাখা-শব্দ: the rank is for the words asked for; three stars on hard no longer need every word and the +10
+        // শব্দপাখা: the rank is for the words asked for; three stars on hard no longer need every word and the +10
         $this->assertStringContainsString('asked() / total', (string) file_get_contents(Arcade::scriptPath('pakha-shobdo')));
     }
 
@@ -298,7 +298,7 @@ class ArcadeWordATest extends TestCase
         $this->assertGreaterThan(4000, count($book['target']));
         $this->assertGreaterThan(10000, count($book['accept']));
 
-        // পাখা-শব্দ and শব্দ-ছক, thirty days at every level: at most a fifth of what is asked may be verb forms (it is none)
+        // শব্দপাখা and শব্দপথ, thirty days at every level: at most a fifth of what is asked may be verb forms (it is none)
         $fan = Arcade::detail('pakha-shobdo');
         $grid = Arcade::detail('shobdo-chhok');
         foreach (self::LEVELS as $level) {
@@ -491,7 +491,7 @@ class ArcadeWordATest extends TestCase
         $this->assertStringContainsString("const MARKS = [8, 16, 24]", (string) file_get_contents(resource_path('js/arcade/games/banan-dour.js')), 'three stars within a person\'s reach');
         $this->assertStringContainsString('২৪টায় তিনটে', implode(' ', $d['how']));
 
-        // সমার্থক-জোড়: the two loose pairs of the play-test are not dealt
+        // সমার্থক শব্দ: the two loose pairs of the play-test are not dealt
         foreach ((Arcade::detail('somarthok-jor')['pairs'])() as $rows) {
             foreach ($rows as [$a, $b]) {
                 $this->assertNotContains([$a, $b], [['শরীর', 'অঙ্গ'], ['খুব', 'ভীষণ']]);

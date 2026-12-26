@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: সংখ্যা-পিরামিড (Number Pyramid). Every brick is the sum of the two bricks under it; some bricks are given,
+ * D494: সংখ্যার পিরামিড (Number Pyramid). Every brick is the sum of the two bricks under it; some bricks are given,
  * the player fills the rest. Made here from a seed and proved before it is kept:
  *  - সহজ and মাঝারি: the pyramid can be finished one brick at a time (two known bricks of a three always give the third);
  *  - কঠিন: that step-by-step way gets stuck, yet the given bricks still allow exactly one pyramid (the bricks are
@@ -134,7 +134,7 @@ return [
     ],
     'levels' => [
         'sohoj' => 'তিন সারির ছোট পিরামিড (৬টা ইট), নিচের সারিতে ১ থেকে ৯; একটা একটা করে যোগ-বিয়োগেই হয়ে যায়।',
-        'majhari' => 'চার সারি (১০টা ইট), নিচের সারিতে ১ থেকে ১২; নিচের সারি পুরো দেওয়া থাকে না, তাই বিয়োগও লাগে।',
+        'majhari' => 'এক সারিতে চার (১০টা ইট), নিচের সারিতে ১ থেকে ১২; নিচের সারি পুরো দেওয়া থাকে না, তাই বিয়োগও লাগে।',
         'kothin' => 'পাঁচ সারি (১৫টা ইট), নিচের সারিতে ১ থেকে ১৫; শুধু ধাপে ধাপে যোগ-বিয়োগে আটকে যাবেন, একটা ইট ধরে নিয়ে ভেবে বার করতে হয়।',
     ],
     'qa' => [

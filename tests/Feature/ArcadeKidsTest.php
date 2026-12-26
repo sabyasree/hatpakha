@@ -248,7 +248,7 @@ class ArcadeKidsTest extends TestCase
     }
 
     /**
-     * Play-test MUST-FIX: কী দিয়ে শুরু printed the word "null" after every revealed word. A stand-in for the page
+     * Play-test MUST-FIX: প্রথম বর্ণ কোনটি? printed the word "null" after every revealed word. A stand-in for the page
      * plays every children's game (Bengali, Bengali with 1 2 3, English) by tapping what can be tapped, and reads
      * every text and label the game shows: none may read null, undefined or NaN, and every game must reach its end.
      */

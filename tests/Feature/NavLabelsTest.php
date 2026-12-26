@@ -157,7 +157,7 @@ class NavLabelsTest extends TestCase
             $this->assertStringNotContainsString($word, $visible, $word);
         }
         // the games in a card are named as the menu names them
-        $this->assertSame('শব্দের খেলা', Doors::menuWord('শব্দ-খেলা'));
+        $this->assertSame('অক্ষর সাজাও', Doors::menuWord('শব্দ-খেলা'));   // D508: the one game has its own name in the menus
         $this->assertStringContainsString(Doors::nav('/khela'), \App\Support\DoorsMenu::liveItem('play')['title']);
         $this->assertNotContains('শব্দ-খেলা', \App\Support\HomeToday::games(null)['names']);
     }

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * D494: বানান-গোয়েন্দা (Spelling Detective), a daily: three lines of words a day, one word in each misspelt; find it.
- * The words, their wrong spellings and the reason for the right one are the checked বানান-যাচাই lists
+ * D494: বানান গোয়েন্দা (Spelling Detective), a daily: three lines of words a day, one word in each misspelt; find it.
+ * The words, their wrong spellings and the reason for the right one are the checked বানান যাচাই lists
  * (database/content/arcade/misspellings-bn.php, read from spelling.php and spelling-2.php): nothing is made up here.
  *
  * One level only. A day needs three misspelt words and a daily game must last 365 days (PLAN 2, D3): the 1,134 words
@@ -55,7 +55,7 @@ return [
         'রোজকার কেসের পরে আরও চাইলে "পথ" খুলুন: ষাটটা ধাপ, প্রতি ধাপে তিনটে কেস; একুশ আর একচল্লিশ নম্বর ধাপ থেকে সারিতে একটা করে শব্দ বাড়ে।',
     ],
     'qa' => [
-        ['কোন বানানটা ঠিক, কে ঠিক করল?', 'খেলার শব্দগুলো হাতপাখার "বানান-যাচাই" খেলার যাচাই করা তালিকা থেকে নেওয়া: প্রচলিত অভিধানসম্মত বানান, পশ্চিমবঙ্গে চালু রূপ। প্রতিটা শব্দের সঙ্গে ছোট একটা কারণও দেওয়া আছে (সন্ধি, প্রত্যয়, ণত্ব-ষত্ব বিধান), যা উত্তরের পরে দেখানো হয়।'],
+        ['কোন বানানটা ঠিক, কে ঠিক করল?', 'খেলার শব্দগুলো হাতপাখার "বানান যাচাই" খেলার যাচাই করা তালিকা থেকে নেওয়া: প্রচলিত অভিধানসম্মত বানান, পশ্চিমবঙ্গে চালু রূপ। প্রতিটা শব্দের সঙ্গে ছোট একটা কারণও দেওয়া আছে (সন্ধি, প্রত্যয়, ণত্ব-ষত্ব বিধান), যা উত্তরের পরে দেখানো হয়।'],
         ['সবাই কি একই কেস পান?', 'হ্যাঁ। রোজ তিনটে কেস, সবার জন্য একই; নতুন কেস আসে রাত বারোটায় (ভারতের সময়)। প্রথম বারের ফলটাই সেরাদের তালিকায় গোনা হয়; পরে আবার খেললে সেটা অনুশীলন।'],
         ['একই শব্দ কি ফিরে আসে?', 'যে শব্দের বানান একদিন ভুল করে দেখানো হয়েছে, সেটা এক বছরের বেশি আর "ভুল শব্দ" হয়ে ফেরে না। তালিকায় ১,১৩৪টা শব্দ আছে, রোজ লাগে তিনটে।'],
     ],

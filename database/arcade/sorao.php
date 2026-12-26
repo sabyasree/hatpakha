@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: সরাও (Slide), the sliding-tile puzzle, reworked after the play-test: the tiles carry a picture, there is a
+ * D494: ছবি সাজাও (Slide), the sliding-tile puzzle, reworked after the play-test: the tiles carry a picture, there is a
  * free step back and a "show a move", some boards have an anchored tile, and the hard level is a 4×4 board a known
  * number of slides from home (never a 200-slide slog). The boards are made in the browser
  * (resources/js/arcade/games/sorao.js): the finished board walked away by legal slides, then solved by a shortest-way

@@ -215,6 +215,30 @@
     var today = @json($arcToday);
     // D507: the levels a member has played, from the account (so the dots are right on a new phone too); a guest's from this browser
     var played = @json(auth()->check() ? array_map('array_keys', ArcadeScores::bests(auth()->user())) : (object) []);
+    // D508: আজকের তিন: a game finished in this browser today gets its tick (a member's come ticked from the account);
+    // the count and the "start" button follow. "হঠাৎ খেলা" opens a game by chance, not one played today where it can.
+    var three = [].slice.call(hub.querySelectorAll('[data-three]')), doneToday = function (slug) { var d = read('hp.arc.' + slug).day; return !!(d && d.date === today && d.levels && Object.keys(d.levels).length); };
+    if (three.length) {
+        var n = 0, next = null;
+        three.forEach(function (a) {
+            if (doneToday(a.dataset.three)) { a.classList.add('is-done'); a.querySelector('.hp-kg-old-ok').hidden = false; }
+            if (a.classList.contains('is-done')) n++; else if (!next) next = a;
+        });
+        var count = hub.querySelector('[data-three-n]'), go = hub.querySelector('[data-three-go]');
+        if (count) count.textContent = bn(three.length) + '-এর মধ্যে ' + bn(n) + 'টা হল';
+        if (go) { if (next) { go.href = next.href; if (n) go.textContent = 'পরেরটা খেলুন →'; } else go.hidden = true; }
+    }
+    var rand = hub.querySelector('[data-arc-random]');
+    if (rand) rand.addEventListener('click', function (e) {
+        var pool = [].slice.call(hub.querySelectorAll('[data-arc-mini]')).filter(function (m) { return m.dataset.lang !== 'en' && m.dataset.group !== 'kids' && m.dataset.rhythm !== 'versus' && m.getAttribute('href').indexOf('/khela/') > -1; });
+        var fresh = pool.filter(function (m) { return !doneToday(m.dataset.arcMini) && !(all.day === today && all.todayPlays && all.todayPlays[m.dataset.arcMini]); });
+        var list = fresh.length ? fresh : pool;
+        if (!list.length) return;
+        e.preventDefault(); location.href = list[Math.floor(Math.random() * list.length)].href;
+    });
+    // the older daily games stand open beside the sign on a wide screen; on a phone they are one tap away
+    var allToday = hub.querySelector('[data-arc-alltoday]');
+    if (allToday && ((window.matchMedia && matchMedia('(min-width: 768px)').matches) || location.hash === '#ajker-shob')) allToday.open = true;
     cards.forEach(function (c) {
         var s = read('hp.arc.' + c.dataset.arcCard), d = s.day;
         // today's daily games already finished in this browser get their tick; a game's mastery shows as one to three stars

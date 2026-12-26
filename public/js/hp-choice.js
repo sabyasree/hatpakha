@@ -1,4 +1,4 @@
-/* D328: the four-choice games. One engine for বানান-যাচাই and এক শব্দে প্রকাশ (daily), the পত্রিকা-কুইজ (weekly) and
+/* D328: the four-choice games. One engine for বানান যাচাই and এক কথায় প্রকাশ (daily), the পত্রিকার কুইজ (weekly) and
    সাপ্তাহিক লড়াই (a friend's link). One try a question; the right answer and a short note are shown after each.
    Progress stays in this browser (localStorage), so a reload or a second visit carries on where it stopped. */
 (function () {

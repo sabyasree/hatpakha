@@ -21,7 +21,7 @@
         <p class="mt-2 text-ink2">প্রবাদের একটা শব্দ নেই। নিচের চারটে শব্দের মধ্যে ঠিকটায় টিপুন। প্রথম বারে ঠিক হলে ২৫ পয়েন্ট, দ্বিতীয় বারে ১০।</p>
 
         @if ($locked)
-            @include('partials.game-lock', ['what' => 'প্রবাদ পূরণ', 'easy' => ['শব্দ-খেলা', Url::to('/khela')]])
+            @include('partials.game-lock', ['what' => 'প্রবাদ পূরণ', 'easy' => ['অক্ষর সাজাও', Url::to('/khela')]])
         @else
         <ol class="mt-5 flex gap-2" aria-label="আজকের প্রবাদ" data-probad-dots>
             @foreach ($game['items'] as $q)<li class="flex h-3 flex-1 rounded-full bg-rule" data-dot></li>@endforeach

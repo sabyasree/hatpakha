@@ -153,7 +153,7 @@ Schedule::call(function () {
     }
 })->name('writers room')->everyTenMinutes()->withoutOverlapping(10);
 
-// D328, D330: Saturday morning the AI writes next week's পত্রিকা-কুইজ from the week's pieces, a second AI reading checks
+// D328, D330: Saturday morning the AI writes next week's পত্রিকার কুইজ from the week's pieces, a second AI reading checks
 // every question against its piece, and the checked quiz goes live by itself (owner: "fully automatic").
 Schedule::call(fn () => \App\Support\WeeklyQuiz::draft())->name('weekly quiz draft')->weeklyOn(6, '10:15')->timezone('Asia/Kolkata')->withoutOverlapping(30);
 Schedule::call(fn () => \App\Support\WeeklyQuiz::draft())->name('weekly quiz draft again')->weeklyOn(6, '19:15')->timezone('Asia/Kolkata')->withoutOverlapping(30);

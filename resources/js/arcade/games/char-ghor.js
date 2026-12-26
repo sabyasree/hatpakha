@@ -1,4 +1,4 @@
-/* D494: চার-ঘর (Four Rooms): sixteen words, four hidden groups of four. Pick four words that live in one room and
+/* D494: চার ঘর (Four Rooms): sixteen words, four hidden groups of four. Pick four words that live in one room and
    lift them in; a right four moves up into its room and the room's name lights up. A wrong four costs 8 points
    (of 100), a room's name shown on request costs 10. The board is made and checked on the server
    (database/arcade/char-ghor.php): one answer only. On the easy level the four rooms carry their names from the start.

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: সমার্থক-জোড় (Synonym Pairs), an endless game: a board of words, tap the two that mean the same.
+ * D494: সমার্থক শব্দ (Synonym Pairs), an endless game: a board of words, tap the two that mean the same.
  * Pairs: database/content/arcade/synonyms-bn.php only (school সমার্থক sets; nothing invented).
  *
  * One game without levels: that list has 92 everyday pairs, 387 school-book pairs and 281 literary ones, and only

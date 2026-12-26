@@ -1,4 +1,4 @@
-/* D494: মিল খোঁজো (Spot the Difference): two pictures of one scene, drawn from parts. The second differs in a few
+/* D494: অমিল খোঁজো (Spot the Difference): two pictures of one scene, drawn from parts. The second differs in a few
    places: a thing gone, a colour swapped between dark and light, a size, a count, a place. Tap each difference on
    either picture.
    Reworked after the play-test: four scene families (a village, a river ghat, a fair, a night of lamps) instead of

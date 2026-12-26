@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * D331 (owner's list: "festival weeks: themed puzzles and a one-time keepsake badge"). From three days before a
- * festival to the day after it, one word of শব্দ-খেলা and the easy riddle come from that festival
+ * festival to the day after it, one word of অক্ষর সাজাও and the easy riddle come from that festival
  * (database/content/festival-games.php), the games show a small banner, and anyone who plays on those days keeps the
  * festival's keepsake for that year, once. Runs by itself: fixed-date days are written here; moving festivals take
  * their day only from what the site has already verified (the government holiday lists, D314, and the festival

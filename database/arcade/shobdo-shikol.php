@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: শব্দ-শিকল (Word Chain), an endless run against the clock with a computer partner. The words are the checked
+ * D494: শব্দশিকল (Word Chain), an endless run against the clock with a computer partner. The words are the checked
  * chain list (database/content/arcade/word-chain-bn.php, worked out from words-bn.php): nothing is made up here.
  * The browser gets the day's part of the list only, already closed: every letter a word of the day ends on starts
  * at least three more words of the day, so the chain can always go on.
@@ -48,7 +48,7 @@ return [
      * is a weaker fault no marking fixes: the player only picks from tiles, so there is no word knowledge to show, and
      * a "partner" with a bag of two words a letter is a rule made up to give the tiles a purpose. A third version of
      * the same idea would be a third weak version. To come back it needs free entry (type the word, checked against
-     * accept-bn.php like পাখা-শব্দ) and a partner who plays from the whole list. The file and the script stay.
+     * accept-bn.php like শব্দপাখা) and a partner who plays from the whole list. The file and the script stay.
      */
     'held' => 'D500: scored 3 in two blind play-tests; picking tiles shows no word knowledge. Needs free entry and a real partner.',
     'fun' => null,   // PLAN 3 (9): the play-tester's mark lives in Arcade::FUN

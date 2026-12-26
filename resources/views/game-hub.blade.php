@@ -8,14 +8,14 @@
     $day = now('Asia/Kolkata')->toDateString();
     $got = $today['games'] ?? [];
     $cards = [
-        ['word', 'শব্দ-খেলা', 'অক্ষর সাজিয়ে পাঁচটা শব্দ', Url::to('/khela'), 100, true, ['শ', 'ব্দ']],
+        ['word', 'অক্ষর সাজাও', 'অক্ষর সাজিয়ে পাঁচটা শব্দ', Url::to('/khela'), 100, true, ['শ', 'ব্দ']],
         ['riddle', 'ধাঁধা', 'রোজ দুটো: সহজ আর কঠিন', Url::to('/khela/dhadha'), 100, true, ['ধাঁ', 'ধা']],
         ['cross', 'শব্দজব্দ', 'সূত্র দেখে ছক ভরুন, তিন স্তর', WordGame::crosswordUrl($me ? 'medium' : 'easy'), 100, true, ['ছ', 'ক']],
         ['probad', 'প্রবাদ পূরণ', 'চারটে প্রবাদ, একটা করে শব্দ নেই', Url::to('/khela/probad'), 100, false, ['প্র', 'বা']],
     ];
     if (\App\Support\WordChoice::open()) {   // D328
-        $cards[] = ['banan', 'বানান-যাচাই', 'চারটে বানানের কোনটা ঠিক?', Url::to('/khela/banan'), 100, true, ['বা', 'ন']];
-        $cards[] = ['ekshobde', 'এক শব্দে প্রকাশ', 'পাঁচটা কথা, এক শব্দে বলুন', Url::to('/khela/ek-shobde'), 100, false, ['এ', 'ক']];
+        $cards[] = ['banan', 'বানান যাচাই', 'চারটে বানানের কোনটা ঠিক?', Url::to('/khela/banan'), 100, true, ['বা', 'ন']];
+        $cards[] = ['ekshobde', 'এক কথায় প্রকাশ', 'পাঁচটা কথা, এক শব্দে বলুন', Url::to('/khela/ek-shobde'), 100, false, ['এ', 'ক']];
         $cards[] = ['jal', 'অক্ষরজাল', 'তিন মিনিটে যত শব্দ পান', Url::to('/khela/akshorjal'), 100, false, ['জা', 'ল']];
     }
     // D330: today's three on top, the rest below
@@ -25,7 +25,13 @@
     $others = collect($cards)->reject(fn ($c) => in_array($c[0], $three, true))->values()->all();
     $isDoneKey = fn ($k) => (bool) (collect($today['groups'] ?? [])->firstWhere('key', $k)['done'] ?? false);
     $top = collect($top)->sortBy(fn ($c) => $isDoneKey($c[0]) ? 1 : 0)->values()->all();   // the ones still to play first
-    $startAt = collect($top)->first(fn ($c) => ! $isDoneKey($c[0]));
+    // D508 (owner, 2026-12-25): "আজকের তিন" are three featured daily games of the খেলাঘর (Arcade::three): শব্দপাখা, এক টানে
+    // and one that changes with the day. A member's finished ones are ticked from the account, a guest's by the page's
+    // script from this browser. The older daily games stand one tap below ("আজকের সব খেলা").
+    $hubThree = \App\Support\Arcade::three($day);
+    $hubThreeDone = $me ? array_keys(array_intersect_key(\App\Support\ArcadeScores::today($me, $day), array_flip(array_column($hubThree, 'slug')))) : [];
+    $hubSurprise = \App\Support\Arcade::surprise($day);
+    $startAt = collect($hubThree)->first(fn ($g) => ! in_array($g['slug'], $hubThreeDone, true));
     $doneCount = collect($today['groups'] ?? [])->where('done', true)->count();
     $quiz = \App\Support\WeeklyQuiz::live();
     $quizDone = $me && $quiz && \App\Support\WeeklyQuiz::played($me, $day);
@@ -68,11 +74,35 @@
             <div class="hp-kg-day" data-arc-spy="day">
                 <div class="hp-kg-dayhead">
                     <h2 id="ajker-khela">আজকের খেলা</h2>
-                    @if ($startAt && $doneCount < 3)<a href="{{ $startAt[3] }}" class="hp-kg-daygo">{{ $doneCount ? 'পরেরটা খেলুন →' : 'শুরু করুন →' }}</a>@endif
+                    @if ($startAt)<a href="{{ $startAt['url'] }}" class="hp-kg-daygo" data-three-go>{{ $hubThreeDone ? 'পরেরটা খেলুন →' : 'শুরু করুন →' }}</a>@endif
                 </div>
                 {{-- D506: where the day stands, in one line: under the heading on a wide screen, under the games on a phone (the games come first there) --}}
-                <p class="hp-kg-daysub">@if ($doneCount >= 3 && ($today['total'] ?? 0) >= GameScores::DAY_MAX)আজকের দিন পূর্ণ ✓ পুরো ৩০০; আরও খেললে শুধু মজা @elseif ($doneCount >= 3)আজকের দিন পূর্ণ ✓ আরও খেললে সেরা তিনটে বদলাতে পারে @elseif ($doneCount)আর {{ Bn::num((string) (3 - $doneCount)) }}টা খেললেই পুরো দিন @else ★ দেওয়া তিনটে খেললেই পুরো দিন, সাত-আট মিনিটে @endif</p>
+                <p class="hp-kg-daysub">@if ($doneCount >= 3 && ($today['total'] ?? 0) >= GameScores::DAY_MAX)আজকের দিন পূর্ণ ✓ পুরো ৩০০; আরও খেললে শুধু মজা @elseif ($doneCount >= 3)আজকের দিন পূর্ণ ✓ আরও খেললে সেরা তিনটে বদলাতে পারে @elseif ($doneCount)আর {{ Bn::num((string) (3 - $doneCount)) }}টা খেললেই পুরো দিন @else তিনটে খেললেই পুরো দিন, সাত-আট মিনিটে @endif</p>
 
+                {{-- D508: আজকের তিন: three cards, each with its drawing in the page; ticked when done; the rule of the
+                     league in one plain line; "হঠাৎ খেলা" opens a game by chance (without JavaScript: the day's own pick) --}}
+                <div class="hp-kg-three" data-arc-three data-day="{{ $day }}">
+                    <h3>আজকের তিন <span data-three-n>{{ Bn::num('3') }}-এর মধ্যে {{ Bn::num((string) count($hubThreeDone)) }}টা হল</span></h3>
+                    <ul class="hp-kg-old is-three">
+                        @foreach ($hubThree as $g3)
+                            @php $g3Done = in_array($g3['slug'], $hubThreeDone, true); @endphp
+                            <li>
+                                <a href="{{ $g3['url'] }}" class="{{ $g3Done ? 'is-done' : '' }}" data-three="{{ $g3['slug'] }}">
+                                    @include('arcade.tile', ['g' => $g3, 'inline' => true])
+                                    <span class="hp-kg-old-b">
+                                        <b>{{ $g3['bn'] }}</b>
+                                        <span>{{ $g3['pitch'] }}</span>
+                                    </span>
+                                    <span class="hp-kg-old-ok" @unless ($g3Done) hidden @endunless><span class="sr-only">হয়ে গেছে</span><span aria-hidden="true">✓</span></span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="hp-kg-three-r">দিনের সেরা তিনটে খেলার পয়েন্টই ধরা হয়।</p>
+                    @if ($hubSurprise)<a href="{{ $hubSurprise['url'] }}" class="hp-kg-rand" data-arc-random><span aria-hidden="true">⚄</span> হঠাৎ খেলা</a>@endif
+                </div>
+                <details class="hp-kg-alltoday" data-arc-alltoday>
+                    <summary>আজকের সব খেলা <small>পুরোনো {{ Bn::num((string) (count($cards) + 1)) }}টা খেলা এখানে</small></summary>
                 {{-- PLAN 4 (2): every older daily game, under its own name, before anything new: today's three (★) first,
                      then the rest, then the weekly quiz. Two to a row on a phone, three from a tablet up. Each has its
                      drawing in the page itself (the first screen never waits for a picture). --}}
@@ -90,10 +120,10 @@
                             <a href="{{ $href }}" class="{{ $isDone && ! $more ? 'is-done' : '' }} {{ $isTop ? 'is-top' : '' }}" data-old="{{ $key }}">
                                 @include('arcade.tile', ['g' => $hubAll[$hubOld[$key]], 'inline' => true])
                                 <span class="hp-kg-old-b">
-                                    <b>{{ $name }}</b>
+                                    <b>{{ $name }}</b>@if ($was = \App\Support\Arcade::wasNote($hubOld[$key]))<small class="hp-kg-was">(আগে: {{ $was }})</small>@endif
                                     <span>@if ($isDone)হয়ে গেছে · {{ Bn::num((string) $g['points']) }} পয়েন্ট@if ($more) · আরও বাকি@endif @elseif ($needsAccount)@include('partials.lock-icon') সাইন ইন লাগে @else{{ \App\Support\Arcade::short($hubOld[$key]) }}@endif</span>
                                 </span>
-                                @if ($isDone && ! $more)<span class="hp-kg-old-ok" aria-hidden="true">✓</span>@elseif ($isTop)<span class="hp-kg-old-star" title="আজকের তিন"><span class="sr-only">আজকের তিনের একটা</span><span aria-hidden="true">★</span></span>@endif
+                                @if ($isDone && ! $more)<span class="hp-kg-old-ok" aria-hidden="true">✓</span>@endif
                             </a>
                         </li>
                     @endforeach
@@ -102,13 +132,14 @@
                         <a href="{{ Url::to('/khela/quiz') }}" class="is-week {{ $quizDone ? 'is-done' : '' }}" data-old="quiz">
                             @include('arcade.tile', ['g' => $hubAll['quiz'], 'inline' => true])
                             <span class="hp-kg-old-b">
-                                <b>পত্রিকা-কুইজ</b>
+                                <b>পত্রিকার কুইজ</b>
                                 <span>@if ($quizDone)এ সপ্তাহে হয়ে গেছে @elseif ($quiz){{ \App\Support\Arcade::short('quiz') }} @else রবিবার নতুন কুইজ @endif</span>
                             </span>
                             @if ($quizDone)<span class="hp-kg-old-ok" aria-hidden="true">✓</span>@endif
                         </a>
                     </li>
                 </ul>
+                </details>
                 @if ($me)
                     <div class="hp-kg-me">
                         <a href="{{ Url::to('/account/profile') }}#songroho" class="hp-kg-me-n" data-arc-mine-link>

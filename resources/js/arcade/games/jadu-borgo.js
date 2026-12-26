@@ -1,4 +1,4 @@
-/* D494: জাদু-বর্গ (Magic Square): every row, every column and both diagonals add up to the same number. Some cells
+/* D494: জাদুবর্গ (Magic Square): every row, every column and both diagonals add up to the same number. Some cells
    are given; the numbers that are missing lie in a tray under the square, and each goes into one empty cell.
    Reworked after the play-test (it was "sum minus the others" with a keypad, the same motion every time):
    - the tray: a line with two holes is now a real question (which two of the tray make what is left?), and the
@@ -288,8 +288,8 @@ const play = (runSecs) => (stage, ctx) => {
                 score: score1, won: true, stars, detail: { secs: time, hints, slips },
                 title: stars === 3 ? t('জাদু মিলে গেল!', 'The magic works!') : t('বর্গ মিলেছে', 'The square adds up'),
                 text: t(digits(time) + ' সেকেন্ডে মিলিয়েছেন', 'Done in ' + time + ' seconds') + (hints ? t(' · ইশারা ' + digits(hints) + ' বার', ' · ' + hints + ' hints') : '') + (stars < 3 ? t(' · ইশারা ছাড়া ' + digits(goalSecs) + ' সেকেন্ডে হলে তিনটে তারা', ' · three stars inside ' + goalSecs + ' seconds without a hint') : slips ? '' : t(' · একটা লাইনও ভুল হয়নি!', ' · not one line wrong!')),
-                share: t(digits(n) + '×' + digits(n) + ' জাদু-বর্গ ' + digits(time) + ' সেকেন্ডে ▦', 'A ' + n + '×' + n + ' magic square in ' + time + ' seconds ▦'),
-                card: t(digits(time) + ' সেকেন্ডে জাদু-বর্গ', 'Magic square in ' + time + ' s'),
+                share: t(digits(n) + '×' + digits(n) + ' জাদুবর্গ ' + digits(time) + ' সেকেন্ডে ▦', 'A ' + n + '×' + n + ' magic square in ' + time + ' seconds ▦'),
+                card: t(digits(time) + ' সেকেন্ডে জাদুবর্গ', 'Magic square in ' + time + ' s'),
             }), ctx.reduced ? 100 : 500);
             return;
         }
@@ -299,12 +299,12 @@ const play = (runSecs) => (stage, ctx) => {
         if (!short && top > was) ctx.store.set('chain-' + level, top);
         ctx.finish({
             score: short ? Math.min(100, score) : score, won: done > 0, stars, detail: { squares: done, clean: cleanSquares, hints },
-            title: done ? t(digits(done) + 'টা জাদু-বর্গ!', done + ' magic squares!') : t('সময় শেষ', 'Time is up'),
+            title: done ? t(digits(done) + 'টা জাদুবর্গ!', done + ' magic squares!') : t('সময় শেষ', 'Time is up'),
             text: (rest && rest <= 2 && !won ? t('শেষ বর্গে আর ' + digits(rest) + 'টা ঘর বাকি ছিল! ', 'The last square was ' + rest + ' short! ') : '')
                 + (need ? t('আর ' + digits(need) + 'টা বর্গে ' + (stars ? 'পরের' : 'প্রথম') + ' তারা।', need + ' more for ' + (stars ? 'the next' : 'the first') + ' star.') : t('তিন তারার দৌড়!', 'A three-star run!'))
                 + (done ? t(' নির্ভুল ' + digits(cleanSquares) + '/' + digits(done) + (top >= 2 ? ', সেরা টানা ' + digits(top) + (was > top ? ' (আপনার সেরা ' + digits(was) + ')' : '') : '') + '।', ' Clean ' + cleanSquares + '/' + done + (top >= 2 ? ', best chain ' + top + (was > top ? ' (your best ' + was + ')' : '') : '') + '.') : ''),
-            share: t('জাদু দৌড়ে ' + digits(done) + 'টা জাদু-বর্গ মেলালাম, ' + digits(cleanSquares) + 'টা নির্ভুল ▦', done + ' magic squares in a run, ' + cleanSquares + ' clean ▦'),
-            card: done ? t(digits(done) + 'টা জাদু-বর্গ', done + ' magic squares') : null,
+            share: t('জাদু দৌড়ে ' + digits(done) + 'টা জাদুবর্গ মেলালাম, ' + digits(cleanSquares) + 'টা নির্ভুল ▦', done + ' magic squares in a run, ' + cleanSquares + ' clean ▦'),
+            card: done ? t(digits(done) + 'টা জাদুবর্গ', done + ' magic squares') : null,
         });
     }
     // typing a tray number digit by digit: it goes in as soon as no other tray number could still be meant

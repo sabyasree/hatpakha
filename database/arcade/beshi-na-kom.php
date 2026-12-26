@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: বেশি না কম (More or Less). An endless run over the checked pairs of
+ * D494: বেশি না কম? (More or Less). An endless run over the checked pairs of
  * database/content/arcade/quiz-higher-lower.php (fact-checked 2026-12-25): heights, lengths, areas, planets, elements,
  * units. The first thing is shown with its figure; is the second one more or less? The run gets harder as it goes:
  * figures far apart first, then closer, then a clock, then the closest pairs by turns with a new question ("more than

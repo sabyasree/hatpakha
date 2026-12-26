@@ -1,9 +1,9 @@
 <?php
 
 /**
- * D494: বানান দৌড় (Spelling Sprint), an endless game of sixty seconds: one word, two to four spellings, tap the right
+ * D494: বানানের দৌড় (Spelling Sprint), an endless game of sixty seconds: one word, two to four spellings, tap the right
  * one. Words, wrong spellings and the one-line reasons: database/content/arcade/misspellings-bn.php, which reads the
- * checked বানান-যাচাই lists (spelling.php, spelling-2.php); nothing is new. The browser gets a day's slice of 90 words
+ * checked বানান যাচাই lists (spelling.php, spelling-2.php); nothing is new. The browser gets a day's slice of 90 words
  * a level; the slice moves on every day, so the whole list goes round before a word comes back.
  * The game itself: resources/js/arcade/games/banan-dour.js.
  */
@@ -33,9 +33,9 @@ return [
         'kothin' => 'চার বা তার বেশি অক্ষরের শব্দ; গোড়া থেকেই চারটে বানান, আর ভুল হলে ৫ সেকেন্ড কাটে।',
     ],
     'qa' => [
-        ['কোন বানানকে ঠিক ধরা হয়েছে?', 'হাতপাখার বানান-যাচাই খেলার তালিকাটাই এখানে ব্যবহার হয়। তাতে শুধু সেই শব্দগুলো আছে, যেগুলোর বানান পশ্চিমবঙ্গ বাংলা আকাদেমি আর ঢাকার বাংলা একাডেমি দু\'জায়গাতেই এক; যে বানান নিয়ে মতভেদ আছে, সেগুলো বাদ। প্রতিটা শব্দের সঙ্গে এক লাইনে কারণও লেখা আছে; ভুল হলে খেলার শেষে সেটা দেখা যায়।'],
+        ['কোন বানানকে ঠিক ধরা হয়েছে?', 'হাতপাখার বানান যাচাই খেলার তালিকাটাই এখানে ব্যবহার হয়। তাতে শুধু সেই শব্দগুলো আছে, যেগুলোর বানান পশ্চিমবঙ্গ বাংলা আকাদেমি আর ঢাকার বাংলা একাডেমি দু\'জায়গাতেই এক; যে বানান নিয়ে মতভেদ আছে, সেগুলো বাদ। প্রতিটা শব্দের সঙ্গে এক লাইনে কারণও লেখা আছে; ভুল হলে খেলার শেষে সেটা দেখা যায়।'],
         ['একই শব্দ কি বারবার আসে?', 'না। রোজ প্রতি স্তরে নব্বইটা শব্দ থাকে, সেগুলো শেষ না হলে কোনো শব্দ ফেরে না। পরদিন অন্য নব্বইটা আসে; পুরো তালিকা ঘুরে গেলে তবেই পুরোনো শব্দ ফেরে।'],
-        ['বানান-যাচাই খেলার সঙ্গে এর তফাত কী?', 'বানান-যাচাই রোজকার ধীরেসুস্থে খেলা, দিনে একবার। বানান দৌড় ঘড়ি ধরে: এক মিনিটে যত পারেন, যত বার খুশি।'],
+        ['বানান যাচাই খেলার সঙ্গে এর তফাত কী?', 'বানান যাচাই রোজকার ধীরেসুস্থে খেলা, দিনে একবার। বানানের দৌড় ঘড়ি ধরে: এক মিনিটে যত পারেন, যত বার খুশি।'],
     ],
     // the most a right answer gives is 30, doubled in the last quarter = 60; nobody answers faster than about one a second
     'score' => ['dir' => 'high', 'unit' => ['পয়েন্ট', 'points'], 'max' => 4000, 'min_secs' => 8, 'per_sec' => 60, 'base' => 60],

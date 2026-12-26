@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** D328: বানান-যাচাই, এক শব্দে প্রকাশ, অক্ষরজাল, পত্রিকা-কুইজ, সাপ্তাহিক লড়াই, পাড়ার দল. */
+/** D328: বানান যাচাই, এক কথায় প্রকাশ, অক্ষরজাল, পত্রিকার কুইজ, সাপ্তাহিক লড়াই, পাড়ার দল. */
 class MoreGamesTest extends TestCase
 {
     use RefreshDatabase;
@@ -134,7 +134,7 @@ class MoreGamesTest extends TestCase
 
     public function test_pages_open_and_the_harder_ones_ask_for_an_account(): void
     {
-        $this->get('/khela/banan/')->assertOk()->assertSee('বানান-যাচাই')->assertSee('data-choice', false)->assertDontSee('এটা খেলতে অ্যাকাউন্ট লাগে');
+        $this->get('/khela/banan/')->assertOk()->assertSee('বানান যাচাই')->assertSee('data-choice', false)->assertDontSee('এটা খেলতে অ্যাকাউন্ট লাগে');
         $page = $this->get('/khela/banan/')->getContent();
         foreach (WordChoice::day('banan')['items'] as $q) {
             $this->assertStringNotContainsString('"answer":"'.$q['answer'].'"', $page, 'No answer in plain sight');
@@ -144,10 +144,10 @@ class MoreGamesTest extends TestCase
         $this->actingAs($this->player());
         $this->get('/khela/ek-shobde/')->assertOk()->assertSee('data-choice', false);
         $this->get('/khela/akshorjal/')->assertOk()->assertSee('data-jal', false);
-        $this->get('/khela/aaj/')->assertOk()->assertSee('অক্ষরজাল')->assertSee('পত্রিকা-কুইজ')->assertSee('সাপ্তাহিক লড়াই');
+        $this->get('/khela/aaj/')->assertOk()->assertSee('অক্ষরজাল')->assertSee('পত্রিকার কুইজ')->assertSee('সাপ্তাহিক লড়াই');
         // D330: a game's own page has one slim row back to today's games; the full menu lives on the hub and the board
         $this->get('/khela/')->assertOk()->assertSee('আজকের খেলা')->assertSee('সেরাদের তালিকা')->assertDontSee('লড়াই ও দল');
-        $this->get('/khela/board/')->assertOk()->assertSee('বানান-যাচাই')->assertSee('লড়াই ও দল');
+        $this->get('/khela/board/')->assertOk()->assertSee('বানান যাচাই')->assertSee('লড়াই ও দল');
     }
 
     public function test_a_finished_game_reaches_the_board(): void

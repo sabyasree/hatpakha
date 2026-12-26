@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: কী বদলাল (What Changed): look at the tray, the curtain falls, one thing changes. An endless run with a
+ * D494: কী বদলাল? (What Changed): look at the tray, the curtain falls, one thing changes. An endless run with a
  * published curve. The game itself: resources/js/arcade/games/ki-bodlalo.js.
  */
 return [

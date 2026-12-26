@@ -134,7 +134,7 @@ class ArcadeUxFixTest extends TestCase
         }
         $html = $this->get('/khela/')->assertOk()->getContent();
         $this->assertSame(1, preg_match('~<script nonce="[^"]*">\s*(window\.hpArc = .*?)</script>~s', $html, $m));
-        $list = ['শব্দ খেলা', 'শব্দ-খেলা', 'ধাধা', 'ধাঁধা', 'অংক', 'অঙ্ক', 'দুজন', "দু'জনে", 'ক্রসওয়ার্ড', 'ক্রসওয়ার্ড', 'সুডোকু', 'Sudoku ', '২৪ বানাও', 'বানান-যাচাই', 'পড়া', 'ণত্ব', 'TIC-TAC', 'ঘুড়ি ওড়াও', 'a|b'];
+        $list = ['শব্দ খেলা', 'অক্ষর সাজাও', 'ধাধা', 'ধাঁধা', 'অংক', 'অঙ্ক', 'দুজন', "দু'জনে", 'ক্রসওয়ার্ড', 'ক্রসওয়ার্ড', 'সুডোকু', 'Sudoku ', '২৪ বানাও', 'বানান যাচাই', 'পড়া', 'ণত্ব', 'TIC-TAC', 'ঘুড়ি ওড়াও', 'a|b'];
         $dir = storage_path('framework/testing');
         @mkdir($dir, 0775, true);
         file_put_contents($code = $dir.'/arcade-marks.js', $m[1]);
@@ -152,7 +152,7 @@ class ArcadeUxFixTest extends TestCase
         $this->assertSame([false, false], $is('broken'));
         $this->assertSame([true, false], $is('newPlayer'), 'first played after the opening: a player, not a returning one');
         $this->assertSame([true, true], $is('riddleOnly'), 'ধাঁধা alone counts');
-        $this->assertSame([true, true], $is('choiceOnly'), 'বানান-যাচাই alone counts');
+        $this->assertSame([true, true], $is('choiceOnly'), 'বানান যাচাই alone counts');
         $this->assertSame([true, true], $is('remembered'));
         $this->assertSame([true, true], $is('firstLines'));
         $this->assertSame('1', $out['riddleOnly']['sticky']);
@@ -210,7 +210,7 @@ class ArcadeUxFixTest extends TestCase
         foreach (['শব্দ খেলা' => 'shobdo', 'শব্দখেলা' => 'shobdo', 'শব্দছক' => 'shobdojobdo', 'ক্রসওয়ার্ড' => 'shobdojobdo', 'crossword' => 'shobdojobdo', 'ধাধা' => 'dhadha', 'ধাঁধা' => 'dhadha',
             'অংক' => 'lokkho-songkhya', 'অঙ্ক' => 'lokkho-songkhya', 'math' => 'chobbish-banao', 'দুজন' => 'katakuti', "দু'জনে" => 'katakuti', '2 player' => 'char-sari', 'kids' => 'borno-cheno',
             'puzzle' => 'joler-nol', 'সুডকু' => 'chhoto-sudoku', 'sudoku' => 'chhoto-sudoku', 'tic tac' => 'katakuti', 'ludo' => 'pashar-dour', 'লুডো' => 'pashar-dour', 'wordle' => 'five-tries',
-            '২৪' => 'chobbish-banao', '24' => 'chobbish-banao', 'Mango' => 'aam-kuro', 'আম কুড়োও' => 'aam-kuro', 'aam kuro' => 'aam-kuro', 'অমিল' => 'mil-khojo', 'খেলাঘর' => 'elomelo'] as $q => $slug) {
+            '২৪' => 'chobbish-banao', '24' => 'chobbish-banao', 'Mango' => 'aam-kuro', 'আম ধরো' => 'aam-kuro', 'aam kuro' => 'aam-kuro', 'অমিল' => 'mil-khojo', 'খেলাঘর' => 'elomelo'] as $q => $slug) {
             $this->assertContains($slug, $find($q), '"'.$q.'" should find '.$slug);
         }
         // "ধাঁধা" is the game of that name (and the maze), not a whole shelf any more
@@ -244,7 +244,7 @@ class ArcadeUxFixTest extends TestCase
         $this->assertSame('খেলাঘর (আজকের খেলা)', $first('খেলাঘর')['title']);
         $this->assertContains(url('/khela/aaj').'/', array_column(PageSearch::find('games'), 'url'));
         foreach (['শব্দছক' => '/khela/shobdojobdo', 'ক্রসওয়ার্ড' => '/khela/shobdojobdo', 'sudoku' => '/khela/chhoto-sudoku/', 'ludo' => '/khela/pashar-dour/', 'লক্ষ্য সংখ্যা' => '/khela/lokkho-songkhya/',
-            'আম কুড়োও' => '/khela/aam-kuro/', 'Target Number' => '/khela/lokkho-songkhya/', 'লিডারবোর্ড' => '/khela/board/', 'সেরাদের তালিকা' => '/khela/board/'] as $q => $path) {
+            'আম ধরো' => '/khela/aam-kuro/', 'Target Number' => '/khela/lokkho-songkhya/', 'লিডারবোর্ড' => '/khela/board/', 'সেরাদের তালিকা' => '/khela/board/'] as $q => $path) {
             $this->assertNotEmpty(array_filter(array_column(PageSearch::find($q), 'url'), fn ($u) => str_contains($u, $path)), $q);
         }
         $this->get('/search/?q='.urlencode('খেলাঘর'))->assertOk()->assertSee('খেলাঘর (আজকের খেলা)')->assertSee('/khela/aaj/', false);
@@ -389,8 +389,8 @@ class ArcadeUxFixTest extends TestCase
         foreach (Arcade::all() as $g) {
             $this->assertStringStartsNotWith($g['bn'].':', $g['pitch'], $g['slug']);
         }
-        // names and addresses did not move (renames are the owner's to decide: docs/ARCADE.md)
-        foreach (['mil-khojo' => 'মিল খোঁজো', 'it-sajao' => 'ইট সাজাও', 'bakyo-sajao' => 'বাক্য সাজাও', 'guti-katakati' => 'গুটি কাটাকাটি', 'shobdo-chhok' => 'শব্দ-ছক', 'dhape-dhape' => 'ধাপে ধাপে'] as $slug => $name) {
+        // addresses did not move; the names are the owner's of 2026-12-25 (D508, ArcadeRenameTest)
+        foreach (['mil-khojo' => 'অমিল খোঁজো', 'it-sajao' => 'ইট ভাঙো', 'bakyo-sajao' => 'প্রবাদ সাজাও', 'guti-katakati' => 'গুটি কাটাকাটি', 'shobdo-chhok' => 'শব্দপথ', 'dhape-dhape' => 'সংখ্যার পথ'] as $slug => $name) {
             $this->assertSame($name, Arcade::all()[$slug]['bn']);
         }
         $this->assertStringContainsString("দু\\'মিনিটের খেলা।", (string) file_get_contents(app_path('Support/ArcadeReminders.php')));

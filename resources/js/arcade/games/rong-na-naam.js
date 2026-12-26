@@ -1,4 +1,4 @@
-/* D494: রং না নাম (Colour or Name): a colour's name is written in ink of another colour. Tap the colour of the INK,
+/* D494: রং না নাম? (Colour or Name): a colour's name is written in ink of another colour. Tap the colour of the INK,
    not the word you read. The clock is a bank of seconds: a right answer pays some in, a wrong one takes three out.
    Only colours of the logo palette, under the names people call them, and only ones nobody mixes up at a glance:
    লাল, নীল, কালো (the logo's dark navy) and, from medium on, গোলাপি. (Peach was dropped after the play-test: beside
@@ -124,7 +124,7 @@ const play = (stage, ctx, short) => {
             detail: { right, wrong, streak: best },
             title: score >= 80 ? t('চোখকে ফাঁকি দেওয়া গেল না!', 'Nothing fools your eye!') : score >= 15 ? t('মাথা ঠান্ডা রেখেছেন!', 'A cool head!') : t('সময় ফুরিয়ে গেল', 'Time ran out'),
             text: t(digits(right) + 'টা ঠিক, ' + digits(wrong) + 'টা ভুল, টানা সবচেয়ে বেশি ' + digits(best) + 'টা।', right + ' right, ' + wrong + ' wrong, best run ' + best + '.') + (goal ? t(' আর ' + digits(goal - score) + ' পয়েন্টে ' + (goal === 15 ? 'প্রথম' : goal === 40 ? 'দ্বিতীয়' : 'তৃতীয়') + ' তারা।', ' ' + (goal - score) + ' more points for the ' + (goal === 15 ? 'first' : goal === 40 ? 'second' : 'third') + ' star.') : ''),
-            share: t('রং না নাম: ' + digits(score) + ' পয়েন্ট, টানা ' + digits(best) + 'টা ঠিক', 'Colour or Name: ' + score + ' points, ' + best + ' right in a row'),
+            share: t('রং না নাম? ' + digits(score) + ' পয়েন্ট, টানা ' + digits(best) + 'টা ঠিক', 'Colour or Name: ' + score + ' points, ' + best + ' right in a row'),
         });
     }
 

@@ -1,4 +1,4 @@
-/* D494: কী দিয়ে শুরু (Starts With), for ages 5 to 8. A picture and its word with the first letter hidden: which letter
+/* D494: প্রথম বর্ণ কোনটি? (Starts With), for ages 5 to 8. A picture and its word with the first letter hidden: which letter
    does the word begin with? Three letters to choose from, then four. After a wrong tap the choice dims; when the right
    one is found the whole word is shown with its first letter marked. No clock, nothing to lose. The words are the
    site's own (database/content/arcade/kids-pictures.php); the drawings are ours, in the logo's colours. */

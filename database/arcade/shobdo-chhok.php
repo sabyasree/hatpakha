@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: শব্দ-ছক (Word Grid): a small square of Bengali অক্ষর; words hide in it along paths of touching cells (sideways,
+ * D494: শব্দপথ (Word Grid): a small square of Bengali অক্ষর; words hide in it along paths of touching cells (sideways,
  * up and down, cornerwise), no cell twice in a word. The player drags a finger through them.
  *
  * The grid is made here: a few real words are laid in as bending paths (the day's word comes through ArcadeDeal, so it

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  *  - A game never deals an item twice until its own list is used up; then the items dealt least come first.
  *  - A generated puzzle (math, logic) is made from the day's seed; one whose signature was dealt in the last
  *    PUZZLE_DAYS days is made again from the next seed.
- *  - The older games' answers (শব্দ-খেলা, ধাঁধা) are written into the same ledger, so a new word game stays away from them.
+ *  - The older games' answers (অক্ষর সাজাও, ধাঁধা) are written into the same ledger, so a new word game stays away from them.
  *
  * What a day was dealt never changes: the ledger is read first. Endless games do not come here: each player has a
  * shuffled bag in their own browser (ctx.bag in resources/js/arcade/shell.js).
@@ -133,7 +133,7 @@ final class ArcadeDeal
     }
 
     /**
-     * The older word games under the same ledger: the day's শব্দ-খেলা words and ধাঁধা answers, and on the first call
+     * The older word games under the same ledger: the day's অক্ষর সাজাও words and ধাঁধা answers, and on the first call
      * the KEEP_AWAY days before it, so their recent answers count from the start.
      */
     public static function noteClassics(string $day): void

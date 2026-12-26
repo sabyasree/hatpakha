@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * D328 (owner: "সাপ্তাহিক পত্রিকা-কুইজ"): five questions on the week's pieces. On Saturday the AI drafts next week's
+ * D328 (owner: "সাপ্তাহিক পত্রিকার কুইজ"): five questions on the week's pieces. On Saturday the AI drafts next week's
  * quiz from what was published in the last seven days (each question names its piece; nothing about an ending or a
  * twist). D330 (owner, 2026-11-28: "for Magazine quiz, make it fully automatic. Don't ask me for approval. For games,
  * I don't want to spend time as admin"): a second, separate AI check reads each question beside its piece and keeps

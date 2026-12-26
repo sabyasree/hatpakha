@@ -1,4 +1,4 @@
-/* D494: শব্দ-খোঁজ (Word Search): the day's listed words hide in a grid of Bengali অক্ষর, each in one straight line.
+/* D494: শব্দ খোঁজো (Word Search): the day's listed words hide in a grid of Bengali অক্ষর, each in one straight line.
    Drag from a word's first অক্ষর to its last (either way round), or tap the two ends.
    The server gives the words (database/arcade/shobdo-khoj.php: checked lists only); the grid is laid out here from the
    day's seed (or the stage's), so it is the same for everyone, and it is PROVED before it is shown: every listed word

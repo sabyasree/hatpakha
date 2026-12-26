@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: রং না নাম (Colour or Name): the word says one colour, the ink is another; answer the ink. An endless run on a
+ * D494: রং না নাম? (Colour or Name): the word says one colour, the ink is another; answer the ink. An endless run on a
  * bank of seconds, with a published curve. The game itself: resources/js/arcade/games/rong-na-naam.js.
  */
 return [

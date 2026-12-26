@@ -233,7 +233,7 @@ class ArcadeReflexTest extends TestCase
 
     public function test_the_other_play_test_fixes_stay(): void
     {
-        // আম কুড়োও: "ঝুড়ি ভরল!" only for a full basket (60 points), never at 1
+        // আম ধরো: "ঝুড়ি ভরল!" only for a full basket (60 points), never at 1
         $this->assertMatchesRegularExpression('/score >= 60 \? t\(\'ঝুড়ি ভরল!\'/u', $this->js('aam-kuro'));
         $this->assertStringContainsString('short:', $this->js('aam-kuro'));
         // ঢাকের তাল: a count of four and eight rehearsal beats that cost nothing

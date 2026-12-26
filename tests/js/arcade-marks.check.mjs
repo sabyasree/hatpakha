@@ -18,14 +18,14 @@ const run = (items) => {
 };
 const today = words.today, before = words.before, ms = (d) => Date.parse(d + 'T10:00:00+05:30');
 const out = {
-    // a first visit to শব্দ-খেলা after the opening: the page wrote its store, nothing was played
+    // a first visit to অক্ষর সাজাও after the opening: the page wrote its store, nothing was played
     newcomer: run({ 'hp-khela': { day: { date: today, i: 0, results: [], hinted: false, start: ms(today), end: null } } }),
     nothing: run({}),
     // first played after the opening: a player, not a returning one
     newPlayer: run({ 'hp-khela': { day: { date: today, i: 2, results: ['g', 'g'], start: ms(today), end: null } } }),
     // played only ধাঁধা before the opening (a streak whose last day is older)
     riddleOnly: run({ 'hp-dhadha': { day: { date: before, i: 1, results: ['g'], start: ms(before), end: ms(before) }, streak: { n: 3, last: before, best: 3 } } }),
-    // played only বানান-যাচাই before the opening (a choice game: no date in the store when the day was the id's)
+    // played only বানান যাচাই before the opening (a choice game: no date in the store when the day was the id's)
     choiceOnly: run({ 'hp-c-banan': { day: { id: before, i: 4, results: ['g', 'r', 'g', 'g'], picked: [], start: ms(before), end: ms(before), sent: false } } }),
     // an older store whose day was already replaced by today's, but the mark from an earlier page is kept
     remembered: run({ 'hp.arc.before': '1', 'hp-jobdo': { date: today, fill: {}, hints: 0, start: ms(today), end: null } }),

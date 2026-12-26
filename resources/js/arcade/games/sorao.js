@@ -1,4 +1,4 @@
-/* D494: সরাও (Slide): a picture cut into tiles with one gap; slide the tiles until the picture stands whole.
+/* D494: ছবি সাজাও (Slide): a picture cut into tiles with one gap; slide the tiles until the picture stands whole.
    Reworked after the play-test: the tiles carry a picture (and a small number), there is a free step back and a
    "show a move", some boards have a stone that never moves, and no board is a slog: the hard level is a 4×4 board a
    known number of slides from home, not a bigger board.

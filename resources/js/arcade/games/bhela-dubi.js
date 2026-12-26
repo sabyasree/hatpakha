@@ -260,6 +260,7 @@ hpArcade.mount('bhela-dubi', {
 @keyframes bd-sink { to { transform: scale(.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bd button.is-sink::after { display: none; } }
 @media (max-width: 359px) { .bd { gap: 3px; margin-inline: -.9rem; padding: 4px; } }
+@media (max-width: 380px) and (max-height: 760px) { .bd-match { margin: -.5rem 0 .05rem; font-size: .8rem; line-height: 1.15; } .bd { gap: 3px; padding: 4px; } }
 `,
             play(v) {
                 const { el } = v, d = ctx.digits, G = bhelaDubiRules(), LV = BHELA_LV[ctx.level] || BHELA_LV.sohoj;

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: ছবি–শব্দ (Picture and Word), a children's game (ages 4 to 8): no board, no ads, no clock, nothing to lose.
+ * D494: ছবি আর শব্দ (Picture and Word), a children's game (ages 4 to 8): no board, no ads, no clock, nothing to lose.
  * The words are the site's own (database/content/arcade/kids-pictures.php); the drawings are in the game file,
  * resources/js/arcade/games/chhobi-shobdo.js.
  */

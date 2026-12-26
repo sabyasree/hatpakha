@@ -5,7 +5,7 @@
     use App\Support\Url;
     $today = now('Asia/Kolkata')->toDateString();
     $ends = $quiz ? \Illuminate\Support\Carbon::parse($quiz['week'])->addDays(6) : null;
-    $payload = $quiz ? ['mode' => 'quiz', 'game' => 'quiz', 'key' => 'quiz', 'id' => $quiz['week'], 'date' => $today, 'no' => null, 'title' => 'হাতপাখা পত্রিকা-কুইজ, '.Bn::date(\Illuminate\Support\Carbon::parse($quiz['week'])).'-এর সপ্তাহ',
+    $payload = $quiz ? ['mode' => 'quiz', 'game' => 'quiz', 'key' => 'quiz', 'id' => $quiz['week'], 'date' => $today, 'no' => null, 'title' => 'হাতপাখা পত্রিকার কুইজ, '.Bn::date(\Illuminate\Support\Carbon::parse($quiz['week'])).'-এর সপ্তাহ',
         'url' => Url::to('/khela/quiz'), 'points' => (int) round(100 / max(1, count($quiz['questions']))), 'whole' => 100, 'label' => 'প্রশ্ন', 'report' => false, 'showPrompt' => true, 'again' => 'লেখাগুলো পড়ে দেখুন, পরের রবিবার আবার',
         'items' => array_map(fn ($q) => ['p' => $q['q'], 'a' => base64_encode($q['options'][$q['answer']]), 'o' => $q['options'], 'n' => $q['why'] ?? '',
             'l' => isset($posts[$q['post_id']]) ? ['u' => $posts[$q['post_id']]->url(), 't' => $posts[$q['post_id']]->title] : null], $quiz['questions'])] : null;
@@ -15,7 +15,7 @@
     <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @if ($quiz) data-choice @endif @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth>
         @include('partials.game-nav', ['on' => 'quiz'])
         <p class="font-hand text-xl text-red">প্রতি রবিবার (ভারতের সময়) পাঁচটা প্রশ্ন</p>
-        <h1 class="font-display text-4xl font-extrabold leading-tight">পত্রিকা-কুইজ</h1>
+        <h1 class="font-display text-4xl font-extrabold leading-tight">পত্রিকার কুইজ</h1>
         @if ($quiz)
             <p class="mt-2 text-ink2">এ সপ্তাহে হাতপাখায় যা বেরিয়েছে, তা থেকে পাঁচটা প্রশ্ন। পড়ে থাকলে সহজ; না পড়লে প্রতিটি উত্তরের পরে লেখাটার লিঙ্ক থাকবে। সব ঠিক হলে ১০০ পয়েন্ট। চলবে {{ Bn::date($ends) }} পর্যন্ত।</p>
             @if ($played)<p class="mt-2 rounded-2xl bg-sky-tint p-3 font-bold text-sky-night">এ সপ্তাহের কুইজের পয়েন্ট আপনার খাতায় আগেই উঠেছে। আবার খেলতে পারেন, পয়েন্ট আর বাড়বে না।</p>@endif
@@ -27,7 +27,7 @@
             </details>
             @include('partials.choice-board', ['count' => count($quiz['questions'])])
             <script type="application/json" data-c-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-            @include('partials.game-kept', ['key' => 'quiz', 'store' => 'hp-c-quiz', 'id' => $quiz['week'], 'attr' => 'data-choice', 'hide' => '[data-c-dots],[data-c-board]', 'name' => 'পত্রিকা-কুইজ', 'slug' => 'quiz', 'week' => true, 'shareUrl' => Url::to('/khela/quiz'),
+            @include('partials.game-kept', ['key' => 'quiz', 'store' => 'hp-c-quiz', 'id' => $quiz['week'], 'attr' => 'data-choice', 'hide' => '[data-c-dots],[data-c-board]', 'name' => 'পত্রিকার কুইজ', 'slug' => 'quiz', 'week' => true, 'shareUrl' => Url::to('/khela/quiz'),
                 'days' => array_map(fn ($i) => \Illuminate\Support\Carbon::parse($quiz['week'])->addDays($i)->toDateString(), range(0, 6))])
         @else
             <div class="mt-5 rounded-3xl border-2 border-navy bg-peach-light p-5 shadow-[4px_4px_0_#13212C]">

@@ -1,4 +1,4 @@
-/* D494: সাপের খাবার (Snake Supper). The snake eats and grows; the wall and its own body end the run. Endless.
+/* D494: সাপের খিদে (Snake Supper). The snake eats and grows; the wall and its own body end the run. Endless.
    One canvas, shapes only, logo palette only. The curve is fixed and the same for everyone (said on the page): each
    bite makes the snake a little faster (6.5 → 11 squares a second); a sweet worth 5 that does not wait from 12 s,
    stone blocks from 60 s (more at 90 s and 150 s, each blinks before it turns solid), a hopping frog worth 3 from 120 s.

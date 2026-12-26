@@ -1,4 +1,4 @@
-/* D494: ছন্দ মেলাও (Find the Rhyme). A word is shown; tap the word that rhymes with it. As the run goes on the
+/* D494: অন্ত্যমিল (Find the Rhyme). A word is shown; tap the word that rhymes with it. As the run goes on the
    question changes shape: four tiles, then "pick both", then "which one does not rhyme?", then a fuse and words
    that sound close. Endless: three mistakes end the run. Rhymes are by sound; the groups are the day's part of the
    checked list (database/arcade/chhondo-melao.php), where every word belongs to one sound only. */

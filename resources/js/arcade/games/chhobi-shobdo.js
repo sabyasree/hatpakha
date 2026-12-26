@@ -1,4 +1,4 @@
-/* D494: ছবি–শব্দ (Picture and Word), for ages 4 to 8. A drawn picture and a few Bengali words: tap the picture's word.
+/* D494: ছবি আর শব্দ (Picture and Word), for ages 4 to 8. A drawn picture and a few Bengali words: tap the picture's word.
    The round grows from two words to four (the later ones begin with the same letter where they can), and ends the
    other way round: one word, four pictures. No clock, nothing to lose. Every word is one the site already teaches
    (database/content/arcade/kids-pictures.php); the drawings are our own, in the logo's colours. */

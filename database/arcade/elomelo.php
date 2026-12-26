@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: এলোমেলো (Jumble Rush), an endless word game: the অক্ষর of a real word lie mixed up; put them in order before
+ * D494: শব্দের দৌড় (Jumble Rush), an endless word game: the অক্ষর of a real word lie mixed up; put them in order before
  * the clock runs out. Words: database/content/arcade/words-bn.php only (checked lists). The browser gets a day's
  * slice of 150 words a level, never the whole list; the slice moves on every day, so the list goes round before a
  * word comes back. The game itself: resources/js/arcade/games/elomelo.js.

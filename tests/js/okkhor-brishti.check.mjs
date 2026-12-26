@@ -1,4 +1,4 @@
-// অক্ষর বৃষ্টি (resources/js/arcade/games/okkhor-brishti.js), D499. Run: node tests/js/okkhor-brishti.check.mjs → "ok".
+// অক্ষরবৃষ্টি (resources/js/arcade/games/okkhor-brishti.js), D499. Run: node tests/js/okkhor-brishti.check.mjs → "ok".
 // The promise: the called letter never falls alone, so a player who does not read cannot score. Three blind players
 // (tap the newest drop; tap the newest after waiting; tap any drop) play 30 seconds at every level with many seeds and
 // several reaction times: none of them reaches the level's first star, in any run. A player who reads the letters

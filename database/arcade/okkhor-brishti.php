@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: অক্ষর বৃষ্টি (Letter Rain), an endless reflex game with the Bengali alphabet. Only real letters fall: the
+ * D494: অক্ষরবৃষ্টি (Letter Rain), an endless reflex game with the Bengali alphabet. Only real letters fall: the
  * alphabet, a consonant with a vowel sign, and standard conjuncts (the lists are in the game file). Three levels;
  * in each the run gets harder on a fixed curve, the same for everyone, and never stops getting harder.
  * The game itself: resources/js/arcade/games/okkhor-brishti.js (its LEVELS table holds the numbers said below).

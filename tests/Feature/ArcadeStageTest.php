@@ -98,7 +98,7 @@ class ArcadeStageTest extends TestCase
         $hidden = $this->player('লুকোনো নাম', ['board_hidden' => true]);
         $blocked = $this->player('বাদ পড়া', ['game_blocked_at' => now()]);
         $spam = $this->player('স্প্যাম নাম', ['spam_reason' => 'bot']);
-        // the older শব্দ-খেলা, from game_scores: today's players are on it from the first day
+        // the older অক্ষর সাজাও, from game_scores: today's players are on it from the first day
         $this->league($a, '2026-12-07', 90, 'word');
         $this->league($b, '2026-12-07', 100, 'word');
         $this->league($hidden, '2026-12-07', 100, 'word', 10);
@@ -260,7 +260,7 @@ class ArcadeStageTest extends TestCase
         $this->arcade($a, 'aam-kuro', '2026-12-01', 120);   // last week
         $this->arcade($b, 'aam-kuro', '2026-12-01', 80);
         $token = ArcadeStage::gameToken('aam-kuro', '2026-11-29', $a->id);
-        $this->get('/khela/bijoyi/'.$token.'/')->assertOk()->assertSee('অমল')->assertSee('“আম কুড়োও” খেলায় সপ্তাহের সেরা')->assertSee('২৯ নভেম্বর–৫ ডিসেম্বরের সপ্তাহে')->assertSee('<meta name="robots" content="noindex', false);
+        $this->get('/khela/bijoyi/'.$token.'/')->assertOk()->assertSee('অমল')->assertSee('“আম ধরো” খেলায় সপ্তাহের সেরা')->assertSee('২৯ নভেম্বর–৫ ডিসেম্বরের সপ্তাহে')->assertSee('<meta name="robots" content="noindex', false);
         // only the real first of a finished week
         $this->get('/khela/bijoyi/'.ArcadeStage::gameToken('aam-kuro', '2026-11-29', $b->id).'/')->assertNotFound();
         $this->get('/khela/bijoyi/'.ArcadeStage::gameToken('aam-kuro', '2026-12-06', $a->id).'/')->assertNotFound();

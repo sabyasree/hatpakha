@@ -40,7 +40,7 @@
             @php
                 $hpQuiz = \App\Support\WeeklyQuiz::live();
             @endphp
-            <a href="{{ Url::to($hpQuiz ? '/khela/quiz' : '/khela/dhadha') }}" class="flex min-h-11 w-fit items-center text-center font-bold text-sky-night underline" data-share-last>{{ $hpQuiz ? __('এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন: পত্রিকা-কুইজ →') : __('পড়া শেষ? আজকের ধাঁধাটা একবার দেখবেন? →') }}</a>
+            <a href="{{ Url::to($hpQuiz ? '/khela/quiz' : '/khela/dhadha') }}" class="flex min-h-11 w-fit items-center text-center font-bold text-sky-night underline" data-share-last>{{ $hpQuiz ? __('এ সপ্তাহের লেখা থেকে পাঁচটা প্রশ্ন: পত্রিকার কুইজ →') : __('পড়া শেষ? আজকের ধাঁধাটা একবার দেখবেন? →') }}</a>
         @endunless
     </div>
 </div>

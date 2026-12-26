@@ -1,4 +1,4 @@
-{{-- D328: সাপ্তাহিক লড়াই. Ten questions a week (spelling, এক শব্দে প্রকাশ, proverbs). Without a code: play, then get a
+{{-- D328: সাপ্তাহিক লড়াই. Ten questions a week (spelling, এক কথায় প্রকাশ, proverbs). Without a code: play, then get a
      link to send. With a friend's code: play the same ten and see everyone on that link. No account needed; not part
      of the daily points. Runs in the browser (public/js/hp-choice.js). --}}
 @php
@@ -49,7 +49,7 @@
         @else
             <p class="font-hand text-2xl text-red">বন্ধুদের সঙ্গে</p>
             <h1 class="font-display text-4xl font-extrabold leading-tight">সাপ্তাহিক লড়াই</h1>
-            <p class="mt-2 text-lg">দশটা প্রশ্ন: বানান, এক শব্দে প্রকাশ আর প্রবাদ। খেলা শেষে একটা লিঙ্ক পাবেন; বন্ধু, পরিবার বা অফিসের গ্রুপে পাঠান। ওঁরা একই দশটা প্রশ্ন খেলবেন, সবার পয়েন্ট এক জায়গায় দেখা যাবে।</p>
+            <p class="mt-2 text-lg">দশটা প্রশ্ন: বানান, এক কথায় প্রকাশ আর প্রবাদ। খেলা শেষে একটা লিঙ্ক পাবেন; বন্ধু, পরিবার বা অফিসের গ্রুপে পাঠান। ওঁরা একই দশটা প্রশ্ন খেলবেন, সবার পয়েন্ট এক জায়গায় দেখা যাবে।</p>
         @endif
         @unless ($invited)
             <p class="mt-2 text-ink2">প্রশ্ন বদলায় প্রতি রবিবার (ভারতের সময়)। এ সপ্তাহের লড়াই চলবে {{ Bn::date($ends) }} পর্যন্ত। অ্যাকাউন্ট লাগে না। এই লড়াইয়ের পয়েন্ট রোজকার হিসেবে যোগ হয় না।</p>

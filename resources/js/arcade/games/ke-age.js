@@ -1,4 +1,4 @@
-/* D494: কে আগে (Who's First): a counting duel whose rule changes from game to game, so the winning trick has to be
+/* D494: কে আগে? (Who's First): a counting duel whose rule changes from game to game, so the winning trick has to be
    found afresh each time. The count starts at nought; in turn each player adds one of the numbers on the keys.
    A game draws one rule card: which numbers may be added (1-2-3, 1-2, 1-3-4, 2-3 …), whether the one who reaches
    the target wins or LOSES, whether the other side's number is barred for the next move, or two rows at once

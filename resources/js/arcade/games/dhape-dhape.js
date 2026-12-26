@@ -1,4 +1,4 @@
-/* D494: ধাপে ধাপে (Number Path): one unbroken path from 1 to the last number, through every cell once, meeting
+/* D494: সংখ্যার পথ (Number Path): one unbroken path from 1 to the last number, through every cell once, meeting
    the numbers in order. The grid comes from the server (database/arcade/dhape-dhape.php), kept only when a search
    over all paths finds exactly one. The path itself is never sent: it is right when every cell is walked, the
    numbers came in order and the last number is the last cell.

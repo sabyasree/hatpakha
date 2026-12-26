@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
- * D494: the second shelf of Bengali word games in the খেলাঘর: যুক্তাক্ষর গড়ো, শব্দ-শিকল, বিপরীত জোড়, ছন্দ মেলাও,
- * বাক্য সাজাও, এক অক্ষর বদল, বানান-গোয়েন্দা. Their pages answer, their detail files are complete, and what the server
+ * D494: the second shelf of Bengali word games in the খেলাঘর: যুক্তাক্ষর গড়ো, শব্দশিকল, বিপরীত শব্দ, অন্ত্যমিল,
+ * প্রবাদ সাজাও, এক অক্ষর বদল, বানান গোয়েন্দা. Their pages answer, their detail files are complete, and what the server
  * sends a browser is made only of the checked lists (database/content/arcade), with every puzzle proved.
  */
 class ArcadeWordBTest extends TestCase
@@ -74,7 +74,7 @@ class ArcadeWordBTest extends TestCase
     {
         foreach (self::SLUGS as $slug) {
             $d = $this->detail($slug);
-            // D500: শব্দ-শিকল is held back: its file says why and has no 'ready'
+            // D500: শব্দশিকল is held back: its file says why and has no 'ready'
             foreach ([$slug === 'shobdo-shikol' ? 'held' : 'ready', 'fun', 'since', 'how', 'qa', 'score', 'pool', 'pool_kind', 'data'] as $key) {
                 $this->assertArrayHasKey($key, $d, $slug.': '.$key);
             }
@@ -100,7 +100,7 @@ class ArcadeWordBTest extends TestCase
         // the pools are what the lists really hold
         $this->assertSame(array_sum(array_map(fn ($r) => count($r[2]), $this->content('juktakkhor-bn'))), $this->detail('juktakkhor-goro')['pool'](''));
         $this->assertSame(array_sum(array_map('count', $this->content('antonyms-bn'))), $this->detail('biporit-jor')['pool'](''));
-        // D500: বাক্য সাজাও plays the checked sayings of প্রবাদ পূরণ (three words or more, the loose ones left out)
+        // D500: প্রবাদ সাজাও plays the checked sayings of প্রবাদ পূরণ (three words or more, the loose ones left out)
         $bs = $this->detail('bakyo-sajao');
         $this->assertArrayNotHasKey('held', $this->detail('bakyo-sajao'));
         $this->assertSame(array_sum(array_map('count', $bs['sayings']())), $bs['pool'](''));
@@ -234,7 +234,7 @@ class ArcadeWordBTest extends TestCase
         }
         $this->assertSame(count($words), count(array_unique($words)));
 
-        // D500: the lines of বাক্য সাজাও are sayings with one known order: every row is a row of the checked proverb list,
+        // D500: the lines of প্রবাদ সাজাও are sayings with one known order: every row is a row of the checked proverb list,
         // with its own meaning, sorted by length; nothing loose, nothing with a comma or a dash on a tile
         $checked = [];
         foreach (require database_path('content/proverbs.php') as [$saying, , $meaning]) {
@@ -284,7 +284,7 @@ class ArcadeWordBTest extends TestCase
     /** D496: a correct Bengali word order is never marked wrong. */
     public function test_a_sentence_is_right_in_every_order_its_parts_allow(): void
     {
-        // D500: no game plays the free sentences now (বাক্য সাজাও asks for sayings); the class is kept and still tested
+        // D500: no game plays the free sentences now (প্রবাদ সাজাও asks for sayings); the class is kept and still tested
         $o = \App\Arcade\SentenceOrder::class;
         $partsOf = fn (array $words): ?string => ($c = $o::chunks($words)) ? $o::pack($c) : null;
         $parts = $o::chunks(['আমি', 'রোজ', 'স্কুলে', 'যাই']);

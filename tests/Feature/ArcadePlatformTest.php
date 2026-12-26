@@ -392,7 +392,7 @@ class ArcadePlatformTest extends TestCase
         // a guest's request is kept like any report (the same rule as the older control), with the game's name in front
         $this->postJson('/khela/arcade/report/', ['slug' => 'pakha-shobdo', 'word' => 'কবর', 'reason' => 'add'])->assertOk()->assertJson(['ok' => true]);
         $row = DB::table('word_reports')->first();
-        $this->assertSame([WordReports::ARCADE, 'পাখা-শব্দ: কবর', 'add', 'new', null, null], [$row->game, $row->word, $row->reason, $row->status, $row->note, $row->user_id]);
+        $this->assertSame([WordReports::ARCADE, 'শব্দপাখা: কবর', 'add', 'new', null, null], [$row->game, $row->word, $row->reason, $row->status, $row->note, $row->user_id]);
         // the same word from the same sender is one row
         $this->postJson('/khela/arcade/report/', ['slug' => 'pakha-shobdo', 'word' => 'কবর', 'reason' => 'add'])->assertOk();
         $this->assertSame(1, DB::table('word_reports')->count());
@@ -428,7 +428,7 @@ class ArcadePlatformTest extends TestCase
 
         $this->postJson('/khela/arcade/report/', ['slug' => 'pakha-shobdo', 'word' => ' <b>কলম</b> ', 'reason' => 'spelling', 'note' => 'বানানটা দেখুন'])->assertOk()->assertJson(['ok' => true]);
         $row = DB::table('word_reports')->first();
-        $this->assertSame([WordReports::ARCADE, 'পাখা-শব্দ: কলম', 'spelling', 'new'], [$row->game, $row->word, $row->reason, $row->status]);
+        $this->assertSame([WordReports::ARCADE, 'শব্দপাখা: কলম', 'spelling', 'new'], [$row->game, $row->word, $row->reason, $row->status]);
         $this->postJson('/khela/arcade/report/', ['slug' => 'lokkho-songkhya', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);
         $this->postJson('/khela/arcade/report/', ['slug' => 'shobdo-shikol', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);   // held back: no page
         $this->postJson('/khela/arcade/report/', ['slug' => 'shobdo', 'word' => 'x', 'reason' => 'spelling'])->assertStatus(422);    // the older games keep their own
@@ -457,13 +457,13 @@ class ArcadePlatformTest extends TestCase
         }
         Cache::flush();
         $low = ArcadeDeal::low();
-        // twenty words are left, and পাখা-শব্দ takes two a day ('per_day' => 2 in its file): ten days, not twenty
+        // twenty words are left, and শব্দপাখা takes two a day ('per_day' => 2 in its file): ten days, not twenty
         $this->assertSame(2, $g['per_day']);
-        $this->assertSame([['slug' => 'pakha-shobdo', 'name' => 'পাখা-শব্দ', 'level' => 'sohoj', 'days' => 10]], $low);
+        $this->assertSame([['slug' => 'pakha-shobdo', 'name' => 'শব্দপাখা', 'level' => 'sohoj', 'days' => 10]], $low);
         $item = DeskInbox::items()->firstWhere('key', 'arcade_lists');
         $this->assertNotNull($item);
         $this->assertStringContainsString('খেলাঘর: তালিকা ফুরিয়ে আসছে', $item['title']);
-        $this->assertStringContainsString('পাখা-শব্দ (সহজ): ১০ দিন', $item['sub']);
+        $this->assertStringContainsString('শব্দপাখা (সহজ): ১০ দিন', $item['sub']);
         $en = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
         foreach (['খেলাঘর: তালিকা ফুরিয়ে আসছে', '৬০ দিনের কম বাকি; নতুন শব্দ বা ধাঁধা যোগ করতে বলুন', 'খেলার ডেস্ক', 'খেলাঘরের সাপ্তাহিক ফলের চিঠি', 'খেলাঘরের খেলা: নিজে দেখে নিন'] as $key) {
             $this->assertArrayHasKey($key, $en, $key);

@@ -1,4 +1,4 @@
-/* D494: বিপরীত জোড় (Opposites). A board of shuffled words: tap a word, then its opposite; the pair lifts off. Clear the
+/* D494: বিপরীত শব্দ (Opposites). A board of shuffled words: tap a word, then its opposite; the pair lifts off. Clear the
    board for a new one. Endless, against the clock: 60 seconds, 4 back for a cleared board, 3 lost on a wrong pair.
    The boards climb from three everyday pairs to six literary ones (said on the page). The pairs are the day's part
    of the checked list (database/arcade/biporit-jor.php); a pair does not return until the day's part is used up. */

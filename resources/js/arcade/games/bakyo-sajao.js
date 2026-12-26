@@ -1,4 +1,4 @@
-/* D494: বাক্য সাজাও (Sentence Order). The words of a line lie shuffled; tap them in order to build it. The line checks
+/* D494: প্রবাদ সাজাও (Sentence Order). The words of a line lie shuffled; tap them in order to build it. The line checks
    itself when it is full: right → points (double on the first try); wrong → the words in the right place stay, the
    rest go back, three seconds are lost. Endless, against the clock.
 

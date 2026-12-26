@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: মিল খোঁজো (Spot the Difference). Both pictures are drawn in the browser from parts; nothing is downloaded.
+ * D494: অমিল খোঁজো (Spot the Difference). Both pictures are drawn in the browser from parts; nothing is downloaded.
  * Reworked after the play-test: four scene families, parts half as large again, a tap counts within a thumb's width
  * of a difference, a tap on empty ground costs nothing, and the hard level has more changes and less time rather
  * than smaller changes. The game itself: resources/js/arcade/games/mil-khojo.js.

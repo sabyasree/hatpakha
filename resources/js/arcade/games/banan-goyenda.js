@@ -1,6 +1,6 @@
-/* D494: বানান-গোয়েন্দা (Spelling Detective). Three cases a day: a line of words, exactly one of them misspelt; tap it.
+/* D494: বানান গোয়েন্দা (Spelling Detective). Three cases a day: a line of words, exactly one of them misspelt; tap it.
    Found at the first tap: the case's full points; at the second: half; two wrong taps: the answer is shown, no points.
-   After every case the right spelling and its reason are shown (from the checked বানান-যাচাই lists). The day's lines
+   After every case the right spelling and its reason are shown (from the checked বানান যাচাই lists). The day's lines
    are dealt on the server through the ledger (database/arcade/banan-goyenda.php): the same for everyone. "পথ": sixty
    numbered stages of three cases, with stars. A day's first result is the one that counts; again is practice. */
 

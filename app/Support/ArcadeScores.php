@@ -435,9 +435,9 @@ final class ArcadeScores
      */
     public static function yours(?User $user): array
     {
-        $games = ['word' => ['শব্দ-খেলা', Url::to('/khela')], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha')], 'cross' => ['শব্দজব্দ', Url::to('/khela/shobdojobdo')],
-            'probad' => ['প্রবাদ পূরণ', Url::to('/khela/probad')], 'banan' => ['বানান-যাচাই', Url::to('/khela/banan')], 'ekshobde' => ['এক শব্দে প্রকাশ', Url::to('/khela/ek-shobde')],
-            'jal' => ['অক্ষরজাল', Url::to('/khela/akshorjal')], 'quiz' => ['পত্রিকা-কুইজ', Url::to('/khela/quiz')]];
+        $games = ['word' => ['অক্ষর সাজাও', Url::to('/khela')], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha')], 'cross' => ['শব্দজব্দ', Url::to('/khela/shobdojobdo')],
+            'probad' => ['প্রবাদ পূরণ', Url::to('/khela/probad')], 'banan' => ['বানান যাচাই', Url::to('/khela/banan')], 'ekshobde' => ['এক কথায় প্রকাশ', Url::to('/khela/ek-shobde')],
+            'jal' => ['অক্ষরজাল', Url::to('/khela/akshorjal')], 'quiz' => ['পত্রিকার কুইজ', Url::to('/khela/quiz')]];
         if (! \App\Support\WordChoice::open()) {
             unset($games['banan'], $games['ekshobde'], $games['jal']);
         }

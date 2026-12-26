@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-/** D174 (owner): শব্দ-খেলা, the daily word jumble. */
+/** D174 (owner): অক্ষর সাজাও, the daily word jumble. */
 class WordGameTest extends TestCase
 {
     use RefreshDatabase;
@@ -97,7 +97,7 @@ class WordGameTest extends TestCase
     public function test_the_page_shows_the_game_without_printing_the_answers_and_is_linked(): void
     {
         $game = WordGame::day();
-        $page = $this->get('/khela/')->assertOk()->assertSee('শব্দ-খেলা')->assertSee('js/hp-khela.js', false)->assertSee($game['words'][0]['clue']);
+        $page = $this->get('/khela/')->assertOk()->assertSee('অক্ষর সাজাও')->assertSee('js/hp-khela.js', false)->assertSee($game['words'][0]['clue']);
         $json = $page->getContent();
         $this->assertStringNotContainsString('"'.$game['words'][0]['answer'].'"', $json, 'The answer is not in plain sight');
         $this->get('/')->assertSee('আজকের খেলা')->assertSee('/khela/aaj/', false);   // D330: the games' own page

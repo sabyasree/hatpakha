@@ -203,6 +203,7 @@
 .hp-arc-toolrow .hp-arc-tool svg { flex: none; }
 .hp-arc-toolrow .hp-arc-tool small { font-size: .72rem; font-weight: 700; color: var(--color-ink2); }
 .hp-arc-toolrow .hp-arc-tool[hidden] { display: none; }
+@media (max-width: 359px) { .hp-arc-toolrow { grid-auto-columns: minmax(min-content, 1fr); gap: .25rem; } .hp-arc-toolrow .hp-arc-tool { gap: .2rem; padding-inline: .15rem; font-size: .82rem; } .hp-arc-toolrow[data-n="4"] .hp-arc-tool { font-size: .76rem; } }
 @media (max-width: 420px) { .hp-arc-toolrow[data-n="4"] .hp-arc-tool, .hp-arc-toolrow .hp-arc-tool:has(small:not([hidden])) { flex-direction: column; gap: 0; padding-block: .2rem; font-size: .8rem; } .hp-arc-toolrow[data-n="4"] .hp-arc-tool svg { width: 17px; height: 17px; } }
 .hp-arc-path-h { margin-bottom: .6rem; text-align: center; font-weight: 800; }
 .hp-arc-path-m { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: .45rem; }

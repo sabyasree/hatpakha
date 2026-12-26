@@ -1,4 +1,4 @@
-/* D494: অক্ষর বৃষ্টি (Letter Rain). Letters fall like rain; a letter is called at the top: tap that one before it
+/* D494: অক্ষরবৃষ্টি (Letter Rain). Letters fall like rain; a letter is called at the top: tap that one before it
    reaches the ground. Three slips end the run (a wrong tap, or a called letter landing). Endless, three levels.
    Drawn with buttons (each drop is a real button with its letter as its name), logo palette only.
    Only real letters: the alphabet, a consonant with a vowel sign, and standard conjuncts.

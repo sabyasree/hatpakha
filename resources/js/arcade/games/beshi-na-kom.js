@@ -1,4 +1,4 @@
-/* D494: বেশি না কম (More or Less): the first thing is shown with its figure; is the second one more or less?
+/* D494: বেশি না কম? (More or Less): the first thing is shown with its figure; is the second one more or less?
    An endless run with three lives over the day's slice of checked pairs (database/arcade/beshi-na-kom.php).
    It gets harder as it goes: far-apart figures (8 pairs), closer ones (to the 18th), then the closest by turns with
    a second question ("more than double, or less?"); a clock from the 11th answer, 12 seconds shrinking to 6.

@@ -101,8 +101,8 @@
         $live['babyNames'] ? ['heart', 'Bengali baby names', 'Boys\' and girls\' names A to Z, with Bengali spelling, meaning and origin.', '/bengali-baby-names', 'Browse names', null] : null,
         $live['english'] ? ['pen', 'Hatpakha in English', 'Poems, stories and essays written in English by Hatpakha\'s writers.', \App\Support\EnglishMenu::ENGLISH_HOME, 'Read in English', null] : null,
     ]));
-    $games = [['শব্দ-খেলা', '/khela'], ['ধাঁধা', '/khela/dhadha'], ['শব্দজব্দ', '/khela/shobdojobdo'], ['অক্ষরজাল', '/khela/akshorjal'],
-        ['প্রবাদ পূরণ', '/khela/probad'], ['বানান-যাচাই', '/khela/banan'], ['এক শব্দে প্রকাশ', '/khela/ek-shobde'], ['পত্রিকা-কুইজ', '/khela/quiz']];
+    $games = [['অক্ষর সাজাও', '/khela'], ['ধাঁধা', '/khela/dhadha'], ['শব্দজব্দ', '/khela/shobdojobdo'], ['অক্ষরজাল', '/khela/akshorjal'],
+        ['প্রবাদ পূরণ', '/khela/probad'], ['বানান যাচাই', '/khela/banan'], ['এক কথায় প্রকাশ', '/khela/ek-shobde'], ['পত্রিকার কুইজ', '/khela/quiz']];
     $tiles = [
         ['#writer', 'লিখি', 'বিনামূল্যে প্রকাশ, শংসাপত্র, পাঠক', 'bg-red text-white', 'pen'],
         ['#reader', 'পড়ি', '২০১২ থেকে সব লেখা', 'bg-navy text-white', 'issue'],

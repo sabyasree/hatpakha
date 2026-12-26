@@ -55,7 +55,7 @@ class WordReportResource extends Resource
             ->emptyStateDescription(__('খেলার শেষে খেলোয়াড়েরা শব্দ, সূত্র বা ধাঁধায় ভুল জানাতে পারেন। এআই সম্পাদক ঘণ্টায় একবার দেখে নিজে থেকে ঠিক করে বা সরিয়ে দেয়; এখানে তার হিসেব থাকে।'))
             ->columns([
                 TextColumn::make('word')->label(__('শব্দ'))->weight('bold')->searchable()
-                    ->description(fn (WordReport $record) => $record->game === WordReports::ARCADE ? __('খেলাঘরের খেলা: নিজে দেখে নিন') : ($record->game === 'riddle' ? __('ধাঁধা') : __('শব্দ-খেলা ও শব্দজব্দ'))),
+                    ->description(fn (WordReport $record) => $record->game === WordReports::ARCADE ? __('খেলাঘরের খেলা: নিজে দেখে নিন') : ($record->game === 'riddle' ? __('ধাঁধা') : __('অক্ষর সাজাও ও শব্দজব্দ'))),
                 TextColumn::make('reason')->label(__('কী ভুল'))->formatStateUsing(fn ($state) => __(WordReports::ARCADE_REASONS[$state] ?? $state))
                     ->description(fn (WordReport $record) => $record->note)->wrap(),
                 TextColumn::make('status')->label(__('কী হল'))->badge()

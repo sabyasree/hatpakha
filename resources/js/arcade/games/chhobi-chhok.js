@@ -1,4 +1,4 @@
-/* D494: ছবি-ছক (Picture Grid): the counts beside each row and above each column say how long the runs of filled
+/* D494: ছবির ছক (Picture Grid): the counts beside each row and above each column say how long the runs of filled
    cells are; fill the grid and a picture shows. The grids come from the server, where each was solved by line logic
    alone (one answer, no guessing): database/arcade/chhobi-chhok.php. Here: only the play.
    "ভরো" fills (a finger dragged fills a run), "কাটো" puts the player's own ✕ on a cell they know is empty.
@@ -144,7 +144,7 @@ const play = (stage, ctx, puzzle) => {
             score, won: true, quality: score / 100, stars: slips === 0 ? 3 : slips <= 2 ? 2 : 1, detail: { slips, n },
             title: name ? t('ফুটে উঠল: ' + name + '!', 'It is a ' + name.toLowerCase() + '!') : slips ? t('নকশা ফুটল!', 'The pattern is out!') : t('নিখুঁত নকশা!', 'A flawless pattern!'),
             text: slips ? t(digits(slips) + 'টা ভুল ঘর · একটাও ভুল না হলে তিন তারা', slips + ' wrong cells · none earns three stars') : t('একটাও ভুল ঘর নয়', 'Not one wrong cell'),
-            share: t(digits(n) + '×' + digits(n) + ' ছবি-ছক মেলালাম' + (slips ? '' : ', একটাও ভুল ছাড়া') + ' 🖼', 'Solved the ' + n + '×' + n + ' picture grid' + (slips ? '' : ' without a slip') + ' 🖼'),
+            share: t(digits(n) + '×' + digits(n) + ' ছবির ছক মেলালাম' + (slips ? '' : ', একটাও ভুল ছাড়া') + ' 🖼', 'Solved the ' + n + '×' + n + ' picture grid' + (slips ? '' : ' without a slip') + ' 🖼'),
         }), ctx.reduced ? 100 : 1100);
     }
 

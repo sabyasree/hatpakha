@@ -10,12 +10,12 @@
     // "← আজকের খেলা" beside it goes to the top of the same page, the player's own dailies
     // the third value keeps a chip as wide as it is once the Bengali font has come (measured, in em), so the row does not
     // slide sideways when the font arrives (a layout shift on a slow line)
-    $games = ['arcade' => ['খেলাঘর', Url::to('/khela/aaj').'#notun', 'min-w-[5.8em]'], 'word' => ['শব্দ-খেলা', Url::to('/khela'), 'min-w-[6.65em]'], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha'), 'min-w-[4.3em]'],
+    $games = ['arcade' => ['খেলাঘর', Url::to('/khela/aaj').'#notun', 'min-w-[5.8em]'], 'word' => ['অক্ষর সাজাও', Url::to('/khela'), 'min-w-[6.65em]'], 'riddle' => ['ধাঁধা', Url::to('/khela/dhadha'), 'min-w-[4.3em]'],
         'cross' => ['শব্দজব্দ', \App\Support\WordGame::crosswordUrl(auth()->check() ? 'medium' : 'easy'), 'min-w-[6.1em]'], 'probad' => ['প্রবাদ পূরণ', Url::to('/khela/probad'), 'min-w-[6.8em]']];
     if (\App\Support\WordChoice::open()) {
-        $games += ['banan' => ['বানান-যাচাই', Url::to('/khela/banan'), 'min-w-[7.65em]'], 'ekshobde' => ['এক শব্দে প্রকাশ', Url::to('/khela/ek-shobde'), 'min-w-[9.05em]'], 'jal' => ['অক্ষরজাল', Url::to('/khela/akshorjal'), 'min-w-[7.1em]']];
+        $games += ['banan' => ['বানান যাচাই', Url::to('/khela/banan'), 'min-w-[7.65em]'], 'ekshobde' => ['এক কথায় প্রকাশ', Url::to('/khela/ek-shobde'), 'min-w-[9.05em]'], 'jal' => ['অক্ষরজাল', Url::to('/khela/akshorjal'), 'min-w-[7.1em]']];
     }
-    $games['quiz'] = ['পত্রিকা-কুইজ', Url::to('/khela/quiz'), 'min-w-[8em]'];
+    $games['quiz'] = ['পত্রিকার কুইজ', Url::to('/khela/quiz'), 'min-w-[8em]'];
 @endphp
 @if (! in_array($on, ['hub', 'board', 'social'], true))
     {{-- D330 (UX panel): on a game's own page, one slim row, so the game starts above the fold --}}
@@ -26,7 +26,7 @@
         <a href="{{ $top['board'][1] }}" class="flex min-h-11 items-center whitespace-nowrap px-1 text-sky-night underline min-[400px]:px-2">সেরাদের তালিকা</a>
     </nav>
     @if ($on === 'word')
-        {{-- D499: /khela/ is শব্দ-খেলা, as it always was; the খেলাঘর (every game) lives at /khela/aaj/. Someone who lands
+        {{-- D499: /khela/ is অক্ষর সাজাও, as it always was; the খেলাঘর (every game) lives at /khela/aaj/. Someone who lands
              here looking for "the games" is told so in one line. --}}
         <a href="{{ $top['hub'][1] }}" class="mb-3 flex min-h-11 items-center justify-between gap-2 rounded-2xl border-2 border-navy bg-sky-light px-3 py-1 text-[15px] font-bold leading-tight" data-arc-door>
             <span><span class="me-1 inline-block -rotate-2 rounded-lg bg-red px-2 py-0.5 text-white">খেলাঘর</span> সব {{ \App\Support\Bn::num((string) count(\App\Support\Arcade::ready())) }}টি খেলা এক জায়গায়</span>

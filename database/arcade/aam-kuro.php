@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: আম কুড়োও (Mango Catch), an endless reflex game. No word list, no levels to choose: the run gets harder
+ * D494: আম ধরো (Mango Catch), an endless reflex game. No word list, no levels to choose: the run gets harder
  * on a fixed curve. The game itself: resources/js/arcade/games/aam-kuro.js.
  */
 return [

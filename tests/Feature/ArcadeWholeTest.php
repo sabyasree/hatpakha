@@ -115,14 +115,14 @@ class ArcadeWholeTest extends TestCase
         $this->assertStringNotContainsString('T[0] + k', $rain);
         $this->assertStringNotContainsString('h + T.slice(1)', $rain);
         $this->assertStringContainsString('stars: [150, 600, 1100]', $rain);
-        // শব্দ-ছক and পাখা-শব্দ stay open for বাড়তি শব্দ after the last list word; a note never sits on the count
+        // শব্দপথ and শব্দপাখা stay open for বাড়তি শব্দ after the last list word; a note never sits on the count
         foreach (['shobdo-chhok', 'pakha-shobdo'] as $slug) {
             $code = $js($slug);
             $this->assertStringContainsString('function allFound(again)', $code, $slug);
             $this->assertDoesNotMatchRegularExpression('~if \(!(rest|left)\) ctx\.later\(\(\) => end\(\)~', $code, $slug);
             $this->assertStringContainsString('> .hp-arc-toast:not(.is-low) { top:', $code, $slug);
         }
-        // বাক্য সাজাও: sayings with a second order in use are not played; three stars at 900
+        // প্রবাদ সাজাও: sayings with a second order in use are not played; three stars at 900
         $lists = '';
         foreach (range(0, 39) as $i) {   // forty days: every saying of every tier has been dealt
             $day = (Arcade::find('bakyo-sajao')['data'])(Carbon::parse('2026-12-28')->addDays($i)->toDateString(), '');

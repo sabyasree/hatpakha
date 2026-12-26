@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * D328, D330: the desk side of the new games, for a look when wanted; nothing waits here. (1) পত্রিকা-কুইজ: written,
+ * D328, D330: the desk side of the new games, for a look when wanted; nothing waits here. (1) পত্রিকার কুইজ: written,
  * checked and published by itself every Saturday; here it can be read, changed, withdrawn or written again. (2) পাড়ার
  * দল: every team; names are screened by themselves when a team is made, and a team can still be taken off the boards.
  */
@@ -29,7 +29,7 @@ class GameDesk extends Page
 
     protected static ?string $navigationLabel = 'খেলা: কুইজ ও দল';
 
-    protected static ?string $title = 'খেলা: পত্রিকা-কুইজ ও পাড়ার দল';
+    protected static ?string $title = 'খেলা: পত্রিকার কুইজ ও পাড়ার দল';
 
     protected static ?string $slug = 'game-desk';
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: পাখা-শব্দ (Fan Words). The game itself: resources/js/arcade/games/pakha-shobdo.js.
+ * D494: শব্দপাখা (Fan Words). The game itself: resources/js/arcade/games/pakha-shobdo.js.
  *
  * After the play-test (D496) the day's fan is built here, from database/content/arcade/accept-bn.php:
  *  - the words a player is ASKED to find are common dictionary words only (its 'target' list: nouns, adjectives; never

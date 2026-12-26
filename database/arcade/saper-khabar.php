@@ -1,7 +1,7 @@
 <?php
 
 /**
- * D494: সাপের খাবার (Snake Supper), an endless reflex game. No levels to choose: the run gets harder on a fixed
+ * D494: সাপের খিদে (Snake Supper), an endless reflex game. No levels to choose: the run gets harder on a fixed
  * curve, the same for everyone. The game itself: resources/js/arcade/games/saper-khabar.js.
  */
 return [
