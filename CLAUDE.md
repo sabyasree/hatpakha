@@ -57,6 +57,7 @@ php artisan hatpakha:move-host --dry                # launch: rewrite saved new.
 php artisan hatpakha:backup-db                     # database backup to storage/app/private/backups (runs before deploys + nightly)
 php artisan hatpakha:staging-scrub                 # staging only, after loading a production backup (D92)
 php artisan hatpakha:serials-load --dry            # ready-written serials in database/serials → daily desk serials (safe to re-run, D437)
+php artisan hatpakha:arcade-status                 # the খেলাঘর game by game: built, shown, play-test mark, levels, script size, days of content left (D497)
 php artisan hatpakha:studio list                   # marketing cards/reels waiting to be drawn (the "Marketing studio" GitHub job draws them, D182)
 php artisan test                          # must be green
 php artisan serve

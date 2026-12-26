@@ -60,7 +60,7 @@ class GamesAndBadgesTest extends TestCase
     {
         $this->get('/khela/dhadha/')->assertOk()->assertSee('ধাঁধা')->assertSee('js/hp-khela.js', false)->assertSee('কারা এগিয়ে');
         $c = WordGame::crossword();
-        $this->get('/khela/board/')->assertOk()->assertSee('লিডারবোর্ড')->assertSee('এখনও কেউ খেলেননি');
+        $this->get('/khela/board/')->assertOk()->assertSee('সেরাদের তালিকা')->assertSee('এখনও কেউ খেলেননি');
         // D243: the middle and hard crosswords need an account; a guest is shown what an account gives and the easy one
         $this->get('/khela/shobdojobdo/')->assertOk()->assertSee('শব্দজব্দ')->assertDontSee('js/hp-jobdo.js', false)->assertDontSee($c['words'][0]['clue'])
             ->assertSee('অ্যাকাউন্ট খুলুন')->assertSee('/khela/shobdojobdo/sohoj/', false);
@@ -94,7 +94,7 @@ class GamesAndBadgesTest extends TestCase
         $this->actingAs($b)->get('/khela/board/')->assertOk()->assertSee('Mita Sen')->assertDontSee('Rina Basu')->assertSee('নাম লুকোনো আছে');
         $this->post('/account/board/', ['on' => 1])->assertRedirect();
         $this->get('/khela/board/')->assertSee('Rina Basu');
-        $this->get('/account/settings/')->assertSee('লিডারবোর্ডে আমার নাম দেখান');
+        $this->get('/account/settings/')->assertSee('সেরাদের তালিকায় আমার নাম দেখান');
     }
 
     public function test_the_admin_is_never_on_a_board_or_in_the_hall(): void

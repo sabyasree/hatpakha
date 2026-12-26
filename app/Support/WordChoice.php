@@ -5,13 +5,13 @@ namespace App\Support;
 use Illuminate\Support\Carbon;
 
 /**
- * D328 (owner: "do বানান-যাচাই, এক শব্দে প্রকাশ…"): two daily games of five questions, four choices each, one try
+ * D328 (owner: "do বানান যাচাই, এক কথায় প্রকাশ…"): two daily games of five questions, four choices each, one try
  * each (20 points a right answer, so a day is 100 like every game). The same for everyone by the Kolkata date; no
  * question comes back before the whole list has been used (WordGame::rota).
  *
- *  - বানান-যাচাই (`banan`): four spellings of a word; the right one is the spelling both Bangla Academy and the
+ *  - বানান যাচাই (`banan`): four spellings of a word; the right one is the spelling both Bangla Academy and the
  *    Paschimbanga Bangla Akademi use (words the two disagree on are not in the list). database/content/spelling.php
- *  - এক শব্দে প্রকাশ (`ekshobde`): a phrase and four words; the classic বাক্য সংকোচন. database/content/one-word.php
+ *  - এক কথায় প্রকাশ (`ekshobde`): a phrase and four words; the classic বাক্য সংকোচন. database/content/one-word.php
  */
 final class WordChoice
 {
@@ -22,14 +22,14 @@ final class WordChoice
     /** The first day of both games (game no. 1). */
     public const START = '2026-11-27';
 
-    public const GAMES = ['banan' => ['বানান-যাচাই', 'spelling', 6151], 'ekshobde' => ['এক শব্দে প্রকাশ', 'one-word', 7177]];
+    public const GAMES = ['banan' => ['বানান যাচাই', 'spelling', 6151], 'ekshobde' => ['এক কথায় প্রকাশ', 'one-word', 7177]];
 
     /**
      * The list with readers' reports applied (D179): an entry taken out becomes null and is skipped, so the days that
      * follow do not shift. @return list<array|null>
      */
     /**
-     * D331 (owner's list: "longer বানান-যাচাই and এক শব্দে প্রকাশ lists"): from this Sunday the second files join the
+     * D331 (owner's list: "longer বানান যাচাই and এক কথায় প্রকাশ lists"): from this Sunday the second files join the
      * lists (a new round starts; nothing changes in the middle of a day).
      */
     public const LIST2_FROM = '2026-12-06';
@@ -67,7 +67,7 @@ final class WordChoice
     }
 
     /**
-     * UX review: random wrong choices made এক শব্দে প্রকাশ too easy (জলপ্রপাত beside প্রকাশক). They now come from the
+     * UX review: random wrong choices made এক কথায় প্রকাশ too easy (জলপ্রপাত beside প্রকাশক). They now come from the
      * same part of the list (people with people, sounds with sounds), of about the same length, and never one of the
      * pairs where both could fit. Call inside a seeded mt_srand. @return list<string> three wrong choices
      */

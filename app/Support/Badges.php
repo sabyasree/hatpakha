@@ -21,6 +21,8 @@ final class Badges
         'player' => ['শব্দ-শিকারি', 'খেলায় পয়েন্ট জমালে', 'পয়েন্ট জমিয়েছেন', [500, 5000, 25000]],
         // D201: tiers ask for harder levels, see crossTier()
         'cross' => ['শব্দজব্দ', 'শব্দজব্দ মেলালে (রুপো: মাঝারি বা কঠিন, সোনা: কঠিন)', 'টি ছক মিলিয়েছেন', [10, 25, 50]],
+        // D495: the খেলাঘর's collection: how many different games a player has tried (the older ones count too)
+        'collector' => ['সংগ্রাহক', 'খেলাঘরের নানা খেলা একবার করে খেলে দেখলে', 'টি খেলা খেলে দেখেছেন', [10, 25, 50]],
         'kolom' => ['পাঠকের কলম', 'পাঠকের কলমে লেখা বাছাই হলে', 'টি লেখা বাছাই হয়েছে', [1, 5, 15]],
         'writer' => ['লেখক', 'হাতপাখায় লেখা প্রকাশিত হলে', 'টি লেখা প্রকাশিত', [1, 10, 50]],
         'voice' => ['আলাপী', 'লেখায় মতামত দিলে', 'টি মতামত দিয়েছেন', [5, 25, 100]],
@@ -38,6 +40,7 @@ final class Badges
             'streak' => GameScores::streak($u)['best'],
             'player' => (int) DB::table('game_scores')->where('user_id', $u->id)->sum('points'),
             'cross' => self::crossTier($u)[1],
+            'collector' => count(ArcadeScores::tried($u)),
             'kolom' => DB::table('reader_entries')->join('reader_prompts', 'reader_prompts.id', '=', 'reader_entries.reader_prompt_id')
                 ->where('reader_entries.user_id', $u->id)->where('reader_entries.status', 'picked')->where('reader_prompts.status', 'published')->count(),
             'writer' => $authorIds->isEmpty() ? 0 : DB::table('author_post')->join('posts', 'posts.id', '=', 'author_post.post_id')
@@ -105,6 +108,8 @@ final class Badges
         'player' => '<rect x="2" y="5.5" width="17" height="17" rx="3.5" fill="{ink}"/><text x="10.5" y="18.6" font-family="\'Anek Bangla\',\'Noto Sans Bengali\',sans-serif" font-weight="800" font-size="12.5" text-anchor="middle" fill="{hub}">ক</text><path d="{star}" fill="{ink}" stroke="{hub}" stroke-width="1.2" stroke-linejoin="round" transform="translate(19 5.5)"/>',
         // a little crossword: an L of squares, one filled with a tick
         'cross' => '<rect x="2" y="2" width="9" height="9" rx="2" fill="{ink}"/><rect x="13" y="2" width="9" height="9" rx="2" fill="none" stroke="{ink}" stroke-width="2.4"/><rect x="2" y="13" width="9" height="9" rx="2" fill="none" stroke="{ink}" stroke-width="2.4"/><rect x="13" y="13" width="9" height="9" rx="2" fill="{ink}"/><path d="M4.4 6.6l1.8 1.8 3-3.4" fill="none" stroke="{hub}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+        // four game tiles, one of them starred: a collection filling in
+        'collector' => '<rect x="1.5" y="1.5" width="9.5" height="9.5" rx="2.4" fill="{ink}"/><rect x="13" y="1.5" width="9.5" height="9.5" rx="2.4" fill="none" stroke="{ink}" stroke-width="2.4"/><rect x="1.5" y="13" width="9.5" height="9.5" rx="2.4" fill="none" stroke="{ink}" stroke-width="2.4"/><rect x="13" y="13" width="9.5" height="9.5" rx="2.4" fill="{ink}"/><path d="{star}" fill="{hub}" transform="translate(6.25 6.4) scale(.82)"/>',
         // a sealed envelope with a star: your entry was picked
         'kolom' => '<rect x="1.5" y="5" width="21" height="15.5" rx="2.5" fill="{ink}"/><path d="M3 7l9 5.6L21 7" fill="none" stroke="{hub}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="{star}" fill="{hub}" transform="translate(12 16) scale(.78)"/>',
         // a fountain-pen nib
@@ -118,7 +123,7 @@ final class Badges
     ];
 
     /** How large the name sits on the banner, so the long ones fit on one line. [বাংলা, English] */
-    private const NAME_SIZE = ['friend' => [15, 15], 'reader' => [15, 15], 'writer' => [15, 15], 'voice' => [15, 9.5], 'reviewer' => [14, 14], 'player' => [12.5, 12], 'kolom' => [11.5, 10.5], 'streak' => [10, 12], 'cross' => [15, 12.5]];
+    private const NAME_SIZE = ['collector' => [14, 14], 'friend' => [15, 15], 'reader' => [15, 15], 'writer' => [15, 15], 'voice' => [15, 9.5], 'reviewer' => [14, 14], 'player' => [12.5, 12], 'kolom' => [11.5, 10.5], 'streak' => [10, 12], 'cross' => [15, 12.5]];
 
     /** A five-point star round (0,0). */
     private static function star(float $r): string

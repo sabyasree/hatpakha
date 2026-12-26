@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class GameScores
 {
-    public const GAMES = ['word' => 'শব্দ-খেলা', 'riddle' => 'ধাঁধা', 'riddle2' => 'ধাঁধা (কঠিন)', 'cross' => 'শব্দজব্দ', 'cross1' => 'শব্দজব্দ (সহজ)', 'cross3' => 'শব্দজব্দ (কঠিন)', 'probad' => 'প্রবাদ পূরণ',
-        'banan' => 'বানান-যাচাই', 'ekshobde' => 'এক শব্দে প্রকাশ', 'jal' => 'অক্ষরজাল', 'quiz' => 'পত্রিকা-কুইজ'];
+    public const GAMES = ['word' => 'অক্ষর সাজাও', 'riddle' => 'ধাঁধা', 'riddle2' => 'ধাঁধা (কঠিন)', 'cross' => 'শব্দজব্দ', 'cross1' => 'শব্দজব্দ (সহজ)', 'cross3' => 'শব্দজব্দ (কঠিন)', 'probad' => 'প্রবাদ পূরণ',
+        'banan' => 'বানান যাচাই', 'ekshobde' => 'এক কথায় প্রকাশ', 'jal' => 'অক্ষরজাল', 'quiz' => 'পত্রিকার কুইজ'];
 
     /**
      * D243 (owner: "plan properly for the points, make like proper games"; with a game designer): four games, each
@@ -23,16 +23,16 @@ final class GameScores
      * group => [name, the game keys in it]
      */
     public const GROUPS = [
-        'word' => ['শব্দ-খেলা', ['word']],
+        'word' => ['অক্ষর সাজাও', ['word']],
         'riddle' => ['ধাঁধা', ['riddle', 'riddle2']],
         'cross' => ['শব্দজব্দ', ['cross1', 'cross', 'cross3']],
         'probad' => ['প্রবাদ পূরণ', ['probad']],
         // D328 (owner: "don't remove the existing numbers"): four more games, each also 100 a day; the day still
         // counts the best three, so a full day stays 300 and every score so far keeps its meaning
-        'banan' => ['বানান-যাচাই', ['banan']],
-        'ekshobde' => ['এক শব্দে প্রকাশ', ['ekshobde']],
+        'banan' => ['বানান যাচাই', ['banan']],
+        'ekshobde' => ['এক কথায় প্রকাশ', ['ekshobde']],
         'jal' => ['অক্ষরজাল', ['jal']],
-        'quiz' => ['পত্রিকা-কুইজ', ['quiz']],   // weekly: counts on the day it is played
+        'quiz' => ['পত্রিকার কুইজ', ['quiz']],   // weekly: counts on the day it is played
     ];
 
     public const DAY_MAX = 300;
@@ -159,6 +159,25 @@ final class GameScores
         return $made;
     }
 
+    /**
+     * D494 (PLAN 2, A2): the league points of a finished daily game of the খেলাঘর, under its own key. The first result
+     * of the day stands, as for every game. Endless and two-player games never come here (Arcade::leagueMax is 0).
+     */
+    public static function recordArcade(User $user, array $game, string $level, string $day, float $quality, int $seconds): int
+    {
+        $points = Arcade::leaguePoints($game, $level, $quality);
+        if ($points < 1 || ! in_array($day, [now('Asia/Kolkata')->toDateString(), now('Asia/Kolkata')->subDay()->toDateString()], true)) {
+            return 0;
+        }
+        $made = (bool) DB::table('game_scores')->insertOrIgnore(['user_id' => $user->id, 'game' => Arcade::leagueKey($game, $level), 'day' => $day,
+            'points' => $points, 'seconds' => max(1, min(86400, $seconds)), 'created_at' => now()]);
+        if ($made) {
+            self::forget();
+        }
+
+        return $made ? $points : 0;
+    }
+
     /** The boards are kept for two minutes; a new result (or a name hidden or shown) is seen at once. */
     public static function forget(): void
     {
@@ -174,6 +193,12 @@ final class GameScores
         foreach (self::GROUPS as $key => [, $games]) {
             $groups[$key] = min(100, array_sum(array_intersect_key($byGame, array_flip($games))));
         }
+        // D494 (PLAN 2, A2): a new daily game of the খেলাঘর is one more game worth 100 a day (its levels together, as
+        // ধাঁধা's two and শব্দজব্দ's three are); the day still counts the best three, so a full day stays 300
+        foreach (array_diff_key($byGame, self::GAMES) as $key => $points) {
+            $slug = 'a:'.strtok((string) $key, '.');
+            $groups[$slug] = min(100, ($groups[$slug] ?? 0) + (int) $points);
+        }
         rsort($groups);
 
         return min(self::DAY_MAX, array_sum(array_slice($groups, 0, 3)));
@@ -182,7 +207,7 @@ final class GameScores
     /**
      * D330 (game designers: eight games is too much choice; a set of three makes the daily habit): today's three for
      * a player: the two they played most in the last two weeks, and one they have not played this week, so they meet
-     * the others in turn. A guest or a new player: শব্দ-খেলা, বানান-যাচাই, ধাঁধা. @return list<string> group keys
+     * the others in turn. A guest or a new player: অক্ষর সাজাও, বানান যাচাই, ধাঁধা. @return list<string> group keys
      */
     public static function suggest(?User $user): array
     {
@@ -372,7 +397,7 @@ final class GameScores
             }
             $rank += $r['hidden'] ? 0 : 1;
             $count += $r['hidden'] ? 0 : 1;
-            $row = ['rank' => $r['hidden'] ? 0 : $rank, 'user_id' => $r['user_id'], 'name' => $r['name'], 'points' => $r['points'], 'days' => $r['days'], 'months' => $r['months'], 'me' => $r['user_id'] === $me?->id];
+            $row = ['rank' => $r['hidden'] ? 0 : $rank, 'user_id' => $r['user_id'], 'name' => $r['name'], 'points' => $r['points'], 'days' => $r['days'], 'months' => $r['months'], 'seconds' => $r['seconds'], 'me' => $r['user_id'] === $me?->id];
             if ($row['me']) {
                 // only the next step up is told: never who is behind
                 $mine = $row + ['gap' => $above !== null && ! $r['hidden'] && $rank > 1 ? max(1, $above - $r['points'] + 1) : null];
@@ -538,7 +563,7 @@ final class GameScores
         }
         $byDay = [];
         foreach (DB::table('game_scores')->where('user_id', $user->id)->get(['day', 'game']) as $r) {
-            $byDay[Carbon::parse($r->day)->toDateString()][$groupOf[$r->game] ?? $r->game] = true;
+            $byDay[Carbon::parse($r->day)->toDateString()][$groupOf[$r->game] ?? strtok((string) $r->game, '.')] = true;
         }
         ksort($byDay);
         $days = array_keys($byDay);

@@ -294,12 +294,18 @@ final class EnglishMenu
         $kids = self::KIDS_HOME && self::live(self::KIDS_HOME);
         $coloring = self::live('/'.ColoringPages::HUB);
 
+        // D507: on an English game's page (and First Lines) the third place is "Games": the way back to the English
+        // shelf of the খেলাঘর was missing from the phone's bar there (the computer's header has had it since D506)
+        $games = $r->is('khela/*', 'first-lines', 'first-lines/*');
+
         return [
             ['label' => 'Printables', 'href' => Printables::url(), 'on' => $on(Printables::HUB), 'sheet' => false,
                 'icon' => '<path d="M7 9V3h10v6M7 17H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/>'],
             ['label' => 'Kids', 'href' => $kids ? Url::to(self::KIDS_HOME) : ActivityPacks::url(), 'on' => $on($kids ? trim(self::KIDS_HOME, '/') : ActivityPacks::HUB), 'sheet' => false,
                 'icon' => '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'],
-            ['label' => $coloring ? 'Coloring' : 'Packs', 'href' => $coloring ? ColoringPages::url() : ActivityPacks::url(), 'on' => $on($coloring ? ColoringPages::HUB : ActivityPacks::HUB, $coloring && $r->is(ColoringPages::HUB.'/*')), 'sheet' => false,
+            $games ? ['label' => 'Games', 'href' => Url::to('/khela/aaj').'#tak-english', 'on' => 'true', 'sheet' => false,
+                'icon' => '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>']
+            : ['label' => $coloring ? 'Coloring' : 'Packs', 'href' => $coloring ? ColoringPages::url() : ActivityPacks::url(), 'on' => $on($coloring ? ColoringPages::HUB : ActivityPacks::HUB, $coloring && $r->is(ColoringPages::HUB.'/*')), 'sheet' => false,
                 'icon' => '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><path d="M12 21c-1.5 0-2-1-1.5-2s0-2.5 1.5-2.5h2.5"/>'],
             ['label' => 'Search', 'href' => Url::to('/search').'?en=1', 'on' => $on('search'), 'sheet' => false,
                 'icon' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/>'],

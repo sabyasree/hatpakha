@@ -47,9 +47,9 @@
                 <a href="{{ \App\Support\Url::to('/khela/aaj') }}" class="pf-c" data-today-card="games" data-home="game">
                     <span class="pf-art pf-art-peach" aria-hidden="true"><span class="pf-tiles"><span class="pf-tile">খে</span><span class="pf-tile">লা</span><span class="pf-tile pf-tile-red">?</span></span></span>
                     <span class="pf-b">
-                        <span class="pf-k">আজকের খেলা</span>
+                        <span class="pf-k">খেলাঘর · আজকের খেলা</span>
                         <span class="pf-t">{{ implode(', ', $htGames['names']) }}</span>
-                        <span class="pf-s">@if ($htGames['total'] !== null && $htGames['done'])@if ($htGames['done'] >= 3)আজকের দিন পূর্ণ ✓ · {{ Bn::num((string) $htGames['total']) }} / ৩০০ @else আজ {{ Bn::num((string) $htGames['total']) }} / ৩০০ · আর {{ Bn::num((string) (3 - $htGames['done'])) }}টা খেলা বাকি @endif @else রোজ নতুন। মিনিট দশেক লাগে।@endif</span>
+                        <span class="pf-s">@if ($htGames['total'] !== null && $htGames['done'])@if ($htGames['done'] >= 3)আজকের দিন পূর্ণ ✓ · {{ Bn::num((string) $htGames['total']) }} / ৩০০ @else আজ {{ Bn::num((string) $htGames['total']) }} / ৩০০ · আর {{ Bn::num((string) (3 - $htGames['done'])) }}টা খেলা বাকি @endif @else রোজ নতুন, মিনিট দশেক লাগে। খেলাঘরে মোট {{ Bn::num((string) count(\App\Support\Arcade::ready())) }}টি খেলা।@endif</span>
                         <span class="pf-cta">খেলুন <span aria-hidden="true">→</span></span>
                     </span>
                 </a>

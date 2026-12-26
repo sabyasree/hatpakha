@@ -1,4 +1,4 @@
-/* D174: শব্দ-খেলা, the daily word jumble. Taps only. Progress and the streak stay in this browser (localStorage). */
+/* D174: অক্ষর সাজাও, the daily word jumble. Taps only. Progress and the streak stay in this browser (localStorage). */
 (function () {
     const root = document.querySelector('[data-khela]');
     if (!root) return;
@@ -103,7 +103,7 @@
         const secs = Math.max(1, Math.round(((day.end || Date.now()) - day.start) / 1000));
         const time = bn(Math.floor(secs / 60)) + ':' + bn(String(secs % 60).padStart(2, '0'));
         const grid = day.results.map((r) => ({ g: '🟦', y: '🟨', r: '🟥' }[r])).join('');
-        return { good, time, grid, text: (riddle ? (data.kind === 'riddle2' ? 'হাতপাখার কঠিন ধাঁধা #' : 'হাতপাখার ধাঁধা #') + bn(data.no) + '\n“' + data.words[0].clue + '”\n' + (good ? 'আমি পেরেছি ' : 'আমি পারিনি ') + grid + ' · ' + time : 'হাতপাখা শব্দ-খেলা #' + bn(data.no) + '\n' + bn(good) + '/' + bn(data.words.length) + ' · ' + time + '\n' + grid) + (streakNow() > 1 ? '\n🔥 টানা ' + bn(streakNow()) + ' দিন' : '') + '\n' + (data.familyLine || 'আপনি কত পান? খেলুন:') + ' ' + (data.dayUrl || data.url) };
+        return { good, time, grid, text: (riddle ? (data.kind === 'riddle2' ? 'হাতপাখার কঠিন ধাঁধা #' : 'হাতপাখার ধাঁধা #') + bn(data.no) + '\n“' + data.words[0].clue + '”\n' + (good ? 'আমি পেরেছি ' : 'আমি পারিনি ') + grid + ' · ' + time : 'হাতপাখা অক্ষর সাজাও #' + bn(data.no) + '\n' + bn(good) + '/' + bn(data.words.length) + ' · ' + time + '\n' + grid) + (streakNow() > 1 ? '\n🔥 টানা ' + bn(streakNow()) + ' দিন' : '') + '\n' + (data.familyLine || 'আপনি কত পান? খেলুন:') + ' ' + (data.dayUrl || data.url) };
     };
     // D177: a signed-in player's result goes to the leaderboard (once a day)
     const sendScore = () => {

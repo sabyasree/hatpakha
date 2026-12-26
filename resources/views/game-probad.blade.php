@@ -8,7 +8,7 @@
         'items' => array_map(fn ($q) => ['before' => $q['before'], 'after' => $q['after'], 'a' => base64_encode($q['answer']), 'options' => $q['options'], 'meaning' => $q['meaning']], $game['items'])];
 @endphp
 <x-layouts.app :seo="$seo">
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" @unless ($locked) data-probad @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
+    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @unless ($locked) data-probad @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
         @include('partials.practice-banner')
         @include('partials.game-nav', ['on' => 'probad'])
         <div class="flex items-end justify-between gap-3">
@@ -21,7 +21,7 @@
         <p class="mt-2 text-ink2">প্রবাদের একটা শব্দ নেই। নিচের চারটে শব্দের মধ্যে ঠিকটায় টিপুন। প্রথম বারে ঠিক হলে ২৫ পয়েন্ট, দ্বিতীয় বারে ১০।</p>
 
         @if ($locked)
-            @include('partials.game-lock', ['what' => 'প্রবাদ পূরণ', 'easy' => ['শব্দ-খেলা', Url::to('/khela')]])
+            @include('partials.game-lock', ['what' => 'প্রবাদ পূরণ', 'easy' => ['অক্ষর সাজাও', Url::to('/khela')]])
         @else
         <ol class="mt-5 flex gap-2" aria-label="আজকের প্রবাদ" data-probad-dots>
             @foreach ($game['items'] as $q)<li class="flex h-3 flex-1 rounded-full bg-rule" data-dot></li>@endforeach
@@ -52,9 +52,12 @@
             <div data-report></div>
             <p class="mt-4 font-bold">নতুন প্রবাদ আসবে রাত বারোটায় (ভারতের সময়)।</p>
         </div>
+        @include('partials.game-kept', ['key' => 'probad', 'store' => 'hp-probad', 'id' => $game['date'], 'attr' => 'data-probad', 'hide' => '[data-probad-dots],[data-probad-board]', 'name' => 'প্রবাদ পূরণ', 'slug' => 'probad'])
         @endif
 
         <noscript><p class="mt-5 rounded-xl border-2 border-red bg-peach-light p-4 font-bold">খেলাটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</p></noscript>
+        {{-- D507: from 1024px this is the page's second column (how to play, the way on), beside the game: the same grid as a new game's page --}}
+        <div data-old-side>
         <details class="mt-6 rounded-2xl border-2 border-navy bg-white p-4">
             <summary class="flex min-h-11 cursor-pointer items-center justify-between font-bold">কীভাবে খেলবেন <span aria-hidden="true">▾</span></summary>
             <ul class="mt-2 list-disc space-y-1 ps-6 text-ink2">
@@ -69,9 +72,12 @@
             <a href="{{ $probadPage }}" class="mt-8 flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">বাংলা প্রবাদ-প্রবচন ও তার অর্থ: পুরো তালিকা →</a>   {{-- D301 --}}
         @endif
         {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        {{-- the one-time welcome line for returning players: under the game, never above it --}}
+        @include('arcade.welcome')
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         {{-- far below the words a player taps, so no ad is touched by mistake --}}
         <x-ad-slot spot="games" :height="250" class="!mt-16" />
+        </div>
     </section>
     @unless ($locked)
     <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>

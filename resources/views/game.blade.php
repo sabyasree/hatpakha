@@ -1,4 +1,4 @@
-{{-- D174 (owner): শব্দ-খেলা, the daily word jumble. Five words, the same for everyone; taps only, no keyboard.
+{{-- D174 (owner): অক্ষর সাজাও, the daily word jumble. Five words, the same for everyone; taps only, no keyboard.
      The game runs in the browser (public/js/hp-khela.js); the page itself is the same for every reader, so it caches. --}}
 @php
     use App\Support\Bn;
@@ -15,13 +15,15 @@
             'm' => (($m = \App\Support\InMagazine::line($w['answer'])) ? base64_encode(json_encode($m, JSON_UNESCAPED_UNICODE)) : null)], $game['words'])];   // D330: a line from the magazine with the word, shown after the answer
 @endphp
 <x-layouts.app :seo="$seo">
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" @unless ($locked) data-khela @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
+    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @unless ($locked) data-khela @endunless @if (empty($practice)) @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth @endif>
         @include('partials.practice-banner')
         @include('partials.game-nav', ['on' => $riddle ? 'riddle' : 'word'])
         <div class="flex items-end justify-between gap-3">
             <div>
                 <p class="font-hand text-2xl text-red">{{ $riddle ? 'রোজ দুটো ধাঁধা' : 'রোজ পাঁচটা শব্দ' }}</p>
-                <h1 class="font-display text-4xl font-extrabold leading-tight">{{ $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'শব্দ-খেলা') }}</h1>
+                <h1 class="font-display text-4xl font-extrabold leading-tight">{{ $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'অক্ষর সাজাও') }}</h1>
+                {{-- D508: the game's name before the খেলাঘর opened, said for thirty days so its players know it is theirs --}}
+                @if (! $riddle && ! $hard && ($was = \App\Support\Arcade::wasNote('shobdo')))<p class="text-sm font-semibold text-ink2" data-was>(আগে: {{ $was }})</p>@endif
             </div>
             <p class="text-right text-sm font-bold text-ink2">খেলা নং {{ Bn::num((string) $no) }}<br><span data-khela-streak></span></p>
         </div>
@@ -86,6 +88,8 @@
             <a href="{{ url('/') }}/" class="mt-3 inline-flex min-h-11 items-center font-bold text-sky-night underline">এবার একটা ভালো লেখা পড়ুন →</a>
         </div>
 
+        @include('partials.game-kept', ['key' => $kind, 'store' => $hard ? 'hp-dhadha2' : ($riddle ? 'hp-dhadha' : 'hp-khela'), 'id' => $game['date'], 'attr' => 'data-khela', 'hide' => '[data-khela-dots],[data-khela-board]',
+            'name' => $hard ? 'কঠিন ধাঁধা' : ($riddle ? 'ধাঁধা' : 'অক্ষর সাজাও'), 'slug' => $kind === 'word' ? 'shobdo' : 'dhadha'])
         @endif
         @if ($riddle && ! empty($yesterday) && ! $locked)
             {{-- D243: yesterday's answer, for the reader who comes back --}}
@@ -97,6 +101,8 @@
         @endif
 
         <noscript><p class="mt-5 rounded-xl border-2 border-red bg-peach-light p-4 font-bold">খেলাটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</p></noscript>
+        {{-- D507: from 1024px this is the page's second column (how to play, the way on), beside the game: the same grid as a new game's page --}}
+        <div data-old-side>
         <details class="mt-6 rounded-2xl border-2 border-navy bg-white p-4">
             <summary class="flex min-h-11 cursor-pointer items-center justify-between font-bold">কীভাবে খেলবেন <span aria-hidden="true">▾</span></summary>
             <ul class="mt-2 list-disc space-y-1 ps-6 text-ink2">
@@ -110,6 +116,8 @@
         @unless ($locked)<script type="application/json" data-khela-data>{!! json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endunless
         {{-- D237: far below the letters a player taps, so no ad is touched by mistake; D361: only when there is no result card (it carries the ad) --}}
         {{-- D487: after the game, a way into reading, learning and the children's pages --}}
+        {{-- the one-time welcome line for returning players: under the game, never above it --}}
+        @include('arcade.welcome')
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         @if ($locked)<x-ad-slot spot="games" :height="250" class="!mt-16" />@endif
         {{-- D331: a riddle sent by a reader, one a day, with their name (no points); and a way to send one --}}
@@ -144,6 +152,7 @@
                 @endauth
             </div>
         @endif
+        </div>
     </section>
     @unless ($locked)
     <script src="{{ asset('js/hp-report.js') }}?v=1" defer></script>

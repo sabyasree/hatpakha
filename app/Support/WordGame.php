@@ -5,7 +5,7 @@ namespace App\Support;
 use Illuminate\Support\Carbon;
 
 /**
- * D174 (owner): শব্দ-খেলা, a daily word jumble. Five words a day, the same for everyone (by the Kolkata date), their
+ * D174 (owner): অক্ষর সাজাও, a daily word jumble. Five words a day, the same for everyone (by the Kolkata date), their
  * letters (অক্ষর: a consonant with its conjuncts and vowel signs counts as one) shuffled; the reader taps them into
  * order with a clue. No keyboard needed. Progress and the streak live in the reader's browser.
  */

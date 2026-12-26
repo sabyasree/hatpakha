@@ -101,8 +101,8 @@
         $live['babyNames'] ? ['heart', 'Bengali baby names', 'Boys\' and girls\' names A to Z, with Bengali spelling, meaning and origin.', '/bengali-baby-names', 'Browse names', null] : null,
         $live['english'] ? ['pen', 'Hatpakha in English', 'Poems, stories and essays written in English by Hatpakha\'s writers.', \App\Support\EnglishMenu::ENGLISH_HOME, 'Read in English', null] : null,
     ]));
-    $games = [['শব্দ-খেলা', '/khela'], ['ধাঁধা', '/khela/dhadha'], ['শব্দজব্দ', '/khela/shobdojobdo'], ['অক্ষরজাল', '/khela/akshorjal'],
-        ['প্রবাদ পূরণ', '/khela/probad'], ['বানান-যাচাই', '/khela/banan'], ['এক শব্দে প্রকাশ', '/khela/ek-shobde'], ['পত্রিকা-কুইজ', '/khela/quiz']];
+    $games = [['অক্ষর সাজাও', '/khela'], ['ধাঁধা', '/khela/dhadha'], ['শব্দজব্দ', '/khela/shobdojobdo'], ['অক্ষরজাল', '/khela/akshorjal'],
+        ['প্রবাদ পূরণ', '/khela/probad'], ['বানান যাচাই', '/khela/banan'], ['এক কথায় প্রকাশ', '/khela/ek-shobde'], ['পত্রিকার কুইজ', '/khela/quiz']];
     $tiles = [
         ['#writer', 'লিখি', 'বিনামূল্যে প্রকাশ, শংসাপত্র, পাঠক', 'bg-red text-white', 'pen'],
         ['#reader', 'পড়ি', '২০১২ থেকে সব লেখা', 'bg-navy text-white', 'issue'],
@@ -194,9 +194,17 @@
             <ul class="mt-3 flex flex-wrap gap-2">
                 @foreach ($games as [$g, $href])<li><a href="{{ Url::to($href) }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach">{{ $g }}</a></li>@endforeach
             </ul>
+            @php
+                $arcadeNew = \App\Support\Arcade::playable();
+                $arcadeShelves = array_values(array_unique(array_map(fn ($g) => \App\Support\Arcade::GROUPS[$g['group']][0], $arcadeNew)));
+            @endphp
+            @if ($arcadeNew)
+                {{-- D495: the খেলাঘর: only what can be played now is counted --}}
+                <p class="mt-4" data-help-arcade><b>খেলাঘর:</b> উপরের রোজের খেলাগুলো আগের জায়গাতেই আছে; সঙ্গে আরও {{ Bn::num((string) count($arcadeNew)) }}টি নতুন খেলা ({{ implode(', ', $arcadeShelves) }})। সব খেলা এক পাতায়: <a href="{{ Url::to('/khela/aaj') }}#shob-khela" class="font-bold underline">খেলাঘর</a>। নাম লিখে খুঁজতে পারেন সেখানে, বা সাইটের খোঁজার বাক্সে। স্কোর তালিকায় তুলতে সাইন ইন করুন; না করলেও সব খেলা খেলা যায়।</p>
+            @endif
             <p class="mt-4 font-bold">একসঙ্গে খেলুন:</p>
             <ul class="mt-2 flex flex-wrap gap-2" data-play-together>
-                @foreach ([['বন্ধুর সঙ্গে লড়াই', '/khela/lorai'], ['পরিবার বা বন্ধুদের দল', '/khela/dol'], ['সেরাদের তালিকা', '/khela/board'], ['পুরনো খেলা', '/khela/purono']] as [$g, $href])<li><a href="{{ Url::to($href) }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach">{{ $g }}</a></li>@endforeach
+                @foreach ([['বন্ধুর সঙ্গে লড়াই', '/khela/lorai'], ['পরিবার বা বন্ধুদের দল', '/khela/dol'], ['সেরাদের মঞ্চ (তালিকা)', '/khela/board'], ['পুরনো খেলা', '/khela/purono']] as [$g, $href])<li><a href="{{ Url::to($href) }}" class="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4 font-bold hover:bg-peach">{{ $g }}</a></li>@endforeach
             </ul>
             <a href="{{ Url::to('/khela/aaj') }}" class="mt-4 inline-flex h-14 items-center justify-center rounded-full bg-red px-8 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">আজকের খেলা খেলুন</a>
         </section>

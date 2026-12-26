@@ -17,7 +17,7 @@ class Doors
     public const ALL = [
         'read' => ['পড়ুন', 'Read', '/notun-lekha', '/english', 'গল্প, কবিতা, ধারাবাহিক, পুরোনো সংখ্যা', 'Poems, stories, essays, Gitanjali'],
         'write' => ['লেখা ও আড্ডা', 'Write', '/submissions', '/author-profile', 'লেখা পাঠান, পাঠকের কলম, আড্ডা', 'Send a poem or a story'],
-        'play' => ['খেলুন', 'Play', '/khela/aaj', '/first-lines', 'শব্দের খেলা, ধাঁধা, কুইজ, দলের লড়াই', 'A daily book puzzle; Bengali word games'],
+        'play' => ['খেলুন', 'Play', '/khela/aaj', '/khela/aaj#tak-english', 'খেলাঘর: শব্দ, অঙ্ক, বুদ্ধির খেলা, কুইজ, দলের লড়াই', 'English word games; a daily book puzzle'],   // D506: "Play" in English is the খেলাঘর's English shelf
         'learn' => ['জানুন ও শিখুন', 'Learn Bengali', '/janun', '/janun/learn-bengali/english', 'বাংলা শিখি, বর্ণমালা, পঞ্জিকা, উৎসব', 'Lessons, the alphabet, numbers, phrases'],
         'make' => ['টুলস ও ছাপার পাতা', 'Make & print', '/tools', '/free-printables', 'কার্ড, চিঠি, ক্যালেন্ডার, বাংলা টুলস', 'Bingo, calendars, cards, classroom sheets'],
         'kids' => ['ছোটদের জন্য', 'Kids', '/category/chhotoder', '/kids', 'ছোটদের লেখা, রং করার পাতা, বাংলা অনুশীলনপত্র', 'Coloring, tracing, worksheets, packs'],
@@ -36,7 +36,7 @@ class Doors
     public const MENU_WORDS = [
         'আরও' => 'অন্যান্য বিভাগ', '৫ মিনিটের লেখা' => '৫ মিনিটের পাঠ',
         'সংখ্যা কথায়' => 'সংখ্যাকে কথায় লিখুন', 'জমির মাপ' => 'জমির মাপজোক', 'ক্যালেন্ডার PDF' => 'ক্যালেন্ডার (PDF)', 'ছবিতে বাংলা লেখা' => 'ছবিতে বাংলা লিখুন',
-        'শব্দ-খেলা' => 'শব্দের খেলা', 'বানান-যাচাই' => 'বানান যাচাই', 'পত্রিকা-কুইজ' => 'পত্রিকার কুইজ',   // D493: the games, where a menu or a card names them
+        'শব্দ-খেলা' => 'অক্ষর সাজাও', 'বানান-যাচাই' => 'বানান যাচাই', 'পত্রিকা-কুইজ' => 'পত্রিকার কুইজ',   // D493, D508: the games, where a menu or a card names them
         'Christmas' => 'বড়দিন (Christmas)', 'Independence Day (15 August)' => 'স্বাধীনতা দিবস (Independence Day, 15 August)', 'Republic Day (26 January)' => 'প্রজাতন্ত্র দিবস (Republic Day, 26 January)',
     ];
 
@@ -63,8 +63,8 @@ class Doors
         '/about-hatpakha' => 'আমাদের কথা', '/hatpakhay-ki-ache' => 'হাতপাখা ঘুরে দেখুন', '/contact-us' => 'সাহায্য ও যোগাযোগ', '/advertise' => 'বিজ্ঞাপন',
         '/pashe-thakun' => 'পাশে থাকুন', '/app' => 'মোবাইলে হাতপাখা',
         // খেলুন
-        '/khela/aaj' => 'আজকের খেলা', '/khela' => 'শব্দের খেলা', '/khela/dhadha' => 'ধাঁধা', '/khela/quiz' => 'পত্রিকার কুইজ', '/khela/probad' => 'প্রবাদ পূরণ',
-        '/khela/banan' => 'বানান যাচাই', '/khela/ek-shobde' => 'এক শব্দে প্রকাশ', '/khela/akshorjal' => 'অক্ষরজাল', '/khela/lorai' => 'সাপ্তাহিক লড়াই', '/khela/dol' => 'দল',
+        '/khela/aaj' => 'আজকের খেলা', '/khela' => 'অক্ষর সাজাও', '/khela/dhadha' => 'ধাঁধা', '/khela/quiz' => 'পত্রিকার কুইজ', '/khela/probad' => 'প্রবাদ পূরণ',
+        '/khela/banan' => 'বানান যাচাই', '/khela/ek-shobde' => 'এক কথায় প্রকাশ', '/khela/akshorjal' => 'অক্ষরজাল', '/khela/lorai' => 'সাপ্তাহিক লড়াই', '/khela/dol' => 'দল',
         '/khela/board' => 'সেরাদের তালিকা', '/khela/purono' => 'খেলার সংগ্রহশালা', '/khela/dhadha/uttor' => 'ধাঁধার উত্তর',
         // জানুন ও শিখুন
         '/aaj' => 'আজকের হাতপাখা', '/janun' => 'জেনে রাখুন', '/janun/learn-bengali' => 'বাংলা শিখি', '/bornomala' => 'বর্ণমালা',
@@ -83,6 +83,23 @@ class Doors
     public static function navLink(string $path): array
     {
         return [self::nav($path), Url::to($path)];
+    }
+
+    /**
+     * D504: the খেলাঘর and its shelves, as every menu names them: [name, address, language].
+     * The first is the list of every game; the rest are the shelves of /khela/aaj/, by the short names of its chip row.
+     *
+     * @return list<array{0:string,1:string,2:string}>
+     */
+    public static function arcade(): array
+    {
+        $home = Url::to('/khela/aaj');
+        $out = [['খেলাঘর: সব খেলা', $home.'#shob-khela', 'bn']];
+        foreach (Arcade::HUB as $key => $shelf) {
+            $out[] = [$shelf[0], $home.'#tak-'.$key, $key === 'english' ? 'en' : 'bn'];
+        }
+
+        return $out;
     }
 
     /** @return list<array{key:string,name:string,url:string,line:string,all:string}> */

@@ -365,7 +365,7 @@ class AccountController extends Controller
         $request->user()->forceFill(['board_hidden' => ! $on])->save();
         \App\Support\GameScores::forget();   // D243: the boards are kept for two minutes; show the change at once
 
-        return redirect(Url::to('/account/settings').'#games')->with('status', $on ? __('লিডারবোর্ডে আপনার নাম দেখা যাবে।') : __('লিডারবোর্ডে আপনার নাম আর দেখা যাবে না।'));
+        return redirect(Url::to('/account/settings').'#games')->with('status', $on ? __('সেরাদের তালিকায় আপনার নাম দেখা যাবে।') : __('সেরাদের তালিকায় আপনার নাম আর দেখা যাবে না।'));
     }
 
     /** D420: the e-mail when a reply comes under the writer's words in লেখকের আড্ডা. */

@@ -20,6 +20,9 @@
                 ? 'One opening line a day. Name the book in five guesses; each miss brings a clue. Free, no sign-up needed, the same line for everyone.'
                 : 'A past puzzle from the daily game. Name the book in five guesses; each miss brings a clue.'])
 
+        {{-- D509: the Bengali line of the game's card, small, under the English name (as on every English game's page) --}}
+        <p class="fl-bn" lang="bn" data-arc-bnhint>{{ \App\Support\Arcade::hintBn(\App\Support\Arcade::all()['first-lines']) }}</p>
+
         <section class="fl-game" data-fl data-no="{{ $no }}" data-daily="{{ $daily ? '1' : '0' }}" data-epoch="{{ $FL::data()['epoch'] }}" data-max="{{ $FL::GUESSES }}"
             data-seal="{{ $FL::seal($answer, $no) }}" data-cut="{{ empty($p['cut']) ? '0' : '1' }}" data-home="{{ $FL::url() }}" data-titles="{{ json_encode($titles, JSON_UNESCAPED_UNICODE) }}"
             aria-labelledby="fl-h">

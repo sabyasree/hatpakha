@@ -85,7 +85,7 @@ class IssueBookTest extends TestCase
         $this->actingAs($editor)->get('/issue-print/'.$dec->id.'/')->assertOk()
             ->assertSee('js/hp-print.js', false)->assertSee('fonts/print/fonts.css', false)->assertSee('data-max="'.IssueBook::PRINT_PAGES.'"', false)
             ->assertSee('শীতের কবিতা')->assertSee('শীতের সম্পাদকীয়')->assertDontSee('শীতের ডেস্ক-গল্প')
-            ->assertSee('সূচি')->assertSee('ISSN 2321-3035')->assertSee('রোজের খেলা আর পত্রিকা-কুইজ')->assertSee('hatpakha.com/submit')
+            ->assertSee('সূচি')->assertSee('ISSN 2321-3035')->assertSee('রোজের খেলা আর পত্রিকার কুইজ')->assertSee('hatpakha.com/submit')
             ->assertSee('page: cover', false)->assertSee('মুদ্রক ও মুদ্রণের স্থান')   // the cover spread with bleed; the imprint asks for its missing facts
             ->assertSee('মাসিক পত্রিকা')->assertSee('editor@hatpakha.com')->assertDontSee('মূল্য ₹');
         // set in the desk, the imprint and the price are printed and the warning goes

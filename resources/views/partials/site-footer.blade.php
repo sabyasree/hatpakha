@@ -38,6 +38,7 @@
             $N('/janun/learn-bengali'),
             $N('/poribar'),   // D443
             $N('/khela/aaj'),
+            array_slice(\App\Support\Doors::arcade()[0], 0, 2),   // D506: the খেলাঘর by name ("খেলাঘর: সব খেলা")
             $N('/khela/purono'),
         ],
         'হাতপাখা সম্পর্কে' => array_merge($about,
@@ -103,7 +104,13 @@
             </nav>
         @endif
 
-        <nav data-footer-print aria-label="ছাপার পাতা ও English" class="flex flex-wrap items-center gap-x-5 border-b border-white/20 py-2 text-base md:border-b-0 md:pb-0 {{ $genreLinks ? 'md:pt-1' : 'md:mt-8 md:border-t md:pt-4' }}">
+        {{-- D506: the খেলাঘর's shelves, one line (App\Support\Doors::arcade: the names of its own chip row) --}}
+        <nav data-footer-arcade aria-label="খেলাঘরের তাক" class="flex flex-wrap items-center gap-x-5 border-b border-white/20 py-2 text-base md:border-b-0 md:pb-0 {{ $genreLinks ? 'md:pt-1' : 'md:mt-8 md:border-t md:pt-4' }}">
+            <span class="font-bold text-peach-light">খেলাঘরের তাক</span>
+            @foreach (array_slice(\App\Support\Doors::arcade(), 1) as [$faName, $faHref, $faLang])<a href="{{ $faHref }}" @if ($faLang === 'en') lang="en" @endif class="{{ $link }}">{{ $faName }}</a>@endforeach
+        </nav>
+
+        <nav data-footer-print aria-label="ছাপার পাতা ও English" class="flex flex-wrap items-center gap-x-5 border-b border-white/20 py-2 text-base md:border-b-0 md:pb-0 md:pt-1">
             <span class="font-bold text-peach-light">ছাপার পাতা ও English</span>
             @foreach ($printLinks as [$plName, $plHref])<a href="{{ $plHref }}" lang="en" class="{{ $link }}">{{ $plName }}</a>@endforeach
         </nav>

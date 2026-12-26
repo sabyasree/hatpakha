@@ -39,7 +39,7 @@ class GameBoardDeskTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('desk'));
         Livewire::test(\App\Filament\Pages\GameBoard::class)->assertOk()
             ->assertSee('রিনা')->assertSee('সুমন')->assertSee('নিজে নাম লুকিয়েছেন')->assertSee('আজ খেলেছেন')
-            ->call('toggle', $a->id)->assertSee('শব্দ-খেলা ৯০')
+            ->call('toggle', $a->id)->assertSee('অক্ষর সাজাও ৯০')
             ->call('setRange', 'today')->assertSee('রিনা');
     }
 }

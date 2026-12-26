@@ -1,0 +1,122 @@
+<?php
+
+/**
+ * খেলাঘর (D494): capitals for মানচিত্র and the quizzes. Returns ['countries' => rows, 'states' => rows];
+ * each row: [country or Indian state, its capital, level].
+ *
+ * Level rule: sohoj = neighbours and the best-known countries, large or nearby states; majhari = well-known;
+ * kothin = less often heard.
+ * Counts: 70 countries, 26 Indian states.
+ * Source and check: fact-checked 2026-12-25, see ledger: every row against Wikipedia "List of national capitals" and
+ * "List of state and union territory capitals in India". Left out on purpose because the answer is not single, is
+ * changing or was renamed lately: Sri Lanka, South Africa, Bolivia, Malaysia, Indonesia, Israel, the Netherlands,
+ * Sudan, Kazakhstan, Andhra Pradesh, Uttarakhand (Dehradun is the winter capital, Gairsain the summer one). Punjab and
+ * Haryana share Chandigarh; Himachal Pradesh and Maharashtra are given their main capital (each also has a winter
+ * capital). Spellings follow West Bengal newspaper usage.
+ * Second fact-check 2026-12-26, see ledger: every capital was checked a second time against structured reference data.
+ * Spellings corrected to the West Bengal press form: থিম্ফু, বেজিং, বেইরুট, আথেন্স. কিয়েভ is kept (the press also
+ * writes কিভ; the Bengali encyclopaedia form is used). Removed because the Bengali spelling could not be confirmed:
+ * North Korea, Mongolia, Cambodia, Myanmar, Oman, Tunisia, Zimbabwe, Colombia, Uruguay.
+ */
+return [
+    'countries' => [
+        ['ভারত', 'নয়াদিল্লি', 'sohoj'],
+        ['বাংলাদেশ', 'ঢাকা', 'sohoj'],
+        ['নেপাল', 'কাঠমান্ডু', 'sohoj'],
+        ['ভুটান', 'থিম্ফু', 'sohoj'],
+        ['পাকিস্তান', 'ইসলামাবাদ', 'sohoj'],
+        ['আফগানিস্তান', 'কাবুল', 'majhari'],
+        ['মালদ্বীপ', 'মালে', 'majhari'],
+        ['চিন', 'বেজিং', 'sohoj'],
+        ['জাপান', 'টোকিও', 'sohoj'],
+        ['দক্ষিণ কোরিয়া', 'সিওল', 'majhari'],
+        ['থাইল্যান্ড', 'ব্যাংকক', 'majhari'],
+        ['ভিয়েতনাম', 'হ্যানয়', 'majhari'],
+        ['লাওস', 'ভিয়েনতিয়েন', 'kothin'],
+        ['ফিলিপিন্স', 'ম্যানিলা', 'majhari'],
+        ['ইরান', 'তেহরান', 'majhari'],
+        ['ইরাক', 'বাগদাদ', 'majhari'],
+        ['সৌদি আরব', 'রিয়াধ', 'majhari'],
+        ['তুরস্ক', 'আঙ্কারা', 'majhari'],
+        ['সংযুক্ত আরব আমিরশাহি', 'আবু ধাবি', 'kothin'],
+        ['কাতার', 'দোহা', 'kothin'],
+        ['জর্ডন', 'আম্মান', 'kothin'],
+        ['সিরিয়া', 'দামাস্কাস', 'kothin'],
+        ['লেবানন', 'বেইরুট', 'kothin'],
+        ['উজবেকিস্তান', 'তাসখন্দ', 'kothin'],
+        ['রাশিয়া', 'মস্কো', 'sohoj'],
+        ['ইউক্রেন', 'কিয়েভ', 'kothin'],
+        ['যুক্তরাজ্য', 'লন্ডন', 'sohoj'],
+        ['ফ্রান্স', 'প্যারিস', 'sohoj'],
+        ['জার্মানি', 'বার্লিন', 'sohoj'],
+        ['ইতালি', 'রোম', 'sohoj'],
+        ['স্পেন', 'মাদ্রিদ', 'majhari'],
+        ['পর্তুগাল', 'লিসবন', 'majhari'],
+        ['গ্রিস', 'আথেন্স', 'majhari'],
+        ['অস্ট্রিয়া', 'ভিয়েনা', 'majhari'],
+        ['সুইজারল্যান্ড', 'বার্ন', 'kothin'],
+        ['বেলজিয়াম', 'ব্রাসেলস', 'majhari'],
+        ['ডেনমার্ক', 'কোপেনহেগেন', 'kothin'],
+        ['নরওয়ে', 'অসলো', 'kothin'],
+        ['সুইডেন', 'স্টকহোম', 'kothin'],
+        ['ফিনল্যান্ড', 'হেলসিঙ্কি', 'kothin'],
+        ['আয়ারল্যান্ড', 'ডাবলিন', 'majhari'],
+        ['পোল্যান্ড', 'ওয়ারশ', 'kothin'],
+        ['হাঙ্গেরি', 'বুদাপেস্ট', 'kothin'],
+        ['চেক প্রজাতন্ত্র', 'প্রাগ', 'kothin'],
+        ['রোমানিয়া', 'বুখারেস্ট', 'kothin'],
+        ['বুলগেরিয়া', 'সোফিয়া', 'kothin'],
+        ['আইসল্যান্ড', 'রেইকিয়াভিক', 'kothin'],
+        ['মিশর', 'কায়রো', 'sohoj'],
+        ['কেনিয়া', 'নাইরোবি', 'majhari'],
+        ['ইথিওপিয়া', 'আদ্দিস আবাবা', 'kothin'],
+        ['নাইজেরিয়া', 'আবুজা', 'kothin'],
+        ['ঘানা', 'আক্রা', 'kothin'],
+        ['মরক্কো', 'রাবাত', 'kothin'],
+        ['আলজেরিয়া', 'আলজিয়ার্স', 'kothin'],
+        ['উগান্ডা', 'কাম্পালা', 'kothin'],
+        ['জাম্বিয়া', 'লুসাকা', 'kothin'],
+        ['সেনেগাল', 'ডাকার', 'kothin'],
+        ['মাদাগাস্কার', 'আন্তানানারিভো', 'kothin'],
+        ['মার্কিন যুক্তরাষ্ট্র', 'ওয়াশিংটন ডিসি', 'sohoj'],
+        ['কানাডা', 'অটোয়া', 'majhari'],
+        ['মেক্সিকো', 'মেক্সিকো সিটি', 'majhari'],
+        ['কিউবা', 'হাভানা', 'majhari'],
+        ['ব্রাজিল', 'ব্রাসিলিয়া', 'majhari'],
+        ['আর্জেন্টিনা', 'বুয়েনোস আইরেস', 'majhari'],
+        ['চিলি', 'সান্তিয়াগো', 'kothin'],
+        ['পেরু', 'লিমা', 'kothin'],
+        ['ভেনেজুয়েলা', 'কারাকাস', 'kothin'],
+        ['অস্ট্রেলিয়া', 'ক্যানবেরা', 'majhari'],
+        ['নিউজিল্যান্ড', 'ওয়েলিংটন', 'majhari'],
+        ['ফিজি', 'সুভা', 'kothin'],
+    ],
+    'states' => [
+        ['অরুণাচল প্রদেশ', 'ইটানগর', 'kothin'],
+        ['অসম', 'দিসপুর', 'majhari'],
+        ['বিহার', 'পাটনা', 'sohoj'],
+        ['ছত্তিশগড়', 'রায়পুর', 'kothin'],
+        ['গোয়া', 'পানাজি', 'majhari'],
+        ['গুজরাট', 'গান্ধীনগর', 'majhari'],
+        ['হরিয়ানা', 'চণ্ডীগড়', 'majhari'],
+        ['হিমাচল প্রদেশ', 'শিমলা', 'majhari'],
+        ['ঝাড়খণ্ড', 'রাঁচি', 'sohoj'],
+        ['কর্নাটক', 'বেঙ্গালুরু', 'majhari'],
+        ['কেরল', 'তিরুবনন্তপুরম', 'majhari'],
+        ['মধ্যপ্রদেশ', 'ভোপাল', 'majhari'],
+        ['মহারাষ্ট্র', 'মুম্বই', 'sohoj'],
+        ['মণিপুর', 'ইম্ফল', 'kothin'],
+        ['মেঘালয়', 'শিলং', 'majhari'],
+        ['মিজোরাম', 'আইজল', 'kothin'],
+        ['নাগাল্যান্ড', 'কোহিমা', 'kothin'],
+        ['ওড়িশা', 'ভুবনেশ্বর', 'sohoj'],
+        ['পঞ্জাব', 'চণ্ডীগড়', 'majhari'],
+        ['রাজস্থান', 'জয়পুর', 'sohoj'],
+        ['সিকিম', 'গ্যাংটক', 'sohoj'],
+        ['তামিলনাড়ু', 'চেন্নাই', 'sohoj'],
+        ['তেলঙ্গানা', 'হায়দরাবাদ', 'majhari'],
+        ['ত্রিপুরা', 'আগরতলা', 'sohoj'],
+        ['উত্তরপ্রদেশ', 'লখনউ', 'sohoj'],
+        ['পশ্চিমবঙ্গ', 'কলকাতা', 'sohoj'],
+    ],
+];

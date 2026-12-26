@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * D328 (owner: "do … অক্ষরজাল"): a 4×4 grid of অক্ষর tiles, the same for everyone by the Kolkata date. The player
  * joins touching tiles (sideways, up-down or across) into words; a tile is used once per word. A word counts only if
- * it is in our lists (the শব্দ-খেলা words and database/content/akshorjal-words.php), so the grid's every word is
+ * it is in our lists (the অক্ষর সাজাও words and database/content/akshorjal-words.php), so the grid's every word is
  * known in advance: the day's grid is made by planting a few real words along random paths, filling the rest with
  * common অক্ষর, and keeping the try that holds the most words. 3 minutes. 2 tiles = 5 points, 3 = 10, 4 or more
  * = 20; a day is at most 100 like every game.

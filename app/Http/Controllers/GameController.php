@@ -14,7 +14,7 @@ use App\Support\WordChoice;
 use App\Support\WordGame;
 use Illuminate\Http\Request;
 
-/** D174, D177: the daily games (শব্দ-খেলা, ধাঁধা, শব্দজব্দ), the scores of signed-in players and the leaderboard. */
+/** D174, D177: the daily games (অক্ষর সাজাও, ধাঁধা, শব্দজব্দ), the scores of signed-in players and the leaderboard. */
 class GameController extends Controller
 {
     /**
@@ -34,14 +34,14 @@ class GameController extends Controller
     private static function games(): array
     {
         return array_values(array_filter([
-            ['name' => 'শব্দ-খেলা', 'url' => Url::to('/khela')],
+            ['name' => 'অক্ষর সাজাও', 'url' => Url::to('/khela')],
             ['name' => 'ধাঁধা', 'url' => Url::to('/khela/dhadha')],
             ['name' => 'শব্দজব্দ', 'url' => WordGame::crosswordUrl('medium')],
             ['name' => 'প্রবাদ পূরণ', 'url' => Url::to('/khela/probad')],
-            WordChoice::open() ? ['name' => 'বানান-যাচাই', 'url' => Url::to('/khela/banan')] : null,
-            WordChoice::open() ? ['name' => 'এক শব্দে প্রকাশ', 'url' => Url::to('/khela/ek-shobde')] : null,
+            WordChoice::open() ? ['name' => 'বানান যাচাই', 'url' => Url::to('/khela/banan')] : null,
+            WordChoice::open() ? ['name' => 'এক কথায় প্রকাশ', 'url' => Url::to('/khela/ek-shobde')] : null,
             WordChoice::open() ? ['name' => 'অক্ষরজাল', 'url' => Url::to('/khela/akshorjal')] : null,
-            ['name' => 'পত্রিকা-কুইজ', 'url' => Url::to('/khela/quiz')],
+            ['name' => 'পত্রিকার কুইজ', 'url' => Url::to('/khela/quiz')],
             ['name' => 'সাপ্তাহিক লড়াই', 'url' => Url::to('/khela/lorai')],
         ]));
     }
@@ -50,10 +50,10 @@ class GameController extends Controller
     {
         \App\Support\Ads::allow();   // D237: one ad under the game
         return view('game', ['game' => WordGame::day(), 'kind' => 'word', 'seo' => new Seo(
-            title: 'শব্দ-খেলা: রোজকার বাংলা শব্দের খেলা (Bangla Word Game)',
+            title: 'অক্ষর সাজাও: রোজকার বাংলা শব্দের খেলা (Bangla Word Game)',
             description: 'হাতপাখার রোজকার শব্দের খেলা। এলোমেলো অক্ষর সাজিয়ে পাঁচটা বাংলা শব্দ বানান, বন্ধুদের সঙ্গে মিলিয়ে দেখুন। রোজ রাত বারোটায় নতুন খেলা।',
             canonical: Url::to('/khela'),
-            jsonLd: self::ld('শব্দ-খেলা', Url::to('/khela'), 'রোজকার বাংলা শব্দের খেলা: এলোমেলো অক্ষর সাজিয়ে পাঁচটা বাংলা শব্দ বানান।'),
+            jsonLd: self::ld('অক্ষর সাজাও', Url::to('/khela'), 'রোজকার বাংলা শব্দের খেলা: এলোমেলো অক্ষর সাজিয়ে পাঁচটা বাংলা শব্দ বানান।'),
         )]);
     }
 
@@ -131,7 +131,7 @@ class GameController extends Controller
         )]);
     }
 
-    /** D328: বানান-যাচাই (open to all) and এক শব্দে প্রকাশ (with an account): five questions, four choices. */
+    /** D328: বানান যাচাই (open to all) and এক কথায় প্রকাশ (with an account): five questions, four choices. */
     public function choice(Request $request, string $game)
     {
         abort_unless(WordChoice::open(), 404);
@@ -141,12 +141,12 @@ class GameController extends Controller
         $banan = $game === 'banan';
 
         return view('game-choice', ['game' => $day, 'kind' => $game, 'locked' => ! $banan && ! $request->user(), 'seo' => new Seo(
-            title: $banan ? 'বাংলা বানান খেলা (Banan): কোনটা ঠিক বানান?' : 'এক শব্দে প্রকাশ (বাক্য সংকোচন): রোজকার খেলা',
+            title: $banan ? 'বাংলা বানান খেলা (Banan): কোনটা ঠিক বানান?' : 'এক কথায় প্রকাশ (বাক্য সংকোচন): রোজকার খেলা',
             description: $banan ? 'হাতপাখার রোজকার বানানের খেলা। চারটে বানানের মধ্যে ঠিকটা বেছে নিন; উত্তরের পরে নিয়মটাও জেনে নিন। মুহূর্ত না মুহুর্ত, উজ্জ্বল না উজ্জল?'
-                : 'হাতপাখার রোজকার এক শব্দে প্রকাশের খেলা। পাঁচটা কথা, প্রতিটির জন্য চারটে শব্দ; ঠিক শব্দটা বেছে নিন। স্কুলের বাক্য সংকোচন, নতুন করে।',
+                : 'হাতপাখার রোজকার এক কথায় প্রকাশের খেলা। পাঁচটা কথা, প্রতিটির জন্য চারটে শব্দ; ঠিক শব্দটা বেছে নিন। স্কুলের বাক্য সংকোচন, নতুন করে।',
             canonical: Url::to($banan ? '/khela/banan' : '/khela/ek-shobde'),
-            jsonLd: $banan ? self::ld('বানান-যাচাই', Url::to('/khela/banan'), 'রোজকার বানানের খেলা: চারটে বানানের মধ্যে ঠিকটা বেছে নিন; উত্তরের পরে নিয়মটাও জেনে নিন।')
-                : self::ld('এক শব্দে প্রকাশ', Url::to('/khela/ek-shobde'), 'রোজকার এক শব্দে প্রকাশের খেলা: পাঁচটা কথা, প্রতিটির জন্য চারটে শব্দ; ঠিক শব্দটা বেছে নিন।'),
+            jsonLd: $banan ? self::ld('বানান যাচাই', Url::to('/khela/banan'), 'রোজকার বানানের খেলা: চারটে বানানের মধ্যে ঠিকটা বেছে নিন; উত্তরের পরে নিয়মটাও জেনে নিন।')
+                : self::ld('এক কথায় প্রকাশ', Url::to('/khela/ek-shobde'), 'রোজকার এক কথায় প্রকাশের খেলা: পাঁচটা কথা, প্রতিটির জন্য চারটে শব্দ; ঠিক শব্দটা বেছে নিন।'),
         )]);
     }
 
@@ -173,10 +173,10 @@ class GameController extends Controller
 
         return view('game-quiz', ['quiz' => $quiz, 'posts' => $posts, 'played' => $quiz && $request->user() ? WeeklyQuiz::played($request->user(), now('Asia/Kolkata')->toDateString()) : false,
             'seo' => new Seo(
-                title: 'বাংলা কুইজ (Bangla Quiz): এ সপ্তাহের পত্রিকা-কুইজ',
+                title: 'বাংলা কুইজ (Bangla Quiz): এ সপ্তাহের পত্রিকার কুইজ',
                 description: 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহে হাতপাখায় বেরোনো লেখা থেকে। পড়ে থাকলেই উত্তর জানা; প্রতিটি উত্তরের সঙ্গে লেখাটার লিঙ্ক।',
                 canonical: Url::to('/khela/quiz'),
-                jsonLd: self::ld('পত্রিকা-কুইজ', Url::to('/khela/quiz'), 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহে হাতপাখায় বেরোনো লেখা থেকে।'),
+                jsonLd: self::ld('পত্রিকার কুইজ', Url::to('/khela/quiz'), 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহে হাতপাখায় বেরোনো লেখা থেকে।'),
             )]);
     }
 
@@ -199,11 +199,11 @@ class GameController extends Controller
             'name' => $request->user() ? GameSocial::playerName($request->user()) : '',
             'seo' => new Seo(
                 title: $maker ? $maker['name'].' আপনাকে লড়াইয়ে ডেকেছেন: হাতপাখা সাপ্তাহিক লড়াই' : 'সাপ্তাহিক লড়াই: বন্ধুদের সঙ্গে দশ প্রশ্নের বাংলা খেলা',
-                description: $maker ? 'বানান, এক শব্দে প্রকাশ আর প্রবাদের দশটা প্রশ্ন। '.$maker['name'].' পেয়েছেন '.\App\Support\Bn::num((string) $maker['score']).'। আপনি কত পান?'
-                    : 'দশটা প্রশ্ন: বানান, এক শব্দে প্রকাশ, প্রবাদ। খেলে লিঙ্কটা বন্ধুদের পাঠান; তাঁরাও একই প্রশ্ন খেলবেন, সবার নম্বর এক জায়গায়।',
+                description: $maker ? 'বানান, এক কথায় প্রকাশ আর প্রবাদের দশটা প্রশ্ন। '.$maker['name'].' পেয়েছেন '.\App\Support\Bn::num((string) $maker['score']).'। আপনি কত পান?'
+                    : 'দশটা প্রশ্ন: বানান, এক কথায় প্রকাশ, প্রবাদ। খেলে লিঙ্কটা বন্ধুদের পাঠান; তাঁরাও একই প্রশ্ন খেলবেন, সবার নম্বর এক জায়গায়।',
                 canonical: Url::to($challenge ? '/khela/lorai/'.$challenge['code'] : '/khela/lorai'),
                 noindex: (bool) $challenge,   // a friend's link: shared, never searched
-                jsonLd: $challenge ? [] : self::ld('সাপ্তাহিক লড়াই', Url::to('/khela/lorai'), 'দশটা প্রশ্ন: বানান, এক শব্দে প্রকাশ, প্রবাদ। খেলে লিঙ্কটা বন্ধুদের পাঠান; তাঁরাও একই প্রশ্ন খেলবেন।'),
+                jsonLd: $challenge ? [] : self::ld('সাপ্তাহিক লড়াই', Url::to('/khela/lorai'), 'দশটা প্রশ্ন: বানান, এক কথায় প্রকাশ, প্রবাদ। খেলে লিঙ্কটা বন্ধুদের পাঠান; তাঁরাও একই প্রশ্ন খেলবেন।'),
             )]);
     }
 
@@ -250,8 +250,8 @@ class GameController extends Controller
      * slug => [name, first day it existed]
      */
     public const PRACTICE = [
-        'shobdo' => ['শব্দ-খেলা', WordGame::START], 'dhadha' => ['ধাঁধা', WordGame::START], 'shobdojobdo' => ['শব্দজব্দ (সহজ)', WordGame::START],
-        'probad' => ['প্রবাদ পূরণ', WordGame::EXTRA_FROM], 'banan' => ['বানান-যাচাই', WordChoice::START], 'ek-shobde' => ['এক শব্দে প্রকাশ', WordChoice::START],
+        'shobdo' => ['অক্ষর সাজাও', WordGame::START], 'dhadha' => ['ধাঁধা', WordGame::START], 'shobdojobdo' => ['শব্দজব্দ (সহজ)', WordGame::START],
+        'probad' => ['প্রবাদ পূরণ', WordGame::EXTRA_FROM], 'banan' => ['বানান যাচাই', WordChoice::START], 'ek-shobde' => ['এক কথায় প্রকাশ', WordChoice::START],
         'akshorjal' => ['অক্ষরজাল', WordChoice::START],
     ];
 
@@ -287,7 +287,7 @@ class GameController extends Controller
 
         return view('game-practice', ['days' => $days, 'seo' => new Seo(
             title: 'পুরোনো খেলা: গত দিনের বাংলা শব্দের খেলা, অনুশীলনের জন্য',
-            description: 'হাতপাখার গত তিরিশ দিনের শব্দ-খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান আর অক্ষরজাল। যে দিনটা বাদ গেছে, খেলে নিন; পয়েন্ট ওঠে না, শুধু মজা।',
+            description: 'হাতপাখার গত তিরিশ দিনের অক্ষর সাজাও, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান আর অক্ষরজাল। যে দিনটা বাদ গেছে, খেলে নিন; পয়েন্ট ওঠে না, শুধু মজা।',
             canonical: Url::to('/khela/purono'),
             jsonLd: self::ld('পুরোনো খেলা', Url::to('/khela/purono'), '', game: false),
         )]);
@@ -429,15 +429,30 @@ class GameController extends Controller
         \App\Support\Ads::allow();
         $me = $request->user();
 
+        $count = count(\App\Support\Arcade::ready());
+
         return view('game-hub', ['me' => $me, 'today' => $me ? GameScores::today($me) : null, 'streak' => $me ? GameScores::streak($me) : null,
             'level' => $me ? GameScores::level(GameScores::lifetime($me)) : null, 'month' => GameScores::board('month', $me, 1),
+            // D494: the games home is the খেলাঘর (arcade): today's games on top, then every game on its shelf
+            'playedToday' => \App\Support\ArcadeScores::startedToday(),
+            'yours' => \App\Support\ArcadeScores::yours($me),
+            'arcadeDaily' => self::dailyInTurn(),
             'seo' => new Seo(
-                title: 'বাংলা খেলা (Bengali Games): শব্দজব্দ, ধাঁধা, বানান, কুইজ',
-                description: 'হাতপাখার রোজকার বাংলা খেলা (Bangla khela) এক জায়গায়, বিনামূল্যে: শব্দ-খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ, বানান, এক শব্দে প্রকাশ, অক্ষরজাল আর সাপ্তাহিক কুইজ। রোজ ৩০০ পয়েন্ট পর্যন্ত।',
+                title: 'খেলাঘর: বাংলা ও ইংরেজি '.\App\Support\Bn::num((string) $count).'টি খেলা (Bengali Games)',
+                description: 'হাতপাখার খেলাঘর (Bangla khela): শব্দের খেলা, ধাঁধা, শব্দজব্দ, অঙ্কের খেলা, কুইজ আর ঝটপট খেলা এক জায়গায়, বিনামূল্যে। রোজ নতুন ধাঁধা, রোজ ৩০০ পয়েন্ট পর্যন্ত, সপ্তাহের সেরাদের তালিকা।',
                 canonical: Url::to('/khela/aaj'),
                 jsonLd: [JsonLd::breadcrumbs([['হাতপাখা', Url::to('/')], ['খেলা', Url::to('/khela/aaj')]]),
-                    JsonLd::listPage('হাতপাখার বাংলা খেলা', Url::to('/khela/aaj'), 'হাতপাখার রোজকার বাংলা খেলা এক জায়গায়, বিনামূল্যে।', self::games(), 'bn')],
+                    JsonLd::listPage('হাতপাখার খেলাঘর: বাংলা ও ইংরেজি খেলা', Url::to('/khela/aaj'), 'হাতপাখার সব খেলা এক জায়গায়, বিনামূল্যে।', \App\Support\Arcade::listed(), 'bn')],
             )]);
+    }
+
+    /** D495: the new daily puzzles, turned by the day so that with many of them each has its days among the first six. */
+    private static function dailyInTurn(): array
+    {
+        $games = array_values(array_filter(\App\Support\Arcade::playable(), fn ($g) => $g['kind'] === 'daily' && ! $g['kids']));
+        $by = count($games) > 6 ? intdiv((int) strtotime(\App\Support\ArcadeScores::day().' UTC'), 86400) % count($games) : 0;
+
+        return array_merge(array_slice($games, $by), array_slice($games, 0, $by));
     }
 
     /** D201: three levels a day. মাঝারি keeps the old address; সহজ and কঠিন sit under it. */
@@ -468,11 +483,11 @@ class GameController extends Controller
         $boards = ['today' => GameScores::board('today', $me), 'sweek' => GameScores::board('sweek', $me), 'month' => GameScores::board('month', $me), 'year' => GameScores::board('year', $me)];
         $ids = array_values(array_unique(array_merge(...array_map(fn ($b) => array_column($b['rows'], 'user_id'), array_values($boards)))));
 
-        return view('game-board', ['newcomers' => GameScores::newcomers($me), 'boards' => $boards, 'me' => $me, 'hall' => GameTitles::hall(), 'marks' => GameTitles::marks(), 'levels' => GameScores::levelNames($ids), 'seo' => new Seo(
-            title: 'খেলার লিডারবোর্ড: মাসের সেরা, বছরের সেরা',
-            description: 'হাতপাখার শব্দ-খেলা, ধাঁধা, শব্দজব্দ আর প্রবাদ পূরণে আজ, এ মাসে আর এ বছরে কারা এগিয়ে; আর আগের মাস ও বছরের সেরাদের নাম।',
+        return view('game-board', ['stage' => \App\Support\ArcadeStage::games($me), 'newcomers' => GameScores::newcomers($me), 'boards' => $boards, 'me' => $me, 'hall' => GameTitles::hall(), 'marks' => GameTitles::marks(), 'levels' => GameScores::levelNames($ids), 'seo' => new Seo(
+            title: 'সেরাদের তালিকা: খেলার লিডারবোর্ড, সপ্তাহ, মাস ও বছরের সেরা',
+            description: 'হাতপাখার অক্ষর সাজাও, ধাঁধা, শব্দজব্দ আর প্রবাদ পূরণে আজ, এ মাসে আর এ বছরে কারা এগিয়ে; আর আগের মাস ও বছরের সেরাদের নাম।',
             canonical: Url::to('/khela/board'),
-            jsonLd: self::ld('লিডারবোর্ড', Url::to('/khela/board'), '', game: false),
+            jsonLd: self::ld('সেরাদের তালিকা', Url::to('/khela/board'), '', game: false),
         )]);
     }
 

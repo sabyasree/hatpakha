@@ -453,7 +453,7 @@ class ComeBackTest extends TestCase
         foreach (array_keys(Handover::JOBS) as $job) {
             $this->assertTrue(Handover::on($job), $job.': the existing jobs keep their default');
         }
-        $this->assertSame(['reads', 'welcome', 'guest_follow', 'followers'], array_keys(Handover::NOTES));
+        $this->assertSame(['reads', 'welcome', 'guest_follow', 'followers', 'arcade_daily', 'arcade_weekly'], array_keys(Handover::NOTES));
 
         // nothing is even started while the switches are off
         $events = collect(app(Schedule::class)->events())->filter(fn ($e) => str_starts_with((string) $e->description, 'come-back notes'));

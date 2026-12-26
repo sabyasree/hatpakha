@@ -1,3 +1,8 @@
+{{-- D506: the site's stylesheet (app.css) is the same file as before the খেলাঘর, to the byte, so no reader fetches it
+     again for the games. Three of its rules were used only by the earlier build of this page and the games home; they
+     are named here so the build keeps them:
+     border-x-2 max-w-[1040px] lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]
+     Drop this note the next time app.css changes for any other reason. --}}
 {{-- D177, D243 (owner: "show those badges at the top of the leaderboard, so people will chase them"; with a game
      designer and a UX designer). From the top: the reigning বছরের সেরা, who is ahead this month, last month's first
      three; then today / this month / this year / the roll of honour. A signed-in player's own place stays in sight.
@@ -22,13 +27,56 @@
         'year' => 'বছরের সেরা '.Bn::num((string) GameScores::YEAR_MONTHS).' মাসের পয়েন্ট গোনা হয়। বছরের সেরা হতে অন্তত '.Bn::num((string) GameScores::YEAR_MIN_MONTHS).' মাস নিয়মিত খেলতে হয়।',
     ];
     $mine = $boards['month']['mine'];
+    $podium = array_slice($boards['sweek']['rows'], 0, 3);
+    // D495: a time is shown only beside scores that are level with a neighbour's
+    $tied = fn (array $rows, int $i) => (isset($rows[$i - 1]) && $rows[$i - 1]['points'] === $rows[$i]['points']) || (isset($rows[$i + 1]) && $rows[$i + 1]['points'] === $rows[$i]['points']);
+    $tiedAny = fn (array $rows) => (bool) array_filter(array_keys($rows), fn ($i) => $tied($rows, $i));
+    $clock = fn (int $secs) => $secs >= 3600 ? Bn::num((string) intdiv($secs, 3600)).' ঘ '.Bn::num((string) intdiv($secs % 3600, 60)).' মি' : Bn::num(intdiv($secs, 60).':'.str_pad((string) ($secs % 60), 2, '0', STR_PAD_LEFT));
     $desk = (bool) $me?->hasRole(\App\Enums\Role::Admin);   // D245: the owner goes from a name to that player in the desk
 @endphp
 <x-layouts.app :seo="$seo">
-    <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-board>
+    @push('head')
+        @vite('resources/css/arcade.css')
+    @endpush
+    <div class="hp-kg-page pt-6">
         @include('partials.game-nav', ['on' => 'board'])
-        <p class="font-hand text-2xl text-red">কারা এগিয়ে</p>
-        <h1 class="font-display text-4xl font-extrabold leading-tight">সেরাদের তালিকা</h1>
+        {{-- D495 (owner: "show the winner and other recognition players properly… people should feel proud"): সেরাদের মঞ্চ.
+             The week's first three of the league stand on top; the league itself is right under it, as players know it. --}}
+        <div class="hp-stage-hero" data-stage-hero>
+            <h1><span>সেরাদের তালিকা</span></h1>
+            {{-- on a phone the three parts stand one under another: a line that wrapped differently once the Bengali font came moved the words across the screen --}}
+            <p class="hp-stage-week"><span>সেরাদের মঞ্চ: এ সপ্তাহে এগিয়ে</span><i aria-hidden="true"> · </i><b>{{ GameTitles::label('week', $weekStart->toDateString()) }}</b><i aria-hidden="true"> · </i><span>{{ $weekLeft ? 'আর '.Bn::num((string) $weekLeft).' দিন বাকি' : 'আজই শেষ দিন' }}</span></p>
+            @if ($podium)
+                <ol class="hp-stage-podium" data-stage-podium>
+                    @foreach ($podium as $r)
+                        <li class="is-{{ $r['rank'] }}">
+                            {!! GameTitles::svg('week', $r['rank'], $r['rank'] === 1 ? 64 : 48) !!}
+                            <b class="hp-stage-name" @if (mb_strlen($r['name']) > 12) data-long @endif>{{ $r['name'] }}</b>
+                            <span class="hp-stage-pts">{{ $n($r['points']) }} পয়েন্ট</span>
+                            <span class="hp-stage-block" aria-hidden="true">{{ Bn::num((string) $r['rank']) }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            @else
+                <p class="hp-stage-none">এ সপ্তাহে এখনও কেউ নেই। প্রথম নামটা আপনার হোক।</p>
+            @endif
+            <p class="hp-stage-note">শনিবার রাতে সপ্তাহ শেষ। সেরা তিন জন পান সপ্তাহের সেরার খেতাব আর নিজের বিজয়ীর পাতা।</p>
+        </div>
+        {{-- on a phone the four links are a fixed two-by-two grid: a wrapping row changed its lines when the font arrived and pushed the page down --}}
+        <p class="mt-3 grid grid-cols-2 gap-2 text-[15px] font-bold sm:flex sm:flex-wrap" data-stage-jump>
+            <a href="#talika" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">সব খেলা মিলিয়ে</a>
+            <a href="#khela-dhore" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">প্রতিটি খেলার সেরা</a>
+            <a href="#goto-sera" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4">আগের বিজয়ীরা</a>
+            <a href="#hall" class="flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-2 text-center leading-tight sm:px-4" data-stage-hall-link>সম্মান-ফলক</a>
+            @auth
+                {{-- the player's own page (collection, medals, own best), by name --}}
+                <a href="{{ Url::to('/account/profile') }}#songroho" class="col-span-2 flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-navy px-4 text-center leading-tight text-white" data-arc-mine-link>আমার খেলা: সংগ্রহ, পদক, নিজের সেরা →</a>
+            @endauth
+        </p>
+    </div>
+    <div class="hp-kg-page hp-kg-board">
+    <section class="min-w-0 pb-12 pt-2" data-board>
+        <h2 id="talika" class="mt-4 scroll-mt-24 font-display text-2xl font-extrabold leading-tight">সব খেলা মিলিয়ে <span class="block text-base font-bold text-ink2">রোজ ৩০০ পয়েন্টের লিগ: দিন, সপ্তাহ, মাস, বছর</span></h2>
 
         @if ($hall['year'])
             <div class="mt-3 flex items-center gap-3 rounded-2xl bg-navy px-4 py-2.5 text-white">
@@ -36,23 +84,6 @@
                 <div class="min-w-0"><p class="text-sm font-bold text-peach">বছরের সেরা {{ $hall['year']['label'] }}</p><p class="truncate font-serif text-xl font-bold">{{ $hall['year']['name'] }}</p></div>
             </div>
         @endif
-
-        {{-- D329: who is ahead this week: a title every Sunday, so most players have one within reach --}}
-        @php
-            $wlead = $boards['sweek']['rows'][0] ?? null;
-        @endphp
-        <div class="mt-3 flex items-center gap-3 rounded-3xl border-2 border-navy bg-sky-tint p-4 shadow-[4px_4px_0_#13212C]">
-            {!! GameTitles::svg('week', 1, 58, 'সপ্তাহ') !!}
-            <div class="min-w-0 flex-1">
-                <p class="font-hand text-xl leading-tight text-red">এ সপ্তাহে এগিয়ে</p>
-                @if ($wlead)
-                    <p class="truncate font-serif text-xl font-bold leading-tight">{{ $wlead['name'] }} <span class="font-sans text-base font-extrabold">· {{ $n($wlead['points']) }}</span></p>
-                @else
-                    <p class="font-serif text-xl font-bold leading-tight">এখনও কেউ নেই</p>
-                @endif
-                <p class="text-sm font-semibold">{{ $weekLeft ? 'শনিবার শেষ, আর '.Bn::num((string) $weekLeft).' দিন।' : 'আজই শেষ দিন।' }} সেরা তিন জন পান সপ্তাহের সেরার খেতাব।</p>
-            </div>
-        </div>
 
         {{-- who is ahead this month --}}
         <div class="mt-3 flex items-center gap-3 rounded-3xl border-2 border-navy bg-red p-4 text-white shadow-[4px_4px_0_#13212C]">
@@ -104,10 +135,12 @@
                                     <span class="flex items-center gap-1.5"><span class="truncate font-serif text-lg font-semibold">{{ $r['name'] }}</span>@foreach ($marks[$r['user_id']] ?? [] as $m){!! GameTitles::mark($m) !!}@endforeach @if ($r['me'])<span class="flex-none text-sm font-bold text-ink2">(আপনি)</span>@endif @if ($desk)<a href="{{ url('/desk/users/'.$r['user_id'].'/edit') }}" class="flex-none text-sm font-bold text-sky-night underline">ডেস্ক</a>@endif</span>
                                     <span class="block text-[15px] text-ink2">{{ $levels[$r['user_id']] ?? GameScores::LEVELS[0][1] }}@if ($key === 'month' || $key === 'sweek') · {{ Bn::num((string) $r['days']) }} দিন খেলেছেন@elseif ($key === 'year') · {{ Bn::num((string) $r['months']) }} মাস নিয়মিত@endif</span>
                                 </span>
-                                <span class="flex-none text-lg font-extrabold">{{ $n($r['points']) }}</span>
+                                {{-- D495 (PLAN 2, A5): where points are level, each player's time is shown. The order is not changed by it (D330). --}}
+                                <span class="flex-none text-right text-lg font-extrabold leading-tight">{{ $n($r['points']) }}@if ($tied($b['rows'], $loop->index))<span class="block text-[13px] font-bold text-ink2" data-tie-time>{{ $clock($r['seconds']) }}</span>@endif</span>
                             </li>
                         @endforeach
                     </ol>
+                    @if ($tiedAny($b['rows']))<p class="mt-2 text-sm text-ink2" data-tie-note>সমান পয়েন্টে নামের পাশে খেলার মোট সময় দেখানো হল। ক্রম ঠিক হয় বেশি দিন খেলা, বেশি খেলা শেষ করা আর আগে শুরু করা দিয়ে; সময় দিয়ে নয়।</p>@endif
                     @if ($b['count'] > count($b['rows']))<p class="mt-2 text-sm text-ink2">প্রথম {{ Bn::num((string) count($b['rows'])) }} জন দেখানো হল; মোট {{ Bn::num((string) $b['count']) }} জন খেলেছেন।</p>@endif
                 @endif
                 @if ($marks && ! empty($b['rows']))<p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-ink2"><span class="flex items-center gap-1">{!! GameTitles::mark('w') !!} গত সপ্তাহের সেরা</span><span class="flex items-center gap-1">{!! GameTitles::mark('m') !!} মাসের সেরা হয়েছেন</span><span class="flex items-center gap-1">{!! GameTitles::mark('y') !!} বছরের সেরা</span><span class="flex items-center gap-1">{!! GameTitles::mark('yy') !!} একাধিক বছর</span></p>@endif
@@ -123,27 +156,6 @@
                         </ol>
                     </div>
                 @endif
-                @if ($key === 'sweek' && $hall['lastWeek'])
-                    <div class="mt-4 rounded-2xl border-2 border-navy bg-white px-3 py-2.5">
-                        <p class="text-sm font-extrabold">গত সপ্তাহের সেরা তিন ({{ $hall['lastWeek'][0]['label'] }})</p>
-                        <ul class="mt-1 grid gap-1">
-                            @foreach ($hall['lastWeek'] as $w)
-                                <li class="flex items-center gap-2 font-serif text-lg font-semibold">{!! GameTitles::svg('week', $w['place'], 28) !!}<span class="min-w-0 flex-1 truncate">{{ $w['name'] }}</span><span class="font-sans text-base font-extrabold">{{ $n($w['points']) }}</span></li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-                @if ($key === 'month' && $hall['lastMonth'])
-            <div class="mt-4 rounded-2xl border-2 border-navy bg-white px-3 py-2.5">
-                <p class="text-sm font-extrabold">{{ $hall['lastMonth'][0]['label'] }}-এর সেরা তিন</p>
-                <ul class="mt-1 grid gap-1">
-                    @foreach ($hall['lastMonth'] as $w)
-                        <li class="flex items-center gap-2 font-serif text-lg font-semibold">{!! GameTitles::svg('month', $w['place'], 30) !!}<span class="min-w-0 flex-1 truncate">{{ $w['name'] }}</span><span class="font-sans text-base font-extrabold">{{ $n($w['points']) }}</span></li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
                 @if (! empty($b['near']))
                     {{-- D331: the player's own neighbourhood on the list --}}
                     <p class="mt-4 font-bold">আপনার আশেপাশে</p>
@@ -167,7 +179,7 @@
         @endguest
 
         {{-- the roll of honour: every past month and year, kept for good --}}
-        <div data-panel="hall" class="mt-6">
+        <div data-panel="hall" id="hall" class="mt-6 scroll-mt-24">
             <h2 class="font-display text-2xl font-extrabold" data-panel-title>সম্মান-ফলক</h2>
             <p class="mt-1 text-ink2">প্রতি সপ্তাহের, প্রতি মাসের আর প্রতি বছরের সেরা তিন জনের নাম এখানে থেকে যায় (সপ্তাহের নাম গত আট সপ্তাহের)। দু বছর বছরের সেরা হলে <b class="text-navy">{{ GameTitles::MULTI[2] }}</b>, তিন বছর বা বেশি হলে <b class="text-navy">{{ GameTitles::MULTI[3] }}</b>।</p>
             <div class="mt-3 grid grid-cols-4 items-end gap-1 rounded-3xl border-2 border-navy bg-peach-light px-1 py-4 text-center">
@@ -196,16 +208,22 @@
             @endforeach
         </div>
 
+        {{-- the winners of the week and month just ended: under the league they come from --}}
+        @include('arcade.stage-past')
+    </section>
+    <div class="min-w-0 pb-12 lg:pt-2" data-stage-side>
+        @include('arcade.stage-games')
         {{-- one ad, under the lists (nothing to tap beside it) --}}
         {{-- D487: after the game, a way into reading, learning and the children's pages --}}
         @include('partials.cross-links', ['xl' => \App\Support\CrossLinks::forGame()])
         <x-ad-slot spot="games" :height="250" class="!mt-12" />
-        <p class="mt-6 text-sm text-ink2">লিডারবোর্ডে নাম দেখাতে না চাইলে <a href="{{ Url::to('/account/settings') }}#games" class="font-bold underline">সেটিংস</a>-এ গিয়ে বন্ধ করুন। খেলা আর ব্যাজ তাতে বন্ধ হবে না, তবে খেতাব পাওয়া যাবে না।</p>
-    </section>
+        <p class="mt-6 text-sm text-ink2">সেরাদের তালিকায় নাম দেখাতে না চাইলে <a href="{{ Url::to('/account/settings') }}#games" class="font-bold underline">সেটিংস</a>-এ গিয়ে বন্ধ করুন। খেলা আর ব্যাজ তাতে বন্ধ হবে না, তবে খেতাব পাওয়া যাবে না।</p>
+    </div>
+    </div>
 
     @auth
         {{-- the player's own place, always in sight above the phone's bottom menu --}}
-        <div class="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[3.75rem] max-w-[560px] items-center gap-3 bg-navy px-4 py-2 text-white md:bottom-0 md:rounded-t-2xl">
+        <div class="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[3.75rem] max-w-[640px] items-center gap-3 bg-navy px-4 py-2 text-white md:bottom-0 md:rounded-t-2xl">
             <span class="flex h-9 min-w-9 flex-none items-center justify-center rounded-full bg-white px-1 font-extrabold text-navy">{{ $mine && $mine['rank'] ? Bn::num((string) $mine['rank']) : '–' }}</span>
             <span class="min-w-0 flex-1 leading-tight"><span class="block font-bold">এ মাসে আপনি · {{ $n($mine['points'] ?? 0) }} পয়েন্ট</span>
                 <span class="block text-sm font-semibold text-peach">@if (! $mine)আজ খেললেই নাম উঠবে@elseif (! $mine['rank'])নাম লুকোনো আছে@elseif ($mine['rank'] === 1)আপনিই সবার আগে@elseif ($mine['gap'])আর {{ $n($mine['gap']) }} পয়েন্ট পেলে {{ Bn::num((string) ($mine['rank'] - 1)) }} নম্বরে@endif</span></span>
@@ -218,6 +236,8 @@
         bar.querySelectorAll('[data-tab]').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === key ? 'true' : 'false'); }); };
       bar.hidden = false; root.querySelectorAll('[data-panel-title]').forEach(function (h) { h.classList.add('sr-only'); });
       bar.addEventListener('click', function (e) { var t = e.target.closest('[data-tab]'); if (t) { show(t.dataset.tab); try { history.replaceState(null, '', '#' + t.dataset.tab); } catch (x) {} } });
-      var want = location.hash.slice(1); show(bar.querySelector('[data-tab="' + want + '"]') ? want : 'sweek'); })();
+      var want = location.hash.slice(1); show(bar.querySelector('[data-tab="' + want + '"]') ? want : 'sweek');
+      // D495: the links to the roll of honour open its tab
+      window.addEventListener('hashchange', function () { var k = location.hash.slice(1); if (bar.querySelector('[data-tab="' + k + '"]')) { show(k); bar.scrollIntoView({ block: 'start' }); } }); })();
     </script>
 </x-layouts.app>

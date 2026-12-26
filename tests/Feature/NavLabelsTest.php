@@ -87,7 +87,8 @@ class NavLabelsTest extends TestCase
             $n = 0;
             foreach ($links as $l) {
                 $name = Doors::NAV[$l['path']] ?? null;
-                if ($name === null || in_array($l['text'], $doors[$l['path']] ?? [], true)) {
+                // D494, D504: "খেলাঘর: সব খেলা" and the shelves are places inside the games home, named by Doors::arcade()
+                if ($name === null || in_array($l['text'], $doors[$l['path']] ?? [], true) || array_intersect($l['lines'], array_column(Doors::arcade(), 0)) !== []) {   // (one whole line of the link, as for every name)
                     continue;
                 }
                 $n++;
@@ -156,7 +157,7 @@ class NavLabelsTest extends TestCase
             $this->assertStringNotContainsString($word, $visible, $word);
         }
         // the games in a card are named as the menu names them
-        $this->assertSame('শব্দের খেলা', Doors::menuWord('শব্দ-খেলা'));
+        $this->assertSame('অক্ষর সাজাও', Doors::menuWord('শব্দ-খেলা'));   // D508: the one game has its own name in the menus
         $this->assertStringContainsString(Doors::nav('/khela'), \App\Support\DoorsMenu::liveItem('play')['title']);
         $this->assertNotContains('শব্দ-খেলা', \App\Support\HomeToday::games(null)['names']);
     }

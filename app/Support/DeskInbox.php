@@ -290,6 +290,12 @@ final class DeskInbox
             $add(['key' => 'linkedin_signin', 'group' => 'today', 'tag' => 'site', 'title' => __('LinkedIn-এ আবার সাইন ইন করুন'), 'who' => '',
                 'sub' => __('না করলে কয়েক দিনের মধ্যে LinkedIn-এ পোস্ট থেমে যাবে'), 'url' => \App\Filament\Pages\Marketing::getUrl(), 'button' => __('খুলুন')]);
         }
+        // D495 (PLAN 2, D4): a খেলাঘর game whose list has under 60 days left before a word or puzzle would come back
+        if ($low = rescue(fn () => ArcadeDeal::low(), [], false)) {
+            $names = collect($low)->sortBy('days')->map(fn ($l) => $l['name'].($l['level'] !== '' ? ' ('.__(Arcade::LEVELS[$l['level']][0]).')' : '').': '.Bn::num((string) $l['days']).__(' দিন'))->unique()->take(4)->implode(' · ');
+            $add(['key' => 'arcade_lists', 'group' => 'week', 'tag' => 'site', 'title' => __('খেলাঘর: তালিকা ফুরিয়ে আসছে').': '.Bn::num((string) count($low)).__('টি খেলায়'), 'who' => '',
+                'sub' => $names.' · '.__('৬০ দিনের কম বাকি; নতুন শব্দ বা ধাঁধা যোগ করতে বলুন'), 'url' => \App\Filament\Pages\GameDesk::getUrl(), 'button' => __('খেলার ডেস্ক')]);
+        }
         if ($n = \App\Support\SiteErrors::unseen()) {
             $add(['key' => 'err', 'group' => $n >= 10 ? 'today' : 'fyi', 'tag' => 'site', 'title' => __('সাইটে নতুন ত্রুটি').': '.Bn::num((string) $n).__('টি (গত সাত দিনে)'), 'who' => '',
                 'sub' => __('কী হয়েছে দেখে নিন; বেশিরভাগ নিজে থেকেই সেরে যায়'), 'url' => \App\Filament\Resources\SiteErrors\SiteErrorResource::getUrl('index'), 'button' => __('দেখুন')]);

@@ -4,6 +4,7 @@
 
 .fl-game { max-width: 760px; margin-top: var(--tl-s5); }
 .fl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tl-s2) var(--tl-s4); }
+.fl-bn { margin: -6px 0 10px; font-size: .9rem; line-height: 1.3; color: var(--color-ink2); }
 .fl-no { margin: 0; font: 800 1.25rem/1.2 var(--font-display); color: var(--color-navy); }
 .fl-no small { margin-left: 6px; font: 400 var(--tl-hint)/1.3 var(--font-display); color: var(--color-ink2); }
 .fl-project { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--color-navy); border-radius: 999px; background: #fff; font: 700 var(--tl-hint)/1 var(--font-display); color: var(--color-navy); cursor: pointer; }

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  */
 final class PageSearch
 {
-    public const CACHE = 'search.pages.v4';
+    public const CACHE = 'search.pages.v6';
 
     public const SHOWN = 8;
 
@@ -48,9 +48,11 @@ final class PageSearch
      * their own names in build(). A new place is a row here, nothing else.
      */
     public const DESTINATIONS = [
-        ['আজকের খেলা', 'রোজ নতুন বাংলা খেলা: শব্দের খেলা, ধাঁধা, শব্দজব্দ, প্রবাদ।', '/khela/aaj', 'খেলা গেম ধাঁধা শব্দের খেলা শব্দজব্দ কুইজ game games puzzle puzzles word game khela', false],
+        // 2026-12-25: the page has two names now: "খেলাঘর" on its sign, "আজকের খেলা" in the menu; the box knows both
+        ['খেলাঘর (আজকের খেলা)', 'সব খেলা এক জায়গায়: রোজের অক্ষর সাজাও, ধাঁধা, শব্দজব্দ, আর শব্দ, অঙ্ক, বুদ্ধি, স্মৃতির নতুন খেলা।', '/khela/aaj',
+            'খেলাঘর খেলা ঘর আজকের খেলা সব খেলা গেম গেমস ধাঁধা শব্দের খেলা শব্দজব্দ কুইজ অঙ্কের খেলা বুদ্ধির খেলা ছোটদের খেলা game games arcade puzzle puzzles word game khela khelaghor khelaghar online games bangla games', false],
         ['আজকের ধাঁধা', 'রোজ একটা নতুন বাংলা ধাঁধা, উত্তর মিলিয়ে দেখুন।', '/khela/dhadha', 'ধাঁধা হেঁয়ালি ধাঁধার উত্তর riddle riddles dhadha', false],
-        ['পত্রিকা-কুইজ', 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহের লেখা থেকে।', '/khela/quiz', 'কুইজ প্রশ্ন quiz', false],
+        ['পত্রিকার কুইজ', 'প্রতি রবিবার পাঁচটা প্রশ্ন, এ সপ্তাহের লেখা থেকে।', '/khela/quiz', 'কুইজ প্রশ্ন quiz', false],
         ['বাংলা ক্যালেন্ডার', 'আজ বাংলা কত তারিখ: পশ্চিমবঙ্গ আর বাংলাদেশের বাংলা ক্যালেন্ডার, তিথি আর পুজো-পার্বণ।', '/janun/bangla-calendar', 'ক্যালেন্ডার পঞ্জিকা পঞ্জি তারিখ বাংলা মাস বাংলা সন তিথি calendar calender bengali bangla panjika date', false],
         ['ধারাবাহিক', 'পর্বে পর্বে পড়ার উপন্যাস আর বড় গল্প।', '/dharabahik', 'ধারাবাহিক উপন্যাস পর্ব serial serials novel episodes dharabahik', false],
         ['পাঠকের কলম', 'এ সপ্তাহের বিষয়ে এক মিনিটে লিখুন, সাইন ইন লাগে না।', '/kolom', 'পাঠকের কলম ছয় শব্দের গল্প kolom', false],
@@ -120,6 +122,14 @@ final class PageSearch
                 $add($name, $line, Url::to($path), 2, $words, $en);
             }
         }
+        // D495: every game of the খেলাঘর that can be played, by its Bengali and its English name (a planned one is not found)
+        foreach (Arcade::ready() as $g) {
+            $group = Arcade::GROUPS[$g['group']];
+            // …and by the other names people use for it (শব্দছক, ক্রসওয়ার্ড, sudoku, ludo): Arcade::SEARCH_GAMES
+            $add(Arcade::name($g), Arcade::pitch($g), $g['url'], 1, $g['bn'].' '.$g['en'].' '.$group[0].' '.$group[1].' খেলা খেলাঘর game arcade '.str_replace(',', ' ', Arcade::SEARCH_GAMES[$g['slug']] ?? '').' '.(Arcade::WAS[$g['slug']] ?? ''), $g['lang'] === 'en');
+        }
+        // words nobody sees: "লিডারবোর্ড" and "সেরাদের মঞ্চ" are typed for it, the page's one name is সেরাদের তালিকা
+        $add('সেরাদের তালিকা', 'খেলার সেরারা: সপ্তাহ, মাস ও বছরের সেরা, আর প্রতিটি খেলার সেরা।', Url::to('/khela/board'), 1, 'সেরাদের মঞ্চ লিডারবোর্ড বিজয়ী leaderboard champions winners board খেলা games', false);
         foreach (Genres::links() as $slug => $name) {
             $add($name, 'এই ধরনের ধারাবাহিক আর গল্প, এক জায়গায়।', Genres::url($slug), 2, '', false);
         }
@@ -148,6 +158,13 @@ final class PageSearch
             return [];
         }
         $has = fn (string $text, string $w) => (bool) preg_match('/(?<![\p{L}\p{M}\p{N}])'.preg_quote($w, '/').(mb_strlen($w) < 2 ? '(?![\p{L}\p{M}\p{N}])' : '').'/u', $text);
+        // D508: a game typed by the name it went by before stands first, as it would by its name
+        $was = [];
+        foreach (Arcade::WAS as $slug => $old) {
+            if ($g = Arcade::find($slug)) {
+                $was[$g['url']] = BnSearch::key($old);
+            }
+        }
         $found = [];
         foreach (self::index() as $i => [$title, $line, $url, $tkey, $all, $weight, $en]) {
             foreach ($words as $w) {
@@ -156,7 +173,7 @@ final class PageSearch
                 }
             }
             $inTitle = count(array_filter($words, fn ($w) => $has($tkey, $w)));
-            $score = ($has($tkey, $key) ? 100 : 0)            // the words as typed, in the name
+            $score = ($has($tkey, $key) || (isset($was[$url]) && $has($was[$url], $key)) ? 100 : 0)            // the words as typed, in the name (or the old name)
                 + (str_starts_with($tkey, $key) ? 30 : 0)   // the name begins with them
                 + ($inTitle === count($words) ? 40 : 0) + 10 * $inTitle + 8 * $weight
                 - min(20, intdiv(mb_strlen($tkey), 8));      // of two names that fit, the shorter is the closer

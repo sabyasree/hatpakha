@@ -44,7 +44,7 @@
 @else
     @php
         // D330 (UX panel): a guest's visit no longer ends with the result; the next game open to all, then the account
-        $open = [['শব্দ-খেলা', '/khela'], ['সহজ ধাঁধা', '/khela/dhadha'], ['বানান-যাচাই', '/khela/banan'], ['সহজ শব্দজব্দ', '/khela/shobdojobdo/sohoj']];
+        $open = [['অক্ষর সাজাও', '/khela'], ['সহজ ধাঁধা', '/khela/dhadha'], ['বানান যাচাই', '/khela/banan'], ['সহজ শব্দজব্দ', '/khela/shobdojobdo/sohoj']];
         $here = '/'.trim(request()->path(), '/');
         $guestNext = collect($open)->first(fn ($g) => $g[1] !== $here);
     @endphp

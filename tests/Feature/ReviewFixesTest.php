@@ -288,7 +288,7 @@ class ReviewFixesTest extends TestCase
         $this->makePost(['slug' => 'ek']);
         cache()->flush();
         $home = $this->meta($this->get('/')->assertOk()->getContent());
-        $this->assertStringContainsString('শব্দ-খেলা', $home);
+        $this->assertStringContainsString('অক্ষর সাজাও', $home);
         $this->assertStringEndsWith('An online Bengali literary magazine.', $home);
     }
 

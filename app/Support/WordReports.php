@@ -32,7 +32,7 @@ final class WordReports
 
             return array_values(array_unique($out));
         }
-        if (isset(WordChoice::GAMES[$game])) {   // D328: বানান-যাচাই, এক শব্দে প্রকাশ
+        if (isset(WordChoice::GAMES[$game])) {   // D328: বানান যাচাই, এক কথায় প্রকাশ
             foreach ([now('Asia/Kolkata'), now('Asia/Kolkata')->subDay()] as $day) {
                 $out = array_merge($out, array_column(WordChoice::day($game, $day)['items'], 'answer'));
             }
@@ -64,10 +64,51 @@ final class WordReports
         return true;
     }
 
+    /** The mark of a report from a খেলাঘর game: the game's name is kept in front of the word ("শব্দপাখা: …"). */
+    public const ARCADE = 'arcade';
+
+    /**
+     * D498: "এই শব্দটা যোগ করতে বলুন". A খেলাঘর game where the player makes a word of their own refused one: the player
+     * may send that word to the same desk list, marked with this reason. Only these games offer it; the older games'
+     * reports (REASONS) are untouched, so the hourly review never meets it.
+     */
+    public const ASK = 'add';
+
+    public const ARCADE_REASONS = self::REASONS + [self::ASK => 'তালিকায় নেই: শব্দটা যোগ করতে বলা হয়েছে'];
+
+    // D507: not Anagram Sprint: every real word of its letters is taken already (the wide list), so a refused order
+    // there is almost never a word, and the desk was sent letter jumbles
+    public const ASK_GAMES = ['pakha-shobdo', 'shobdo-chhok', 'letter-fan', 'word-chain', 'five-tries'];
+
+    /** A word a player may ask for: one plain word in the game's own script, nothing else (no spaces, digits or signs). */
+    public static function askable(array $game, string $word): bool
+    {
+        return in_array($game['slug'], self::ASK_GAMES, true)
+            && (bool) preg_match($game['lang'] === 'en' ? '/^[a-z]{2,15}$/' : '/^[\x{0980}-\x{09E3}\x{09F0}\x{09F1}\x{200C}\x{200D}]{2,30}$/u', $word);
+    }
+
+    /**
+     * D495 (PLAN 2, D4): a report from one of the খেলাঘর's word or quiz games. Its lists are files in git, so nothing
+     * is changed by itself: the report waits in /desk → শব্দের অভিযোগ for a person (the hourly review leaves it).
+     */
+    public static function storeArcade(Request $r, array $game, string $word, string $reason, ?string $note): bool
+    {
+        $word = trim(preg_replace('/\s+/u', ' ', strip_tags($word)) ?? '');
+        if ($word === '') {
+            return false;
+        }
+        DB::table('word_reports')->insertOrIgnore([
+            'game' => self::ARCADE, 'word' => mb_substr($game['bn'].': '.$word, 0, 60), 'reason' => $reason, 'note' => filled($note) ? mb_substr(trim(strip_tags((string) $note)), 0, 300) : null,
+            'user_id' => $r->user()?->id, 'sender_hash' => Kolom::senderHash($r), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return true;
+    }
+
     /** Hourly: decide the reported entries and apply the decisions. Returns how many entries were decided. */
     public static function review(int $max = 15): int
     {
-        $groups = DB::table('word_reports')->where('status', 'new')->get()->groupBy(fn ($r) => $r->game.'|'.$r->word)->take($max);
+        $groups = DB::table('word_reports')->where('status', 'new')->where('game', '!=', self::ARCADE)->get()->groupBy(fn ($r) => $r->game.'|'.$r->word)->take($max);
         if ($groups->isEmpty()) {
             return 0;
         }
@@ -84,7 +125,7 @@ final class WordReports
 
                 continue;
             }
-            // D328: for a spelling the "clue" is the wrong spellings shown beside it; for এক শব্দে প্রকাশ, the phrase
+            // D328: for a spelling the "clue" is the wrong spellings shown beside it; for এক কথায় প্রকাশ, the phrase
             $clue = $game === 'banan' ? 'ভুল বানান হিসেবে দেখানো: '.implode(', ', (array) $row[1]) : ($game === 'ekshobde' ? $row[0] : ($game === 'probad' ? 'যে শব্দ বাদ: '.$row[1].'; মানে: '.$row[2] : $row[1 - $k]));
             $items[$key] = ['game' => $game, 'word' => $word, 'clue' => $clue, 'reports' => $reports];
         }
@@ -124,7 +165,7 @@ final class WordReports
     }
 
     /**
-     * Every list a reported শব্দ-খেলা word or ধাঁধা can come from, with the corrections already made: the everyday
+     * Every list a reported অক্ষর সাজাও word or ধাঁধা can come from, with the corrections already made: the everyday
      * list, the harder one, and the festival words (D331). Owner, 2026-12-13 ("yes, fix it"): a report on a harder or
      * a festival word used to be closed as "already changed" because only the everyday list was searched.
      */

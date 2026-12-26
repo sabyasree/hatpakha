@@ -139,7 +139,7 @@ class GamesRound3Test extends TestCase
         $m = GameScores::month($u, '2026-11');
         $this->assertSame(2, $m['days']);
         $this->assertSame(180, $m['best']);
-        $this->assertSame('বানান-যাচাই', $m['favourite']);
+        $this->assertSame('বানান যাচাই', $m['favourite']);
         Carbon::setTestNow(Carbon::parse('2026-12-03 12:00', 'Asia/Kolkata'));
         $this->actingAs($u)->get('/khela/aaj/')->assertOk()->assertSee('আপনার নভেম্বর')->assertSee('WhatsApp-এ আমার মাস পাঠান');
     }

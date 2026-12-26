@@ -488,6 +488,19 @@ final class JsonLd
         return self::webApp($name, $url, $description, '', 'bn', 'GameApplication', 'INR');
     }
 
+    /**
+     * D494: a game of the খেলাঘর (/khela/{slug}/): the same free browser game as game(), also named a VideoGame so a
+     * search engine reads it as a game (Google shows no rich result for VideoGame alone; it must be co-typed), in the
+     * page's own language, with its name in the other language.
+     */
+    public static function arcadeGame(string $name, string $url, string $description, string $lang = 'bn', string $alternate = ''): array
+    {
+        $app = self::webApp($name, $url, $description, $alternate === $name ? '' : $alternate, $lang, 'GameApplication', $lang === 'en' ? 'USD' : 'INR');
+        $app['@type'] = ['WebApplication', 'VideoGame'];
+
+        return $app + ['gamePlatform' => 'Web browser', 'playMode' => 'SinglePlayer'];
+    }
+
     /** D376: the questions shown on a tool page, word for word. @param list<array{0:string,1:string}> $qa */
     public static function faq(array $qa): array
     {

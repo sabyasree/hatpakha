@@ -140,6 +140,7 @@ jobs:
             php artisan optimize:clear; php artisan optimize; \
             php artisan filament:optimize; \
             php artisan hatpakha:move-covers --no-ansi; \
+            php artisan hatpakha:arcade-warm --no-ansi || true; \
             find public/build/assets -type f -mtime +14 -delete 2>/dev/null || true; \
             php artisan up; \
             rm -f storage/framework/deploying"

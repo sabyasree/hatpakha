@@ -32,6 +32,7 @@ jobs:
         run: |
           npm ci
           npm run build
+          node scripts/arcade-size.mjs   # D494: the games' size budget (docs/ARCADE.md)
 
       - name: Prepare environment
         run: |
