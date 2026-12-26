@@ -144,18 +144,37 @@ class LearnPdfGateTest extends TestCase
     public function test_the_pdf_address_itself_is_never_blocked_and_the_form_files_the_address_under_the_page(): void
     {
         Notification::fake();
-        // opened by its address (from a search): the PDF, or the print page when the file is not there; counted as before
+        // D521: opened by its address from outside the site (a search, the address typed) it goes to the page it belongs to,
+        // where the box opens; the same for a person and a program, and nothing is counted
+        foreach (['chart-kar-a4' => 'worksheets', 'first-letters-teacher-a4' => 'first-letters', 'stories-4-a4' => 'stories', 'kar-2-teacher-letter' => 'kar-2',
+            'kar-1-2-letter' => 'kar-1', 'chart-alphabet-english-bw-letter' => 'alphabet-chart', 'chart-flashcards-a4' => 'flashcards'] as $f => $page) {
+            foreach ([[], ['Referer' => 'https://www.google.com/'], ['User-Agent' => 'Googlebot/2.1 (+http://www.google.com/bot.html)']] as $from) {
+                $r = $this->get('/janun/learn-bengali/pdf/'.$f.'/', $from)->assertStatus(302);
+                $this->assertSame(\App\Support\Url::to('/janun/learn-bengali/'.$page).'#pdf='.$f, (string) $r->headers->get('Location'), $f);
+            }
+            $html = $this->get('/janun/learn-bengali/'.$page.'/')->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, '<dialog class="pl-gate"'), $page);   // the page it lands on has the box
+        }
+        $this->assertSame(0, (int) DB::table('learn_downloads')->sum('count'));
+        $js = file_get_contents(resource_path('js/tools/printables-list.js'));
+        $this->assertStringContainsString("/^#pdf=([a-z0-9-]{3,60})$/.exec(win.location.hash || '')", $js);
+        $this->assertStringContainsString('link.href = `/janun/learn-bengali/pdf/${want[1]}/?ok=1`;', $js);
+        $this->assertStringContainsString('if (win.hpBot || win.hpStaff || gateAnswered(win)) win.location.assign(link.href);', $js);
+
+        // from a page of the site (its link), or from the box (?ok=1): the PDF, or the print page when the file is not there; counted
+        $inside = ['Referer' => url('/janun/learn-bengali/worksheets/')];
         @mkdir(public_path('pdf/learn'), 0755, true);
         $file = public_path('pdf/learn/chart-kar-a4.pdf');
         file_put_contents($file, '%PDF-1.4 test');
         try {
-            $r = $this->get('/janun/learn-bengali/pdf/chart-kar-a4/')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $r = $this->get('/janun/learn-bengali/pdf/chart-kar-a4/', $inside)->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertHeader('X-Robots-Tag', 'noindex');
             $this->assertStringContainsString('inline; filename="hatpakha-chart-kar-a4.pdf"', (string) $r->headers->get('Content-Disposition'));
+            $this->get('/janun/learn-bengali/pdf/chart-kar-a4/?ok=1')->assertOk()->assertHeader('Content-Type', 'application/pdf');
         } finally {
             @unlink($file);
         }
-        $this->assertStringEndsWith('/janun/learn-bengali/charts/kar/print/?size=a4', (string) $this->get('/janun/learn-bengali/pdf/chart-kar-a4/')->assertRedirect()->headers->get('Location'));
-        $this->assertSame(2, (int) DB::table('learn_downloads')->where('file', 'chart-kar-a4')->value('count'));
+        $this->assertStringEndsWith('/janun/learn-bengali/charts/kar/print/?size=a4', (string) $this->get('/janun/learn-bengali/pdf/chart-kar-a4/', $inside)->assertRedirect()->headers->get('Location'));
+        $this->assertSame(3, (int) DB::table('learn_downloads')->where('file', 'chart-kar-a4')->value('count'));
 
         // the box's form is the list's own endpoint: the address is filed under the worksheets page, in Bengali, unconfirmed
         $this->postJson('/printables/list/', ['email' => 'Ma@Example.com', 'kind' => 'gate', 'lang' => 'bn', 'role' => 'teacher', 'path' => '/janun/learn-bengali/worksheets/'])

@@ -124,19 +124,19 @@ class LearnBengaliTest extends TestCase
 
     public function test_a_download_is_counted_without_anything_about_the_person(): void
     {
-        $this->get('/janun/learn-bengali/pdf/first-letters-1-a4/')->assertRedirect();
-        $this->get('/janun/learn-bengali/pdf/first-letters-1-a4/');
+        $this->get('/janun/learn-bengali/pdf/first-letters-1-a4/', ['Referer' => url('/janun/learn-bengali/worksheets/')])->assertRedirect();
+        $this->get('/janun/learn-bengali/pdf/first-letters-1-a4/', ['Referer' => url('/janun/learn-bengali/worksheets/')]);
         $this->assertSame(2, (int) DB::table('learn_downloads')->where('file', 'first-letters-1-a4')->value('count'));
         $this->assertSame(['id', 'day', 'file', 'count'], array_keys((array) DB::table('learn_downloads')->first()));
         @mkdir(public_path('pdf/learn'), 0755, true);
         file_put_contents(public_path('pdf/learn/kar-1-1-letter.pdf'), '%PDF-1.4 test');
         try {
-            $this->get('/janun/learn-bengali/pdf/kar-1-1-letter/')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $this->get('/janun/learn-bengali/pdf/kar-1-1-letter/', ['Referer' => url('/janun/learn-bengali/worksheets/')])->assertOk()->assertHeader('Content-Type', 'application/pdf');
         } finally {
             @unlink(public_path('pdf/learn/kar-1-1-letter.pdf'));
         }
         $this->get('/janun/learn-bengali/pdf/not-a-file/')->assertNotFound();
-        $this->assertStringEndsWith('/janun/learn-bengali/kar-1/2/print/?size=letter', (string) $this->get('/janun/learn-bengali/pdf/kar-1-2-letter/')->headers->get('Location'), 'Letter stays Letter, no redirect chain');
+        $this->assertStringEndsWith('/janun/learn-bengali/kar-1/2/print/?size=letter', (string) $this->get('/janun/learn-bengali/pdf/kar-1-2-letter/', ['Referer' => url('/janun/learn-bengali/worksheets/')])->headers->get('Location'), 'Letter stays Letter, no redirect chain');
         $this->assertStringEndsWith('/a/print/?size=letter', \App\Support\Url::to('/a/print?size=letter'));
         $this->assertCount(2 * (LearnCourse::count() + count(LearnCourse::units()) + 4 + 3), LearnController::pdfs());   // + the English chart (colour, black and white) and the flashcards
     }

@@ -348,24 +348,55 @@ class LearnController extends Controller
         return is_file(public_path('pdf/learn/preview-'.$name.'.jpg')) ? asset('pdf/learn/preview-'.$name.'.jpg') : null;
     }
 
-    /** A download: counted as a daily total (nothing about the person), then the PDF, or the print page if there is none. */
+    /** D521: the page a PDF belongs to: its unit, or the worksheets page (the two English charts have their own pages). */
+    public static function home(string $file): string
+    {
+        $name = preg_replace('/-(a4|letter)$/', '', $file);
+        if (str_starts_with($name, 'chart-alphabet-english')) {
+            return '/janun/learn-bengali/alphabet-chart';
+        }
+        if ($name === 'chart-flashcards') {
+            return '/janun/learn-bengali/flashcards';
+        }
+        if (str_starts_with($name, 'chart-')) {
+            return '/janun/learn-bengali/worksheets';
+        }
+
+        return '/janun/learn-bengali/'.preg_replace('/-(teacher|\d+)$/', '', $name);
+    }
+
+    /** Did the visitor come to this address from a page of the site (a link there), or from the e-mail box (?ok=1)? */
+    private static function fromInside(): bool
+    {
+        if (request()->query('ok') !== null) {
+            return true;
+        }
+        $from = parse_url((string) request()->headers->get('referer'), PHP_URL_HOST);
+
+        return is_string($from) && strcasecmp($from, request()->getHost()) === 0;
+    }
+
+    /**
+     * A download: counted as a daily total (nothing about the person), then the PDF, or the print page if there is none.
+     * D521 (owner): opened from outside the site (a search result, a link somewhere else, the address typed), the address
+     * goes to the page the sheet belongs to, where the e-mail box opens and then hands the PDF over. The same for a
+     * person and a program; only a download that is handed over is counted.
+     */
     public function pdf(string $file)
     {
         $pdfs = self::pdfs();
         abort_unless(isset($pdfs[$file]), 404);
+        if (! self::fromInside()) {
+            return redirect(Url::to(self::home($file)).'#pdf='.$file);
+        }
         rescue(function () use ($file) {
             DB::table('learn_downloads')->insertOrIgnore(['day' => now()->toDateString(), 'file' => $file, 'count' => 0]);
             DB::table('learn_downloads')->where(['day' => now()->toDateString(), 'file' => $file])->increment('count');
         }, null, false);
         $path = public_path('pdf/learn/'.$file.'.pdf');
         if (is_file($path)) {
-            // charts and teacher's sets (A4) may be found by "… worksheet pdf" searches; their Letter twins point to them; single sheets stay out
-            $headers = ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="hatpakha-'.$file.'.pdf"'];
-            if (preg_match('/^(chart-[a-z-]+|[a-z0-9-]+-teacher)-letter$/', $file, $m)) {
-                $headers['Link'] = '<'.Url::to('/janun/learn-bengali/pdf/'.$m[1].'-a4').'>; rel="canonical"';
-            } elseif (! preg_match('/^(chart-[a-z-]+|[a-z0-9-]+-teacher)-a4$/', $file)) {
-                $headers['X-Robots-Tag'] = 'noindex';
-            }
+            // only reached from a page of the site: the address answers a search with its page, so the file stays out of the index
+            $headers = ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="hatpakha-'.$file.'.pdf"', 'X-Robots-Tag' => 'noindex'];
 
             return response()->file($path, $headers);
         }

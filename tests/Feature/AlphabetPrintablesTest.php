@@ -144,7 +144,7 @@ class AlphabetPrintablesTest extends TestCase
         foreach (['chart-alphabet-english', 'chart-alphabet-english-bw', 'chart-flashcards'] as $f) {
             $this->assertStringEndsWith('?size=letter'.(str_contains($f, '-bw') ? '&ink=bw' : ''), $pdfs[$f.'-letter']);
             $this->assertStringEndsWith('?size=a4'.(str_contains($f, '-bw') ? '&ink=bw' : ''), $pdfs[$f.'-a4']);
-            $this->assertStringEndsWith('/print/?size=letter'.(str_contains($f, '-bw') ? '&ink=bw' : ''), (string) $this->get('/janun/learn-bengali/pdf/'.$f.'-letter/')->assertRedirect()->headers->get('Location'));
+            $this->assertStringEndsWith('/print/?size=letter'.(str_contains($f, '-bw') ? '&ink=bw' : ''), (string) $this->get('/janun/learn-bengali/pdf/'.$f.'-letter/', ['Referer' => url('/janun/learn-bengali/worksheets/')])->assertRedirect()->headers->get('Location'));
         }
         $bw = $this->get('/janun/learn-bengali/charts/alphabet-english/print/?size=letter&ink=bw')->getContent();
         $this->assertStringContainsString('--accent: #13212C;', $bw);

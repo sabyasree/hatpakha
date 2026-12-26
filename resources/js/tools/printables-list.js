@@ -91,7 +91,7 @@ let passedNow = false;   // an address was taken, or the form failed through our
 export const gateAnswered = (win = window) => passedNow || !!savedKey() || flag(win.localStorage);
 
 /** D491: the address of a saved বাংলা শিখি PDF (LearnController::pdf). A click on a link to one is held like a Download button;
- *  the address itself is never blocked: opened directly, or without JavaScript, the PDF opens as before. */
+ *  D521: the address opened from outside the site goes to its page first (see #pdf= below); a link on a page works without JavaScript. */
 export const PDF_LINK = /^\/janun\/learn-bengali\/pdf\/[a-z0-9-]{3,60}\/?$/;
 
 /** Is this the page's own Print or Download button? By its class or its data-…-print / data-…-download name; a label inside one is not. */
@@ -143,6 +143,24 @@ function wireGate(doc, win = window) {
         count('gate', at);
     }, true);
     box.addEventListener('close', () => { held = null; });
+    // D521: a PDF's address opened from outside the site lands here with #pdf=<file> (LearnController::pdf). A browser that
+    // has answered goes on to the PDF; another one sees the box, and the PDF follows the answer. ?ok=1 says "from the box".
+    const want = /^#pdf=([a-z0-9-]{3,60})$/.exec(win.location.hash || '');
+    if (want) {
+        const link = doc.createElement('a');
+        link.href = `/janun/learn-bengali/pdf/${want[1]}/?ok=1`;
+        link.hidden = true;
+        doc.body.appendChild(link);
+        try { win.history.replaceState(null, '', win.location.pathname + win.location.search); } catch (e) { /* the mark stays in the address */ }
+        if (win.hpBot || win.hpStaff || gateAnswered(win)) win.location.assign(link.href);
+        else {
+            held = link;
+            if (words.go) send.textContent = words.go.download;
+            if (words.h) box.querySelector('h2').textContent = words.h.download;
+            box.showModal();
+            count('gate', at);
+        }
+    }
     const fail = (text) => { error.textContent = text; error.hidden = false; try { win.turnstile?.reset(); } catch (e) { /* no check on this page */ } };
     /** The human check is often invisible and takes a second: wait for its answer when the widget is there. */
     const checked = async () => {
