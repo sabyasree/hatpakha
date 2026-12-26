@@ -20,7 +20,7 @@ class AiTeam extends Page
     protected string $view = 'filament.pages.ai-team';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
     protected static ?string $navigationLabel = 'এআই দল';
 
@@ -290,6 +290,9 @@ class AiTeam extends Page
 
     public function findTrends(): void
     {
+        if (\App\Filament\Support\AiOff::stops('scout', 'trends')) {   // D512
+            return;
+        }
         \App\Ai\TeamJobs::queue('scout', 'trends');
         Notification::make()->title(__('ট্রেন্ড-সন্ধানী খুঁজতে শুরু করছে; কয়েক মিনিট পরে দেখুন।'))->success()->send();
     }
@@ -404,7 +407,7 @@ class AiTeam extends Page
     {
         return \Filament\Actions\Action::make('activity')->label(__('কী করেছে'))->icon('heroicon-o-queue-list')->size('sm')->color('gray')
             ->modalHeading(fn (array $arguments) => __(Team::AGENTS[$arguments['agent'] ?? '']['0'] ?? ''))
-            ->slideOver()->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ'))
+            ->slideOver()->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ'))
             ->modalContent(fn (array $arguments) => \App\Filament\Support\Safe::view('filament.ai-agent-activity', ['agent' => $arguments['agent'], 'jobs' => $this->recent((string) $arguments['agent']),
                 'where' => self::whereToSee((string) $arguments['agent'])]));
     }

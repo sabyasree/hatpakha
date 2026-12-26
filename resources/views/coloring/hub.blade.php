@@ -28,8 +28,8 @@
     <article class="tl-page cl-page" lang="en" data-tl-hub data-lf-one="set" data-lf-many="sets">
         <x-tool.head :crumbs="$crumbs" h1="Free Printable Coloring Pages for Kids" h1-more="Coloring Sheets by Theme and Holiday"
             :lead="$has
-                ? 'Black-and-white coloring sheets to print: '.$total.' pictures so far, in '.count($listed).' '.\Illuminate\Support\Str::plural('set', count($listed)).'. Each one prints alone on a full page, on US Letter or A4. Free, no sign-up needed.'
-                : 'Our illustrated coloring pictures are being drawn and checked one at a time, and each set appears here when it is ready. Until then, these coloring sheets of ours are ready to print today, free, no sign-up needed.'">
+                ? 'Black-and-white coloring sheets to print: '.$total.' pictures so far, in '.count($listed).' '.\Illuminate\Support\Str::plural('set', count($listed)).'. Each one prints alone on a full page, on US Letter or A4. Free.'
+                : 'Our illustrated coloring pictures are being drawn and checked one at a time, and each set appears here when it is ready. Until then, these coloring sheets of ours are ready to print today, free.'">
             @if ($has && count($groups) > 1)
                 <nav aria-label="Kinds of pictures"><ul class="tl-jump">@foreach ($groups as $g => $list)<li><a href="#g-{{ \Illuminate\Support\Str::slug($g) }}">{{ $g }}</a></li>@endforeach</ul></nav>
             @endif

@@ -26,7 +26,7 @@ class JanunBoard extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
     protected static ?string $navigationLabel = 'জেনে রাখুন';
 
@@ -34,7 +34,7 @@ class JanunBoard extends Page
 
     protected static ?string $slug = 'janun';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 6;
 
     public static function canAccess(): bool
     {

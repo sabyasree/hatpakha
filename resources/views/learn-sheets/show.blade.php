@@ -10,7 +10,7 @@
     $family = $K::family($slug);
     $url = $K::url($slug);
     $tag = fn (string $src) => $url.'?'.http_build_query(['utm_source' => $src, 'utm_medium' => 'tool-share', 'utm_campaign' => $slug]);
-    $line = $p['h1'].': free to print, no sign-up';
+    $line = $p['h1'].': free to print';
     $random = $p['random'] ?? false;
     $related = array_map(fn ($s) => $K::load($s), $p['related']);
     $n = 0;
@@ -20,7 +20,7 @@
     @include('printables.partials.bar', ['slug' => $slug])
     <article class="tl-page" data-tool="learn-sheet" data-ln-family="{{ $family }}" data-ln-kind="{{ $K::kind($slug) }}" data-ln-slug="{{ $slug }}" data-ln-paper="{{ $p['country'] === 'in' ? 'a4' : 'letter' }}" lang="en">
         <x-side-ad :wide="true" />
-        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up needed.' : '')">
+        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF.' : '')">
             {{-- UX review 2026-12-22: the way to the next sheet, seen before the tool (the same link is repeated after it) --}}
             <p class="tl-seq"><a href="{{ $K::url($p['related'][0]) }}">Next: {{ $related[0]['short'] }} →</a></p>
         </x-tool.head>

@@ -34,7 +34,9 @@ class NewsletterResource extends Resource
     protected static ?string $modelLabel = 'চিঠি';
 
     protected static ?string $pluralModelLabel = 'চিঠি';
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D279
+
+    protected static ?string $navigationLabel = 'পাঠকের চিঠি';
+    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D512
 
     protected static ?int $navigationSort = 1;
 
@@ -61,8 +63,15 @@ class NewsletterResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Radio::make('audience')->label(__('কাকে পাঠাবেন'))->required()->default('readers')->inline()
+            // D512: the two lists stand apart. The magazine's readers and writers first; the printables list (parents and
+            // teachers, mostly reading English) under a line of its own, so one is never taken for the other.
+            Radio::make('audience')->label(__('কাকে পাঠাবেন'))->required()->default('readers')
                 ->options(fn () => collect(Newsletter::AUDIENCES)->mapWithKeys(fn ($l, $k) => [$k => __($l).' ('.\App\Support\Bn::num((string) NewsletterSender::count($k)).')'])->all())
+                ->descriptions(fn () => [
+                    'readers' => __('পত্রিকার তালিকা'), 'writers' => __('পত্রিকার তালিকা'), 'both' => __('পত্রিকার তালিকা'),
+                    'pl_all' => __('আলাদা তালিকা: অভিভাবক ও শিক্ষক, পত্রিকার পাঠক নন'), 'pl_en' => __('আলাদা তালিকা: অভিভাবক ও শিক্ষক, পত্রিকার পাঠক নন'), 'pl_bn' => __('আলাদা তালিকা: অভিভাবক ও শিক্ষক, পত্রিকার পাঠক নন'),
+                ])
+                ->columns(3)
                 ->helperText(__('পাঠক = যাঁরা চিঠি চেয়ে ই-মেল নিশ্চিত করেছেন, আর ই-মেল যাচাই করা সব অ্যাকাউন্ট (যাঁরা বন্ধ করেননি)। লেখক = যাচাই করা লেখক-অ্যাকাউন্ট। একজন দু\'বার পাবেন না।'))
                 ->columnSpanFull(),
             TextInput::make('subject')->label(__('বিষয় (ই-মেলের শিরোনাম)'))->required()->maxLength(120)->columnSpanFull(),
@@ -104,17 +113,26 @@ class NewsletterResource extends Resource
             ->columns([
                 TextColumn::make('subject')->label(__('বিষয়'))->weight('bold')->wrap()->searchable()
                     ->description(fn (Newsletter $record) => __(Newsletter::SOURCES[$record->source] ?? $record->source)),
-                TextColumn::make('audience')->label(__('কাকে'))->badge()->formatStateUsing(fn ($state) => __(Newsletter::AUDIENCES[$state] ?? $state)),
+                TextColumn::make('audience')->label(__('কাকে'))->visibleFrom('md')->badge()->formatStateUsing(fn ($state) => __(Newsletter::AUDIENCES[$state] ?? $state)),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()->formatStateUsing(fn ($state) => __(Newsletter::STATUS[$state] ?? $state))
                     ->color(fn ($state) => ['draft' => 'warning', 'sent' => 'success', 'cancelled' => 'gray'][$state] ?? 'info'),
-                TextColumn::make('sent')->label(__('পাঠানো'))->formatStateUsing(fn ($state, Newsletter $record) => $record->recipients ? \App\Support\Bn::num($state.' / '.$record->recipients) : '—'),
-                TextColumn::make('clicks')->label(__('ক্লিক'))->state(fn (Newsletter $record) => $record->sent
+                TextColumn::make('sent')->label(__('পাঠানো'))->visibleFrom('md')->formatStateUsing(fn ($state, Newsletter $record) => $record->recipients ? \App\Support\Bn::num($state.' / '.$record->recipients) : '—'),
+                TextColumn::make('clicks')->label(__('ক্লিক'))->visibleFrom('md')->state(fn (Newsletter $record) => $record->sent
                     ? \App\Support\Bn::num((string) \App\Support\NewsletterLinks::stats($record)['clickers']).' '.__('জন') : '—'),
-                TextColumn::make('updated_at')->label(__('শেষ বদল'))->since(),
+                TextColumn::make('updated_at')->label(__('শেষ বদল'))->visibleFrom('md')->since(),
             ])
             ->recordActions([EditAction::make()->label(fn (Newsletter $record) => $record->editable() ? __('খুলুন') : __('দেখুন')),
+                // D512: asks first, like the same button inside a letter
                 \Filament\Actions\Action::make('duplicate')->label(__('কপি করুন'))->icon('heroicon-o-document-duplicate')->color('gray')
-                    ->action(fn (Newsletter $record) => redirect(self::getUrl('edit', ['record' => $record->duplicate(auth()->user())]))),
+                    ->requiresConfirmation()->modalHeading(__('এই চিঠির একটি কপি?'))
+                    ->modalDescription(__('একই লেখা, লেখার তালিকা আর প্রাপক নিয়ে একটি নতুন খসড়া হবে। এটি যেমন আছে তেমনই থাকবে।'))
+                    ->modalSubmitActionLabel(__('কপি করুন'))
+                    ->action(function (Newsletter $record) {
+                        $copy = $record->duplicate(auth()->user());
+                        \Filament\Notifications\Notification::make()->title(__('কপি তৈরি হয়েছে; এখন এটি খসড়া'))->success()->send();
+
+                        return redirect(self::getUrl('edit', ['record' => $copy]));
+                    }),
                 \App\Filament\Support\Deleting::row()])
             ->toolbarActions([\Filament\Actions\BulkActionGroup::make([\App\Filament\Support\Deleting::bulk(\App\Models\Newsletter::class)])]);
     }
@@ -152,7 +170,7 @@ class NewsletterResource extends Resource
                     ->disableOptionWhen(fn (string $value) => ! in_array($value, \App\Support\BulkMail::available(), true))
                     ->descriptions(fn () => collect(\App\Support\BulkMail::PROVIDERS)->mapWithKeys(fn ($v, $p) => [$p => in_array($p, \App\Support\BulkMail::available(), true)
                         ? $describe($p)
-                        : __('সেট করা নেই: ENV_FILE-এ').' '.($p === 'brevo' ? 'MAIL_BREVO_HOST' : 'MAIL_BULK_HOST').' '.__('লাইনটি যোগ করে আবার deploy করুন')])->all()),
+                        : __('এই পথটি এখনও চালু করা হয়নি। Claude-কে বলুন: ENV_FILE-এ').' '.($p === 'brevo' ? 'MAIL_BREVO_HOST' : 'MAIL_BULK_HOST').' '.__('লাইনটি যোগ করে আবার deploy করুন')])->all()),
                 // D164: where Brevo reports hard bounces and complaints. Admins only; the address holds a secret.
                 \Filament\Forms\Components\Placeholder::make('brevo_webhook')->label(__('Brevo-র ফেরত চিঠির খবর'))
                     ->visible(fn () => in_array('brevo', \App\Support\BulkMail::available(), true))

@@ -65,21 +65,21 @@ class PostsTable
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw(self::statusOrder().' '.($direction === 'desc' ? 'desc' : 'asc')))
                     ->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => match ($state) { 'published' => 'success', 'pending' => 'warning', 'archived', 'rejected' => 'gray', default => 'info' }),
-                TextColumn::make('published_at')->label(__('প্রকাশ'))->date('j M Y')->placeholder('—')->sortable()->toggleable()
+                TextColumn::make('published_at')->label(__('প্রকাশ'))->visibleFrom('md')->date('j M Y')->placeholder('—')->sortable()->toggleable()
                     // a scheduled piece also shows its hour, in Kolkata time
                     ->description(fn ($record) => $record->status === 'scheduled' && $record->published_at ? $record->published_at->timezone('Asia/Kolkata')->format('g:i A').' '.__('(ভারতীয় সময়)') : null),
-                TextColumn::make('submitted_at')->label(__('জমা'))->date('j M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('latestAiReview.score')->label(__('এআই'))->badge()->placeholder('—')
+                TextColumn::make('submitted_at')->label(__('জমা'))->visibleFrom('md')->date('j M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('latestAiReview.score')->label(__('এআই'))->visibleFrom('md')->badge()->placeholder('—')
                     // owner, 2026-11-29: sortable by the latest (non-blind) report's score, as shown
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy(\App\Models\AiReview::select('score')->whereColumn('ai_reviews.post_id', 'posts.id')->whereNull('blind_run')->orderByDesc('id')->limit(1), $direction === 'desc' ? 'desc' : 'asc'))
                     ->formatStateUsing(fn ($state) => \App\Support\Bn::num((string) $state).__('/১০'))
                     ->color(fn ($state) => $state >= 7 ? 'success' : ($state >= 5 ? 'warning' : 'gray'))
                     ->tooltip(fn (Post $record) => $record->latestAiReview?->report['summary'] ?? null)->toggleable(),
-                TextColumn::make('audit_label')->label(__('অডিট'))->badge()->placeholder('—')->sortable()
+                TextColumn::make('audit_label')->label(__('অডিট'))->visibleFrom('md')->badge()->placeholder('—')->sortable()
                     ->formatStateUsing(fn ($state, Post $p) => __(ContentAudit::LABELS[$state] ?? $state).($p->audit_decision ? ' ✓' : ''))
                     ->color(fn ($state) => match ($state) { 'remove' => 'danger', 'noindex' => 'warning', 'merge' => 'info', 'improve' => 'gray', default => 'success' })
                     ->tooltip(fn (Post $p) => implode(' · ', $p->audit_reasons ?? []))->toggleable(),
-                TextColumn::make('backlog_tier')->label(__('স্তর'))->badge()->placeholder('—')->sortable()
+                TextColumn::make('backlog_tier')->label(__('স্তর'))->visibleFrom('md')->badge()->placeholder('—')->sortable()
                     ->color(fn ($state) => match ($state) { 'A' => 'success', 'B' => 'gray', default => 'info' })
                     ->tooltip(fn (Post $p) => $p->backlog_tier ? __(ContentAudit::TIERS[$p->backlog_tier]).' · '.implode(' · ', $p->audit_reasons ?? []) : null)->toggleable(),
             ])
@@ -252,8 +252,13 @@ class PostsTable
                 ->modalHeading(fn (Post $record) => __('বদল চাই: ').$record->title)->modalSubmitActionLabel(__('লেখককে পাঠান'))
                 ->modalDescription(fn (Post $record) => self::whatHappens($record, 'changes'))
                 ->schema([
-                    Textarea::make('note')->label(__('লেখককে বার্তা'))->required()->rows(10)->maxLength(4000)->live(onBlur: true)
-                        ->helperText(__('এআই-এর লেখা চিঠি বসানো আছে। যা খুশি বদলান; নিচে পুরো ই-মেলটি দেখুন।'))
+                    // D512: the desk's own Bengali line when the box is empty (the browser showed an English bubble), and the
+                    // help line says the truth when the AI has written no letter for this piece.
+                    Textarea::make('note')->label(__('লেখককে বার্তা'))->markAsRequired()->rule('required')->validationMessages(['required' => __('লেখককে কী বদলাতে হবে, এখানে লিখুন; বার্তা ছাড়া পাঠানো যায় না।')])
+                        ->rows(10)->maxLength(4000)->live(onBlur: true)
+                        ->helperText(fn (Post $record) => filled(Review::changesMessage($record))
+                            ? __('এআই-এর লেখা চিঠি বসানো আছে। যা খুশি বদলান; নিচে পুরো ই-মেলটি দেখুন।')
+                            : __('এই লেখার জন্য এআই-এর চিঠি নেই। নিজে লিখুন, বা নিচের তালিকা থেকে একটি তৈরি বার্তা নিন।'))
                         ->default(fn (Post $record) => Review::changesMessage($record)),
                     Select::make('template')->label(__('এআই-এর খসড়ার বদলে তৈরি বার্তা নিতে চাইলে'))->placeholder(__('দরকার নেই'))
                         ->options(array_combine(array_keys(Review::CHANGE_TEMPLATES), array_map('__', array_keys(Review::CHANGE_TEMPLATES))))
@@ -282,12 +287,14 @@ class PostsTable
                     $record->serial?->makeSingle();
                     Notification::make()->title(__('প্রস্তাব বন্ধ হল; লেখাটি এখন সাধারণ লেখা'))->success()->send();
                 }),
-            Action::make('reject')->label(__('বাতিল'))->icon('heroicon-o-x-circle')->color('gray')
+            Action::make('reject')->label(__('এবার নয়'))   // D512: never "বাতিল", which is the form's leave button
+               ->icon('heroicon-o-x-circle')->color('gray')
                 ->visible(fn (Post $record) => $record->status === 'pending')
                 ->modalHeading(fn (Post $record) => __('এবার নয়: ').$record->title)->modalSubmitActionLabel(__('লেখককে পাঠান'))
                 ->modalDescription(fn (Post $record) => self::whatHappens($record, 'rejected'))
                 ->schema([
-                    Textarea::make('note')->label(__('লেখককে বার্তা'))->required()->rows(5)->maxLength(2000)->live(onBlur: true)
+                    Textarea::make('note')->label(__('লেখককে বার্তা'))->markAsRequired()->rule('required')->validationMessages(['required' => __('লেখককে একটি বার্তা লিখুন, বা নিচ থেকে তৈরি বার্তা নিন; বার্তা ছাড়া পাঠানো যায় না।')])
+                        ->rows(5)->maxLength(2000)->live(onBlur: true)
                         ->default(fn (Post $record) => (EditorPackage::report($record)['decision'] ?? null) === 'decline' ? EditorPackage::report($record)['note_to_writer'] : null),
                     Select::make('template')->label(__('তৈরি বার্তা নিতে চাইলে'))->placeholder(__('দরকার নেই'))
                         ->options(array_combine(array_keys(Review::REJECT_TEMPLATES), array_map('__', array_keys(Review::REJECT_TEMPLATES))))

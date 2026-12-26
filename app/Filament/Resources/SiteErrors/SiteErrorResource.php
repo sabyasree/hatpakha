@@ -30,9 +30,9 @@ class SiteErrorResource extends Resource
     protected static ?string $pluralModelLabel = 'সাইটের ত্রুটি';
 
     protected static ?string $slug = 'site-errors';
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     public static function canAccess(): bool
     {
@@ -69,12 +69,12 @@ class SiteErrorResource extends Resource
             ->emptyStateHeading(__('কোনো ত্রুটি নেই'))
             ->emptyStateDescription(__('গত তিরিশ দিনে সাইট কোনো ভুলে পড়েনি, বা পড়লেও তা এখানে ওঠার মতো ছিল না।'))
             ->columns([
-                TextColumn::make('area')->label(__('কোথায়'))->formatStateUsing(fn (SiteError $record) => SiteErrors::where($record))->badge()
+                TextColumn::make('area')->label(__('কোথায়'))->visibleFrom('md')->formatStateUsing(fn (SiteError $record) => SiteErrors::where($record))->badge()
                     ->color(fn ($state) => ['desk' => 'warning', 'job' => 'gray'][$state] ?? 'danger')
                     ->description(fn (SiteError $record) => $record->path),
                 TextColumn::make('message')->label(__('কী হয়েছিল'))->wrap()->weight(fn (SiteError $record) => $record->seen_at ? null : 'bold')
                     ->description(fn (SiteError $record) => $record->what.' · '.$record->place),
-                TextColumn::make('count')->label(__('কতবার'))->formatStateUsing(fn ($state) => Bn::num((string) $state))->sortable(),
+                TextColumn::make('count')->label(__('কতবার'))->visibleFrom('md')->formatStateUsing(fn ($state) => Bn::num((string) $state))->sortable(),
                 TextColumn::make('last_at')->label(__('শেষ কবে'))->since()->sortable()
                     ->description(fn (SiteError $record) => __('প্রথম').': '.Bn::num($record->first_at->timezone('Asia/Kolkata')->format('d/m H:i'))),
             ])
@@ -82,7 +82,10 @@ class SiteErrorResource extends Resource
             ->recordActions([
                 Action::make('seen')->label(__('দেখেছি'))->icon('heroicon-o-check')->color('gray')
                     ->visible(fn (SiteError $record) => $record->seen_at === null)
-                    ->action(fn (SiteError $record) => $record->forceFill(['seen_at' => now()])->save()),
+                    ->action(function (SiteError $record, $livewire) {
+                        $record->forceFill(['seen_at' => now()])->save();
+                        \App\Filament\Support\Done::say($livewire, __('"দেখেছি" হিসেবে রাখা হল'));
+                    }),
             ]);
     }
 

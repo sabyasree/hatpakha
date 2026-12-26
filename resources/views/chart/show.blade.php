@@ -9,7 +9,7 @@
     $P = \App\Support\Printables::class;
     $url = $C::url($slug);
     $tag = fn (string $src) => $url.'?'.http_build_query(['utm_source' => $src, 'utm_medium' => 'tool-share', 'utm_campaign' => $slug]);
-    $line = $p['h1'].': free, no sign-up';
+    $line = $p['h1'].': free';
     $n = 0;
 @endphp
 <x-layouts.app :seo="$seo">
@@ -17,7 +17,7 @@
     @include('printables.partials.bar', ['slug' => $slug])
     <article class="tl-page" data-tool="chart" data-chart="{{ $p['kind'] }}" lang="en">
         <x-side-ad :wide="true" />
-        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up needed.' : '')">
+        <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF.' : '')">
             {{-- UX review 2026-12-22: the way to the next maker, seen before the tool (the same link is repeated after it) --}}
             <p class="tl-seq"><a href="{{ $C::url($p['next']) }}">Next: {{ $C::PAGES[$p['next']]['title'] }} →</a></p>
         </x-tool.head>

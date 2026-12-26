@@ -25,7 +25,7 @@ class LearnStrokes extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPencil;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
     protected static ?string $navigationLabel = 'বাংলা শিখি: লেখার ক্রম';
 
@@ -33,7 +33,7 @@ class LearnStrokes extends Page
 
     protected static ?string $slug = 'learn-strokes';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 5;
 
     public string $only = 'all';   // all | draft | approved
 
@@ -54,6 +54,11 @@ class LearnStrokes extends Page
     public static function getNavigationBadgeTooltip(): ?string
     {
         return __('খসড়া, দেখে অনুমোদনের অপেক্ষায়');
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';   // D512 (D279: red = waiting for you, grey = for information): drafts to look through, not today's work
     }
 
     protected function getViewData(): array

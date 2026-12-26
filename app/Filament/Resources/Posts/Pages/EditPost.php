@@ -19,6 +19,52 @@ class EditPost extends EditRecord
         return $this->record->title;
     }
 
+    use \App\Filament\Concerns\AsksBeforeSave;
+
+    /**
+     * D512 (owner approved): putting a piece before readers, or taking it away from them, by changing "অবস্থা" and
+     * saving asks first and says what will happen. A writer's waiting piece is pointed to "মনোনীত", which tells the
+     * writer; this way tells nobody.
+     */
+    protected function saveQuestion(): ?array
+    {
+        $live = ['published', 'scheduled'];
+        $old = (string) $this->record->status;
+        $new = (string) ($this->data['status'] ?? $old);
+        if ($new === $old || (in_array($new, $live, true) && in_array($old, $live, true))) {
+            return null;
+        }
+        if (in_array($new, $live, true)) {
+            $writers = $this->record->submitted_by !== null && in_array($old, ['pending', 'changes', 'confirm'], true);
+
+            return [
+                __('লেখাটি পাঠকদের সামনে আনবেন?').' '.$this->record->title,
+                ($new === 'scheduled' ? __('"প্রকাশের সময়"-এ দেওয়া দিনে লেখাটি নিজে থেকে প্রকাশ হবে।') : __('সংরক্ষণ করলেই লেখাটি সাইটে সবাই দেখবেন ("প্রকাশের সময়" পরে হলে সেই সময়ে)।'))
+                    .' '.($writers
+                        ? __('এভাবে প্রকাশ করলে লেখক কোনো ই-মেল পান না, এআই-এর ছোট সংশোধনও বসে না। লেখককে জানিয়ে প্রকাশ করতে এই জানালা বন্ধ করে উপরের "মনোনীত" বোতামটি ব্যবহার করুন।')
+                        : __('এই পথে কাউকে ই-মেল যায় না।')),
+                __('হ্যাঁ, প্রকাশ করুন'),
+            ];
+        }
+        if (in_array($old, $live, true)) {
+            return [
+                __('লেখাটি পাঠকদের সামনে থেকে সরাবেন?').' '.$this->record->title,
+                $old === 'published'
+                    ? __('সংরক্ষণ করলে লেখাটি সাইটে আর দেখা যাবে না; এর ঠিকানায় "পাতা নেই" দেখাবে। পরে আবার প্রকাশ করা যায়।')
+                    : __('লেখাটির ঠিক করা প্রকাশের দিন বাতিল হবে; এটি আর নিজে থেকে প্রকাশ হবে না।'),
+                __('হ্যাঁ, সরান'),
+            ];
+        }
+
+        return null;
+    }
+
+    /** D512: the piece form is four screens long; its save bar stays in view at the bottom of the window. */
+    public function areFormActionsSticky(): bool
+    {
+        return true;
+    }
+
     /** D478: a piece selected earlier and sent again by its writer says so under its title. */
     public function getSubheading(): string|\Illuminate\Contracts\Support\Htmlable|null
     {

@@ -18,6 +18,40 @@ class EditIssue extends EditRecord
 {
     protected static string $resource = IssueResource::class;
 
+    use \App\Filament\Concerns\AsksBeforeSave;
+
+    /**
+     * D512 (owner approved): changing "অবস্থা" to প্রকাশিত and saving puts the whole issue before readers at once, with
+     * no summary; it now asks first, says what is still missing and how many pieces go out, and points to the button
+     * that does the same with a date ("সংখ্যা প্রকাশ করুন"). Taking a published issue back asks too.
+     */
+    protected function saveQuestion(): ?array
+    {
+        $old = (string) $this->record->status;
+        $new = (string) ($this->data['status'] ?? $old);
+        if ($new === $old || ($new !== 'published' && $old !== 'published')) {
+            return null;
+        }
+        if ($new === 'published') {
+            $needs = rescue(fn () => array_filter(\App\Ai\IssueWatch::needs($this->record)), [], false);
+            $pieces = \App\Models\Post::where('issue_id', $this->record->id)->count();
+
+            return [
+                __('সংখ্যাটি প্রকাশ করবেন?').' '.$this->record->title,
+                __('সংরক্ষণ করলেই সংখ্যাটি পাঠকেরা দেখবেন।').' '.__('এই সংখ্যায় লেখা').': '.\App\Support\Bn::num((string) $pieces).__('টি').'. '
+                    .($needs ? __('এখনও বাকি').': '.implode(' · ', $needs).'. ' : '')
+                    .__('দিন ঠিক করে প্রকাশ করতে এই জানালা বন্ধ করে উপরের "সংখ্যা প্রকাশ করুন" বোতামটি ব্যবহার করুন।'),
+                __('হ্যাঁ, এখনই প্রকাশ করুন'),
+            ];
+        }
+
+        return [
+            __('প্রকাশিত সংখ্যাটি ফিরিয়ে নেবেন?').' '.$this->record->title,
+            __('সংরক্ষণ করলে সংখ্যাটি সাইটে আর দেখা যাবে না। এর লেখাগুলো যেমন আছে তেমনই থাকবে।'),
+            __('হ্যাঁ, ফিরিয়ে নিন'),
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         $isAdmin = fn () => auth()->user()?->hasRole(Role::Admin) ?? false;

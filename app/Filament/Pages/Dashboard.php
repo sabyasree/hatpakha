@@ -84,6 +84,9 @@ class Dashboard extends BaseDashboard
             // The AI editor's shift (D44): when it last worked (cron heartbeat) and what it did in 24 hours.
             'heartbeat' => ($h = \App\Models\Setting::get('ai.heartbeat')) ? \Illuminate\Support\Carbon::parse($h) : null,
             'brief' => \App\Ai\Brief::today(),
+            // D512: said out loud at the top, only when true; and one line of growth for the owner
+            'alarms' => rescue(fn () => \App\Support\DeskAlarms::all($isAdmin), [], false),
+            'growth' => $isAdmin ? rescue(fn () => \App\Support\DeskNumbers::growth(), null, false) : null,
             'auditOpen' => $isAdmin ? Post::whereIn('audit_label', ['merge', 'noindex', 'remove'])->whereNull('audit_decision')->count() : 0,
         ];
     }
@@ -104,7 +107,7 @@ class Dashboard extends BaseDashboard
     {
         abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
         if ($why = Claude::blocked()) {
-            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body($why)->warning()->send();
+            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
             return;
         }
@@ -174,6 +177,69 @@ class Dashboard extends BaseDashboard
     }
 
     /** D280: answer a reader's comment or a contact message right from the inbox. */
+    // ── D512: the alarms' own buttons, so the owner needs no command line ──────────────────────────
+
+    /** "এখনই ব্যাকআপ নিন": the nightly job's own command, run after this page has answered (it can take a minute). */
+    public function backupNowAction(): \Filament\Actions\Action
+    {
+        return \Filament\Actions\Action::make('backupNow')->label(__('এখনই ব্যাকআপ নিন'))->icon('heroicon-o-circle-stack')->color('danger')->size('sm')
+            ->visible(fn () => auth()->user()?->hasRole(Role::Admin) ?? false)
+            ->requiresConfirmation()
+            ->modalHeading(__('এখনই ডেটাবেসের ব্যাকআপ নেবেন?'))
+            ->modalDescription(__('সাইটের সব লেখা, মন্তব্য ও সদস্যদের তথ্যের একটি কপি সার্ভারের নিরাপদ ফোল্ডারে রাখা হবে (বাইরে থেকে দেখা যায় না)। এক-দুই মিনিট লাগতে পারে; সাইট ততক্ষণ চলবে। কিছু মোছা বা বদলানো হয় না।'))
+            ->modalSubmitActionLabel(__('হ্যাঁ, ব্যাকআপ নিন'))
+            ->action(function () {
+                abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
+                if (! \App\Support\DeskAlarms::backsUp()) {
+                    Notification::make()->title(__('এখন হলো না'))->body(__('এই ডেটাবেসের ব্যাকআপ এভাবে নেওয়া যায় না (এটি আসল সাইটের ডেটাবেস নয়)। কিছু করা হয়নি।'))->warning()->persistent()->send();
+
+                    return;
+                }
+                if (! Cache::add('desk:backup-running', true, 900)) {
+                    Notification::make()->title(__('একটি ব্যাকআপ আগে থেকেই চলছে'))->body(__('এক-দুই মিনিট পরে পাতাটি নতুন করে খুলুন।'))->warning()->send();
+
+                    return;
+                }
+                dispatch(fn () => \App\Support\DeskAlarms::backup())->afterResponse();
+                Notification::make()->title(__('ব্যাকআপ শুরু হয়েছে'))->body(__('এক-দুই মিনিট পরে পাতাটি নতুন করে খুলুন: হয়ে গেলে উপরের সতর্কবার্তাটি আর থাকবে না; না হলে কারণ সেখানেই লেখা থাকবে।'))->success()->send();
+            });
+    }
+
+    /** "আটকে থাকা কাজ দেখুন": what is stuck, and the two things to do with it. */
+    public function stuckJobsAction(): \Filament\Actions\Action
+    {
+        return \Filament\Actions\Action::make('stuckJobs')->label(__('আটকে থাকা কাজ দেখুন'))->icon('heroicon-o-queue-list')->color('danger')->size('sm')
+            ->visible(fn () => auth()->user()?->hasRole(Role::Admin) ?? false)
+            ->modalHeading(__('আটকে থাকা কাজ'))
+            ->modalContent(fn () => \App\Filament\Support\Safe::view('filament.stuck-jobs', ['jobs' => \App\Support\DeskAlarms::stuckList(), 'total' => \App\Support\DeskAlarms::stuck()]))
+            ->schema([
+                \Filament\Forms\Components\Radio::make('do')->label(__('কী করবেন?'))->markAsRequired()->rule('required')
+                    ->validationMessages(['required' => __('একটি বেছে নিন: আবার চালাবেন, না তালিকা মুছবেন।')])
+                    ->options(['retry' => __('আবার চালান'), 'clear' => __('তালিকা মুছে দিন')])
+                    ->descriptions([
+                        'retry' => __('প্রতিটি কাজ আর একবার চেষ্টা হবে। যেটি আবার ভুল হবে, সেটি এই তালিকায় ফিরে আসবে।'),
+                        'clear' => __('কাজগুলো আর চালানো হবে না। কোনো লেখা, মন্তব্য বা সদস্যের তথ্য মোছা হয় না; শুধু এই তালিকাটি খালি হয়।'),
+                    ]),
+            ])
+            ->modalSubmitActionLabel(__('করুন'))
+            ->action(function (array $data) {
+                abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
+                if (($data['do'] ?? null) === 'clear') {
+                    $n = \App\Support\DeskAlarms::clearStuck();
+                    Notification::make()->title(\App\Support\Bn::num((string) $n).__('টি আটকে থাকা কাজ তালিকা থেকে মোছা হল'))->success()->send();
+
+                    return;
+                }
+                if (! Cache::add('desk:jobs-running', true, 900)) {
+                    Notification::make()->title(__('কাজগুলো আগে থেকেই আবার চলছে'))->body(__('কয়েক মিনিট পরে পাতাটি নতুন করে খুলুন।'))->warning()->send();
+
+                    return;
+                }
+                dispatch(fn () => \App\Support\DeskAlarms::retryStuck())->afterResponse();
+                Notification::make()->title(__('কাজগুলো আবার চালানো শুরু হয়েছে'))->body(__('কয়েক মিনিট পরে পাতাটি নতুন করে খুলুন। যেগুলো আবার ভুল হবে, সেগুলো এখানে ফিরে আসবে।'))->success()->send();
+            });
+    }
+
     public function replyCommentAction(): \Filament\Actions\Action
     {
         return CommentsTable::replyAction('replyComment')->size('sm');
@@ -474,6 +540,7 @@ class Dashboard extends BaseDashboard
             $n++;
         }
         Notification::make()->title(\App\Support\Bn::num($n).__('টি মন্তব্য প্রকাশিত'))->success()->send();
+        \App\Filament\Support\Done::menu($this);   // D512: the menu's number follows at once
     }
 
     public function editUrl(Post $post): string
@@ -510,6 +577,7 @@ class Dashboard extends BaseDashboard
         if ($comment) {
             CommentsTable::setStatus($comment, $status);
             Notification::make()->title($message)->success()->send();
+            \App\Filament\Support\Done::menu($this);   // D512
         }
     }
 }

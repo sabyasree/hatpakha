@@ -26,9 +26,11 @@ class PageResource extends Resource
     protected static ?string $modelLabel = 'পাতা';
 
     protected static ?string $pluralModelLabel = 'পাতা';
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
 
-    protected static ?int $navigationSort = 11;
+    protected static ?string $navigationLabel = 'সাইটের পাতা';
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
+
+    protected static ?int $navigationSort = 9;
 
 
 

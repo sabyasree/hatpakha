@@ -300,7 +300,7 @@
             <div tabindex="0" class="hp-mk-text" x-ref="fb">{{ $d['fbChannel'] }}</div>
             <x-filament::button size="sm" color="gray" icon="heroicon-o-clipboard" style="margin-top:.4rem" x-on:click="navigator.clipboard.writeText($refs.fb.innerText); copied = true; setTimeout(() => copied = false, 2000)"><span x-show="!copied">{{ __('কপি') }}</span><span x-show="copied" x-cloak>{{ __('কপি হয়েছে') }}</span></x-filament::button>
             @if (filled($fbc = config('services.social.facebook_channel')))<x-filament::button size="sm" color="gray" tag="a" :href="$fbc" target="_blank" icon="heroicon-o-arrow-top-right-on-square" style="margin-top:.4rem">{{ __('চ্যানেল খুলুন') }}</x-filament::button>
-            @else<p class="hp-muted" style="margin-top:.4rem">{{ __('চ্যানেল খোলার পর তার লিংক ENV_FILE-এ FACEBOOK_CHANNEL_URL নামে দিন, তাহলে এখানে "চ্যানেল খুলুন" বোতাম আসবে।') }}</p>@endif
+            @else<p class="hp-muted" style="margin-top:.4rem">{{ __('চ্যানেল খোলার পর তার লিংকটি Claude-কে দিন; সার্ভারে বসালে এখানে "চ্যানেল খুলুন" বোতাম আসবে (ENV_FILE-এ FACEBOOK_CHANNEL_URL)।') }}</p>@endif
         </div>
     </x-filament::section>
 
@@ -484,6 +484,8 @@
         @endforelse
     </x-filament::section>
 
+    {{-- D512: the letters are the owner's (admin only); an editor is not shown links that end in a refused page. --}}
+    @if (\App\Filament\Resources\Newsletters\NewsletterResource::canAccess())
     {{-- Weekly newsletter (D48, D57): drafted every Saturday (or now, from the button above); sent from চিঠি. --}}
     <x-filament::section icon="heroicon-o-envelope" collapsible collapsed>
         <x-slot name="heading">{{ __('সাপ্তাহিক চিঠি (নিউজলেটার)') }}</x-slot>
@@ -502,6 +504,7 @@
             <div class="hp-muted">{{ __('এখন কোনো খসড়া নেই।') }}</div>
         @endif
     </x-filament::section>
+    @endif
 
     <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
         <x-filament::button size="sm" :color="$filter === 'ready' ? 'primary' : 'gray'" wire:click="$set('filter', 'ready')">{{ __('পোস্টের জন্য তৈরি') }}</x-filament::button>

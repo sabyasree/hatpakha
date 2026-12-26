@@ -141,7 +141,7 @@ function motif(key) {
 
 const html = (key, title) => `<link rel="stylesheet" href="${base}/fonts/fonts.css"><style>*{margin:0;box-sizing:border-box}body{width:1000px;height:1500px;font-family:'Anek Bangla',sans-serif;color:#13212C;background:#FFFBF4;position:relative;overflow:hidden;display:flex;flex-direction:column}</style>
 <body>
-  <div style="background:#CB1B32;color:#fff;font-weight:800;font-size:40px;letter-spacing:4px;text-align:center;padding:26px 0 20px">FREE · PRINTABLE · NO SIGN-UP</div>
+  <div style="background:#CB1B32;color:#fff;font-weight:800;font-size:40px;letter-spacing:4px;text-align:center;padding:26px 0 20px">FREE · PRINTABLE</div>
   <h1 style="margin:${packs[key] ? '50px 70px 44px' : '60px 70px 50px'};font-size:${title.length > 44 ? 76 : 88}px;line-height:1.08;font-weight:800">${esc(title)}</h1>
   ${motif(key)}
   <div style="margin-top:auto;padding:0 70px 60px;display:flex;align-items:center;justify-content:space-between"><img src="${base}/images/logo-wordmark.png" style="height:84px"><b style="font-size:40px;color:#12304A">hatpakha.com</b></div>

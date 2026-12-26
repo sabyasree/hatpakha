@@ -19,6 +19,7 @@
         .gb-table { width: 100%; border-collapse: collapse; }
         .gb-table th { text-align: left; font-size: .8rem; opacity: .7; padding: .5rem; border-bottom: 2px solid rgba(127,127,127,.3); }
         .gb-table td { padding: .55rem .5rem; border-bottom: 1px solid rgba(127,127,127,.15); vertical-align: top; }
+        .gb-arcade td + td, .gb-arcade th + th { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .gb-muted { opacity: .7; font-size: .85rem; }
         .gb-tag { font-size: .75rem; font-weight: 700; padding: .05rem .45rem; border-radius: .35rem; background: #F08D90; color: #13212C; }
         .gb-days { display: grid; gap: .25rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin: .4rem 0; }
@@ -32,6 +33,31 @@
         <div class="gb-tile"><span class="gb-muted">{{ __('আজ কোন খেলা কতবার') }}</span>
             <div style="margin-top:.3rem;line-height:1.7">@forelse ($sum['byGame'] as $g => $n)<div>{{ __($games[$g] ?? $g) }}: <b style="display:inline;font-size:1rem">{{ Bn::num((string) $n) }}</b></div>@empty<span class="gb-muted">—</span>@endforelse</div></div>
     </div>
+
+    {{-- D512: the খেলাঘর game by game (arcade_plays counts everyone, signed in or not; arcade_scores the signed-in players). --}}
+    @php($arcade = rescue(fn () => \App\Support\DeskNumbers::arcade(), ['rows' => [], 'total' => null], false))
+    <x-filament::section id="arcade" data-arcade-numbers>
+        <x-slot name="heading">{{ __('খেলাঘর: কোন খেলা কতবার') }}</x-slot>
+        <x-slot name="description">{{ __('গত ৩০ দিনে যে খেলাগুলো খেলা হয়েছে, বেশি খেলা আগে। "শুরু" সবার জন্য গোনা হয়, সাইন ইন না করলেও; "খেলোয়াড়" মানে যাঁরা সাইন ইন করে স্কোর রেখেছেন। উপরের ঘরগুলো ও নিচের সেরা তালিকা আগের খেলাগুলোর পয়েন্ট নিয়ে (অক্ষর সাজাও, ধাঁধা, শব্দজব্দ ও অন্যগুলো)।') }}</x-slot>
+        @if ($arcade['rows'])
+            <div style="overflow-x:auto">
+                <table class="gb-table gb-arcade">
+                    <thead><tr><th>{{ __('খেলা') }}</th><th>{{ __('আজ শুরু') }}</th><th>{{ __('৭ দিনে') }}</th><th>{{ __('৩০ দিনে') }}</th><th>{{ __('শেষ করা (৩০ দিন)') }}</th><th>{{ __('খেলোয়াড় (৩০ দিন)') }}</th><th>{{ __('শেয়ার') }}</th></tr></thead>
+                    <tbody>
+                        @foreach ($arcade['rows'] as $game)
+                            <tr><td><b>{{ $game['name'] }}</b></td><td>{{ Bn::num((string) $game['today']) }}</td><td>{{ Bn::num((string) $game['week']) }}</td><td>{{ Bn::num((string) $game['month']) }}</td>
+                                <td>{{ Bn::num((string) $game['finished']) }}@if ($game['month'] > 0) <span class="gb-muted">({{ Bn::num((string) min(100, (int) round(100 * $game['finished'] / $game['month']))) }}%)</span>@endif</td>
+                                <td>{{ Bn::num((string) $game['players']) }}</td><td>{{ Bn::num((string) $game['shared']) }}</td></tr>
+                        @endforeach
+                        <tr style="font-weight:800"><td>{{ __('সব মিলিয়ে') }}</td><td>{{ Bn::num((string) $arcade['total']['today']) }}</td><td>{{ Bn::num((string) $arcade['total']['week']) }}</td><td>{{ Bn::num((string) $arcade['total']['month']) }}</td>
+                            <td>{{ Bn::num((string) $arcade['total']['finished']) }}</td><td>{{ Bn::num((string) $arcade['total']['players']) }}</td><td>{{ Bn::num((string) $arcade['total']['shared']) }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="gb-muted">{{ __('গত ৩০ দিনে খেলাঘরের কোনো খেলা হয়নি।') }}</p>
+        @endif
+    </x-filament::section>
 
     <x-filament::section>
         <x-slot name="heading">{{ __('তালিকা') }}</x-slot>
@@ -75,7 +101,7 @@
             </div>
             @if (count($rows) > 100)<p class="gb-muted" style="margin-top:.5rem">{{ __('প্রথম ১০০ জন দেখানো হলো।') }}</p>@endif
         @endif
-        <p class="gb-muted" style="margin-top:.8rem">{{ __('মাসের হিসাব: সেরা ২০ দিন। বছরের হিসাব: সেরা ১০ মাস। কাউকে তালিকা থেকে বাদ দিতে: প্রশাসন → ব্যবহারকারী → “খেলার তালিকা থেকে বাদ”।') }}</p>
+        <p class="gb-muted" style="margin-top:.8rem">{{ __('মাসের হিসাব: সেরা ২০ দিন। বছরের হিসাব: সেরা ১০ মাস। কাউকে তালিকা থেকে বাদ দিতে: সেটিং ও এআই → ব্যবহারকারী → “খেলার তালিকা থেকে বাদ”।') }}</p>
     </x-filament::section>
 
     <x-filament::section collapsible>

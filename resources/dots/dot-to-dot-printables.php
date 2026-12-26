@@ -36,7 +36,7 @@ return [
         ['name-tracing-worksheet', 'Name tracing worksheet', 'A child\'s own name in dotted letters to trace.'],
     ],
     'faq' => [
-        ['Are these dot to dot printables free?', 'Yes. Every picture on this page is free to print, as many copies as you need for a home or a classroom, with no sign-up. You may not sell the sheets.'],
+        ['Are these dot to dot printables free?', 'Yes. Every picture on this page is free to print, as many copies as you need for a home or a classroom; we ask for your e-mail address the first time you print. You may not sell the sheets.'],
         ['How do I save a dot to dot as a PDF?', 'Press Print and choose “Save as PDF” (or “Microsoft Print to PDF”) as the printer. The file holds one picture per page, in the order shown in the preview, followed by the finished pictures if you asked for them.'],
         ['What age is connect the dots for?', 'A child who can count to 10 can do the easiest pictures here, usually around age 3 or 4 with an adult nearby. Pictures with 21 to 40 dots suit kindergarten and first grade, and the 41 to 72 dot pictures suit second grade and up. Go by how far the child counts comfortably, not by age alone.'],
         ['Is there an ABC dot to dot?', 'Yes. Choose “Letters A, B, C” and every picture with 26 dots or fewer is labeled with capital letters in alphabet order. The umbrella uses the whole alphabet, A to Z. Pictures with more than 26 dots keep their numbers.'],

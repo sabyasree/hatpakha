@@ -28,7 +28,7 @@ return [
     ],
     'faq' => [
         ['Are these alphabet tracing worksheets free to print?',
-            'Yes. Print any letters you like, as often as you like, for home or for a whole class. There is no account, no e-mail address to give and no watermark across the sheet; the only mark is a small hatpakha.com at the foot of the page.'],
+            'Yes. Print any letters you like, as often as you like, for home or for a whole class; we ask for your e-mail address the first time you print. There is no watermark across the sheet; the only mark is a small hatpakha.com at the foot of the page.'],
         ['Can I print the whole alphabet at once?',
             'Yes, two ways. "One letter to a page" with all 26 letters chosen prints 26 sheets, a full workbook. "Whole alphabet" prints one row for each letter, with a dark model, dotted copies and space to write, and takes four sheets at eight lines to a page.'],
         ['What letter style do the worksheets use?',

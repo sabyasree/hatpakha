@@ -56,15 +56,11 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-language')
                     ->url(fn () => route('desk.language', app()->getLocale() === 'en' ? 'bn' : 'en')),
             ])
-            ->navigationGroups([
-                // D279 (owner: "I should not spend time finding where things are"; three UX reviews): five groups in the
-                // order of the work. Daily decisions first; records and settings folded away. Red numbers wait for you.
-                NavigationGroup::make('আপনার সিদ্ধান্ত')->label(fn () => __('আপনার সিদ্ধান্ত')),
-                NavigationGroup::make('সংখ্যা ও প্রকাশ')->label(fn () => __('সংখ্যা ও প্রকাশ')),
-                NavigationGroup::make('চিঠি ও প্রচার')->label(fn () => __('চিঠি ও প্রচার')),
-                NavigationGroup::make('হিসাব ও খাতা')->label(fn () => __('হিসাব ও খাতা'))->collapsed(),
-                NavigationGroup::make('সেটিং ও এআই')->label(fn () => __('সেটিং ও এআই'))->collapsed(),
-            ])
+            // D512 (owner: "Build all the desk fixes and features and new menu as proposed"): seven groups in the order
+            // of the work, none longer than ten; the three opened rarely are folded. Red numbers wait for you.
+            ->navigationGroups(collect(\App\Filament\Support\DeskMenu::GROUPS)->map(
+                fn (bool $folded, string $name) => NavigationGroup::make($name)->label(fn () => \App\Filament\Support\DeskMenu::text($name))->collapsed($folded)
+            )->values()->all())
             ->sidebarCollapsibleOnDesktop()
             ->databaseNotifications(false)
             ->multiFactorAuthentication(self::twoFactorProviders(), isRequired: true)
@@ -103,6 +99,10 @@ class AdminPanelProvider extends PanelProvider
             // buttons shows them one under another, so the table keeps its width for the title and the writer.
             ->renderHook(\Filament\View\PanelsRenderHook::STYLES_AFTER, fn () => new \Illuminate\Support\HtmlString(
                 '<style>.fi-btn.fi-color-success:not(.fi-outlined),.fi-btn.fi-color-warning:not(.fi-outlined),.fi-btn.fi-color-info:not(.fi-outlined){color:#13212C}.fi-btn.fi-color-success:not(.fi-outlined) .fi-icon,.fi-btn.fi-color-warning:not(.fi-outlined) .fi-icon,.fi-btn.fi-color-info:not(.fi-outlined) .fi-icon{color:#13212C}.fi-ta-row td .fi-ta-actions:has(> :nth-child(4)){flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:.45rem;min-width:11rem}/* D372 WCAG 2.2 AA: Filament\'s light greys (generated from the ink colour) gave 2.2 to 3.7:1 for descriptions, breadcrumbs, sidebar groups and placeholders; darker steps, light mode only, keep every grey text at 4.5:1 or more */html:not(.dark){--gray-400:oklch(0.53 0 238.214);--gray-500:oklch(0.5 0 238.214);--gray-600:oklch(0.47 0 238.214);--gray-700:oklch(0.43 0 238.214);--gray-800:oklch(0.37 0 238.214);--gray-900:oklch(0.31 0 238.214);--gray-950:oklch(0.25 0 238.214)}.fi-badge-delete-btn{min-width:24px;min-height:24px}</style>'))
+            // D512: the desk's own small stylesheet (keyboard focus, lists on a phone, the sticky save bar) and the
+            // script that opens a folded menu group when the current page is in it.
+            ->renderHook(\Filament\View\PanelsRenderHook::STYLES_AFTER, fn () => new \Illuminate\Support\HtmlString('<link rel="stylesheet" href="'.asset('css/desk.css').'?v=1">'))
+            ->renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_NAV_END, fn () => new \Illuminate\Support\HtmlString('<script src="'.asset('js/desk-menu.js').'?v=1"></script>'))
             ->renderHook(\Filament\View\PanelsRenderHook::BODY_END, fn () => app()->getLocale() === 'bn' ? new \Illuminate\Support\HtmlString('<script src="'.asset('js/desk-bn.js').'?v=3"></script>') : '')
             ->authMiddleware([Authenticate::class])
             ->loginRouteSlug('login')

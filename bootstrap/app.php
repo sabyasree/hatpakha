@@ -79,6 +79,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return null;
         });
+        // D512: a desk page refused to this account (an editor on an admin-only page) gets a friendly page with a way
+        // back, not a bare "403 Forbidden". Only whole pages under /desk; Livewire calls and every other address are as before.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, Request $request) {
+            if ($e->getStatusCode() === 403 && $request->is('desk', 'desk/*') && $request->isMethod('GET') && ! $request->expectsJson() && ! $request->hasHeader('X-Livewire')) {
+                return response()->view('errors.desk-403', [], 403, ['Cache-Control' => 'no-store']);
+            }
+
+            return null;
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

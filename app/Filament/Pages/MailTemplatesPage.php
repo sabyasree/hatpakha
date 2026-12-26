@@ -29,9 +29,9 @@ class MailTemplatesPage extends Page
     protected static ?string $title = 'ই-মেলের নমুনা';
 
     protected static ?string $slug = 'mail-templates';
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D512
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 6;
 
     public static function canAccess(): bool
     {
@@ -44,7 +44,7 @@ class MailTemplatesPage extends Page
             ->modalHeading(fn (array $arguments) => __(MailTemplates::all()[$arguments['key']][0] ?? ''))
             ->modalDescription(__('নমুনা নাম ও লেখা দিয়ে, পাঠকের ইনবক্সে ঠিক যেমন দেখাবে।'))
             ->modalContent(fn (array $arguments) => \App\Filament\Support\Safe::view('filament.partials.mail-preview', ['html' => MailTemplates::preview($arguments['key'])]))
-            ->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ'));
+            ->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ'));
     }
 
     public function editAction(): Action

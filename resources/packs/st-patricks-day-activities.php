@@ -4,7 +4,7 @@
 
 return [
     'title' => 'St. Patrick\'s Day Activity Sheets: Free Printable',
-    'description' => 'Free printable St. Patrick\'s Day activity sheets: word search, shamrock maze, color by number, secret code, word scramble and coloring page. No sign-up.',
+    'description' => 'Free printable St. Patrick\'s Day activity sheets: word search, shamrock maze, color by number, secret code, word scramble and coloring page.',
     'name' => 'St. Patrick\'s Day',
     'h1' => 'St. Patrick\'s Day Activity Sheets',
     'h1More' => 'Free Printable Word Search, Maze & Coloring',

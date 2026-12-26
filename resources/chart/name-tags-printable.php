@@ -3,7 +3,7 @@
 // /name-tags-printable/ (App\Support\ChartMakers). A sheet of 8 or 10 tags from a pasted list of names.
 return [
     'seoTitle' => 'Name Tags Printable: Free Template, 8 or 10 a Page',
-    'description' => 'Free printable name tags: paste a list of names and print 8 or 10 tags per page, plain or “Hello my name is”. Black and white, no sign-up.',
+    'description' => 'Free printable name tags: paste a list of names and print 8 or 10 tags per page, plain or “Hello my name is”. Black and white.',
     'h1' => 'Name Tags Printable',
     'h1More' => 'paste a list, print 8 or 10 to a page',
     'lead' => 'Paste your names, one on each line, and print a sheet of name tags to cut out, each name set as large as its tag allows. With no names, the page prints blank tags to write on.',

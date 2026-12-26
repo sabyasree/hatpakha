@@ -147,7 +147,7 @@ final class HealthReport
 
         // ---- What is waiting for a person (D42: nothing goes out without a click) ----
         $todo = array_values(array_filter([
-            $publishing['waiting'] ? ['n' => $publishing['waiting'], 'label' => 'লেখা পড়ার অপেক্ষায়', 'url' => '/desk/posts?tableFilters[status][value]=pending'] : null,
+            $publishing['waiting'] ? ['n' => $publishing['waiting'], 'label' => 'লেখা পড়ার অপেক্ষায় (পুরনো জমা সহ)', 'url' => '/desk/posts?tableFilters[status][value]=pending'] : null,
             $pendingComments ? ['n' => $pendingComments, 'label' => 'মন্তব্য অনুমোদনের অপেক্ষায়', 'url' => '/desk/comments'] : null,
             $mail['drafts'] ? ['n' => $mail['drafts'], 'label' => 'চিঠির খসড়া পাঠানোর অপেক্ষায়', 'url' => '/desk/newsletters'] : null,
             $ebooks ? ['n' => array_sum(array_map('count', $issueNeeds)), 'label' => 'মাসের পত্রিকায় কাজ বাকি (প্রচ্ছদ বা সম্পাদকীয়)', 'url' => '/desk/ebooks'] : null,

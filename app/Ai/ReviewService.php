@@ -66,7 +66,7 @@ final class ReviewService
         if (! config('ai.enabled')) {
             return 'AI is switched off (AI_ENABLED=false)';
         }
-        // The owner's pause button in /desk → এআই সহকারী (no spending cap, D37).
+        // The owner's pause button in /desk → এআই সেটিং ও খরচ (no spending cap, D37).
         if (AiSwitch::paused()) {
             return 'AI is paused by an admin';
         }

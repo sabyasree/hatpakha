@@ -30,9 +30,9 @@ class ReaderEntryResource extends Resource
     protected static ?string $pluralModelLabel = 'পাঠকের কলম';
 
     protected static ?string $slug = 'reader-entries';
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D512
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     public static function canAccess(): bool
     {
@@ -80,15 +80,15 @@ class ReaderEntryResource extends Resource
                     ->extraCellAttributes(['style' => 'min-width:22rem;width:42%;vertical-align:top'])
                     ->extraAttributes(['style' => 'font-size:1.05rem;line-height:1.75;max-width:40rem'])
                     ->description(fn (ReaderEntry $record) => '— '.$record->name.($record->anonymous ? ' ('.__('নাম গোপন চান').')' : '')),
-                TextColumn::make('prompt.title')->label(__('বিষয়'))->wrap()->toggleable()->extraCellAttributes(['style' => 'min-width:6.5rem;vertical-align:top']),
+                TextColumn::make('prompt.title')->label(__('বিষয়'))->visibleFrom('md')->wrap()->toggleable()->extraCellAttributes(['style' => 'min-width:6.5rem;vertical-align:top']),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()->extraCellAttributes(['style' => 'vertical-align:top'])
                     ->formatStateUsing(fn ($state) => __(ReaderEntry::STATUSES[$state] ?? $state))
                     ->color(fn ($state) => ['picked' => 'success', 'ok' => 'info', 'flagged' => 'danger', 'rejected' => 'gray'][$state] ?? 'warning'),
-                TextColumn::make('ai_score')->label(__('এআই'))->placeholder('—')
+                TextColumn::make('ai_score')->label(__('এআই'))->visibleFrom('md')->placeholder('—')
                     ->formatStateUsing(fn ($state) => Bn::num((string) $state).__(' / ১০'))
                     ->description(fn (ReaderEntry $record) => $record->ai_note)->wrap()
                     ->extraCellAttributes(['style' => 'min-width:12rem;max-width:18rem;vertical-align:top']),
-                TextColumn::make('created_at')->label(__('কবে'))->since()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label(__('কবে'))->visibleFrom('md')->since()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('reader_prompt_id')->label(__('বিষয়'))->relationship('prompt', 'title'),
@@ -97,15 +97,24 @@ class ReaderEntryResource extends Resource
             ->recordActions([
                 Action::make('pick')->label(__('বাছাইয়ে নিন'))->icon('heroicon-o-star')->color('success')
                     ->visible(fn (ReaderEntry $record) => $can($record) && $record->status !== 'picked')
-                    ->action(fn (ReaderEntry $record) => $record->update(['status' => 'picked'])),
+                    ->action(function (ReaderEntry $record, $livewire) {
+                        $record->update(['status' => 'picked']);
+                        \App\Filament\Support\Done::say($livewire, __('বাছাইয়ে নেওয়া হল'));
+                    }),
                 Action::make('unpick')->label(__('বাছাই থেকে সরান'))->icon('heroicon-o-minus-circle')->color('gray')
                     ->visible(fn (ReaderEntry $record) => $can($record) && $record->status === 'picked')
-                    ->action(fn (ReaderEntry $record) => $record->update(['status' => 'ok'])),
+                    ->action(function (ReaderEntry $record, $livewire) {
+                        $record->update(['status' => 'ok']);
+                        \App\Filament\Support\Done::say($livewire, __('বাছাই থেকে সরানো হল'));
+                    }),
                 Action::make('reject')->label(__('বাদ'))->icon('heroicon-o-x-mark')->color('danger')
                     ->visible(fn (ReaderEntry $record) => $record->status !== 'rejected')
                     ->requiresConfirmation(fn (ReaderEntry $record) => $record->prompt?->status === 'published')
                     ->modalDescription(__('লেখাটি পাতা থেকে সরে যাবে।'))
-                    ->action(fn (ReaderEntry $record) => $record->update(['status' => 'rejected'])),
+                    ->action(function (ReaderEntry $record, $livewire) {
+                        $record->update(['status' => 'rejected']);
+                        \App\Filament\Support\Done::say($livewire, __('লেখাটি বাদ দেওয়া হল'));
+                    }),
             ]);
     }
 

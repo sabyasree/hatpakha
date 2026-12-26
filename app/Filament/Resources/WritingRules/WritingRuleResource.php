@@ -40,9 +40,9 @@ class WritingRuleResource extends Resource
     protected static ?string $modelLabel = 'লেখার নির্দেশ';
 
     protected static ?string $pluralModelLabel = 'লেখার নির্দেশিকা';
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 6;
 
     protected static ?string $slug = 'writing-rules';
 
@@ -75,8 +75,8 @@ class WritingRuleResource extends Resource
         return $table->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('lesson')->label(__('নির্দেশ'))->wrap()->placeholder(__('লেখা হচ্ছে…')),
-                TextColumn::make('scope')->label(__('কোথায়'))->formatStateUsing(fn ($state, WritingFeedback $record) => $record->scopeLabel()),
-                TextColumn::make('giver')->label(__('কার মতামত'))->placeholder(__('সম্পাদক'))->description(fn (WritingFeedback $r) => $r->created_at?->format('d/m/Y')),
+                TextColumn::make('scope')->label(__('কোথায়'))->visibleFrom('md')->formatStateUsing(fn ($state, WritingFeedback $record) => $record->scopeLabel()),
+                TextColumn::make('giver')->label(__('কার মতামত'))->visibleFrom('md')->placeholder(__('সম্পাদক'))->description(fn (WritingFeedback $r) => $r->created_at?->format('d/m/Y')),
                 ToggleColumn::make('active')->label(__('চালু')),
             ])
             ->recordActions([

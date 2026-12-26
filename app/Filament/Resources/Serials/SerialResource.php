@@ -38,7 +38,7 @@ class SerialResource extends Resource
     protected static ?string $modelLabel = 'ধারাবাহিক';
 
     protected static ?string $pluralModelLabel = 'ধারাবাহিক';
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
 
     protected static ?int $navigationSort = 2;
 

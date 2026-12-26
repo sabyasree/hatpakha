@@ -165,7 +165,8 @@ class ListPagesTest extends TestCase
         }
         $this->assertStringNotContainsString('>Games <', $html, 'the hub group is "Bingo and word games", not a second "Games"');
         $this->assertMatchesRegularExpression('/data-tl-filter-note>[\d,]+ printables/', $html);
-        $this->assertStringContainsString('no sign-up needed', $html);
+        $this->assertStringNotContainsString('no sign-up needed', $html);   // D511: a print asks for an e-mail address
+        $this->assertStringContainsString('Free, and what you type into a tool stays in your browser.', $html);
     }
 
     public function test_the_other_list_pages_carry_the_shared_card_and_the_find_box(): void

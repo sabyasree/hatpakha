@@ -46,6 +46,20 @@ class EditNewsletter extends EditRecord
         return $html.'</table><p style="margin-top:.8rem;opacity:.7;font-size:.85rem">'.e(__('খোলার সংখ্যা দেখানো হয় না: অনেক মেল-অ্যাপ নিজে থেকেই ছবি খোলে, তাই সেই সংখ্যা ভুল হয়। ক্লিকই আসল আগ্রহ। কিছু অফিসের মেল-সুরক্ষা লিংক আগে থেকে খুলে দেখে, তাই দু-একটি ক্লিক বেশি দেখাতে পারে।')).'</p>';
     }
 
+    /** D512: what the Send question shows: the list, the count, the test letter, a reason it cannot go. */
+    public static function sendFacts(Newsletter $r): array
+    {
+        return [
+            'letter' => $r,
+            'count' => NewsletterSender::count($r->audience),
+            'audience' => __(Newsletter::AUDIENCES[$r->audience] ?? $r->audience),
+            'printables' => $r->printables(),
+            'test' => NewsletterSender::lastTest($r),
+            'blocked' => NewsletterSender::blocked($r),
+            'real' => NewsletterSender::realMail(),
+        ];
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         abort_unless($this->record->editable(), 409);
@@ -69,9 +83,9 @@ class EditNewsletter extends EditRecord
                 ->visible(fn () => $this->record->sent > 0)
                 ->modalHeading(__('কে কোন লিংকে ক্লিক করেছেন'))
                 ->modalContent(fn () => new \Illuminate\Support\HtmlString(self::resultsHtml($this->record)))
-                ->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ')),
+                ->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ')),
             Action::make('preview')->label(__('ই-মেল দেখুন'))->icon('heroicon-o-eye')->color('gray')
-                ->modalHeading(fn (Newsletter $record) => $record->subject)->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ'))->modalWidth('3xl')
+                ->modalHeading(fn (Newsletter $record) => $record->subject)->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ'))->modalWidth('3xl')
                 ->modalContent(fn (Newsletter $record) => new \Illuminate\Support\HtmlString('<iframe sandbox="" style="width:100%;height:70vh;border:0;border-radius:.75rem;background:#fff" srcdoc="'
                     .e(view('emails.newsletter', ['newsletter' => $record, 'unsubscribeUrl' => '#'])->render()).'"></iframe>')),
             // D61: the copywriter rewrites the draft (same facts), optionally with the owner's note.
@@ -106,20 +120,38 @@ class EditNewsletter extends EditRecord
                     \App\Models\AuditLog::record('handover.letter_stopped', null, ['newsletter' => $record->id]);
                     Notification::make()->title(__('চিঠিটি নিজে থেকে যাবে না; খসড়া হিসেবে থাকল'))->success()->send();
                 }),
+            // D512 (bulk letter safety): pressing Send first saves the form, so the question describes exactly what will go;
+            // it names the list and the count plainly, says whether a test letter of this version was sent, shows the
+            // e-mail, and refuses a letter to the printables list while the postal address is not set. Nothing is sent
+            // until "হ্যাঁ, পাঠান".
             Action::make('send')->label(__('পাঠান'))->icon('heroicon-o-paper-airplane')->color('success')
                 ->visible(fn (Newsletter $record) => $record->editable())
-                ->requiresConfirmation()
+                ->mountUsing(function (?\Filament\Schemas\Schema $schema = null) {
+                    $this->save(shouldRedirect: false, shouldSendSavedNotification: false);
+                    $this->record->refresh();
+                    $schema?->fill();
+                })
                 ->modalHeading(fn (Newsletter $record) => __('পাঠাবেন?').' '.$record->subject)
-                ->modalDescription(fn (Newsletter $record) => Bn::num((string) NewsletterSender::count($record->audience)).' '.__('জন পাবেন')
-                    .' ('.__(Newsletter::AUDIENCES[$record->audience]).'). '.__('প্রতি মিনিটে কয়েকটি করে যাবে; এই পাতায় অগ্রগতি দেখা যাবে।'))
+                ->modalWidth('2xl')
+                ->modalContent(fn (Newsletter $record) => \App\Filament\Support\Safe::view('filament.newsletter-send', self::sendFacts($record)))
+                ->schema(fn (Newsletter $record) => NewsletterSender::blocked($record) !== null || (NewsletterSender::lastTest($record)['same'] ?? false) ? [] : [
+                    \Filament\Forms\Components\Checkbox::make('untested')->label(__('এই সংস্করণের পরীক্ষার চিঠি না দেখেই সবাইকে পাঠাচ্ছি'))
+                        ->accepted()->validationMessages(['accepted' => __('আগে "আমাকে একটা পাঠান" দিয়ে নিজে দেখে নিন, অথবা এই ঘরে টিক দিন।')]),
+                ])
+                ->modalSubmitAction(fn (Action $action, Newsletter $record) => NewsletterSender::blocked($record) !== null ? false : $action)
                 ->modalSubmitActionLabel(__('হ্যাঁ, পাঠান'))
                 ->action(function (Newsletter $record) {
+                    if ($why = NewsletterSender::blocked($record)) {
+                        Notification::make()->title(__('পাঠানো হয়নি'))->body($why)->danger()->persistent()->send();
+
+                        return;
+                    }
                     if (! NewsletterSender::realMail()) {
                         Notification::make()->title(__('আসল ই-মেল চালু হলে পাঠানো যাবে'))->warning()->send();
 
                         return;
                     }
-                    $this->save(shouldRedirect: false, shouldSendSavedNotification: false);
+                    // what was confirmed is what goes: the form was saved when the question opened, and is not saved again here
                     $n = NewsletterSender::queue($record->fresh(), auth()->user());
                     \App\Models\EditorTask::where('type', 'newsletter')->where('status', 'open')->where('subject_id', $record->id)->get()->each->close();
                     Notification::make()->title(Bn::num((string) $n).' '.__('জনের কাছে পাঠানো শুরু হলো'))->success()->send();
@@ -132,7 +164,7 @@ class EditNewsletter extends EditRecord
                 ->modalContent(fn (Newsletter $record) => new \Illuminate\Support\HtmlString(collect(NewsletterSender::failures($record))
                     ->map(fn ($c, $err) => '<div style="margin-bottom:1rem"><strong>'.e(Bn::num((string) $c)).'টি:</strong> '.e(NewsletterSender::explain($err))
                         .'<br><code style="font-size:.8rem;word-break:break-all;opacity:.75">'.e($err).'</code></div>')->implode('')))
-                ->modalSubmitAction(false)->modalCancelActionLabel(__('বন্ধ')),
+                ->modalSubmitAction(false)->modalCancelActionLabel(__('জানালা বন্ধ')),
             Action::make('retry')->label(__('যেগুলো যায়নি, আবার পাঠান'))->icon('heroicon-o-arrow-path')->color('success')
                 ->visible(fn (Newsletter $record) => $record->failed > 0 || ($record->status === 'cancelled' && $record->deliveries()->whereNull('sent_at')->exists()))
                 ->requiresConfirmation()

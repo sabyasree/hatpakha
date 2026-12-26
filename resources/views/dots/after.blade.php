@@ -3,7 +3,7 @@
 @php
     $C = \App\Support\DotsAndDays::class;
     $tag = fn (string $src) => $C::url($slug).'?'.http_build_query(['utm_source' => $src, 'utm_medium' => 'tool-share', 'utm_campaign' => $slug]);
-    $line = $p['h1'].': free to print, no sign-up';
+    $line = $p['h1'].': free to print';
 @endphp
 <div class="tl-after print:hidden">
     {{-- D471: every dot-to-dot picture in one print job comes by e-mail; the sheets picked here stay free (the national-day pages have no pack: the page prints its whole kit) --}}

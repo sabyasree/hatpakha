@@ -38,7 +38,7 @@ return [
         ['How many patterns are there, and can I print just one?',
             'There are eight: standing lines, sleeping lines, slanting lines, curves, zigzags, waves, loops and circles. Tap any pattern to leave it out, so you can print a single page of circles or a set of all eight. With one pattern to a page you can also keep the last rows nearly empty, with only the start dots, for the child to try alone.'],
         ['Are the sheets free, and can I save them as a PDF?',
-            'They are free, with no sign-up. Press Print and choose "Save as PDF" as the printer to keep a file for the school printer or to send to parents. The sheets are black and white and fit US Letter or A4.'],
+            'They are free; we ask for your e-mail address the first time you print. Press Print and choose "Save as PDF" as the printer to keep a file for the school printer or to send to parents. The sheets are black and white and fit US Letter or A4.'],
     ],
     'links' => [
         ['/alphabet-tracing-worksheets', 'Alphabet tracing A to Z', 'The next step after lines and curves: capital and small letters in dots.'],

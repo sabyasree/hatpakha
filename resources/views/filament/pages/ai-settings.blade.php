@@ -9,7 +9,7 @@
     {{-- D119: what the AI team reads about readers, from Google Analytics and Search Console. --}}
     <x-filament::section class="mt-6" icon="heroicon-o-chart-bar" collapsible persist-collapsed collapse-id="hp-ai-settings-google">
         <x-slot name="heading">{{ __('গুগল অ্যানালিটিক্স ও সার্চ কনসোল') }}</x-slot>
-        <x-slot name="description">{{ ! $s['google']['configured'] ? __('এখনও যুক্ত হয়নি। docs/GOOGLE.md-এর ধাপগুলো দেখুন।') : ($s['google']['status']['at'] ?? null ? __('শেষবার আনা হয়েছে: ').\Illuminate\Support\Carbon::parse($s['google']['status']['at'])->timezone('Asia/Kolkata')->format('d/m H:i').'। '.__('প্রতিদিন সকাল সাড়ে ৭টায় নিজে থেকে আসে।') : __('যুক্ত হয়েছে; প্রথমবার আনা বাকি।')) }}</x-slot>
+        <x-slot name="description">{{ ! $s['google']['configured'] ? __('গুগলের সঙ্গে এখনও যুক্ত হয়নি। যুক্ত করতে Claude-কে বলুন (ধাপগুলো: docs/GOOGLE.md)।') : ($s['google']['status']['at'] ?? null ? __('শেষবার আনা হয়েছে: ').\Illuminate\Support\Carbon::parse($s['google']['status']['at'])->timezone('Asia/Kolkata')->format('d/m H:i').'। '.__('প্রতিদিন সকাল সাড়ে ৭টায় নিজে থেকে আসে।') : __('যুক্ত হয়েছে; প্রথমবার আনা বাকি।')) }}</x-slot>
         @if ($s['google']['configured'])
             <x-slot name="afterHeader"><x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-path" wire:click="refreshGoogle" wire:loading.attr="disabled" wire:target="refreshGoogle">{{ __('এখনই আনুন') }}</x-filament::button></x-slot>
         @endif

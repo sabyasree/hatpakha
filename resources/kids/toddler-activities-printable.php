@@ -5,7 +5,7 @@
 // at KidsHub::hub().
 return [
     'title' => 'Printable Toddler Activities: Free Sheets for Ages 2-3',
-    'description' => 'Free printable toddler activities for ages 2 and 3: first lines to trace, snipping strips, coloring, and potty, routine and reward charts. No sign-up.',
+    'description' => 'Free printable toddler activities for ages 2 and 3: first lines to trace, snipping strips, coloring, and potty, routine and reward charts.',
     'h1' => 'Printable Toddler Activities',
     'h1More' => 'Free sheets and charts for ages 2 and 3',
     'lead' => 'Short, plain things to do with a two- or three-year-old and a fat crayon: big lines, snipping strips, pictures to color, and the charts that help with potty training and bedtime.',
@@ -32,7 +32,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are these toddler printables free?', 'Yes. Every sheet and chart on this page is free to print as many times as you like, at home or in a daycare, with no account and no e-mail address needed (a box may offer our e-mail list before a print; you can skip it).'],
+        ['Are these toddler printables free?', 'Yes. Every sheet and chart on this page is free to print as many times as you like, at home or in a daycare; we ask for your e-mail address the first time you print.'],
         ['What do I need besides a printer?', 'Plain paper, thick crayons or washable markers, and child scissors for the snipping strips. Stickers are handy for the charts but a pen mark works just as well.'],
         ['My two-year-old only scribbles. Is that all right?', 'Scribbling over the page is the normal way a two-year-old uses a crayon. The sheets are only a place to do it; there is nothing to get right or wrong.'],
         ['Can I put my child\'s name on the potty chart?', 'Yes. Type the name on the chart\'s own page before you print. The name stays in your browser and is not sent to us.'],

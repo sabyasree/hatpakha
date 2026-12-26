@@ -60,6 +60,6 @@ return [
         ['How do I cut raffle tickets?',
             'The tickets meet edge to edge, so one cut separates two of them. Line a paper trimmer or a ruler up with the small crop marks at the edges of the sheet and cut the long lines first. The dotted line between the stub and the ticket is where they separate: fold it back and forth before tearing, or cut it. To cut a pile of sheets at once, turn on Number down the stack first.'],
         ['Is this raffle ticket generator free?',
-            'Yes, it is free with no sign-up and no watermark beyond a small hatpakha.com line at the foot of each page. What you type stays in your browser and is never sent to us.'],
+            'Yes, it is free, with no watermark beyond a small hatpakha.com line at the foot of each page; we ask for your e-mail address the first time you print. What you type on the tickets stays in your browser and is never sent to us.'],
     ],
 ];

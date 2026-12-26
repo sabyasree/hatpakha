@@ -25,7 +25,7 @@
     <div class="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-x-8 gap-y-6 px-5 pt-10">
         <div>
             <div class="font-hand text-5xl leading-none text-sky max-[359px]:text-4xl md:text-7xl">Come back soon</div>
-            <p class="mt-3 text-base text-peach-light">ISSN 2321-3035 · Since 2012 · Free to use, no sign-up needed</p>
+            <p class="mt-3 text-base text-peach-light">ISSN 2321-3035 · Since 2012 · Free to use</p>
             <p class="mt-1 text-sm text-peach-light">Hatpakha: an online Bengali literary magazine</p>
         </div>
         <div class="w-full max-w-[420px]">

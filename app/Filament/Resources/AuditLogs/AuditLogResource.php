@@ -24,9 +24,9 @@ class AuditLogResource extends Resource
     protected static ?string $modelLabel = 'কাজের খাতা';
 
     protected static ?string $pluralModelLabel = 'কাজের খাতা';
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     /** Plain-language names for the logged actions. */
     public const ACTIONS = [
@@ -36,6 +36,10 @@ class AuditLogResource extends Resource
         'author.profile_names' => 'লেখকের নাম প্রোফাইল থেকে', 'ses.bounced' => 'চিঠি ফেরত (SES), আর পাঠানো হবে না', 'ses.complaint' => 'স্প্যাম অভিযোগ (SES)', 'brevo.connected' => 'Brevo-র খবর পৌঁছল', 'brevo.bounced' => 'চিঠি ফেরত (Brevo), আর পাঠানো হবে না', 'brevo.complaint' => 'স্প্যাম অভিযোগ বা চিঠি বন্ধ (Brevo)', 'user.role_changed' => 'ভূমিকা বদল', 'user.created' => 'নতুন অ্যাকাউন্ট', 'user.reset_link_sent' => 'পাসওয়ার্ড লিংক পাঠানো', 'user.reviewer_on' => 'যাচাইকারী করা হল', 'user.reviewer_off' => 'যাচাইকারী থেকে সরানো হল', 'review.assigned' => 'যাচাইয়ে পাঠানো', 'review.submitted' => 'যাচাইকারীর মতামত', 'review.withdrawn' => 'যাচাই ফিরিয়ে নেওয়া',
         'ai.rubric_changed' => 'এআই মানদণ্ড বদল', 'ai.blind_test_revealed' => 'এআই পরীক্ষার ফল খোলা', 'ai.paused' => 'এআই থামানো', 'ai.resumed' => 'এআই আবার চালু',
         'user.registered' => 'নতুন নিবন্ধন', 'user.password_reset' => 'পাসওয়ার্ড রিসেট', 'user.password_set' => 'পাসওয়ার্ড সেট (কমান্ড)',
+        // D512: what the owner now does from the desk instead of the command line
+        'user.2fa_reset' => '২-ধাপ যাচাই মুছে দেওয়া', 'backup.run' => 'ডেটাবেসের ব্যাকআপ (ডেস্ক থেকে)',
+        'jobs.retried' => 'আটকে থাকা কাজ আবার চালানো', 'jobs.cleared' => 'আটকে থাকা কাজের তালিকা মোছা',
+        'sponsor.created' => 'স্পনসরের খাতায় নতুন', 'sponsor.updated' => 'স্পনসরের খাতায় বদল',
     ];
 
     public static function canAccess(): bool

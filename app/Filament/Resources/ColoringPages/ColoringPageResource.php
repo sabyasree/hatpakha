@@ -42,9 +42,9 @@ class ColoringPageResource extends Resource
 
     protected static ?string $slug = 'coloring-pages';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 2;
 
     public static function canAccess(): bool
     {
@@ -141,7 +141,7 @@ class ColoringPageResource extends Resource
                         .($record->status === 'approved' ? ' '.__('এখনকার ছবিটি সাইট থেকে সরে যাবে।') : ''))
                     ->action(function (ColoringPage $record) {
                         if ($why = ColoringArtist::blocked()) {
-                            Notification::make()->title(__('এখন আঁকানো যাচ্ছে না'))->body($why)->warning()->send();
+                            Notification::make()->title(__('এখন আঁকানো যাচ্ছে না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
                             return;
                         }

@@ -7,7 +7,7 @@
 
 return [
     'title' => 'Free Printable Mazes for Kids: Easy, Medium and Hard',
-    'description' => 'Free printable mazes for kids in three sizes. Print up to six different mazes at once, each with its solution page. Black and white, no sign-up.',
+    'description' => 'Free printable mazes for kids in three sizes. Print up to six different mazes at once, each with its solution page. Black and white.',
     'h1' => 'Printable Mazes for Kids',
     'h1More' => 'Easy, Medium and Hard, with Solutions',
     'lead' => 'Pick a size, choose how many mazes you want and press Print. Every maze is new, no two in a print are alike, and each has exactly one way through.',
@@ -31,7 +31,7 @@ return [
     'packsLine' => 'Sixteen packs, each with a maze in the shape of its season beside a word search and a picture to color.',
     'faq' => [
         ['Are these printable mazes free?',
-            'Yes. You can print as many mazes as you like, for home or for a classroom, without an account and without giving an e-mail address. The mazes are made in your own browser each time.'],
+            'Yes. You can print as many mazes as you like, for home or for a classroom; we ask for your e-mail address the first time you print. The mazes are made in your own browser each time.'],
         ['Does every maze have a solution?',
             'Every maze has exactly one way from the start to the finish. They are built so that any two squares are joined by a single path, which means there are no loops and no second route. Turn on the solution pages to print each maze again with its way through marked in gray.'],
         ['How big is each maze?',

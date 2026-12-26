@@ -26,13 +26,13 @@ class KidsCorner extends Page
     protected string $view = 'filament.pages.kids-corner';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFaceSmile;
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
     protected static ?string $navigationLabel = 'ছোটদের হাতপাখা';
 
     protected static ?string $title = 'ছোটদের হাতপাখা';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 1;
 
     public static function canAccess(): bool
     {
@@ -60,6 +60,9 @@ class KidsCorner extends Page
     {
         $job = fn (string $name, string $label, string $agent, string $key, string $icon) => Action::make($name)->label(__($label))->icon($icon)->color('gray')
             ->action(function () use ($agent, $key) {
+                if (\App\Filament\Support\AiOff::stops($agent, $key)) {   // D512: no "the team took the job" while the AI is off
+                    return;
+                }
                 TeamJobs::queue($agent, $key);
                 Notification::make()->title(__('এআই দল কাজটি নিয়েছে'))->body(__('কয়েক মিনিটে এখানে দেখা যাবে।'))->success()->send();
             });
@@ -81,12 +84,18 @@ class KidsCorner extends Page
 
     public function makeSamples(): void
     {
+        if (\App\Filament\Support\AiOff::stops('narrator', 'samples')) {
+            return;
+        }
         TeamJobs::queue('narrator', 'samples');
         Notification::make()->title(__('এআই দল কাজটি নিয়েছে'))->body(__('কয়েক মিনিটে এখানে দেখা যাবে।'))->success()->send();
     }
 
     public function revoice(): void
     {
+        if (\App\Filament\Support\AiOff::stops('narrator', 'revoice')) {
+            return;
+        }
         TeamJobs::queue('narrator', 'revoice');
         Notification::make()->title(__('এআই দল কাজটি নিয়েছে'))->body(__('কয়েক মিনিটে এখানে দেখা যাবে।'))->success()->send();
     }

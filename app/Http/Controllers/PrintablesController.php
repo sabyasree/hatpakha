@@ -40,7 +40,7 @@ class PrintablesController extends Controller
         abort_unless(in_array($year, Printables::YEARS, true), 404);
 
         return $this->tool('printable-calendar', $year.' Printable Calendar with US Holidays (Free PDF)',
-            'Free printable '.$year.' calendar with US federal holidays: the whole year on one page or a page per month. Letter or A4, Sunday or Monday start. No sign-up.',
+            'Free printable '.$year.' calendar with US federal holidays: the whole year on one page or a page per month. Letter or A4, Sunday or Monday start.',
             ['year' => $year, 'days' => UsHolidays::byDay($year), 'federal' => UsHolidays::federal($year)],
             address: 'printable-calendar-'.$year, crumb: (string) $year, faq: fn (array $faq) => [...$faq, ...self::yearFacts($year)],
             // D482: the year's twelve month pages, as the page lists them
@@ -68,7 +68,7 @@ class PrintablesController extends Controller
         $pages = Printables::monthPages();
 
         return $this->tool('printable-calendar', $name.' Calendar Printable with Holidays (Free PDF)',
-            'Free printable '.$name.' calendar: one page with room to write, US federal holidays marked. Letter or A4, Sunday or Monday start. No sign-up.',
+            'Free printable '.$name.' calendar: one page with room to write, US federal holidays marked. Letter or A4, Sunday or Monday start.',
             ['year' => $year, 'month' => $month, 'name' => $name, 'first' => $first, 'days' => $days, 'federal' => $federal, 'other' => $other, 'festivals' => $festivals,
                 'prev' => $pages[$at - 1] ?? null, 'next' => $pages[$at + 1] ?? null],
             address: Printables::monthSlug($year, $month), crumb: $name, view: 'printables.month-calendar',
@@ -136,7 +136,7 @@ class PrintablesController extends Controller
     public function finalGrade()
     {
         return $this->tool('final-grade-calculator', 'Final Grade Calculator: What Do I Need on My Final?',
-            'Find the score you need on your final exam to get the grade you want, from your current grade and how much the final counts. Free, no sign-up.');
+            'Find the score you need on your final exam to get the grade you want, from your current grade and how much the final counts. Free.');
     }
 
     public function nameTracing()
@@ -160,7 +160,7 @@ class PrintablesController extends Controller
     public function wordSearch()
     {
         return $this->tool('word-search-maker', 'Word Search Maker: Free Printable with Answer Key',
-            'Make a free word search puzzle with your own words: choose the size and difficulty, then print it with its answer key. Letter or A4, no sign-up.');
+            'Make a free word search puzzle with your own words: choose the size and difficulty, then print it with its answer key. Letter or A4.');
     }
 
     /**

@@ -37,7 +37,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are the LKG worksheets free to download?', 'They are free to use. Each sheet is made in your browser: press Print to print it, or choose "Save as PDF" in the print window to keep a PDF. No login is needed.'],
+        ['Are the LKG worksheets free to download?', 'They are free to use. Each sheet is made in your browser: press Print to print it, or choose "Save as PDF" in the print window to keep a PDF; we ask for your e-mail address the first time you print.'],
         ['Which subjects do the LKG worksheets cover?', 'English, Maths and Hindi, plus Bengali, pattern writing and activity sheets. Each subject has its own section on this page, and a section appears only when it has sheets in it.'],
         ['Do you have EVS worksheets for LKG?', 'Not yet. EVS sheets depend on pictures of plants, animals and helpers, and we have not made a set we are satisfied with. This page will list them when they exist.'],
         ['Are there LKG worksheets in Tamil or other languages?', 'At present the language sheets are in English, Hindi and Bengali only.'],

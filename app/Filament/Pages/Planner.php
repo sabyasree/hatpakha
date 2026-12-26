@@ -47,7 +47,7 @@ class Planner extends Page
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D512
 
     protected static ?string $navigationLabel = 'প্রকাশের পরিকল্পনা';
 

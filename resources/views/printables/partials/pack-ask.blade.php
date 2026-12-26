@@ -1,6 +1,6 @@
 {{-- D469, D471: "get the whole set in one go": on a coloring category page, and (drawn by the layout under the page,
-     asked for with printables.partials.pack-teaser) on the tracing and worksheet pages. A single sheet stays free with
-     no sign-up; the pack's link is sent by e-mail. A visitor who opened a pack before (the key is kept in this
+     asked for with printables.partials.pack-teaser) on the tracing and worksheet pages. A single sheet is free and
+     asks for an address once before its print (D511); the pack's link is sent by e-mail. A visitor who opened a pack before (the key is kept in this
      browser's own storage, no cookie) is shown the direct link instead of the form (resources/js/tools/printables-list.js).
      Needs $plPack (App\Support\PrintablesList::pack()); optional $plToken (false on a page every guest shares: the
      script fetches the visitor's own token when the form is touched). --}}

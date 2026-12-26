@@ -6,7 +6,7 @@
 
 return [
     'title' => 'Fundraiser Bingo: Free Printable Cards',
-    'description' => 'Free printable bingo cards for a school or charity fundraiser night: up to 100 different cards, a caller\'s sheet and an on-screen caller. No sign-up.',
+    'description' => 'Free printable bingo cards for a school or charity fundraiser night: up to 100 different cards, a caller\'s sheet and an on-screen caller.',
     'view' => 'printables.bingo-card-generator',
     'h1' => 'Fundraiser Bingo Night Cards',
     'lead' => 'Cards for a school or charity bingo night: 46 bingo night words are in the box for a themed round, from the raffle table to the bake sale, and every player gets a different card.',

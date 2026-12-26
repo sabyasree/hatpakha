@@ -34,7 +34,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are UKG worksheets available as free PDF?', 'Yes, in this way: open the sheet, press Print and choose "Save as PDF". The sheet is saved to your device at no cost and without any login.'],
+        ['Are UKG worksheets available as free PDF?', 'Yes, in this way: open the sheet, press Print and choose "Save as PDF". The sheet is saved to your device at no cost; we ask for your e-mail address the first time you print.'],
         ['Do the UKG Maths worksheets have answers?', 'The sum sheets can print an answer key as a last page. Switch it on or off on the sheet\'s own page before printing.'],
         ['Is there a number names worksheet, 1 to 100?', 'Yes. The number names page covers one to one hundred in words: write the name, write the number, match the two, or print a chart to keep in the notebook.'],
         ['Is there a UKG Hindi matra worksheet?', 'The Hindi varnamala page includes matra and barakhadi rows along with the swar and vyanjan. Choose what to print on that page.'],

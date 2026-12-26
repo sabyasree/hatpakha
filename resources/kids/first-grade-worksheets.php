@@ -31,7 +31,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are these 1st grade worksheets free?', 'Yes. Everything listed here prints free, with no sign-up, for families, tutors and teachers.'],
+        ['Are these 1st grade worksheets free?', 'Yes. Everything listed here prints free for families, tutors and teachers; we ask for your e-mail address the first time you print.'],
         ['Do the math sheets change each time?', 'Yes. The problems are made fresh when you open or refresh the sheet, within the range you choose, so you can print a different page every day.'],
         ['Can I print an answer key?', 'The word search, word scramble and mazes print their solutions on a separate page. For the math sheets, the sheet\'s own page says whether a key is offered.'],
         ['Is this aligned to a particular curriculum?', 'No. The sheets practice common first grade skills such as adding and subtracting within 20 and telling time, but they are not written to one state\'s standards or one textbook. Check them against what your school is teaching.'],

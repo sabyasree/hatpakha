@@ -53,12 +53,12 @@
             <div class="hp-pl-card"><b>{{ $n($packs['open7']) }} · {{ $n($packs['open30']) }}</b>{{ __('প্যাক খোলা হয়েছে (৭ দিন · ৩০ দিন)') }}</div>
             <div class="hp-pl-card"><b>{{ $n($packs['join7']) }} · {{ $n($packs['join30']) }}</b>{{ __('কার্ড থেকে ই-মেল দেওয়া (৭ দিন · ৩০ দিন)') }}</div>
         </div>
-        {{-- D480: the box shown before a print or download --}}
+        {{-- D480: the box shown before a print or download. D511: the address is needed now; the third number is the old "No thanks", which no longer grows --}}
         <p style="font-weight:700;margin:.5rem 0 .4rem">{{ __('ছাপার আগের ই-মেল বাক্স') }}</p>
         <div class="hp-pl-cards" style="margin:0 0 .75rem">
             <div class="hp-pl-card"><b>{{ $n($packs['gate7']) }} · {{ $n($packs['gate30']) }}</b>{{ __('বাক্স দেখানো হয়েছে (৭ দিন · ৩০ দিন)') }}</div>
             <div class="hp-pl-card"><b>{{ $n($packs['gateJoin7']) }} · {{ $n($packs['gateJoin30']) }}</b>{{ __('বাক্সে ই-মেল দেওয়া (৭ দিন · ৩০ দিন)') }}</div>
-            <div class="hp-pl-card"><b>{{ $n($packs['gateSkip7']) }} · {{ $n($packs['gateSkip30']) }}</b>{{ __('ই-মেল না দিয়ে ছাপা (৭ দিন · ৩০ দিন)') }}</div>
+            <div class="hp-pl-card"><b>{{ $n($packs['gateSkip30']) }} · {{ $n($packs['gateSkipEver']) }}</b>{{ __('ই-মেল না দিয়ে ছাপা: পুরোনো নিয়মে, এখন ই-মেল লাগে (৩০ দিন · মোট)') }}</div>
         </div>
         {{-- D471: the packs by family (the counter files a pack under its page's address) --}}
         <div class="hp-pl-scroll" style="margin-bottom:.75rem">
@@ -115,7 +115,7 @@
     </x-filament::section>
 
     <x-filament::section :heading="__('কীভাবে')" collapsible>
-        <p class="hp-pl-muted">{{ __('এই তালিকা পত্রিকার চিঠির তালিকা থেকে আলাদা। চিঠি পাঠাতে: চিঠি → নতুন চিঠি, "কাকে পাঠাবেন"-এ "ছাপার পাতার তালিকা" বেছে নিন; আপনি "পাঠান" না টিপলে কিছুই যায় না।') }}</p>
-        @unless ($postal)<p class="hp-pl-muted" style="margin-top:.4rem">{{ __('ডাক-ঠিকানা এখনও দেওয়া নেই (ENV_FILE-এ MAIL_POSTAL_ADDRESS)। আমেরিকার পাঠকদের প্রচারের চিঠি পাঠানোর আগে এটি দিন; ফাঁক থাকলে মানটি ডবল কোটের মধ্যে লিখুন।') }}</p>@endunless
+        <p class="hp-pl-muted">{{ __('এই তালিকা পত্রিকার গ্রাহক তালিকা থেকে আলাদা। চিঠি পাঠাতে: পাঠকের চিঠি → নতুন চিঠি, "কাকে পাঠাবেন"-এ "ছাপার পাতার তালিকা" বেছে নিন; আপনি "পাঠান" না টিপলে কিছুই যায় না।') }}</p>
+        @unless ($postal)<p class="hp-pl-muted" style="margin-top:.4rem">{{ __('পত্রিকার ডাক-ঠিকানা এখনও সার্ভারে দেওয়া নেই, তাই এই তালিকায় চিঠি পাঠানো বন্ধ থাকবে (আমেরিকার আইনে প্রচারের চিঠিতে ডাক-ঠিকানা লাগে)। ঠিকানাটি Claude-কে দিন: ENV_FILE-এ MAIL_POSTAL_ADDRESS, ফাঁক থাকলে মানটি ডবল কোটের মধ্যে।') }}</p>@endunless
     </x-filament::section>
 </x-filament-panels::page>

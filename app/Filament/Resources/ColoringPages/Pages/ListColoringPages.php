@@ -86,7 +86,7 @@ class ListColoringPages extends ListRecords
                 ->modalSubmitActionLabel(__('হ্যাঁ, আঁকান'))
                 ->action(function (array $data) use ($cost) {
                     if ($why = ColoringArtist::blocked()) {
-                        Notification::make()->title(__('এখন আঁকানো যাচ্ছে না'))->body($why)->warning()->send();
+                        Notification::make()->title(__('এখন আঁকানো যাচ্ছে না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
                         return;
                     }

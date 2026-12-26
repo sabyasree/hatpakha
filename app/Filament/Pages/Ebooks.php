@@ -27,14 +27,14 @@ class Ebooks extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static ?string $navigationLabel = 'মাসের পত্রিকা';
+    protected static ?string $navigationLabel = 'ই-বুক (মাসের পত্রিকা)';
 
-    protected static ?string $title = 'মাসের পত্রিকা';
+    protected static ?string $title = 'ই-বুক (মাসের পত্রিকা)';
 
     protected static ?string $slug = 'ebooks';
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D512
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {
@@ -86,7 +86,7 @@ class Ebooks extends Page
     {
         abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
         if ($why = Illustrator::blocked()) {
-            Notification::make()->title(__('ডিজাইনার এখন কাজ করতে পারছেন না'))->body($why)->warning()->send();
+            Notification::make()->title(__('ডিজাইনার এখন কাজ করতে পারছেন না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
             return;
         }
@@ -98,7 +98,7 @@ class Ebooks extends Page
     {
         abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
         if ($why = \App\Ai\Claude::blocked()) {
-            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body($why)->warning()->send();
+            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
             return;
         }

@@ -1,0 +1,23 @@
+/* /desk only (D512). Logo palette only: navy #13212C, red #CB1B32, blue #2DAAE2. */
+
+/* Keyboard focus you can see: one 2px navy ring on whatever the Tab key lands on. */
+.fi-body :is(a, button, [role="button"], [role="tab"], [role="switch"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #13212C !important;
+    outline-offset: 2px !important;
+    border-radius: .375rem;
+}
+.dark .fi-body :is(a, button, [role="button"], [role="tab"], [role="switch"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: #2DAAE2 !important;
+}
+.fi-sidebar-item-btn:focus-visible { background: rgba(45, 170, 226, .18); }
+
+/* Lists on the phone (D512): the secondary columns are hidden there (visibleFrom('md') in each table); what is left
+   gets tighter cells, a title that wraps, and the row's button kept on the screen. */
+@media (max-width: 767px) {
+    .fi-ta-table td, .fi-ta-table th { padding-inline: .5rem !important; }
+    .fi-ta-table .fi-ta-cell > *, .fi-ta-table .fi-ta-text { padding-inline: 0 !important; }
+    .fi-ta-table .fi-ta-text-item, .fi-ta-table .fi-ta-text-description { white-space: normal !important; overflow-wrap: anywhere; }
+    .fi-ta-table td[style*="min-width"] { min-width: 9rem !important; width: auto !important; max-width: none !important; }
+    .fi-ta-table .fi-ta-actions { flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
+    .fi-ta-table .fi-ta-actions .fi-btn { padding-inline: .6rem; }
+}

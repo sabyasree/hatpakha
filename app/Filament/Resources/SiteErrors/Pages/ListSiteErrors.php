@@ -21,7 +21,10 @@ class ListSiteErrors extends ListRecords
         return [
             Action::make('seenAll')->label(__('সব দেখেছি'))->color('gray')->icon('heroicon-o-check')
                 ->visible(fn () => SiteError::whereNull('seen_at')->exists())
-                ->action(fn () => SiteError::whereNull('seen_at')->update(['seen_at' => now()])),
+                ->action(function ($livewire) {   // D512: says what it did; the menu's number follows
+                    $n = SiteError::whereNull('seen_at')->update(['seen_at' => now()]);
+                    \App\Filament\Support\Done::say($livewire, \App\Support\Bn::num((string) $n).__('টি ত্রুটি "দেখেছি" হিসেবে রাখা হল'), __('একই ত্রুটি আবার হলে তা নতুন করে এখানে আসবে।'));
+                }),
         ];
     }
 }

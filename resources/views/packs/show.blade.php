@@ -7,7 +7,7 @@
     $P = \App\Support\Printables::class;
     $url = $A::url($slug);
     $tag = fn (string $src) => $url.'?'.http_build_query(['utm_source' => $src, 'utm_medium' => 'tool-share', 'utm_campaign' => $slug]);
-    $line = $p['h1'].': free printables, no sign-up';
+    $line = $p['h1'].': free printables';
     $season = collect($A::SEASONS)->search(fn ($list) => in_array($slug, $list, true));
     // the packs nearest in the year: the rest of this season first, then the ones that follow
     $all = $A::slugs();

@@ -28,7 +28,7 @@ class ReaderSignalsPage extends Page
 
     protected static ?string $slug = 'reader-signals';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';
+    protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
     protected static ?int $navigationSort = 3;
 

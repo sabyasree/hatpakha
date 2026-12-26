@@ -3,7 +3,7 @@
 // /kindergarten-worksheets/ : the hub for ages 5 to 6, in US wording (App\Support\KidsHub). Its own words only (D432).
 return [
     'title' => 'Kindergarten Worksheets: Free Printable Activity Sheets',
-    'description' => 'Free printable kindergarten worksheets and activity sheets: math, counting, letters, sight-word bingo, mazes and color by number. No sign-up.',
+    'description' => 'Free printable kindergarten worksheets and activity sheets: math, counting, letters, sight-word bingo, mazes and color by number.',
     'h1' => 'Free Kindergarten Worksheets',
     'h1More' => 'Printable math, reading-readiness and activity sheets for ages 5 and 6',
     'lead' => 'Kindergarten letter and math practice, plus the activity sheets that fill a spare fifteen minutes: mazes, color by number, bingo and seasonal packs.',
@@ -32,7 +32,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are these kindergarten worksheets free for classroom use?', 'Yes. Teachers may print and photocopy them for their own students at no cost, and parents may print them at home. No account is required.'],
+        ['Are these kindergarten worksheets free for classroom use?', 'Yes. Teachers may print and photocopy them for their own students at no cost, and parents may print them at home; we ask for your e-mail address the first time you print.'],
         ['Which kindergarten math skills are covered?', 'The sheets listed under Kindergarten math say what each one practices: counting, ten frames, comparing, number order, simple addition and take-aways, shapes and clocks. New kinds are added to the list when they are ready.'],
         ['Do the worksheets come with answer keys?', 'The puzzles that have one right answer, such as mazes and word puzzles, print a solution page. On other sheets the page itself says whether a key is included.'],
         ['Can I choose the difficulty?', 'On most sheets, yes: the number range on the math sheets, and easy, medium or hard on the mazes. Choose before you press Print.'],

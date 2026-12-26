@@ -17,12 +17,18 @@ trait TranslatedResourceLabels
 
     public static function getNavigationLabel(): string
     {
-        return __((string) (static::$navigationLabel ?? static::$pluralModelLabel));
+        return \App\Filament\Support\DeskMenu::text(static::$navigationLabel ?? static::$pluralModelLabel);
+    }
+
+    /** The list's heading and breadcrumb say what the menu says (D512). */
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return static::getNavigationLabel();
     }
 
     /** Groups are matched by their visible name, so the group name is translated too. */
     public static function getNavigationGroup(): ?string
     {
-        return static::$navigationGroup ? __((string) static::$navigationGroup) : null;
+        return static::$navigationGroup ? \App\Filament\Support\DeskMenu::text((string) static::$navigationGroup) : null;
     }
 }

@@ -27,7 +27,7 @@ class LearnRecordings extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMicrophone;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
     protected static ?string $navigationLabel = 'বাংলা শিখি: রেকর্ডিং';
 
@@ -35,7 +35,7 @@ class LearnRecordings extends Page
 
     protected static ?string $slug = 'learn-recordings';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 4;
 
     /** Audio types a phone or computer records, and the extension each is saved with. */
     public const TYPES = ['audio/mpeg' => 'mp3', 'audio/mp3' => 'mp3', 'audio/mp4' => 'm4a', 'audio/x-m4a' => 'm4a', 'audio/aac' => 'aac', 'audio/ogg' => 'ogg',

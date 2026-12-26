@@ -25,7 +25,7 @@ class CommentResource extends Resource
     protected static ?string $modelLabel = 'মন্তব্য';
 
     protected static ?string $pluralModelLabel = 'মন্তব্য';
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
 
     protected static ?int $navigationSort = 3;
 

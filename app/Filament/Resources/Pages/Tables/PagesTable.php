@@ -16,13 +16,13 @@ class PagesTable
             ->defaultSort('sort')
             ->columns([
                 TextColumn::make('title')->label(__('শিরোনাম'))->searchable(),
-                TextColumn::make('slug')->label(__('ঠিকানা'))->formatStateUsing(fn ($state) => "/{$state}/"),
+                TextColumn::make('slug')->label(__('ঠিকানা'))->visibleFrom('md')->formatStateUsing(fn ($state) => "/{$state}/"),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()
                     ->formatStateUsing(fn ($state) => $state === 'published' ? __('প্রকাশিত') : __('খসড়া'))
                     ->color(fn ($state) => $state === 'published' ? 'success' : 'gray'),
-                IconColumn::make('show_in_footer')->label(__('ফুটার'))->boolean(),
-                IconColumn::make('noindex')->label(__('গুগলে লুকানো'))->boolean(),
-                TextColumn::make('updated_at')->label(__('শেষ বদল'))->since()->sortable(),
+                IconColumn::make('show_in_footer')->label(__('ফুটার'))->visibleFrom('md')->boolean(),
+                IconColumn::make('noindex')->label(__('গুগলে লুকানো'))->visibleFrom('md')->boolean(),
+                TextColumn::make('updated_at')->label(__('শেষ বদল'))->visibleFrom('md')->since()->sortable(),
             ])
             ->recordActions([
                 EditAction::make(),

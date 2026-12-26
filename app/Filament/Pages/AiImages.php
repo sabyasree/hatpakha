@@ -23,13 +23,13 @@ class AiImages extends Page
     protected string $view = 'filament.pages.ai-images';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
 
     protected static ?string $navigationLabel = 'ছবি অনুমোদন';
 
     protected static ?string $title = 'এআই-এর আঁকা ছবি';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 7;
 
     /** @var array<int,bool> post id → ticked */
     public array $picked = [];

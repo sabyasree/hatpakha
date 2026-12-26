@@ -5,7 +5,7 @@
 
 return [
     'title' => 'Music Bingo Cards: Free Printable Song Bingo Generator',
-    'description' => 'Free printable music bingo cards: 50 well-known song titles or your own playlist, up to 100 cards, every one different, with a host\'s sheet. No sign-up.',
+    'description' => 'Free printable music bingo cards: 50 well-known song titles or your own playlist, up to 100 cards, every one different, with a host\'s sheet.',
     'view' => 'printables.bingo-card-generator',
     'h1' => 'Music Bingo Cards',
     'lead' => 'Song titles in place of numbers: play a few seconds of each song and guests mark the ones they know. Use the 50 hits in the box or paste your own playlist.',

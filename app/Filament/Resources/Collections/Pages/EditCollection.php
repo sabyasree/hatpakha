@@ -36,7 +36,7 @@ class EditCollection extends EditRecord
                 ->icon('heroicon-o-paint-brush')->color('gray')->visible(fn () => auth()->user()?->hasRole(\App\Enums\Role::Admin))
                 ->action(function () {
                     if ($why = \App\Ai\Illustrator::blocked()) {
-                        \Filament\Notifications\Notification::make()->title(__('ডিজাইনার এখন কাজ করতে পারছেন না'))->body($why)->warning()->send();
+                        \Filament\Notifications\Notification::make()->title(__('ডিজাইনার এখন কাজ করতে পারছেন না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
                         return;
                     }

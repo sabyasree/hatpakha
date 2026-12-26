@@ -36,7 +36,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are these Nursery worksheets free?', 'Yes. There is no charge, no login and no limit on how many sheets you print or save.'],
+        ['Are these Nursery worksheets free?', 'Yes. There is no charge and no limit on how many sheets you print or save; we ask for your e-mail address the first time you print.'],
         ['Can I download the Nursery worksheets as PDF?', 'The sheets are made in your browser. Press Print and choose "Save as PDF" to get a PDF file on your phone or computer; there is no separate download button.'],
         ['What are standing and sleeping lines?', 'They are the names many Indian schools use for the first pre-writing strokes: a standing line is drawn straight down, a sleeping line straight across. Slanting lines and curves come after them.'],
         ['Are the worksheets as per the CBSE or ICSE syllabus?', 'No board prescribes a fixed Nursery worksheet set, and these sheets are not tied to one board or publisher. They cover the strokes, letters and numbers that Nursery classes commonly teach.'],

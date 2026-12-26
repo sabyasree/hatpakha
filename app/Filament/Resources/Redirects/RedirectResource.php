@@ -26,9 +26,11 @@ class RedirectResource extends Resource
     protected static ?string $modelLabel = 'রিডাইরেক্ট';
 
     protected static ?string $pluralModelLabel = 'রিডাইরেক্ট';
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
 
-    protected static ?int $navigationSort = 8;
+    protected static ?string $navigationLabel = 'পুরনো ঠিকানা';
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
+
+    protected static ?int $navigationSort = 10;
 
     public static function form(Schema $schema): Schema
     {

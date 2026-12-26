@@ -53,7 +53,7 @@ return [
     ],
     'faq' => [
         ['Is the daycare daily report template free?',
-            'Yes. All three versions print free with no account. You can print one and copy it, or print a stack.'],
+            'Yes. All three versions print free; we ask for your e-mail address the first time you print. You can print one and copy it, or print a stack.'],
         ['Can I edit the daily sheet before printing?',
             'Yes. The center name and the lists of meals, activities, moods and items to bring can all be changed. The fixed parts, such as the diaper table, stay as they are.'],
         ['What is the difference between the infant and toddler sheets?',

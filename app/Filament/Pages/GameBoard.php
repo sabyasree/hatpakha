@@ -24,13 +24,13 @@ class GameBoard extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
 
-    protected static ?string $navigationLabel = 'খেলার তালিকা';
+    protected static ?string $navigationLabel = 'খেলার সেরা তালিকা';
 
-    protected static ?string $title = 'খেলার তালিকা';
+    protected static ?string $title = 'খেলার সেরা তালিকা';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 8;
 
     public const RANGES = ['today' => 'আজ', 'week' => 'সাত দিন', 'month' => 'এই মাস', 'year' => 'এই বছর'];
 

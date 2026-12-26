@@ -3,7 +3,7 @@
 // /tracing-worksheets/ : every tracing set in one place (App\Support\KidsHub). Its own words only (D432).
 return [
     'title' => 'Tracing Worksheets: Free Printable Letters, Numbers, Lines',
-    'description' => 'Free printable tracing worksheets: pre-writing lines, alphabet A to Z, numbers 1 to 20, name tracing, and Hindi and Bengali letters. No sign-up.',
+    'description' => 'Free printable tracing worksheets: pre-writing lines, alphabet A to Z, numbers 1 to 20, name tracing, and Hindi and Bengali letters.',
     'h1' => 'Free Tracing Worksheets',
     'h1More' => 'Printable lines, letters, numbers and names to trace',
     'lead' => 'Every tracing sheet on the site, from the first straight line to a child\'s full name, and on to Hindi and Bengali letters.',
@@ -29,7 +29,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are the tracing worksheets free to print?', 'Yes. All of them print free, as many copies as you want, with no account.'],
+        ['Are the tracing worksheets free to print?', 'Yes. All of them print free, as many copies as you want; we ask for your e-mail address the first time you print.'],
         ['Can I make a tracing worksheet for any word or name?', 'Yes, with the name tracing worksheet: type a name or a short word and it is set in dotted letters on handwriting lines. What you type is not sent to us.'],
         ['What is the difference between the alphabet set and the single-letter pages?', 'The alphabet set prints many letters, a letter to a page or all on a few pages. A single-letter page gives one letter more room, with capital, small letter and words that start with it.'],
         ['Which comes first, lines or letters?', 'Lines. Standing, sleeping, slanted and curved lines are the parts every letter is made of, so a week or two on the line sheets makes the alphabet easier.'],

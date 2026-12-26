@@ -30,7 +30,7 @@ return [
         ['What size word search is best for kids?',
             'For children in kindergarten to second grade, a 10 x 10 or 12 x 12 grid on Easy with 8 to 10 short words is a good start. Older children usually manage 15 x 15 on Medium; Hard with 20 x 20 is a real challenge for adults.'],
         ['Is this word search maker free?',
-            'Yes, free with no sign-up. Each printed page carries a small hatpakha.com line at the bottom and nothing else. You can print as many puzzles as you like for a class, a party or a newsletter.'],
+            'Yes, free; we ask for your e-mail address the first time you print. Each printed page carries a small hatpakha.com line at the bottom and nothing else. You can print as many puzzles as you like for a class, a party or a newsletter.'],
     ],
     'lists' => [
         'thanksgiving' => ['Thanksgiving', ['PILGRIM', 'TURKEY', 'PUMPKIN', 'HARVEST', 'GRATITUDE', 'FAMILY', 'GRAVY', 'STUFFING', 'CRANBERRY', 'PARADE',

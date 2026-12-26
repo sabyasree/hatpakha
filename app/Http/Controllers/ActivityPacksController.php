@@ -21,7 +21,7 @@ class ActivityPacksController extends Controller
         $packs = array_map(fn ($s) => ActivityPacks::load($s), ActivityPacks::slugs());
         $crumbs = [\App\Support\KidsDoor::root(), ['Free Printables', Printables::url()], ['Kids', \App\Support\KidsHub::url()], ['Activity packs', $url]];   // the bar lights Kids here, so the trail says so too
         $seo = new Seo(title: 'Printable Activity Sheets for Kids: Free Packs', usa: true,
-            description: 'Free printable activity packs for every season and holiday: word search, maze, color by number, secret code and coloring page. Black and white, no sign-up.',
+            description: 'Free printable activity packs for every season and holiday: word search, maze, color by number, secret code and coloring page. Black and white.',
             canonical: $url, image: asset('images/og/card-english.jpg'),
             jsonLd: [JsonLd::breadcrumbs($crumbs),
                 ['@type' => 'ItemList', 'itemListElement' => array_map(fn ($p, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => ActivityPacks::url($p['slug']), 'name' => $p['h1']], $packs, array_keys($packs))]]);

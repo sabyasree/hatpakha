@@ -25,7 +25,7 @@ class WritersRoomDesk extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
 
     protected static ?string $navigationLabel = 'আড্ডা';
 
@@ -33,7 +33,7 @@ class WritersRoomDesk extends Page
 
     protected static ?string $slug = 'adda';
 
-    protected static ?int $navigationSort = 42;
+    protected static ?int $navigationSort = 8;
 
     public static function canAccess(): bool
     {

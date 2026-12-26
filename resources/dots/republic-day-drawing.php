@@ -72,6 +72,6 @@ return [
         ['What is the difference between Republic Day and Independence Day?', 'Independence Day, 15 August, marks the day in 1947 when India became independent. Republic Day, 26 January, marks the day in 1950 when the Constitution of India came into effect. A drawing for 26 January often shows the Constitution, the parade or India Gate; one for 15 August often shows the flag being hoisted and kites.'],
         ['Which colour is on top of the Indian flag?', 'Saffron is on top, white is in the middle and green is at the bottom. The wheel in the middle of the white band is navy blue.'],
         ['Can I write “Happy Republic Day” on the flag?', 'No. Nothing is written or drawn on the flag itself. Write the greeting above or below the flag, as on the poster sheet here.'],
-        ['Are the Republic Day colouring sheets free to print?', 'Yes. Tick the sheets you want and press Print; choose “Save as PDF” in the print window to keep a file. Schools may print as many copies as they need. There is no sign-up and no download link to wait for.'],
+        ['Are the Republic Day colouring sheets free to print?', 'Yes. Tick the sheets you want and press Print; choose “Save as PDF” in the print window to keep a file. Schools may print as many copies as they need; we ask for your e-mail address the first time you print.'],
     ],
 ];

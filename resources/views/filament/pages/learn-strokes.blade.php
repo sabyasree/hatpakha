@@ -53,7 +53,7 @@
             <button type="button" class="hp-s-btn" data-s-undo>{{ __('শেষ টান মুছুন') }}</button>
             <button type="button" class="hp-s-btn" data-s-clear>{{ __('সব মুছুন') }}</button>
             <button type="button" class="hp-s-btn hp-s-red" data-s-save>{{ __('রাখুন ও অনুমোদন') }}</button>
-            <button type="button" class="hp-s-btn" data-s-close>{{ __('বন্ধ') }}</button>
+            <button type="button" class="hp-s-btn" data-s-close>{{ __('জানালা বন্ধ') }}</button>
         </div>
     </dialog>
 

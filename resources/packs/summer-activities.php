@@ -4,7 +4,7 @@
 
 return [
     'title' => 'Summer Activity Sheets: Free Printable Pack',
-    'description' => 'Free printable summer activity sheets for kids: word search, maze, a sun to color by number, secret code, word scramble and a coloring page. No sign-up.',
+    'description' => 'Free printable summer activity sheets for kids: word search, maze, a sun to color by number, secret code, word scramble and a coloring page.',
     'name' => 'Summer',
     'h1' => 'Summer Activity Sheets',
     'h1More' => 'Free Printable Word Search, Maze & Coloring for Vacation',

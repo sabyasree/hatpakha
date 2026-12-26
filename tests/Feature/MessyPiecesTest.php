@@ -121,6 +121,17 @@ class MessyPiecesTest extends TestCase
             foreach (['pending', 'changes', 'published'] as $status) {
                 $post = $this->make($label, $fields, $edits, $account, $status);
                 $page = \Livewire\Livewire::test(EditPost::class, ['record' => $post->id])->assertOk();
+                // D512: the question "সংরক্ষণ" asks when the status drop-down would put the piece before readers, or take it away
+                try {
+                    $page->set('data.status', $status === 'published' ? 'draft' : 'published')
+                        ->mountAction(\Filament\Actions\Testing\TestAction::make('save')->schemaComponent('form-actions', schema: 'content'))->assertOk();
+                    $this->assertNotNull((fn () => $this->saveQuestion())->call($page->instance()));
+                    $this->assertSame($status, $post->fresh()->status, 'asking changes nothing');
+                } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+                    throw $e;
+                } catch (\Throwable $e) {
+                    $this->fail("“save question” on “{$label}” ({$status}): ".$e::class.': '.mb_substr($e->getMessage(), 0, 300));
+                }
                 foreach ($names as $action) {
                     try {
                         // Opening is what broke; a dialog not offered for this piece simply does not open.
