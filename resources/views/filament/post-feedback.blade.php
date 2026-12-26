@@ -9,7 +9,7 @@
             <div style="white-space:pre-line;margin-top:.2rem">{{ $f->body }}</div>
             <div style="font-size:.82rem;margin-top:.3rem;opacity:.8">
                 @if ($f->apply_now)
-                    {{ __('এই লেখা') }}: {{ __(['queued' => 'আবার লেখা হচ্ছে…', 'running' => 'আবার লেখা হচ্ছে…', 'done' => 'নতুন সংস্করণ তৈরি', 'failed' => 'হয়নি'][$f->rewrite_status] ?? '—') }}@if ($f->rewrite_error) ({{ $f->rewrite_error }})@endif
+                    {{ __('এই লেখা') }}: {{ __(['queued' => 'আবার লেখা হচ্ছে…', 'running' => 'আবার লেখা হচ্ছে…', 'done' => 'নতুন সংস্করণ তৈরি', 'failed' => 'হয়নি'][$f->rewrite_status] ?? '—') }}@if ($f->rewrite_error) {{ \App\Filament\Support\Tech::fold($f->rewrite_error) }}@endif
                 @endif
                 @if ($f->apply_future)
                     · {{ __('পরের লেখায়') }}: {{ $f->scopeLabel() }}@if (! $f->active) ({{ __('বন্ধ') }})@endif

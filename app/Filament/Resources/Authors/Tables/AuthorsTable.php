@@ -18,10 +18,10 @@ class AuthorsTable
             ->columns([
                 TextColumn::make('display_name')->label(__('নাম'))->searchable(['display_name', 'display_name_bn', 'slug'])->weight('bold')
                     ->description(fn (Author $record) => $record->display_name_bn ?: '/author/'.$record->slug.'/'),
-                TextColumn::make('kind')->label(__('ধরন'))->badge()
+                TextColumn::make('kind')->visibleFrom('md')->label(__('ধরন'))->badge()
                     ->state(fn (Author $record) => $record->is_desk ? __('ডেস্ক') : ($record->user_id ? __('অ্যাকাউন্ট') : __('অতিথি')))
                     ->color(fn ($state) => [__('ডেস্ক') => 'danger', __('অ্যাকাউন্ট') => 'success'][$state] ?? 'gray'),
-                TextColumn::make('published_count')->label(__('প্রকাশিত'))->numeric()->sortable(),
+                TextColumn::make('published_count')->visibleFrom('md')->label(__('প্রকাশিত'))->numeric()->sortable(),
                 TextColumn::make('city')->label(__('শহর'))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')->label(__('শেষ বদল'))->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])

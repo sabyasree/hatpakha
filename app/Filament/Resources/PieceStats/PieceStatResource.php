@@ -79,7 +79,7 @@ class PieceStatResource extends Resource
                 TextColumn::make('title')->label(__('লেখা'))->searchable()->wrap()->limit(70)->weight('bold')
                     ->description(fn (Post $record) => Bn::trim(($record->authors->first()?->publicName() ?? '').' · '.($record->section?->name_bn ?? '').' · '.Bn::num((string) $record->published_at?->timezone('Asia/Kolkata')->format('d/m/Y')), ' ·')),
                 $n('views_30', '৩০ দিনে খোলা'),
-                $n('views_all', 'মোট খোলা'),
+                $n('views_all', 'মোট খোলা')->visibleFrom('md'),
                 $n('likes_count', 'লাইক')->visibleFrom('md'),
                 $n('comments_n', 'মতামত')->visibleFrom('md'),
                 $n('saves_n', 'সেভ')->visibleFrom('md'),

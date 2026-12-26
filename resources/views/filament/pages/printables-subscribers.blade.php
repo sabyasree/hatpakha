@@ -116,6 +116,6 @@
 
     <x-filament::section :heading="__('কীভাবে')" collapsible>
         <p class="hp-pl-muted">{{ __('এই তালিকা পত্রিকার গ্রাহক তালিকা থেকে আলাদা। চিঠি পাঠাতে: পাঠকের চিঠি → নতুন চিঠি, "কাকে পাঠাবেন"-এ "ছাপার পাতার তালিকা" বেছে নিন; আপনি "পাঠান" না টিপলে কিছুই যায় না।') }}</p>
-        @unless ($postal)<p class="hp-pl-muted" style="margin-top:.4rem">{{ __('পত্রিকার ডাক-ঠিকানা এখনও সার্ভারে দেওয়া নেই, তাই এই তালিকায় চিঠি পাঠানো বন্ধ থাকবে (আমেরিকার আইনে প্রচারের চিঠিতে ডাক-ঠিকানা লাগে)। ঠিকানাটি Claude-কে দিন: ENV_FILE-এ MAIL_POSTAL_ADDRESS, ফাঁক থাকলে মানটি ডবল কোটের মধ্যে।') }}</p>@endunless
+        @unless ($postal)<p class="hp-pl-muted" style="margin-top:.4rem">{{ __('পত্রিকার ডাক-ঠিকানা এখনও সার্ভারে দেওয়া নেই, তাই এই তালিকায় চিঠি পাঠানো বন্ধ থাকবে (আমেরিকার আইনে প্রচারের চিঠিতে ডাক-ঠিকানা লাগে)। ঠিকানাটি Claude-কে দিন।') }} {{ \App\Filament\Support\Tech::fold('ENV_FILE: MAIL_POSTAL_ADDRESS="…" ('.__('ফাঁক থাকলে মানটি ডবল কোটের মধ্যে').')') }}</p>@endunless
     </x-filament::section>
 </x-filament-panels::page>

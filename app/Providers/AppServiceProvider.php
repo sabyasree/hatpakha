@@ -27,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
         // D512: the upload box says "drag a file here or choose" in the desk's language (it was English in the Bengali desk).
         \Filament\Forms\Components\FileUpload::configureUsing(fn (\Filament\Forms\Components\FileUpload $upload) => $upload
             ->placeholder(fn () => e(__('ফাইল টেনে এখানে আনুন, বা')).' <span class="filepond--label-action">'.e(__('বেছে নিন')).'</span>'));
+        // D515 (desk review: "forms put the action first, questions put বাতিল করুন first"): one order in every desk dialog,
+        // the action first and the way out after it. Filament turns the two round only when the buttons are centred.
+        \Filament\Actions\Action::configureUsing(fn (\Filament\Actions\Action $action) => $action->modalFooterActionsAlignment(\Filament\Support\Enums\Alignment::Start));
         // D264: a call to an outside service does not hold a database connection while it waits.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Http\Client\Events\RequestSending::class, fn () => \App\Support\DbRelease::now());
         // Staging never e-mails readers or writers, whatever its ENV_FILE says (App\Support\MailGuard).

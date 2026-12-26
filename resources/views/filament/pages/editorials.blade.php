@@ -64,7 +64,7 @@
                     <div class="hp-ed-btns"><x-filament::button size="sm" color="gray" tag="a" :href="PostResource::getUrl('edit', ['record' => $post])" icon="heroicon-o-pencil-square">{{ __('খুলুন') }}</x-filament::button>
                         {{-- D270: one click makes it an upcoming issue's editorial (the issue's earlier choice stays in this list) --}}
                         @foreach ($upcoming as $u)
-                            <x-filament::button size="sm" color="primary" icon="heroicon-o-link" wire:click="useFor({{ $post->id }}, {{ $u->id }})" wire:confirm="{{ __('এটিকে এই সংখ্যার সম্পাদকীয় করবেন?') }}">{{ $u->title }}-{{ __('এর সম্পাদকীয় করুন') }}</x-filament::button>
+                            <x-filament::button size="sm" color="primary" icon="heroicon-o-link" wire:click="useFor({{ $post->id }}, {{ $u->id }})" wire:confirm="{{ __('এটিকে এই সংখ্যার সম্পাদকীয় করবেন?') }}">{{ __(':issue-এর সম্পাদকীয় করুন', ['issue' => $u->title]) }}</x-filament::button>
                         @endforeach
                     </div>
                 </div>

@@ -400,7 +400,7 @@ final class DeskInbox
         }
         $d = ['publish' => 'প্রকাশযোগ্য', 'changes' => 'বদল দরকার', 'decline' => 'এবার নয়'][$r['decision'] ?? ''] ?? null;
 
-        return trim(__('এআই').': '.($d ? __($d).' ' : '').Bn::num((string) ($r['quality_score'] ?? '')).'/১০');
+        return trim(__('এআই').': '.($d ? __($d).' ' : '').Bn::num((string) ($r['quality_score'] ?? '')).__('/১০'));
     }
 
     public static function ago(?\DateTimeInterface $at): string

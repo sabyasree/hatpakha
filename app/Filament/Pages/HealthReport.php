@@ -62,6 +62,66 @@ class HealthReport extends Page
         $this->back = max(0, min(24, $back));
     }
 
+    /**
+     * D515: the numbers of the period on the screen as a CSV file (admin only, logged). Three columns: where, what,
+     * how many. Totals only; no reader or writer is named in it.
+     */
+    public function export()
+    {
+        abort_unless(static::canAccess(), 403);
+        $r = Report::build($this->period, $this->back);
+        $rows = self::exportRows($r);
+
+        return \App\Filament\Support\CsvExport::download('hatpakha-report-'.$r['from']->format('Y-m-d').'-'.$r['to']->format('Y-m-d').'.csv',
+            ['section', 'measure', 'value'], $rows, 'report:'.$r['period'].':'.$r['from']->format('Y-m-d'), count($rows));
+    }
+
+    /** @return list<array{0: string, 1: string, 2: int|float|string}> */
+    public static function exportRows(array $r): array
+    {
+        $rows = [['period', 'from', $r['from']->format('Y-m-d')], ['period', 'to', $r['to']->format('Y-m-d')]];
+        foreach (['readers', 'publishing', 'comments', 'mail', 'phones', 'returning', 'ai', 'site'] as $part) {
+            foreach ((array) ($r[$part] ?? []) as $key => $value) {
+                if (in_array($key, ['status', 'why', 'top', 'places', 'issue_needs', 'checked_at'], true)) {
+                    continue;
+                }
+                if (is_array($value)) {
+                    foreach ($value as $k => $v) {
+                        if (is_scalar($v)) {
+                            $rows[] = [$part, $key.'.'.$k, $v];
+                        }
+                    }
+                } elseif (is_scalar($value)) {
+                    $rows[] = [$part, (string) $key, $value];
+                }
+            }
+        }
+        $g = rescue(fn () => \App\Support\DeskNumbers::growth(), null, false);
+        if ($g) {
+            $rows[] = ['growth', 'new_members.7_days', $g['members'][0]];
+            $rows[] = ['growth', 'new_members.30_days', $g['members'][1]];
+            foreach (['letters' => 'magazine_letter_list', 'printables' => 'printables_list'] as $key => $name) {
+                foreach (['joined', 'confirmed', 'left'] as $m) {
+                    $rows[] = ['growth', $name.'.'.$m.'.7_days', $g[$key][$m][0]];
+                    $rows[] = ['growth', $name.'.'.$m.'.30_days', $g[$key][$m][1]];
+                }
+            }
+            $rows[] = ['growth', 'magazine_letter_list.now', $g['lettersNow']];
+            $rows[] = ['growth', 'printables_list.now', $g['printablesNow']];
+        }
+        $a = rescue(fn () => \App\Support\DeskNumbers::arcade(), null, false);
+        foreach ((array) ($a['total'] ?? []) as $k => $v) {
+            $rows[] = ['games', (string) $k, $v];
+        }
+        if (auth()->user()?->hasRole(Role::Admin)) {
+            foreach ((array) rescue(fn () => \App\Models\Sponsor::totals(), [], false) as $k => $v) {
+                $rows[] = ['sponsors_rupees', (string) $k, $v];
+            }
+        }
+
+        return $rows;
+    }
+
     public function getViewData(): array
     {
         return ['r' => Report::build($this->period, $this->back)];

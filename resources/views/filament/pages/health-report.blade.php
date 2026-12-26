@@ -50,6 +50,8 @@
     <div class="hp-h-bar" role="group" aria-label="{{ __('কোন সময়ের হিসাব') }}">
         <button type="button" class="hp-h-tab" aria-pressed="{{ $isWeek ? 'true' : 'false' }}" wire:click="show('week', 0)">{{ __('সাপ্তাহিক') }}</button>
         <button type="button" class="hp-h-tab" aria-pressed="{{ $isWeek ? 'false' : 'true' }}" wire:click="show('month', 0)">{{ __('মাসিক') }}</button>
+        {{-- D515: the numbers of the period shown, as a file (admins only; the download is logged) --}}
+        <x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-down-tray" wire:click="export" wire:loading.attr="disabled" data-health-export>{{ __('CSV ফাইলে নামান') }}</x-filament::button>
         <span style="flex:1"></span>
         <button type="button" class="hp-h-nav" wire:click="show('{{ $r['period'] }}', {{ $r['back'] + 1 }})" @disabled($r['back'] >= 24) aria-label="{{ __('আগের') }}">‹</button>
         <span style="font-weight:700;min-width:10rem;text-align:center">
@@ -120,6 +122,7 @@
             <div class="hp-muted">{{ __('টি লেখা প্রকাশ হয়েছে') }}</div>
             <p class="hp-h-line">{{ __('নতুন জমা') }}: <b>{{ $n($pb['received']) }}</b> · {{ __('মনোনীত') }} {{ $n($pb['approved']) }} · {{ __('বদল চাওয়া') }} {{ $n($pb['changes']) }} · {{ __('ফেরত') }} {{ $n($pb['rejected']) }}</p>
             <p class="hp-h-line">{{ __('এখন পড়ার অপেক্ষায়') }}: <b>{{ $n($pb['waiting']) }}</b>@if ($pb['waiting']) · {{ __('সবচেয়ে পুরোনোটি') }} {{ $n($pb['oldest_days']) }} {{ __('দিন ধরে') }}@endif</p>
+            @if ($pb['waiting_old'] ?? 0)<p class="hp-muted hp-h-line" data-health-old>{{ __('পুরনো জমা (আলাদা তালিকা, উপরের সংখ্যায় ধরা নেই)') }}: {{ $n($pb['waiting_old']) }}</p>@endif
             @if ($pb['oldest_days'] > \App\Support\Review::REPLY_WARN_DAYS)<p class="hp-muted hp-h-line">{{ __('লেখকেরা ২–৩ সপ্তাহের মধ্যে উত্তর আশা করেন।') }}</p>@endif
         </section>
 

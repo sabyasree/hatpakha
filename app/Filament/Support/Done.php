@@ -17,6 +17,21 @@ final class Done
         self::menu($livewire);
     }
 
+    /**
+     * D515 (desk review: "the message says the writer was told, while this server sends no mail"): off the live site
+     * (staging, a test copy) mail to readers and writers is held back on purpose (App\Support\MailGuard). A message
+     * that says "sent" gets this line under it there; on the live site it adds nothing.
+     */
+    public static function offLive(?string $body = null): ?string
+    {
+        if (rescue(fn () => \App\Support\MailGuard::live(), true, false)) {
+            return $body;
+        }
+        $note = __('এটি আসল সাইট নয়: এখান থেকে পাঠক বা লেখকের কাছে ই-মেল যায় না, তাই এই চিঠিটি কারও কাছে পৌঁছয়নি।');
+
+        return filled($body) ? $body.' '.$note : $note;
+    }
+
     /** Count the menu's numbers again, without loading the page again. */
     public static function menu(mixed $livewire): void
     {

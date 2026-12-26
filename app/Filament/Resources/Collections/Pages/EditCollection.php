@@ -59,7 +59,7 @@ class EditCollection extends EditRecord
                 ->requiresConfirmation()->modalDescription(__('প্রত্যেক লেখক ই-মেল আর ফোনে জানবেন যে তাঁদের লেখা এই সংকলনে বাছাই হয়েছে। একবারই পাঠানো যায়।'))
                 ->action(function () {
                     $n = \App\Support\CollectionNews::tellWriters($this->record, auth()->user());
-                    \Filament\Notifications\Notification::make()->title(\App\Support\Bn::num((string) $n).' '.__('জন লেখককে জানানো হয়েছে'))->success()->send();
+                    \Filament\Notifications\Notification::make()->title(\App\Support\Bn::num((string) $n).' '.__('জন লেখককে জানানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
                 }),
             Action::make('open')->label(__('পাতা দেখুন'))->icon('heroicon-o-eye')->color('gray')
                 ->visible(fn () => filled($this->record->slug))->url(fn () => $this->record->url(), shouldOpenInNewTab: true),

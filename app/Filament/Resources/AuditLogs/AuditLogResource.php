@@ -39,6 +39,7 @@ class AuditLogResource extends Resource
         // D512: what the owner now does from the desk instead of the command line
         'user.2fa_reset' => '২-ধাপ যাচাই মুছে দেওয়া', 'backup.run' => 'ডেটাবেসের ব্যাকআপ (ডেস্ক থেকে)',
         'jobs.retried' => 'আটকে থাকা কাজ আবার চালানো', 'jobs.cleared' => 'আটকে থাকা কাজের তালিকা মোছা',
+        'desk.exported' => 'CSV ফাইল নামানো হলো', 'printables.exported' => 'ছাপার পাতার তালিকা নামানো হলো',
         'sponsor.created' => 'স্পনসরের খাতায় নতুন', 'sponsor.updated' => 'স্পনসরের খাতায় বদল',
     ];
 
@@ -66,7 +67,7 @@ class AuditLogResource extends Resource
                 TextColumn::make('user.name')->label(__('কে'))->placeholder(__('সিস্টেম / কমান্ড'))->searchable(),
                 TextColumn::make('action')->label(__('কী'))->badge()
                     ->formatStateUsing(fn ($state) => __(self::ACTIONS[$state] ?? $state)),
-                TextColumn::make('subject')->label(__('কোনটি'))->wrap()
+                TextColumn::make('subject')->visibleFrom('md')->label(__('কোনটি'))->wrap()
                     ->state(fn (AuditLog $record) => $record->subject?->title ?? $record->subject?->name ?? $record->subject?->email
                         ?? ($record->subject_type ? class_basename($record->subject_type).' #'.$record->subject_id : '—')),
                 TextColumn::make('meta')->label(__('বিস্তারিত'))->wrap()->toggleable(isToggledHiddenByDefault: true)

@@ -96,6 +96,7 @@ class HandoverPage extends Page
             'ranAt' => rescue(fn () => ($t = \App\Models\Setting::get('handover.ran_at')) ? \Illuminate\Support\Carbon::parse($t) : null, null, false),
             'flags' => \App\Models\EditorTask::where('type', 'alert')->where('status', 'open')->where('key', 'like', 'handover.%')->get(),
             'letters' => Newsletter::where('status', 'draft')->whereNotNull('auto_send_at')->orderBy('auto_send_at')->get(),
+            'others' => rescue(fn () => \App\Filament\Support\OtherSwitches::all(), [], false),   // D515
             'log' => AuditLog::where('action', 'like', 'handover.%')->whereNotIn('action', ['handover.publish_planned', 'handover.episode_checked'])->latest('id')->limit(40)->get(),
         ];
     }

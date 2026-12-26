@@ -53,7 +53,7 @@ final class DeskLetter
                     return;
                 }
                 $ok = self::send($user, (string) $data['subject'], (string) $data['message'], $data['link'] ?? null, $data['button'] ?? null);
-                Notification::make()->title($ok ? __('পাঠানো হয়েছে') : __('এখনই পাঠানো গেল না, একটু পরে চেষ্টা করুন'))->{$ok ? 'success' : 'warning'}()->send();
+                Notification::make()->title($ok ? __('পাঠানো হয়েছে') : __('এখনই পাঠানো গেল না, একটু পরে চেষ্টা করুন'))->body($ok ? \App\Filament\Support\Done::offLive() : null)->{$ok ? 'success' : 'warning'}()->send();
             });
     }
 

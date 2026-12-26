@@ -48,7 +48,7 @@
                 {{ $r['summary'] ?? '' }}
                 <x-filament::link tag="button" wire:click="mountAction('aiReport')" size="sm">{{ __('পুরো রিপোর্ট') }}</x-filament::link>
             @elseif ($review && $review->status !== 'done')
-                {{ __('এআই রিপোর্ট হয়নি:') }} {{ $review->error }}
+                {{ __('এআই রিপোর্ট হয়নি।') }} {{ \App\Filament\Support\Tech::fold($review->error) }}
                 <x-filament::link tag="button" wire:click="mountAction('runAi')" size="sm">{{ __('আবার পড়ান') }}</x-filament::link>
             @else
                 {{ __('এআই এখনও পড়েনি (জমা দেওয়ার কয়েক মিনিটের মধ্যে পড়ে)।') }}

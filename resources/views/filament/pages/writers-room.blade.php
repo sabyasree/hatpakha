@@ -47,7 +47,7 @@
         <h2 style="font-size:1.2rem;font-weight:700">{{ __('আপনার দেখার অপেক্ষায়') }} ({{ \App\Support\Bn::num((string) $waiting->count()) }})</h2>
         @forelse ($waiting as $p)
             <div class="hp-a-post" wire:key="w-{{ $p->id }}">
-                <p><strong>{{ $p->user_id ? ($people[$p->user_id]['name'] ?? '') : \App\Support\OpenAdda::DESK }}</strong> <span class="hp-a-badge">{{ $p->room === 'khola' ? __('খোলা আড্ডা') : __('লেখকের ঘর') }}</span> <span class="hp-a-quiet">· {{ \App\Support\WritersRoom::ago($p->created_at) }} · {{ $p->parent_id ? __('উত্তর') : __(\App\Support\WritersRoom::TOPICS[$p->topic] ?? 'আলাপ') }}</span>
+                <p><strong>{{ $p->user_id ? ($people[$p->user_id]['name'] ?? '') : \App\Support\OpenAdda::DESK }}</strong> <span class="hp-a-badge">{{ $p->room === 'khola' ? __('খোলা আড্ডা') : __('লেখকের ঘর') }}</span> <span class="hp-a-quiet">· {{ \App\Support\DeskInbox::ago($p->created_at) }} · {{ $p->parent_id ? __('উত্তর') : __(\App\Support\WritersRoom::TOPICS[$p->topic] ?? 'আলাপ') }}</span>
                     <span class="hp-a-badge">{{ $p->status === 'held' ? ($p->reason ?: __('আটকে আছে')) : __('সদস্য জানিয়েছেন').' ('.\App\Support\Bn::num((string) $p->reports).')' }}</span></p>
                 @if ($p->parent)<p class="hp-a-quiet" style="margin-top:.3rem">{{ __('যে কথার উত্তরে:') }} “{{ \Illuminate\Support\Str::limit($p->parent->body, 120) }}”</p>@endif
                 <p class="hp-a-body">{{ $p->body }}</p>
@@ -66,7 +66,7 @@
         <h2 style="font-size:1.2rem;font-weight:700">{{ __('আড্ডার নতুন লেখা') }}</h2>
         @forelse ($recent as $p)
             <div class="hp-a-post" wire:key="r-{{ $p->id }}">
-                <p><strong>{{ $p->user_id ? ($people[$p->user_id]['name'] ?? '') : \App\Support\OpenAdda::DESK }}</strong> <span class="hp-a-badge">{{ $p->room === 'khola' ? __('খোলা আড্ডা') : __('লেখকের ঘর') }}</span> <span class="hp-a-quiet">· {{ \App\Support\WritersRoom::ago($p->created_at) }} · {{ $p->parent_id ? __('উত্তর') : __(\App\Support\WritersRoom::TOPICS[$p->topic] ?? 'আলাপ') }}</span></p>
+                <p><strong>{{ $p->user_id ? ($people[$p->user_id]['name'] ?? '') : \App\Support\OpenAdda::DESK }}</strong> <span class="hp-a-badge">{{ $p->room === 'khola' ? __('খোলা আড্ডা') : __('লেখকের ঘর') }}</span> <span class="hp-a-quiet">· {{ \App\Support\DeskInbox::ago($p->created_at) }} · {{ $p->parent_id ? __('উত্তর') : __(\App\Support\WritersRoom::TOPICS[$p->topic] ?? 'আলাপ') }}</span></p>
                 <p class="hp-a-body">{{ $p->body }}</p>
                 <div class="hp-a-tools">
                     <a class="hp-a-btn" href="{{ $p->url() }}" target="_blank">{{ __('আড্ডায় দেখুন') }}</a>

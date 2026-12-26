@@ -156,7 +156,7 @@ final class TeamOffice
                     + EditorTask::where('type', 'alert')->where('status', 'open')->count(),
                 'today' => $sum('today', 'usd'), 'week' => $sum('week', 'usd'), 'month' => $sum('month', 'usd'), 'monthJobs' => (int) $sum('month', 'jobs'),
                 // what is spent already, plus the last seven days' daily average for the days that are left
-                'forecast' => round($sum('month', 'usd') + $sum('week', 'usd') / 7 * ($local->daysInMonth - $local->day), 2),
+                'forecast' => \App\Ai\Team::forecast($now),   // D515: one calculation (App\Ai\Team)
                 'batch' => (int) array_sum(rescue(fn () => \App\Ai\Batch::counts(), [], false)),
                 'next' => $next, 'alerts' => $alerts,
                 'milestones' => collect($plan['milestones'])->map(fn ($m) => ['at' => $m[0]->toIso8601String(), 'what' => __($m[1])])->all(),

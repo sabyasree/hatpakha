@@ -43,6 +43,9 @@ class PostForm
                     ->formatStateUsing(fn (?string $state) => \App\Support\HtmlSanitizer::alignmentForEditor($state))
                     // D338 (owner: "I can't remove the space between the lines"; "invisible zero-width spaces, I can't fix it")
                     ->hintAction(self::joinLinesAction()),
+                // D515: the three decisions again, under the text, so a long piece does not need a scroll back to the top
+                \Filament\Schemas\Components\View::make('filament.decide-here')
+                    ->visible(fn (?Post $record, $livewire) => $record?->status === 'pending' && $livewire instanceof \App\Filament\Resources\Posts\Pages\EditPost),
             ]),
             Group::make()->columnSpan(1)->schema([
                 // D101: children's pieces: age band and word meanings (the AI teacher suggests; the owner edits)

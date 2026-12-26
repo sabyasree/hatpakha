@@ -9,7 +9,7 @@
         .hp-table td, .hp-table th { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid rgba(127,127,127,.15); }
     </style>
     @unless ($configured)
-        <x-filament::section><p>{{ __('ফোনে খবর পাঠানো এখনও চালু করা হয়নি, তাই এখান থেকে কিছু পাঠানো যাবে না। চালু করতে Claude-কে বলুন: ENV_FILE-এ VAPID_PUBLIC_KEY আর VAPID_PRIVATE_KEY (docs/APP.md)।') }}</p></x-filament::section>
+        <x-filament::section><p>{{ __('ফোনে খবর পাঠানো এখনও চালু করা হয়নি, তাই এখান থেকে কিছু পাঠানো যাবে না। চালু করতে Claude-কে বলুন।') }} {{ \App\Filament\Support\Tech::fold('ENV_FILE: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (docs/APP.md)') }}</p></x-filament::section>
     @endunless
     <div class="hp-kpis">
         <div class="hp-kpi"><span class="hp-muted">{{ __('ফোনে খবর চালু') }}</span><b>{{ $n($phones) }}</b><span class="hp-muted">{{ __('অ্যাকাউন্টসহ') }} {{ $n($accounts) }}</span></div>

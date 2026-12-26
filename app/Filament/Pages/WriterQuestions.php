@@ -74,13 +74,13 @@ class WriterQuestions extends Page implements HasTable
             ->query(EditorTask::query()->with('subject')->where('type', 'question'))
             ->defaultSort(fn ($query) => $query->orderByRaw("CASE WHEN status = 'open' THEN 0 ELSE 1 END")->orderByDesc('id'))
             ->columns([
-                TextColumn::make('status')->label(__('অবস্থা'))->badge()
+                TextColumn::make('status')->visibleFrom('md')->label(__('অবস্থা'))->badge()
                     ->formatStateUsing(fn (string $state) => ['open' => __('উত্তর বাকি'), 'dismissed' => __('উত্তর লাগেনি')][$state] ?? __('উত্তর দেওয়া'))
                     ->color(fn (string $state) => $state === 'open' ? 'danger' : 'gray'),
                 TextColumn::make('payload.name')->label(__('লেখক'))->description(fn (EditorTask $record) => $record->payload['email'] ?? null)->wrap(),
                 TextColumn::make('payload.question')->label(__('প্রশ্ন'))->wrap()->lineClamp(4),
-                TextColumn::make('payload.reply')->label(__('আপনার উত্তর'))->wrap()->lineClamp(3)->placeholder('—'),
-                TextColumn::make('created_at')->label(__('কবে'))->since()->sortable(),
+                TextColumn::make('payload.reply')->visibleFrom('md')->label(__('আপনার উত্তর'))->wrap()->lineClamp(3)->placeholder('—'),
+                TextColumn::make('created_at')->visibleFrom('md')->label(__('কবে'))->since()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('অবস্থা'))->options(['open' => __('উত্তর বাকি'), 'done' => __('উত্তর দেওয়া'), 'dismissed' => __('উত্তর লাগেনি')]),
@@ -99,7 +99,7 @@ class WriterQuestions extends Page implements HasTable
                     ->modalSubmitActionLabel(__('পাঠান'))
                     ->action(function (EditorTask $record, array $data) {
                         \App\Support\WriterAnswer::send($record, $data['message']);
-                        Notification::make()->title(__('পাঠানো হয়েছে'))->success()->send();
+                        Notification::make()->title(__('পাঠানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
                     }),
                 Action::make('noNeed')->label(__('উত্তর লাগবে না'))->icon('heroicon-o-check')->size('sm')->color('gray')
                     ->visible(fn (EditorTask $record) => $record->status === 'open')

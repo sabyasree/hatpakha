@@ -54,16 +54,16 @@ class SentLetterResource extends Resource
             ->emptyStateHeading(__('এখনও কোনও চিঠি যায়নি'))
             ->emptyStateDescription(__('লেখককে মনোনয়ন, বদল চাওয়া, এবার নয়, শংসাপত্র বা সম্পাদকের চিঠি পাঠালে এখানে হুবহু থাকবে।'))
             ->columns([
-                TextColumn::make('sent_at')->label(__('কখন'))->dateTime('d M Y, h:i A')->sortable()
+                TextColumn::make('sent_at')->visibleFrom('md')->label(__('কখন'))->dateTime('d M Y, h:i A')->sortable()
                     ->description(fn (SentLetter $record) => $record->sent_at?->diffForHumans()),
                 TextColumn::make('kind')->label(__('কী চিঠি'))->badge()
                     ->formatStateUsing(fn ($state) => __(WriterLetters::KINDS[$state] ?? $state)),
                 TextColumn::make('writer')->label(__('কাকে'))->wrap()
                     ->state(fn (SentLetter $record) => $record->user?->name ?? $record->to_email)
                     ->description(fn (SentLetter $record) => $record->to_email),
-                TextColumn::make('post.title')->label(__('কোন লেখা'))->wrap()->placeholder('—')
+                TextColumn::make('post.title')->visibleFrom('md')->label(__('কোন লেখা'))->wrap()->placeholder('—')
                     ->url(fn (SentLetter $record) => $record->post_id ? \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $record->post_id]) : null),
-                TextColumn::make('subject')->label(__('বিষয়'))->wrap()->searchable()->toggleable(),
+                TextColumn::make('subject')->visibleFrom('md')->label(__('বিষয়'))->wrap()->searchable()->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('kind')->label(__('কী চিঠি'))->options(\App\Support\Lang::t(WriterLetters::KINDS)),

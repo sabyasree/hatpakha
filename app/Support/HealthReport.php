@@ -79,7 +79,10 @@ final class HealthReport
 
         // ---- Publishing and the writers' queue ----
         $count = fn (string $action) => AuditLog::where('action', $action)->whereBetween('created_at', [$utc($from), $utc($to)])->count();
-        $waiting = Post::where('status', 'pending');
+        // D515 (desk review: "three numbers for the same thing"): "waiting to be read" is counted the way the menu and
+        // the first screen count it, a piece a writer sent in that has no decision yet. The old WordPress submissions
+        // (D16) are a list of their own and are named apart, not added in.
+        $waiting = Post::where('status', 'pending')->whereNotNull('submitted_by');
         $oldest = (clone $waiting)->min('updated_at');
         $oldestDays = $oldest ? (int) Carbon::parse($oldest)->diffInDays(now()) : 0;
         $publishing = [
@@ -87,6 +90,7 @@ final class HealthReport
             'received' => $count('submission.received') + $count('submission.resubmitted'),
             'approved' => $count('submission.approved'), 'changes' => $count('submission.changes'), 'rejected' => $count('submission.rejected'),
             'waiting' => (clone $waiting)->count(), 'oldest_days' => $oldestDays,
+            'waiting_old' => Post::where('status', 'pending')->whereNull('submitted_by')->count(),
         ];
         $publishing['status'] = $oldestDays > Review::REPLY_DAYS_MAX ? self::URGENT : ($oldestDays > Review::REPLY_WARN_DAYS ? self::LOOK : self::OK);   // writers are told 2–3 weeks
 
@@ -147,7 +151,7 @@ final class HealthReport
 
         // ---- What is waiting for a person (D42: nothing goes out without a click) ----
         $todo = array_values(array_filter([
-            $publishing['waiting'] ? ['n' => $publishing['waiting'], 'label' => 'লেখা পড়ার অপেক্ষায় (পুরনো জমা সহ)', 'url' => '/desk/posts?tableFilters[status][value]=pending'] : null,
+            $publishing['waiting'] ? ['n' => $publishing['waiting'], 'label' => 'লেখা পড়ার অপেক্ষায়', 'url' => '/desk/posts'] : null,
             $pendingComments ? ['n' => $pendingComments, 'label' => 'মন্তব্য অনুমোদনের অপেক্ষায়', 'url' => '/desk/comments'] : null,
             $mail['drafts'] ? ['n' => $mail['drafts'], 'label' => 'চিঠির খসড়া পাঠানোর অপেক্ষায়', 'url' => '/desk/newsletters'] : null,
             $ebooks ? ['n' => array_sum(array_map('count', $issueNeeds)), 'label' => 'মাসের পত্রিকায় কাজ বাকি (প্রচ্ছদ বা সম্পাদকীয়)', 'url' => '/desk/ebooks'] : null,

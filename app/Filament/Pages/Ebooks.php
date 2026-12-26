@@ -121,7 +121,7 @@ class Ebooks extends Page
     {
         abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
         $n = \App\Support\IssueNews::tellWriters(Issue::findOrFail($id), auth()->user());
-        Notification::make()->title(\App\Support\Bn::num((string) $n).' '.__('জন লেখককে জানানো হয়েছে'))->success()->send();
+        Notification::make()->title(\App\Support\Bn::num((string) $n).' '.__('জন লেখককে জানানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
     }
 
     public function rebuild(int $id): void
