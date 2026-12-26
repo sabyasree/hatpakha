@@ -8,7 +8,7 @@
     $shareUrl = $url.($name !== '' ? '?name='.rawurlencode($name) : '');
     $crumbs = [['Hatpakha', $U('/')], ['Learn Bengali', $C::url('english')], ['Your name in Bengali', $url]];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('learn-en')">
     <article class="tl-page" lang="en">
         <x-side-ad :wide="true" />
         <x-tool.head :crumbs="$crumbs" h1="Your name in Bengali"
@@ -65,7 +65,7 @@
                     </x-tool.mat>
                     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 sm:px-0">
                         <x-tool.print-button icon="download" data-yn-download>Save the card</x-tool.print-button>
-                        <a href="https://wa.me/?text={{ rawurlencode('My name in Bengali: '.$result['bn'].' — '.$shareUrl) }}" rel="noopener" target="_blank" class="tl-textbtn">Send on WhatsApp</a>
+                        <a href="{{ \App\Support\ShareTags::whatsapp('My name in Bengali: '.$result['bn'].' — '.$shareUrl, 'learn-en') }}" rel="noopener" target="_blank" class="tl-textbtn">Send on WhatsApp</a>
                         <p data-yn-msg class="tl-hint basis-full" role="status"></p>
                     </div>
                 </div>

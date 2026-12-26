@@ -59,6 +59,21 @@ final class Team
         return null;
     }
 
+    /**
+     * D515: one month-end estimate for every page that shows one (এআই দল and the office showed two different figures
+     * for the same month). What is spent already this month (the owner's month, Asia/Kolkata), plus the last seven
+     * days' daily average for the days that are left; so it is never under what is spent.
+     */
+    public static function forecast(?\Carbon\CarbonInterface $now = null): float
+    {
+        $now = $now ? \Illuminate\Support\Carbon::instance($now) : now();
+        $local = $now->copy()->timezone('Asia/Kolkata');
+        $month = (float) AiUsage::where('created_at', '>=', $local->copy()->startOfMonth()->timezone(config('app.timezone')))->sum('cost_usd');
+        $week = (float) AiUsage::where('created_at', '>=', $now->copy()->subDays(7))->sum('cost_usd');
+
+        return round($month + $week / 7 * ($local->daysInMonth - $local->day), 2);
+    }
+
     public static function paused(string $agent): bool
     {
         return Setting::get("ai.agent.{$agent}.paused") === '1';

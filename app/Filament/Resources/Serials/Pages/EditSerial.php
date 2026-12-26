@@ -49,7 +49,7 @@ class EditSerial extends EditRecord
                 ->modalSubmitActionLabel(__('লেখককে পাঠান'))
                 ->action(function (array $data) {
                     $n = \App\Support\Review::rejectProposal($this->record, auth()->user(), (string) $data['note']);
-                    Notification::make()->title($n ? __('প্রস্তাব বাতিল হল, লেখককে ই-মেল পাঠানো হয়েছে') : __('প্রস্তাব বাতিল হল'))->success()->send();
+                    Notification::make()->title($n ? __('প্রস্তাব বাতিল হল, লেখককে ই-মেল পাঠানো হয়েছে') : __('প্রস্তাব বাতিল হল'))->body($n ? \App\Filament\Support\Done::offLive() : null)->success()->send();
                     $this->redirect(SerialResource::getUrl());
                 }),
             // D214: one button for a detective case: the owner has read the solution, the rest runs itself

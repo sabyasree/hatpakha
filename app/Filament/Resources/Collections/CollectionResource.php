@@ -101,8 +101,8 @@ class CollectionResource extends Resource
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()
                     ->formatStateUsing(fn ($state) => __(['proposed' => 'প্রস্তাব', 'approved' => 'প্রকাশিত', 'hidden' => 'লুকানো'][$state] ?? $state))
                     ->color(fn ($state) => ['proposed' => 'warning', 'approved' => 'success'][$state] ?? 'gray'),
-                TextColumn::make('post_ids')->label(__('লেখা'))->formatStateUsing(fn ($state, Collection $record) => (string) count((array) $record->post_ids)),
-                TextColumn::make('months')->label(__('মাস'))->formatStateUsing(fn ($state, Collection $record) => collect((array) $record->months)->map(fn ($m) => __(self::MONTHS[(int) $m] ?? ''))->implode(', ') ?: __('সারা বছর')),
+                TextColumn::make('post_ids')->visibleFrom('md')->label(__('লেখা'))->formatStateUsing(fn ($state, Collection $record) => (string) count((array) $record->post_ids)),
+                TextColumn::make('months')->visibleFrom('md')->label(__('মাস'))->formatStateUsing(fn ($state, Collection $record) => collect((array) $record->months)->map(fn ($m) => __(self::MONTHS[(int) $m] ?? ''))->implode(', ') ?: __('সারা বছর')),
             ])
             ->recordActions([
                 Action::make('open')->label(__('পাতা দেখুন'))->icon('heroicon-o-eye')->color('gray')

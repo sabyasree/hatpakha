@@ -11,7 +11,7 @@
             'l' => isset($posts[$q['post_id']]) ? ['u' => $posts[$q['post_id']]->url(), 't' => $posts[$q['post_id']]->title] : null], $quiz['questions'])] : null;
     $recent = $quiz ? $posts : \App\Models\Post::published()->whereDoesntHave('authors', fn ($q) => $q->where('is_desk', true))->latest('published_at')->limit(5)->get();
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('quiz')">
     <section class="mx-auto max-w-[560px] px-5 pb-12 pt-6" data-oldgame @if ($quiz) data-choice @endif @auth data-score-url="{{ route('game.score') }}" data-score-token="{{ csrf_token() }}" @endauth>
         @include('partials.game-nav', ['on' => 'quiz'])
         <p class="font-hand text-xl text-red">প্রতি রবিবার (ভারতের সময়) পাঁচটা প্রশ্ন</p>
@@ -50,6 +50,6 @@
     </section>
     @if ($quiz)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>
-        <script src="{{ asset('js/hp-choice.js') }}?v=5" defer></script>
+        <script src="{{ asset('js/hp-choice.js') }}?v=6" defer></script>
     @endif
 </x-layouts.app>

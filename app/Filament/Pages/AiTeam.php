@@ -416,7 +416,6 @@ class AiTeam extends Page
     {
         $heartbeat = Setting::get('ai.heartbeat');
         $stats = Team::stats();
-        $week = (float) \App\Models\AiUsage::where('created_at', '>=', now()->subDays(7))->sum('cost_usd');
 
         return [
             'stats' => $stats,
@@ -426,7 +425,7 @@ class AiTeam extends Page
             'batchWaiting' => \App\Ai\Batch::counts(),
             'monthCost' => array_sum(array_column($stats, 'cost')),
             'monthJobs' => array_sum(array_column($stats, 'calls')),
-            'forecast' => $week / 7 * now()->daysInMonth,
+            'forecast' => \App\Ai\Team::forecast(),   // D515: the same figure as the office
             'plan' => self::plan(),
             'trends' => \App\Ai\Knowledge::trends(),
             'strategy' => \App\Ai\Strategist::current(),

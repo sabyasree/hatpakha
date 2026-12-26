@@ -94,13 +94,13 @@ final class TelegramChannel
     /** The text as it goes up: the post's own words, the link tagged for Analytics, the link added when missing. */
     public static function text(SocialPost $s): string
     {
-        $text = SocialTags::add(trim((string) ($s->texts['telegram'] ?? $s->texts['facebook'] ?? '')), $s, 'telegram');   // D401
+        $text = SocialTags::add(ShareTags::ensure(trim((string) ($s->texts['telegram'] ?? $s->texts['facebook'] ?? '')), true), $s, 'telegram');   // D401
         $link = Marketing::link($s);
         if (! str_contains($text, $link)) {
             $text .= "\n\n".$link;
         }
 
-        return MarketingAnalyst::tag($text, $s, 'telegram');
+        return ShareTags::ensure(MarketingAnalyst::tag($text, $s, 'telegram'));   // D520: there whatever the words were
     }
 
     /** @return array{0: bool, 1: string} [posted, the message's address or the reason] */

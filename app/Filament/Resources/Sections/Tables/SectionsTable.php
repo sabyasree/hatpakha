@@ -19,11 +19,11 @@ class SectionsTable
             ->defaultSort('sort')
             ->reorderable('sort')
             ->columns([
-                ColorColumn::make('color')->label(''),
+                ColorColumn::make('color')->visibleFrom('md')->label(''),
                 TextColumn::make('name_bn')->label(__('বিভাগ'))->weight('bold')->searchable(['name_bn', 'name_en', 'slug'])
                     ->description(fn (Section $record) => '/category/'.$record->slug.'/'),
-                TextColumn::make('format')->label(__('ধরন'))->badge()->formatStateUsing(fn ($state) => $state === 'poem' ? __('কবিতা') : __('গদ্য')),
-                TextColumn::make('posts_count')->label(__('লেখা'))->numeric(),
+                TextColumn::make('format')->visibleFrom('md')->label(__('ধরন'))->badge()->formatStateUsing(fn ($state) => $state === 'poem' ? __('কবিতা') : __('গদ্য')),
+                TextColumn::make('posts_count')->visibleFrom('md')->label(__('লেখা'))->numeric(),
                 IconColumn::make('is_active')->label(__('সক্রিয়'))->boolean(),
             ])
             ->recordActions([

@@ -36,7 +36,7 @@
     <p data-feel-thanks @if (! session('felt')) hidden @endif class="mt-3 rounded-xl bg-sky-tint p-3 text-sky-night" role="status">{{ __('ধন্যবাদ!') }}@if ($writerSees) {{ __('লেখক জানতে পারবেন।') }}@endif</p>
 
     @if ($kids)
-        <a data-after-feel href="https://wa.me/?text={{ rawurlencode(($post->share_text ?: $post->title).' — '.$post->url()) }}" rel="noopener" target="_blank"
+        <a data-after-feel href="{{ \App\Support\ShareTags::whatsapp(($post->share_text ?: $post->title).' — '.$post->url(), $post) }}" rel="noopener" target="_blank"
             class="mt-3 flex min-h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-5 font-bold">{{ __('বন্ধুকে পাঠান') }}</a>
     @else
         @if (session('comment_status'))
@@ -73,7 +73,7 @@
             </label>
             <div class="mt-1 grid grid-cols-2 gap-2">
                 <button class="flex h-12 items-center justify-center rounded-full bg-red px-4 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">{{ app()->isLocale('en') ? 'Send comment' : 'মতামত পাঠান' }}</button>
-                <a href="https://wa.me/?text={{ rawurlencode(($post->share_text ?: $post->title).' — '.$post->url()) }}" rel="noopener" target="_blank"
+                <a href="{{ \App\Support\ShareTags::whatsapp(($post->share_text ?: $post->title).' — '.$post->url(), $post) }}" rel="noopener" target="_blank"
                     class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-3 font-bold">{{ __('বন্ধুকে পাঠান') }}</a>
             </div>
             <p class="mt-2 text-center text-xs text-ink2">

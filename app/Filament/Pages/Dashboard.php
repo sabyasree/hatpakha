@@ -155,7 +155,7 @@ class Dashboard extends BaseDashboard
                     $task->type === 'welcome' ? 'হাতপাখা: আপনার প্রথম লেখা প্রকাশিত' : 'হাতপাখা: "'.$post->title.'"',
                     $data['message'], \App\Support\Url::to('/submit/'.$post->id)));
                 $task->close();
-                Notification::make()->title(__('পাঠানো হয়েছে'))->success()->send();
+                Notification::make()->title(__('পাঠানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
             });
     }
 
@@ -172,7 +172,7 @@ class Dashboard extends BaseDashboard
             ->modalSubmitActionLabel(__('পাঠান'))
             ->action(function (array $data, array $arguments) {
                 \App\Support\WriterAnswer::send($this->task($arguments), $data['message']);   // D224, D257
-                Notification::make()->title(__('পাঠানো হয়েছে'))->success()->send();
+                Notification::make()->title(__('পাঠানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
             });
     }
 
@@ -272,7 +272,7 @@ class Dashboard extends BaseDashboard
             ->modalSubmitActionLabel(__('পাঠান'))
             ->action(function (array $data, array $arguments) use ($find) {
                 \App\Support\WriterAnswer::send($find($arguments), $data['message']);
-                Notification::make()->title(__('আবার পাঠানো হয়েছে'))->success()->send();
+                Notification::make()->title(__('আবার পাঠানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
             });
     }
 

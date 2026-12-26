@@ -5,7 +5,7 @@
 @php
     $rows = [['words', 'কথায়'], ['money', 'চেক বা রসিদে লেখার মতো'], ['moneyEn', 'ইংরেজিতে (চেকের মতো)'], ['digitsBn', 'বাংলা অঙ্কে'], ['digitsEn', 'ইংরেজি অঙ্কে']];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="number">
         <x-side-ad :wide="true" />

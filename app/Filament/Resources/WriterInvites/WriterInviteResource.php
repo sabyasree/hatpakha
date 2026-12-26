@@ -81,7 +81,7 @@ class WriterInviteResource extends Resource
             ->columns([
                 TextColumn::make('author.display_name')->label(__('লেখক'))->formatStateUsing(fn (WriterInvite $record) => $record->author?->publicName())->weight('bold')
                     ->description(fn (WriterInvite $record) => $record->post ? __('যে লেখার কথা চিঠিতে').': '.$record->post->title : null)->wrap(),
-                TextColumn::make('subject')->label(__('চিঠি'))->description(fn (WriterInvite $record) => \Illuminate\Support\Str::limit($record->body, 160))->wrap(),
+                TextColumn::make('subject')->visibleFrom('md')->label(__('চিঠি'))->description(fn (WriterInvite $record) => \Illuminate\Support\Str::limit($record->body, 160))->wrap(),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()->formatStateUsing(fn ($state) => __(self::STATUSES[$state] ?? $state))
                     ->color(fn ($state) => ['sent' => 'success', 'held' => 'gray', 'failed' => 'danger'][$state] ?? 'warning')
                     ->description(fn (WriterInvite $record) => match (true) {
@@ -89,7 +89,7 @@ class WriterInviteResource extends Resource
                         $record->status === 'sent' => \App\Support\Bn::num($record->sent_at->timezone('Asia/Kolkata')->format('d/m H:i')).($record->reminded_at ? ' · '.__('একবার মনে করানো হয়েছে') : ''),
                         default => null,
                     }),
-                TextColumn::make('answer')->label(__('উত্তর'))->badge()->placeholder('—')->formatStateUsing(fn ($state) => __(self::ANSWERS[$state] ?? $state))
+                TextColumn::make('answer')->visibleFrom('md')->label(__('উত্তর'))->badge()->placeholder('—')->formatStateUsing(fn ($state) => __(self::ANSWERS[$state] ?? $state))
                     ->color(fn ($state) => ['yes' => 'success', 'no' => 'danger'][$state] ?? 'gray')
                     ->description(fn (WriterInvite $record) => $record->piece ? __('লেখা এসেছে').': '.$record->piece->title : null)->wrap(),
             ])

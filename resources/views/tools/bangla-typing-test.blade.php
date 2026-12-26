@@ -2,7 +2,7 @@
      Any Bengali keyboard; Bijoy typed in its old ANSI mode is turned into Unicode before comparing; or English letters
      through our phonetic rules (D360). Passages: App\Support\TypingPassages, written for this page. D433 look: the passage
      lies as a sheet on the mat with the clock above it and the typing box under it; the settings sit quietly on the bench. --}}
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="typing-test">
         <x-side-ad :wide="true" />

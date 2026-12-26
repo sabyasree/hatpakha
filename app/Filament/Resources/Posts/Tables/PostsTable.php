@@ -48,6 +48,10 @@ class PostsTable
         $isAdmin = fn () => auth()->user()?->hasRole(Role::Admin) ?? false;
         $actionable = fn (Post $p) => $p->audit_label && $p->audit_label !== 'keep' && ! $p->audit_decision;
 
+        // D515 (desk review): a piece still waiting has no publishing day, no audit label and no tier; on the two
+        // waiting tabs those three columns were always empty, so they are not drawn there.
+        $notWaiting = fn ($livewire) => ! in_array(data_get($livewire, 'activeTab'), ['review', 'episodes'], true);
+
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['authors', 'section', 'latestAiReview', 'serial']))
             ->defaultSort('published_at', 'desc')
@@ -65,7 +69,7 @@ class PostsTable
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw(self::statusOrder().' '.($direction === 'desc' ? 'desc' : 'asc')))
                     ->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => match ($state) { 'published' => 'success', 'pending' => 'warning', 'archived', 'rejected' => 'gray', default => 'info' }),
-                TextColumn::make('published_at')->label(__('প্রকাশ'))->visibleFrom('md')->date('j M Y')->placeholder('—')->sortable()->toggleable()
+                TextColumn::make('published_at')->label(__('প্রকাশ'))->visibleFrom('md')->visible($notWaiting)->date('j M Y')->placeholder('—')->sortable()->toggleable()
                     // a scheduled piece also shows its hour, in Kolkata time
                     ->description(fn ($record) => $record->status === 'scheduled' && $record->published_at ? $record->published_at->timezone('Asia/Kolkata')->format('g:i A').' '.__('(ভারতীয় সময়)') : null),
                 TextColumn::make('submitted_at')->label(__('জমা'))->visibleFrom('md')->date('j M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
@@ -75,11 +79,11 @@ class PostsTable
                     ->formatStateUsing(fn ($state) => \App\Support\Bn::num((string) $state).__('/১০'))
                     ->color(fn ($state) => $state >= 7 ? 'success' : ($state >= 5 ? 'warning' : 'gray'))
                     ->tooltip(fn (Post $record) => $record->latestAiReview?->report['summary'] ?? null)->toggleable(),
-                TextColumn::make('audit_label')->label(__('অডিট'))->visibleFrom('md')->badge()->placeholder('—')->sortable()
+                TextColumn::make('audit_label')->label(__('অডিট'))->visibleFrom('md')->visible($notWaiting)->badge()->placeholder('—')->sortable()
                     ->formatStateUsing(fn ($state, Post $p) => __(ContentAudit::LABELS[$state] ?? $state).($p->audit_decision ? ' ✓' : ''))
                     ->color(fn ($state) => match ($state) { 'remove' => 'danger', 'noindex' => 'warning', 'merge' => 'info', 'improve' => 'gray', default => 'success' })
                     ->tooltip(fn (Post $p) => implode(' · ', $p->audit_reasons ?? []))->toggleable(),
-                TextColumn::make('backlog_tier')->label(__('স্তর'))->visibleFrom('md')->badge()->placeholder('—')->sortable()
+                TextColumn::make('backlog_tier')->label(__('স্তর'))->visibleFrom('md')->visible($notWaiting)->badge()->placeholder('—')->sortable()
                     ->color(fn ($state) => match ($state) { 'A' => 'success', 'B' => 'gray', default => 'info' })
                     ->tooltip(fn (Post $p) => $p->backlog_tier ? __(ContentAudit::TIERS[$p->backlog_tier]).' · '.implode(' · ', $p->audit_reasons ?? []) : null)->toggleable(),
             ])
@@ -196,7 +200,7 @@ class PostsTable
                 ->action(function (Post $record) {
                     $at = \App\Support\Reselect::keep($record, auth()->user());
                     Notification::make()->title(__('আবার মনোনীত হয়েছে, লেখককে জানানো হয়েছে'))
-                        ->body(__('প্রকাশ').': '.Bn::date($at).', '.Bn::num($at->copy()->timezone('Asia/Kolkata')->format('g:i A')))->success()->send();
+                        ->body(\App\Filament\Support\Done::offLive(__('প্রকাশ').': '.Bn::date($at).', '.Bn::num($at->copy()->timezone('Asia/Kolkata')->format('g:i A'))))->success()->send();
                 }),
             Action::make('approve')->label(__('মনোনীত'))->icon('heroicon-o-check-badge')->color('success')
                 ->visible(fn (Post $record) => $record->status === 'pending')
@@ -245,7 +249,7 @@ class PostsTable
                     }
                     $result = EditorPackage::approve($record, auth()->user(), \Illuminate\Support\Carbon::parse($data['at']), $data['slug'] ?? null,
                         $data['note'] ?? null, (array) ($data['edits'] ?? []), (bool) ($data['metadata'] ?? false), (bool) ($data['title_fix'] ?? false));
-                    Notification::make()->title($result === 'confirm' ? __('লেখকের সম্মতি চাওয়া হয়েছে; সম্মতি দিলেই প্রকাশ হবে') : __('মনোনীত হয়েছে, লেখককে জানানো হয়েছে'))->success()->send();
+                    Notification::make()->title($result === 'confirm' ? __('লেখকের সম্মতি চাওয়া হয়েছে; সম্মতি দিলেই প্রকাশ হবে') : __('মনোনীত হয়েছে, লেখককে জানানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
                 }),
             Action::make('requestChanges')->label(__('বদল চাই'))->icon('heroicon-o-pencil-square')->color('warning')
                 ->visible(fn (Post $record) => $record->status === 'pending')
@@ -275,7 +279,7 @@ class PostsTable
                     $fixed = EditorPackage::applySafeEdits($record, (array) ($data['edits'] ?? []));
                     Review::requestChanges($record->refresh(), auth()->user(), $data['note']);
                     Notification::make()->title(__('লেখককে ই-মেল পাঠানো হয়েছে'))
-                        ->body($fixed ? Bn::num((string) $fixed).__('টি ছোট সংশোধন লেখায় বসানো হয়েছে।') : null)->success()->send();
+                        ->body(\App\Filament\Support\Done::offLive($fixed ? Bn::num((string) $fixed).__('টি ছোট সংশোধন লেখায় বসানো হয়েছে।') : null))->success()->send();
                 }),
             // D425: the first piece of a writer's serial proposal can be taken as an ordinary piece instead
             Action::make('makeSingle')->label(__('একক লেখা হিসেবে নিন'))->icon('heroicon-o-document-text')->color('gray')
@@ -303,7 +307,7 @@ class PostsTable
                 ])
                 ->action(function (Post $record, array $data) {
                     Review::reject($record, auth()->user(), $data['note']);
-                    Notification::make()->title(__('লেখককে ই-মেল পাঠানো হয়েছে'))->send();
+                    Notification::make()->title(__('লেখককে ই-মেল পাঠানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->send();
                 }),
             // D192 (owner: "how to apply the corrections as an admin, without sending back to the writer?"): the small
             // fixes go into the piece now; nothing is sent and the piece stays where it is.

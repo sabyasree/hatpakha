@@ -268,9 +268,42 @@ final class ReaderSignals
             'writer' => ['answers' => $count('writer'), 'notes' => $notes('writer')],
             'misses' => DB::table('search_misses')->where('last_at', '>=', $since)->orderByDesc('times')->orderByDesc('last_at')->limit(50)->get(['shown', 'times', 'last_at'])->all(),
             'serials' => $serials,
+            'more' => rescue(fn () => self::more($from, $since), [], false),   // D515
             'depth' => ['reads' => (int) ($all->rd ?? 0), 'q25' => (int) ($all->q25 ?? 0), 'q50' => (int) ($all->q50 ?? 0), 'q75' => (int) ($all->q75 ?? 0), 'q100' => (int) ($all->q100 ?? 0)],
             'left' => $pieces->sortBy('done')->take(10)->values()->all(),
             'kept' => $pieces->sortByDesc('done')->take(10)->values()->all(),
+        ];
+    }
+
+    /**
+     * D515 (desk review: "counted and never shown"): four things the site has counted all along and no desk page read:
+     * visits through the share links, lesson sheets downloaded, the feelings of readers who are not signed in, and who
+     * follows which serial. Totals only; nothing here names a reader.
+     *
+     * @return array<string, mixed>
+     */
+    public static function more(string $from, Carbon $since): array
+    {
+        $via = DB::table('share_visits')->where('day', '>=', $from)->selectRaw('via, SUM(visits) as n')->groupBy('via')->pluck('n', 'via')->map(fn ($n) => (int) $n)->all();
+        $shared = DB::table('share_visits')->join('posts', 'posts.id', '=', 'share_visits.post_id')->where('share_visits.day', '>=', $from)
+            ->selectRaw('posts.title as title, SUM(share_visits.visits) as n')->groupBy('posts.id', 'posts.title')->orderByDesc('n')->limit(5)->get()
+            ->map(fn ($r) => ['title' => (string) $r->title, 'n' => (int) $r->n])->all();
+        $sheets = DB::table('learn_downloads')->where('day', '>=', $from)->selectRaw('file, SUM(`count`) as n')->groupBy('file')->orderByDesc('n')->limit(8)->get()
+            ->map(fn ($r) => ['file' => (string) $r->file, 'n' => (int) $r->n])->all();
+        $feel = DB::table('guest_feelings')->where('created_at', '>=', $since)->selectRaw('feeling, COUNT(*) as n')->groupBy('feeling')->pluck('n', 'feeling')->map(fn ($n) => (int) $n)->all();
+        $accounts = DB::table('serial_follows')->selectRaw('serial_id, COUNT(*) as n')->groupBy('serial_id')->pluck('n', 'serial_id');
+        $fresh = DB::table('serial_follows')->where('created_at', '>=', $since)->selectRaw('serial_id, COUNT(*) as n')->groupBy('serial_id')->pluck('n', 'serial_id');
+        $mail = DB::table('serial_mail_follows')->whereNotNull('confirmed_at')->selectRaw('serial_id, COUNT(*) as n')->groupBy('serial_id')->pluck('n', 'serial_id');
+        $ids = $accounts->keys()->merge($mail->keys())->unique()->all();
+        $follow = DB::table('serials')->whereIn('id', $ids)->get(['id', 'title'])
+            ->map(fn ($r) => ['title' => (string) $r->title, 'accounts' => (int) ($accounts[$r->id] ?? 0), 'fresh' => (int) ($fresh[$r->id] ?? 0), 'mail' => (int) ($mail[$r->id] ?? 0)])
+            ->sortByDesc(fn ($r) => $r['accounts'] + $r['mail'])->take(10)->values()->all();
+
+        return [
+            'via' => $via, 'viaTotal' => array_sum($via), 'shared' => $shared,
+            'sheets' => $sheets, 'sheetsTotal' => (int) DB::table('learn_downloads')->where('day', '>=', $from)->sum('count'),
+            'feel' => $feel, 'feelTotal' => array_sum($feel),
+            'follow' => $follow,
         ];
     }
 }

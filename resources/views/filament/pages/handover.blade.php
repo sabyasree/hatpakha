@@ -11,6 +11,18 @@
         'handover.publish_stopped' => __('আপনি একটি লেখা থামালেন'), 'handover.letter_stopped' => __('আপনি চিঠি থামালেন'), 'handover.switch' => __('সুইচ বদলানো হলো')];
 @endphp
 <x-filament-panels::page>
+    <style>
+        .hp-sw-wrap { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+        .hp-sw-word { font-weight: 700; font-size: .9rem; }
+        .hp-sw { position: relative; width: 2.75rem; height: 1.5rem; border-radius: 999px; border: 0; cursor: pointer; background: rgba(19,33,44,.28); transition: background .15s; flex: none; }
+        .hp-sw > span { position: absolute; top: .15rem; inset-inline-start: .15rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(19,33,44,.4); }
+        .hp-sw[aria-checked="true"] { background: #13212C; }
+        .hp-sw[aria-checked="true"] > span { transform: translateX(1.25rem); }
+        [dir="rtl"] .hp-sw[aria-checked="true"] > span { transform: translateX(-1.25rem); }
+        .dark .hp-sw[aria-checked="true"] { background: #2DAAE2; }
+        .hp-sw-list { display: grid; gap: 0; }
+        .hp-sw-list > div { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; justify-content: space-between; padding: .45rem 0; border-top: 1px solid rgba(127,127,127,.2); }
+    </style>
     <p style="max-width:52rem">{{ __('এই কাজগুলো এআই দল নিজে থেকে করে। প্রতিটি আলাদা করে বন্ধ করা যায়। লেখা বাতিল করা, লেখককে বদল করতে বলা, সম্পাদকীয়, লেখকদের ধারাবাহিক আর নকলের সতর্কতা আগের মতোই আপনার হাতে।') }}</p>
 
     <p style="font-size:.9rem;opacity:.8">{{ __('শেষ কাজ হয়েছে:') }} {{ $ranAt ? $when($ranAt) : __('এখনও হয়নি') }}
@@ -27,8 +39,10 @@
             <div style="{{ $box }}">
                 <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center">
                     <strong style="font-size:1.05rem">{{ __($j['name']) }}</strong>
-                    <x-filament::button size="xs" :color="$j['on'] ? 'gray' : 'primary'" wire:click="toggle('{{ $key }}')"
-                        wire:confirm="{{ $j['on'] ? __('এই কাজটি নিজে থেকে হওয়া বন্ধ করবেন?') : __('এই কাজটি নিজে থেকে হতে দেবেন?') }}">{{ $j['on'] ? __('চালু আছে · বন্ধ করুন') : __('বন্ধ আছে · চালু করুন') }}</x-filament::button>
+                    {{-- D515: a real switch, with its state in words beside it; it still asks before it changes. Off is grey, not red: off is not an alarm. --}}
+                    <span class="hp-sw-wrap"><span class="hp-sw-word">{{ $j['on'] ? __('চালু') : __('বন্ধ') }}</span>
+                        <button type="button" role="switch" aria-checked="{{ $j['on'] ? 'true' : 'false' }}" class="hp-sw" data-switch="{{ $key }}" aria-label="{{ __($j['name']) }}" wire:click="toggle('{{ $key }}')"
+                            wire:confirm="{{ $j['on'] ? __('এই কাজটি নিজে থেকে হওয়া বন্ধ করবেন?') : __('এই কাজটি নিজে থেকে হতে দেবেন?') }}"><span></span></button></span>
                 </div>
                 <p style="margin:.4rem 0 0;opacity:.8;font-size:.9rem">{{ __($j['what']) }}</p>
             </div>
@@ -42,8 +56,9 @@
                 <div style="{{ $box }}">
                     <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center">
                         <strong style="font-size:1.05rem">{{ __($j['name']) }}</strong>
-                        <x-filament::button size="xs" :color="$j['on'] ? 'gray' : 'primary'" wire:click="toggleNote('{{ $key }}')"
-                            wire:confirm="{{ $j['on'] ? __('এই খবর নিজে থেকে যাওয়া বন্ধ করবেন?') : __('এই খবর নিজে থেকে যেতে দেবেন?') }}">{{ $j['on'] ? __('চালু আছে · বন্ধ করুন') : __('বন্ধ আছে · চালু করুন') }}</x-filament::button>
+                        <span class="hp-sw-wrap"><span class="hp-sw-word">{{ $j['on'] ? __('চালু') : __('বন্ধ') }}</span>
+                            <button type="button" role="switch" aria-checked="{{ $j['on'] ? 'true' : 'false' }}" class="hp-sw" data-switch="note-{{ $key }}" aria-label="{{ __($j['name']) }}" wire:click="toggleNote('{{ $key }}')"
+                                wire:confirm="{{ $j['on'] ? __('এই খবর নিজে থেকে যাওয়া বন্ধ করবেন?') : __('এই খবর নিজে থেকে যেতে দেবেন?') }}"><span></span></button></span>
                     </div>
                     <p style="margin:.4rem 0 0;opacity:.8;font-size:.9rem">{{ __($j['what']) }}</p>
                 </div>
@@ -85,6 +100,18 @@
                         <x-filament::button size="xs" color="danger" outlined wire:click="stopLetter({{ $n->id }})">{{ __('থামান') }}</x-filament::button></span>
                 </div>
             @endforeach
+        </x-filament::section>
+    @endif
+
+    {{-- D515: the switches that live on other pages, read-only, each with the way to its page --}}
+    @if ($others)
+        <x-filament::section :heading="__('অন্য পাতার সুইচ')" :description="__('এগুলো এখান থেকে বদলানো যায় না; প্রতিটি নিজের পাতায় আছে। পাতার নাম টিপলে সেখানে পৌঁছবেন।')" collapsible>
+            <div class="hp-sw-list" data-other-switches>
+                @foreach ($others as $o)
+                    <div><span><strong>{{ __($o['name']) }}</strong> <span style="opacity:.75">· <a href="{{ $o['url'] }}" style="text-decoration:underline">{{ \App\Filament\Support\DeskMenu::text($o['page']) }}</a></span></span>
+                        <span style="font-weight:700;{{ $o['on'] ? '' : 'opacity:.7' }}">{{ $o['on'] ? __('চালু') : __('বন্ধ') }}</span></div>
+                @endforeach
+            </div>
         </x-filament::section>
     @endif
 

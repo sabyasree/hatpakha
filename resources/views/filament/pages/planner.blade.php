@@ -26,7 +26,7 @@
         .hp-pl-item { display: block; width: 100%; text-align: left; border-radius: .45rem; padding: .3rem .4rem .3rem .45rem; font-size: .8rem; line-height: 1.25; color: #13212C; background: #DDF1FA; border-left: 4px solid #1A86C2; cursor: pointer; }
         .hp-pl-item[draggable="true"] { cursor: grab; }
         .hp-pl-item:focus-visible, .hp-pl-plus:focus-visible, .hp-pl-line:focus-visible, .hp-pl-card button:focus-visible { outline: 3px solid #1A86C2; outline-offset: 2px; }
-        .hp-pl-item .t { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hp-pl-item .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-weight: 700; overflow: hidden; white-space: normal; overflow-wrap: anywhere; }   /* D515: two lines, not eight letters */
         .hp-pl-item .w { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
         .hp-pl-tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: 0 .35rem; border-radius: .3rem; background: #FFFBF4; color: #13212C; border: 1px solid #1A86C2; margin-bottom: .15rem; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
         .k-confirm { background: #FFFBF4; border: 2px dashed #F08D90; border-left-width: 4px; }
@@ -183,10 +183,15 @@
                             <div class="hp-pl-rowh">{{ __('অন্য সময়') }}</div>
                             @foreach ($days as $d)
                                 <div class="hp-pl-cell {{ $d['past'] ? 'past' : '' }}" style="min-height:2.5rem">
-                                    @foreach ($d['other'] as $it)
+                                    {{-- D515: a day with many pieces at odd times stays short: five, then "+ আরও", which opens the whole day --}}
+                                    @foreach (array_slice($d['other'], 0, Planner::OTHER_SHOWN) as $it)
                                         <span class="hp-pl-time">{{ Bn::num(\Illuminate\Support\Carbon::parse($it['at'])->setTimezone(Planner::TZ)->format('H:i')) }}</span>
                                         @include('filament.pages.planner-item', ['it' => $it])
                                     @endforeach
+                                    @if (count($d['other']) > Planner::OTHER_SHOWN)
+                                        <button type="button" class="hp-pl-more" data-pl-more wire:click="mountAction('day', { date: '{{ $d['date'] }}' })"
+                                                aria-label="{{ $d['name'] }}: {{ __('আরও') }} {{ Bn::num((string) (count($d['other']) - Planner::OTHER_SHOWN)) }}{{ __('টি লেখা') }}">+ {{ __('আরও') }} {{ Bn::num((string) (count($d['other']) - Planner::OTHER_SHOWN)) }}</button>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
@@ -261,7 +266,10 @@
                             @if ($d['other'])
                                 <div class="hp-pl-arow">
                                     <span class="hp-pl-time" style="font-size:.8rem">{{ __('অন্য সময়') }}</span>
-                                    <div>@foreach ($d['other'] as $it) @include('filament.pages.planner-item', ['it' => $it, 'noDrag' => true]) @endforeach</div>
+                                    <div>@foreach (array_slice($d['other'], 0, Planner::OTHER_SHOWN) as $it) @include('filament.pages.planner-item', ['it' => $it, 'noDrag' => true]) @endforeach
+                                        @if (count($d['other']) > Planner::OTHER_SHOWN)
+                                            <button type="button" class="hp-pl-more" wire:click="mountAction('day', { date: '{{ $d['date'] }}' })">+ {{ __('আরও') }} {{ Bn::num((string) (count($d['other']) - Planner::OTHER_SHOWN)) }}</button>
+                                        @endif</div>
                                 </div>
                             @endif
                         </section>

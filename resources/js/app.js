@@ -27,6 +27,8 @@ if (article && navigator.sendBeacon && !window.hpBot && !window.hpStaff) {   // 
     setTimeout(send, 5000);
 }
 
+const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags decides them)
+
 // D438: how far readers get in a piece (the furthest quarter, sent once when they leave) and what happens at the
 // serials' sign-in box. Totals only: the piece id and a number; no cookie, nothing about the reader.
 if (article && navigator.sendBeacon && !window.hpBot && !window.hpStaff) {
@@ -367,7 +369,7 @@ document.querySelectorAll('[data-share]').forEach((a) => {
     a.addEventListener('click', (e) => {
         e.preventDefault();
         if (phone) {
-            navigator.share({ title: a.dataset.shareTitle || document.title, text: a.dataset.shareText || undefined, url: a.dataset.share }).catch(() => {});
+            navigator.share({ title: a.dataset.shareTitle || document.title, text: tg(a.dataset.shareText || ''), url: a.dataset.share }).catch(() => {});
             return;
         }
         shareBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1018,7 +1020,7 @@ document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('clic
         g.fillText('hatpakha.com', 88, 1010);
         const issn = 'ISSN 2321-3035'; g.fillText(issn, W - 88 - g.measureText(issn).width, 1010);
     };
-    const text = () => `“${quote.replace(/\n/g, ' / ')}”\n— ${by ? by + ', ' : ''}${title}\n${url}`;
+    const text = () => tg(`“${quote.replace(/\n/g, ' / ')}”\n— ${by ? by + ', ' : ''}${title}\n${url}`);
     const file = () => new Promise((ok) => canvas.toBlob((b) => ok(b ? new File([b], 'hatpakha-line.png', { type: 'image/png' }) : null), 'image/png'));
     const close = () => { dialog.hidden = true; document.documentElement.style.overflow = ''; opener?.focus?.(); };
 
@@ -1098,7 +1100,7 @@ document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('clic
     };
     document.querySelectorAll('[data-badge-share]').forEach((btn) => btn.addEventListener('click', async () => {
         opener = btn; msg.textContent = '';
-        text = msg.dataset.text.replace(':name', btn.dataset.name).replace(':tier', btn.dataset.tierName) + '\n' + btn.dataset.line + '\n' + msg.dataset.url;
+        text = tg(msg.dataset.text.replace(':name', btn.dataset.name).replace(':tier', btn.dataset.tierName) + '\n' + btn.dataset.line + '\n' + msg.dataset.url);
         dialog.querySelector('[data-badge-wa]').href = 'https://wa.me/?text=' + encodeURIComponent(text);
         dialog.hidden = false; document.documentElement.style.overflow = 'hidden';
         await draw(btn);
@@ -1185,9 +1187,9 @@ document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('clic
         const { theme, body, name } = btn.dataset;
         url = btn.dataset.url;
         const flat = body.replace(/\s+/g, ' ');
-        text = '“' + (flat.length > 300 ? flat.slice(0, 299) + '…' : flat) + '” — ' + name + '\nহাতপাখার পাঠকের কলম: ' + url;
+        text = tg('“' + (flat.length > 300 ? flat.slice(0, 299) + '…' : flat) + '” — ' + name + '\nহাতপাখার পাঠকের কলম: ' + url);
         dialog.querySelector('[data-kolom-wa]').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-        dialog.querySelector('[data-kolom-fb]').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+        dialog.querySelector('[data-kolom-fb]').href = window.hpTag ? window.hpTag.fb(url) : 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
         dialog.hidden = false; document.documentElement.style.overflow = 'hidden';
         await draw({ theme, body, name });
         dialog.querySelector('[data-kolom-send]').focus();
@@ -1459,7 +1461,7 @@ document.querySelectorAll('textarea[maxlength]').forEach((box) => {
     box.querySelector('[data-yn-download]').addEventListener('click', async () => {
         const f = await file();
         if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-            try { await navigator.share({ files: [f], text: `My name in Bengali: ${bn}\n${url}` }); return; } catch (e) { return; }
+            try { await navigator.share({ files: [f], text: tg(`My name in Bengali: ${bn}\n${url}`) }); return; } catch (e) { return; }
         }
         const a = document.createElement('a');
         a.download = 'my-name-in-bengali.png'; a.href = canvas.toDataURL('image/png'); a.click();

@@ -338,7 +338,7 @@ class EditPost extends EditRecord
     {
         if ($this->wasScheduled && ($this->data['tell_new_date'] ?? false)
             && \App\Support\DateChange::tell($this->record->fresh(), $this->dateBefore, auth()->user())) {
-            \Filament\Notifications\Notification::make()->title(__('লেখককে নতুন তারিখ জানানো হয়েছে'))->success()->send();
+            \Filament\Notifications\Notification::make()->title(__('লেখককে নতুন তারিখ জানানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
         }
     }
 

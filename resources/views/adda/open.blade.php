@@ -18,7 +18,7 @@
         [Url::to('/adda/lekhok'), $writer ? $door : $lock, 'লেখকের ঘর', $writer ? 'শুধু হাতপাখার লেখকদের' : 'হাতপাখায় আপনার লেখা প্রকাশ হলে ঢুকতে পারবেন', false],
     ];
     $kolomPicks = $fresh?->picked->take(3) ?? collect();
-    $waAsk = $current ? 'https://wa.me/?text='.rawurlencode('হাতপাখার পাঠকের কলমে এ সপ্তাহের বিষয় “'.$current->title.'”। '.$current->ask.' তুমিও লেখো: '.Url::to('/kolom')) : null;
+    $waAsk = $current ? \App\Support\ShareTags::whatsapp('হাতপাখার পাঠকের কলমে এ সপ্তাহের বিষয় “'.$current->title.'”। '.$current->ask.' তুমিও লেখো: '.Url::to('/kolom'), 'kolom') : null;
     $bubble = ['bg-peach-light', 'bg-sky-tint'];
 @endphp
 <x-layouts.app :seo="$seo">

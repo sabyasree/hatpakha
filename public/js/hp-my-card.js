@@ -1,6 +1,7 @@
 /* Part D: "আমার বছর" and "আমার সপ্তাহ": a person's own card, drawn on a canvas in the browser so Bengali letters are
    joined correctly (like hp-share-card.js). Logo palette only. Nothing leaves the phone until its owner shares it. */
 (function () {
+    const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags)
     const box = document.querySelector('[data-my-card]');
     if (!box) return;
     let d;
@@ -68,6 +69,6 @@
         msg.textContent = 'ছবিটি ফোনের গ্যালারি বা ডাউনলোড ফোল্ডারে রাখা হয়েছে।';
     });
     box.querySelector('[data-my-share]').addEventListener('click', async () => {
-        try { await navigator.share({ files: [await file()], text: box.dataset.text }); } catch (e) { /* closed */ }
+        try { await navigator.share({ files: [await file()], text: tg(box.dataset.text) }); } catch (e) { /* closed */ }
     });
 })();

@@ -3,6 +3,7 @@
    D374: four sizes (post 4:5, square, tall 9:16 with the piece's cover, wide 1.91:1), for the dialog on "আমার পাঠক"
    and for the share-kit page /chhobi/{post}/. */
 (function () {
+    const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags)
     const SIZES = { post: [1080, 1350], square: [1080, 1080], tall: [1080, 1920], wide: [1200, 630] };
     const logo = new Image();
     logo.src = '/images/app/icon-192.png';
@@ -130,7 +131,7 @@
             msg.textContent = 'ছবিটি ফোনের গ্যালারি বা ডাউনলোড ফোল্ডারে রাখা হয়েছে।';
         });
         dlg.querySelector('[data-card-copy]').addEventListener('click', () => copy(current.url, msg, 'লিংক কপি হয়েছে।'));
-        dlg.querySelector('[data-card-share]').addEventListener('click', () => shareFile(cv, current, 'post', current.title + ' — ' + current.by + '\n' + current.url));
+        dlg.querySelector('[data-card-share]').addEventListener('click', () => shareFile(cv, current, 'post', tg(current.title + ' — ' + current.by + '\n' + current.url)));
     }
 
     // 2 · the share-kit page /chhobi/{post}/ (D374): pick a size, then share, download or copy
@@ -152,7 +153,7 @@
             // Instagram: the picture goes alone (links in Instagram posts do not open); the link is copied for the bio or a story's link sticker
             const ig = d.to === 'ig';
             if (ig) { try { await navigator.clipboard.writeText(d.igLink); } catch (e) {} }
-            const ok = await shareFile(cv, d, kind, ig ? undefined : d.text);
+            const ok = await shareFile(cv, d, kind, ig ? undefined : tg(d.text));
             if (ok && ig) msg.textContent = 'লিংকটি কপি করা আছে: ইনস্টাগ্রামের স্টোরিতে লিংক-স্টিকারে বা বায়োতে বসিয়ে দিন।';
         });
         kit.querySelector('[data-kit-download]').addEventListener('click', async () => {

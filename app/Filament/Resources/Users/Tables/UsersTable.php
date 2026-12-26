@@ -63,7 +63,7 @@ class UsersTable
                         $ok = self::sendResetLink($record);
                         \App\Models\AuditLog::record('user.reset_link_sent', $record, ['by' => auth()->id()]);
                         Notification::make()->title($ok ? __('লিংক পাঠানো হয়েছে') : __('এখনই পাঠানো গেল না, একটু পরে চেষ্টা করুন'))
-                            ->{$ok ? 'success' : 'warning'}()->send();
+                            ->body($ok ? \App\Filament\Support\Done::offLive() : null)->{$ok ? 'success' : 'warning'}()->send();
                     }),
                 \App\Filament\Support\DeskLetter::action('mailPerson', fn ($record) => $record),   // D430
                 self::gameBlock(),

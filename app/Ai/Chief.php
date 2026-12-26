@@ -93,7 +93,6 @@ final class Chief
             return null;
         }
         $stats = Team::stats($from, $from->copy()->addMonthNoOverflow());
-        $week = (float) AiUsage::where('created_at', '>=', now()->subDays(7))->sum('cost_usd');
         $open = EditorTask::where('status', 'open')->selectRaw('type, count(*) n')->groupBy('type')->pluck('n', 'type');
 
         return EditorTask::create(['type' => 'team_review', 'key' => $key, 'status' => 'open',
@@ -101,7 +100,7 @@ final class Chief
             'payload' => [
                 'agents' => $stats,
                 'total' => round(array_sum(array_column($stats, 'cost')), 2),
-                'forecast' => round($week / 7 * now()->daysInMonth, 2),
+                'forecast' => Team::forecast(),
                 'open' => $open->all(),
             ]]);
     }

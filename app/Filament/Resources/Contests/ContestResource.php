@@ -57,8 +57,8 @@ class ContestResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->withCount('entries'))
             ->columns([
                 TextColumn::make('title')->label(__('প্রতিযোগিতা'))->weight('bold')->searchable()->description(fn (Contest $record) => $record->theme),
-                TextColumn::make('entries_count')->label(__('জমা'))->numeric(),
-                TextColumn::make('ends_at')->label(__('শেষ তারিখ'))->date('d/m/Y'),
+                TextColumn::make('entries_count')->visibleFrom('md')->label(__('জমা'))->numeric(),
+                TextColumn::make('ends_at')->visibleFrom('md')->label(__('শেষ তারিখ'))->date('d/m/Y'),
                 TextColumn::make('status')->label(__('অবস্থা'))->badge()->formatStateUsing(fn ($state) => __(Contest::STATUS[$state] ?? $state))
                     ->color(fn ($state) => ['open' => 'success', 'judging' => 'warning', 'done' => 'gray'][$state] ?? 'info'),
             ])

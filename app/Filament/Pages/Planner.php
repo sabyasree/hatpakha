@@ -43,6 +43,9 @@ class Planner extends Page
 
     public const SLOT_LONG = ['সকাল ৯টা', 'দুপুর সাড়ে ১২টা', 'বিকেল ৪টে', 'সন্ধে সাড়ে ৭টা'];
 
+    /** D515: pieces outside the four slots shown per day before "+ আরও" (the whole day opens from it). */
+    public const OTHER_SHOWN = 5;
+
     protected string $view = 'filament.pages.planner';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';

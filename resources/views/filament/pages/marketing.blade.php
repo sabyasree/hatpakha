@@ -12,230 +12,146 @@
         .hp-card-wrap > .hp-card { transform: scale(.25); transform-origin: top left; }
     </style>
 
-    {{-- How this page works (D70): plain steps, so the buttons are never a puzzle. --}}
-    {{-- Facebook Page (owner, 2026-11-12): post now, at a time, or by itself (automatic mode, the owner's switch) --}}
-    @if (\App\Support\FacebookPage::configured())
-        @php $fbAuto = \App\Support\FacebookPage::auto(); @endphp
-        <x-filament::section icon="heroicon-o-globe-alt">
-            <x-slot name="heading">{{ __('ফেসবুক পেজে পোস্ট') }}</x-slot>
-            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between">
-                <div style="max-width:46rem">
-                    <b>{{ $fbAuto ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                    <p class="hp-muted" style="margin-top:.2rem">{{ $fbAuto
-                        ? __('মার্কেটিং টিম রোজের পোস্ট নিজেই সাজায়, ছবি ও রিল নিজেই তৈরি করে, আর ঠিক সময়ে ফেসবুক ও ইনস্টাগ্রামে দেয়: সকালে ধাঁধা, দুপুরে রিল, সন্ধ্যায় দিনের লেখা। কোনোটি না চাইলে নিচে “পোস্ট করব না” টিপুন।')
-                        : __('এখন কিছুই নিজে থেকে যায় না; প্রতিটি পোস্ট আপনি টিপলে যায়। চালু করলে মার্কেটিং টিম রোজের পোস্ট নিজেই দেবে।') }}</p>
-                    @unless (\App\Support\FacebookPage::ready())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে ফেসবুকে কিছু যায় না।') }}</p>@endunless
-                    <p style="margin-top:.5rem"><x-filament::button size="xs" color="gray" icon="heroicon-o-shield-check" wire:click="checkFacebook">{{ __('ফেসবুক কী কী করতে দিচ্ছে, দেখুন') }}</x-filament::button></p>
-                    @if ($this->fbCheck)
-                        <div tabindex="0" class="hp-mk-text" style="margin-top:.4rem">@if (! $this->fbCheck['ok'])⚠ {{ __('ফেসবুক উত্তর দেয়নি') }}: {{ $this->fbCheck['error'] }}
-{{ __('নিজে দেখতে: developers.facebook.com → Tools → Access Token Debugger-এ পেজের চাবিটি বসান (চাবিটি আর কোথাও দেবেন না)।') }}@else
-@foreach (\App\Support\FacebookPage::NEEDS as $scope => $what){{ in_array($scope, $this->fbCheck['scopes'], true) ? '✓' : '✗' }} {{ __($what) }} ({{ $scope }})
-@endforeach
-{{ $this->fbCheck['expires'] ? __('চাবির মেয়াদ শেষ').': '.$this->fbCheck['expires'] : __('চাবির মেয়াদ শেষ হয় না।') }}@endif</div>
-                    @endif
-                </div>
-                @if ($isAdmin)
-                    <x-filament::button :color="$fbAuto ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleFacebookAuto"
-                        wire:confirm="{{ $fbAuto ? __('নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে রোজের পোস্ট আপনার না দেখে ফেসবুক ও ইনস্টাগ্রামে যাবে। চালু করবেন?') }}">{{ $fbAuto ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
-                @endif
-            </div>
-        </x-filament::section>
-    @endif
+    {{-- D515 (owner: the desk's second round): the work first. What waits to be posted opens the page; then today and
+        tomorrow, the numbers, the weekly plan; the channels' own set-up and the help are at the foot. Nothing was removed. --}}
+    <h2 data-mk-part="queue" style="font-weight:800;font-size:1.05rem;margin:0">{{ __('পোস্টের জন্য যা তৈরি') }}</h2>
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+        <x-filament::button size="sm" :color="$filter === 'ready' ? 'primary' : 'gray'" wire:click="$set('filter', 'ready')">{{ __('পোস্টের জন্য তৈরি') }}</x-filament::button>
+        <x-filament::button size="sm" :color="$filter === 'done' ? 'primary' : 'gray'" wire:click="$set('filter', 'done')">{{ __('পোস্ট করা / বাদ') }}</x-filament::button>
+        @if ($isAdmin && $filter === 'done' && $d['items']->isNotEmpty())
+            <x-filament::button size="sm" color="danger" outlined icon="heroicon-o-trash" wire:click="clearDone" wire:confirm="{{ __('পোস্ট করা ও বাদ দেওয়া সব পোস্ট মুছে ফেলবেন? এগুলো আর ফেরানো যাবে না।') }}">{{ __('এই তালিকা খালি করুন') }}</x-filament::button>
+        @endif
+        <span class="hp-muted">{{ $filter === 'done' ? __('ভুল করে সরানো কিছু থাকলে "ফিরিয়ে আনুন" টিপুন।') : __('কপি করে পোস্ট করুন, তারপর "পোস্ট করেছি" টিপুন।') }}</span>
+    </div>
 
-    {{-- D342: the LinkedIn page: the admin's one-time sign-in, the switch, the next post --}}
-    @if (\App\Support\LinkedInPage::configured())
-        @php
-            $liOn = \App\Support\LinkedInPage::auto();
-            $liLinked = \App\Support\LinkedInPage::connected();
-            $liNext = $liLinked ? \App\Support\LinkedInPage::next() : null;
-            $liLast = \App\Models\SocialPost::whereNotNull('li_post_id')->latest('updated_at')->first();
-            $liFailed = \App\Models\SocialPost::whereNotNull('li_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
-        @endphp
-        <x-filament::section icon="heroicon-o-briefcase">
-            <x-slot name="heading">{{ __('LinkedIn পেজে পোস্ট') }}</x-slot>
-            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
-                <div style="max-width:46rem">
-                    @if (! $liLinked)
-                        <b>{{ __('LinkedIn এখনও যুক্ত নয়') }}</b>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('একবার LinkedIn-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা পেজের অ্যাডমিন)। তারপর মার্কেটিং টিম পেজে পোস্ট দিতে পারবে।') }}</p>
-                    @else
-                        <b>{{ $liOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('সোম থেকে শুক্র সকাল ১০টা ৪০-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়; অন্য দিন পত্রিকার পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। সেরাদের তালিকা আর রিল LinkedIn-এ যায় না।') }}</p>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $liNext?->title ?? __('এখন কিছু নেই') }}</p>
-                        @if ($liLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: <a href="{{ \App\Support\LinkedInPage::linkTo($liLast) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $liLast->title }}</a></p>@endif
-                        @if ($liFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $liFailed->title }} ({{ $liFailed->li_error }})</p>@endif
-                        @if ($liSignIn = \App\Support\LinkedInPage::signInError())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('LinkedIn-এর সাইন ইন নিজে থেকে নবায়ন হয়নি; পোস্ট থেমে আছে বা থেমে যাবে। আবার সাইন ইন করুন।') }} ({{ $liSignIn }})</p>@endif
-                        @if ($exp = \App\Support\LinkedInPage::expiresAt())<p class="hp-muted" style="margin-top:.2rem">{{ \App\Support\LinkedInPage::expiringSoon() ? '⚠ ' : '' }}{{ __('সাইন ইনের মেয়াদ') }}: {{ $exp->timezone('Asia/Kolkata')->format('d/m/Y') }}</p>@endif
-                    @endif
-                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে LinkedIn-এ কিছু যায় না।') }}</p>@endunless
+    <div class="hp-mk">
+        @forelse ($d['items'] as ['s' => $s, 'card' => $card, 'link' => $link])
+            <div class="hp-mk-item" wire:key="mk-{{ $s->id }}">
+                <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center">
+                    <strong>{{ $s->title }}</strong>
+                    <span class="hp-muted">{{ __(['piece' => 'লেখা', 'issue' => 'সংখ্যা', 'weekly' => 'সাপ্তাহিক পরিকল্পনা', 'spotlight' => 'লেখক পরিচিতি', 'festival' => 'উৎসব', 'contest' => 'প্রতিযোগিতা', 'archive' => 'আর্কাইভ থেকে', 'custom' => 'নিজের বিষয়', 'poster' => 'পোস্টার', 'kolom' => 'পাঠকের কলম'][$s->kind] ?? $s->kind) }}
+                        · {{ $s->created_at->locale(app()->getLocale())->diffForHumans() }}</span>
                 </div>
-                @if ($isAdmin)
-                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                        <x-filament::button tag="a" :href="\App\Filament\Pages\LinkedInConnect::getUrl()" :color="$liLinked ? 'gray' : 'primary'" icon="heroicon-o-key">{{ $liLinked ? __('আবার সাইন ইন') : __('LinkedIn-এ সাইন ইন করুন') }}</x-filament::button>
-                        @if ($liLinked)
-                            <x-filament::button :color="$liOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleLinkedInAuto"
-                                wire:confirm="{{ $liOn ? __('LinkedIn-এ নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে LinkedIn-এ যাবে। চালু করবেন?') }}">{{ $liOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
-                            @if ($liNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="linkedInNow" wire:confirm="{{ __('পরের পোস্টটি এখনই LinkedIn-এ দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
-                            <x-filament::button color="gray" size="sm" wire:click="linkedInDisconnect" wire:confirm="{{ __('LinkedIn সংযোগ সরাবেন?') }}">{{ __('সংযোগ সরান') }}</x-filament::button>
+                <div class="hp-mk-cols">
+                    @foreach (['facebook' => 'ফেসবুক', 'whatsapp' => 'হোয়াটসঅ্যাপ', 'instagram' => 'ইনস্টাগ্রাম'] as $ch => $label)
+                        @if (filled($s->texts[$ch] ?? ''))
+                            <div x-data="{ copied: false, msg: '' }">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.3rem">
+                                    <span style="font-weight:600">{{ __($label) }}</span>
+                                    @include('filament.partials.share-buttons', ['ch' => $ch, 'link' => $link])
+                                </div>
+                                <div tabindex="0" class="hp-mk-text" x-ref="t">{{ $s->texts[$ch] }}</div>
+                                <div class="hp-muted" x-show="msg" x-text="msg" role="status" style="margin-top:.3rem"></div>
+                            </div>
                         @endif
-                    </div>
-                @endif
-            </div>
-        </x-filament::section>
-    @endif
-
-    {{-- D417: the YouTube channel: the admin's one-time Google sign-in, the switch, the next reel --}}
-    @if (\App\Support\YouTubeChannel::configured())
-        @php
-            $ytOn = \App\Support\YouTubeChannel::auto();
-            $ytLinked = \App\Support\YouTubeChannel::connected();
-            $ytNext = $ytLinked ? \App\Support\YouTubeChannel::next() : null;
-            $ytLeft = \App\Support\YouTubeChannel::left();
-            $ytLast = \App\Models\SocialPost::whereNotNull('yt_video_id')->latest('updated_at')->first();
-            $ytFailed = \App\Models\SocialPost::whereNotNull('yt_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
-        @endphp
-        <x-filament::section icon="heroicon-o-play">
-            <x-slot name="heading">{{ __('YouTube চ্যানেলে রিল') }}</x-slot>
-            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
-                <div style="max-width:46rem">
-                    @if (! $ytLinked)
-                        <b>{{ __('YouTube এখনও যুক্ত নয়') }}</b>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('একবার Google-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা চ্যানেলের মালিক)। তারপর রিলগুলো নিজে থেকে চ্যানেলে উঠবে।') }}</p>
-                    @else
-                        <b>{{ $ytOn ? __('নিজে থেকে রিল: চালু') : __('নিজে থেকে রিল: বন্ধ') }}</b>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('দিনে সবচেয়ে বেশি ছয়টি রিল, তিন ঘণ্টা পরপর: নতুনটা আগে, তারপর পুরনোগুলো। ইনস্টাগ্রামের রিলটাই Shorts হিসেবে ওঠে।') }}</p>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('বাকি রিল') }}: {{ \App\Support\Bn::num((string) $ytLeft) }} · {{ __('পরেরটা') }}: {{ $ytNext ? \App\Support\YouTubeChannel::title($ytNext) : __('এখন কিছু নেই') }}</p>
-                        @if ($ytLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ রিল') }}: <a href="{{ \App\Support\YouTubeChannel::linkTo($ytLast) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ \App\Support\YouTubeChannel::title($ytLast) }}</a></p>@endif
-                        @if ($ytFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $ytFailed->title }} ({{ $ytFailed->yt_error }})</p>@endif
-                    @endif
-                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে YouTube-এ কিছু যায় না।') }}</p>@endunless
+                    @endforeach
                 </div>
-                @if ($isAdmin)
-                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                        <x-filament::button tag="a" :href="\App\Filament\Pages\YouTubeConnect::getUrl()" :color="$ytLinked ? 'gray' : 'primary'" icon="heroicon-o-key">{{ $ytLinked ? __('আবার সাইন ইন') : __('Google-এ সাইন ইন করুন') }}</x-filament::button>
-                        @if ($ytLinked)
-                            <x-filament::button :color="$ytOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleYouTubeAuto"
-                                wire:confirm="{{ $ytOn ? __('YouTube-এ নিজে থেকে রিল দেওয়া বন্ধ করবেন?') : __('চালু করলে রিলগুলো আপনার না দেখে YouTube-এ উঠবে। চালু করবেন?') }}">{{ $ytOn ? __('বন্ধ করুন') : __('নিজে থেকে রিল চালু করুন') }}</x-filament::button>
-                            @if ($ytNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="youTubeNow" wire:confirm="{{ __('পরের রিলটি এখনই YouTube-এ দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
-                            <x-filament::button color="gray" size="sm" wire:click="youTubeDisconnect" wire:confirm="{{ __('YouTube সংযোগ সরাবেন?') }}">{{ __('সংযোগ সরান') }}</x-filament::button>
-                        @endif
-                    </div>
-                @endif
-            </div>
-        </x-filament::section>
-    @endif
-
-    {{-- D391: the Telegram channel: what has gone out on Facebook follows here by itself (owner's word), with a switch --}}
-    @if (\App\Support\TelegramChannel::configured())
-        @php
-            $tgOn = \App\Support\TelegramChannel::auto();
-            $tgNext = \App\Support\TelegramChannel::next();
-            $tgLast = \App\Models\SocialPost::whereNotNull('tg_message_id')->latest('tg_posted_at')->first();
-            $tgFailed = \App\Models\SocialPost::whereNotNull('tg_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
-        @endphp
-        <x-filament::section icon="heroicon-o-paper-airplane">
-            <x-slot name="heading">{{ __('টেলিগ্রাম চ্যানেলে পোস্ট') }}</x-slot>
-            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
-                <div style="max-width:46rem">
-                    <b>{{ $tgOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                    <p class="hp-muted" style="margin-top:.2rem">{{ __('ফেসবুকে যে পোস্ট গেছে, সেটাই ছবি আর লিংকসহ টেলিগ্রাম চ্যানেলে যায়: দিনে সবচেয়ে বেশি ৪টি, অন্তত ২ ঘণ্টা পরপর, সকাল ৮টা থেকে রাত ১০টা।') }}</p>
-                    <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $tgNext?->title ?? __('এখন কিছু নেই') }}</p>
-                    @if ($tgLast && ($tgUrl = \App\Support\TelegramChannel::linkTo($tgLast)))<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: <a href="{{ $tgUrl }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $tgLast->title }}</a></p>@endif
-                    @if ($tgFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $tgFailed->title }} ({{ $tgFailed->tg_error }})</p>@endif
-                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে টেলিগ্রামে কিছু যায় না।') }}</p>@endunless
-                </div>
-                @if ($isAdmin)
-                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                        <x-filament::button :color="$tgOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleTelegramAuto"
-                            wire:confirm="{{ $tgOn ? __('টেলিগ্রামে নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে ফেসবুকের পোস্ট আপনার না দেখে টেলিগ্রাম চ্যানেলেও যাবে। চালু করবেন?') }}">{{ $tgOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
-                        @if ($tgNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="telegramNow" wire:confirm="{{ __('পরের পোস্টটি এখনই টেলিগ্রামে দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
-                    </div>
-                @endif
-            </div>
-        </x-filament::section>
-    @endif
-
-    {{-- D358: X and LinkedIn through Buffer's free plan: one row each, with its own switch. LinkedIn's row goes away by itself
-         while the direct LinkedIn connection above is ready and switched on (D481). --}}
-    @if (\App\Support\BufferPosts::configured())
-        <x-filament::section icon="heroicon-o-chat-bubble-bottom-center-text">
-            <x-slot name="heading">{{ __('Buffer দিয়ে পোস্ট (X, LinkedIn, Pinterest)') }}</x-slot>
-            @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-bottom:.5rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে Buffer-এ কিছু যায় না।') }}</p>@endunless
-            <div style="display:grid;gap:1rem">
-                @foreach (\App\Support\BufferPosts::NETWORKS as $net => $n)
-                    @continue (! \App\Support\BufferPosts::serves($net))
+                @if ($card)
+                    {{-- D170 (owner): every card can go to Facebook or Instagram on its own; "আরও উদ্ধৃতি কার্ড" makes more --}}
                     @php
-                        $bOn = \App\Support\BufferPosts::auto($net);
-                        $bNext = \App\Support\BufferPosts::next($net);
-                        $bChan = json_decode((string) \App\Models\Setting::get($n['channel']), true);
-                        $bLast = \App\Models\SocialPost::whereNotNull($n['id'])->latest('updated_at')->first();
-                        $bFailed = \App\Models\SocialPost::whereNotNull($n['error'])->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+                        $cards = ['share' => $card];
+                        foreach ($s->quotes() as $qi => $q) {
+                            $cards['q'.$qi] = ['quote' => $q] + $card;
+                        }
+                        $fbOn = \App\Support\FacebookPage::configured() && filled($s->texts['facebook'] ?? '');
+                        $igOn = \App\Support\InstagramPage::configured() && filled($s->texts['instagram'] ?? '');
                     @endphp
-                    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
-                        <div style="max-width:46rem">
-                            <b>{{ $n['label'] }} · {{ $bOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                            <p class="hp-muted" style="margin-top:.2rem">{{ match ($net) { 'x' => __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।'), 'pinterest' => __('সোম থেকে শুক্র রাত ৮টা ৪০-এ লেখার একটি পিন: ছবি, শিরোনাম, ফেসবুকের লেখা আর লেখার লিংক। ছাপার পাতার বোর্ড ছাড়া অন্য একটি বোর্ডে যায় (যেমন “বাংলা কবিতা ও গল্প”)।'), default => __('সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়, ছবি আর খেলার লিংক সহ; অন্য দিন পত্রিকার পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হয়ে তার নিজে থেকে পোস্ট চালু থাকলে এটা সরে দাঁড়ায়; তখন Buffer থেকে LinkedIn সরিয়ে দিন।') } }}</p>
-                            @if (filled($bChan['name'] ?? null))<p class="hp-muted" style="margin-top:.2rem">{{ __('Buffer-এর অ্যাকাউন্ট') }}: {{ $bChan['name'] }}</p>@endif
-                            <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $bNext?->title ?? __('এখন কিছু নেই') }}</p>
-                            @if ($bLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: {{ $bLast->title }}</p>@endif
-                            @if ($bFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $bFailed->title }} ({{ $bFailed->{$n['error']} }})</p>@endif
-                        </div>
-                        @if ($isAdmin)
-                            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                                <x-filament::button :color="$bOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleBufferAuto('{{ $net }}')"
-                                    wire:confirm="{{ $bOn ? __(':network-এ নিজে থেকে পোস্ট বন্ধ করবেন?', ['network' => $n['label']]) : __('চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে :network-এ যাবে। চালু করবেন?', ['network' => $n['label']]) }}">{{ $bOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
-                                @if ($bNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="bufferNow('{{ $net }}')" wire:confirm="{{ __('পরের পোস্টটি এখনই :network-এ দেবেন?', ['network' => $n['label']]) }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start">
+                        @foreach ($cards as $key => $c)
+                            @php
+                                $layout = $key === 'share' ? 'share' : 'quote';
+                                $done = (array) ($s->texts['card_posts'][$key] ?? []);
+                            @endphp
+                            <div data-card-key="{{ $key }}" x-data="{ busy: false }" style="width:270px">
+                                <div class="hp-card-wrap" @if ($key === 'share') x-data x-init="$nextTick(() => { const c = $el.querySelector('.hp-card'); if (c) { c.dataset.name = 'hatpakha-{{ $s->id }}.png'; window.hpShare?.watch($el); } })" @endif>@include('filament.partials.social-card', ['card' => $c, 'layout' => $layout])</div>
+                                <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.4rem">
+                                    <x-filament::button size="xs" color="gray" icon="heroicon-o-arrow-down-tray"
+                                        x-on:click="window.hpCard.download($el.closest('[data-card-key]').querySelector('.hp-card'), 'hatpakha-{{ $s->id }}-{{ $key }}.png')">
+                                        {{ $layout === 'quote' ? __('উদ্ধৃতির ছবি নামান') : __('শেয়ারের ছবি নামান') }}
+                                    </x-filament::button>
+                                    @if ($fbOn)
+                                        <x-filament::button size="xs" color="gray" icon="heroicon-o-paper-airplane" x-bind:disabled="busy"
+                                            x-on:click="if (! confirm({{ \Illuminate\Support\Js::from(__('এই ছবিটি ফেসবুকের লেখার সঙ্গে এখনই হাতপাখার ফেসবুক পেজে যাবে। পাঠাবেন?')) }})) return; busy = true; window.hpIg.postCard($el, {{ $s->id }}, '{{ $key }}', 'facebook').finally(() => busy = false)">{{ __('এই ছবি ফেসবুকে') }}</x-filament::button>
+                                    @endif
+                                    @if ($igOn)
+                                        <x-filament::button size="xs" color="gray" icon="heroicon-o-camera" x-bind:disabled="busy"
+                                            x-on:click="if (! confirm({{ \Illuminate\Support\Js::from(__('এই ছবিটি ইনস্টাগ্রামের লেখার সঙ্গে এখনই হাতপাখার ইনস্টাগ্রামে যাবে। পাঠাবেন?')) }})) return; busy = true; window.hpIg.postCard($el, {{ $s->id }}, '{{ $key }}', 'instagram').finally(() => busy = false)">{{ __('এই ছবি ইনস্টাগ্রামে') }}</x-filament::button>
+                                    @endif
+                                    @if (str_starts_with($key, 'q') && $key !== 'q0')
+                                        <x-filament::button size="xs" color="gray" icon="heroicon-o-x-mark" wire:click="removeQuote({{ $s->id }}, {{ (int) substr($key, 1) - 1 }})">{{ __('সরান') }}</x-filament::button>
+                                    @endif
+                                </div>
+                                @if ($done)
+                                    <p class="hp-muted" style="margin:.3rem 0 0">✓ {{ implode(' · ', array_map(fn ($n) => __($n === 'facebook' ? 'ফেসবুকে গেছে' : 'ইনস্টাগ্রামে গেছে'), array_keys($done))) }}</p>
+                                @endif
+                            </div>
+                        @endforeach
+                        @if ($s->subject instanceof \App\Models\Post)
+                            <div style="align-self:center">
+                                <x-filament::button size="sm" color="gray" icon="heroicon-o-plus" wire:click="moreQuotes({{ $s->id }})" wire:loading.attr="disabled" wire:target="moreQuotes({{ $s->id }})">{{ __('আরও উদ্ধৃতি কার্ড') }}</x-filament::button>
+                                <p class="hp-muted" style="max-width:15rem;margin:.3rem 0 0">{{ __('লেখা থেকে হুবহু আরও লাইন বেছে নতুন কার্ড বানায়।') }}</p>
                             </div>
                         @endif
                     </div>
-                @endforeach
-                {{-- D394: the English printables, one pin a day to the free-printable board --}}
-                @php
-                    $pOn = \App\Support\PinterestPrintables::auto();
-                    $pNext = \App\Support\PinterestPrintables::next();
-                    $pLog = \App\Support\PinterestPrintables::log();
-                @endphp
-                <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
-                    <div style="max-width:46rem">
-                        <b>{{ __('Pinterest: ছাপার পাতা (ইংরেজি)') }} · {{ $pOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('রোজ একটি পিন (আমেরিকার সকাল ১১টা ৪০): ক্যালেন্ডার, জিপিএ, ওয়ার্কশিট, বিঙ্গো, ক্লাসিক। যে পাতার সময় এখন (যেমন নভেম্বর-ডিসেম্বরে ক্যালেন্ডার), সেটা আগে; একই পাতা ৪৫ দিনের আগে আবার নয়।') }}</p>
-                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পিন') }}: <span lang="en">{{ $pNext ? (\App\Support\PinterestPrintables::all()[$pNext][0] ?? $pNext) : '–' }}</span></p>
-                        @if ($pLog)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পিন') }}: <span lang="en">{{ array_key_first($pLog) }}</span> ({{ reset($pLog) }})</p>@endif
-                    </div>
-                    @if ($isAdmin)
-                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                            <x-filament::button :color="$pOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="togglePinterestPrintables">{{ $pOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
-                            @if ($pNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="pinterestPrintablesNow" wire:confirm="{{ __('পরের পাতাটি এখনই Pinterest-এ পিন করবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                @endif
+                {{-- D170: Facebook and Instagram are separate; posting to one keeps the other available --}}
+                @if ($s->status === 'ready' && ! $s->fb_post_id)
+                    @if (\App\Support\FacebookPage::configured() && filled($s->texts['facebook'] ?? ''))
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center" x-data="{ at: '' }">
+                            <x-filament::button size="sm" icon="heroicon-o-paper-airplane" wire:click="facebookNow({{ $s->id }})"
+                                wire:confirm="{{ __('এখনই হাতপাখার ফেসবুক পেজে যাবে। পাঠাবেন?') }}">{{ __('ফেসবুকে দিন') }}</x-filament::button>
+                            @if ($s->fb_scheduled_at)
+                                <span class="hp-muted">⏰ {{ __('ফেসবুকে যাবে') }}: {{ \App\Support\Bn::date($s->fb_scheduled_at->timezone('Asia/Kolkata')) }} {{ \App\Support\Bn::num($s->fb_scheduled_at->timezone('Asia/Kolkata')->format('H:i')) }}</span>
+                                <x-filament::button size="sm" color="gray" wire:click="facebookUnschedule({{ $s->id }})">{{ __('সময় বাতিল') }}</x-filament::button>
+                            @else
+                                <input type="datetime-local" x-model="at" aria-label="{{ __('কখন ফেসবুকে যাবে') }}" style="border:1px solid rgba(127,127,127,.4);border-radius:.5rem;padding:.25rem .5rem;background:transparent">
+                                <x-filament::button size="sm" color="gray" icon="heroicon-o-clock" x-on:click="at && $wire.facebookSchedule({{ $s->id }}, at)">{{ __('সময় ঠিক করুন') }}</x-filament::button>
+                            @endif
                         </div>
+                        @if ($s->fb_error)<p style="color:#CB1B32;font-weight:700;margin:.2rem 0 0">⚠ {{ __('ফেসবুকে যায়নি') }}। {{ \App\Filament\Support\Tech::fold($s->fb_error) }}</p>@endif
                     @endif
-                </div>
+                @elseif ($s->fb_post_id)
+                    <p class="hp-muted" style="margin:0">✓ {{ __('ফেসবুক পেজে পোস্ট হয়েছে') }} · <a style="text-decoration:underline" target="_blank" rel="noopener" href="https://www.facebook.com/{{ $s->fb_post_id }}">{{ __('ফেসবুকে দেখুন') }}</a></p>
+                @endif
+                    {{-- Instagram (owner, 2026-11-12): the card the browser draws goes up as the picture --}}
+                    @if (\App\Support\InstagramPage::configured() && filled($s->texts['instagram'] ?? ''))
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+                            @if ($s->ig_media_id)
+                                <span class="hp-muted">✓ {{ __('ইনস্টাগ্রামে পোস্ট হয়েছে') }}</span>
+                                @if ($s->ig_permalink)<a class="hp-muted" style="text-decoration:underline" target="_blank" rel="noopener" href="{{ $s->ig_permalink }}">{{ __('ইনস্টাগ্রামে দেখুন') }}</a>@endif
+                            @else
+                                <x-filament::button size="sm" color="gray" icon="heroicon-o-camera" data-ig-post="{{ $s->id }}" data-needs-card="{{ $card && blank($s->texts['card_image'] ?? null) && \App\Support\FacebookPage::auto() ? '1' : '0' }}"
+                                    x-data="{ busy: false }" x-bind:disabled="busy"
+                                    x-on:click="if (! confirm({{ \Illuminate\Support\Js::from(__('এখনই হাতপাখার ইনস্টাগ্রামে যাবে (কার্ডের ছবি আর ইনস্টাগ্রামের লেখা)। পাঠাবেন?')) }})) return; busy = true; window.hpIg.post($el, {{ $s->id }}).finally(() => busy = false)">{{ __('ইনস্টাগ্রামে দিন') }}</x-filament::button>
+                                @if (! \App\Support\InstagramPage::picture($s) && ! $card)<span class="hp-muted">{{ __('এই পোস্টে ছবি নেই, তাই ইনস্টাগ্রামে যাবে না') }}</span>@endif
+                            @endif
+                        </div>
+                        @if ($s->ig_error && ! $s->ig_media_id)<p style="color:#CB1B32;font-weight:700;margin:.2rem 0 0">⚠ {{ __('ইনস্টাগ্রামে যায়নি') }}। {{ \App\Filament\Support\Tech::fold($s->ig_error) }}</p>@endif
+                    @endif
+                @if ($s->status === 'ready')
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+                        <x-filament::button size="sm" color="success" icon="heroicon-o-check" wire:click="posted({{ $s->id }})">{{ __('পোস্ট করেছি') }}</x-filament::button>
+                        <x-filament::button size="sm" color="gray" icon="heroicon-o-x-mark" wire:click="dismiss({{ $s->id }})">{{ __('পোস্ট করব না') }}</x-filament::button>
+                        <span class="hp-muted">{{ __('দুটোই পরে ফেরানো যায়।') }}</span>
+                        @if ($isAdmin)
+                            <x-filament::button size="sm" color="danger" outlined icon="heroicon-o-trash" wire:click="deleteSocial({{ $s->id }})" wire:confirm="{{ __('এই পোস্টটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।') }}">{{ __('মুছুন') }}</x-filament::button>
+                        @endif
+                    </div>
+                @else
+                    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+                        <span class="hp-muted">{{ $s->status === 'posted' ? '✓ '.($s->fb_post_id ? __('ফেসবুক পেজে পোস্ট হয়েছে') : __('পোস্ট করা হয়েছে')) : __('বাদ দেওয়া') }}</span>
+                        @if ($s->fb_post_id)<a class="hp-muted" style="text-decoration:underline" target="_blank" rel="noopener" href="https://www.facebook.com/{{ $s->fb_post_id }}">{{ __('ফেসবুকে দেখুন') }}</a>@endif
+                        <x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-uturn-left" wire:click="restore({{ $s->id }})">{{ __('ফিরিয়ে আনুন') }}</x-filament::button>
+                        @if ($isAdmin)
+                            <x-filament::button size="sm" color="danger" outlined icon="heroicon-o-trash" wire:click="deleteSocial({{ $s->id }})" wire:confirm="{{ __('এই পোস্টটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।') }}">{{ __('মুছুন') }}</x-filament::button>
+                        @endif
+                    </div>
+                @endif
             </div>
-        </x-filament::section>
-    @endif
-
-    {{-- D395: the music under the reels, uploaded by the owner, kept private --}}
-    @if ($isAdmin)
-        @php $tracks = \App\Support\ReelMusic::tracks(); @endphp
-        <x-filament::section icon="heroicon-o-musical-note" collapsible :collapsed="$tracks !== []">
-            <x-slot name="heading">{{ __('রিলের গান') }} ({{ \App\Support\Bn::num((string) count(array_filter($tracks, fn ($t) => $t['on'] ?? true))) }})</x-slot>
-            <p class="hp-muted">{{ __('যে গান ভিডিওতে ব্যবহারের অনুমতি আছে, শুধু সেটাই দিন (যেমন Pixabay Music বা YouTube Audio Library থেকে)। প্রতিটি রিলে চালু থাকা একটি গান বাজে, শুরুতে ও শেষে আস্তে। ফাইলগুলো গোপন থাকে, সাইটে দেখা যায় না। গান না থাকলে রিলে আমাদের নিজের বানানো সুর বাজে।') }}</p>
-            @foreach ($tracks as $t)
-                <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding:.5rem 0" wire:key="music-{{ $t['file'] }}">
-                    <span><b>{{ $t['name'] }}</b> <span class="hp-muted">· {{ ($t['on'] ?? true) ? __('চালু') : __('বন্ধ') }} · {{ \Illuminate\Support\Str::before($t['at'], ' ') }}</span></span>
-                    <span style="display:flex;gap:.5rem">
-                        <x-filament::button size="sm" color="gray" wire:click="toggleReelMusic('{{ $t['file'] }}')">{{ ($t['on'] ?? true) ? __('বন্ধ করুন') : __('চালু করুন') }}</x-filament::button>
-                        <x-filament::button size="sm" color="danger" wire:click="removeReelMusic('{{ $t['file'] }}')" wire:confirm="{{ __('গানটি মুছে ফেলবেন?') }}">{{ __('মুছুন') }}</x-filament::button>
-                    </span>
-                </div>
-            @endforeach
-            <label style="display:block;margin-top:.75rem">
-                {{-- no accept="audio/*": phone pickers hide downloaded mp3 files under it; the server checks the bytes --}}
-                <span class="hp-muted">{{ __('নতুন গান (mp3, m4a, ogg বা wav; :mb MB পর্যন্ত)', ['mb' => \App\Support\Bn::num((string) \App\Support\ReelMusic::MAX_MB)]) }}</span>
-                <input type="file" wire:model="reelMusic" style="display:block;margin-top:.3rem">
-            </label>
-            <div wire:loading wire:target="reelMusic" class="hp-muted">{{ __('তোলা হচ্ছে…') }}</div>
-        </x-filament::section>
-    @endif
+        @empty
+            <x-filament::section><div class="hp-muted">{{ $filter === 'done' ? __('এখনও কিছু পোস্ট করা বা বাদ দেওয়া হয়নি।') : __('এখন কিছু নেই। নতুন লেখা প্রকাশ হলে মার্কেটিং বিশেষজ্ঞ এখানে পোস্ট তৈরি রাখবে; উপরের "নতুন পোস্ট তৈরি করুন" দিয়ে এখনই চাইতেও পারেন।') }}</div></x-filament::section>
+        @endforelse
+    </div>
 
     {{-- D182: the plan for today and tomorrow, today's WhatsApp message, and what the numbers taught --}}
     <x-filament::section icon="heroicon-o-calendar-days" collapsible>
@@ -300,7 +216,7 @@
             <div tabindex="0" class="hp-mk-text" x-ref="fb">{{ $d['fbChannel'] }}</div>
             <x-filament::button size="sm" color="gray" icon="heroicon-o-clipboard" style="margin-top:.4rem" x-on:click="navigator.clipboard.writeText($refs.fb.innerText); copied = true; setTimeout(() => copied = false, 2000)"><span x-show="!copied">{{ __('কপি') }}</span><span x-show="copied" x-cloak>{{ __('কপি হয়েছে') }}</span></x-filament::button>
             @if (filled($fbc = config('services.social.facebook_channel')))<x-filament::button size="sm" color="gray" tag="a" :href="$fbc" target="_blank" icon="heroicon-o-arrow-top-right-on-square" style="margin-top:.4rem">{{ __('চ্যানেল খুলুন') }}</x-filament::button>
-            @else<p class="hp-muted" style="margin-top:.4rem">{{ __('চ্যানেল খোলার পর তার লিংকটি Claude-কে দিন; সার্ভারে বসালে এখানে "চ্যানেল খুলুন" বোতাম আসবে (ENV_FILE-এ FACEBOOK_CHANNEL_URL)।') }}</p>@endif
+            @else<p class="hp-muted" style="margin-top:.4rem">{{ __('চ্যানেল খোলার পর তার লিংকটি Claude-কে দিন; সার্ভারে বসালে এখানে "চ্যানেল খুলুন" বোতাম আসবে।') }} {{ \App\Filament\Support\Tech::fold('ENV_FILE: FACEBOOK_CHANNEL_URL') }}</p>@endif
         </div>
     </x-filament::section>
 
@@ -427,17 +343,6 @@
         @endforelse
     </x-filament::section>
 
-    <x-filament::section icon="heroicon-o-question-mark-circle" collapsible>
-        <x-slot name="heading">{{ __('এই পাতায় কী করবেন') }}</x-slot>
-        <ol style="margin:0;padding-left:1.2rem;line-height:1.9">
-            <li>{{ __('মার্কেটিং টিম রোজের পোস্ট নিজেই সাজায় আর “নিজে থেকে পোস্ট” চালু থাকলে নিজেই দেয়। নিচের বোতামগুলো আপনি নিজে হাতে কিছু দিতে চাইলে।') }}</li>
-            <li>{{ __('"ফেসবুকে দিন", "হোয়াটসঅ্যাপে দিন" বা "ইনস্টাগ্রামে দিন" টিপুন: সেই সাইট বা অ্যাপ লেখা, লিংক আর ছবি সমেত খুলবে, সেখানে "পোস্ট" টিপলেই হলো। ফেসবুক বাইরের লেখা নিজে বসায় না, তাই লেখাটি কপি হয়ে থাকে: পেস্ট করে দিন। চাইলে "কপি" টিপে নিজে পেস্ট করতেও পারেন।') }}</li>
-            <li>{{ __('পোস্ট হয়ে গেলে "পোস্ট করেছি" টিপুন: কার্ডটি "পোস্ট করা / বাদ"-এ চলে যাবে, যাতে কোনটা বাকি বোঝা যায়।') }}</li>
-            <li>{{ __('কোনো পোস্ট দিতে না চাইলে "পোস্ট করব না" টিপুন। ভুল করে টিপলে সঙ্গে সঙ্গে "ফিরিয়ে আনুন" টিপুন, বা পরে "পোস্ট করা / বাদ" থেকে ফেরান।') }}</li>
-            <li>{{ __('সপ্তাহের পরিকল্পনা শুধু পথনির্দেশ: কোন দিন কী পোস্ট করবেন। এতে কিছু টিপতে হয় না; সবসময় উপরে থাকে।') }}</li>
-        </ol>
-    </x-filament::section>
-
     {{-- The weekly plan, pinned (D70). --}}
     <x-filament::section icon="heroicon-o-calendar-days" collapsible persist-collapsed collapse-id="hp-marketing-1">
         <x-slot name="heading">{{ __('সপ্তাহের পরিকল্পনা') }}</x-slot>
@@ -506,143 +411,244 @@
     </x-filament::section>
     @endif
 
-    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-        <x-filament::button size="sm" :color="$filter === 'ready' ? 'primary' : 'gray'" wire:click="$set('filter', 'ready')">{{ __('পোস্টের জন্য তৈরি') }}</x-filament::button>
-        <x-filament::button size="sm" :color="$filter === 'done' ? 'primary' : 'gray'" wire:click="$set('filter', 'done')">{{ __('পোস্ট করা / বাদ') }}</x-filament::button>
-        @if ($isAdmin && $filter === 'done' && $d['items']->isNotEmpty())
-            <x-filament::button size="sm" color="danger" outlined icon="heroicon-o-trash" wire:click="clearDone" wire:confirm="{{ __('পোস্ট করা ও বাদ দেওয়া সব পোস্ট মুছে ফেলবেন? এগুলো আর ফেরানো যাবে না।') }}">{{ __('এই তালিকা খালি করুন') }}</x-filament::button>
-        @endif
-        <span class="hp-muted">{{ $filter === 'done' ? __('ভুল করে সরানো কিছু থাকলে "ফিরিয়ে আনুন" টিপুন।') : __('কপি করে পোস্ট করুন, তারপর "পোস্ট করেছি" টিপুন।') }}</span>
-    </div>
+    <h2 data-mk-part="setup" style="font-weight:800;font-size:1.05rem;margin:.75rem 0 0">{{ __('চ্যানেল ও সেটিং') }}</h2>
+    <p class="hp-muted" style="margin:-.5rem 0 0">{{ __('কোন চ্যানেলে নিজে থেকে পোস্ট যায়, তার সুইচ, রিলের সুর আর এই পাতার নিয়ম। রোজ এখানে কিছু করার নেই।') }}</p>
+    {{-- How this page works (D70): plain steps, so the buttons are never a puzzle. --}}
+    {{-- Facebook Page (owner, 2026-11-12): post now, at a time, or by itself (automatic mode, the owner's switch) --}}
+    @if (\App\Support\FacebookPage::configured())
+        @php $fbAuto = \App\Support\FacebookPage::auto(); @endphp
+        <x-filament::section icon="heroicon-o-globe-alt">
+            <x-slot name="heading">{{ __('ফেসবুক পেজে পোস্ট') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between">
+                <div style="max-width:46rem">
+                    <b>{{ $fbAuto ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                    <p class="hp-muted" style="margin-top:.2rem">{{ $fbAuto
+                        ? __('মার্কেটিং টিম রোজের পোস্ট নিজেই সাজায়, ছবি ও রিল নিজেই তৈরি করে, আর ঠিক সময়ে ফেসবুক ও ইনস্টাগ্রামে দেয়: সকালে ধাঁধা, দুপুরে রিল, সন্ধ্যায় দিনের লেখা। কোনোটি না চাইলে নিচে “পোস্ট করব না” টিপুন।')
+                        : __('এখন কিছুই নিজে থেকে যায় না; প্রতিটি পোস্ট আপনি টিপলে যায়। চালু করলে মার্কেটিং টিম রোজের পোস্ট নিজেই দেবে।') }}</p>
+                    @unless (\App\Support\FacebookPage::ready())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে ফেসবুকে কিছু যায় না।') }}</p>@endunless
+                    <p style="margin-top:.5rem"><x-filament::button size="xs" color="gray" icon="heroicon-o-shield-check" wire:click="checkFacebook">{{ __('ফেসবুক কী কী করতে দিচ্ছে, দেখুন') }}</x-filament::button></p>
+                    @if ($this->fbCheck)
+                        <div tabindex="0" class="hp-mk-text" style="margin-top:.4rem">@if (! $this->fbCheck['ok'])⚠ {{ __('ফেসবুক উত্তর দেয়নি') }}: {{ $this->fbCheck['error'] }}
+{{ __('নিজে দেখতে: developers.facebook.com → Tools → Access Token Debugger-এ পেজের চাবিটি বসান (চাবিটি আর কোথাও দেবেন না)।') }}@else
+@foreach (\App\Support\FacebookPage::NEEDS as $scope => $what){{ in_array($scope, $this->fbCheck['scopes'], true) ? '✓' : '✗' }} {{ __($what) }} ({{ $scope }})
+@endforeach
+{{ $this->fbCheck['expires'] ? __('চাবির মেয়াদ শেষ').': '.$this->fbCheck['expires'] : __('চাবির মেয়াদ শেষ হয় না।') }}@endif</div>
+                    @endif
+                </div>
+                @if ($isAdmin)
+                    <x-filament::button :color="$fbAuto ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleFacebookAuto"
+                        wire:confirm="{{ $fbAuto ? __('নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে রোজের পোস্ট আপনার না দেখে ফেসবুক ও ইনস্টাগ্রামে যাবে। চালু করবেন?') }}">{{ $fbAuto ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                @endif
+            </div>
+        </x-filament::section>
+    @endif
 
-    <div class="hp-mk">
-        @forelse ($d['items'] as ['s' => $s, 'card' => $card, 'link' => $link])
-            <div class="hp-mk-item" wire:key="mk-{{ $s->id }}">
-                <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center">
-                    <strong>{{ $s->title }}</strong>
-                    <span class="hp-muted">{{ __(['piece' => 'লেখা', 'issue' => 'সংখ্যা', 'weekly' => 'সাপ্তাহিক পরিকল্পনা', 'spotlight' => 'লেখক পরিচিতি', 'festival' => 'উৎসব', 'contest' => 'প্রতিযোগিতা', 'archive' => 'আর্কাইভ থেকে', 'custom' => 'নিজের বিষয়', 'poster' => 'পোস্টার', 'kolom' => 'পাঠকের কলম'][$s->kind] ?? $s->kind) }}
-                        · {{ $s->created_at->locale(app()->getLocale())->diffForHumans() }}</span>
-                </div>
-                <div class="hp-mk-cols">
-                    @foreach (['facebook' => 'ফেসবুক', 'whatsapp' => 'হোয়াটসঅ্যাপ', 'instagram' => 'ইনস্টাগ্রাম'] as $ch => $label)
-                        @if (filled($s->texts[$ch] ?? ''))
-                            <div x-data="{ copied: false, msg: '' }">
-                                <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.3rem">
-                                    <span style="font-weight:600">{{ __($label) }}</span>
-                                    @include('filament.partials.share-buttons', ['ch' => $ch, 'link' => $link])
-                                </div>
-                                <div tabindex="0" class="hp-mk-text" x-ref="t">{{ $s->texts[$ch] }}</div>
-                                <div class="hp-muted" x-show="msg" x-text="msg" role="status" style="margin-top:.3rem"></div>
-                            </div>
-                        @endif
-                    @endforeach
-                </div>
-                @if ($card)
-                    {{-- D170 (owner): every card can go to Facebook or Instagram on its own; "আরও উদ্ধৃতি কার্ড" makes more --}}
-                    @php
-                        $cards = ['share' => $card];
-                        foreach ($s->quotes() as $qi => $q) {
-                            $cards['q'.$qi] = ['quote' => $q] + $card;
-                        }
-                        $fbOn = \App\Support\FacebookPage::configured() && filled($s->texts['facebook'] ?? '');
-                        $igOn = \App\Support\InstagramPage::configured() && filled($s->texts['instagram'] ?? '');
-                    @endphp
-                    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start">
-                        @foreach ($cards as $key => $c)
-                            @php
-                                $layout = $key === 'share' ? 'share' : 'quote';
-                                $done = (array) ($s->texts['card_posts'][$key] ?? []);
-                            @endphp
-                            <div data-card-key="{{ $key }}" x-data="{ busy: false }" style="width:270px">
-                                <div class="hp-card-wrap" @if ($key === 'share') x-data x-init="$nextTick(() => { const c = $el.querySelector('.hp-card'); if (c) { c.dataset.name = 'hatpakha-{{ $s->id }}.png'; window.hpShare?.watch($el); } })" @endif>@include('filament.partials.social-card', ['card' => $c, 'layout' => $layout])</div>
-                                <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.4rem">
-                                    <x-filament::button size="xs" color="gray" icon="heroicon-o-arrow-down-tray"
-                                        x-on:click="window.hpCard.download($el.closest('[data-card-key]').querySelector('.hp-card'), 'hatpakha-{{ $s->id }}-{{ $key }}.png')">
-                                        {{ $layout === 'quote' ? __('উদ্ধৃতির ছবি নামান') : __('শেয়ারের ছবি নামান') }}
-                                    </x-filament::button>
-                                    @if ($fbOn)
-                                        <x-filament::button size="xs" color="gray" icon="heroicon-o-paper-airplane" x-bind:disabled="busy"
-                                            x-on:click="if (! confirm({{ \Illuminate\Support\Js::from(__('এই ছবিটি ফেসবুকের লেখার সঙ্গে এখনই হাতপাখার ফেসবুক পেজে যাবে। পাঠাবেন?')) }})) return; busy = true; window.hpIg.postCard($el, {{ $s->id }}, '{{ $key }}', 'facebook').finally(() => busy = false)">{{ __('এই ছবি ফেসবুকে') }}</x-filament::button>
-                                    @endif
-                                    @if ($igOn)
-                                        <x-filament::button size="xs" color="gray" icon="heroicon-o-camera" x-bind:disabled="busy"
-                                            x-on:click="if (! confirm({{ \Illuminate\Support\Js::from(__('এই ছবিটি ইনস্টাগ্রামের লেখার সঙ্গে এখনই হাতপাখার ইনস্টাগ্রামে যাবে। পাঠাবেন?')) }})) return; busy = true; window.hpIg.postCard($el, {{ $s->id }}, '{{ $key }}', 'instagram').finally(() => busy = false)">{{ __('এই ছবি ইনস্টাগ্রামে') }}</x-filament::button>
-                                    @endif
-                                    @if (str_starts_with($key, 'q') && $key !== 'q0')
-                                        <x-filament::button size="xs" color="gray" icon="heroicon-o-x-mark" wire:click="removeQuote({{ $s->id }}, {{ (int) substr($key, 1) - 1 }})">{{ __('সরান') }}</x-filament::button>
-                                    @endif
-                                </div>
-                                @if ($done)
-                                    <p class="hp-muted" style="margin:.3rem 0 0">✓ {{ implode(' · ', array_map(fn ($n) => __($n === 'facebook' ? 'ফেসবুকে গেছে' : 'ইনস্টাগ্রামে গেছে'), array_keys($done))) }}</p>
-                                @endif
-                            </div>
-                        @endforeach
-                        @if ($s->subject instanceof \App\Models\Post)
-                            <div style="align-self:center">
-                                <x-filament::button size="sm" color="gray" icon="heroicon-o-plus" wire:click="moreQuotes({{ $s->id }})" wire:loading.attr="disabled" wire:target="moreQuotes({{ $s->id }})">{{ __('আরও উদ্ধৃতি কার্ড') }}</x-filament::button>
-                                <p class="hp-muted" style="max-width:15rem;margin:.3rem 0 0">{{ __('লেখা থেকে হুবহু আরও লাইন বেছে নতুন কার্ড বানায়।') }}</p>
-                            </div>
-                        @endif
-                    </div>
-                @endif
-                {{-- D170: Facebook and Instagram are separate; posting to one keeps the other available --}}
-                @if ($s->status === 'ready' && ! $s->fb_post_id)
-                    @if (\App\Support\FacebookPage::configured() && filled($s->texts['facebook'] ?? ''))
-                        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center" x-data="{ at: '' }">
-                            <x-filament::button size="sm" icon="heroicon-o-paper-airplane" wire:click="facebookNow({{ $s->id }})"
-                                wire:confirm="{{ __('এখনই হাতপাখার ফেসবুক পেজে যাবে। পাঠাবেন?') }}">{{ __('ফেসবুকে দিন') }}</x-filament::button>
-                            @if ($s->fb_scheduled_at)
-                                <span class="hp-muted">⏰ {{ __('ফেসবুকে যাবে') }}: {{ \App\Support\Bn::date($s->fb_scheduled_at->timezone('Asia/Kolkata')) }} {{ \App\Support\Bn::num($s->fb_scheduled_at->timezone('Asia/Kolkata')->format('H:i')) }}</span>
-                                <x-filament::button size="sm" color="gray" wire:click="facebookUnschedule({{ $s->id }})">{{ __('সময় বাতিল') }}</x-filament::button>
-                            @else
-                                <input type="datetime-local" x-model="at" aria-label="{{ __('কখন ফেসবুকে যাবে') }}" style="border:1px solid rgba(127,127,127,.4);border-radius:.5rem;padding:.25rem .5rem;background:transparent">
-                                <x-filament::button size="sm" color="gray" icon="heroicon-o-clock" x-on:click="at && $wire.facebookSchedule({{ $s->id }}, at)">{{ __('সময় ঠিক করুন') }}</x-filament::button>
-                            @endif
-                        </div>
-                        @if ($s->fb_error)<p style="color:#CB1B32;font-weight:700;margin:.2rem 0 0">⚠ {{ __('ফেসবুকে যায়নি') }}: {{ $s->fb_error }}</p>@endif
+    {{-- D342: the LinkedIn page: the admin's one-time sign-in, the switch, the next post --}}
+    @if (\App\Support\LinkedInPage::configured())
+        @php
+            $liOn = \App\Support\LinkedInPage::auto();
+            $liLinked = \App\Support\LinkedInPage::connected();
+            $liNext = $liLinked ? \App\Support\LinkedInPage::next() : null;
+            $liLast = \App\Models\SocialPost::whereNotNull('li_post_id')->latest('updated_at')->first();
+            $liFailed = \App\Models\SocialPost::whereNotNull('li_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+        @endphp
+        <x-filament::section icon="heroicon-o-briefcase">
+            <x-slot name="heading">{{ __('LinkedIn পেজে পোস্ট') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
+                <div style="max-width:46rem">
+                    @if (! $liLinked)
+                        <b>{{ __('LinkedIn এখনও যুক্ত নয়') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('একবার LinkedIn-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা পেজের অ্যাডমিন)। তারপর মার্কেটিং টিম পেজে পোস্ট দিতে পারবে।') }}</p>
+                    @else
+                        <b>{{ $liOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('সোম থেকে শুক্র সকাল ১০টা ৪০-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়; অন্য দিন পত্রিকার পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। সেরাদের তালিকা আর রিল LinkedIn-এ যায় না।') }}</p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $liNext?->title ?? __('এখন কিছু নেই') }}</p>
+                        @if ($liLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: <a href="{{ \App\Support\LinkedInPage::linkTo($liLast) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $liLast->title }}</a></p>@endif
+                        @if ($liFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $liFailed->title }} {{ \App\Filament\Support\Tech::fold($liFailed->li_error) }}</p>@endif
+                        @if ($liSignIn = \App\Support\LinkedInPage::signInError())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('LinkedIn-এর সাইন ইন নিজে থেকে নবায়ন হয়নি; পোস্ট থেমে আছে বা থেমে যাবে। আবার সাইন ইন করুন।') }} {{ \App\Filament\Support\Tech::fold($liSignIn) }}</p>@endif
+                        @if ($exp = \App\Support\LinkedInPage::expiresAt())<p class="hp-muted" style="margin-top:.2rem">{{ \App\Support\LinkedInPage::expiringSoon() ? '⚠ ' : '' }}{{ __('সাইন ইনের মেয়াদ') }}: {{ $exp->timezone('Asia/Kolkata')->format('d/m/Y') }}</p>@endif
                     @endif
-                @elseif ($s->fb_post_id)
-                    <p class="hp-muted" style="margin:0">✓ {{ __('ফেসবুক পেজে পোস্ট হয়েছে') }} · <a style="text-decoration:underline" target="_blank" rel="noopener" href="https://www.facebook.com/{{ $s->fb_post_id }}">{{ __('ফেসবুকে দেখুন') }}</a></p>
-                @endif
-                    {{-- Instagram (owner, 2026-11-12): the card the browser draws goes up as the picture --}}
-                    @if (\App\Support\InstagramPage::configured() && filled($s->texts['instagram'] ?? ''))
-                        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-                            @if ($s->ig_media_id)
-                                <span class="hp-muted">✓ {{ __('ইনস্টাগ্রামে পোস্ট হয়েছে') }}</span>
-                                @if ($s->ig_permalink)<a class="hp-muted" style="text-decoration:underline" target="_blank" rel="noopener" href="{{ $s->ig_permalink }}">{{ __('ইনস্টাগ্রামে দেখুন') }}</a>@endif
-                            @else
-                                <x-filament::button size="sm" color="gray" icon="heroicon-o-camera" data-ig-post="{{ $s->id }}" data-needs-card="{{ $card && blank($s->texts['card_image'] ?? null) && \App\Support\FacebookPage::auto() ? '1' : '0' }}"
-                                    x-data="{ busy: false }" x-bind:disabled="busy"
-                                    x-on:click="if (! confirm({{ \Illuminate\Support\Js::from(__('এখনই হাতপাখার ইনস্টাগ্রামে যাবে (কার্ডের ছবি আর ইনস্টাগ্রামের লেখা)। পাঠাবেন?')) }})) return; busy = true; window.hpIg.post($el, {{ $s->id }}).finally(() => busy = false)">{{ __('ইনস্টাগ্রামে দিন') }}</x-filament::button>
-                                @if (! \App\Support\InstagramPage::picture($s) && ! $card)<span class="hp-muted">{{ __('এই পোস্টে ছবি নেই, তাই ইনস্টাগ্রামে যাবে না') }}</span>@endif
-                            @endif
-                        </div>
-                        @if ($s->ig_error && ! $s->ig_media_id)<p style="color:#CB1B32;font-weight:700;margin:.2rem 0 0">⚠ {{ __('ইনস্টাগ্রামে যায়নি') }}: {{ $s->ig_error }}</p>@endif
-                    @endif
-                @if ($s->status === 'ready')
-                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-                        <x-filament::button size="sm" color="success" icon="heroicon-o-check" wire:click="posted({{ $s->id }})">{{ __('পোস্ট করেছি') }}</x-filament::button>
-                        <x-filament::button size="sm" color="gray" icon="heroicon-o-x-mark" wire:click="dismiss({{ $s->id }})">{{ __('পোস্ট করব না') }}</x-filament::button>
-                        <span class="hp-muted">{{ __('দুটোই পরে ফেরানো যায়।') }}</span>
-                        @if ($isAdmin)
-                            <x-filament::button size="sm" color="danger" outlined icon="heroicon-o-trash" wire:click="deleteSocial({{ $s->id }})" wire:confirm="{{ __('এই পোস্টটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।') }}">{{ __('মুছুন') }}</x-filament::button>
-                        @endif
-                    </div>
-                @else
-                    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-                        <span class="hp-muted">{{ $s->status === 'posted' ? '✓ '.($s->fb_post_id ? __('ফেসবুক পেজে পোস্ট হয়েছে') : __('পোস্ট করা হয়েছে')) : __('বাদ দেওয়া') }}</span>
-                        @if ($s->fb_post_id)<a class="hp-muted" style="text-decoration:underline" target="_blank" rel="noopener" href="https://www.facebook.com/{{ $s->fb_post_id }}">{{ __('ফেসবুকে দেখুন') }}</a>@endif
-                        <x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-uturn-left" wire:click="restore({{ $s->id }})">{{ __('ফিরিয়ে আনুন') }}</x-filament::button>
-                        @if ($isAdmin)
-                            <x-filament::button size="sm" color="danger" outlined icon="heroicon-o-trash" wire:click="deleteSocial({{ $s->id }})" wire:confirm="{{ __('এই পোস্টটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।') }}">{{ __('মুছুন') }}</x-filament::button>
+                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে LinkedIn-এ কিছু যায় না।') }}</p>@endunless
+                </div>
+                @if ($isAdmin)
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <x-filament::button tag="a" :href="\App\Filament\Pages\LinkedInConnect::getUrl()" :color="$liLinked ? 'gray' : 'primary'" icon="heroicon-o-key">{{ $liLinked ? __('আবার সাইন ইন') : __('LinkedIn-এ সাইন ইন করুন') }}</x-filament::button>
+                        @if ($liLinked)
+                            <x-filament::button :color="$liOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleLinkedInAuto"
+                                wire:confirm="{{ $liOn ? __('LinkedIn-এ নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে LinkedIn-এ যাবে। চালু করবেন?') }}">{{ $liOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                            @if ($liNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="linkedInNow" wire:confirm="{{ __('পরের পোস্টটি এখনই LinkedIn-এ দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                            <x-filament::button color="gray" size="sm" wire:click="linkedInDisconnect" wire:confirm="{{ __('LinkedIn সংযোগ সরাবেন?') }}">{{ __('সংযোগ সরান') }}</x-filament::button>
                         @endif
                     </div>
                 @endif
             </div>
-        @empty
-            <x-filament::section><div class="hp-muted">{{ $filter === 'done' ? __('এখনও কিছু পোস্ট করা বা বাদ দেওয়া হয়নি।') : __('এখন কিছু নেই। নতুন লেখা প্রকাশ হলে মার্কেটিং বিশেষজ্ঞ এখানে পোস্ট তৈরি রাখবে; উপরের "নতুন পোস্ট তৈরি করুন" দিয়ে এখনই চাইতেও পারেন।') }}</div></x-filament::section>
-        @endforelse
-    </div>
+        </x-filament::section>
+    @endif
+
+    {{-- D417: the YouTube channel: the admin's one-time Google sign-in, the switch, the next reel --}}
+    @if (\App\Support\YouTubeChannel::configured())
+        @php
+            $ytOn = \App\Support\YouTubeChannel::auto();
+            $ytLinked = \App\Support\YouTubeChannel::connected();
+            $ytNext = $ytLinked ? \App\Support\YouTubeChannel::next() : null;
+            $ytLeft = \App\Support\YouTubeChannel::left();
+            $ytLast = \App\Models\SocialPost::whereNotNull('yt_video_id')->latest('updated_at')->first();
+            $ytFailed = \App\Models\SocialPost::whereNotNull('yt_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+        @endphp
+        <x-filament::section icon="heroicon-o-play">
+            <x-slot name="heading">{{ __('YouTube চ্যানেলে রিল') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
+                <div style="max-width:46rem">
+                    @if (! $ytLinked)
+                        <b>{{ __('YouTube এখনও যুক্ত নয়') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('একবার Google-এ সাইন ইন করে অনুমতি দিন (যে অ্যাকাউন্ট হাতপাখা চ্যানেলের মালিক)। তারপর রিলগুলো নিজে থেকে চ্যানেলে উঠবে।') }}</p>
+                    @else
+                        <b>{{ $ytOn ? __('নিজে থেকে রিল: চালু') : __('নিজে থেকে রিল: বন্ধ') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('দিনে সবচেয়ে বেশি ছয়টি রিল, তিন ঘণ্টা পরপর: নতুনটা আগে, তারপর পুরনোগুলো। ইনস্টাগ্রামের রিলটাই Shorts হিসেবে ওঠে।') }}</p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('বাকি রিল') }}: {{ \App\Support\Bn::num((string) $ytLeft) }} · {{ __('পরেরটা') }}: {{ $ytNext ? \App\Support\YouTubeChannel::title($ytNext) : __('এখন কিছু নেই') }}</p>
+                        @if ($ytLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ রিল') }}: <a href="{{ \App\Support\YouTubeChannel::linkTo($ytLast) }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ \App\Support\YouTubeChannel::title($ytLast) }}</a></p>@endif
+                        @if ($ytFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $ytFailed->title }} {{ \App\Filament\Support\Tech::fold($ytFailed->yt_error) }}</p>@endif
+                    @endif
+                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে YouTube-এ কিছু যায় না।') }}</p>@endunless
+                </div>
+                @if ($isAdmin)
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <x-filament::button tag="a" :href="\App\Filament\Pages\YouTubeConnect::getUrl()" :color="$ytLinked ? 'gray' : 'primary'" icon="heroicon-o-key">{{ $ytLinked ? __('আবার সাইন ইন') : __('Google-এ সাইন ইন করুন') }}</x-filament::button>
+                        @if ($ytLinked)
+                            <x-filament::button :color="$ytOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleYouTubeAuto"
+                                wire:confirm="{{ $ytOn ? __('YouTube-এ নিজে থেকে রিল দেওয়া বন্ধ করবেন?') : __('চালু করলে রিলগুলো আপনার না দেখে YouTube-এ উঠবে। চালু করবেন?') }}">{{ $ytOn ? __('বন্ধ করুন') : __('নিজে থেকে রিল চালু করুন') }}</x-filament::button>
+                            @if ($ytNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="youTubeNow" wire:confirm="{{ __('পরের রিলটি এখনই YouTube-এ দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                            <x-filament::button color="gray" size="sm" wire:click="youTubeDisconnect" wire:confirm="{{ __('YouTube সংযোগ সরাবেন?') }}">{{ __('সংযোগ সরান') }}</x-filament::button>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </x-filament::section>
+    @endif
+
+    {{-- D391: the Telegram channel: what has gone out on Facebook follows here by itself (owner's word), with a switch --}}
+    @if (\App\Support\TelegramChannel::configured())
+        @php
+            $tgOn = \App\Support\TelegramChannel::auto();
+            $tgNext = \App\Support\TelegramChannel::next();
+            $tgLast = \App\Models\SocialPost::whereNotNull('tg_message_id')->latest('tg_posted_at')->first();
+            $tgFailed = \App\Models\SocialPost::whereNotNull('tg_error')->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+        @endphp
+        <x-filament::section icon="heroicon-o-paper-airplane">
+            <x-slot name="heading">{{ __('টেলিগ্রাম চ্যানেলে পোস্ট') }}</x-slot>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between">
+                <div style="max-width:46rem">
+                    <b>{{ $tgOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                    <p class="hp-muted" style="margin-top:.2rem">{{ __('ফেসবুকে যে পোস্ট গেছে, সেটাই ছবি আর লিংকসহ টেলিগ্রাম চ্যানেলে যায়: দিনে সবচেয়ে বেশি ৪টি, অন্তত ২ ঘণ্টা পরপর, সকাল ৮টা থেকে রাত ১০টা।') }}</p>
+                    <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $tgNext?->title ?? __('এখন কিছু নেই') }}</p>
+                    @if ($tgLast && ($tgUrl = \App\Support\TelegramChannel::linkTo($tgLast)))<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: <a href="{{ $tgUrl }}" target="_blank" rel="noopener" style="text-decoration:underline">{{ $tgLast->title }}</a></p>@endif
+                    @if ($tgFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $tgFailed->title }} {{ \App\Filament\Support\Tech::fold($tgFailed->tg_error) }}</p>@endif
+                    @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে টেলিগ্রামে কিছু যায় না।') }}</p>@endunless
+                </div>
+                @if ($isAdmin)
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <x-filament::button :color="$tgOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleTelegramAuto"
+                            wire:confirm="{{ $tgOn ? __('টেলিগ্রামে নিজে থেকে পোস্ট বন্ধ করবেন?') : __('চালু করলে ফেসবুকের পোস্ট আপনার না দেখে টেলিগ্রাম চ্যানেলেও যাবে। চালু করবেন?') }}">{{ $tgOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                        @if ($tgNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="telegramNow" wire:confirm="{{ __('পরের পোস্টটি এখনই টেলিগ্রামে দেবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                    </div>
+                @endif
+            </div>
+        </x-filament::section>
+    @endif
+
+    {{-- D358: X and LinkedIn through Buffer's free plan: one row each, with its own switch. LinkedIn's row goes away by itself
+         while the direct LinkedIn connection above is ready and switched on (D481). --}}
+    @if (\App\Support\BufferPosts::configured())
+        <x-filament::section icon="heroicon-o-chat-bubble-bottom-center-text">
+            <x-slot name="heading">{{ __('Buffer দিয়ে পোস্ট (X, LinkedIn, Pinterest)') }}</x-slot>
+            @unless (\App\Support\MailGuard::live())<p class="hp-muted" style="margin-bottom:.5rem">⚠ {{ __('এটি আসল সাইট নয়: এখান থেকে Buffer-এ কিছু যায় না।') }}</p>@endunless
+            <div style="display:grid;gap:1rem">
+                @foreach (\App\Support\BufferPosts::NETWORKS as $net => $n)
+                    @continue (! \App\Support\BufferPosts::serves($net))
+                    @php
+                        $bOn = \App\Support\BufferPosts::auto($net);
+                        $bNext = \App\Support\BufferPosts::next($net);
+                        $bChan = json_decode((string) \App\Models\Setting::get($n['channel']), true);
+                        $bLast = \App\Models\SocialPost::whereNotNull($n['id'])->latest('updated_at')->first();
+                        $bFailed = \App\Models\SocialPost::whereNotNull($n['error'])->where('updated_at', '>=', now()->subWeek())->latest('updated_at')->first();
+                    @endphp
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
+                        <div style="max-width:46rem">
+                            <b>{{ $n['label'] }} · {{ $bOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                            <p class="hp-muted" style="margin-top:.2rem">{{ match ($net) { 'x' => __('সোম থেকে শুক্র সন্ধ্যা ৬টা ৪০-এ একটি পোস্ট: নতুন লেখা, সংখ্যা, লেখক পরিচিতি বা ঘোষণা। ফেসবুকের লেখা X-এর মাপে ছোট করা হয়, শেষে লেখার লিংক।'), 'pinterest' => __('সোম থেকে শুক্র রাত ৮টা ৪০-এ লেখার একটি পিন: ছবি, শিরোনাম, ফেসবুকের লেখা আর লেখার লিংক। ছাপার পাতার বোর্ড ছাড়া অন্য একটি বোর্ডে যায় (যেমন “বাংলা কবিতা ও গল্প”)।'), default => __('সোম থেকে শুক্র সকাল ১০টা ৪২-এ একটি পোস্ট। সোমবার সেদিনের ধাঁধা আর বুধবার সেদিনের শব্দের খেলা যায়, ছবি আর খেলার লিংক সহ; অন্য দিন পত্রিকার পোস্ট, ফেসবুকের লেখা আর শেষে লেখার লিংক। LinkedIn সরাসরি যুক্ত হয়ে তার নিজে থেকে পোস্ট চালু থাকলে এটা সরে দাঁড়ায়; তখন Buffer থেকে LinkedIn সরিয়ে দিন।') } }}</p>
+                            @if (filled($bChan['name'] ?? null))<p class="hp-muted" style="margin-top:.2rem">{{ __('Buffer-এর অ্যাকাউন্ট') }}: {{ $bChan['name'] }}</p>@endif
+                            <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পোস্ট') }}: {{ $bNext?->title ?? __('এখন কিছু নেই') }}</p>
+                            @if ($bLast)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পোস্ট') }}: {{ $bLast->title }}</p>@endif
+                            @if ($bFailed)<p class="hp-muted" style="margin-top:.2rem">⚠ {{ __('যায়নি') }}: {{ $bFailed->title }} {{ \App\Filament\Support\Tech::fold($bFailed->{$n['error']}) }}</p>@endif
+                        </div>
+                        @if ($isAdmin)
+                            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                                <x-filament::button :color="$bOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="toggleBufferAuto('{{ $net }}')"
+                                    wire:confirm="{{ $bOn ? __(':network-এ নিজে থেকে পোস্ট বন্ধ করবেন?', ['network' => $n['label']]) : __('চালু করলে সোম থেকে শুক্র রোজ একটি পোস্ট আপনার না দেখে :network-এ যাবে। চালু করবেন?', ['network' => $n['label']]) }}">{{ $bOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                                @if ($bNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="bufferNow('{{ $net }}')" wire:confirm="{{ __('পরের পোস্টটি এখনই :network-এ দেবেন?', ['network' => $n['label']]) }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+                {{-- D394: the English printables, one pin a day to the free-printable board --}}
+                @php
+                    $pOn = \App\Support\PinterestPrintables::auto();
+                    $pNext = \App\Support\PinterestPrintables::next();
+                    $pLog = \App\Support\PinterestPrintables::log();
+                @endphp
+                <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
+                    <div style="max-width:46rem">
+                        <b>{{ __('Pinterest: ছাপার পাতা (ইংরেজি)') }} · {{ $pOn ? __('নিজে থেকে পোস্ট: চালু') : __('নিজে থেকে পোস্ট: বন্ধ') }}</b>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('রোজ একটি পিন (আমেরিকার সকাল ১১টা ৪০): ক্যালেন্ডার, জিপিএ, ওয়ার্কশিট, বিঙ্গো, ক্লাসিক। যে পাতার সময় এখন (যেমন নভেম্বর-ডিসেম্বরে ক্যালেন্ডার), সেটা আগে; একই পাতা ৪৫ দিনের আগে আবার নয়।') }}</p>
+                        <p class="hp-muted" style="margin-top:.2rem">{{ __('পরের পিন') }}: <span lang="en">{{ $pNext ? (\App\Support\PinterestPrintables::all()[$pNext][0] ?? $pNext) : '–' }}</span></p>
+                        @if ($pLog)<p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পিন') }}: <span lang="en">{{ array_key_first($pLog) }}</span> ({{ reset($pLog) }})</p>@endif
+                    </div>
+                    @if ($isAdmin)
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <x-filament::button :color="$pOn ? 'gray' : 'primary'" icon="heroicon-o-bolt" wire:click="togglePinterestPrintables">{{ $pOn ? __('বন্ধ করুন') : __('নিজে থেকে পোস্ট চালু করুন') }}</x-filament::button>
+                            @if ($pNext)<x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="pinterestPrintablesNow" wire:confirm="{{ __('পরের পাতাটি এখনই Pinterest-এ পিন করবেন?') }}">{{ __('পরেরটা এখনই দিন') }}</x-filament::button>@endif
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </x-filament::section>
+    @endif
+
+    {{-- D395: the music under the reels, uploaded by the owner, kept private --}}
+    @if ($isAdmin)
+        @php $tracks = \App\Support\ReelMusic::tracks(); @endphp
+        <x-filament::section icon="heroicon-o-musical-note" collapsible :collapsed="$tracks !== []">
+            <x-slot name="heading">{{ __('রিলের গান') }} ({{ \App\Support\Bn::num((string) count(array_filter($tracks, fn ($t) => $t['on'] ?? true))) }})</x-slot>
+            <p class="hp-muted">{{ __('যে গান ভিডিওতে ব্যবহারের অনুমতি আছে, শুধু সেটাই দিন (যেমন Pixabay Music বা YouTube Audio Library থেকে)। প্রতিটি রিলে চালু থাকা একটি গান বাজে, শুরুতে ও শেষে আস্তে। ফাইলগুলো গোপন থাকে, সাইটে দেখা যায় না। গান না থাকলে রিলে আমাদের নিজের বানানো সুর বাজে।') }}</p>
+            @foreach ($tracks as $t)
+                <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding:.5rem 0" wire:key="music-{{ $t['file'] }}">
+                    <span><b>{{ $t['name'] }}</b> <span class="hp-muted">· {{ ($t['on'] ?? true) ? __('চালু') : __('বন্ধ') }} · {{ \Illuminate\Support\Str::before($t['at'], ' ') }}</span></span>
+                    <span style="display:flex;gap:.5rem">
+                        <x-filament::button size="sm" color="gray" wire:click="toggleReelMusic('{{ $t['file'] }}')">{{ ($t['on'] ?? true) ? __('বন্ধ করুন') : __('চালু করুন') }}</x-filament::button>
+                        <x-filament::button size="sm" color="danger" wire:click="removeReelMusic('{{ $t['file'] }}')" wire:confirm="{{ __('গানটি মুছে ফেলবেন?') }}">{{ __('মুছুন') }}</x-filament::button>
+                    </span>
+                </div>
+            @endforeach
+            <label style="display:block;margin-top:.75rem">
+                {{-- no accept="audio/*": phone pickers hide downloaded mp3 files under it; the server checks the bytes --}}
+                <span class="hp-muted">{{ __('নতুন গান (mp3, m4a, ogg বা wav; :mb MB পর্যন্ত)', ['mb' => \App\Support\Bn::num((string) \App\Support\ReelMusic::MAX_MB)]) }}</span>
+                <input type="file" wire:model="reelMusic" style="display:block;margin-top:.3rem">
+            </label>
+            <div wire:loading wire:target="reelMusic" class="hp-muted">{{ __('তোলা হচ্ছে…') }}</div>
+        </x-filament::section>
+    @endif
+
+    <x-filament::section icon="heroicon-o-question-mark-circle" collapsible>
+        <x-slot name="heading">{{ __('এই পাতায় কী করবেন') }}</x-slot>
+        <ol style="margin:0;padding-left:1.2rem;line-height:1.9">
+            <li>{{ __('মার্কেটিং টিম রোজের পোস্ট নিজেই সাজায় আর “নিজে থেকে পোস্ট” চালু থাকলে নিজেই দেয়। নিচের বোতামগুলো আপনি নিজে হাতে কিছু দিতে চাইলে।') }}</li>
+            <li>{{ __('"ফেসবুকে দিন", "হোয়াটসঅ্যাপে দিন" বা "ইনস্টাগ্রামে দিন" টিপুন: সেই সাইট বা অ্যাপ লেখা, লিংক আর ছবি সমেত খুলবে, সেখানে "পোস্ট" টিপলেই হলো। ফেসবুক বাইরের লেখা নিজে বসায় না, তাই লেখাটি কপি হয়ে থাকে: পেস্ট করে দিন। চাইলে "কপি" টিপে নিজে পেস্ট করতেও পারেন।') }}</li>
+            <li>{{ __('পোস্ট হয়ে গেলে "পোস্ট করেছি" টিপুন: কার্ডটি "পোস্ট করা / বাদ"-এ চলে যাবে, যাতে কোনটা বাকি বোঝা যায়।') }}</li>
+            <li>{{ __('কোনো পোস্ট দিতে না চাইলে "পোস্ট করব না" টিপুন। ভুল করে টিপলে সঙ্গে সঙ্গে "ফিরিয়ে আনুন" টিপুন, বা পরে "পোস্ট করা / বাদ" থেকে ফেরান।') }}</li>
+            <li>{{ __('সপ্তাহের পরিকল্পনা শুধু পথনির্দেশ: কোন দিন কী পোস্ট করবেন। এতে কিছু টিপতে হয় না; সবসময় উপরে থাকে।') }}</li>
+        </ol>
+    </x-filament::section>
+
     <script src="{{ asset('js/hp-card.js') }}?v=3"></script>
     @if (\App\Support\InstagramPage::configured())
         <script>

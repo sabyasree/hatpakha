@@ -125,9 +125,9 @@
             <div class="tl-onward">
                 <a href="{{ $K::url($p['related'][0]) }}" class="tl-next">Next: {{ $related[0]['short'] }} →</a>
                 <x-tool.share label="Send it to a friend:" :copy="$tag('copy')" copy-label="Copy link" copied="✓ Copied" :links="[
-                    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($tag('facebook')), 'Share on Facebook'],
-                    ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode($line), 'Save to Pinterest'],
-                    ['WhatsApp', 'https://wa.me/?text='.rawurlencode($line.' '.$tag('whatsapp')), 'Send on WhatsApp'],
+                    ['Facebook', \App\Support\ShareTags::facebook($tag('facebook')), 'Share on Facebook'],
+                    ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode(\App\Support\ShareTags::add($line, 'learn-en')), 'Save to Pinterest'],
+                    ['WhatsApp', \App\Support\ShareTags::whatsapp($line.' '.$tag('whatsapp'), 'learn-en'), 'Send on WhatsApp'],
                     ['Email', 'mailto:?subject='.rawurlencode($line).'&body='.rawurlencode($tag('email')), 'Send by email'],
                 ]" />
             </div>

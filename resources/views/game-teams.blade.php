@@ -50,7 +50,7 @@
                     <p class="mt-2 text-center"><a href="{{ Url::to('/login') }}?next={{ rawurlencode('/khela/dol/'.$team->code.'/') }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline">আগে থেকে আছে? সাইন ইন</a></p>
                 @endauth
                 <div class="mt-3 grid gap-2">
-                    <a href="https://wa.me/?text={{ rawurlencode('হাতপাখার খেলায় আমাদের দল "'.$team->name.'"-এ যোগ দিন। রোজ বাংলা শব্দের খেলা, একসঙ্গে পয়েন্ট: '.$teamUrl) }}" target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white font-bold">WhatsApp-এ দলের লিঙ্ক পাঠান</a>
+                    <a href="{{ \App\Support\ShareTags::whatsapp('হাতপাখার খেলায় আমাদের দল "'.$team->name.'"-এ যোগ দিন। রোজ বাংলা শব্দের খেলা, একসঙ্গে পয়েন্ট: '.$teamUrl, 'game') }}" target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white font-bold">WhatsApp-এ দলের লিঙ্ক পাঠান</a>
                     <button type="button" data-copy="{{ $teamUrl }}" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white font-bold">লিঙ্ক কপি করুন</button>
                 </div>
                 <p class="mt-1 min-h-5 text-center text-sm font-semibold text-sky-night" role="status" data-copy-msg></p>
@@ -71,7 +71,7 @@
                     </li>
                 @endforeach
             </ul>
-            <a href="https://wa.me/?text={{ rawurlencode($todayText) }}" target="_blank" rel="noopener" class="mt-2 flex h-12 items-center justify-center rounded-full bg-navy px-5 font-bold text-white">দলে আজকের ফল পাঠান</a>
+            <a href="{{ \App\Support\ShareTags::whatsapp($todayText, 'game') }}" target="_blank" rel="noopener" class="mt-2 flex h-12 items-center justify-center rounded-full bg-navy px-5 font-bold text-white">দলে আজকের ফল পাঠান</a>
 
             <h2 class="mt-6 font-display text-2xl font-extrabold">দলের খেলোয়াড়, এ মাসে</h2>
             <ol class="mt-2 divide-y divide-rule rounded-2xl border-2 border-navy bg-white px-3">

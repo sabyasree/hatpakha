@@ -23,7 +23,7 @@
     @elseif (\App\Ai\Illustrator::drawing($post))
         <div style="padding:.6rem;border-radius:.75rem;background:rgba(45,170,226,.1)">{{ __('ছবি আঁকা হচ্ছে… দুই-তিন মিনিট পরে পাতাটি আবার খুলুন।') }}</div>
     @elseif ($post->proposed_image_error)
-        <div style="font-size:.8rem;opacity:.75">{{ __('শেষবার আঁকা যায়নি:') }} {{ $post->proposed_image_error }}</div>
+        <div style="font-size:.8rem;opacity:.75">{{ __('শেষবার আঁকা যায়নি; আবার আঁকাতে পারেন।') }} {{ \App\Filament\Support\Tech::fold($post->proposed_image_error) }}</div>
     @endif
     @if ($spare && $spare['path'] !== $drawn)
         <div style="display:flex;gap:.6rem;align-items:center;font-size:.8rem;opacity:.85">

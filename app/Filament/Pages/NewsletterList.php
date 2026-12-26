@@ -95,6 +95,19 @@ class NewsletterList extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         return [
+            // D515: the magazine's letter list as a CSV file (admin only, logged): exactly the addresses a letter to
+            // "readers" would go to today. The printables list (parents and teachers) is another list with its own
+            // file on its own page (D469); the two are never written into one file.
+            Action::make('export')->label(__('পত্রিকার চিঠির গ্রাহকদের ঠিকানা CSV ফাইলে নামান'))->icon('heroicon-o-arrow-down-tray')->color('gray')
+                ->requiresConfirmation()->modalHeading(__('পত্রিকার চিঠির গ্রাহকদের ঠিকানা নামাবেন?'))
+                ->modalDescription(__('ফাইলে থাকবে পাঠকদের ই-মেল ঠিকানা: যাঁরা আজ পত্রিকার চিঠি পাবেন। ছাপার পাতার তালিকা এতে নেই; সেটি আলাদা তালিকা, নিজের পাতায় নামে। ফাইলটি নিজের কাছে রাখুন, কাউকে পাঠাবেন না। নামানোর কথা কাজের খাতায় লেখা থাকবে।'))
+                ->modalSubmitActionLabel(__('হ্যাঁ, নামান'))
+                ->action(function () {
+                    $list = \App\Support\NewsletterSender::recipients('readers');
+                    $rows = $list->map(fn ($r) => [$r['email'], 'magazine', $r['kind'] === 'subscriber' ? 'signed up without an account' : 'account'])->all();
+
+                    return \App\Filament\Support\CsvExport::download('hatpakha-magazine-letter-list.csv', ['email', 'list', 'kind'], $rows, 'magazine-letter-list', count($rows));
+                }),
             Action::make('scan')->label(__('বট-যাচাই আবার চালান'))->icon('heroicon-o-magnifying-glass')->color('gray')
                 ->requiresConfirmation()->modalDescription(__('সব অ্যাকাউন্ট আবার দেখা হবে (আপনি যাদের আগেই দেখে রায় দিয়েছেন, তারা বাদ)। কাউকে মোছা বা আটকানো হয় না, শুধু দেখার তালিকায় ওঠে।'))
                 ->action(function () {
@@ -117,12 +130,12 @@ class NewsletterList extends Page implements HasTable
         return $table->query(User::query()->whereNotNull('bot_reasons'))->defaultSort('id')
             ->columns([
                 TextColumn::make('name')->label(__('নাম'))->weight('bold')->searchable(['name', 'email'])->description(fn (User $record) => $record->email),
-                TextColumn::make('bot_reasons')->label(__('কেন সন্দেহ'))->wrap()
+                TextColumn::make('bot_reasons')->visibleFrom('md')->label(__('কেন সন্দেহ'))->wrap()
                     ->state(fn (User $record) => implode(' · ', array_map('__', \App\Support\BotCheck::labels($record->bot_reasons)))),
                 TextColumn::make('bot_review')->label(__('রায়'))->badge()
                     ->state(fn (User $record) => __(['human' => 'মানুষ', 'bot' => 'বট'][$record->bot_review] ?? 'দেখা বাকি'))
                     ->color(fn (User $record) => ['human' => 'success', 'bot' => 'danger'][$record->bot_review] ?? 'warning'),
-                TextColumn::make('created_at')->label(__('যোগ দিয়েছেন'))->date('d/m/Y')->sortable(),
+                TextColumn::make('created_at')->visibleFrom('md')->label(__('যোগ দিয়েছেন'))->date('d/m/Y')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('review')->label(__('রায়'))->default('pending')
@@ -163,12 +176,12 @@ class NewsletterList extends Page implements HasTable
         return $table->query(User::query()->with('author:id,user_id,published_count'))->defaultSort('id')
             ->columns([
                 TextColumn::make('name')->label(__('নাম'))->weight('bold')->searchable(['name', 'email'])->description(fn (User $record) => $record->email),
-                TextColumn::make('role')->label(__('ধরন'))->badge()
+                TextColumn::make('role')->visibleFrom('md')->label(__('ধরন'))->badge()
                     ->formatStateUsing(fn ($state) => in_array($state, [Role::Writer, Role::TrustedWriter], true) ? __('লেখক') : ($state === Role::Reader ? __('পাঠক') : __('দল')))
                     ->color(fn ($state) => in_array($state, [Role::Writer, Role::TrustedWriter], true) ? 'info' : 'gray'),
                 TextColumn::make('letters')->label(__('চিঠি'))->badge()->state(fn (User $record) => __($label[self::status($record)]))
                     ->color(fn (User $record) => ['on' => 'success', 'off' => 'gray', 'spam' => 'danger'][self::status($record)]),
-                TextColumn::make('created_at')->label(__('যোগ দিয়েছেন'))->date('d/m/Y')->sortable(),
+                TextColumn::make('created_at')->visibleFrom('md')->label(__('যোগ দিয়েছেন'))->date('d/m/Y')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('letters')->label(__('চিঠি'))->options(array_map('__', $label))
@@ -205,7 +218,7 @@ class NewsletterList extends Page implements HasTable
                 TextColumn::make('status')->label(__('চিঠি'))->badge()
                     ->state(fn (NewsletterSubscriber $record) => $record->suppressed ? __('বন্ধ') : ($record->status === 'subscribed' && $record->consented_at ? __('পাবেন') : __('নিশ্চিত করেননি')))
                     ->color(fn (NewsletterSubscriber $record) => $record->suppressed ? 'gray' : ($record->status === 'subscribed' && $record->consented_at ? 'success' : 'warning')),
-                TextColumn::make('created_at')->label(__('যোগ দিয়েছেন'))->date('d/m/Y')->sortable(),
+                TextColumn::make('created_at')->visibleFrom('md')->label(__('যোগ দিয়েছেন'))->date('d/m/Y')->sortable(),
             ])
             ->recordActions([
                 Action::make('stop')->label(__('চিঠি বন্ধ করুন'))->icon('heroicon-o-no-symbol')->color('gray')->requiresConfirmation()

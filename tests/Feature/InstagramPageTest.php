@@ -69,7 +69,7 @@ class InstagramPageTest extends TestCase
         [$ok, $where] = InstagramPage::publish($s);
         $this->assertTrue($ok);
         $this->assertSame('https://www.instagram.com/p/abc/', $where);
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/media') && str_contains($r['image_url'], '/wp-content/uploads/test-ig/') && $r['caption'] === "নদীর গান\n#হাতপাখা"
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/media') && str_contains($r['image_url'], '/wp-content/uploads/test-ig/') && $r['caption'] === "নদীর গান\n#hatpakha #hatpakhamagazine #হাতপাখা"   // D520: the two tags join the caption's own
             && $r['appsecret_proof'] === hash_hmac('sha256', 'page-token', 'secret'));
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/media_publish') && $r['creation_id'] === 'container-1');
         $this->assertSame('ig-media-1', $s->fresh()->ig_media_id);

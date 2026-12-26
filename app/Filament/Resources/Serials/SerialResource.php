@@ -103,11 +103,11 @@ class SerialResource extends Resource
         return $table->defaultSort('updated_at', 'desc')
             ->columns([
                 TextColumn::make('title')->label(__('নাম'))->searchable()->description(fn (Serial $s) => __($s->genre ?? '')),
-                TextColumn::make('status')->label(__('অবস্থা'))->badge()
+                TextColumn::make('status')->visibleFrom('md')->label(__('অবস্থা'))->badge()
                     ->formatStateUsing(fn ($state) => __(self::STATUS[$state] ?? $state))
                     ->color(fn ($state) => ['proposed' => 'warning', 'active' => 'success'][$state] ?? 'gray'),
-                TextColumn::make('day')->label(__('কবে'))->state(fn (Serial $s) => $s->isDaily() ? __('প্রতিদিন') : __('প্রতি সপ্তাহে').' · '.__(Serial::DAYS[(int) $s->day] ?? 'শনিবার')),
-                TextColumn::make('episodes_count')->counts('episodes')->label(__('পর্ব')),
+                TextColumn::make('day')->visibleFrom('md')->label(__('কবে'))->state(fn (Serial $s) => $s->isDaily() ? __('প্রতিদিন') : __('প্রতি সপ্তাহে').' · '.__(Serial::DAYS[(int) $s->day] ?? 'শনিবার')),
+                TextColumn::make('episodes_count')->visibleFrom('md')->counts('episodes')->label(__('পর্ব')),
                 // D279: what waits for the editor in this serial, with one click to it
                 TextColumn::make('waiting')->label(__('এখন কী করবেন'))->state(fn (Serial $s) => self::waitingText($s))
                     ->url(fn (Serial $s) => ($p = self::waitingEpisode($s)) ? PostResource::getUrl('edit', ['record' => $p]) : null)

@@ -6,9 +6,9 @@
     <div class="mt-3 flex flex-wrap gap-2">
         <button type="button" data-my-share hidden class="flex h-12 items-center rounded-full bg-red px-5 font-bold text-white shadow-[3px_3px_0_#13212C]">{{ __('ছবিটি শেয়ার করুন') }}</button>
         <button type="button" data-my-download class="flex h-12 items-center rounded-full bg-navy px-5 font-bold text-white">{{ __('ছবিটি নামিয়ে নিন') }}</button>
-        <a href="https://wa.me/?text={{ rawurlencode($text) }}" target="_blank" rel="noopener" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-bold text-navy">{{ __('হোয়াটসঅ্যাপে লিখে পাঠান') }}</a>
+        <a href="{{ \App\Support\ShareTags::whatsapp($text, 'reader') }}" target="_blank" rel="noopener" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-bold text-navy">{{ __('হোয়াটসঅ্যাপে লিখে পাঠান') }}</a>
     </div>
     <p data-my-msg class="mt-2 min-h-6 text-sm font-bold text-sky-night" role="status"></p>
     <p class="mt-1 text-sm text-ink2">{{ __('ছবিটি আপনার ফোনেই তৈরি হয়। আপনি নিজে না পাঠালে কেউ দেখে না।') }}</p>
 </div>
-@once<script src="{{ asset('js/hp-my-card.js') }}?v=2" defer></script>@endonce
+@once<script src="{{ asset('js/hp-my-card.js') }}?v=3" defer></script>@endonce

@@ -8,7 +8,7 @@
     $shareText = $mine ? 'হাতপাখার খেলাঘরে আমি '.$w['title'].'! '.$w['when'].' '.$w['line'] : $w['name'].' হাতপাখার খেলাঘরে '.$w['title'].'। '.$w['when'].' '.$w['line'];
     $card = ['name' => $w['name'], 'title' => $w['title'], 'when' => $w['when'], 'line' => $w['line'], 'place' => $w['place'], 'top' => 'খেলাঘর · হাতপাখা', 'address' => 'hatpakha.com/khela'];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('game')">
     @push('head')
         @vite('resources/css/arcade.css')
     @endpush
@@ -38,8 +38,8 @@
             <button type="button" class="flex min-h-14 items-center justify-center rounded-full bg-red px-4 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]" data-winner-share>শেয়ার করুন</button>
         </div>
         <p class="mt-3 flex flex-wrap gap-2 text-[15px] font-bold" data-winner-links>
-            <a href="https://wa.me/?text={{ rawurlencode($shareText."\n".$url) }}" target="_blank" rel="noopener" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4">WhatsApp</a>
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($url) }}" target="_blank" rel="noopener" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4">Facebook</a>
+            <a href="{{ \App\Support\ShareTags::whatsapp($shareText."\n".$url, 'game') }}" target="_blank" rel="noopener" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4">WhatsApp</a>
+            <a href="{{ \App\Support\ShareTags::facebook($url) }}" target="_blank" rel="noopener" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4">Facebook</a>
             <button type="button" class="flex min-h-11 items-center rounded-full border-2 border-navy bg-white px-4" data-winner-copy>লিঙ্ক কপি করুন</button>
         </p>
         <p class="mt-2 min-h-6 font-bold" role="status" data-winner-msg></p>
@@ -55,7 +55,7 @@
     </section>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     (function () {
-        var d = @json($card, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG), url = @json($url), text = @json($shareText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+        var d = @json($card, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG), url = @json($url), text = @json($shareText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG), tg = function (t) { return window.hpTag ? window.hpTag(t) : t; };
         var root = document.querySelector('[data-winner]'), cv = root.querySelector('[data-winner-canvas]'), msg = root.querySelector('[data-winner-msg]');
         var W = 1200, H = 630, F = '"Anek Bangla", "Noto Sans Bengali", sans-serif', HAND = '"Galada", "Anek Bangla", cursive', SERIF = '"Noto Serif Bengali", serif';
         var drawn = null;
@@ -91,8 +91,8 @@
         root.querySelector('[data-winner-share]').addEventListener('click', function () {
             blob().then(function (b) {
                 var f = new File([b], 'hatpakha-bijoyi.png', { type: 'image/png' });
-                if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: text + '\n' + url });
-                if (navigator.share) return navigator.share({ text: text, url: url });
+                if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: tg(text + '\n' + url) });
+                if (navigator.share) return navigator.share({ text: tg(text), url: url });
                 msg.textContent = 'নিচের WhatsApp বা Facebook বোতামে শেয়ার করুন।';
             }).catch(function () { /* the sheet was closed */ });
         });

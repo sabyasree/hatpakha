@@ -140,7 +140,7 @@ class ContactMessageResource extends Resource
             ->action(function (array $data, $record, array $arguments) {
                 $m = $record instanceof ContactMessage ? $record : ContactMessage::findOrFail((int) ($arguments['message'] ?? 0));
                 self::reply($m, (string) $data['text']);
-                \Filament\Notifications\Notification::make()->title(__('উত্তর পাঠানো হয়েছে'))->success()->send();
+                \Filament\Notifications\Notification::make()->title(__('উত্তর পাঠানো হয়েছে'))->body(\App\Filament\Support\Done::offLive())->success()->send();
             });
     }
 

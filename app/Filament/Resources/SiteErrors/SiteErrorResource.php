@@ -72,7 +72,7 @@ class SiteErrorResource extends Resource
                 TextColumn::make('area')->label(__('কোথায়'))->visibleFrom('md')->formatStateUsing(fn (SiteError $record) => SiteErrors::where($record))->badge()
                     ->color(fn ($state) => ['desk' => 'warning', 'job' => 'gray'][$state] ?? 'danger')
                     ->description(fn (SiteError $record) => $record->path),
-                TextColumn::make('message')->label(__('কী হয়েছিল'))->wrap()->weight(fn (SiteError $record) => $record->seen_at ? null : 'bold')
+                TextColumn::make('message')->label(__('কী হয়েছিল'))->wrap()->extraAttributes(['class' => 'hp-anywhere'])->weight(fn (SiteError $record) => $record->seen_at ? null : 'bold')
                     ->description(fn (SiteError $record) => $record->what.' · '.$record->place),
                 TextColumn::make('count')->label(__('কতবার'))->visibleFrom('md')->formatStateUsing(fn ($state) => Bn::num((string) $state))->sortable(),
                 TextColumn::make('last_at')->label(__('শেষ কবে'))->since()->sortable()

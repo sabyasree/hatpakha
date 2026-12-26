@@ -91,7 +91,7 @@ class BufferPostsTest extends TestCase
         $this->assertSame(['id' => 'ch-x', 'name' => '@Hatpakha'], json_decode((string) Setting::get('x.buffer_channel'), true), 'Found in the account by its service, remembered with its name');
         Http::assertSent(fn ($r) => $r->url() === 'https://api.buffer.com' && $r->hasHeader('Authorization', 'Bearer buf-key')
             && str_contains((string) $r['query'], 'createPost') && $r['variables']['input']['channelId'] === 'ch-x'
-            && $r['variables']['input']['text'] === "নতুন কবিতা: নদীর গান #বাংলা\n\n".$s->subject->url().'?utm_source=x&utm_medium=social&utm_campaign=piece&utm_content=sp'.$s->id
+            && $r['variables']['input']['text'] === "নতুন কবিতা: নদীর গান #বাংলা\n\n#hatpakha #hatpakhamagazine\n\n".$s->subject->url().'?utm_source=x&utm_medium=social&utm_campaign=piece&utm_content=sp'.$s->id
             && $r['variables']['input']['dueAt'] === '2026-12-02T13:12:00.000Z' && ! isset($r['variables']['input']['assets']));
         $this->assertSame([false, 'আগেই X-এ পোস্ট হয়েছে'], BufferPosts::publish($s->fresh(), 'x'));
 
@@ -163,7 +163,7 @@ class BufferPostsTest extends TestCase
         $this->assertSame($riddle->id, BufferPosts::autoPost('linkedin')?->id);
         $games = \App\Support\Url::to('/khela/dhadha');
         Http::assertSent(fn ($r) => str_contains((string) $r['query'], 'createPost') && $r['variables']['input']['channelId'] === 'ch-li'
-            && $r['variables']['input']['text'] === "আজকের ধাঁধা: হাতে ঘোরে, হাওয়া দেয় পারবেন? খেলুন:\n\n".$games.'?utm_source=linkedin&utm_medium=social&utm_campaign=riddle&utm_content=sp'.$riddle->id
+            && $r['variables']['input']['text'] === "আজকের ধাঁধা: হাতে ঘোরে, হাওয়া দেয় পারবেন? খেলুন:\n\n#hatpakha #hatpakhamagazine\n\n".$games.'?utm_source=linkedin&utm_medium=social&utm_campaign=riddle&utm_content=sp'.$riddle->id
             && $r['variables']['input']['assets'] === [['image' => ['url' => asset($riddle->media['images'][0])]]]
             && ! str_contains($r['variables']['input']['text'], 'কাল সকালে') && ! str_contains($r['variables']['input']['text'], 'পাখা'));
         $this->assertSame('buffer:bp-1', $riddle->fresh()->li_post_id);

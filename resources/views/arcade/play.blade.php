@@ -18,7 +18,7 @@
         $config['me'] = (string) ($me->author?->display_name_bn ?: $me->name);
     }
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line($en ? 'game-en' : 'game')">
     @push('head')
         @vite('resources/css/arcade.css')
         {{-- a phone's first screen belongs to the game: the site's header (and the English menu under it) steps aside; the

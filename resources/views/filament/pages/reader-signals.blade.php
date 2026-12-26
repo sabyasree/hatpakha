@@ -191,6 +191,68 @@
     </div>
 
     {{-- Serials, episode by episode --}}
+    {{-- D515: counted all along, shown nowhere until now. Totals only. --}}
+    @if ($more = $r['more'] ?? [])
+        @php
+            $viaNames = ['w' => 'হোয়াটসঅ্যাপ', 'f' => 'ফেসবুক', 'i' => 'ইনস্টাগ্রাম', 'l' => 'কপি করা লিংক'];
+        @endphp
+        <div class="hp-s-grid" data-signals-more>
+            <section class="hp-s-card" data-more="share">
+                <h3>{{ __('শেয়ার করা লিংক ধরে কত জন এলেন') }}</h3>
+                <div class="hp-s-big">{{ $n($more['viaTotal']) }}</div>
+                <p class="hp-s-muted">{{ __('লেখক বা পাঠক যে লিংক শেয়ার করেছেন, তা ধরে আসা পাঠক। একই জন আধ ঘণ্টায় একবারই গোনা হয়।') }}</p>
+                @if ($more['viaTotal'])
+                    <table class="hp-s-table"><tbody>
+                        @foreach ($viaNames as $k => $label)
+                            @if ($more['via'][$k] ?? 0)<tr><td>{{ __($label) }}</td><td>{{ $n($more['via'][$k]) }}</td></tr>@endif
+                        @endforeach
+                    </tbody></table>
+                    <p class="hp-s-muted" style="margin-top:.7rem">{{ __('যে লেখাগুলো সবচেয়ে বেশি পাঠক এনেছে') }}</p>
+                    <table class="hp-s-table"><tbody>
+                        @foreach ($more['shared'] as $row)<tr><td>{{ $row['title'] }}</td><td>{{ $n($row['n']) }}</td></tr>@endforeach
+                    </tbody></table>
+                @endif
+            </section>
+            <section class="hp-s-card" data-more="feel">
+                <h3>{{ __('সাইন ইন না করা পাঠকের অনুভূতি') }}</h3>
+                <div class="hp-s-big">{{ $n($more['feelTotal']) }}</div>
+                <p class="hp-s-muted">{{ __('লেখার নিচের অনুভূতির বোতাম, যাঁরা সাইন ইন করেননি তাঁদের। সদস্যদের অনুভূতি "লেখার হিসাব"-এ লাইকের সঙ্গে আছে।') }}</p>
+                @if ($more['feelTotal'])
+                    <table class="hp-s-table"><tbody>
+                        @foreach (\App\Support\Feelings::LIST as $k => $f)
+                            @if ($more['feel'][$k] ?? 0)<tr><td>{{ __($f[0]) }}</td><td>{{ $n($more['feel'][$k]) }}</td></tr>@endif
+                        @endforeach
+                        @if ($more['feel']['heart'] ?? 0)<tr><td>{{ __('ভালো লাগল') }}</td><td>{{ $n($more['feel']['heart']) }}</td></tr>@endif
+                    </tbody></table>
+                @endif
+            </section>
+            <section class="hp-s-card" data-more="sheets">
+                <h3>{{ __('বাংলা শিখির পাতা নামানো হয়েছে') }}</h3>
+                <div class="hp-s-big">{{ $n($more['sheetsTotal']) }}</div>
+                <p class="hp-s-muted">{{ __('পাঠের ছাপার পাতা (PDF) কতবার নামানো হয়েছে। কে নামালেন তা রাখা হয় না।') }}</p>
+                @if ($more['sheets'])
+                    <table class="hp-s-table"><tbody>
+                        @foreach ($more['sheets'] as $row)<tr><td lang="en">{{ $row['file'] }}</td><td>{{ $n($row['n']) }}</td></tr>@endforeach
+                    </tbody></table>
+                @endif
+            </section>
+            <section class="hp-s-card" data-more="follow">
+                <h3>{{ __('কোন ধারাবাহিক কত জন অনুসরণ করছেন') }}</h3>
+                <p class="hp-s-muted">{{ __('এখন পর্যন্ত মোট; "নতুন" মানে এই সময়ে যোগ হয়েছেন।') }}</p>
+                @if ($more['follow'])
+                    <div class="hp-s-scroll"><table class="hp-s-table">
+                        <thead><tr><th>{{ __('ধারাবাহিক') }}</th><th>{{ __('সদস্য') }}</th><th>{{ __('নতুন') }}</th><th>{{ __('ই-মেলে') }}</th></tr></thead>
+                        <tbody>
+                            @foreach ($more['follow'] as $row)<tr><td>{{ $row['title'] }}</td><td>{{ $n($row['accounts']) }}</td><td>{{ $n($row['fresh']) }}</td><td>{{ $n($row['mail']) }}</td></tr>@endforeach
+                        </tbody>
+                    </table></div>
+                @else
+                    <p class="hp-s-muted" style="margin-top:.6rem">{{ __('এখনও কেউ কোনও ধারাবাহিক অনুসরণ করছেন না।') }}</p>
+                @endif
+            </section>
+        </div>
+    @endif
+
     <section class="hp-s-card">
         <h3>{{ __('ধারাবাহিক: কোন পর্বে পাঠক কমছে') }}</h3>
         <p class="hp-s-muted">{{ __('পর্ব ধরে পাঠক, শেষ পর্যন্ত পড়া, আর চতুর্থ পর্ব থেকে সাইন ইন বাক্সের হিসাব।') }}</p>

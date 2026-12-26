@@ -16,7 +16,7 @@
     @if (! $review)
         <p>{{ __('এখনও কোনও এআই রিপোর্ট নেই।') }}</p>
     @elseif ($review->status !== 'done')
-        <p><strong>{{ __('রিপোর্ট হয়নি:') }}</strong> {{ $review->error }}</p>
+        <p><strong>{{ __('রিপোর্ট হয়নি।') }}</strong> {{ __('"এআই দিয়ে পড়ান" টিপে আবার চেষ্টা করা যায়।') }} {{ \App\Filament\Support\Tech::fold($review->error) }}</p>
     @else
         <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
             <x-filament::badge size="lg" :color="$r['quality_score'] >= 7 ? 'success' : ($r['quality_score'] >= 5 ? 'warning' : 'gray')">

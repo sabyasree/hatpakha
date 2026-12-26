@@ -312,7 +312,7 @@ final class LinkedInPage
             return [false, $why];
         }
 
-        $text = trim((string) $s->texts[self::textKey($s)]);
+        $text = ShareTags::without(trim((string) $s->texts[self::textKey($s)]));   // D520: the two tags are put back last, after the link is taken out
         $subject = $s->subject;
         $picture = InstagramPage::picture($s) ?? (($subject instanceof Post || $subject instanceof Issue) ? self::ogImage($subject) : null);
         $image = $picture ? self::upload($token, $picture) : null;
@@ -337,7 +337,7 @@ final class LinkedInPage
 
         $body = array_filter([
             'author' => self::owner(),
-            'commentary' => self::escape(mb_substr($commentary, 0, 2900)),
+            'commentary' => self::escape(ShareTags::ensure(mb_substr($commentary, 0, 2900 - 40))),
             'visibility' => 'PUBLIC',
             'distribution' => ['feedDistribution' => 'MAIN_FEED', 'targetEntities' => [], 'thirdPartyDistributionChannels' => []],
             'content' => $content,

@@ -165,9 +165,9 @@
                     <a href="{{ \App\Support\Url::to($p['links'][0][0]) }}" class="tl-next">{{ $bn ? 'এর পরে: ' : 'Next: ' }}{{ $p['links'][0][1] }} →</a>
                 @endif
                 <x-tool.share :label="$L['share']" :copy="$tag('copy')" :copy-label="$L['copy']" :copied="$L['copied']" :links="[
-                    ['WhatsApp', 'https://wa.me/?text='.rawurlencode($line.' '.$tag('whatsapp')), $bn ? 'হোয়াটসঅ্যাপে পাঠান' : 'Send on WhatsApp'],
-                    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($tag('facebook')), $bn ? 'ফেসবুকে শেয়ার করুন' : 'Share on Facebook'],
-                    ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode($line), $bn ? 'পিন্টারেস্টে রাখুন' : 'Save to Pinterest'],
+                    ['WhatsApp', \App\Support\ShareTags::whatsapp($line.' '.$tag('whatsapp'), $bn ? 'learn' : 'printable'), $bn ? 'হোয়াটসঅ্যাপে পাঠান' : 'Send on WhatsApp'],
+                    ['Facebook', \App\Support\ShareTags::facebook($tag('facebook')), $bn ? 'ফেসবুকে শেয়ার করুন' : 'Share on Facebook'],
+                    ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode(\App\Support\ShareTags::add($line, $bn ? 'learn' : 'printable')), $bn ? 'পিন্টারেস্টে রাখুন' : 'Save to Pinterest'],
                 ]" />
             </div>
         </div>

@@ -9,12 +9,12 @@
 @endphp
 @if ($tpEn)
 <x-tool.share label="Useful? Send it to a friend:" :copy="$tag('copy')" :links="[
-    ['WhatsApp', 'https://wa.me/?text='.rawurlencode($line.' — '.$tag('whatsapp')), 'Send on WhatsApp'],
-    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($tag('facebook')), 'Share on Facebook'],
+    ['WhatsApp', \App\Support\ShareTags::whatsapp($line.' — '.$tag('whatsapp'), $tpEn ? 'tool-en' : 'tool'), 'Send on WhatsApp'],
+    ['Facebook', \App\Support\ShareTags::facebook($tag('facebook')), 'Share on Facebook'],
 ]" />
 @else
 <x-tool.share label="কাজে লাগলে বন্ধুকে পাঠান:" :copy="$tag('copy')" copy-label="লিংক কপি" copied="✓ কপি হয়েছে" :links="[
-    ['হোয়াটসঅ্যাপ', 'https://wa.me/?text='.rawurlencode($line.' — '.$tag('whatsapp')), 'হোয়াটসঅ্যাপে পাঠান'],
-    ['ফেসবুক', 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($tag('facebook')), 'ফেসবুকে শেয়ার'],
+    ['হোয়াটসঅ্যাপ', \App\Support\ShareTags::whatsapp($line.' — '.$tag('whatsapp'), $tpEn ? 'tool-en' : 'tool'), 'হোয়াটসঅ্যাপে পাঠান'],
+    ['ফেসবুক', \App\Support\ShareTags::facebook($tag('facebook')), 'ফেসবুকে শেয়ার'],
 ]" />
 @endif

@@ -16,8 +16,21 @@
 @media (max-width: 767px) {
     .fi-ta-table td, .fi-ta-table th { padding-inline: .5rem !important; }
     .fi-ta-table .fi-ta-cell > *, .fi-ta-table .fi-ta-text { padding-inline: 0 !important; }
-    .fi-ta-table .fi-ta-text-item, .fi-ta-table .fi-ta-text-description { white-space: normal !important; overflow-wrap: anywhere; }
+    /* break-word, not anywhere: a title may wrap between words but is never squeezed to one letter a line */
+    .fi-ta-table .fi-ta-text-item, .fi-ta-table .fi-ta-text-description { white-space: normal !important; overflow-wrap: break-word; }
+    /* an e-mail address or a server path has no place to break: those may break anywhere */
+    .fi-ta-table .fi-ta-text-description, .fi-ta-table .hp-anywhere, .fi-ta-table .hp-anywhere * { overflow-wrap: anywhere; }
+    .fi-ta-table .fi-badge { white-space: normal; text-align: start; }
     .fi-ta-table td[style*="min-width"] { min-width: 9rem !important; width: auto !important; max-width: none !important; }
-    .fi-ta-table .fi-ta-actions { flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
+    /* the row's buttons one under the other, without their small icons: the column stays narrow and on the screen */
+    .fi-ta-table .fi-ta-row td .fi-ta-actions { flex-direction: column; align-items: flex-end; justify-content: center; gap: .35rem; min-width: 0 !important; }
     .fi-ta-table .fi-ta-actions .fi-btn { padding-inline: .6rem; }
+    .fi-ta-table .fi-ta-actions .fi-link > svg { display: none; }
+    /* D515: a long button label (the English ones are longer) breaks into two lines instead of pushing the row wider */
+    .fi-ta-table .fi-ta-actions .fi-link, .fi-ta-table .fi-ta-actions .fi-btn { white-space: normal; text-align: end; max-width: 7.5rem; }
+    .fi-ta-table .fi-ta-header-cell-sort-btn { gap: .15rem; }
 }
+
+/* D515: on a list the trail read "লেখা › তালিকা" over a heading that already says "লেখা"; it is not drawn there.
+   Create and edit pages keep it: it is their way back to the list. */
+.fi-resource-list-records-page .fi-breadcrumbs { display: none; }

@@ -225,7 +225,7 @@ final class YouTubeChannel
     /** The words under the video: the reel's own text, then the address (counted in Analytics as from YouTube). */
     public static function description(SocialPost $s): string
     {
-        $text = trim((string) ($s->texts['instagram'] ?? $s->texts['facebook'] ?? ''));
+        $text = ShareTags::ensure(trim((string) ($s->texts['instagram'] ?? $s->texts['facebook'] ?? '')));   // D520
         $link = MarketingAnalyst::tag(Marketing::link($s), $s, 'youtube');
         $about = 'হাতপাখা — বাংলা অনলাইন সাহিত্য পত্রিকা (ISSN 2321-3035): '.Url::to('/');
 

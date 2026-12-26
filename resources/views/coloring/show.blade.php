@@ -16,10 +16,10 @@
         <div class="cl-show">
             <figure class="cl-sheet" data-cl-sheet>
                 @if ($p->isArt())
-                    <img src="{{ $p->png() }}" alt="{{ $p->alt() }}" width="850" height="1100" fetchpriority="high" decoding="async" @if ($clPin = $p->shareImage('pin')) data-pin-media="{{ $clPin }}" data-pin-description="{{ $p->title }}: free printable coloring page" @endif>
+                    <img src="{{ $p->png() }}" alt="{{ $p->alt() }}" width="850" height="1100" fetchpriority="high" decoding="async" @if ($clPin = $p->shareImage('pin')) data-pin-media="{{ $clPin }}" data-pin-description="{{ \App\Support\ShareTags::add($p->title.': free printable coloring page', 'coloring') }}" @endif>
                     <span class="cl-foot" aria-hidden="true">hatpakha.com</span>
                 @else
-                    <img src="{{ $p->webp(900) }}" data-cl-full="{{ $p->png() }}" alt="{{ $p->alt() }}" width="900" height="1165" fetchpriority="high" decoding="async" @if ($clPin = $p->shareImage('pin')) data-pin-media="{{ $clPin }}" data-pin-description="{{ $p->title }}: free printable coloring page" @endif>
+                    <img src="{{ $p->webp(900) }}" data-cl-full="{{ $p->png() }}" alt="{{ $p->alt() }}" width="900" height="1165" fetchpriority="high" decoding="async" @if ($clPin = $p->shareImage('pin')) data-pin-media="{{ $clPin }}" data-pin-description="{{ \App\Support\ShareTags::add($p->title.': free printable coloring page', 'coloring') }}" @endif>
                 @endif
             </figure>
             <div class="cl-actions">

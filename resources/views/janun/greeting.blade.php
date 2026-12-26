@@ -8,7 +8,7 @@
     $poet = $body['poet'] ?? null;
     $nonce = \Illuminate\Support\Facades\Vite::cspNonce();
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('greeting')">
     <article class="mx-auto max-w-[760px] px-5 py-8" data-greet="{{ $bn }}">
         @include('janun.partials.head', ['crumbs' => [['হাতপাখা', $U('/')], ['জেনে রাখুন', $U('/janun')], ['শুভেচ্ছা বার্তা', $U('/janun/greetings')], [$bn, '']],
             'kicker' => 'জেনে রাখুন · শুভেচ্ছা বার্তা', 'title' => $h1, 'trust' => 'বার্তাগুলি নতুন লেখা, বানান ও রীতি যাচাই করা', 'trustBy' => $U('/janun')])
@@ -126,7 +126,7 @@
             setTimeout(() => { b.textContent = 'কপি'; }, 2000);
         }));
         document.querySelectorAll('[data-card]').forEach(b => b.addEventListener('click', async () => { dlg.showModal(); await draw(b.dataset.card); }));
-        share.addEventListener('click', () => { if (file) navigator.share({ files: [file], title, text: said + '\n\n' + page }).catch(() => {}); });
+        share.addEventListener('click', () => { if (file) navigator.share({ files: [file], title, text: window.hpTag ? window.hpTag(said + '\n\n' + page) : said + '\n\n' + page }).catch(() => {}); });
         dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
         dlg.querySelector('[data-card-close]').addEventListener('click', () => dlg.close());
     })();

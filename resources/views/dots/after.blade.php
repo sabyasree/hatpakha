@@ -11,9 +11,9 @@
     <div class="tl-onward">
         <a href="{{ $C::url($next) }}" class="tl-next">Next: {{ $C::PAGES[$next]['title'] }} →</a>
         <x-tool.share label="Send it to a friend:" :copy="$tag('copy')" copy-label="Copy link" copied="✓ Copied" :links="[
-            ['WhatsApp', 'https://wa.me/?text='.rawurlencode($line.' '.$tag('whatsapp')), 'Send on WhatsApp'],
-            ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($tag('facebook')), 'Share on Facebook'],
-            ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode($line), 'Save to Pinterest'],
+            ['WhatsApp', \App\Support\ShareTags::whatsapp($line.' '.$tag('whatsapp'), 'printable'), 'Send on WhatsApp'],
+            ['Facebook', \App\Support\ShareTags::facebook($tag('facebook')), 'Share on Facebook'],
+            ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode(\App\Support\ShareTags::add($line, 'printable')), 'Save to Pinterest'],
         ]" />
     </div>
 </div>

@@ -9,7 +9,7 @@
         'akash' => ['আকাশ', '#DDF1FA', '#12304A'], 'golapi' => ['গোলাপি', '#F08D90', '#13212C'], 'peach' => ['পিচ', '#EFC08D', '#13212C'],
     ];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="photo">
         <x-side-ad :wide="true" />

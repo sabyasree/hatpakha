@@ -570,6 +570,11 @@ class ColoringPagesTest extends TestCase
         $this->assertStringContainsString('"ImageObject"', $html);
         $this->assertStringContainsString('"contentUrl":"'.$p->png().'"', $html);
         $this->assertStringContainsString('"encodingFormat":"image/svg+xml"', $html);
+        // D514: Search Console's two image fields point at the page that says how the pictures may be used
+        $terms = json_encode(\App\Support\Url::to(\App\Support\KidsDoor::TERMS), JSON_UNESCAPED_SLASHES);
+        $this->assertStringContainsString('"license":'.$terms, $html);
+        $this->assertStringContainsString('"acquireLicensePage":'.$terms, $html);
+        $this->get(\App\Support\KidsDoor::TERMS.'/')->assertOk();
         $this->assertStringContainsString('alt="Elephant coloring page: a friendly elephant standing in grass', $html);
         $this->assertStringContainsString('<img src="'.$p->png().'" alt="Elephant coloring page', $html);
         $this->assertMatchesRegularExpression('/elephant-coloring-page\.svg\?v=[0-9a-f]{10}" alt="[^"]+" width="850" height="1100" fetchpriority="high"/', $html);

@@ -2,6 +2,7 @@
    সাপ্তাহিক লড়াই (a friend's link). One try a question; the right answer and a short note are shown after each.
    Progress stays in this browser (localStorage), so a reload or a second visit carries on where it stopped. */
 (function () {
+    const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags)
     const root = document.querySelector('[data-choice]');
     if (!root) return;
     const data = JSON.parse(root.querySelector('[data-c-data]').textContent);
@@ -102,7 +103,7 @@
             if (q.l) { const a = document.createElement('a'); a.className = 'ms-6 inline-flex min-h-11 items-center font-bold text-sky-night underline'; a.href = q.l.u; a.textContent = 'পড়ুন: ' + q.l.t; li.append(a); }
             ul.appendChild(li);
         });
-        const wa = $('wa'); if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText());
+        const wa = $('wa'); if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(tg(shareText()));
         if (data.mode === 'lorai') { lorai(); return; }
         if (window.hpReport && data.report) window.hpReport(root.querySelector('[data-report]'), data.game, data.items.map((q) => ({ word: answer(q), clue: q.p })));
         const url = root.dataset.scoreUrl;
@@ -131,7 +132,7 @@
     };
     const share = $('share');
     if (share) share.addEventListener('click', async () => {
-        const t = shareText();
+        const t = tg(shareText());
         if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* closed */ } return; }
         try { await navigator.clipboard.writeText(t); $('share-msg').textContent = 'কপি হয়েছে। যেখানে খুশি পেস্ট করুন।'; } catch (e) { location.href = $('wa').href; }
     });
