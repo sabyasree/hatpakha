@@ -34,7 +34,7 @@ class WriterInviteResource extends Resource
     protected static ?string $pluralModelLabel = 'লেখকদের আমন্ত্রণ';
 
     protected static ?string $slug = 'writer-invites';
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'লেখক';   // D512
 
     protected static ?int $navigationSort = 2;
 

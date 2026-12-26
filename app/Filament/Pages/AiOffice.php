@@ -22,7 +22,7 @@ class AiOffice extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
     protected static ?string $navigationLabel = 'এআই দলের অফিস';
 

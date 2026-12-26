@@ -24,13 +24,13 @@ class AiSettings extends Page
     protected string $view = 'filament.pages.ai-settings';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
-    protected static ?string $navigationLabel = 'এআই সহকারী';
+    protected static ?string $navigationLabel = 'এআই সেটিং ও খরচ';
 
-    protected static ?string $title = 'এআই সহকারী';
+    protected static ?string $title = 'এআই সেটিং ও খরচ';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public ?array $data = [];
 

@@ -62,7 +62,7 @@ final class PieceReviews
                     ->options(self::reviewerOptions())
                     ->disableOptionWhen(fn (string $value) => PieceReview::where('post_id', $record->id)->where('reviewer_id', $value)->where('status', '!=', 'withdrawn')->exists())
                     ->helperText(empty(self::reviewerOptions())
-                        ? __('এখনও কোনো যাচাইকারী নেই। প্রশাসন → ব্যবহারকারী থেকে কারও অ্যাকাউন্টে "যাচাইকারী" চালু করুন।')
+                        ? __('এখনও কোনো যাচাইকারী নেই। সেটিং ও এআই → ব্যবহারকারী থেকে কারও অ্যাকাউন্টে "যাচাইকারী" চালু করুন।')
                         : __('যাঁদের আগেই দেওয়া হয়েছে তাঁদের নাম ধূসর।')),
                 \Filament\Forms\Components\Textarea::make('note')->label(__('যাচাইকারীকে অনুরোধ (ঐচ্ছিক)'))->rows(3)->maxLength(1000)
                     ->placeholder(__('যেমন: শেষটা কেমন লাগল, বিশেষ করে জানাবেন।')),

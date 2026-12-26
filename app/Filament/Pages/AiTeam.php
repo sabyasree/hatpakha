@@ -20,7 +20,7 @@ class AiTeam extends Page
     protected string $view = 'filament.pages.ai-team';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
     protected static ?string $navigationLabel = 'এআই দল';
 
@@ -290,6 +290,9 @@ class AiTeam extends Page
 
     public function findTrends(): void
     {
+        if (\App\Filament\Support\AiOff::stops('scout', 'trends')) {   // D512
+            return;
+        }
         \App\Ai\TeamJobs::queue('scout', 'trends');
         Notification::make()->title(__('ট্রেন্ড-সন্ধানী খুঁজতে শুরু করছে; কয়েক মিনিট পরে দেখুন।'))->success()->send();
     }

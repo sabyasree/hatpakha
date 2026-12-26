@@ -22,13 +22,13 @@ class AiBlindTest extends Page
     protected string $view = 'filament.pages.ai-blind-test';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
-    protected static ?string $navigationLabel = 'এআই পরীক্ষা';
+    protected static ?string $navigationLabel = 'দুই এআই-এর তুলনা';
 
-    protected static ?string $title = 'এআই পরীক্ষা';
+    protected static ?string $title = 'দুই এআই-এর তুলনা';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     /** The piece on screen. */
     public ?int $postId = null;

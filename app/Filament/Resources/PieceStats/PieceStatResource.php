@@ -35,9 +35,9 @@ class PieceStatResource extends Resource
     protected static ?string $pluralModelLabel = 'লেখার হিসাব';
 
     protected static ?string $slug = 'piece-stats';
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     public static function canAccess(): bool
     {

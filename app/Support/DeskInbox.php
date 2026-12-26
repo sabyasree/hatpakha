@@ -180,6 +180,9 @@ final class DeskInbox
     {
         foreach (Serial::where('status', 'proposed')->with('user')->latest()->limit(20)->get() as $s) {
             $first = $s->episodes()->whereIn('status', ['pending', 'draft'])->orderBy('episode_no')->first();
+            if (! $first && ! \App\Filament\Resources\Serials\SerialResource::canAccess()) {
+                continue;   // D512: no line whose button ends in a refused page (ধারাবাহিক is the owner's)
+            }
             $writer = $s->user_id ? (string) $s->user?->name : __('এআই দল');
             $plan = $s->planned_count ? ' · '.Bn::num((string) $s->planned_count).__(' পর্বের পরিকল্পনা') : '';
             $add(['key' => 's'.$s->id, 'group' => $s->created_at?->lte(now()->subDays(3)) ? 'today' : 'week', 'tag' => 'serial',
@@ -301,7 +304,7 @@ final class DeskInbox
                 'sub' => __('কী হয়েছে দেখে নিন; বেশিরভাগ নিজে থেকেই সেরে যায়'), 'url' => \App\Filament\Resources\SiteErrors\SiteErrorResource::getUrl('index'), 'button' => __('দেখুন')]);
         }
         if (rescue(fn () => cache()->remember('desk.health.badge', 600, fn () => \App\Ai\Report::build()['overall'] === \App\Ai\Report::URGENT ? '!' : null), null, false)) {
-            $add(['key' => 'health', 'group' => 'today', 'tag' => 'site', 'title' => __('সাইটের স্বাস্থ্যে জরুরি কিছু আছে'), 'who' => '', 'sub' => '',
+            $add(['key' => 'health', 'group' => 'today', 'tag' => 'site', 'title' => __('সাপ্তাহিক রিপোর্টে জরুরি কিছু আছে'), 'who' => '', 'sub' => '',
                 'url' => \App\Filament\Pages\HealthReport::getUrl(), 'button' => __('দেখুন')]);
         }
     }
@@ -384,7 +387,7 @@ final class DeskInbox
     }
 
     public const TASK_LABELS = ['followup' => 'লেখককে মনে করানো', 'welcome' => 'প্রথম লেখার শুভেচ্ছা', 'pick' => 'সম্পাদকের পছন্দ ও এই দিনে', 'newsletter' => 'সাপ্তাহিক চিঠি',
-        'report' => 'মাসের হিসাব', 'health' => 'সাইটের স্বাস্থ্য', 'alert' => 'প্রধান সম্পাদকের সতর্কতা', 'quality' => 'এআই সম্পাদকের কাজের মান', 'plagiarism' => 'মৌলিকতা নিয়ে সন্দেহ',
+        'report' => 'মাসের হিসাব', 'health' => 'সাপ্তাহিক রিপোর্ট', 'alert' => 'প্রধান সম্পাদকের সতর্কতা', 'quality' => 'এআই সম্পাদকের কাজের মান', 'plagiarism' => 'মৌলিকতা নিয়ে সন্দেহ',
         'insights' => 'পাঠকের হিসাব', 'seo_refresh' => 'এসইও ঘষামাজা', 'search_report' => 'গুগলে খোঁজ', 'collection' => 'সংগ্রাহকের প্রস্তাব', 'collection_add' => 'সংকলনে নতুন লেখা', 'kids_alphabet' => 'ছোটদের বর্ণমালা',
         'serial' => 'নতুন ধারাবাহিক', 'serial_episode' => 'ধারাবাহিকের পর্ব', 'tags' => 'ট্যাগ গোছানো', 'certificates' => 'শংসাপত্র', 'certificate_request' => 'লেখকের শংসাপত্রের অনুরোধ',
         'team_review' => 'এআই দলের মাসিক পর্যালোচনা', 'strategy' => 'কৌশলবিদের পরিকল্পনা', 'honour' => 'মাসের লেখক', 'audio' => 'লেখকের পাঠ (অডিও)', 'rewrite' => 'মতামত মেনে নতুন সংস্করণ'];

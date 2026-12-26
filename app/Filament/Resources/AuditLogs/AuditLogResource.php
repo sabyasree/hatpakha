@@ -24,9 +24,9 @@ class AuditLogResource extends Resource
     protected static ?string $modelLabel = 'কাজের খাতা';
 
     protected static ?string $pluralModelLabel = 'কাজের খাতা';
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     /** Plain-language names for the logged actions. */
     public const ACTIONS = [

@@ -29,7 +29,7 @@ class HandoverPage extends Page
     protected static ?string $title = 'নিজে থেকে চলা কাজ';
 
     protected static ?string $slug = 'handover';
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
     protected static ?int $navigationSort = 1;
 

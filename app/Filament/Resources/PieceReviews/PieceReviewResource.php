@@ -34,9 +34,9 @@ class PieceReviewResource extends Resource
     protected static ?string $pluralModelLabel = 'যাচাইকারীর মতামত';
 
     protected static ?string $slug = 'piece-reviews';
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 6;
 
     public static function canAccess(): bool
     {
@@ -78,7 +78,7 @@ class PieceReviewResource extends Resource
             ->defaultSort(fn ($query) => $query->orderByRaw("case status when 'done' then 0 when 'assigned' then 1 else 2 end")
                 ->orderByRaw('desk_read_at is not null')->orderByDesc('submitted_at')->orderByDesc('created_at'))
             ->emptyStateHeading(__('এখনও কাউকে যাচাইয়ে দেওয়া হয়নি'))
-            ->emptyStateDescription(__('প্রথমে প্রশাসন → ব্যবহারকারী থেকে কারও অ্যাকাউন্টে "যাচাইকারী" চালু করুন, তারপর লেখার পাশে "যাচাইয়ে পাঠান" টিপুন।'))
+            ->emptyStateDescription(__('প্রথমে সেটিং ও এআই → ব্যবহারকারী থেকে কারও অ্যাকাউন্টে "যাচাইকারী" চালু করুন, তারপর লেখার পাশে "যাচাইয়ে পাঠান" টিপুন।'))
             ->columns([
                 TextColumn::make('post.title')->label(__('লেখা'))->wrap()->weight('bold')
                     ->description(fn (PieceReview $record) => $record->desk_read_at || $record->status !== 'done' ? null : __('● নতুন মতামত'))

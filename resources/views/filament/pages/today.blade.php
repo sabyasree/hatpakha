@@ -171,7 +171,7 @@
                         <div class="hp-muted">{{ __('শেষ কাজ:') }} {{ Bn::num((string) $t['heartbeat']->locale(app()->getLocale())->diffForHumans()) }} {{ __('· প্রতি ১০ মিনিটে নতুন কাজ দেখে') }}</div>
                     @elseif ($t['isAdmin'])
                         <div style="margin-top:.4rem;padding:.6rem .8rem;border-radius:.6rem;border:1px solid #E39A6A">
-                            <strong>{{ __('এআই সম্পাদকের ঘড়ি চলছে না।') }}</strong> {{ __('নিয়মিত কাজের জন্য hPanel-এ একটি Cron লাইন যোগ করতে হবে (docs/DEPLOYMENT.md)। ততক্ষণ নতুন জমা এলে তখনই কাজ করে।') }}
+                            <strong>{{ __('এআই সম্পাদকের ঘড়ি চলছে না।') }}</strong> {{ __('সার্ভারে নিয়মিত কাজের ঘড়ি এখনও চালু করা হয়নি; ততক্ষণ নতুন জমা এলে তখনই কাজ হয়। Claude-কে বলুন: hPanel-এ Cron লাইন (docs/DEPLOYMENT.md)।') }}
                         </div>
                     @endif
                     @if ($t['isAdmin'])

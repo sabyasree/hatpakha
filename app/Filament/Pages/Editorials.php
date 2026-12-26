@@ -32,9 +32,9 @@ class Editorials extends Page
     protected static ?string $title = 'সম্পাদকীয়';
 
     protected static ?string $slug = 'editorials';
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D512
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     public static function canAccess(): bool
     {
@@ -122,7 +122,7 @@ class Editorials extends Page
             return;
         }
         if ($why = \App\Ai\Claude::blocked()) {
-            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body($why)->warning()->send();
+            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
             return;
         }

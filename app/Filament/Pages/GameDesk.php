@@ -25,7 +25,7 @@ class GameDesk extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPuzzlePiece;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
     protected static ?string $navigationLabel = 'খেলা: কুইজ ও দল';
 
@@ -33,7 +33,7 @@ class GameDesk extends Page
 
     protected static ?string $slug = 'game-desk';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 7;
 
     /** week => list of questions being edited */
     public array $edit = [];

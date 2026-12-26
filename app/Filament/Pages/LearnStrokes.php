@@ -25,7 +25,7 @@ class LearnStrokes extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPencil;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
     protected static ?string $navigationLabel = 'বাংলা শিখি: লেখার ক্রম';
 
@@ -33,7 +33,7 @@ class LearnStrokes extends Page
 
     protected static ?string $slug = 'learn-strokes';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 5;
 
     public string $only = 'all';   // all | draft | approved
 

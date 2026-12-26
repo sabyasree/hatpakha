@@ -30,7 +30,7 @@ class EditorNotes extends Page
 
     protected static ?string $slug = 'editor-notes';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';
+    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D512
 
     protected static ?int $navigationSort = 8;
 

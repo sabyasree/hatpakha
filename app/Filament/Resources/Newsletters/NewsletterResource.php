@@ -34,7 +34,9 @@ class NewsletterResource extends Resource
     protected static ?string $modelLabel = 'চিঠি';
 
     protected static ?string $pluralModelLabel = 'চিঠি';
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D279
+
+    protected static ?string $navigationLabel = 'পাঠকের চিঠি';
+    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D512
 
     protected static ?int $navigationSort = 1;
 
@@ -152,7 +154,7 @@ class NewsletterResource extends Resource
                     ->disableOptionWhen(fn (string $value) => ! in_array($value, \App\Support\BulkMail::available(), true))
                     ->descriptions(fn () => collect(\App\Support\BulkMail::PROVIDERS)->mapWithKeys(fn ($v, $p) => [$p => in_array($p, \App\Support\BulkMail::available(), true)
                         ? $describe($p)
-                        : __('সেট করা নেই: ENV_FILE-এ').' '.($p === 'brevo' ? 'MAIL_BREVO_HOST' : 'MAIL_BULK_HOST').' '.__('লাইনটি যোগ করে আবার deploy করুন')])->all()),
+                        : __('এই পথটি এখনও চালু করা হয়নি। Claude-কে বলুন: ENV_FILE-এ').' '.($p === 'brevo' ? 'MAIL_BREVO_HOST' : 'MAIL_BULK_HOST').' '.__('লাইনটি যোগ করে আবার deploy করুন')])->all()),
                 // D164: where Brevo reports hard bounces and complaints. Admins only; the address holds a secret.
                 \Filament\Forms\Components\Placeholder::make('brevo_webhook')->label(__('Brevo-র ফেরত চিঠির খবর'))
                     ->visible(fn () => in_array('brevo', \App\Support\BulkMail::available(), true))

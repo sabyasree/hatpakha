@@ -19,6 +19,12 @@ class EditPost extends EditRecord
         return $this->record->title;
     }
 
+    /** D512: the piece form is four screens long; its save bar stays in view at the bottom of the window. */
+    public function areFormActionsSticky(): bool
+    {
+        return true;
+    }
+
     /** D478: a piece selected earlier and sent again by its writer says so under its title. */
     public function getSubheading(): string|\Illuminate\Contracts\Support\Htmlable|null
     {

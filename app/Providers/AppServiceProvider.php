@@ -24,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
         \Filament\Support\Facades\FilamentTimezone::set('Asia/Kolkata');
         // D250 (owner: "in desk the header is not sticky; difficult for a long writing"): every desk editor keeps its toolbar in view.
         \Filament\Forms\Components\RichEditor::configureUsing(fn (\Filament\Forms\Components\RichEditor $editor) => $editor->stickyToolbar());
+        // D512: the upload box says "drag a file here or choose" in the desk's language (it was English in the Bengali desk).
+        \Filament\Forms\Components\FileUpload::configureUsing(fn (\Filament\Forms\Components\FileUpload $upload) => $upload
+            ->placeholder(fn () => e(__('ফাইল টেনে এখানে আনুন, বা')).' <span class="filepond--label-action">'.e(__('বেছে নিন')).'</span>'));
         // D264: a call to an outside service does not hold a database connection while it waits.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Http\Client\Events\RequestSending::class, fn () => \App\Support\DbRelease::now());
         // Staging never e-mails readers or writers, whatever its ENV_FILE says (App\Support\MailGuard).

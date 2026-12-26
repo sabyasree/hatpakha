@@ -15,6 +15,8 @@ use Illuminate\Support\Str;
  */
 class YouTubeConnect extends Page
 {
+    use \App\Filament\Concerns\TranslatedPageLabels;   // D512: the title follows the desk's language
+
     protected string $view = 'filament.pages.youtube-connect';
 
     protected static ?string $slug = 'youtube-connect';

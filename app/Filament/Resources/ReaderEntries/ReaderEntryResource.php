@@ -30,9 +30,9 @@ class ReaderEntryResource extends Resource
     protected static ?string $pluralModelLabel = 'পাঠকের কলম';
 
     protected static ?string $slug = 'reader-entries';
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D512
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     public static function canAccess(): bool
     {

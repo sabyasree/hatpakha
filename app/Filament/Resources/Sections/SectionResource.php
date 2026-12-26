@@ -26,9 +26,9 @@ class SectionResource extends Resource
     protected static ?string $modelLabel = 'বিভাগ';
 
     protected static ?string $pluralModelLabel = 'বিভাগ';
-    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'সেটিং ও এআই';   // D512
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 8;
 
     public static function form(Schema $schema): Schema
     {

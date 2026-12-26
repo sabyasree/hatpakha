@@ -34,9 +34,9 @@ class Marketing extends Page
     protected static ?string $navigationLabel = 'মার্কেটিং';
 
     protected static ?string $title = 'মার্কেটিং';
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D512
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     public string $filter = 'ready';
 

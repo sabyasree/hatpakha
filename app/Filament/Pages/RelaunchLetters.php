@@ -23,7 +23,7 @@ class RelaunchLetters extends Page
     protected string $view = 'filament.pages.relaunch-letters';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelopeOpen;
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'লেখক';   // D512
 
     protected static ?string $navigationLabel = 'পুরনো লেখকদের চিঠি';
 
@@ -88,6 +88,9 @@ class RelaunchLetters extends Page
 
     public function screenNow(): void
     {
+        if (\App\Filament\Support\AiOff::stops('editor', 'screen')) {   // D512
+            return;
+        }
         \App\Ai\TeamJobs::queue('editor', 'screen');
         Notification::make()->title(__('এআই দল কাজটি নিয়েছে'))->body(__('কয়েক মিনিটে এখানে দেখা যাবে।'))->success()->send();
     }

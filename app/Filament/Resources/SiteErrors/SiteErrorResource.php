@@ -30,9 +30,9 @@ class SiteErrorResource extends Resource
     protected static ?string $pluralModelLabel = 'সাইটের ত্রুটি';
 
     protected static ?string $slug = 'site-errors';
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {

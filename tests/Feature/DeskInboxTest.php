@@ -73,11 +73,11 @@ class DeskInboxTest extends TestCase
             ->assertSee('ধারাবাহিক ‘কুয়াশার শহর’ · পর্ব ৩')->assertSee('এটির প্রকাশের দিন');
     }
 
-    public function test_the_menu_is_in_five_groups_with_daily_work_first(): void
+    public function test_the_menu_puts_daily_work_first(): void
     {
         $this->assertSame('আপনার সিদ্ধান্ত', \App\Filament\Resources\Serials\SerialResource::getNavigationGroup());
         $this->assertSame('আপনার সিদ্ধান্ত', \App\Filament\Pages\AiImages::getNavigationGroup(), 'Pictures to approve were hidden under প্রশাসন');
-        $this->assertSame('হিসাব ও খাতা', \App\Filament\Resources\SiteErrors\SiteErrorResource::getNavigationGroup());
+        $this->assertSame('রিপোর্ট ও খাতা', \App\Filament\Resources\SiteErrors\SiteErrorResource::getNavigationGroup());   // D512
         $this->assertSame('gray', \App\Filament\Resources\SiteErrors\SiteErrorResource::getNavigationBadgeColor(), 'Information is grey, not red');
     }
 

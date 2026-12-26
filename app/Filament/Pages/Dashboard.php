@@ -104,7 +104,7 @@ class Dashboard extends BaseDashboard
     {
         abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
         if ($why = Claude::blocked()) {
-            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body($why)->warning()->send();
+            Notification::make()->title(__('এআই এখন কাজ করতে পারছে না'))->body(\App\Filament\Support\AiOff::say($why))->warning()->send();
 
             return;
         }

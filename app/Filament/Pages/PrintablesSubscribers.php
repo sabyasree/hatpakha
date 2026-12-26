@@ -12,7 +12,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * D469: the parents-and-teachers list for free printables, apart from the magazine's list (চিঠির তালিকা). How many,
+ * D469: the parents-and-teachers list for free printables, apart from the magazine's list (গ্রাহক তালিকা). How many,
  * in which language, parents or teachers, where they came from; the newest fifty; the confirmed addresses as a CSV
  * file; "remove" (the row stays as unsubscribed, so the address is never mailed again); and what is printed and
  * downloaded most. Admins only (it shows e-mail addresses). Letters to this list are written and sent in চিঠি, on the
@@ -26,15 +26,15 @@ class PrintablesSubscribers extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPrinter;
 
-    protected static ?string $navigationLabel = 'ছাপার পাতার তালিকা';
+    protected static ?string $navigationLabel = 'ছাপার পাতার গ্রাহক';
 
-    protected static ?string $title = 'ছাপার পাতার তালিকা';
+    protected static ?string $title = 'ছাপার পাতার গ্রাহক';
 
     protected static ?string $slug = 'printables-list';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';
+    protected static string|\UnitEnum|null $navigationGroup = 'ছোটরা, শেখা ও খেলা';   // D512
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 3;
 
     public static function canAccess(): bool
     {

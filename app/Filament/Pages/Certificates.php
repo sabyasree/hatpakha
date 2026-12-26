@@ -30,13 +30,13 @@ class Certificates extends Page
     protected string $view = 'filament.pages.certificates';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'লেখক';   // D512
 
     protected static ?string $navigationLabel = 'শংসাপত্র';
 
     protected static ?string $title = 'শংসাপত্র';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 5;
 
     public static function canAccess(): bool
     {

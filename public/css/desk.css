@@ -1,0 +1,12 @@
+/* /desk only (D512). Logo palette only: navy #13212C, red #CB1B32, blue #2DAAE2. */
+
+/* Keyboard focus you can see: one 2px navy ring on whatever the Tab key lands on. */
+.fi-body :is(a, button, [role="button"], [role="tab"], [role="switch"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #13212C !important;
+    outline-offset: 2px !important;
+    border-radius: .375rem;
+}
+.dark .fi-body :is(a, button, [role="button"], [role="tab"], [role="switch"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: #2DAAE2 !important;
+}
+.fi-sidebar-item-btn:focus-visible { background: rgba(45, 170, 226, .18); }

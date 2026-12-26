@@ -37,9 +37,9 @@ class WriterQuestions extends Page implements HasTable
     protected static ?string $title = 'লেখকদের প্রশ্ন';
 
     protected static ?string $slug = 'writer-questions';
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     public static function canAccess(): bool
     {

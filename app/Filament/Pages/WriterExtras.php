@@ -24,7 +24,7 @@ class WriterExtras extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';
+    protected static string|\UnitEnum|null $navigationGroup = 'লেখক';   // D512
 
     protected static ?string $navigationLabel = 'লেখকের বই ও অন্যত্র লেখা';
 
@@ -32,7 +32,7 @@ class WriterExtras extends Page
 
     protected static ?string $slug = 'writer-extras';
 
-    protected static ?int $navigationSort = 11;
+    protected static ?int $navigationSort = 6;
 
     public string $only = 'pending';   // pending | approved | rejected
 

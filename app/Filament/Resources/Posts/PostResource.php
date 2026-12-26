@@ -36,7 +36,7 @@ class PostResource extends Resource
     protected static ?string $modelLabel = 'লেখা';
 
     protected static ?string $pluralModelLabel = 'লেখা';
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
 
     protected static ?int $navigationSort = 1;
 

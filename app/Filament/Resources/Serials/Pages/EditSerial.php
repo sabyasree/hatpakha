@@ -66,6 +66,9 @@ class EditSerial extends EditRecord
             Action::make('next')->label(__('পরের পর্ব লেখান'))->icon('heroicon-o-pencil-square')->color('gray')
                 ->visible(fn () => in_array($this->record->status, ['proposed', 'active'], true) && isset(\App\Ai\SerialWriter::WRITERS[$this->record->writer]) && ! $this->record->shelf_key && ! $this->record->user_id)   // D437: never a ready-written serial
                 ->action(function () {
+                    if (\App\Filament\Support\AiOff::stops($this->record->writer, 'next')) {   // D512
+                        return;
+                    }
                     \App\Ai\TeamJobs::queue($this->record->writer, 'next');
                     Notification::make()->title(__('এআই দল কাজটি নিয়েছে'))->body(__('কয়েক মিনিটে এখানে দেখা যাবে।'))->success()->send();
                 }),

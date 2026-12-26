@@ -75,7 +75,7 @@
             </div>
             @if (count($rows) > 100)<p class="gb-muted" style="margin-top:.5rem">{{ __('প্রথম ১০০ জন দেখানো হলো।') }}</p>@endif
         @endif
-        <p class="gb-muted" style="margin-top:.8rem">{{ __('মাসের হিসাব: সেরা ২০ দিন। বছরের হিসাব: সেরা ১০ মাস। কাউকে তালিকা থেকে বাদ দিতে: প্রশাসন → ব্যবহারকারী → “খেলার তালিকা থেকে বাদ”।') }}</p>
+        <p class="gb-muted" style="margin-top:.8rem">{{ __('মাসের হিসাব: সেরা ২০ দিন। বছরের হিসাব: সেরা ১০ মাস। কাউকে তালিকা থেকে বাদ দিতে: সেটিং ও এআই → ব্যবহারকারী → “খেলার তালিকা থেকে বাদ”।') }}</p>
     </x-filament::section>
 
     <x-filament::section collapsible>

@@ -21,14 +21,14 @@ class HealthReport extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
 
-    protected static ?string $navigationLabel = 'সাইটের স্বাস্থ্য';
+    protected static ?string $navigationLabel = 'সাপ্তাহিক রিপোর্ট';
 
-    protected static ?string $title = 'সাইটের স্বাস্থ্য';
+    protected static ?string $title = 'সাপ্তাহিক রিপোর্ট';
 
     protected static ?string $slug = 'health';
-    protected static string|\UnitEnum|null $navigationGroup = 'হিসাব ও খাতা';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'রিপোর্ট ও খাতা';   // D512
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     #[Url]
     public string $period = 'week';

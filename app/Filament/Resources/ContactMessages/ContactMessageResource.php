@@ -27,9 +27,11 @@ class ContactMessageResource extends Resource
     protected static ?string $modelLabel = 'বার্তা';
 
     protected static ?string $pluralModelLabel = 'বার্তা';
-    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D279
 
-    protected static ?int $navigationSort = 5;
+    protected static ?string $navigationLabel = 'পাঠকের বার্তা';
+    protected static string|\UnitEnum|null $navigationGroup = 'আপনার সিদ্ধান্ত';   // D512
+
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {

@@ -31,6 +31,9 @@ class ListCollections extends ListRecords
 
                         return;
                     }
+                    if (\App\Filament\Support\AiOff::stops('archivist', 'themed')) {   // D512
+                        return;
+                    }
                     \App\Ai\TeamJobs::queue('archivist', 'themed', $topic);
                     Notification::make()->title(__('সংগ্রাহক কাজ শুরু করেছে'))->body(__('কয়েক মিনিটে প্রস্তাব এখানে আসবে।'))->success()->send();
                 }),

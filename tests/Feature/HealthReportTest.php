@@ -35,7 +35,7 @@ class HealthReportTest extends TestCase
         $admin = User::factory()->create(['role' => Role::Admin]);
         $this->actingAs($admin);
         \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('desk'));
-        Livewire::test(Page::class)->assertSee('সাইটের স্বাস্থ্য')->assertSee('শীতের চিঠি')->assertSee('আপনার জন্য অপেক্ষায়')
+        Livewire::test(Page::class)->assertSee('সাপ্তাহিক রিপোর্ট')->assertSee('শীতের চিঠি')->assertSee('আপনার জন্য অপেক্ষায়')
             ->call('show', 'month', 0)->assertSet('period', 'month')->assertSee('এই মাস')
             ->call('show', 'week', 99)->assertSet('back', 24);
         $this->assertTrue(Page::canAccess());

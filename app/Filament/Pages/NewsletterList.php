@@ -34,12 +34,12 @@ class NewsletterList extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static ?string $navigationLabel = 'চিঠির তালিকা';
+    protected static ?string $navigationLabel = 'গ্রাহক তালিকা';
 
-    protected static ?string $title = 'চিঠির তালিকা';
-    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D279
+    protected static ?string $title = 'গ্রাহক তালিকা';
+    protected static string|\UnitEnum|null $navigationGroup = 'চিঠি ও প্রচার';   // D512
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 2;
 
     #[\Livewire\Attributes\Url]
     public string $source = 'accounts';

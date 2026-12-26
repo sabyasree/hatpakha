@@ -45,6 +45,9 @@ class ListSerials extends ListRecords
                     Textarea::make('idea')->label(__('গল্পের ভাবনা (না দিলেও চলবে)'))->rows(2)->maxLength(600),
                 ])
                 ->action(function (array $data) {
+                    if (\App\Filament\Support\AiOff::stops($data['writer'], 'start')) {   // D512
+                        return;
+                    }
                     \App\Ai\TeamJobs::queue($data['writer'], 'start', trim((string) ($data['idea'] ?? '')) ?: null);
                     Notification::make()->title(__('এআই দল কাজটি নিয়েছে'))->body(__('কয়েক মিনিটে এখানে দেখা যাবে।'))->success()->send();
                 }),

@@ -30,9 +30,9 @@ class Honours extends Page
     protected static ?string $navigationLabel = 'সম্মানিত লেখক';
 
     protected static ?string $title = 'সম্মানিত লেখক';
-    protected static string|\UnitEnum|null $navigationGroup = 'সংখ্যা ও প্রকাশ';   // D279
+    protected static string|\UnitEnum|null $navigationGroup = 'লেখক';   // D512
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
     {
@@ -132,6 +132,9 @@ class Honours extends Page
                 ->schema([Toggle::make('redo')->label(__('আগে পড়া লেখকদেরও আবার পড়ুক'))->helperText(__('খরচ বাড়বে।'))])
                 ->modalSubmitActionLabel(__('পড়া শুরু করুন'))
                 ->action(function (array $data) {
+                    if (\App\Filament\Support\AiOff::stops('editor', 'read_writers')) {   // D512
+                        return;
+                    }
                     \App\Ai\TeamJobs::queue('editor', 'read_writers', null, (bool) ($data['redo'] ?? false));
                     Notification::make()->title(__('পড়া শুরু হচ্ছে; কয়েক মিনিট পরে এই পাতা আবার খুলুন।'))->success()->send();
                 }),
