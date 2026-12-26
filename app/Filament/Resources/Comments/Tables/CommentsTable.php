@@ -76,10 +76,16 @@ class CommentsTable
             ->recordActions([
                 Action::make('approve')->label(__('প্রকাশ'))->icon('heroicon-o-check')->color('success')
                     ->visible(fn (Comment $record) => $record->status !== 'approved')
-                    ->action(fn (Comment $record) => self::setStatus($record, 'approved')),
+                    ->action(function (Comment $record, $livewire) {   // D512: says what it did; the menu's number follows
+                        self::setStatus($record, 'approved');
+                        \App\Filament\Support\Done::say($livewire, __('মন্তব্যটি প্রকাশিত হল'));
+                    }),
                 Action::make('spam')->label(__('স্প্যাম'))->icon('heroicon-o-no-symbol')->color('gray')
                     ->visible(fn (Comment $record) => $record->status !== 'spam')
-                    ->action(fn (Comment $record) => self::setStatus($record, 'spam')),
+                    ->action(function (Comment $record, $livewire) {
+                        self::setStatus($record, 'spam');
+                        \App\Filament\Support\Done::say($livewire, __('মন্তব্যটি স্প্যামে রাখা হল'), __('পাঠকেরা দেখবেন না। ভুল হলে "অবস্থা" ছাঁকনিতে স্প্যাম বেছে আবার প্রকাশ করা যায়।'));
+                    }),
                 self::replyAction()->visible(fn (Comment $record) => $record->status !== 'spam'),
                 Action::make('post')->label(__('লেখাটি'))->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn (Comment $record) => $record->post?->url())->openUrlInNewTab()
@@ -91,9 +97,15 @@ class CommentsTable
                 BulkActionGroup::make([
                     \App\Filament\Support\Deleting::bulk(\App\Models\Comment::class),
                     BulkAction::make('approve')->label(__('প্রকাশ করুন'))->icon('heroicon-o-check')
-                        ->action(fn (Collection $records) => $records->each(fn ($c) => self::setStatus($c, 'approved'))),
+                        ->action(function (Collection $records, $livewire) {
+                            $records->each(fn ($c) => self::setStatus($c, 'approved'));
+                            \App\Filament\Support\Done::say($livewire, \App\Support\Bn::num((string) $records->count()).__('টি মন্তব্য প্রকাশিত হল'));
+                        }),
                     BulkAction::make('spam')->label(__('স্প্যাম'))->icon('heroicon-o-no-symbol')
-                        ->action(fn (Collection $records) => $records->each(fn ($c) => self::setStatus($c, 'spam'))),
+                        ->action(function (Collection $records, $livewire) {
+                            $records->each(fn ($c) => self::setStatus($c, 'spam'));
+                            \App\Filament\Support\Done::say($livewire, \App\Support\Bn::num((string) $records->count()).__('টি মন্তব্য স্প্যামে রাখা হল'));
+                        }),
                 ]),
             ]);
     }

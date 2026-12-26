@@ -474,6 +474,7 @@ class Dashboard extends BaseDashboard
             $n++;
         }
         Notification::make()->title(\App\Support\Bn::num($n).__('টি মন্তব্য প্রকাশিত'))->success()->send();
+        \App\Filament\Support\Done::menu($this);   // D512: the menu's number follows at once
     }
 
     public function editUrl(Post $post): string
@@ -510,6 +511,7 @@ class Dashboard extends BaseDashboard
         if ($comment) {
             CommentsTable::setStatus($comment, $status);
             Notification::make()->title($message)->success()->send();
+            \App\Filament\Support\Done::menu($this);   // D512
         }
     }
 }

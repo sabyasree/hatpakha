@@ -97,15 +97,24 @@ class ReaderEntryResource extends Resource
             ->recordActions([
                 Action::make('pick')->label(__('বাছাইয়ে নিন'))->icon('heroicon-o-star')->color('success')
                     ->visible(fn (ReaderEntry $record) => $can($record) && $record->status !== 'picked')
-                    ->action(fn (ReaderEntry $record) => $record->update(['status' => 'picked'])),
+                    ->action(function (ReaderEntry $record, $livewire) {
+                        $record->update(['status' => 'picked']);
+                        \App\Filament\Support\Done::say($livewire, __('বাছাইয়ে নেওয়া হল'));
+                    }),
                 Action::make('unpick')->label(__('বাছাই থেকে সরান'))->icon('heroicon-o-minus-circle')->color('gray')
                     ->visible(fn (ReaderEntry $record) => $can($record) && $record->status === 'picked')
-                    ->action(fn (ReaderEntry $record) => $record->update(['status' => 'ok'])),
+                    ->action(function (ReaderEntry $record, $livewire) {
+                        $record->update(['status' => 'ok']);
+                        \App\Filament\Support\Done::say($livewire, __('বাছাই থেকে সরানো হল'));
+                    }),
                 Action::make('reject')->label(__('বাদ'))->icon('heroicon-o-x-mark')->color('danger')
                     ->visible(fn (ReaderEntry $record) => $record->status !== 'rejected')
                     ->requiresConfirmation(fn (ReaderEntry $record) => $record->prompt?->status === 'published')
                     ->modalDescription(__('লেখাটি পাতা থেকে সরে যাবে।'))
-                    ->action(fn (ReaderEntry $record) => $record->update(['status' => 'rejected'])),
+                    ->action(function (ReaderEntry $record, $livewire) {
+                        $record->update(['status' => 'rejected']);
+                        \App\Filament\Support\Done::say($livewire, __('লেখাটি বাদ দেওয়া হল'));
+                    }),
             ]);
     }
 

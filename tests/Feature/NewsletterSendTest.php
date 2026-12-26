@@ -98,7 +98,7 @@ class NewsletterSendTest extends TestCase
         $this->assertStringContainsString('লেখা পাঠান', $html);
 
         $n->update(['audience' => 'readers']);
-        Livewire::test(EditNewsletter::class, ['record' => $n->id])->assertOk()->callAction('send');
+        Livewire::test(EditNewsletter::class, ['record' => $n->id])->assertOk()->callAction('send', ['untested' => true]);   // D512: no test letter was sent, so the box is ticked
         $this->assertSame('queued', $n->fresh()->status);
         $this->assertSame(1, $n->fresh()->recipients);
     }

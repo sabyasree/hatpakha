@@ -82,7 +82,10 @@ class SiteErrorResource extends Resource
             ->recordActions([
                 Action::make('seen')->label(__('দেখেছি'))->icon('heroicon-o-check')->color('gray')
                     ->visible(fn (SiteError $record) => $record->seen_at === null)
-                    ->action(fn (SiteError $record) => $record->forceFill(['seen_at' => now()])->save()),
+                    ->action(function (SiteError $record, $livewire) {
+                        $record->forceFill(['seen_at' => now()])->save();
+                        \App\Filament\Support\Done::say($livewire, __('"দেখেছি" হিসেবে রাখা হল'));
+                    }),
             ]);
     }
 

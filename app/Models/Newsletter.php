@@ -49,6 +49,15 @@ class Newsletter extends Model
 
     public function editable(): bool { return $this->status === 'draft'; }
 
+    /** D512: a fingerprint of what the letter says and to whom; a test letter is "for this version" while it is the same. */
+    public function version(): string
+    {
+        $said = collect(['audience', 'subject', 'preheader', 'intro', 'items', 'closing', 'cta_label', 'cta_target', 'extras'])
+            ->mapWithKeys(fn (string $k) => [$k => $this->getAttribute($k)])->all();
+
+        return sha1((string) json_encode($said, JSON_UNESCAPED_UNICODE));
+    }
+
     /** A new draft with the same words, pieces and audience (owner, 2026-11-11). Nothing about sending is copied. */
     public function duplicate(?User $by): self
     {

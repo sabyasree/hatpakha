@@ -91,6 +91,7 @@ final class NewsletterSender
     public static function queue(Newsletter $n, User $owner): int
     {
         abort_unless($n->status === 'draft', 409);
+        abort_if(self::blocked($n) !== null, 422, 'postal address missing');   // D512: no letter to the printables list without the postal address
         $list = self::recipients($n->audience);
         foreach ($list->chunk(500) as $chunk) {
             NewsletterDelivery::insertOrIgnore($chunk->map(fn ($r) => ['newsletter_id' => $n->id, 'email' => $r['email'], 'kind' => $r['kind'], 'recipient_id' => $r['id']])->all());
@@ -196,7 +197,31 @@ final class NewsletterSender
         // Like a real letter (one-click unsubscribe header included), but the unsubscribe link is the sender's own,
         // so a spam checker sees the real thing and nobody else can be unsubscribed by it.
         Mail::mailer(BulkMail::mailer())->to($to ?: $by->email)->send(new NewsletterMail($n, self::unsubscribeUrl('writer', $by->id)));
-        AuditLog::record('newsletter.test', null, ['newsletter' => $n->id, 'to' => $to ?: $by->email]);
+        AuditLog::record('newsletter.test', null, ['newsletter' => $n->id, 'to' => $to ?: $by->email, 'version' => $n->version()]);
+    }
+
+    /**
+     * D512: the last test letter of this letter, for the Send confirmation: when, to whom, and whether the letter
+     * still says the same ("same" is false when it was changed after the test, or the test is from before D512).
+     *
+     * @return array{at: \Illuminate\Support\Carbon, to: string, same: bool}|null
+     */
+    public static function lastTest(Newsletter $n): ?array
+    {
+        $log = AuditLog::where('action', 'newsletter.test')->where('meta->newsletter', $n->id)->latest('id')->first();
+
+        return $log ? ['at' => $log->created_at, 'to' => (string) ($log->meta['to'] ?? ''), 'same' => ($log->meta['version'] ?? null) === $n->version()] : null;
+    }
+
+    /**
+     * D512: why this letter may not be sent at all, in the desk's language, or null. A letter to the printables list
+     * (parents and teachers, many in the USA) must carry the magazine's postal address (D469).
+     */
+    public static function blocked(Newsletter $n): ?string
+    {
+        return $n->printables() && blank(trim((string) config('mail.postal_address')))
+            ? __('ছাপার পাতার তালিকায় চিঠি পাঠানো বন্ধ আছে: পত্রিকার ডাক-ঠিকানা সার্ভারে দেওয়া নেই। আমেরিকার আইনে প্রচারের চিঠিতে ডাক-ঠিকানা লাগে। ঠিকানাটি Claude-কে দিন (ENV_FILE-এ MAIL_POSTAL_ADDRESS, ফাঁক থাকলে মানটি ডবল কোটের মধ্যে)।')
+            : null;
     }
 
     public static function unsubscribeUrl(string $kind, int $id): string

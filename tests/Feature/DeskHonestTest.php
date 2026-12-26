@@ -127,6 +127,30 @@ class DeskHonestTest extends TestCase
         $this->assertStringNotContainsString('আজকের কাজে ফিরুন', (string) $response->getContent());
     }
 
+    public function test_a_one_click_action_says_what_it_did_and_the_menu_number_follows(): void
+    {
+        $this->desk();
+        $post = $this->makePost(['slug' => 'montobbo', 'title' => 'মন্তব্যের লেখা']);
+        $c = \App\Models\Comment::create(['post_id' => $post->id, 'author_name' => 'পাঠক', 'body' => 'ভালো লাগল', 'status' => 'pending']);
+        $spam = \App\Models\Comment::create(['post_id' => $post->id, 'author_name' => 'অচেনা', 'body' => 'কিনুন কিনুন', 'status' => 'pending']);
+        $this->assertSame('২', \App\Filament\Resources\Comments\CommentResource::getNavigationBadge());
+        Livewire::test(\App\Filament\Resources\Comments\Pages\ListComments::class)
+            ->callTableAction('approve', $c)->assertNotified('মন্তব্যটি প্রকাশিত হল')->assertDispatched('refresh-sidebar')
+            ->callTableAction('spam', $spam)->assertNotified('মন্তব্যটি স্প্যামে রাখা হল');
+        $this->assertSame('approved', $c->fresh()->status);
+        $this->assertNull(\App\Filament\Resources\Comments\CommentResource::getNavigationBadge());
+
+        $m = \App\Models\ContactMessage::create(['kind' => 'contact', 'name' => 'রমা', 'email' => 'roma@example.test', 'topic' => 'general', 'body' => 'একটি প্রশ্ন', 'status' => 'new']);
+        Livewire::test(\App\Filament\Resources\ContactMessages\Pages\ListContactMessages::class)
+            ->callTableAction('closed', $m)->assertNotified('বার্তাটি "হয়ে গেছে" হিসেবে রাখা হল')->assertDispatched('refresh-sidebar');
+        $this->assertSame('closed', $m->fresh()->status);
+
+        \App\Models\SiteError::create(['hash' => str_repeat('a', 40), 'area' => 'site', 'what' => 'RuntimeException', 'message' => 'x', 'place' => 'app/X.php:1', 'count' => 1, 'last_at' => now(), 'first_at' => now()]);
+        Livewire::test(\App\Filament\Resources\SiteErrors\Pages\ListSiteErrors::class)
+            ->callAction('seenAll')->assertNotified('১টি ত্রুটি "দেখেছি" হিসেবে রাখা হল')->assertDispatched('refresh-sidebar');
+        $this->assertSame(0, \App\Models\SiteError::whereNull('seen_at')->count());
+    }
+
     public function test_the_upload_box_and_the_create_another_button_speak_the_desks_language(): void
     {
         $upload = \Filament\Forms\Components\FileUpload::make('file');

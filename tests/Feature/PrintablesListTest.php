@@ -322,7 +322,7 @@ class PrintablesListTest extends TestCase
         $this->assertStringContainsString('/newsletter/unsubscribe/p/'.$en->id, NewsletterSender::unsubscribeUrl('printable', $en->id));
 
         // the owner's click queues the list; one who leaves before it is sent gets nothing
-        config(['mail.default' => 'smtp', 'mail.off_live' => 'allow']);
+        config(['mail.default' => 'smtp', 'mail.off_live' => 'allow', 'mail.postal_address' => '12 Example Road, Test Town']);   // D512: no letter to this list without the postal address
         Mail::fake();
         $owner = User::factory()->create(['role' => Role::Admin, 'mail_opt_out' => true]);
         $n = Newsletter::create(['audience' => 'pl_all', 'subject' => 'New winter pages', 'intro' => 'Ten new pictures.', 'items' => [], 'closing' => 'See you soon.', 'status' => 'draft', 'source' => 'owner']);

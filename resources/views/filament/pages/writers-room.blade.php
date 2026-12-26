@@ -21,7 +21,7 @@
             <div class="hp-a-post" wire:key="j-{{ $key }}">
                 <p><strong>{{ __($name) }}</strong> <span class="hp-a-badge">{{ $on ? __('চালু') : __('বন্ধ') }}</span></p>
                 <p class="hp-a-quiet">{{ __($what) }}</p>
-                <div class="hp-a-tools"><button type="button" class="hp-a-btn" wire:click="toggleJob('{{ $key }}')">{{ $on ? __('বন্ধ করুন') : __('চালু করুন') }}</button></div>
+                <div class="hp-a-tools"><button type="button" class="hp-a-btn" wire:click="toggleJob('{{ $key }}')" wire:confirm="{{ $on ? __('এই কাজটি নিজে থেকে হওয়া বন্ধ করবেন?') : __('এই কাজটি নিজে থেকে হতে দেবেন?') }}">{{ $on ? __('বন্ধ করুন') : __('চালু করুন') }}</button></div>
             </div>
         @endforeach
         <div class="hp-a-post">
@@ -29,7 +29,7 @@
             <p class="hp-a-quiet">{{ __('কোনো লেখক পাঠকদের প্রশ্নের উত্তর দিতে রাজি হলে তাঁর নাম আর দু-এক লাইন লিখুন। কথাটি আড্ডার সবার উপরে এক সপ্তাহ থাকবে। লেখকের সম্মতি আগে নিয়ে নিন।') }}</p>
             <input type="text" wire:model="hourWriter" maxlength="80" placeholder="{{ __('লেখকের নাম') }}" style="margin-top:.5rem;width:100%;border:1px solid rgba(127,127,127,.5);border-radius:.6rem;padding:.5rem .7rem;color:#13212C;background:#fff">
             <textarea wire:model="hourWords" rows="2" maxlength="400" placeholder="{{ __('পাঠকদের জন্য দু-এক লাইন: কবে উত্তর দেবেন, কী নিয়ে প্রশ্ন করা যায়') }}" style="margin-top:.5rem;width:100%;border:1px solid rgba(127,127,127,.5);border-radius:.6rem;padding:.5rem .7rem;color:#13212C;background:#fff"></textarea>
-            <div class="hp-a-tools"><button type="button" class="hp-a-btn hp-a-red" wire:click="openHour">{{ __('আড্ডায় খুলুন') }}</button></div>
+            <div class="hp-a-tools"><button type="button" class="hp-a-btn hp-a-red" wire:click="openHour" wire:confirm="{{ __('কথাটি লেখকের নাম সহ সবার জন্য খোলা আড্ডার একদম উপরে এক সপ্তাহ থাকবে। খুলবেন?') }}">{{ __('আড্ডায় খুলুন') }}</button></div>
         </div>
     </div>
 
@@ -39,7 +39,7 @@
             <a href="{{ \App\Support\Url::to('/adda/lekhok') }}" target="_blank" style="text-decoration:underline;font-weight:700">{{ __('আড্ডা খুলুন') }}</a></p>
         <div class="hp-a-tools">
             <span class="hp-a-badge">{{ $auto ? __('চালু: পরিষ্কার ভালো লেখা নিজে থেকে ওঠে') : __('বন্ধ: প্রতিটি লেখা আপনি দেখে ছাড়েন') }}</span>
-            <button type="button" class="hp-a-btn" wire:click="toggleAuto">{{ $auto ? __('বন্ধ করুন (সব লেখা আমি দেখব)') : __('চালু করুন (ভালো লেখা নিজে উঠুক)') }}</button>
+            <button type="button" class="hp-a-btn" wire:click="toggleAuto" wire:confirm="{{ $auto ? __('এখন থেকে প্রতিটি লেখা আপনি দেখে তুলবেন। বন্ধ করবেন?') : __('পরিষ্কার ভালো লেখা আপনাকে না দেখিয়েই আড্ডায় উঠবে। চালু করবেন?') }}">{{ $auto ? __('বন্ধ করুন (সব লেখা আমি দেখব)') : __('চালু করুন (ভালো লেখা নিজে উঠুক)') }}</button>
         </div>
     </div>
 

@@ -62,9 +62,16 @@ class ContactMessageResource extends Resource
     {
         $mark = fn (string $name, string $label, string $icon, string $status, string $color = 'gray') => Action::make($name)->label(__($label))->icon($icon)->color($color)
             ->visible(fn (ContactMessage $record) => $record->status !== $status)
-            ->action(function (ContactMessage $record) use ($status) {
+            ->action(function (ContactMessage $record, $livewire) use ($status) {
                 $record->forceFill(['status' => $status, 'handled_by' => auth()->id(), 'handled_at' => now()])->save();
                 AuditLog::record('contact.'.$status, $record);
+                // D512: says what it did; the menu's number follows
+                \App\Filament\Support\Done::say($livewire, match ($status) {
+                    'replied' => __('বার্তাটি "উত্তর দেওয়া" হিসেবে রাখা হল'),
+                    'closed' => __('বার্তাটি "হয়ে গেছে" হিসেবে রাখা হল'),
+                    default => __('বার্তাটি স্প্যামে রাখা হল'),
+                },
+                    __('উপরের "অবস্থা" ছাঁকনি বদলে এটি আবার দেখা যায়।'));
             });
 
         return $table

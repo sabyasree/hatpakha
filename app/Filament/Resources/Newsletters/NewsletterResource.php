@@ -63,8 +63,15 @@ class NewsletterResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Radio::make('audience')->label(__('কাকে পাঠাবেন'))->required()->default('readers')->inline()
+            // D512: the two lists stand apart. The magazine's readers and writers first; the printables list (parents and
+            // teachers, mostly reading English) under a line of its own, so one is never taken for the other.
+            Radio::make('audience')->label(__('কাকে পাঠাবেন'))->required()->default('readers')
                 ->options(fn () => collect(Newsletter::AUDIENCES)->mapWithKeys(fn ($l, $k) => [$k => __($l).' ('.\App\Support\Bn::num((string) NewsletterSender::count($k)).')'])->all())
+                ->descriptions(fn () => [
+                    'readers' => __('পত্রিকার তালিকা'), 'writers' => __('পত্রিকার তালিকা'), 'both' => __('পত্রিকার তালিকা'),
+                    'pl_all' => __('আলাদা তালিকা: অভিভাবক ও শিক্ষক, পত্রিকার পাঠক নন'), 'pl_en' => __('আলাদা তালিকা: অভিভাবক ও শিক্ষক, পত্রিকার পাঠক নন'), 'pl_bn' => __('আলাদা তালিকা: অভিভাবক ও শিক্ষক, পত্রিকার পাঠক নন'),
+                ])
+                ->columns(3)
                 ->helperText(__('পাঠক = যাঁরা চিঠি চেয়ে ই-মেল নিশ্চিত করেছেন, আর ই-মেল যাচাই করা সব অ্যাকাউন্ট (যাঁরা বন্ধ করেননি)। লেখক = যাচাই করা লেখক-অ্যাকাউন্ট। একজন দু\'বার পাবেন না।'))
                 ->columnSpanFull(),
             TextInput::make('subject')->label(__('বিষয় (ই-মেলের শিরোনাম)'))->required()->maxLength(120)->columnSpanFull(),
@@ -115,8 +122,17 @@ class NewsletterResource extends Resource
                 TextColumn::make('updated_at')->label(__('শেষ বদল'))->since(),
             ])
             ->recordActions([EditAction::make()->label(fn (Newsletter $record) => $record->editable() ? __('খুলুন') : __('দেখুন')),
+                // D512: asks first, like the same button inside a letter
                 \Filament\Actions\Action::make('duplicate')->label(__('কপি করুন'))->icon('heroicon-o-document-duplicate')->color('gray')
-                    ->action(fn (Newsletter $record) => redirect(self::getUrl('edit', ['record' => $record->duplicate(auth()->user())]))),
+                    ->requiresConfirmation()->modalHeading(__('এই চিঠির একটি কপি?'))
+                    ->modalDescription(__('একই লেখা, লেখার তালিকা আর প্রাপক নিয়ে একটি নতুন খসড়া হবে। এটি যেমন আছে তেমনই থাকবে।'))
+                    ->modalSubmitActionLabel(__('কপি করুন'))
+                    ->action(function (Newsletter $record) {
+                        $copy = $record->duplicate(auth()->user());
+                        \Filament\Notifications\Notification::make()->title(__('কপি তৈরি হয়েছে; এখন এটি খসড়া'))->success()->send();
+
+                        return redirect(self::getUrl('edit', ['record' => $copy]));
+                    }),
                 \App\Filament\Support\Deleting::row()])
             ->toolbarActions([\Filament\Actions\BulkActionGroup::make([\App\Filament\Support\Deleting::bulk(\App\Models\Newsletter::class)])]);
     }
