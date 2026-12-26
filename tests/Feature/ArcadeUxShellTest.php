@@ -129,7 +129,10 @@ class ArcadeUxShellTest extends TestCase
         $this->assertStringContainsString("' নম্বরে'", $js);
         $this->assertStringContainsString('সাইন ইন করুন (বিনামূল্যে) →', $js);
         $this->assertStringContainsString('ফলটা জমা পড়ল না', $js);
-        $this->assertStringContainsString("if (!j || !j.ok) { if (j && (j.http === 422 || j.http === 409)) rankBox?.remove(); else failed(); return; }", $js, 'a refused or repeated score stays silent; a failed save is said');
+        // D510: a repeated score (409) stays silent; a refused one (422) and a failed save are said
+        $this->assertStringContainsString("if (j && j.http === 409) rankBox?.remove();", $js);
+        $this->assertStringContainsString("else if (j && j.http === 422) {", $js);
+        $this->assertStringContainsString('} else failed();', $js);
         // a member's way to "আমার খেলা" on the sheet
         $this->assertStringContainsString("if (cfg.member && !cfg.kids) extra.append(el('a', { href: MINE_URL, text: t('আমার খেলা →', 'My games →') }));", $js);
     }

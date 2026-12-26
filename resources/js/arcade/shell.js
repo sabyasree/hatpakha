@@ -753,8 +753,20 @@ const finish = (round, result) => {
     if (!round.token) { rankBox?.remove(); return; }
     Promise.resolve(round.token).then((token) => (token ? post(cfg.score, { token, score, won: Boolean(result.won), quality: result.quality ?? (result.won ? 1 : 0), detail: result.detail && typeof result.detail === 'object' ? result.detail : null }) : null))
         .then((j) => {
-            // refused as unbelievable (422) or sent twice (409): the server has its reasons, the sheet stays as it is; anything else that is not a yes is said
-            if (!j || !j.ok) { if (j && (j.http === 422 || j.http === 409)) rankBox?.remove(); else failed(); return; }
+            /* D510: sent twice (409): the first one is saved, nothing to say. Refused (422): said in a line, never a silent sheet.
+               A round left open too long is told so; any other refusal gets one neutral line that gives no limit away. */
+            if (!j || !j.ok) {
+                if (j && j.http === 409) rankBox?.remove();
+                else if (j && j.http === 422) {
+                    const late = j.message === 'expired';
+                    const line = late
+                        ? (dayOver ? t('এই খেলাটা অনেকক্ষণ খোলা ছিল, তাই পয়েন্ট ধরা হয়নি। আজকের ফল এই ফোন বা কম্পিউটারে রইল।', 'This round was open for too long, so its points were not counted. Today\'s result is kept on this device.')
+                            : t('এই খেলাটা অনেকক্ষণ খোলা ছিল, তাই পয়েন্ট ধরা হয়নি। আর একবার খেলুন।', 'This round was open for too long, so its points were not counted. Play once more.'))
+                        : t('এই পয়েন্ট তালিকায় ধরা হয়নি।', 'These points were not counted on the leaderboard.');
+                    if (rankBox) { rankBox.classList.add('is-failed'); rankBox.replaceChildren(el('small', { text: t('সেরাদের তালিকা', 'The leaderboard') }), el('span', { role: 'status', 'data-arc-refused': late ? 'late' : 'kept-off', text: line })); }
+                } else failed();
+                return;
+            }
             if (rankBox) {
                 const foot = [j.count > 1 && j.rank ? t(digits(j.count) + ' জনের মধ্যে', 'of ' + j.count + ' players') : '', j.league ? t('সেরাদের তালিকায় +' + digits(j.league) + ' পয়েন্ট', '+' + j.league + ' league points') + (j.today ? t(' · আজ মোট ' + digits(j.today), ' · ' + j.today + ' today') : '') : ''].filter(Boolean).join(' · ');
                 rankBox.replaceChildren(el('small', { text: t('এ সপ্তাহে আপনি', 'You, this week') }), el('b', { text: j.rank ? t(digits(j.rank) + ' নম্বরে', 'Number ' + j.rank) : t('তালিকার বাইরে', 'Off the board') }),

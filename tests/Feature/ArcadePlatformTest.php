@@ -295,6 +295,23 @@ class ArcadePlatformTest extends TestCase
         $this->postJson('/khela/arcade/score/', ['token' => $token, 'score' => 501, 'won' => true])->assertStatus(422);
     }
 
+    /** D510: a refused score is said on the sheet: a round left open too long in its own words, any other refusal in one neutral line. */
+    public function test_a_refused_score_is_said_on_the_result_sheet(): void
+    {
+        Carbon::setTestNow('2026-12-26 10:00:00');
+        $u = $this->player(['name' => 'রিনা']);
+        $token = $this->actingAs($u)->postJson('/khela/arcade/start/', ['slug' => ArcadeDaily::MIX, 'level' => ''])->assertOk()->json('token');
+        Carbon::setTestNow(now()->addSeconds(\App\Support\ArcadeScores::TOKEN_SECONDS + 1));
+        $this->postJson('/khela/arcade/score/', ['token' => $token, 'score' => 300, 'won' => true])->assertStatus(422)->assertJson(['message' => 'expired']);
+        $this->assertSame(0, DB::table('arcade_scores')->count());
+
+        $shell = file_get_contents(resource_path('js/arcade/shell.js'));
+        $this->assertStringContainsString("j.message === 'expired'", $shell);
+        $this->assertStringContainsString('এই খেলাটা অনেকক্ষণ খোলা ছিল, তাই পয়েন্ট ধরা হয়নি। আর একবার খেলুন।', $shell);
+        $this->assertStringContainsString('এই পয়েন্ট তালিকায় ধরা হয়নি।', $shell);
+        $this->assertStringNotContainsString('(j.http === 422 || j.http === 409)) rankBox?.remove()', $shell, 'a refusal is never a silent sheet');
+    }
+
     // ---- search, help, the welcome strip -------------------------------------------------------------------------
 
     public function test_site_search_finds_every_ready_game_by_both_names_and_no_planned_one(): void
