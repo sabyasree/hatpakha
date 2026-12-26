@@ -5,7 +5,7 @@
 
 return [
     'title' => 'Easter Activity Sheets: Free Printable Pack',
-    'description' => 'Free printable Easter activity sheets for kids: word search, egg maze, color-by-number egg, secret code, word scramble and a coloring page. No sign-up.',
+    'description' => 'Free printable Easter activity sheets for kids: word search, egg maze, color-by-number egg, secret code, word scramble and a coloring page.',
     'name' => 'Easter',
     'h1' => 'Easter Activity Sheets',
     'h1More' => 'Free Printable Word Search, Maze & Color by Number',

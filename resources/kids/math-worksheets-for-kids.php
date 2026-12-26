@@ -30,7 +30,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are these math worksheets free?', 'Yes. They are free to print for home, tutoring or a classroom, without registering.'],
+        ['Are these math worksheets free?', 'Yes. They are free to print for home, tutoring or a classroom; we ask for your e-mail address the first time you print.'],
         ['Do the problems change every time I print?', 'On the practice sheets, yes: press New sheet, or simply open the page again, and the numbers change within the range you chose. Charts and tables stay the same.'],
         ['Is there an answer key?', 'The addition and subtraction sheets can add an answer page at the end. Switch it on before printing and keep that page aside.'],
         ['What grades are the worksheets for?', 'From preschool counting to about fifth grade tables. Each sheet shows its own age range on the list above.'],

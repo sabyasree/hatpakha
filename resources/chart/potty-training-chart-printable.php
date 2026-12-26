@@ -4,7 +4,7 @@
 // Three layouts: a weekly grid of steps, a sticker path of 20 steps, and a simple check-off chart (a row of boxes a day).
 return [
     'seoTitle' => 'Potty Training Chart: Free Printable Sticker Charts',
-    'description' => 'Free printable potty training chart with your child\'s name: a weekly grid of steps, a 20-step sticker path, or a simple check-off chart. No sign-up.',
+    'description' => 'Free printable potty training chart with your child\'s name: a weekly grid of steps, a 20-step sticker path, or a simple check-off chart.',
     'h1' => 'Potty Training Chart',
     'h1More' => 'free printable, with your child\'s name',
     'lead' => 'Three plain charts for the bathroom wall: a weekly grid with a box for each step, a path of 20 circles for stickers, and a simple check-off chart with a row of boxes for each day.',
@@ -56,7 +56,7 @@ return [
         ['What should the steps on the chart be?', 'The weekly grid starts with five: sat on the potty, went in the potty, wiped, flushed and washed hands. You can change, remove or add steps, up to six, or switch to three steps or to times of the day with one tap.'],
         ['What size stickers fit the charts?', 'The circles on the sticker path are a little over an inch across, so ordinary round stickers of three-quarters of an inch or one inch fit inside them. On the weekly grid and the check-off chart the boxes are about half an inch: use small dot or star stickers, a stamp or a crayon.'],
         ['Can I print it without a name?', 'Yes. Leave the name empty and the heading reads “Potty Chart”. That is handy for a daycare room, where the same sheet is printed for several children and the names are written by hand.'],
-        ['Is the potty training chart really free?', 'Yes: no account, no email address and no watermark. Print as many sheets as you need. The chart is black and white, so it uses little ink, and it is drawn in your browser from what you type.'],
+        ['Is the potty training chart really free?', 'Yes, and there is no watermark; we ask for your e-mail address the first time you print. Print as many sheets as you need. The chart is black and white, so it uses little ink, and it is drawn in your browser from what you type.'],
         ['Does this page give medical advice?', 'No. It prints a chart and nothing more. When to begin, and anything that worries you along the way, is a question for your pediatrician or family doctor.'],
     ],
     'more' => ['reward-chart-printable', 'daily-routine-chart-for-kids', 'behavior-chart-printable', 'certificate-maker-for-kids'],

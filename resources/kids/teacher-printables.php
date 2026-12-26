@@ -7,7 +7,7 @@ return [
     'description' => 'Free printables for teachers, daycare and preschool staff: daily reports, sign-in and attendance sheets, lesson plans, seating charts, name tags, labels.',
     'h1' => 'Free Teacher Printables',
     'h1More' => 'Classroom, daycare and preschool forms to fill in and print',
-    'lead' => 'The paperwork of a classroom or a daycare room, free and without a sign-up: type your names and headings, print, and get back to the children.',
+    'lead' => 'The paperwork of a classroom or a daycare room, free: type your names and headings, print, and get back to the children.',
     'paper' => 'Letter',
     'groups' => [
         ['id' => 'daily-forms', 'h' => 'Daily forms for daycare and preschool', 'keys' => ['daycare-daily-report-template', 'daycare-sign-in-sheet', 'attendance-sheet-printable'],
@@ -33,7 +33,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are the teacher printables free for school use?', 'Yes. Teachers, aides, daycare staff and homeschool groups may print and copy them for their own children without charge or registration.'],
+        ['Are the teacher printables free for school use?', 'Yes. Teachers, aides, daycare staff and homeschool groups may print and copy them for their own children without charge; we ask for your e-mail address the first time you print.'],
         ['Can I edit the forms before printing?', 'Yes. Type into the fields on each form\'s page, such as names, dates and column headings, and the sheet updates before you print. You can also print it blank.'],
         ['Is a class list I type kept anywhere?', 'It stays in your browser on your own device. It is not sent to our server.'],
         ['Do the forms meet my state\'s daycare licensing rules?', 'We cannot promise that. Requirements vary, so compare the sheet with your licensing checklist and add any column it asks for.'],

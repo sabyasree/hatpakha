@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
 /**
  * D469: the parents-and-teachers list for free printables, and the count of prints and downloads.
  *
- * A single sheet stays free with no sign-up. A whole set at once (the pack: a category of coloring pages and, D471, a
+ * A single sheet is free; its Print or Download button asks for an e-mail address once (D480, needed since D511).
+ * A whole set at once (the pack: a category of coloring pages and, D471, a
  * tracing page's whole set, a maths page's sheets across its levels with answer keys, the teachers' forms) is sent by e-mail:
  * the visitor gives an address, one mail carries a link with their own key, and opening that link confirms the address.
  * The list is apart from the magazine's (PrintableSubscriber, never NewsletterSubscriber). Letters to it go only on the
@@ -23,7 +24,8 @@ use Illuminate\Support\Str;
  */
 final class PrintablesList
 {
-    /** What the counter accepts. */
+    /** What the counter accepts. 'gate_skip' (the box's old "No thanks", D480) is not sent by the page since D511; it stays
+     *  here so the old totals stay readable and a browser still running the old script is counted truthfully. */
     public const ACTIONS = ['print', 'download', 'zip', 'pack_ask', 'pack_open', 'join', 'gate', 'gate_join', 'gate_skip'];
 
     /** Languages a subscriber can be filed under (the page's language); anything else is filed as English. */
@@ -68,6 +70,8 @@ final class PrintablesList
      */
     public const FOR_ALL = [
         'p' => 'ছাপার নতুন পাতা আর টুল এলে ই-মেলে খবর পাবেন, মাসে মোটামুটি দু’বার। বিনামূল্যে।',
+        // D511: the line of the box before a print, where the address is now needed
+        'gate' => 'বিনামূল্যে। এই ব্রাউজারে একবারই ই-মেল চাওয়া হবে। ছাপার নতুন পাতা আর টুল এলে খবর পাবেন, মাসে মোটামুটি দু’বার।',
         'who' => 'শুধু প্রাপ্তবয়স্কদের জন্য (১৮+)',
     ];
 
@@ -77,16 +81,22 @@ final class PrintablesList
         return self::bn($lang) && request()->attributes->get('hp.pl-for') === 'all';
     }
 
-    /** D480: the box shown before a print or download: its words, by language. The verb follows the button pressed. */
+    /**
+     * D480: the box shown before a print or download: its words, by language. The verb follows the button pressed.
+     * D511 (owner, 2026-12-26): the address is needed, so there are no "No thanks" words; the line says what it costs
+     * (nothing), that it is asked once, and what comes by e-mail. The consent sentence under the form says the rest.
+     */
     public static function gateWords(string $lang): array
     {
         return self::bn($lang) ? [
-            'h' => ['print' => 'ছাপার আগে: নতুন ছাপার পাতার খবর ই-মেলে চান?', 'download' => 'নামানোর আগে: নতুন ছাপার পাতার খবর ই-মেলে চান?'], 'p' => 'মাসে মোটামুটি দু’বার: নতুন লেখার পাতা, চার্ট আর রং করার ছবি। বিনামূল্যে।',
-            'go' => ['print' => 'যোগ দিয়ে ছাপুন', 'download' => 'যোগ দিয়ে নামান'], 'skip' => ['print' => 'না, শুধু ছাপব', 'download' => 'না, শুধু নামাব'],
+            'h' => ['print' => 'ছাপতে আপনার ই-মেল দিন', 'download' => 'নামাতে আপনার ই-মেল দিন'],
+            'p' => 'বিনামূল্যে। এই ব্রাউজারে একবারই ই-মেল চাওয়া হবে। নতুন লেখার পাতা, চার্ট আর রং করার ছবি এলে খবর পাবেন, মাসে মোটামুটি দু’বার।',
+            'go' => ['print' => 'যোগ দিয়ে ছাপুন', 'download' => 'যোগ দিয়ে নামান'],
             'close' => 'বন্ধ করুন', 'wait' => 'একটু অপেক্ষা করুন…', 'error' => 'পাঠানো গেল না। আবার চেষ্টা করুন।',
         ] : [
-            'h' => ['print' => 'Before you print: want new free printables by e-mail?', 'download' => 'Before you download: want new free printables by e-mail?'], 'p' => 'Optional: the page prints either way. About twice a month we send new worksheets, charts and coloring pages. Free.',
-            'go' => ['print' => 'E-mail me new sheets, and print', 'download' => 'E-mail me new sheets, and download'], 'skip' => ['print' => 'No thanks, just print', 'download' => 'No thanks, just download'],
+            'h' => ['print' => 'Enter your e-mail to print', 'download' => 'Enter your e-mail to download'],
+            'p' => 'Free. We ask for your e-mail once in this browser. About twice a month we send new worksheets, charts and coloring pages.',
+            'go' => ['print' => 'E-mail me new sheets, and print', 'download' => 'E-mail me new sheets, and download'],
             'close' => 'Close', 'wait' => 'One moment…', 'error' => 'That did not go through. Please try again.',
         ];
     }
@@ -209,20 +219,20 @@ final class PrintablesList
 
             return ['h' => $pack['title'].': get all '.$pics.' in one go',
                 'p' => 'One page with every picture: press Print once for the whole set, or download them all as a ZIP file. Tell us where to send the link.',
-                'note' => 'Single pictures stay free to print with no sign-up.', 'hint' => 'Want all '.$n.' at once? Get the full pack ↓', 'open' => 'Open the full pack: all '.$pics.' →'];
+                'note' => 'Single pictures stay free to print one by one.', 'hint' => 'Want all '.$n.' at once? Get the full pack ↓', 'open' => 'Open the full pack: all '.$pics.' →'];
         }
         if (self::bn($pack['lang'])) {
             $num = Bn::num((string) $n);
 
             return ['h' => $pack['name'].': সব '.$num.'টি পাতা একসঙ্গে',
                 'p' => $pack['what'].' এক পাতায় পুরো সেট: একবার ছাপুন চাপলেই সব পাতা, বা একটি PDF ফাইলে রেখে দিন। লিংকটি কোথায় পাঠাব বলুন।',
-                'note' => 'একটি করে পাতা আগের মতোই বিনামূল্যে ছাপা যায়, ই-মেল লাগে না।', 'hint' => 'পুরো সেট চান? সব '.$num.'টি পাতা একসঙ্গে নিন ↓', 'open' => 'পুরো প্যাক খুলুন: '.$num.'টি পাতা →'];
+                'note' => 'একটি করে পাতা আগের মতোই বিনামূল্যে ছাপা যায়।', 'hint' => 'পুরো সেট চান? সব '.$num.'টি পাতা একসঙ্গে নিন ↓', 'open' => 'পুরো প্যাক খুলুন: '.$num.'টি পাতা →'];
         }
         $sheets = $n.' sheets'.($pack['keys'] ? ' with '.($pack['keysWord'] ?? 'answer keys') : '');
 
         return ['h' => $pack['name'].': get all '.$sheets.' in one go',
             'p' => $pack['what'].' One page with the whole pack: press Print once, one sheet to a page, or save it as one PDF file. Tell us where to send the link.',
-            'note' => 'Single sheets stay free to print with no sign-up.', 'hint' => 'Want the whole set? Get all '.$sheets.' in one go ↓', 'open' => 'Open the full pack: '.$sheets.' →'];
+            'note' => 'Single sheets stay free to print one by one.', 'hint' => 'Want the whole set? Get all '.$sheets.' in one go ↓', 'open' => 'Open the full pack: '.$sheets.' →'];
     }
 
     /** D471: the tracing and worksheet packs there are: id => pack. (The coloring packs: packs().) */
@@ -399,6 +409,12 @@ final class PrintablesList
     public static function sum(string $action, int $days, ?CarbonInterface $now = null): int
     {
         return (int) DB::table('print_counts')->where('day', '>=', self::since($days, $now))->where('action', $action)->sum('count');
+    }
+
+    /** /desk: how often an action happened since the counter began (D511: the old "No thanks" presses, which no longer happen). */
+    public static function ever(string $action): int
+    {
+        return (int) DB::table('print_counts')->where('action', $action)->sum('count');
     }
 
     private static function since(int $days, ?CarbonInterface $now): string

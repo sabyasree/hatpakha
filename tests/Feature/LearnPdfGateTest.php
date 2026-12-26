@@ -85,9 +85,11 @@ class LearnPdfGateTest extends TestCase
             $this->assertStringContainsString('name="kind" value="gate"', $html, $u);
             $this->assertStringContainsString('name="path" value="/janun/learn-bengali/'.$u.'"', $html, $u);
             $w = PrintablesList::gateWords($lang);
-            // the same words as on the printable pages; both answers are there, and the script names them by the verb "download"
-            $this->assertStringContainsString('data-pl-gate-skip>'.$w['skip']['print'].'</button>', $html, $u);
-            $this->assertStringContainsString($lang === 'bn' ? 'না, শুধু নামাব' : 'No thanks, just download', html_entity_decode($html), $u);
+            // the same words as on the printable pages; D511: one answer only, and the script names it by the verb "download"
+            $this->assertStringNotContainsString('data-pl-gate-skip', $html, $u);
+            $this->assertStringContainsString($w['go']['download'], html_entity_decode($html), $u);
+            $this->assertStringContainsString($w['h']['download'], html_entity_decode($html), $u);
+            $this->assertStringNotContainsString($lang === 'bn' ? 'না, শুধু নামাব' : 'No thanks', html_entity_decode($html), $u);
             $this->assertStringContainsString($lang === 'bn' ? 'অভিভাবক ও শিক্ষকদের জন্য (১৮+)' : 'For parents and teachers (18+)', $html, $u);
             $this->assertStringContainsString(e(PrintablesList::consent($lang, 'gate')), $html, $u);
             // the links stay plain links to the PDF's own address: they work without JavaScript and for a program
@@ -125,7 +127,8 @@ class LearnPdfGateTest extends TestCase
             $this->assertStringContainsString('data-pl-path="'.$as.'"', $html, $u);
             $this->assertStringContainsString('name="path" value="'.$as.'"', $html, $u);
             $this->assertNotNull(PrintablesList::path($as));
-            $this->assertStringContainsString('data-pl-gate-skip>'.PrintablesList::gateWords($lang)['skip']['print'].'</button>', $html, $u);
+            $this->assertStringContainsString('<h2 id="pl-gate-h">'.PrintablesList::gateWords($lang)['h']['print'].'</h2>', $html, $u);
+            $this->assertStringNotContainsString('data-pl-gate-skip', $html, $u);   // D511: no way past the box
             // staff and programs are not asked: the two flags the layout sets are set here too, with the page's nonce
             $this->assertMatchesRegularExpression('/<script nonce="[^"]+">\s*window\.hpBot = [^\n]+\n\s*window\.hpStaff = /', $html, $u);
             // the box is after the sheet, a closed dialog: nothing of it is on paper or in the saved PDF

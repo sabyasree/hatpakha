@@ -5,7 +5,7 @@ $days = ['mon7' => 'Mon–Sun', 'sun7' => 'Sun–Sat', 'mon5' => 'Mon–Fri'];
 
 return [
     'seoTitle' => 'Reward Chart Printable: Free Sticker and Star Charts',
-    'description' => 'Free printable reward chart with your child\'s name and goal: star chart, sticker chart, weekly, reading and classroom charts. No sign-up.',
+    'description' => 'Free printable reward chart with your child\'s name and goal: star chart, sticker chart, weekly, reading and classroom charts.',
     'h1' => 'Reward Chart Printable',
     'h1More' => 'with your child\'s name and goal',
     'lead' => 'Type a name and one goal, choose a star chart, a sticker chart, a weekly chart, a reading chart or a classroom chart, and print it in black and white, ready for stickers or a crayon.',
@@ -66,7 +66,7 @@ return [
         ['certificate-maker-for-kids', 'A certificate for a full chart', 'Print the child\'s name on an award when the last star is colored.'],
     ],
     'faq' => [
-        ['Is the reward chart free to print?', 'Yes. There is no sign-up, no watermark and no limit on prints. The chart is drawn in your browser and comes out in black and white, so it costs little ink and a child can color the stars.'],
+        ['Is the reward chart free to print?', 'Yes. There is no watermark and no limit on prints; we ask for your e-mail address the first time you print. The chart is drawn in your browser and comes out in black and white, so it costs little ink and a child can color the stars.'],
         ['How many stars should a reward chart have?', 'Few enough that the child can finish. Ten is a good first chart for a preschooler, 20 for a child in kindergarten or the early grades, and 30 for an older child who is building one daily habit over a month.'],
         ['What is the difference between the star chart and the sticker chart?', 'The star chart has outlined stars to color in. The sticker chart has plain numbered boxes instead, more than an inch wide on the 10 and 20 charts, so a standard round sticker fits inside each one. On the 30 chart and the weekly grid the shapes are smaller: use small stickers, a stamp or a crayon.'],
         ['Can I save the reward chart as a PDF?', 'Yes. Press Print and choose “Save as PDF” as the printer in the window that opens. The file is made by your browser, on Letter or A4, and can be printed again whenever a chart is full.'],

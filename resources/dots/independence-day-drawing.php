@@ -72,6 +72,6 @@ return [
         ['Why do people fly kites on 15 August?', 'Kite flying on Independence Day is a long-standing custom in Delhi and in many towns of north India: families gather on rooftops and the sky fills with kites, many in saffron, white and green. That is why kites are such a common subject for a 15 August drawing.'],
         ['What are the colours of the Indian flag for colouring?', 'Use a deep orange for saffron in the top stripe, leave the middle stripe white, and use a dark green for the bottom stripe. Colour the wheel navy blue with a sharp pencil or a fine sketch pen so that the 24 spokes stay clear.'],
         ['How do I make a tricolour badge from paper?', 'Print the badge sheet, colour the outer ring saffron and the inner ring green with the ring between them left white, write in the centre, and cut out the badge with its two ribbons attached. A safety pin through the top, or tape on the back, holds it on a shirt.'],
-        ['Can I print these sheets for the whole school?', 'Yes, free of charge and without signing up. Choose “Save as PDF” in the print window if the school office prints from a file, and A4 as the paper size.'],
+        ['Can I print these sheets for the whole school?', 'Yes, free of charge; we ask for your e-mail address the first time you print. Choose “Save as PDF” in the print window if the school office prints from a file, and A4 as the paper size.'],
     ],
 ];

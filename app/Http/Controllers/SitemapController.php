@@ -92,7 +92,7 @@ class SitemapController extends Controller
             ...(JanunController::anyLive() ? [$md('জেনে রাখুন (reference: Bengali proverbs, spelling, puja rules and mantras with meaning, school essays, writing guides and literary terms)', Url::to('/janun'))] : []),   // D301
             $md('বাংলা ক্যালেন্ডার (today\'s Bengali date in West Bengal and Bangladesh, months and festivals)', \App\Support\BanglaDate::url()),   // D303
             '',
-            '## Free printables and tools (in English, for parents and teachers; free, no sign-up, made in the browser)',
+            '## Free printables and tools (in English, for parents and teachers; free, made in the browser; an e-mail address is asked before the first print or download)',
             $md('Free printables', \App\Support\Printables::url(), 'calendars, bingo cards, word searches, activity packs'),
             ...(\App\Support\KidsHub::live(\App\Support\KidsHub::url()) ? [$md('Free printables for kids', \App\Support\KidsHub::url(), 'tracing, alphabet and number worksheets, math sheets with answer keys, reward and chore charts, teacher and daycare forms; USA and India (Nursery, LKG, UKG, Class 1)')] : []),
             ...(\App\Support\ColoringPages::listed() !== [] ? [$md('Coloring pages', \App\Support\ColoringPages::url(), 'original black-and-white line art, one picture to a page, to print or download')] : []),
@@ -195,7 +195,7 @@ class SitemapController extends Controller
             }
             $out[] = '';
             $out[] = '## Using the printables';
-            $out[] = $md('About these printables', \App\Support\KidsDoor::termsUrl(), 'free for home, classroom and daycare use, no sign-up; no resale or re-hosting of the files; ads are never on the printed sheet');
+            $out[] = $md('About these printables', \App\Support\KidsDoor::termsUrl(), 'free for home, classroom and daycare use; an e-mail address is asked before the first print; no resale or re-hosting of the files; ads are never on the printed sheet');
 
             return $out;
         }, [], false);

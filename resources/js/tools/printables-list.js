@@ -3,11 +3,11 @@
 //    action and the page's address are sent: no cookie, nothing about the visitor. Staff and programs are not counted.
 // 2. The key from a pack's or the library's link is kept in this browser's own storage (no cookie), so a coloring
 //    category shows "Open the full pack" instead of the e-mail form on a later visit.
-// 3. (D480: a box asks for an e-mail BEFORE a print or download, with "No thanks"; see wireGate below.) The small e-mail card stays hidden until the visitor has printed or downloaded; it is shown in
-//    its place in the page after the print window closes, and one line beside the Print button says so. Never a popup,
-//    never before the print, never on paper.
+// 3. (D480, D511: a box asks for an e-mail BEFORE a print or download, and the press waits for it; see wireGate below.)
+//    The small e-mail card stays hidden until the visitor has printed or downloaded; it is shown in its place in the
+//    page after the print window closes, and one line beside the Print button says so. Never on paper.
 const KEY = 'hp.pl.k';
-const ACTIONS = ['print', 'download', 'zip', 'pack_ask', 'pack_open', 'join', 'gate', 'gate_skip'];
+const ACTIONS = ['print', 'download', 'zip', 'pack_ask', 'pack_open', 'join', 'gate'];
 
 export const pathOk = (path) => path.length <= 120 && /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/){0,4}$/.test(path);
 
@@ -76,15 +76,19 @@ export function after(action) {
     if (action === 'download') show();
 }
 
-// ---------- D480: the box before a print or download ----------
-// The press on a page's own Print or Download button is held, the box asks for an e-mail, and either answer ("Sign up
-// and print" or "No thanks, just print") lets the same press go on. Closing the box (× or Esc) cancels the press.
-// Never asked again in a browser that gave an address (GATE) or holds a pack's key; after "No thanks", not again in
-// this visit (sessionStorage). Staff and programs are never asked. If the form cannot be sent, the print still goes on.
+// ---------- D480, D511: the box before a print or download ----------
+// The press on a page's own Print or Download button is held and the box asks for an e-mail. D511 (owner, 2026-12-26:
+// "right now email is optional, make those mandatory"): there is no way past the box but an address the server takes;
+// then the same press goes on. Closing the box (× or Esc) cancels the press: nothing prints.
+// Asked once: never again in a browser that gave an address (GATE, kept in localStorage) or holds a pack's key.
+// Staff and programs are never asked. If the form cannot be sent through OUR fault (no network, a 5xx answer, our own
+// limit of tries) the press goes on, for this page only: nothing is kept, so the next page asks again. The session mark of the old
+// "No thanks" (the same name in sessionStorage) is no longer read: such a browser is asked again.
+// The browser's own Print (Ctrl+P, the menu) cannot be held by a page, and is not.
 const GATE = 'hp.pl.gate';
 const flag = (box, set) => { try { if (set) box.setItem(GATE, '1'); return box.getItem(GATE) === '1'; } catch (e) { return false; } };
-let passedNow = false;   // private windows keep nothing: the answer still holds until the page is left
-export const gateAnswered = (win = window) => passedNow || !!savedKey() || flag(win.localStorage) || flag(win.sessionStorage);
+let passedNow = false;   // an address was taken, or the form failed through our fault: holds until the page is left (a private window keeps nothing)
+export const gateAnswered = (win = window) => passedNow || !!savedKey() || flag(win.localStorage);
 
 /** D491: the address of a saved বাংলা শিখি PDF (LearnController::pdf). A click on a link to one is held like a Download button;
  *  the address itself is never blocked: opened directly, or without JavaScript, the PDF opens as before. */
@@ -108,7 +112,6 @@ function wireGate(doc, win = window) {
     if (!box || typeof box.showModal !== 'function') return;
     const form = box.querySelector('form.pl-form');
     const send = form.querySelector('.pl-send');
-    const skip = box.querySelector('[data-pl-gate-skip]');
     const error = box.querySelector('[data-pl-gate-error]');
     // D491: a print page too deep for the counter (/…/first-letters/1/print/) files the box under the page it belongs to
     const at = box.dataset.plPath || win.location.pathname;
@@ -133,19 +136,13 @@ function wireGate(doc, win = window) {
         e.preventDefault();
         e.stopImmediatePropagation();
         held = el;
-        if (words.go) { send.textContent = words.go[verb]; skip.textContent = words.skip[verb]; }
+        if (words.go) send.textContent = words.go[verb];
         if (words.h) box.querySelector('h2').textContent = words.h[verb];
         error.hidden = true;
         box.showModal();
         count('gate', at);
     }, true);
     box.addEventListener('close', () => { held = null; });
-    skip.addEventListener('click', () => {
-        passedNow = true;
-        flag(win.sessionStorage, true);
-        count('gate_skip', at);
-        go();
-    });
     const fail = (text) => { error.textContent = text; error.hidden = false; try { win.turnstile?.reset(); } catch (e) { /* no check on this page */ } };
     /** The human check is often invisible and takes a second: wait for its answer when the widget is there. */
     const checked = async () => {
@@ -165,18 +162,23 @@ function wireGate(doc, win = window) {
         try {
             await checked();
             const token = form.querySelector('[name="_token"]');
-            if (!token.value) token.value = (await (await fetch('/csrf-token', { credentials: 'same-origin', headers: { Accept: 'application/json' } })).json()).token || '';
-            const r = await fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token.value }, body: new FormData(form) });
-            answer = r.status === 422 ? await r.json() : { ok: r.ok, down: !r.ok };
+            const fresh = async () => { token.value = (await (await fetch('/csrf-token', { credentials: 'same-origin', headers: { Accept: 'application/json' } })).json()).token || ''; };
+            const post = () => fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token.value }, body: new FormData(form) });
+            if (!token.value) await fresh();
+            let r = await post();
+            if (r.status === 419) { await fresh(); r = await post(); }   // the page's token grew old: one more try with a new one
+            // 200: the address is taken. 422: the address or the human check is wrong, said in the box, which stays.
+            // Anything else is on our side (a 5xx, our own limit of tries (429), a token that will not hold): the print goes on.
+            answer = r.ok ? { ok: true } : (r.status === 422 ? await r.json() : { down: true });
         } catch (x) {
-            answer = { down: true };   // our fault, not the visitor's: the print goes on
+            answer = { down: true };   // our fault, not the visitor's (no network, an answer that cannot be read): the print goes on
         }
         busy = false;
         send.disabled = false;
         send.textContent = label;
-        if (answer.error) { fail(answer.error); form.querySelector('.pl-input').focus(); return; }
-        passedNow = true;
-        if (answer.ok) flag(win.localStorage, true); else flag(win.sessionStorage, true);
+        if (answer.error || !(answer.ok || answer.down)) { fail(answer.error || words.error || ''); form.querySelector('.pl-input').focus(); return; }
+        passedNow = true;   // for this page; only an address the server took is remembered
+        if (answer.ok) flag(win.localStorage, true);
         go();
     });
 }

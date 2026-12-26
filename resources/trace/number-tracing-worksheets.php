@@ -37,7 +37,7 @@ return [
         ['What age is number tracing for?',
             'Children usually start writing numerals between four and six, in pre-K and kindergarten in the USA, or LKG and UKG in India. A child who cannot yet count five objects reliably will get more from counting games than from tracing.'],
         ['Can I use them for a whole class?',
-            'Yes. Print one copy and photocopy it, or print as many as you need; the sheets are plain black lines and copy cleanly. There is no limit and no account.'],
+            'Yes. Print one copy and photocopy it, or print as many as you need; the sheets are plain black lines and copy cleanly. There is no limit on copies.'],
     ],
     'links' => [
         ['/alphabet-tracing-worksheets', 'Alphabet tracing A to Z', 'Capital and small letters in the same dotted style, a letter to a page or the whole alphabet.'],

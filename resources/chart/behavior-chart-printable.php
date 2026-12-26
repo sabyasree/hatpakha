@@ -52,7 +52,7 @@ return [
         ['How many goals should be on it?', 'Two or three for young children, up to five for older ones. The home version fits six rows; the classroom version puts up to four goals across the page so that each period gets its own row.'],
         ['How does the teachers\' version work?', 'Choose Classroom, type your periods (or tap “Six periods” or “Elementary day”), and print one sheet per student per day. Mark each goal at the end of each period, write one good thing in the box, and send it home.'],
         ['Should unmet goals get an X or a sad face?', 'The chart is made for marking what went well, so an unmet goal is simply left empty. That keeps the sheet something a child is willing to carry home, and keeps the talk about it on what to do next time.'],
-        ['Can I print the same chart for a whole class?', 'Yes. Leave the name empty: the classroom sheet then has a Name line to fill in by hand. Print as many copies as you need; there is no limit and no sign-up.'],
+        ['Can I print the same chart for a whole class?', 'Yes. Leave the name empty: the classroom sheet then has a Name line to fill in by hand. Print as many copies as you need; there is no limit.'],
     ],
     'more' => ['daily-routine-chart-for-kids', 'chore-chart-printable', 'classroom-labels-printable', 'name-tags-printable'],
 ];

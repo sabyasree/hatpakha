@@ -7,7 +7,7 @@
 
 return [
     'title' => 'Word Scramble Maker: Free Printable with Answer Key',
-    'description' => 'Make a word scramble worksheet from your own words. Add a word box for younger children and print it with an answer key. Free, nothing to sign up for.',
+    'description' => 'Make a word scramble worksheet from your own words. Add a word box for younger children and print it with an answer key. Free.',
     'h1' => 'Word Scramble Maker',
     'h1More' => 'Free Printable Worksheet with Answer Key',
     'lead' => 'Type this week\'s spelling words, a unit\'s vocabulary or the guests\' names, and get a worksheet with the letters of each word mixed up and a line to write the answer on.',
@@ -31,7 +31,7 @@ return [
     'packsLine' => 'Each seasonal pack has a ready-made scramble of eight words, with a maze and a picture to color beside it.',
     'faq' => [
         ['Is the word scramble maker free?',
-            'Yes. Make and print as many worksheets as you need, with no account. The page has nothing to buy and no limit on prints.'],
+            'Yes. Make and print as many worksheets as you need; we ask for your e-mail address the first time you print. The page has nothing to buy and no limit on prints.'],
         ['Are my words sent anywhere?',
             'No. The mixing is done by your own browser, on your own device. The words are kept in this browser so they are still there on your next visit, and they are never sent to us; press Clear the words to remove them.'],
         ['How many words can a worksheet have?',

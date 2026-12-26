@@ -3,7 +3,7 @@
 // /pre-k-worksheets/ : the hub for ages 4 to 5, in US wording (App\Support\KidsHub). Its own words only (D432).
 return [
     'title' => 'Pre-K Worksheets: Free Printable Sheets for Ages 4-5',
-    'description' => 'Free pre-K worksheets for ages 4 and 5: letter tracing, name writing, numbers and counting, mazes, color by number and bingo. Printable, no sign-up.',
+    'description' => 'Free pre-K worksheets for ages 4 and 5: letter tracing, name writing, numbers and counting, mazes, color by number and bingo. Printable.',
     'h1' => 'Free Pre-K Worksheets',
     'h1More' => 'Printable letters, numbers and fine-motor sheets for the year before kindergarten',
     'lead' => 'For four- and five-year-olds getting ready for kindergarten: count and write numbers, write the letters, and steady the hand with mazes, cutting lines and pictures to color.',
@@ -35,7 +35,7 @@ return [
     ],
     'faq' => [
         ['What is the difference between preschool and pre-K worksheets?', 'Pre-K usually means the single year before kindergarten, for children who are four going on five. The sheets here assume a child can already draw lines and circles, and move on to letters, numerals and mazes.'],
-        ['Are the pre-K worksheets free to print?', 'Yes, all of them, as often as you like, for home or for a classroom. No account is needed.'],
+        ['Are the pre-K worksheets free to print?', 'Yes, all of them, as often as you like, for home or for a classroom; we ask for your e-mail address the first time you print.'],
         ['Should my child trace capital or small letters first?', 'Schools differ. Many begin with capitals because their straight lines are easier to form, and add small letters soon after. The alphabet sheets let you print either, or both together.'],
         ['How do I print only one letter or number?', 'Use the single-letter and single-number pages listed under each group, or open the alphabet or number set and choose the one you want before printing.'],
         ['Do the mazes have answers?', 'Yes. The maze page prints a solution page after the mazes; leave it out of the stack you hand over.'],

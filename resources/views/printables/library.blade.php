@@ -83,7 +83,7 @@
             <section id="pl-join" class="pl-pack" aria-label="Get your link">
                 <div class="pl-pack-say">
                     <h2>Get your link by e-mail</h2>
-                    <p>One e-mail with your own link to the library. Single pictures and sheets stay free to print with no sign-up.</p>
+                    <p>One e-mail with your own link to the library. Single pictures and sheets stay free to print one by one.</p>
                 </div>
                 <div class="pl-pack-do">
                     @if (session('printables_list'))<p class="pl-done" role="status">✓ {{ session('printables_list') }}</p>@endif

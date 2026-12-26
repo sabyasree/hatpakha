@@ -3,7 +3,7 @@
 @php
     $u = $shareUrl ?? \App\Support\Printables::url($slug);
     $tag = fn (string $src) => $u.'?'.http_build_query(['utm_source' => $src, 'utm_medium' => 'tool-share', 'utm_campaign' => $slug]);
-    $line = ($h1 ?? $tool['name']).': free, no sign-up';
+    $line = ($h1 ?? $tool['name']).': free';
     $nextSlug = (\App\Support\Printables::RELATED[$slug] ?? [])[0] ?? null;
 @endphp
 <div class="tl-after print:hidden">

@@ -26,7 +26,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * D469: the parents-and-teachers list for free printables. A single sheet needs no sign-up; a whole category at once
+ * D469: the parents-and-teachers list for free printables. A single sheet asks for an e-mail once before its print (D480, needed since D511); a whole category at once
  * (the pack) is sent by e-mail. The list is apart from the magazine's; an address that left is never mailed again; the
  * counter keeps totals only; letters go only on the owner's click.
  */
@@ -100,9 +100,9 @@ class PrintablesListTest extends TestCase
         $this->assertStringContainsString('about twice a month', $html);
         $this->assertStringContainsString('/privacy-policy/', $html);
         $this->assertStringContainsString('name="website"', $html);                       // the spam trap
-        $this->assertStringContainsString('Single pictures stay free to print with no sign-up.', $html);
+        $this->assertStringContainsString('Single pictures stay free to print one by one.', $html);
         $this->assertStringNotContainsString('name="name"', $html);                          // no name is asked
-        // one picture: still its Print and Download, and no e-mail field in the way
+        // one picture: still its Print and Download (the box of D480 asks before them; the tool itself holds no e-mail field)
         $one = $this->get($this->pictures()->first()->url())->assertOk()->getContent();
         $this->assertStringContainsString('data-cl-print', $one);
         $this->assertStringContainsString('data-pl-join', $one);                             // the card is in the page …
@@ -608,16 +608,17 @@ class PrintablesListTest extends TestCase
         $this->assertSame([['asked' => 0, 'opened' => 2], ['asked' => 1, 'opened' => 1], ['asked' => 1, 'opened' => 0], ['asked' => 1, 'opened' => 0]], [$by['coloring'], $by['tracing'], $by['worksheets'], $by['puzzles']]);
     }
 
-    /** D480: the box shown before a print or download: on every printable page, answered on the page, with a way past it. */
-    public function test_the_box_before_a_print_asks_for_an_address_and_never_stops_the_print(): void
+    /** D480, D511: the box shown before a print or download: on every printable page, answered on the page, and with no way past it but an address. */
+    public function test_the_box_before_a_print_asks_for_an_address_and_has_no_way_past_it(): void
     {
         Notification::fake();
         foreach (['/printable-calendar/', '/addition-worksheets/', '/alphabet-tracing-worksheets/'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
             $this->assertSame(1, substr_count($html, '<dialog class="pl-gate"'), $path);
             $this->assertStringContainsString('name="kind" value="gate"', $html, $path);
-            $this->assertStringContainsString('data-pl-gate-skip>No thanks, just print</button>', $html, $path);   // nobody is stopped: "no sign-up" stays true
+            $this->assertStringContainsString('<h2 id="pl-gate-h">Enter your e-mail to print</h2>', $html, $path);
             $this->assertStringContainsString(e(PrintablesList::consent('en', 'gate')), $html, $path);
+            $this->assertNoWayPast($html, $path);
         }
         $this->assertStringNotContainsString('pl-gate', $this->get('/')->getContent());   // the magazine's pages have no such box
 
@@ -629,25 +630,114 @@ class PrintablesListTest extends TestCase
         Notification::assertSentOnDemandTimes(\App\Notifications\PrintablesLink::class, 1);
         $this->assertSame([1, 0], [PrintablesList::sum('gate_join', 7), PrintablesList::sum('join', 7)]);
 
-        // a wrong address: said on the page, nothing saved; the spam trap gets the same "ok" and nothing is saved
+        // a wrong address or none: 422 with the words for the box, nothing saved; the spam trap gets the same "ok" and nothing is saved
         $this->postJson('/printables/list/', ['email' => 'not-an-address', 'kind' => 'gate', 'lang' => 'en', 'path' => '/printable-calendar/'])
             ->assertStatus(422)->assertExactJson(['error' => 'That e-mail address does not look right.']);
+        $this->postJson('/printables/list/', ['email' => '', 'kind' => 'gate', 'lang' => 'bn', 'path' => '/bangla-invitation-card/'])
+            ->assertStatus(422)->assertExactJson(['error' => 'ই-মেল ঠিকানা দিন।']);
         $this->postJson('/printables/list/', ['email' => 'bot@example.com', 'kind' => 'gate', 'lang' => 'en', 'website' => 'x', 'path' => '/printable-calendar/'])->assertOk()->assertExactJson(['ok' => true]);
         $this->assertSame(1, PrintableSubscriber::count());
 
-        // the counter takes the box's own totals
-        $this->assertTrue(PrintablesList::count('gate', '/printable-calendar/'));
-        $this->assertTrue(PrintablesList::count('gate_skip', '/printable-calendar/'));
-        $this->assertSame([1, 1], [PrintablesList::sum('gate', 7), PrintablesList::sum('gate_skip', 7)]);
-
-        // the four Bengali tools that end in a printed sheet ask too, in Bengali; the other Bengali tools do not
-        $card = $this->get('/bangla-invitation-card/')->assertOk()->getContent();
-        $this->assertStringContainsString('<dialog class="pl-gate" lang="bn"', $card);
-        $this->assertStringContainsString('data-pl-gate-skip>না, শুধু ছাপব</button>', $card);
+        // the four Bengali tools that end in a printed sheet ask too, in Bengali, for everyone; the other Bengali tools do not
+        foreach (['bangla-handwriting-sheet', 'bangla-calendar-pdf', 'bangla-invitation-card', 'bangla-application-letter'] as $tool) {
+            $page = $this->get('/'.$tool.'/')->assertOk()->getContent();
+            $this->assertStringContainsString('<dialog class="pl-gate" lang="bn"', $page, $tool);
+            $this->assertStringContainsString('<h2 id="pl-gate-h">ছাপতে আপনার ই-মেল দিন</h2>', $page, $tool);
+            $this->assertStringContainsString('<p class="pl-gate-p">'.e(PrintablesList::FOR_ALL['gate']).'</p>', $page, $tool);
+            $this->assertNoWayPast($page, $tool);
+        }
         $this->assertStringNotContainsString('pl-gate', $this->get('/bijoy-converter/')->assertOk()->getContent());
 
-        // Bengali page: Bengali words
-        $bn = PrintablesList::gateWords('bn');
-        $this->assertSame(['না, শুধু ছাপব', 'যোগ দিয়ে নামান'], [$bn['skip']['print'], $bn['go']['download']]);
+        // the words: what is asked and why, nothing that says the address can be left out
+        foreach (['en', 'bn'] as $lang) {
+            $w = PrintablesList::gateWords($lang);
+            $this->assertSame(['close', 'error', 'go', 'h', 'p', 'wait'], collect($w)->keys()->sort()->values()->all(), $lang);
+        }
+        $this->assertSame(['Enter your e-mail to download', 'E-mail me new sheets, and download'], [PrintablesList::gateWords('en')['h']['download'], PrintablesList::gateWords('en')['go']['download']]);
+        $this->assertSame(['নামাতে আপনার ই-মেল দিন', 'যোগ দিয়ে নামান'], [PrintablesList::gateWords('bn')['h']['download'], PrintablesList::gateWords('bn')['go']['download']]);
+        $this->assertDoesNotMatchRegularExpression('/optional|either way|no thanks|না বললেও|চাইলে/i', implode(' ', \Illuminate\Support\Arr::flatten([PrintablesList::gateWords('en'), PrintablesList::gateWords('bn'), PrintablesList::FOR_ALL['gate']])));
+    }
+
+    /** D511: the box holds the form, the error line and the ×; no second button, and no word that lets the address be left out. */
+    private function assertNoWayPast(string $html, string $what): void
+    {
+        $this->assertSame(1, preg_match('#<dialog class="pl-gate".*?</dialog>#s', $html, $m), $what);
+        $box = html_entity_decode($m[0]);
+        $this->assertStringNotContainsString('pl-gate-skip', $box, $what);
+        $this->assertDoesNotMatchRegularExpression('/No thanks|just print|just download|শুধু ছাপব|শুধু নামাব|either way/i', $box, $what);
+        // two buttons only: the × (closes the box, and the press is dropped) and the form's own
+        $this->assertSame(2, substr_count($box, '<button'), $what);
+        $this->assertStringContainsString('<form method="dialog" class="pl-gate-x">', $box, $what);
+        $this->assertStringContainsString('type="email" required', $box, $what);
+    }
+
+    /** D511: the script lets a press through only after the server took an address (or failed through our fault); the old "No thanks" path is gone. */
+    public function test_the_script_and_the_styles_hold_no_way_past_the_box(): void
+    {
+        $js = file_get_contents(resource_path('js/tools/printables-list.js'));
+        foreach (['gate_skip', 'data-pl-gate-skip', 'sessionStorage.', 'flag(win.sessionStorage'] as $gone) {
+            $this->assertStringNotContainsString($gone, $js, $gone);
+        }
+        $this->assertStringContainsString("export const gateAnswered = (win = window) => passedNow || !!savedKey() || flag(win.localStorage);", $js);
+        // remembered only when the server said yes; a 422 keeps the box; our own failure lets this press on and keeps nothing
+        $this->assertStringContainsString("answer = r.ok ? { ok: true } : (r.status === 422 ? await r.json() : { down: true });", $js);
+        $this->assertStringContainsString('if (answer.ok) flag(win.localStorage, true);', $js);
+        $this->assertSame(1, substr_count($js, 'flag(win.localStorage, true)'));
+        $this->assertSame(1, substr_count($js, 'passedNow = true'));   // in one place: after an answer
+        $this->assertStringContainsString("box.addEventListener('close', () => { held = null; });", $js);   // × or Esc: the press is dropped
+        $this->assertStringNotContainsString('pl-gate-skip', file_get_contents(resource_path('css/tools/printables-list.css')));
+        $this->assertStringNotContainsString('skip', file_get_contents(resource_path('views/printables/partials/gate.blade.php')));
+
+        // the counter still takes the old action, so the totals from before stay readable; the desk shows them as the old rule's
+        $this->assertTrue(PrintablesList::count('gate', '/printable-calendar/'));
+        $this->assertTrue(PrintablesList::count('gate_skip', '/printable-calendar/', Carbon::parse('2026-10-01 09:00:00', 'Asia/Kolkata')));
+        $this->assertSame([1, 0, 1], [PrintablesList::sum('gate', 7), PrintablesList::sum('gate_skip', 30), PrintablesList::ever('gate_skip')]);
+        Filament::setCurrentPanel(Filament::getPanel('desk'));
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        Livewire::test(PrintablesSubscribers::class)->assertOk()
+            ->assertSee('ই-মেল না দিয়ে ছাপা: পুরোনো নিয়মে, এখন ই-মেল লাগে (৩০ দিন · মোট)')->assertSee('০ · ১');
+    }
+
+    /** Words that promise a print without an address: D511 took them off every page where the box shows. */
+    public const NO_ADDRESS = '/no[ -]sign[ -]?ups?\b|sign[ -]?up[ -]free|without (?:a |an |any |giving an? )?(?:sign[ -]?up|signing up|account|log-?in|registration|registering|e-?mail)|\bno (?:account|log-?in|registration|e-?mail)\b|nothing to sign up|no thanks|needs? no (?:account|sign[ -]?up|e-?mail)|you can skip it|সাইন-?আপ|ই-?মেই?ল (?:ঠিকানা )?(?:লাগে না|লাগবে না|ছাড়াই|ছাড়া)|অ্যাকাউন্ট (?:লাগে না|লাগবে না|ছাড়া|খুলতে)/iu';
+
+    /** D511: no page where the box shows still says "no sign-up", "no e-mail", "no account" or the like, anywhere in its HTML (head, data, FAQ, links to share). */
+    public function test_no_page_with_the_box_promises_a_print_without_an_address(): void
+    {
+        $pic = $this->pictures()->first();
+        $s = PrintableSubscriber::create(['email' => 'key@example.com', 'lang' => 'en', 'status' => 'subscribed', 'token' => str_repeat('k', 40), 'source_kind' => 'pack', 'consented_at' => now()]);
+        $pages = [
+            'a coloring picture' => ColoringPages::url('animals', $pic->slug), 'a coloring category' => '/coloring-pages/animals/', 'the coloring hub' => '/coloring-pages/',
+            'a tracing tool' => '/alphabet-tracing-worksheets/', 'a letter to trace' => '/letter-b-tracing-worksheet/', 'pre-writing' => '/pre-writing-worksheets/',
+            'a worksheet page' => '/addition-worksheets/', 'a chart to print' => '/multiplication-chart/', 'a teachers form' => '/daycare-daily-report-template/',
+            'the printable calendar' => '/printable-calendar/', 'a bingo maker' => '/bingo-card-generator/', 'the mazes' => '/printable-mazes/', 'the word search' => '/word-search-maker/',
+            'an activity pack' => '/easter-activities/', 'the activity packs' => '/printable-activities/', 'a full pack (with a key)' => '/printables/pack/addition-worksheets/?k='.$s->token,
+            'a coloring pack (with a key)' => '/coloring-pages/animals/all/?k='.$s->token,
+            'a chart maker' => '/reward-chart-printable/', 'dot to dot' => '/dot-to-dot-printables/', 'a play sheet' => '/count-and-clip-cards/',
+            'the kids hub' => '/kids/', 'a grade hub' => '/kindergarten-worksheets/', 'all printables' => '/free-printables/', 'about these printables' => '/about-these-printables/',
+            'বাংলা শিখি: the worksheets and their PDFs' => '/janun/learn-bengali/worksheets/', 'বাংলা শিখি: a unit' => '/janun/learn-bengali/first-letters/',
+            'বাংলা শিখি: the English alphabet chart' => '/janun/learn-bengali/alphabet-chart/', 'বাংলা শিখি: a print page' => '/janun/learn-bengali/first-letters/1/print/',
+            'হাতের লেখার পাতা' => '/bangla-handwriting-sheet/', 'বাংলা ক্যালেন্ডার PDF' => '/bangla-calendar-pdf/', 'নিমন্ত্রণপত্র' => '/bangla-invitation-card/',
+            'দরখাস্ত' => '/bangla-application-letter/', 'a card for one occasion' => '/bangla-invitation-card/biyer-card/',
+        ];
+        foreach ($pages as $what => $url) {
+            $html = html_entity_decode($this->get($url)->assertOk()->getContent(), ENT_QUOTES | ENT_HTML5);
+            // the page to read says how the box works and has none; a pack page opens only with a key, and a key is never asked
+            if ($what !== 'about these printables' && ! str_contains($url, '?k=')) {
+                $this->assertStringContainsString('<dialog class="pl-gate"', $html, $what.': the box is on the page');
+            }
+            // the links to share carry the line too, written for an address
+            $html .= ' '.rawurldecode(implode(' ', preg_match_all('/href="(https:\/\/(?:pinterest\.com|wa\.me)[^"]+|mailto:[^"]+)"/', $html, $m) ? $m[1] : []));
+            $found = preg_match_all(self::NO_ADDRESS, $html, $m, PREG_OFFSET_CAPTURE) ? array_map(fn ($x) => trim(mb_strcut($html, max(0, $x[1] - 90), 220)), $m[0]) : [];
+            $this->assertSame([], $found, $what.' ('.$url.')');
+        }
+        // the page that says how it works says the truth
+        $terms = html_entity_decode($this->get('/about-these-printables/')->getContent(), ENT_QUOTES | ENT_HTML5);
+        $this->assertStringContainsString('The first time you press Print or Download, a box asks for your e-mail address', $terms);
+        $this->assertStringContainsString('Do I have to give my e-mail address to print?', $terms);
+        $this->assertStringContainsString('Yes, once.', $terms);
+        // and the words where no box shows are left as they were: reading, and a game played without an account
+        $this->assertStringContainsString('It is free to play, with no sign-up, no account and no app to install.', file_get_contents(resource_path('printables/first-lines.php')));
+        $this->assertStringContainsString('হ্যাঁ, কোনো অ্যাকাউন্ট লাগে না, যত খুশি ছবি বানান।', file_get_contents(app_path('Support/Tools.php')));   // a picture for a status: no box there
     }
 }

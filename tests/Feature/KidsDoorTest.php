@@ -124,7 +124,7 @@ class KidsDoorTest extends TestCase
 
     public function test_every_kids_page_says_once_that_the_sheets_are_free_and_links_to_the_terms(): void
     {
-        $this->assertSame('Free for home, classroom and daycare use. No sign-up. Ads never print on the sheet. Made by Hatpakha, publishing since 2012.', KidsDoor::TRUST);
+        $this->assertSame('Free for home, classroom and daycare use, with your e-mail. Ads never print on the sheet. Made by Hatpakha, publishing since 2012.', KidsDoor::TRUST);
         $terms = url(KidsDoor::TERMS).'/';
         foreach ([...self::SHEETS, '/kids/', '/preschool-worksheets/', '/coloring-pages/', '/printable-activities/', '/free-printables/', '/valentines-bingo/', $this->path($this->coloringPage()->url())] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
@@ -146,7 +146,7 @@ class KidsDoorTest extends TestCase
         $this->assertStringContainsString('<meta name="robots" content="index, follow, max-image-preview:large">', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url(KidsDoor::TERMS).'/"', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
-        foreach (['You may', 'Please do not', 'home, in a classroom, a daycare or preschool', 'Do not sell', 'never on the printed sheet', 'The e-mail list is optional', 'not a claim that a sheet follows any curriculum or standard'] as $words) {
+        foreach (['You may', 'Please do not', 'home, in a classroom, a daycare or preschool', 'Do not sell', 'never on the printed sheet', 'The e-mail list<', 'not a claim that a sheet follows any curriculum or standard'] as $words) {
             $this->assertStringContainsString($words, $html, $words);
         }
         // no law named, no promise of compliance, no standard claimed
@@ -177,21 +177,19 @@ class KidsDoorTest extends TestCase
 
     // ---------- 3. the box before a print ----------
 
-    public function test_the_box_before_a_print_offers_both_ways_at_the_same_weight(): void
+    /** D488 gave the box two buttons of the same weight; D511 (owner, 2026-12-26) took "No thanks" away: the address is needed. */
+    public function test_the_box_before_a_print_has_one_button_and_plain_words(): void
     {
         $w = PrintablesList::gateWords('en');
         $this->assertSame('E-mail me new sheets, and print', $w['go']['print']);
-        $this->assertSame('No thanks, just print', $w['skip']['print']);
-        $this->assertStringStartsWith('Optional: the page prints either way.', $w['p']);
+        $this->assertSame('Enter your e-mail to print', $w['h']['print']);
+        $this->assertArrayNotHasKey('skip', $w);
+        $this->assertStringStartsWith('Free. We ask for your e-mail once in this browser.', $w['p']);
         $html = $this->get('/count-and-clip-cards/')->assertOk()->getContent();
-        $this->assertStringContainsString('data-pl-gate-skip>No thanks, just print</button>', $html);
+        $this->assertStringNotContainsString('data-pl-gate-skip', $html);
+        $this->assertStringNotContainsString('No thanks', $html);
         $this->assertStringNotContainsString('Sign up and print', $html);
-        // the two buttons: the same size and weight, one red and one navy, both with white words
-        $css = file_get_contents(resource_path('css/tools/printables-list.css'));
-        $this->assertSame(1, preg_match('#\.pl-gate-skip\s*\{([^}]*)\}#', $css, $m));
-        $this->assertStringContainsString('background: var(--color-navy)', $m[1]);
-        $this->assertStringContainsString('color: #fff', $m[1]);
-        $this->assertStringContainsString('font: 800 1.0625rem', $m[1]);
+        $this->assertStringNotContainsString('.pl-gate-skip', file_get_contents(resource_path('css/tools/printables-list.css')));
     }
 
     // ---------- 4. the footer of a kids page ----------

@@ -33,7 +33,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['Are these preschool worksheets really free?', 'Yes. Print as many copies as you need for your child or your class. There is no sign-up, no download limit and nothing to pay.'],
+        ['Are these preschool worksheets really free?', 'Yes. Print as many copies as you need for your child or your class. There is no download limit and nothing to pay; we ask for your e-mail address the first time you print.'],
         ['What age are these worksheets for?', 'They were gathered for three- and four-year-olds, the year or two before pre-K. Each sheet shows its own age range, and many go on being useful at five.'],
         ['Do I download a PDF?', 'Each worksheet is made in your browser and sent straight to your printer with the Print button. If you want a file, choose "Save as PDF" in the print window.'],
         ['Can I make a worksheet with my child\'s name?', 'Yes. The name tracing worksheet takes any name you type and prints it in dotted letters on handwriting lines. For a class, paste the whole list and print a page per child.'],

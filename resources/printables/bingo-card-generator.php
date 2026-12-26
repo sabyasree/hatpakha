@@ -34,7 +34,7 @@ return [
         ['Can I print the same bingo cards again?',
             'Yes. Every card shows its card number and the set number. Type the same set number into the page with the same words and settings, and you get exactly the same cards again, for example to print a lost card or more copies for a second game.'],
         ['Is this bingo card generator free?',
-            'Yes, it is free with no sign-up and no watermark beyond a small hatpakha.com line at the bottom of each page. Your words stay in your browser; nothing is sent to us.'],
+            'Yes, it is free, with no watermark beyond a small hatpakha.com line at the bottom of each page; we ask for your e-mail address the first time you print. Your words stay in your browser; they are not sent to us.'],
     ],
     // ready-made lists the reader can start from and change; plain words people use for these games
     'lists' => [

@@ -185,13 +185,14 @@ class LiveCheckFixesTest extends TestCase
         foreach (['bangla-invitation-card', 'bangla-application-letter', 'bangla-calendar-pdf', 'bangla-handwriting-sheet'] as $slug) {
             $html = $this->get('/'.$slug.'/')->assertOk()->getContent();
             $this->assertStringContainsString('data-pl-gate', $html, $slug);
-            $this->assertSame(2, substr_count($html, \App\Support\PrintablesList::FOR_ALL['p']), $slug.': the box and the card');
+            $this->assertSame(1, substr_count($html, \App\Support\PrintablesList::FOR_ALL['p']), $slug.': the card');
+            $this->assertSame(1, substr_count($html, \App\Support\PrintablesList::FOR_ALL['gate']), $slug.': the box (D511: the address is needed, and its line says so)');
             $this->assertSame(2, substr_count($html, 'শুধু প্রাপ্তবয়স্কদের জন্য (১৮+)'), $slug);
             foreach (['অভিভাবক', 'শিক্ষক', 'রং করার ছবি', 'pl-role'] as $wrong) {
                 $this->assertStringNotContainsString($wrong, substr($html, strpos($html, 'class="pl-join-wrap"')), $slug.': '.$wrong);
             }
             $this->assertStringContainsString(\App\Support\PrintablesList::consent('bn', 'gate'), $html, $slug.': the consent sentence stays');
-            $this->assertStringContainsString('না, শুধু ছাপব', $html, $slug);
+            $this->assertStringNotContainsString('না, শুধু ছাপব', $html, $slug);   // D511: no way past the box
         }
         // a Bengali page for children keeps the parents-and-teachers words
         $kids = $this->get('/bangla-bornomala-worksheet/')->assertOk()->getContent();
@@ -203,9 +204,11 @@ class LiveCheckFixesTest extends TestCase
     public function test_the_kids_faq_is_true_about_the_email_box_and_matches_its_data(): void
     {
         $html = $this->get('/kids/')->assertOk()->getContent();
-        $answer = 'Printing never needs an account or an e-mail address: a box may offer our e-mail list before a print, and you can skip it. Only downloading a whole pack at once asks for an e-mail address';
+        // D511: the address is needed before a print, and the answer says so
+        $answer = 'We ask for your e-mail address the first time you print, and when you ask for a whole pack at once, because its link is sent there.';
         $this->assertStringContainsString($answer, $html);
         $this->assertStringNotContainsString('no e-mail address and no limit', $html);
+        $this->assertStringNotContainsString('you can skip it', $html);
         preg_match_all('~<script type="application/ld\+json"[^>]*>(.*?)</script>~s', $html, $m);
         $faq = collect($m[1])->map(fn ($j) => json_decode($j, true))->flatMap(fn ($d) => $d['@graph'] ?? [$d])->firstWhere('@type', 'FAQPage');
         $this->assertNotNull($faq);
@@ -213,7 +216,8 @@ class LiveCheckFixesTest extends TestCase
         $this->assertStringContainsString($answer, $first['acceptedAnswer']['text']);
         $this->assertStringContainsString(e($first['acceptedAnswer']['text']), $html, 'the data says what the page shows');
         foreach (['kids/toddler-activities-printable.php', 'learn/multiplication-chart.php', 'learn/kindergarten-math-worksheets.php'] as $f) {
-            $this->assertDoesNotMatchRegularExpression('/no e-mail address asked|no e-mail form/', file_get_contents(resource_path($f)), $f);
+            $this->assertDoesNotMatchRegularExpression('/no e-mail address|no e-mail form|you can skip it/', file_get_contents(resource_path($f)), $f);
+            $this->assertStringContainsString('we ask for your e-mail address the first time you print', file_get_contents(resource_path($f)), $f);
         }
     }
 

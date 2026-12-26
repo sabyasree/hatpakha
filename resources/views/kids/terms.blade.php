@@ -1,6 +1,6 @@
 {{-- D488: "About these printables" (/about-these-printables/, PrintableTermsController; words: resources/kids/terms.php).
      Who makes the English printables, what a parent, a teacher or a daycare may do with them, where the ads are and
-     how the optional e-mail list works. A page to read: no tool, no ad, no e-mail box. --}}
+     how the e-mail list works. A page to read: no tool, no ad, no e-mail box. --}}
 @php
     $K = \App\Support\KidsHub::class;
     $links = array_values(array_filter([
@@ -43,7 +43,7 @@
         </section>
 
         <section class="kd-sec" aria-labelledby="mail-h" id="email">
-            <h2 class="tl-h2" id="mail-h">The e-mail list is optional</h2>
+            <h2 class="tl-h2" id="mail-h">The e-mail list</h2>
             @foreach ($w['mail'] as $para)<p class="tl-body-p">{{ $para }}</p>@endforeach
             <p class="tl-body-p">More on what the site keeps: <a href="{{ \App\Support\Url::to('/privacy-policy') }}" class="kd-terms-a">the privacy policy</a>.</p>
         </section>

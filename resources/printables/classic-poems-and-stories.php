@@ -19,6 +19,6 @@ return [
         ['Is there an answer key for the quizzes?', 'Yes. On every page, "Print questions and answer key" prints the questions and the quiz as a worksheet, with the answer key on a separate page. On screen, each quiz answer shows the right choice and why as soon as you choose.'],
         ['What grade level are these for?', 'These poems and stories are often taught in middle school and high school English classes in the US. The notes are written in plain English, so younger readers and English learners can follow them too. Your teacher or curriculum decides which texts are read in which grade.'],
         ['Can I print on A4 paper?', 'Yes. The worksheet prints on US Letter by default; choose A4 next to the print button before you print.'],
-        ['Do I need an account?', 'No. There is nothing to sign up for. The quiz works in your browser, and your answers are not sent anywhere.'],
+        ['Do I need an account?', 'No. Reading and the quiz are open to everyone: the quiz works in your browser, and your answers are not sent anywhere. Printing a worksheet asks for your e-mail address the first time.'],
     ],
 ];

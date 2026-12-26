@@ -30,7 +30,7 @@
     @vite(['resources/css/tools/kids.css', 'resources/js/tools.js'])
     @include('printables.partials.bar', ['slug' => $h['slug']])
     <article class="tl-page kd kd-hub" lang="{{ $india ? 'en-IN' : 'en' }}" data-tl-hub>
-        <x-tool.head :crumbs="$crumbs" :h1="$h['h1']" :h1-more="$h['h1More']" :lead="$h['lead'].(stripos($h['lead'], 'free') === false ? ' Free to print or save as PDF, no sign-up needed.' : '')">
+        <x-tool.head :crumbs="$crumbs" :h1="$h['h1']" :h1-more="$h['h1More']" :lead="$h['lead'].(stripos($h['lead'], 'free') === false ? ' Free to print or save as PDF.' : '')">
             @if ($n > 1)
                 <nav aria-label="On this page"><ul class="tl-jump kd-jump">@foreach ($h['groups'] as $g) <li><a href="#{{ $g['id'] }}">{{ $g['h'] }}</a></li>@endforeach</ul></nav>
             @endif

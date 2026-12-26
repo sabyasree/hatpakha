@@ -53,12 +53,12 @@
             <div class="hp-pl-card"><b>{{ $n($packs['open7']) }} · {{ $n($packs['open30']) }}</b>{{ __('প্যাক খোলা হয়েছে (৭ দিন · ৩০ দিন)') }}</div>
             <div class="hp-pl-card"><b>{{ $n($packs['join7']) }} · {{ $n($packs['join30']) }}</b>{{ __('কার্ড থেকে ই-মেল দেওয়া (৭ দিন · ৩০ দিন)') }}</div>
         </div>
-        {{-- D480: the box shown before a print or download --}}
+        {{-- D480: the box shown before a print or download. D511: the address is needed now; the third number is the old "No thanks", which no longer grows --}}
         <p style="font-weight:700;margin:.5rem 0 .4rem">{{ __('ছাপার আগের ই-মেল বাক্স') }}</p>
         <div class="hp-pl-cards" style="margin:0 0 .75rem">
             <div class="hp-pl-card"><b>{{ $n($packs['gate7']) }} · {{ $n($packs['gate30']) }}</b>{{ __('বাক্স দেখানো হয়েছে (৭ দিন · ৩০ দিন)') }}</div>
             <div class="hp-pl-card"><b>{{ $n($packs['gateJoin7']) }} · {{ $n($packs['gateJoin30']) }}</b>{{ __('বাক্সে ই-মেল দেওয়া (৭ দিন · ৩০ দিন)') }}</div>
-            <div class="hp-pl-card"><b>{{ $n($packs['gateSkip7']) }} · {{ $n($packs['gateSkip30']) }}</b>{{ __('ই-মেল না দিয়ে ছাপা (৭ দিন · ৩০ দিন)') }}</div>
+            <div class="hp-pl-card"><b>{{ $n($packs['gateSkip30']) }} · {{ $n($packs['gateSkipEver']) }}</b>{{ __('ই-মেল না দিয়ে ছাপা: পুরোনো নিয়মে, এখন ই-মেল লাগে (৩০ দিন · মোট)') }}</div>
         </div>
         {{-- D471: the packs by family (the counter files a pack under its page's address) --}}
         <div class="hp-pl-scroll" style="margin-bottom:.75rem">

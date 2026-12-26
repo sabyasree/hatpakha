@@ -67,8 +67,8 @@ final class PinterestPrintables
         $all = [
             'printable-calendar-'.$y => [$y.' Printable Calendar with US Holidays', 'Free printable '.$y.' calendar: the whole year on one page or a page for every month with room to write. US federal holidays and observed days marked. Letter or A4, Sunday or Monday start.', [9, 10, 11, 12, 1]],
             'federal-holidays-'.$y => ['US Federal Holidays '.$y.' (with Observed Dates)', 'All 11 US federal holidays in '.$y.' with dates, weekdays and the observed day off when a holiday falls on a weekend. Plus Easter, Mother\'s Day and other popular days.', [10, 11, 12, 1]],
-            'high-school-gpa-calculator' => ['High School GPA Calculator: Weighted & Unweighted', 'Work out your weighted and unweighted GPA with honors, AP and IB classes, on the 4.0 or 5.0 scale, plus your cumulative GPA. Free, no sign-up.', [11, 12, 1, 4, 5, 6]],
-            'college-gpa-calculator' => ['College GPA Calculator: Semester & Cumulative', 'Semester and cumulative college GPA from your letter grades and credit hours, and what you need to reach a target GPA. Free, no sign-up.', [11, 12, 1, 4, 5]],
+            'high-school-gpa-calculator' => ['High School GPA Calculator: Weighted & Unweighted', 'Work out your weighted and unweighted GPA with honors, AP and IB classes, on the 4.0 or 5.0 scale, plus your cumulative GPA. Free.', [11, 12, 1, 4, 5, 6]],
+            'college-gpa-calculator' => ['College GPA Calculator: Semester & Cumulative', 'Semester and cumulative college GPA from your letter grades and credit hours, and what you need to reach a target GPA. Free.', [11, 12, 1, 4, 5]],
             'final-grade-calculator' => ['Final Grade Calculator: What Do I Need on My Final?', 'Find the score you need on your final exam to get the grade you want. Shows what you need for an A, B, C or D. Free.', [11, 12, 4, 5, 6]],
             'name-tracing-worksheet' => ['Free Name Tracing Worksheets (Printable)', 'Type a child\'s name and print a tracing sheet: dotted letters on handwriting lines, one page per child for a whole class. Preschool and kindergarten.', [7, 8, 9, 1]],
             'passport-photo-2x2' => ['Make a 2x2 US Passport Photo at Home (Free)', 'Crop your photo to the 2 x 2 inch US passport size with the head-size guide, then print six on one 4 x 6 photo. Your photo stays on your phone.', [1, 2, 3, 4, 5]],
@@ -81,13 +81,13 @@ final class PinterestPrintables
         // with no season waits its turn with the rest. Eid, Ramadan and Holi move each year: revisit their months yearly.
         foreach (Printables::BINGO_THEMES as $slug) {
             $t = Printables::LIST[$slug];
-            $all[$slug] = ['Free Printable '.$t['name'].' Cards', $t['what'].' Change the words, print as many different cards as you need, with a caller\'s sheet. Free, no sign-up.', self::BINGO_SEASON[$slug] ?? []];
+            $all[$slug] = ['Free Printable '.$t['name'].' Cards', $t['what'].' Change the words, print as many different cards as you need, with a caller\'s sheet. Free.', self::BINGO_SEASON[$slug] ?? []];
         }
         // The activity packs (App\Support\ActivityPacks), each with a picture of its own sheets, pinned from two months
         // before its occasion. The job itself is not widened: still one pin a day, from the live site, behind the same switch.
         foreach (ActivityPacks::slugs() as $slug) {
             $p = ActivityPacks::load($slug);
-            $all[$slug] = ['Free Printable '.$p['h1'], $p['description'].' Easy, medium and hard, with answer pages. Free, no sign-up.', self::PACK_SEASON[$slug] ?? []];
+            $all[$slug] = ['Free Printable '.$p['h1'], $p['description'].' Easy, medium and hard, with answer pages. Free.', self::PACK_SEASON[$slug] ?? []];
         }
         foreach (Classics::slugs() as $slug) {
             $c = Classics::load($slug);
@@ -101,7 +101,7 @@ final class PinterestPrintables
         foreach (KidsPreviews::catalogue() as $slug => $p) {
             if ($p['pin'] && ! isset($all[$slug])) {
                 $all[$slug] = [preg_match('/\bprintables?\b|^free\b/i', $p['name']) ? $p['name'] : $p['name'].' (Free Printable)',
-                    rtrim($p['line'], '. ').'. '.($p['family'] === 'hub' ? 'Pick a sheet and print it.' : 'Print it or save it as a PDF.').' Free, no sign-up.', self::KIDS_SEASON[$slug] ?? []];
+                    rtrim($p['line'], '. ').'. '.($p['family'] === 'hub' ? 'Pick a sheet and print it.' : 'Print it or save it as a PDF.').' Free.', self::KIDS_SEASON[$slug] ?? []];
             }
         }
 
@@ -124,7 +124,7 @@ final class PinterestPrintables
                 $months = $cats[$p->category]['months'] ?? [];
                 $early = $months ? array_values(array_unique(array_merge(array_map(fn ($m) => ($m + 9) % 12 + 1, $months), array_map(fn ($m) => ($m + 10) % 12 + 1, $months), $months))) : [];
                 $out[ColoringPages::HUB.'/'.$p->category.'/'.$p->slug] = [$p->title.': Free Printable',
-                    'Free printable '.$p->name().' coloring page: '.rtrim((string) $p->subject, '. ').'. A black-and-white outline to print or download, from our '.($cats[$p->category]['title'] ?? 'coloring pages').'. Free, no sign-up.', $early];
+                    'Free printable '.$p->name().' coloring page: '.rtrim((string) $p->subject, '. ').'. A black-and-white outline to print or download, from our '.($cats[$p->category]['title'] ?? 'coloring pages').'. Free.', $early];
             }
             uksort($out, fn ($a, $b) => md5($a) <=> md5($b));   // the sets mixed, in an order that does not change
 

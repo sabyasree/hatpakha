@@ -27,7 +27,7 @@ return [
     ],
     'faq' => [
         ['Are the cutting practice worksheets free?',
-            'Yes. Print as many as you need for home, a preschool room or a therapy session. There is nothing to sign up for, and the sheets are plain black lines that photocopy well.'],
+            'Yes. Print as many as you need for home, a preschool room or a therapy session; we ask for your e-mail address the first time you print. The sheets are plain black lines that photocopy well.'],
         ['What age is cutting practice for?',
             'Many children can snip the edge of a piece of paper at about two and a half to three, cut across a strip at three to four, and follow a curved line at four to five. These ages vary a good deal from child to child; the order of the skills is steadier than the timing.'],
         ['Why do I cut the page into strips first?',

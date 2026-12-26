@@ -18,7 +18,7 @@ return [
         ]],
     ],
     'faq' => [
-        ['How do I print a calendar for free?', 'Choose the pages, week start and paper on this page, then press the red Print button under the preview. Your browser opens its print window: print it, or choose "Save as PDF" to keep it. There is nothing to sign up for or download first.'],
+        ['How do I print a calendar for free?', 'Choose the pages, week start and paper on this page, then press the red Print button under the preview. Your browser opens its print window: print it, or choose "Save as PDF" to keep it; we ask for your e-mail address the first time you print.'],
         ['Can I save the calendar as a PDF?', 'Yes. Press the red Print button, then in the print window choose "Save as PDF" (or "Microsoft Print to PDF" on Windows) as the printer. On an iPhone or iPad, use Share, then Print, then share the preview as a PDF.'],
         ['Which holidays are marked on the calendar?', 'The eleven US federal holidays: New Year\'s Day, Martin Luther King Jr. Day, Presidents\' Day (officially Washington\'s Birthday), Memorial Day, Juneteenth, Independence Day, Labor Day, Columbus Day, Veterans Day, Thanksgiving and Christmas. You can add popular days such as Valentine\'s Day, Easter, Mother\'s Day, Father\'s Day and Halloween, or print a blank calendar.'],
         ['What does "observed" mean on the calendar?', 'When a federal holiday falls on a Saturday, federal employees get the Friday before off; when it falls on a Sunday, they get the Monday after. That day off is the "observed" holiday. Many banks, schools and private employers follow the same days, but not all, so check with yours.'],

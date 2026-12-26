@@ -24,7 +24,7 @@ final class KidsDoor
     public const TERMS = '/about-these-printables';
 
     /** The line under the intro of every English printable, coloring and kids page. Every sentence is true of all of them. */
-    public const TRUST = 'Free for home, classroom and daycare use. No sign-up. Ads never print on the sheet. Made by Hatpakha, publishing since 2012.';
+    public const TRUST = 'Free for home, classroom and daycare use, with your e-mail. Ads never print on the sheet. Made by Hatpakha, publishing since 2012.';
 
     /** The request attribute a controller sets through mark(); the tool head reads it. */
     public const MARK = 'hp.kids-door';

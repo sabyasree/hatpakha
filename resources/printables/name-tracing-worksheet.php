@@ -37,6 +37,6 @@ return [
         ['Is there a cursive option?',
             'Not at the moment. The sheets use simple print letters made of straight lines and circles, the kind most US schools teach first; cursive, where schools teach it, usually comes later.'],
         ['Is this name tracing worksheet maker free?',
-            'Yes, it is free with no sign-up. The worksheet is made in your browser, and the names you type stay on your device; they are not sent to us.'],
+            'Yes, it is free; we ask for your e-mail address the first time you print. The worksheet is made in your browser, and the names you type stay on your device; they are not sent to us.'],
     ],
 ];
