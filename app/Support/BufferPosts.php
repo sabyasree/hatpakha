@@ -244,8 +244,9 @@ final class BufferPosts
         if ($link) {
             $text = trim((string) preg_replace('/\s*'.preg_quote($link, '/').'\S*/u', '', $text));
         }
+        $text = ShareTags::without($text);   // D520: the magazine's two tags are kept whole: taken out before the cut, put back after it
         $tagged = $link ? MarketingAnalyst::tag($link, $s, $net) : null;
-        $room = $n['max'] - ($tagged ? ($net === 'x' ? self::LINK : mb_strlen($tagged)) + 2 : 0);
+        $room = $n['max'] - ($tagged ? ($net === 'x' ? self::LINK : mb_strlen($tagged)) + 2 : 0) - mb_strlen(ShareTags::line()) - 2;
         if ($net === 'x' && ($tags = SocialTags::line($s, 'x')) !== '') {   // D401: the writers' @names, kept whole
             $room -= mb_strlen($tags) + 2;
         }
@@ -258,6 +259,7 @@ final class BufferPosts
         if ($net === 'x') {
             $text = SocialTags::add($text, $s, 'x');
         }
+        $text = ShareTags::ensure($text);
 
         return [$tagged ? $text."\n\n".$tagged : $text, $tagged === null];
     }

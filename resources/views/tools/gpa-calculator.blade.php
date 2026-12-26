@@ -13,7 +13,7 @@
     // gp-in: scroll margin (UX review) so a field the phone scrolls to stays clear of the print bar at the bottom
     $field = 'tl-input gp-in aria-[invalid=true]:border-red';
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="gpa" @isset($preset['mode']) data-gpa-preset="{{ $preset['mode'] }}" @endisset>   {{-- D455: the SSC, HSC or CGPA page opens on its own kind --}}
         <x-side-ad :wide="true" />

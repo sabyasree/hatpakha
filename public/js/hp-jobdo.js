@@ -1,5 +1,6 @@
 /* D177: শব্দজব্দ, the daily mini crossword. Tap a square, tap a letter. Progress stays in this browser. */
 (function () {
+    const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags)
     const root = document.querySelector('[data-jobdo]');
     if (!root) return;
     const data = JSON.parse(root.querySelector('[data-jobdo-data]').textContent);
@@ -119,7 +120,7 @@
         $('msg').textContent = '';
         $('cheer').textContent = st.gaveUp ? 'কাল আবার চেষ্টা করুন' : (st.hints ? 'বেশ হয়েছে!' : 'সাবাশ! নিজেই পুরো ছক ভরেছেন');
         $('score').textContent = st.gaveUp ? 'আজকের ছকের উত্তর উপরে' : bn(r.points) + ' পয়েন্ট · সময় ' + r.time;
-        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(r.text);
+        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(tg(r.text));
         if (window.hpReport) window.hpReport(root.querySelector('[data-report]'), GAME, words.map((w) => ({ word: w.cells.map((k) => sol[k]).join(''), clue: w.clue })));
         const url = root.dataset.scoreUrl;
         if (url) {
@@ -133,7 +134,7 @@
         if (ok) $('done').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
     $('share').addEventListener('click', async () => {
-        const t = result().text;
+        const t = tg(result().text);
         if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* closed */ } return; }
         try { await navigator.clipboard.writeText(t); $('share-msg').textContent = 'কপি হয়েছে। যেখানে খুশি পেস্ট করুন।'; } catch (e) { location.href = $('wa').href; }
     });

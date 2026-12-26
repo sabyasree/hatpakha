@@ -7,7 +7,7 @@
 @php
     $presets = ['sq300' => '৩০০×৩০০ পিক্সেল · ১০০ KB', 'pass' => '৩.৫×৪.৫ সেমি (৪১৩×৫৩১) · ২০০ KB', 'sq600' => '২×২ ইঞ্চি (৬০০×৬০০) · ২০০ KB', 'sign' => 'স্বাক্ষর ৩০০×৮০ · ৬০ KB', 'sign2' => 'স্বাক্ষর ১৪০×৬০ · ২০ KB'];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="resizer">
         <x-side-ad :wide="true" />

@@ -7,8 +7,9 @@
     // passes, so the words are copied for the writer to paste, and tagging is a tip: only the person can tag the page.
     $mine = $c->author_id && auth()->user()?->author?->id === $c->author_id;
     $readUrl = $c->post && $c->post->isLive() ? $c->post->url() : $c->verifyUrl();
-    $caption = $c->post ? 'হাতপাখায় প্রকাশিত আমার লেখা “'.$c->post->title.'”, আর পেলাম তার শংসাপত্র। পড়ুন: '.$readUrl.' #হাতপাখা #বাংলাসাহিত্য'
-        : 'হাতপাখার '.\App\Models\Certificate::THEMES[$c->theme()][0].': '.$c->verifyUrl().' #হাতপাখা';
+    $caption = $c->post ? 'হাতপাখায় প্রকাশিত আমার লেখা “'.$c->post->title.'”, আর পেলাম তার শংসাপত্র। পড়ুন: '.$readUrl
+        : 'হাতপাখার '.\App\Models\Certificate::THEMES[$c->theme()][0].': '.$c->verifyUrl();
+    $caption = \App\Support\ShareTags::add($caption, 'certificate');   // D520: the one place that decides the tags
 @endphp
 <x-layouts.app :seo="$seo">
     <style>
@@ -44,9 +45,9 @@
                     </ol>
                 @endif
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <button type="button" data-cert-fb="{{ $file }}.png" data-caption="{{ $caption }}" data-fb-share="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($c->verifyUrl()) }}" @if ($mine && ! \App\Http\Controllers\CertificateController::pictureUrl($c)) data-pic-url="{{ \App\Support\Url::to('/certificate/'.$c->code.'/picture') }}" data-pic-token="{{ csrf_token() }}" @endif class="flex h-12 items-center rounded-full bg-red px-6 font-bold text-white">ছবিসহ ফেসবুকে দিন</button>
+                    <button type="button" data-cert-fb="{{ $file }}.png" data-caption="{{ $caption }}" data-fb-share="{{ \App\Support\ShareTags::facebook($c->verifyUrl()) }}" @if ($mine && ! \App\Http\Controllers\CertificateController::pictureUrl($c)) data-pic-url="{{ \App\Support\Url::to('/certificate/'.$c->code.'/picture') }}" data-pic-token="{{ csrf_token() }}" @endif class="flex h-12 items-center rounded-full bg-red px-6 font-bold text-white">ছবিসহ ফেসবুকে দিন</button>
                     <button type="button" data-copy="{{ $caption }}" data-done="✓ কপি হয়েছে, এবার ফেসবুকে পেস্ট করুন" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-6 font-bold">পোস্টের লেখা কপি করুন</button>
-                    <a href="https://wa.me/?text={{ rawurlencode($caption) }}" rel="noopener" target="_blank" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-6 font-bold">হোয়াটসঅ্যাপে পাঠান</a>
+                    <a href="{{ \App\Support\ShareTags::whatsapp($caption, 'certificate') }}" rel="noopener" target="_blank" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-6 font-bold">হোয়াটসঅ্যাপে পাঠান</a>
                     <button type="button" data-copy="{{ $c->verifyUrl() }}" data-done="✓ লিংক কপি হয়েছে" class="flex h-12 items-center rounded-full border-2 border-navy bg-white px-6 font-bold">লিংক কপি</button>
                 </div>
                 <p data-cert-msg role="status" class="mt-3 font-bold text-sky-night"></p>

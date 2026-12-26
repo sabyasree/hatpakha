@@ -139,8 +139,8 @@
                                 @endauth
                             </form>
                         @endif
-                        <a href="https://wa.me/?text={{ rawurlencode($share) }}" rel="noopener" target="_blank" class="ghor-share"><svg class="h-5 w-5 flex-none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span>হোয়াটসঅ্যাপে পাঠান</span></a>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($author->url()) }}" rel="noopener" target="_blank" class="ghor-share"><svg class="h-5 w-5 flex-none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4a22 22 0 0 0-2.5-.1c-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8h3.3Z"/></svg><span>ফেসবুকে দিন</span></a>
+                        <a href="{{ \App\Support\ShareTags::whatsapp($share, 'writer') }}" rel="noopener" target="_blank" class="ghor-share"><svg class="h-5 w-5 flex-none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span>হোয়াটসঅ্যাপে পাঠান</span></a>
+                        <a href="{{ \App\Support\ShareTags::facebook($author->url()) }}" rel="noopener" target="_blank" class="ghor-share"><svg class="h-5 w-5 flex-none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4a22 22 0 0 0-2.5-.1c-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8h3.3Z"/></svg><span>ফেসবুকে দিন</span></a>
                     </div>
                     <p class="ghor-soft mt-4 flex flex-wrap items-center gap-x-3 text-base text-ink2 ghor-noprint">ঠিকানা: <b class="break-words text-navy ghor-addr" lang="en">{!! str_replace('/@', '/<wbr>@', e(preg_replace('~^https?://~', '', $author->shortUrl()))) !!}</b>
                         <button type="button" class="inline-flex min-h-11 items-center px-1 font-extrabold text-red underline underline-offset-4" data-copy="{{ $author->shortUrl() }}" data-done="কপি হল">কপি</button></p>
@@ -249,7 +249,7 @@
                                 @endif
                             @endif
                             @if ($isOwner && in_array($e['kind'], ['honour', 'count', 'years', 'choice', 'start'], true))
-                                <a href="https://wa.me/?text={{ rawurlencode($momentText) }}" rel="noopener" target="_blank" class="mt-1 inline-flex min-h-11 items-center gap-2 text-base font-extrabold underline underline-offset-4 ghor-noprint">এই খবরটা শেয়ার করুন <span class="font-semibold text-ink2 no-underline">(শুধু আপনি দেখছেন)</span></a>
+                                <a href="{{ \App\Support\ShareTags::whatsapp($momentText, 'writer') }}" rel="noopener" target="_blank" class="mt-1 inline-flex min-h-11 items-center gap-2 text-base font-extrabold underline underline-offset-4 ghor-noprint">এই খবরটা শেয়ার করুন <span class="font-semibold text-ink2 no-underline">(শুধু আপনি দেখছেন)</span></a>
                             @endif
                         </li>
                     @endforeach

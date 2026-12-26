@@ -191,7 +191,7 @@ export function init(root, h) {
     input.addEventListener('blur', () => setTimeout(closeList, 120));
 
     // ---------- sharing: the squares and the page's address, never the answer ----------
-    const text = () => R.shareText(no, R.standing(game().g, answer, max).marks, home);
+    const text = () => (window.hpTag ? window.hpTag : (t) => t)(R.shareText(no, R.standing(game().g, answer, max).marks, home));   // D520: the page's hashtags last
     const shareMsg = $('sharemsg');
     const copyText = async () => {
         try { await navigator.clipboard.writeText(text()); shareMsg.textContent = 'Copied. Paste it anywhere.'; }

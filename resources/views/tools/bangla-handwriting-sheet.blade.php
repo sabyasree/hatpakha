@@ -12,7 +12,7 @@
         'kar' => ['কার-চিহ্ন', 'কা কি কী কু কূ কৃ কে কৈ কো কৌ'],
     ];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="sheet">
         <x-side-ad :wide="true" />

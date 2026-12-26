@@ -1,5 +1,6 @@
 /* D174: অক্ষর সাজাও, the daily word jumble. Taps only. Progress and the streak stay in this browser (localStorage). */
 (function () {
+    const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags)
     const root = document.querySelector('[data-khela]');
     if (!root) return;
     const data = JSON.parse(root.querySelector('[data-khela-data]').textContent);
@@ -125,7 +126,7 @@
         sendScore();
         $('grid').textContent = s.grid;
         $('streak-line').textContent = streakNow() > 0 ? '🔥 টানা ' + bn(streakNow()) + ' দিন খেলছেন। কাল এলে ' + bn(streakNow() + 1) + ' হবে।' : '';
-        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(s.text);
+        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(tg(s.text));
         const ul = $('answers'); ul.textContent = '';
         data.words.forEach((w) => {
             const li = document.createElement('li'); li.className = 'py-2';
@@ -144,7 +145,7 @@
         tick(); setInterval(tick, 60000);
     };
     $('share').addEventListener('click', async () => {
-        const t = shareText().text;
+        const t = tg(shareText().text);
         if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* closed */ } return; }
         try { await navigator.clipboard.writeText(t); $('share-msg').textContent = 'কপি হয়েছে। যেখানে খুশি পেস্ট করুন।'; } catch (e) { location.href = $('wa').href; }
     });

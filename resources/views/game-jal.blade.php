@@ -11,7 +11,7 @@
         // D330: up to three of the grid's longer words as the magazine used them, shown at the end
         'mag' => collect($game['words'])->filter(fn ($w) => mb_strlen($w) >= 3)->take(8)->map(fn ($w) => ($m = \App\Support\InMagazine::line($w)) ? base64_encode(json_encode($m, JSON_UNESCAPED_UNICODE)) : null)->filter()->take(3)->values()->all()];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('game')">
     <style>html[data-playing] [data-bottom-nav] { display: none; }
         @keyframes hpPop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } } .hp-pop { animation: hpPop .45s ease-out; }
         @media (prefers-reduced-motion: reduce) { .hp-pop { animation: none; } }</style>
@@ -99,6 +99,6 @@
     @unless ($locked)
         <script src="{{ asset('js/hp-after.js') }}?v=5" defer></script>
         <script src="{{ asset('js/hp-mag.js') }}?v=1" defer></script>
-        <script src="{{ asset('js/hp-jal.js') }}?v=4" defer></script>
+        <script src="{{ asset('js/hp-jal.js') }}?v=5" defer></script>
     @endunless
 </x-layouts.app>

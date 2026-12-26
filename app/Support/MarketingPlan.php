@@ -394,6 +394,6 @@ final class MarketingPlan
             $parts[] = 'এ সপ্তাহের পাঠকের কলম: “'.$k->title."”। আপনিও লিখুন:\n".$k->url();
         }
 
-        return implode("\n\n", $parts);
+        return ShareTags::ensure(implode("\n\n", $parts));   // D520
     }
 }

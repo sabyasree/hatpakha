@@ -58,7 +58,7 @@ class TelegramChannelTest extends TestCase
         $this->assertTrue($ok, $where);
         $this->assertSame('https://t.me/hatpakhaonline/42', $where);
         Http::assertSent(fn ($r) => $r->url() === 'https://api.telegram.org/bot123:abc/sendMessage' && $r['chat_id'] === '@hatpakhaonline'
-            && $r['text'] === "নতুন কবিতা: নদীর গান\n\n".$s->subject->url().'?utm_source=telegram&utm_medium=social&utm_campaign=piece&utm_content=sp'.$s->id);
+            && $r['text'] === "নতুন কবিতা: নদীর গান\n\n#hatpakha #hatpakhamagazine\n\n".$s->subject->url().'?utm_source=telegram&utm_medium=social&utm_campaign=piece&utm_content=sp'.$s->id);
         $this->assertSame([false, 'আগেই টেলিগ্রামে পোস্ট হয়েছে'], TelegramChannel::publish($s->fresh()));
     }
 

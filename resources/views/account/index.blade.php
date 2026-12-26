@@ -5,7 +5,7 @@
     use App\Support\Url;
     $S = \App\Http\Controllers\AccountController::STATUS;
     $chip = 'inline-flex min-h-11 items-center justify-center rounded-full border-2 border-navy bg-white px-4 text-[15px] font-bold hover:bg-peach-light';
-    $wa = fn (string $text) => 'https://wa.me/?text='.rawurlencode($text);
+    $wa = fn (string $text) => \App\Support\ShareTags::whatsapp($text, 'writer');
 @endphp
 <x-layouts.app :seo="$seo">
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
@@ -110,7 +110,7 @@
             </div>
             <div class="mt-3 flex flex-wrap gap-2">
                 <a href="{{ $wa(__('হাতপাখায় আমার লেখাগুলো: :url', ['url' => $writerPage])) }}" target="_blank" rel="noopener" class="{{ $chip }}">{{ __('WhatsApp-এ পাঠান') }}</a>
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($writerPage) }}" target="_blank" rel="noopener" class="{{ $chip }}">{{ __('ফেসবুকে শেয়ার') }}</a>
+                <a href="{{ \App\Support\ShareTags::facebook($writerPage) }}" target="_blank" rel="noopener" class="{{ $chip }}">{{ __('ফেসবুকে শেয়ার') }}</a>
                 <a href="{{ $writerPage }}" class="{{ $chip }}">{{ __('পাতাটি দেখুন') }}</a>
                 <a href="{{ Url::to('/account/profile') }}" class="{{ $chip }}">{{ __('ছবি ও নাম বদলান') }}</a>
                 @if ($author && ! $author->is_desk)

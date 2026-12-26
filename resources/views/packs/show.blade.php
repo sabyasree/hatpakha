@@ -81,8 +81,8 @@
             <div class="tl-onward">
                 <a href="{{ $P::url($p['bingo']) }}" class="tl-next">Next: {{ $P::LIST[$p['bingo']]['name'] }} →</a>
                 <x-tool.share label="Send it to a friend:" :copy="$tag('copy')" copy-label="Copy link" copied="✓ Copied" :links="[
-                    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($tag('facebook')), 'Share on Facebook'],
-                    ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode($line), 'Save to Pinterest'],
+                    ['Facebook', \App\Support\ShareTags::facebook($tag('facebook')), 'Share on Facebook'],
+                    ['Pinterest', 'https://pinterest.com/pin/create/button/?url='.rawurlencode($tag('pinterest')).'&description='.rawurlencode(\App\Support\ShareTags::add($line, 'printable')), 'Save to Pinterest'],
                     ['Email', 'mailto:?subject='.rawurlencode($line).'&body='.rawurlencode($tag('email')), 'Send by email'],
                 ]" />
             </div>

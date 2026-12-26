@@ -10,7 +10,7 @@
     // in the order of POPULAR in invitation.js; the page puts the occasion's own designs first (D390)
     $designs = ['topor' => 'টোপর', 'shubho' => 'লাল-সোনা', 'jora' => 'জোড়া মাছ', 'shankha' => 'শাঁখা-পলা', 'benarasi' => 'বেনারসি', 'alpana' => 'আলপনা', 'pot' => 'পটচিত্র', 'kantha' => 'কাঁথা', 'terracotta' => 'টেরাকোটা', 'toran' => 'তোরণ', 'ghot' => 'মঙ্গলঘট', 'jolrong' => 'জলরঙা ফুল', 'utsav' => 'বেলুন', 'mihrab' => 'মেহরাব', 'kolkata' => 'কলকাতা', 'saral' => 'সরল আধুনিক'];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="invitation" @isset($preset['occasion']) data-inv-preset="{{ $preset['occasion'] }}" @endisset>   {{-- D455: a page for one occasion opens with it chosen --}}
         <x-side-ad :wide="true" />

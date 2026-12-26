@@ -13,7 +13,7 @@
     }
     $order = array_merge($first, array_values(array_diff(array_keys($U), $first)));
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="land" @isset($preset['from']) data-land-from="{{ $preset['from'] }}" data-land-to="{{ $preset['to'] }}" data-land-value="{{ $preset['value'] }}" @endisset>
         <x-side-ad :wide="true" />

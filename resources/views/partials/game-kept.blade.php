@@ -25,7 +25,7 @@
         <p class="mt-1 text-ink2">খেলাটা অন্য ফোন বা কম্পিউটারে খেলেছিলেন, তাই উত্তরগুলো এখানে নেই। {{ $week ?? false ? 'সপ্তাহে' : 'দিনে' }} একবারই পয়েন্ট ওঠে।</p>
         <div class="mt-4 grid gap-2">
             <button type="button" data-kept-share data-text="{{ $keptText }}" class="flex h-12 items-center justify-center rounded-full bg-red px-6 text-lg font-bold text-white shadow-[3px_3px_0_#13212C]">বন্ধুদের দেখান</button>
-            <a href="https://wa.me/?text={{ rawurlencode($keptText) }}" target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-6 font-bold">WhatsApp-এ পাঠান</a>
+            <a href="{{ \App\Support\ShareTags::whatsapp($keptText, 'game') }}" target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-6 font-bold">WhatsApp-এ পাঠান</a>
         </div>
         <p class="mt-2 min-h-5 text-center text-sm font-semibold text-sky-night" role="status" data-kept-msg></p>
         <p class="mt-4 font-bold">{{ $week ?? false ? 'নতুন কুইজ আসবে রবিবার।' : 'নতুন খেলা আসবে রাত বারোটায় (ভারতের সময়)।' }}</p>
@@ -45,7 +45,7 @@
         card.hidden = false;
         var share = card.querySelector('[data-kept-share]'), msg = card.querySelector('[data-kept-msg]');
         share.addEventListener('click', function () {
-            var t = share.dataset.text;
+            var t = window.hpTag ? window.hpTag(share.dataset.text) : share.dataset.text;   // D520
             if (navigator.share) { navigator.share({ text: t }).catch(function () { /* closed */ }); return; }
             navigator.clipboard.writeText(t).then(function () { msg.textContent = 'কপি হয়েছে। যেখানে খুশি পেস্ট করুন।'; }, function () { msg.textContent = 'কপি করা গেল না। WhatsApp-এর বোতামটা ব্যবহার করুন।'; });
         });

@@ -1,6 +1,7 @@
 /* D243: প্রবাদ পূরণ. Four proverbs a day, one word missing; tap the right one of four. Two tries each.
    Progress stays in this browser (localStorage); a signed-in player's result goes to the leaderboard. */
 (function () {
+    const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags)
     const root = document.querySelector('[data-probad]');
     if (!root) return;
     const data = JSON.parse(root.querySelector('[data-probad-data]').textContent);
@@ -86,7 +87,7 @@
         $('score').textContent = bn(total()) + ' / ১০০ পয়েন্ট';
         const gridBox = $('grid'); gridBox.textContent = '';
         day.results.forEach((r) => { const i = document.createElement('i'); i.className = 'block h-8 w-8 rounded-lg border-2 border-navy ' + ({ g: 'bg-sky-deep', y: 'bg-peach', r: 'bg-red' }[r]); gridBox.appendChild(i); });
-        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(s.text);
+        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(tg(s.text));
         const ul = $('answers'); ul.textContent = '';
         data.items.forEach((q) => {
             const li = document.createElement('li'); li.className = 'py-2';
@@ -103,7 +104,7 @@
         }
     };
     $('share').addEventListener('click', async () => {
-        const t = shareText().text;
+        const t = tg(shareText().text);
         if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* closed */ } return; }
         try { await navigator.clipboard.writeText(t); $('share-msg').textContent = 'কপি হয়েছে। যেখানে খুশি পেস্ট করুন।'; } catch (e) { location.href = $('wa').href; }
     });

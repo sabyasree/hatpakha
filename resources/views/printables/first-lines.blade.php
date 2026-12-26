@@ -11,7 +11,7 @@
     $titles = $FL::titles();
     $past = $today > 1 ? range($today - 1, max(1, $today - 400)) : [];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('game-en')">
     @vite('resources/js/tools.js')
     @include('printables.partials.bar', ['slug' => $slug])
     <article class="tl-page fl-page" data-tool="first-lines" lang="en">

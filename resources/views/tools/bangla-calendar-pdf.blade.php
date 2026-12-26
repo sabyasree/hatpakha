@@ -105,7 +105,7 @@
                     .($moons ? '<span>'.$moonSvg('full').'পূর্ণিমা</span><span>'.$moonSvg('new').'অমাবস্যা</span><span>(তিথি ভারতের সময়ে)</span>' : '').'</div>';
             };
         @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <style>
         /* ---- the year on screen (also what prints without JavaScript) ---- */

@@ -3,7 +3,7 @@
 @php
     use App\Support\Url;
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('reader')">
     <x-account-shell tab="reading" :user="$user" :author="$author" :counts="$counts" :two-factor-on="$twoFactorOn" :cert-count="$certCount">
         <div data-my-week>
         <p class="font-hand text-2xl text-red">{{ __('শুধু আপনার জন্য') }}</p>

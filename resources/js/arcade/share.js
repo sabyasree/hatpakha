@@ -104,6 +104,7 @@ export const open = ({ cfg, level, result, t, digits, unit, el, host, looks = []
     const blob = () => new Promise((res) => cv.toBlob(res, 'image/png'));
     const file = async () => new File([await blob()], 'hatpakha-' + cfg.slug + '.png', { type: 'image/png' });
     const enc = encodeURIComponent;
+    const tg = (s) => (window.hpTag ? window.hpTag(s) : s);   // D520: the page's hashtags on the last line (partials/share-tags decides them)
     const say = (text, loud) => { msg.textContent = text; msg.classList.toggle('is-loud', Boolean(loud)); if (loud) msg.scrollIntoView({ block: 'nearest' }); };
     /* no connection: said in words, with the link to keep; never a button that does nothing */
     const offline = () => {
@@ -120,17 +121,17 @@ export const open = ({ cfg, level, result, t, digits, unit, el, host, looks = []
         if (offline()) return;
         try {
             const f = await file();
-            if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], text: words() + '\n' + link });
-            else await navigator.share({ text: words(), url: link });
+            if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], text: tg(words() + '\n' + link) });
+            else await navigator.share({ text: tg(words()), url: link });
         } catch (e) {
             if (e?.name !== 'AbortError') { linkRow.hidden = false; say(t('শেয়ার করা গেল না। ছবিটা নামিয়ে নিন বা লিংকটা কপি করে পাঠান।', 'Sharing did not work. Download the picture or copy the link and send it yourself.'), true); }
         }
     } }) : null;
     const grid = el('div', { class: 'hp-arc-share-g' }, [
-        out('WhatsApp', () => 'https://wa.me/?text=' + enc(words() + '\n' + link)),
-        out('Facebook', () => 'https://www.facebook.com/sharer/sharer.php?u=' + enc(link)),
-        out('X', () => 'https://twitter.com/intent/tweet?text=' + enc(words()) + '&url=' + enc(link)),
-        el('button', { type: 'button', class: 'hp-arc-btn', text: t('লেখা কপি', 'Copy text'), onclick: () => copy(words() + '\n' + link, t('কপি হয়েছে ✓', 'Copied ✓')) }),
+        out('WhatsApp', () => 'https://wa.me/?text=' + enc(tg(words() + '\n' + link))),
+        out('Facebook', () => (window.hpTag ? window.hpTag.fb(link) : 'https://www.facebook.com/sharer/sharer.php?u=' + enc(link))),
+        out('X', () => (window.hpTag ? window.hpTag.x(words(), link) : 'https://twitter.com/intent/tweet?text=' + enc(words()) + '&url=' + enc(link))),
+        el('button', { type: 'button', class: 'hp-arc-btn', text: t('লেখা কপি', 'Copy text'), onclick: () => copy(tg(words() + '\n' + link), t('কপি হয়েছে ✓', 'Copied ✓')) }),
         el('button', { type: 'button', class: 'hp-arc-btn', text: t('ছবি নামান', 'Download'), onclick: async () => {
             const a = el('a', { href: URL.createObjectURL(await blob()), download: 'hatpakha-' + cfg.slug + '.png' });
             document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);

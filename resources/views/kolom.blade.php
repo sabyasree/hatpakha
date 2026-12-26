@@ -10,14 +10,14 @@
     $picks = $shown?->picked ?? collect();
     $open = $current && $current->isOpen();
     $readingFirst = ! $prompt && $picks->isNotEmpty() && ! $judging && (! $open || $shown->published_at?->gt(now()->subHours(30)));
-    $wa = fn (string $text) => 'https://wa.me/?text='.rawurlencode($text);
+    $wa = fn (string $text) => \App\Support\ShareTags::whatsapp($text, 'kolom');
     $invite = ['open' => $open, 'readingFirst' => $readingFirst, 'hasPicks' => $picks->isNotEmpty(), 'wa' => $wa];
     $fold = ! $prompt && $picks->count() > 3;
     // D453: "ভালো লাগল" and the talk about the week in the adda
     $likedIds = \App\Support\OpenAdda::liked(auth()->user(), 'reader_entry_id', $picks->pluck('id'));
     $talk = $shown ? \App\Models\AddaPost::where('reader_prompt_id', $shown->id)->where('status', 'shown')->whereNull('parent_id')->withCount(['replies' => fn ($q) => $q->where('status', 'shown')])->first() : null;   // A6: the main page folds the ten into three + the rest; a week's own page shows all
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('kolom')">
     <div class="mx-auto max-w-[760px] px-4 pb-16 pt-5 sm:px-5">
         <header>
             <h1 class="font-hand text-4xl leading-tight text-red">পাঠকের কলম</h1>

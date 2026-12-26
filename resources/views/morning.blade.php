@@ -84,7 +84,7 @@
             <p class="mt-1 text-ink2">এই পাতাটি রোজ নতুন হয়। ফোনে খবর চালু রাখুন, বা বাড়ির কাউকে পাঠিয়ে দিন।</p>
             <div class="mt-3 flex flex-wrap gap-2">
                 <x-push-button topic="daily" off="🔔 রোজ ফোনে জানান" on="✓ রোজ ফোনে জানাব" />
-                <a href="https://wa.me/?text={{ rawurlencode($shareText) }}" rel="noopener" target="_blank" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-red bg-white px-5 font-bold text-red">হোয়াটসঅ্যাপে পাঠান</a>
+                <a href="{{ \App\Support\ShareTags::whatsapp($shareText, 'piece') }}" rel="noopener" target="_blank" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-red bg-white px-5 font-bold text-red">হোয়াটসঅ্যাপে পাঠান</a>
             </div>
         </section>
     </div>

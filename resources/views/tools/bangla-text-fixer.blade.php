@@ -4,7 +4,7 @@
 @php
     $opts = ['order' => 'উল্টো জায়গার ি-কার, ে-কার, ৈ-কার', 'spaces' => 'কার-চিহ্নের আগের বাড়তি ফাঁকা', 'lines' => 'অনুচ্ছেদের মাঝের ভাঙা লাইন জোড়া', 'invisible' => 'চোখে না-দেখা চিহ্ন', 'dari' => 'দাঁড়ির আগের ফাঁকা, | থেকে ।'];
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tool="fixer">
         <x-side-ad :wide="true" />

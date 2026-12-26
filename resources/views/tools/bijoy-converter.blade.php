@@ -2,7 +2,7 @@
      reader's browser (resources/js/tools.js, the MIT package unicode2ascii); nothing is uploaded. D433 look: the text you
      paste on the bench, the converted text as a sheet on the mat (resources/css/tools/text.css). Ads only after the tool. --}}
 @php($uni = ($start ?? null) === 'unicode')
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     {{-- D380: the same page serves /unicode-to-bijoy/, opened the other way round, with its own heading --}}
     <article class="tl-page" data-tool="bijoy" @if ($uni) data-start-dir="unicode" @endif>

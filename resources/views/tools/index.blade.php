@@ -19,7 +19,7 @@
     $ids = ['লেখা ও টাইপিং' => 'lekha', 'চিঠি, কার্ড ও ছাপার পাতা' => 'chhapa', 'হিসাব, তারিখ ও ফর্ম' => 'hisab', 'আরও' => 'aro'];
     $purposes = collect($L::PURPOSES)->groupBy('group', true);
 @endphp
-<x-layouts.app :seo="$seo">
+<x-layouts.app :seo="$seo" :share-tags="\App\Support\ShareTags::line('tool')">
     @vite('resources/js/tools.js')
     <article class="tl-page" data-tl-hub>
         @include('tools.partials.bar', ['here' => null])

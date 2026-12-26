@@ -7,6 +7,7 @@ const store = {
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } },
 };
 /** D379: which tool was used, and how (copy, download, print, share, finish, answer), for the owner's reports. Never the text. */
+const tg = (t) => (window.hpTag ? window.hpTag(t) : t);   // D520: the page's hashtags on the last line (partials/share-tags decides them)
 const used = (action) => {
     try { window.gtag?.('event', 'tool_use', { tool: location.pathname.replace(/\//g, '') || 'tools', action }); } catch (e) { /* no analytics */ }
     // D469: prints and downloads are also added to the page's own daily total (no cookie, nothing about the visitor),
@@ -284,7 +285,7 @@ async function shareCanvas(canvas, name, text, msg) {
     if (!blob) return;
     const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        try { await navigator.share({ files: [file], text: text ? tg(text) : text }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
     download(blob, name);
     if (msg) msg.textContent = 'ছবিটি নামানো হয়েছে। WhatsApp, ফেসবুক বা ইনস্টাগ্রামে দিন।';

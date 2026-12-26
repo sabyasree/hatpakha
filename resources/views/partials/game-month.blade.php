@@ -18,6 +18,6 @@
             <div class="rounded-2xl bg-white px-1 py-2"><dt class="text-sm font-bold text-ink2">মাসে</dt><dd class="font-display text-2xl font-extrabold">{{ $m['rank'] ? Bn::num((string) $m['rank']).' নম্বর' : '—' }}</dd></div>
         </dl>
         @if ($m['favourite'])<p class="mt-2 text-lg">প্রিয় খেলা: <b>{{ $m['favourite'] }}</b>@if ($m['weeks']) · সপ্তাহের সেরা {{ Bn::num((string) $m['weeks']) }} বার@endif</p>@endif
-        <a href="https://wa.me/?text={{ rawurlencode($text) }}" target="_blank" rel="noopener" class="mt-3 flex h-12 items-center justify-center rounded-full bg-navy px-5 font-bold text-white">WhatsApp-এ আমার মাস পাঠান</a>
+        <a href="{{ \App\Support\ShareTags::whatsapp($text, 'game') }}" target="_blank" rel="noopener" class="mt-3 flex h-12 items-center justify-center rounded-full bg-navy px-5 font-bold text-white">WhatsApp-এ আমার মাস পাঠান</a>
     </div>
 @endif

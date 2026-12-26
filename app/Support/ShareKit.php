@@ -35,12 +35,12 @@ final class ShareKit
 
     public static function whatsapp(Post $post): string
     {
-        return 'https://wa.me/?text='.rawurlencode(self::text($post, 'w'));
+        return ShareTags::whatsapp(self::text($post, 'w'), $post);   // D520: the piece's hashtags on the last line
     }
 
     public static function facebook(Post $post): string
     {
-        return 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode(self::link($post, 'f'));
+        return ShareTags::facebook(self::link($post, 'f'));
     }
 
     /** The kit page, optionally opening on a picture size (post, square, tall, wide) or the Instagram step. */

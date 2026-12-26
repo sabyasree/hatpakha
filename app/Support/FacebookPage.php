@@ -50,12 +50,12 @@ final class FacebookPage
         if ($picture) {
             [$caption, $comment] = self::moveLink(MarketingAnalyst::tag($text, $s, 'facebook'));
 
-            return ['edge' => 'photos', 'caption' => $caption, 'url' => $picture, '_comment' => $comment];
+            return ['edge' => 'photos', 'caption' => ShareTags::ensure($caption), 'url' => $picture, '_comment' => $comment];   // D520
         }
         $link = Marketing::link($s);
         $message = trim(preg_replace('/\s*'.preg_quote($link, '/').'\s*$/u', '', $text));   // the preview shows the link
 
-        return ['edge' => 'feed', 'message' => $message, 'link' => MarketingAnalyst::tag($link, $s, 'facebook')];   // D183: Analytics can tell which post brought a reader
+        return ['edge' => 'feed', 'message' => ShareTags::ensure($message), 'link' => MarketingAnalyst::tag($link, $s, 'facebook')];   // D183: Analytics can tell which post brought a reader
     }
 
     /**
@@ -167,7 +167,7 @@ final class FacebookPage
         }
         $token = (string) config('services.facebook_page.token');
         [$caption, $comment] = self::moveLink(MarketingAnalyst::tag(trim((string) $s->texts['facebook']), $s, 'facebook'));   // D405
-        $params = ['caption' => $caption, 'url' => asset(ltrim($cardPath, '/')), 'access_token' => $token];
+        $params = ['caption' => ShareTags::ensure($caption), 'url' => asset(ltrim($cardPath, '/')), 'access_token' => $token];   // D520
         if (filled($secret = config('services.facebook_page.app_secret'))) {
             $params['appsecret_proof'] = hash_hmac('sha256', $token, (string) $secret);
         }
@@ -286,6 +286,7 @@ final class FacebookPage
         if ($s->format !== 'reel') {
             [$text, $comment] = self::moveLink($text);   // D405: the link goes in our first comment
         }
+        $text = ShareTags::ensure($text);   // D520
         $id = null;
         $res = null;
         if ($s->format === 'reel') {
