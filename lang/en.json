@@ -4654,5 +4654,7 @@
     "সমস্যা আছে": "There is a problem",
     "Buffer-এ অপেক্ষায়": "Waiting in Buffer",
     "এখনও পরীক্ষা হয়নি। রোজ পিনের কুড়ি মিনিট পরে নিজে থেকে হয়; এখনই দেখতে বোতামটি টিপুন।": "Not checked yet. It runs by itself twenty minutes after each day's pin; press the button to check now.",
-    "এখনই পরীক্ষা করুন": "Check now"
+    "এখনই পরীক্ষা করুন": "Check now",
+    "২৯ ডিসেম্বর ২০২৬ থেকে রোবট বাদ দিয়ে গোনা।": "Counted without robots from 29 December 2026.",
+    "তার আগের :n বারের বেশির ভাগই রোবট, পাঠক নয়; তাই যোগ করা হয়নি।": "The :n before that were mostly robots, not readers, so they are left out."
 }
