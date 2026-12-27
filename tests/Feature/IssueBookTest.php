@@ -40,6 +40,9 @@ class IssueBookTest extends TestCase
         $this->assertNotFalse($zip->locateName('OEBPS/fonts/NotoSerifBengali-Regular.ttf'));
         $opf = $zip->getFromName('OEBPS/content.opf');
         $this->assertStringContainsString('<dc:language>bn</dc:language>', $opf);
+        // D524: the e-book names its publisher, in its data and on its title page
+        $this->assertStringContainsString('<dc:publisher>Hatpakha Publications</dc:publisher>', $opf);
+        $this->assertStringContainsString('প্রকাশক: Hatpakha Publications', $zip->getFromName('OEBPS/title.xhtml'));
         $chapter = $zip->getFromName('OEBPS/c1.xhtml');
         $this->assertStringContainsString('নবান্ন', $chapter);
         $this->assertStringNotContainsString('<img', $chapter);

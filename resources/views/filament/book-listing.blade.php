@@ -15,7 +15,7 @@
         {!! $row(__('উপশিরোনাম'), 'বাংলা সাহিত্যের ওয়েব পত্রিকা, '.\App\Support\Bn::year((int) substr($issue->slug, 0, 4))) !!}
         {!! $row(__('লেখক/সম্পাদক'), 'সম্পাদনা: হাতপাখা সম্পাদকমণ্ডলী; লেখক: '.(implode(', ', $contributors) ?: '—')) !!}
         {!! $row(__('ভাষা'), 'Bengali (bn)') !!}
-        {!! $row(__('প্রকাশক'), 'হাতপাখা (hatpakha.com)') !!}
+        {!! $row(__('প্রকাশক'), \App\Support\IssueBook::PUBLISHER) !!}
         {!! $row(__('বিষয় (BISAC)'), 'LIT000000 Literary Collections / General; POE000000 Poetry / General; FIC019000 Fiction / Literary') !!}
         {!! $row(__('পরিচয় নম্বর'), __('ISBN না থাকলে Google নিজের নম্বর দেয়; পত্রিকার ISSN 2321-3035 বিবরণে লিখতে পারেন।')) !!}
         {!! $row(__('লেখা'), \App\Support\Bn::num((string) $pieces->count()).__('টি লেখা')) !!}

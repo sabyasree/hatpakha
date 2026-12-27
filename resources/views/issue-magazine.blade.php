@@ -203,7 +203,7 @@
             <p><b>হাতপাখা</b> · {{ $tagline }}<br>{{ $issue->title }} · {{ $c['ear'] }} · {{ $c['monthYear'] }}</p>
             <p>@if ($date)প্রকাশ: {{ $date }}<br>@endif ISSN 2321-3035</p>
             <p>@if (filled($pr['editor'] ?? null))সম্পাদক: {{ $pr['editor'] }}@else সম্পাদনা: হাতপাখা সম্পাদকমণ্ডলী @endif
-                @if (filled($pr['publisher'] ?? null))<br>প্রকাশক ও স্বত্বাধিকারী: {{ $pr['publisher'] }}@endif
+                @if (filled($pr['publisher'] ?? null))<br>প্রকাশক ও স্বত্বাধিকারী: {{ $pr['publisher'] }}@else<br>প্রকাশক: {{ \App\Support\IssueBook::PUBLISHER }}@endif
                 @if (filled($pr['printer'] ?? null))<br>মুদ্রক: {{ $pr['printer'] }}@endif
                 @if (filled($pr['price'] ?? null))<br>দাম: ₹{{ Bn::num((string) $pr['price']) }}@endif</p>
             <p>যোগাযোগ: @if (filled($pr['contact'] ?? null)){{ $pr['contact'] }} · @endif hatpakha.com</p>
