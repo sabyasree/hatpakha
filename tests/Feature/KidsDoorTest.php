@@ -417,9 +417,10 @@ class KidsDoorTest extends TestCase
         // Pinterest is told which picture to save, on a page that shows its preview and has a tall one
         $html = $this->get('/count-and-clip-cards/')->getContent();
         $pin = PinterestPrintables::picture('count-and-clip-cards');
-        $this->assertSame($pin !== null && str_contains($html, 'data-kids-preview') ? 1 : 0, substr_count($html, 'data-pin-media="'.$pin.'"'));
+        // D527: the page shows each kind of sheet, and each says so
+        $this->assertSame($pin !== null ? count(\App\Support\SheetPictures::for('count-and-clip-cards')) : 0, substr_count($html, 'data-pin-media="'.$pin.'"'));
         $page = $this->get('/alphabet-tracing-worksheets/')->getContent();
-        if (str_contains($page, 'data-kids-preview') && ($pin = PinterestPrintables::picture('alphabet-tracing-worksheets'))) {
+        if (str_contains($page, 'data-sheet-gallery') && ($pin = PinterestPrintables::picture('alphabet-tracing-worksheets'))) {
             $this->assertStringContainsString('data-pin-media="'.$pin.'"', $page);
         }
     }

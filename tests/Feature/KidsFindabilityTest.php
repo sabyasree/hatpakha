@@ -146,17 +146,18 @@ class KidsFindabilityTest extends TestCase
         foreach (['multiplication-chart', 'letter-a-tracing-worksheet', 'reward-chart-printable', 'dot-to-dot-printables', 'kids', 'lkg-worksheets'] as $slug) {
             $this->get('/'.$slug.'/')->assertOk()->assertSee('<meta property="og:image" content="'.asset('images/og/kids-'.$slug.'.jpg').'">', false);
         }
-        $figure = view('partials.kids-preview', ['slug' => 'multiplication-chart', 'name' => 'Multiplication Chart'])->render();
-        $this->assertStringContainsString('src="'.asset('images/kids/multiplication-chart.jpg').'" alt="Preview of the Multiplication Chart printable sheet" width="1000" height="1294" loading="lazy"', $figure);
+        // a page with one kind of sheet shows one picture (D527: with several kinds, all of them, SheetPicturesTest)
+        $figure = view('partials.kids-preview', ['slug' => 'chore-chart-printable', 'name' => 'Chore Chart'])->render();
+        $this->assertStringContainsString('src="'.asset('images/kids/chore-chart-printable.jpg').'" alt="Preview of the Chore Chart printable sheet" width="1000" height="1294" loading="lazy"', $figure);
         $this->assertSame('', trim(view('partials.kids-preview', ['slug' => 'no-such-sheet', 'name' => 'x'])->render()));
 
         $xml = $this->get('/sitemap-pages.xml')->assertOk()->getContent();
         foreach (['multiplication-chart', 'letter-a-tracing-worksheet', 'reward-chart-printable', 'dot-to-dot-printables', 'report-card-remarks'] as $slug) {
-            $this->assertMatchesRegularExpression('~<url><loc>'.preg_quote(\App\Support\Url::to('/'.$slug), '~').'</loc>\s*<image:image><image:loc>'.preg_quote(asset('images/kids/'.$slug.'.jpg'), '~').'</image:loc></image:image></url>~', $xml, $slug);
+            $this->assertMatchesRegularExpression('~<url><loc>'.preg_quote(\App\Support\Url::to('/'.$slug), '~').'</loc>\s*<image:image><image:loc>'.preg_quote(asset('images/kids/'.$slug.'.jpg'), '~').'</image:loc></image:image>(?:<image:image><image:loc>[^<]+</image:loc></image:image>)*</url>~', $xml, $slug);
             $this->assertSame(1, substr_count($xml, '<loc>'.\App\Support\Url::to('/'.$slug).'</loc>'), $slug.' is listed once');
         }
         $this->assertStringContainsString('<url><loc>'.\App\Support\Url::to('/kids').'</loc> </url>', $xml, 'A hub is listed without a picture');
-        $this->assertSame([['loc' => 'https://x.test/no-such-sheet/', 'lastmod' => null, 'image' => null]], KidsPreviews::sitemap(['https://x.test/no-such-sheet/']));
+        $this->assertSame([['loc' => 'https://x.test/no-such-sheet/', 'lastmod' => null, 'image' => null, 'images' => []]], KidsPreviews::sitemap(['https://x.test/no-such-sheet/']));
         // a coloring picture is listed with its pin picture (the test's own four)
         $this->assertStringContainsString('<image:loc>'.asset('images/coloring-find-test/stegosaurus-coloring-page-pin.jpg').'</image:loc>', $xml);
     }

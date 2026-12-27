@@ -21,3 +21,5 @@
 </ul>
 
 @include('printables.partials.faq')
+{{-- D527: each kind of sheet as it prints --}}
+@include('partials.kids-preview', ['slug' => $slug, 'name' => $h1])

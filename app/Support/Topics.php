@@ -109,5 +109,6 @@ final class Topics
     public static function forget(): void
     {
         Cache::forget('topics:live:v1');
+        StoryShelves::forget();   // D526
     }
 }

@@ -91,6 +91,9 @@ Schedule::call(fn () => \App\Support\BufferPosts::autoPost('x'))->name('x post (
 Schedule::call(fn () => \App\Support\BufferPosts::autoPost('linkedin'))->name('linkedin post (buffer)')->weekdays()->dailyAt('10:42')->timezone('Asia/Kolkata')->withoutOverlapping(10);
 Schedule::call(fn () => \App\Support\BufferPosts::autoPost('pinterest'))->name('pinterest pin of a piece (buffer)')->weekdays()->dailyAt('20:40')->timezone('Asia/Kolkata')->withoutOverlapping(10);   // D394
 Schedule::call(fn () => \App\Support\PinterestPrintables::autoPost())->name('pinterest pin of a printable (buffer)')->dailyAt('11:40')->timezone('America/New_York')->withoutOverlapping(10);   // D394
+// D528: twenty minutes after each of the two: did Pinterest really take it? The answer is shown in /desk → মার্কেটিং
+Schedule::call(fn () => \App\Support\PinterestCheck::auto())->name('pinterest check (printables)')->dailyAt('12:00')->timezone('America/New_York')->withoutOverlapping(10);
+Schedule::call(fn () => \App\Support\PinterestCheck::auto())->name('pinterest check (pieces)')->weekdays()->dailyAt('21:00')->timezone('Asia/Kolkata')->withoutOverlapping(10);
 // D182 (owner, 2026-11-13: "I want fully automatic"): the marketing plan. Each evening tomorrow's riddle card and reel
 // are planned (again at dawn, harmlessly); every five minutes whatever is due goes out in its own format; the analyst
 // reads the numbers each morning and writes the week's lessons on Sunday night. docs/MARKETING.md

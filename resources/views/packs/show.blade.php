@@ -92,14 +92,16 @@
 
         <h2 class="tl-h2" id="inside">What is in the {{ $p['name'] }} pack</h2>
         <p class="tl-lede">{{ $p['when'] }}</p>
+        {{-- D527: each sheet as it prints, and a button that prints that one --}}
+        @php($shots = \App\Support\SheetPictures::for($slug))
         <ul class="pk-in">
-            <li><b>Word search</b>{{ count($p['words']) }} words on Hard, 12 on Medium, 8 on Easy: {{ \Illuminate\Support\Str::title(implode(', ', $p['words'])) }}.</li>
-            <li><b>Maze</b>From one {{ str_replace('-', ' ', $p['shape']) }} to another. Easy is 8 by 10 squares, Medium 14 by 18, Hard 22 by 28; each has one way through, shown on its solution page.</li>
-            @if ($pic)<li><b>Color by number</b>{{ ucfirst($pic['name']) }} on a grid of {{ strlen($pic['rows'][0]) }} by {{ count($pic['rows']) }} squares, in {{ \Illuminate\Support\Arr::join(array_values(array_diff($pic['key'], ['white'])), ', ', ' and ') }}.</li>@endif
-            <li><b>Crack the code</b>A short message in 26 signs with the key printed above it. The key changes with every new set, so the message cannot be copied from a friend.</li>
-            <li><b>Word scramble</b>{{ count($p['scramble']) }} mixed-up words, with a word box on Easy and the answers on the last page.</li>
-            <li><b>How many words?</b>Small words from the letters of {{ $p['make'] }}, on ruled lines.</li>
-            <li><b>Letters to color</b>“{{ implode(' ', $p['greeting']) }}” in big hollow letters inside a border of {{ ['leaf' => 'leaves', 'shamrock' => 'shamrocks'][$p['shape']] ?? str_replace('-', ' ', $p['shape']).'s' }}.</li>
+            <li>@include('packs.sheet', ['k' => 'wordsearch'])<div><b>Word search</b>{{ count($p['words']) }} words on Hard, 12 on Medium, 8 on Easy: {{ \Illuminate\Support\Str::title(implode(', ', $p['words'])) }}.<button type="button" class="tl-textbtn" data-pk-only="wordsearch">Print this sheet<span class="tl-sr">: Word search</span></button></div></li>
+            <li>@include('packs.sheet', ['k' => 'maze'])<div><b>Maze</b>From one {{ str_replace('-', ' ', $p['shape']) }} to another. Easy is 8 by 10 squares, Medium 14 by 18, Hard 22 by 28; each has one way through, shown on its solution page.<button type="button" class="tl-textbtn" data-pk-only="maze">Print this sheet<span class="tl-sr">: Maze</span></button></div></li>
+            @if ($pic)<li>@include('packs.sheet', ['k' => 'color'])<div><b>Color by number</b>{{ ucfirst($pic['name']) }} on a grid of {{ strlen($pic['rows'][0]) }} by {{ count($pic['rows']) }} squares, in {{ \Illuminate\Support\Arr::join(array_values(array_diff($pic['key'], ['white'])), ', ', ' and ') }}.<button type="button" class="tl-textbtn" data-pk-only="color">Print this sheet<span class="tl-sr">: Color by number</span></button></div></li>@endif
+            <li>@include('packs.sheet', ['k' => 'code'])<div><b>Crack the code</b>A short message in 26 signs with the key printed above it. The key changes with every new set, so the message cannot be copied from a friend.<button type="button" class="tl-textbtn" data-pk-only="code">Print this sheet<span class="tl-sr">: Crack the code</span></button></div></li>
+            <li>@include('packs.sheet', ['k' => 'scramble'])<div><b>Word scramble</b>{{ count($p['scramble']) }} mixed-up words, with a word box on Easy and the answers on the last page.<button type="button" class="tl-textbtn" data-pk-only="scramble">Print this sheet<span class="tl-sr">: Word scramble</span></button></div></li>
+            <li>@include('packs.sheet', ['k' => 'makewords'])<div><b>How many words?</b>Small words from the letters of {{ $p['make'] }}, on ruled lines.<button type="button" class="tl-textbtn" data-pk-only="makewords">Print this sheet<span class="tl-sr">: How many words?</span></button></div></li>
+            <li>@include('packs.sheet', ['k' => 'letters'])<div><b>Letters to color</b>“{{ implode(' ', $p['greeting']) }}” in big hollow letters inside a border of {{ ['leaf' => 'leaves', 'shamrock' => 'shamrocks'][$p['shape']] ?? str_replace('-', ' ', $p['shape']).'s' }}.<button type="button" class="tl-textbtn" data-pk-only="letters">Print this sheet<span class="tl-sr">: Letters to color</span></button></div></li>
         </ul>
 
         <h2 class="tl-h2" id="how">How to print the sheets</h2>

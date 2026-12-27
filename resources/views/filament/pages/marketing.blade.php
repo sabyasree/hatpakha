@@ -610,6 +610,27 @@
                         </div>
                     @endif
                 </div>
+                {{-- D528: what Buffer says became of the pins --}}
+                @php $pCheck = \App\Support\PinterestCheck::last(); @endphp
+                <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;border-top:1px solid rgba(127,127,127,.25);padding-top:.75rem">
+                    <div style="max-width:46rem">
+                        <b>{{ __('পিন কি সত্যিই Pinterest-এ পৌঁছেছে?') }}</b>
+                        @if ($pCheck)
+                            <p class="hp-muted" style="margin-top:.2rem">{{ __('শেষ পরীক্ষা') }}: {{ \Illuminate\Support\Carbon::parse($pCheck['at'])->timezone('Asia/Kolkata')->format('d/m/Y H:i') }} · {{ $pCheck['ok'] ? __('সব ঠিক আছে') : __('সমস্যা আছে') }}</p>
+                            @foreach ($pCheck['problems'] as $problem)<p style="margin-top:.2rem">⚠ {{ $problem }}</p>@endforeach
+                            @if ($pCheck['pins'])
+                                <ul style="margin-top:.4rem;padding-left:1.1rem;list-style:disc">
+                                    @foreach ($pCheck['pins'] as $pin)
+                                        <li class="hp-muted">{{ match ($pin['status']) { 'sent' => __('গেছে'), 'error' => __('যায়নি'), default => __('Buffer-এ অপেক্ষায়') } }}: {{ $pin['text'] }}@if ($pin['error']) ({{ $pin['error'] }})@endif</li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        @else
+                            <p class="hp-muted" style="margin-top:.2rem">{{ __('এখনও পরীক্ষা হয়নি। রোজ পিনের কুড়ি মিনিট পরে নিজে থেকে হয়; এখনই দেখতে বোতামটি টিপুন।') }}</p>
+                        @endif
+                    </div>
+                    @if ($isAdmin)<x-filament::button color="gray" icon="heroicon-o-magnifying-glass" wire:click="checkPinterest">{{ __('এখনই পরীক্ষা করুন') }}</x-filament::button>@endif
+                </div>
             </div>
         </x-filament::section>
     @endif

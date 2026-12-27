@@ -368,6 +368,33 @@ function badgeSheet(paper, day) {
     return p;
 }
 
+/** One drawing lesson (App\Support\DrawingLessons): six small pictures, the new lines of a step in black, the earlier ones in grey. */
+export function lessonSheet(paper, day, id) {
+    const lesson = day.lessons[id];
+    const { p, body, W, bh } = sheetFrame(paper, day.kick, `Draw: ${lesson.title}`);
+    const top = say(body, 'Follow the six steps in pencil on a clean sheet. The dark lines are the new ones. Then colour your picture.');
+    const grid = el('div', 'dyp-steps');
+    const cw = (W - 8) / 2 - 5;
+    const w = Math.min(cw, ((bh - top - 12) / 3 - 22) * 1.2);
+    lesson.steps.forEach(([words], i) => {
+        const pieces = lesson.steps.slice(0, i + 1).flatMap(([, parts], k) => parts.map(([layer, markup]) => [layer, `<g color="${k === i || i === 5 ? INK : GREY}" stroke="currentColor">${markup}</g>`]));
+        pieces.sort((a, b) => a[0] - b[0]);
+        // the page's own data (resources/dots/lessons.php), read as SVG, never as HTML
+        const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" stroke-linejoin="round" stroke-linecap="round">${pieces.map((q) => q[1]).join('')}</svg>`, 'image/svg+xml');
+        const s = document.importNode(doc.documentElement, true);
+        s.setAttribute('class', 'is-lesson');
+        s.setAttribute('width', mm(r2(w)));
+        s.setAttribute('height', mm(r2(w / 1.2)));
+        const cell = el('figure');
+        const cap = el('figcaption');
+        cap.append(el('b', '', String(i + 1)), el('span', '', words));
+        cell.append(s, cap);
+        grid.append(cell);
+    });
+    body.append(grid);
+    return p;
+}
+
 /** The sheets of a national-day page: id => the function that draws it (paper, the day's words, the reader's choices). */
 export const DAY_SHEETS = {
     flag: flagSheet, chakra: chakraSheet, steps: stepsSheet, poster: posterSheet, bunting: buntingSheet, dotflag: dotFlagSheet,

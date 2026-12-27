@@ -57,6 +57,7 @@ export function init(root, h) {
     let made = null;
     let scaler = null;
     let measure = null;
+    let solo = false;   // one sheet asked for from its picture: not remembered for the next pack
 
     const save = () => h.store.set(KEY, { level: st.level, paper: st.paper, answers: st.answers, sheets: st.sheets });
 
@@ -319,7 +320,7 @@ export function init(root, h) {
         $('[data-pk-print-label]').textContent = n ? `Print ${n} page${n > 1 ? 's' : ''}` : 'Print';
         $('[data-pk-mini-b]').textContent = n ? `${n} page${n > 1 ? 's' : ''}` : 'No sheets';
         $('[data-pk-mini-sub]').textContent = paper;
-        save();
+        if (!solo) save();
     }
     const remake = () => { made = null; draw(); };
 
@@ -348,12 +349,24 @@ export function init(root, h) {
         const k = c.dataset.pkSheet;
         if (!c.disabled) c.checked = st.sheets.includes(k);
         c.addEventListener('change', () => {
+            solo = false;
             st.sheets = SHEETS.filter((s) => $$('[data-pk-sheet]').some((x) => x.dataset.pkSheet === s && x.checked));
             // show the sheet just ticked
             if (c.checked) { const at = pages().findIndex(([l]) => l === c.dataset.pkLabel); if (at >= 0) st.view = at; }
             draw();
         });
     });
+    // D527: "Print this sheet" beside a sheet's picture: that one (and its answers), and back up to the print button
+    $$('[data-pk-only]').forEach((b) => b.addEventListener('click', () => {
+        solo = true;
+        st.sheets = [b.dataset.pkOnly];
+        st.view = 0;
+        $$('[data-pk-sheet]').forEach((c) => { c.checked = c.dataset.pkSheet === b.dataset.pkOnly; });
+        draw();
+        msg.textContent = 'This sheet is ready to print. Tick more sheets to add them.';
+        stack.scrollIntoView({ block: 'center' });
+        $('[data-pk-print]').focus({ preventScroll: true });
+    }));
     const answers = $('[data-pk-answers]');
     answers.checked = st.answers;
     answers.addEventListener('change', () => { st.answers = answers.checked; draw(); });

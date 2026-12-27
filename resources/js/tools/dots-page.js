@@ -6,7 +6,7 @@ import '../../css/tools/packs.css';
 import '../../css/tools/dots.css';
 import { PAPER, el, fitInto } from './pack-sheets.js';
 import { MODES } from './dots-rules.js';
-import { dotPage, answerPage, DAY_SHEETS } from './dots-sheets.js';
+import { dotPage, answerPage, lessonSheet, DAY_SHEETS } from './dots-sheets.js';
 import { fitToPaper } from './sheet-fit.js';
 
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
@@ -105,11 +105,11 @@ export function init(root, h) {
         const boxes = $$('input[data-dt-sheet]');
         const caption = $('[data-dt-caption]');
         Object.assign(st, {
-            picks: Array.isArray(saved.picks) ? saved.picks.filter((id) => ids.includes(id)) : ids,
+            picks: Array.isArray(saved.picks) ? saved.picks.filter((id) => ids.includes(id)) : ids.filter((id) => !id.startsWith('draw-')),   // the drawing lessons are ticked by the reader (D525)
             caption: data.captions.includes(saved.caption) ? saved.caption : data.captions[0],
         });
         nothing = 'Tick at least one sheet.';
-        pages = () => ids.filter((id) => st.picks.includes(id)).map((id) => [names[id], () => DAY_SHEETS[id](st.paper, data, { caption: st.caption })]);
+        pages = () => ids.filter((id) => st.picks.includes(id)).map((id) => [names[id], () => (id.startsWith('draw-') ? lessonSheet(st.paper, data, id.slice(5)) : DAY_SHEETS[id](st.paper, data, { caption: st.caption }))]);
         info = () => `${st.picks.length === ids.length ? 'Every sheet of the kit' : plural(st.picks.length, 'sheet')}. Black outlines to colour, one sheet to a page.`;
         keep = () => ({ picks: st.picks, caption: st.caption });
         boxes.forEach((b) => {
@@ -121,6 +121,16 @@ export function init(root, h) {
                 draw();
             });
         });
+        // "Print this lesson" under a drawing lesson: that one sheet, and back up to the print button
+        $$('[data-dt-only]').forEach((b) => b.addEventListener('click', () => {
+            st.picks = [b.dataset.dtOnly];
+            st.view = 0;
+            boxes.forEach((x) => { x.checked = st.picks.includes(x.value); });
+            draw();
+            msg.textContent = 'This lesson is ready to print. Tick more sheets to add them.';
+            stack.scrollIntoView({ block: 'center' });
+            $('[data-dt-print]').focus({ preventScroll: true });
+        }));
         caption.value = st.caption;
         caption.addEventListener('change', () => {
             st.caption = caption.value;

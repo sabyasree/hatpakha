@@ -113,6 +113,6 @@ final class KidsPreviews
     /** For the sitemap: an address list → entries with each page's sheet picture. */
     public static function sitemap(array $locs): array
     {
-        return array_map(fn (string $loc) => ['loc' => $loc, 'lastmod' => null, 'image' => self::image(trim((string) parse_url($loc, PHP_URL_PATH), '/'))], $locs);
+        return array_map(fn (string $loc) => ['loc' => $loc, 'lastmod' => null, 'image' => self::image(trim((string) parse_url($loc, PHP_URL_PATH), '/')), 'images' => SheetPictures::urls($loc)], $locs);   // D527: and its other sheets
     }
 }

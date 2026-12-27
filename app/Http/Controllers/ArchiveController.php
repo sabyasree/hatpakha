@@ -31,10 +31,14 @@ class ArchiveController extends Controller
         $posts = $section->listed()->with(['authors', 'section'])->when($age, fn ($q) => $q->where('age_band', $age))
             ->latest('published_at')->paginate(24)->withQueryString();
 
+        // D526: shelves and answers under the first page of the stories
+        $shelfFaq = $section->slug === \App\Support\StoryShelves::SECTION && $posts->currentPage() === 1 && $posts->total() > 0 ? \App\Support\StoryShelves::faq(null, $posts->total()) : [];
+
         // D96: an empty new section still has a page: its introduction and an invitation to write (kept out of Google until it has a piece).
         return $this->list($request, $section->heading(), $section->searchDescription(), $posts, [
             JsonLd::breadcrumbs(self::sectionCrumbs($section)),
-        ], noindex: $posts->total() === 0 || $age, kicker: 'বিভাগ', section: $section, age: $age, seoTitle: $section->searchTitle());
+            ...($shelfFaq ? [JsonLd::faq($shelfFaq)] : []),
+        ], noindex: $posts->total() === 0 || $age, kicker: 'বিভাগ', section: $section, age: $age, seoTitle: $section->searchTitle(), shelfFaq: $shelfFaq);
     }
 
     /**
@@ -385,7 +389,7 @@ class ArchiveController extends Controller
         return view('issue', compact('issue', 'posts', 'seo'));
     }
 
-    private function list(Request $request, string $title, string $description, $posts, array $jsonLd, bool $noindex = false, string $kicker = '', ?Section $section = null, ?string $age = null, ?string $seoTitle = null)
+    private function list(Request $request, string $title, string $description, $posts, array $jsonLd, bool $noindex = false, string $kicker = '', ?Section $section = null, ?string $age = null, ?string $seoTitle = null, array $shelfFaq = [])
     {
         abort_if($posts->currentPage() > max(1, $posts->lastPage()), 404);   // SEO audit: past the last page is not a page
         $english = \App\Support\EnglishMenu::isEnglishSection($section?->slug);
@@ -407,7 +411,7 @@ class ArchiveController extends Controller
             \App\Support\Ads::allow();
         }
 
-        return view('archive', compact('title', 'posts', 'seo', 'kicker', 'section', 'age'));
+        return view('archive', compact('title', 'posts', 'seo', 'kicker', 'section', 'age', 'shelfFaq') + ['shelves' => $shelfFaq ? \App\Support\StoryShelves::for(null) : collect()]);
     }
 
     /**

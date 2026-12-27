@@ -55,6 +55,12 @@ final class DotsAndDays
         'book' => ['Our Constitution', 'An open book, with the Constitution\'s first words in hollow letters.'],
         'kites' => ['Kites in the sky', 'Three kites in saffron, white and green, with strings to draw.'],
         'badge' => ['Tricolour badges', 'Two round badges with ribbons to colour, cut out and pin on.'],
+        // the drawing lessons (App\Support\DrawingLessons, D525): "draw-" and the lesson's name
+        'draw-flagpole' => ['Draw it: the flag on its pole', 'Six steps, from the pole to the 24 spokes.'],
+        'draw-gate' => ['Draw it: India Gate', 'Six steps with a ruler: boxes first, then the arch.'],
+        'draw-child' => ['Draw it: a child with the flag', 'Six easy steps for the youngest.'],
+        'draw-lotus' => ['Draw it: a lotus', 'The national flower, one petal at a time.'],
+        'draw-wish' => ['Draw it: a poster', 'A Happy Republic Day poster in six steps.'],
     ];
 
     /** Every page's address, in the order above. */
@@ -155,7 +161,7 @@ final class DotsAndDays
             return ['slug' => $p['slug'], 'paper' => $paper, 'pictures' => array_values(self::pictures())];
         }
 
-        return ['slug' => $p['slug'], 'paper' => $paper, 'kick' => $p['kick'], 'poster' => $p['poster'], 'captions' => $p['captions'],
+        return ['slug' => $p['slug'], 'paper' => $paper, 'lessons' => empty($p['lessons']) ? null : DrawingLessons::forScript(), 'kick' => $p['kick'], 'poster' => $p['poster'], 'captions' => $p['captions'],
             'sheets' => array_map(fn ($id) => ['id' => $id, 'name' => self::SHEETS[$id][0]], $p['sheets'])];
     }
 }

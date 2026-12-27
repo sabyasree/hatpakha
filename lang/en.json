@@ -4640,5 +4640,19 @@
     "যোগ": "Added",
     "লেখা বদলেছে: সম্পাদকীয় আগের তালিকা ধরে লেখা। নতুন করে লেখাতে উপরের \"নতুন সম্পাদকীয় খসড়া\" বোতাম।": "The pieces have changed: the editorial was written from the earlier list. To have it written again, use \"New editorial draft\" above.",
     "সময় ঠিক হয়নি": "no time set",
-    "নতুন এআই খসড়ার আগের লেখা": "The text before the new AI draft"
+    "নতুন এআই খসড়ার আগের লেখা": "The text before the new AI draft",
+    "Buffer-এ Pinterest-এর সংযোগ কেটে গেছে: Buffer → Channels → Pinterest → Reconnect": "Buffer has lost its connection to Pinterest: Buffer → Channels → Pinterest → Reconnect",
+    "Buffer Pinterest চ্যানেলটি আটকে রেখেছে (ফ্রি প্ল্যানে যত চ্যানেল চলে তার বেশি আছে): Buffer → Channels": "Buffer has locked the Pinterest channel (more channels than the free plan allows): Buffer → Channels",
+    "Buffer-এ Pinterest-এর পোস্ট থামানো আছে (Paused): Buffer → Pinterest → Resume": "Pinterest posting is paused in Buffer: Buffer → Pinterest → Resume",
+    "Buffer-এ সাইটের পাঠানো একটিও পিন নেই": "Buffer holds no pin sent by the site",
+    "Pinterest পিন নেয়নি": "Pinterest did not take a pin",
+    "একটি পিন সময় পেরিয়েও Buffer-এ আটকে আছে": "A pin is stuck in Buffer past its time",
+    "Pinterest ঠিক আছে": "Pinterest is fine",
+    "Pinterest-এ সমস্যা আছে": "Pinterest has a problem",
+    "পিন কি সত্যিই Pinterest-এ পৌঁছেছে?": "Did the pins really reach Pinterest?",
+    "সব ঠিক আছে": "All fine",
+    "সমস্যা আছে": "There is a problem",
+    "Buffer-এ অপেক্ষায়": "Waiting in Buffer",
+    "এখনও পরীক্ষা হয়নি। রোজ পিনের কুড়ি মিনিট পরে নিজে থেকে হয়; এখনই দেখতে বোতামটি টিপুন।": "Not checked yet. It runs by itself twenty minutes after each day's pin; press the button to check now.",
+    "এখনই পরীক্ষা করুন": "Check now"
 }

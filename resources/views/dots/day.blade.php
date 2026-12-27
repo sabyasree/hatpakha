@@ -26,7 +26,7 @@
                     <span class="tl-label" id="dt-sheets-l">{{ count($p['sheets']) }} sheets, one to a page</span>
                     <div class="tl-checks pk-sheets" role="group" aria-labelledby="dt-sheets-l">
                         @foreach ($p['sheets'] as $id)
-                            <label class="tl-check"><input type="checkbox" data-dt-sheet value="{{ $id }}" checked><span>{{ $C::SHEETS[$id][0] }}<small>{{ $C::SHEETS[$id][1] }}</small></span></label>
+                            <label class="tl-check"><input type="checkbox" data-dt-sheet value="{{ $id }}" @checked(! str_starts_with($id, 'draw-'))><span>{{ $C::SHEETS[$id][0] }}<small>{{ $C::SHEETS[$id][1] }}</small></span></label>
                         @endforeach
                     </div>
                 </div>
@@ -45,6 +45,8 @@
         </x-tool.bench>
 
         @include('dots.after', ['next' => $other])
+
+        @includeWhen(! empty($p['lessons']), 'dots.lessons')
 
         <h2 class="tl-h2" id="about">{{ $p['aboutTitle'] }}</h2>
         @foreach ($p['about'] as $para)<p class="dy-p">{{ $para }}</p>@endforeach

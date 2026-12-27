@@ -168,6 +168,8 @@
                     </div>
                 </section>
 
+                <x-tool.season />
+
                 {{-- what gets printed (classic-quiz.js prints only this): the site's fonts, lines to write on, the key on its own page --}}
                 <div class="hidden print:block" data-worksheet>
                     <div class="cl-ws hp-credit-pages">   {{-- D522: a worksheet runs over two or three sheets; the address is in the margin of each --}}

@@ -4,16 +4,20 @@
 // here: the Constitution of India came into effect on 26 January 1950; it was adopted on 26 November 1949; the flag's
 // colours, order, ratio (3:2) and the Ashoka Chakra's 24 spokes; the parade on Kartavya Path in New Delhi.
 return [
-    'seoTitle' => 'Republic Day Drawing: Easy Ideas, Free Colouring Sheets',
-    'description' => 'Republic Day drawing made easy: free sheets of the national flag, the 24-spoke Ashoka Chakra, India Gate, a poster and bunting. Print or save as PDF.',
+    'seoTitle' => 'Republic Day Drawing: Easy Step by Step for Kids, 26 January',
+    'description' => 'Easy Republic Day drawing, step by step: the Indian flag, India Gate, a child with the flag, a lotus and a poster. Free sheets to print and colour.',
     'h1' => 'Republic Day Drawing',
-    'h1More' => 'easy drawing and colouring sheets for 26 January',
-    'lead' => 'Eight sheets for school and home: the tricolour to colour with a colour guide, the flag in six easy steps, the Ashoka Chakra, India Gate, a poster in hollow letters and more. Tick the sheets you want and print.',
+    'h1More' => 'easy step by step for kids, with sheets to print',
+    'lead' => 'Five easy drawings for 26 January, each in six steps: the flag on its pole, India Gate, a child with the flag, a lotus and a Happy Republic Day poster. There are eight free colouring sheets too, all ready to print.',
     'kick' => 'Republic Day · 26 January',
     'preview' => 'Preview of the sheet',
     'print' => 'Print the sheets',
     'privacy' => 'Nothing to type and nothing is sent to us: the sheets are drawn in this browser.',
-    'sheets' => ['flag', 'steps', 'chakra', 'gate', 'book', 'dotflag', 'poster', 'bunting'],
+    'sheets' => ['flag', 'steps', 'chakra', 'gate', 'book', 'dotflag', 'poster', 'bunting', 'draw-flagpole', 'draw-gate', 'draw-child', 'draw-lotus', 'draw-wish'],
+    'lessons' => [
+        'title' => 'Five easy Republic Day drawings, step by step',
+        'lead' => 'Copy one step at a time: the new lines are in red, everything drawn earlier is dark. Press “Print this lesson” to get the same steps on one sheet.',
+    ],
     'poster' => ['Happy', 'Republic', 'Day'],
     'captions' => ['Jai Hind', 'Proud to be Indian', 'Unity in diversity', 'My India, my pride', 'Vande Mataram', 'Saare Jahan Se Achha'],
     'hindi' => ['गणतंत्र दिवस की शुभकामनाएँ', 'जय हिंद'],

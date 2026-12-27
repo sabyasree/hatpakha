@@ -1,0 +1,635 @@
+{
+ "100th-day-of-school-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "addition-worksheets": {
+  "1": "Addition within 5",
+  "2": "Addition within 10",
+  "3": "Addition within 20",
+  "4": "Addition within 100"
+ },
+ "alphabet-tracing-worksheets": {
+  "1": "Capital and small letters",
+  "2": "Capital letters",
+  "3": "Small letters"
+ },
+ "animal-report-template": {
+  "1": "Any animal",
+  "2": "A pet",
+  "3": "A bird",
+  "4": "An insect",
+  "5": "An ocean animal",
+  "6": "A dinosaur"
+ },
+ "back-to-school-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "bangla-bornomala-worksheet": {
+  "1": "স্বরবর্ণ",
+  "2": "ব্যঞ্জনবর্ণ",
+  "3": "সংখ্যা",
+  "4": "যুক্তাক্ষর"
+ },
+ "before-after-between-worksheets": {
+  "1": "What comes before?",
+  "2": "What comes after?",
+  "3": "What comes between?",
+  "4": "Before and after (two blanks)",
+  "5": "A mixture of all four"
+ },
+ "bengali-alphabet-worksheets": {
+  "1": "Vowels",
+  "2": "Consonants",
+  "3": "Numbers",
+  "4": "Conjuncts"
+ },
+ "book-labels-for-school": {
+  "1": "Double",
+  "2": "Plain",
+  "3": "Dashed",
+  "4": "Rounded"
+ },
+ "bookmark-maker-printable": {
+  "1": "Lines",
+  "2": "Stars",
+  "3": "Dots",
+  "4": "Ribbons"
+ },
+ "certificate-maker-for-kids": {
+  "1": "Star Reader",
+  "2": "Super Speller",
+  "3": "Math Star",
+  "4": "Most Improved",
+  "5": "Creative Thinker",
+  "6": "Kindness Award"
+ },
+ "christmas-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "circle-time-calendar-printable": {
+  "1": "Month grid",
+  "2": "Today, yesterday, tomorrow",
+  "3": "Weather chart",
+  "4": "Labels to cut out"
+ },
+ "classroom-job-chart": {
+  "1": "Job chart"
+ },
+ "classroom-labels-printable": {
+  "1": "Large, 5 a page",
+  "2": "Medium, 12 a page",
+  "3": "Small, 24 a page"
+ },
+ "color-by-number": {
+  "1": "Butterfly, 5 colors",
+  "2": "Fish, 4 colors",
+  "3": "House, 6 colors",
+  "4": "Flower, 6 colors",
+  "5": "Rocket, 6 colors",
+  "6": "Umbrella, 5 colors"
+ },
+ "cootie-catcher-template": {
+  "1": "Times tables",
+  "2": "Addition facts",
+  "3": "Subtraction facts",
+  "4": "Move your body",
+  "5": "Find it",
+  "6": "Would you rather"
+ },
+ "count-and-clip-cards": {
+  "1": "Count to 10",
+  "2": "Count 11 to 20",
+  "3": "Ten frames to 10",
+  "4": "Ten frames to 20",
+  "5": "Addition to 10",
+  "6": "Subtraction within 10"
+ },
+ "counting-worksheets": {
+  "1": "Count shapes",
+  "2": "Read ten frames",
+  "3": "Fill ten frames"
+ },
+ "cutting-practice-worksheets": {
+  "1": "Snips",
+  "2": "Straight lines",
+  "3": "Zigzag lines",
+  "4": "Wavy lines",
+  "5": "Curved lines"
+ },
+ "daily-routine-chart-for-kids": {
+  "1": "Morning routine",
+  "2": "After-school routine",
+  "3": "Bedtime routine",
+  "4": "All three on one chart"
+ },
+ "daycare-daily-report-template": {
+  "1": "Infant daily report",
+  "2": "Toddler daily report",
+  "3": "Preschool daily report"
+ },
+ "daycare-incident-report-form": {
+  "1": "Incident report"
+ },
+ "dot-marker-printables": {
+  "1": "A letter",
+  "2": "A number",
+  "3": "A shape"
+ },
+ "dot-to-dot-printables": {
+  "1": "All the pictures",
+  "2": "Easy dot to dot",
+  "3": "Medium dot to dot",
+  "4": "Hard dot to dot"
+ },
+ "earth-day-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "easter-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "end-of-school-year-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "fall-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "first-day-of-school-sign": {
+  "1": "First day",
+  "2": "Last day",
+  "3": "Both, one sheet"
+ },
+ "fourth-of-july-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "halloween-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "hindi-varnamala-worksheets": {
+  "1": "Swar",
+  "2": "Vyanjan",
+  "3": "Matra",
+  "4": "Barakhadi"
+ },
+ "hundred-chart-mystery-pictures": {
+  "1": "Heart",
+  "2": "Pumpkin",
+  "3": "Tree",
+  "4": "Penguin",
+  "5": "Apple",
+  "6": "Star"
+ },
+ "hundred-chart-printable": {
+  "1": "Full chart",
+  "2": "Blank chart",
+  "3": "Missing numbers",
+  "4": "Skip counting by 2s",
+  "5": "Skip counting by 5s",
+  "6": "Skip counting by 10s"
+ },
+ "i-spy-printables": {
+  "1": "Fall",
+  "2": "Halloween",
+  "3": "Winter",
+  "4": "Christmas",
+  "5": "Valentine's Day",
+  "6": "St. Patrick's Day"
+ },
+ "independence-day-drawing": {
+  "1": "Colour the National Flag",
+  "2": "Kites in the Sky",
+  "3": "Tricolour Badges",
+  "4": "How to Draw the Flag of India",
+  "5": "The Ashoka Chakra",
+  "6": "Dot to Dot: the Flag"
+ },
+ "kindergarten-math-worksheets": {
+  "1": "Count the shapes, 1 to 10",
+  "2": "Count the shapes, 1 to 20",
+  "3": "Ten frames, 1 to 10",
+  "4": "Number bonds to 10",
+  "5": "Which group has more?",
+  "6": "Which group has fewer?"
+ },
+ "letter-a-tracing-worksheet": {
+  "1": "Letter Aa",
+  "2": "Find the Letter A",
+  "3": "Write the Letter A"
+ },
+ "letter-b-tracing-worksheet": {
+  "1": "Letter Bb",
+  "2": "Find the Letter B",
+  "3": "Write the Letter B"
+ },
+ "letter-c-tracing-worksheet": {
+  "1": "Letter Cc",
+  "2": "Find the Letter C",
+  "3": "Write the Letter C"
+ },
+ "letter-d-tracing-worksheet": {
+  "1": "Letter Dd",
+  "2": "Find the Letter D",
+  "3": "Write the Letter D"
+ },
+ "letter-e-tracing-worksheet": {
+  "1": "Letter Ee",
+  "2": "Find the Letter E",
+  "3": "Write the Letter E"
+ },
+ "letter-f-tracing-worksheet": {
+  "1": "Letter Ff",
+  "2": "Find the Letter F",
+  "3": "Write the Letter F"
+ },
+ "letter-g-tracing-worksheet": {
+  "1": "Letter Gg",
+  "2": "Find the Letter G",
+  "3": "Write the Letter G"
+ },
+ "letter-h-tracing-worksheet": {
+  "1": "Letter Hh",
+  "2": "Find the Letter H",
+  "3": "Write the Letter H"
+ },
+ "letter-i-tracing-worksheet": {
+  "1": "Letter Ii",
+  "2": "Find the Letter I",
+  "3": "Write the Letter I"
+ },
+ "letter-j-tracing-worksheet": {
+  "1": "Letter Jj",
+  "2": "Find the Letter J",
+  "3": "Write the Letter J"
+ },
+ "letter-k-tracing-worksheet": {
+  "1": "Letter Kk",
+  "2": "Find the Letter K",
+  "3": "Write the Letter K"
+ },
+ "letter-l-tracing-worksheet": {
+  "1": "Letter Ll",
+  "2": "Find the Letter L",
+  "3": "Write the Letter L"
+ },
+ "letter-m-tracing-worksheet": {
+  "1": "Letter Mm",
+  "2": "Find the Letter M",
+  "3": "Write the Letter M"
+ },
+ "letter-n-tracing-worksheet": {
+  "1": "Letter Nn",
+  "2": "Find the Letter N",
+  "3": "Write the Letter N"
+ },
+ "letter-o-tracing-worksheet": {
+  "1": "Letter Oo",
+  "2": "Find the Letter O",
+  "3": "Write the Letter O"
+ },
+ "letter-p-tracing-worksheet": {
+  "1": "Letter Pp",
+  "2": "Find the Letter P",
+  "3": "Write the Letter P"
+ },
+ "letter-q-tracing-worksheet": {
+  "1": "Letter Qq",
+  "2": "Find the Letter Q",
+  "3": "Write the Letter Q"
+ },
+ "letter-r-tracing-worksheet": {
+  "1": "Letter Rr",
+  "2": "Find the Letter R",
+  "3": "Write the Letter R"
+ },
+ "letter-s-tracing-worksheet": {
+  "1": "Letter Ss",
+  "2": "Find the Letter S",
+  "3": "Write the Letter S"
+ },
+ "letter-t-tracing-worksheet": {
+  "1": "Letter Tt",
+  "2": "Find the Letter T",
+  "3": "Write the Letter T"
+ },
+ "letter-u-tracing-worksheet": {
+  "1": "Letter Uu",
+  "2": "Find the Letter U",
+  "3": "Write the Letter U"
+ },
+ "letter-v-tracing-worksheet": {
+  "1": "Letter Vv",
+  "2": "Find the Letter V",
+  "3": "Write the Letter V"
+ },
+ "letter-w-tracing-worksheet": {
+  "1": "Letter Ww",
+  "2": "Find the Letter W",
+  "3": "Write the Letter W"
+ },
+ "letter-x-tracing-worksheet": {
+  "1": "Letter Xx",
+  "2": "Find the Letter X",
+  "3": "Write the Letter X"
+ },
+ "letter-y-tracing-worksheet": {
+  "1": "Letter Yy",
+  "2": "Find the Letter Y",
+  "3": "Write the Letter Y"
+ },
+ "letter-z-tracing-worksheet": {
+  "1": "Letter Zz",
+  "2": "Find the Letter Z",
+  "3": "Write the Letter Z"
+ },
+ "mothers-day-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "multiplication-chart": {
+  "1": "Multiplication chart 1 to 10",
+  "2": "Multiplication chart 1 to 12",
+  "3": "Multiplication chart 1 to 20"
+ },
+ "name-tags-printable": {
+  "1": "Plain",
+  "2": "Hello",
+  "3": "Double line"
+ },
+ "number-1-worksheet": {
+  "1": "Number 1 (one)",
+  "2": "Count to 1"
+ },
+ "number-10-worksheet": {
+  "1": "Number 10 (ten)",
+  "2": "Count to 10"
+ },
+ "number-2-worksheet": {
+  "1": "Number 2 (two)",
+  "2": "Count to 2"
+ },
+ "number-3-worksheet": {
+  "1": "Number 3 (three)",
+  "2": "Count to 3"
+ },
+ "number-4-worksheet": {
+  "1": "Number 4 (four)",
+  "2": "Count to 4"
+ },
+ "number-5-worksheet": {
+  "1": "Number 5 (five)",
+  "2": "Count to 5"
+ },
+ "number-6-worksheet": {
+  "1": "Number 6 (six)",
+  "2": "Count to 6"
+ },
+ "number-7-worksheet": {
+  "1": "Number 7 (seven)",
+  "2": "Count to 7"
+ },
+ "number-8-worksheet": {
+  "1": "Number 8 (eight)",
+  "2": "Count to 8"
+ },
+ "number-9-worksheet": {
+  "1": "Number 9 (nine)",
+  "2": "Count to 9"
+ },
+ "number-names-worksheets": {
+  "1": "Write the number name",
+  "2": "Read the name, write the number",
+  "3": "Match numbers and names",
+  "4": "Number names chart"
+ },
+ "number-tracing-worksheets": {
+  "1": "Numbers 1 to 10",
+  "2": "Numbers 11 to 20",
+  "3": "Numbers 1 to 20"
+ },
+ "parent-teacher-meeting-form": {
+  "1": "PTM record sheet"
+ },
+ "potty-training-chart-printable": {
+  "1": "Weekly grid, a box per step",
+  "2": "Sticker path, 20 steps",
+  "3": "Check-off chart, boxes per day"
+ },
+ "pre-writing-worksheets": {
+  "1": "Standing lines",
+  "2": "Sleeping lines",
+  "3": "Slanting lines",
+  "4": "Curves",
+  "5": "Zigzags",
+  "6": "Waves"
+ },
+ "preschool-lesson-plan-template": {
+  "1": "Weekly lesson plan"
+ },
+ "printable-board-games": {
+  "1": "Addition",
+  "2": "Subtraction",
+  "3": "Times tables",
+  "4": "Counting",
+  "5": "Alphabet",
+  "6": "Sight words"
+ },
+ "printable-mazes": {
+  "1": "Easy maze",
+  "2": "Medium maze",
+  "3": "Hard maze"
+ },
+ "printable-mini-book-template": {
+  "1": "Blank: write your own",
+  "2": "I See Colors",
+  "3": "I Can Count to 5",
+  "4": "My Book of Shapes",
+  "5": "My Feelings",
+  "6": "What Is the Weather?"
+ },
+ "republic-day-drawing": {
+  "1": "Colour the National Flag",
+  "2": "How to Draw the Flag of India",
+  "3": "The Ashoka Chakra",
+  "4": "India Gate",
+  "5": "Our Constitution",
+  "6": "Dot to Dot: the Flag"
+ },
+ "reward-chart-printable": {
+  "1": "Star chart: stars to color",
+  "2": "Sticker chart: a grid of boxes",
+  "3": "Weekly reward chart: goals by day",
+  "4": "Reading reward chart: 20 books",
+  "5": "Classroom reward chart: a list of names"
+ },
+ "roll-and-cover-printables": {
+  "1": "Apples",
+  "2": "Pumpkins",
+  "3": "Snowflakes",
+  "4": "Hearts",
+  "5": "Eggs",
+  "6": "Shamrocks"
+ },
+ "school-daily-diary-format": {
+  "1": "Daily diary page"
+ },
+ "shapes-worksheets": {
+  "1": "All shapes (mixed sheet)",
+  "2": "Circle",
+  "3": "Square",
+  "4": "Rectangle",
+  "5": "Triangle",
+  "6": "Oval"
+ },
+ "skip-counting-worksheets": {
+  "1": "Skip counting by 2s",
+  "2": "Skip counting by 5s",
+  "3": "Skip counting by 10s",
+  "4": "Mixed skip counting"
+ },
+ "spring-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "st-patricks-day-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "subtraction-worksheets": {
+  "1": "Subtraction within 5",
+  "2": "Subtraction within 10",
+  "3": "Subtraction within 20",
+  "4": "Subtraction within 100"
+ },
+ "summer-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "tables-2-to-20": {
+  "1": "Tables 2 to 10",
+  "2": "Tables 11 to 20",
+  "3": "Tables 2 to 20 (two pages)",
+  "4": "Tables 21 to 30"
+ },
+ "telling-time-worksheets": {
+  "1": "To the hour (3:00)",
+  "2": "To the half hour (3:30)",
+  "3": "To the quarter hour (3:15, 3:45)",
+  "4": "To five minutes (3:25)"
+ },
+ "thanksgiving-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "valentines-day-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "visual-schedule-cards": {
+  "1": "6 large cards on a page",
+  "2": "8 cards on a page",
+  "3": "12 small cards on a page"
+ },
+ "weekly-newsletter-template-for-teachers": {
+  "1": "Class newsletter"
+ },
+ "winter-activities": {
+  "wordsearch": "Word search",
+  "maze": "Maze",
+  "color": "Color by number",
+  "code": "Crack the code",
+  "scramble": "Word scramble",
+  "makewords": "How many words?",
+  "letters": "Letters to color"
+ },
+ "word-scramble-maker": {
+  "1": "Winter (8 words)",
+  "2": "100th Day of School (8 words)",
+  "3": "Valentine's Day (8 words)",
+  "4": "St. Patrick's Day (8 words)",
+  "5": "Spring (8 words)",
+  "6": "Easter (8 words)"
+ }
+}
