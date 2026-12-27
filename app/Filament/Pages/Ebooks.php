@@ -139,6 +139,9 @@ class Ebooks extends Page
     public function download(int $id)
     {
         $i = Issue::findOrFail($id);
+        if ($i->ebook_path && $i->liveEditorial() && $i->ebook_hash !== IssueEbook::hash($i)) {
+            IssueEbook::build($i);   // D530: never hand out an e-book older than the issue or than the way it is made
+        }
         abort_unless($i->ebook_path && Storage::disk('local')->exists($i->ebook_path), 404);
 
         return Storage::disk('local')->download($i->ebook_path, 'hatpakha-'.$i->slug.'.epub', ['Content-Type' => 'application/epub+zip']);

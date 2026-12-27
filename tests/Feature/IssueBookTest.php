@@ -53,6 +53,70 @@ class IssueBookTest extends TestCase
         @unlink($path);
     }
 
+    /** D530 (owner: Google Play Books refused the e-book because of a WebP picture). */
+    public function test_the_epub_holds_only_pictures_a_store_takes(): void
+    {
+        $dir = public_path('media/test-epub');
+        @mkdir($dir, 0775, true);
+        $img = imagecreatetruecolor(60, 80);
+        imagefill($img, 0, 0, imagecolorallocate($img, 45, 170, 226));
+        imagewebp($img, $dir.'/cover.webp');
+        imagewebp($img, $dir.'/named-wrong.jpg');   // a WebP with a JPEG's name
+        imagepng($img, $dir.'/plain.png');
+        $cut = imagecreatetruecolor(60, 80);
+        imagealphablending($cut, false);
+        imagesavealpha($cut, true);
+        imagefill($cut, 0, 0, imagecolorallocatealpha($cut, 0, 0, 0, 127));
+        imagewebp($cut, $dir.'/clear.webp');
+        file_put_contents($dir.'/broken.webp', 'not a picture');
+        try {
+            $issue = $this->issue();
+            $issue->forceFill(['cover_path' => '/media/test-epub/cover.webp'])->save();
+            $this->makePost(['status' => 'published', 'slug' => 'b', 'title' => 'ছবির লেখা', 'issue_id' => $issue->id, 'published_at' => now()->subDay(),
+                'body_html' => collect(['named-wrong.jpg', 'plain.png', 'clear.webp', 'broken.webp', 'missing.jpg'])->map(fn ($f) => '<p>আগে</p><p><img src="/media/test-epub/'.$f.'" alt="ছবি"></p>')->implode('')]);
+            $path = IssueBook::epub($issue->fresh());
+            $zip = new \ZipArchive();
+            $zip->open($path);
+            $opf = $zip->getFromName('OEBPS/content.opf');
+            $this->assertStringNotContainsStringIgnoringCase('webp', $opf);
+            $this->assertStringContainsString('images/cover.jpg', $opf);
+            $kinds = [];
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $name = $zip->getNameIndex($i);
+                $this->assertStringEndsNotWith('.webp', $name);
+                if (preg_match('/\.(jpg|png|gif)$/', $name)) {
+                    $mime = getimagesizefromstring($zip->getFromIndex($i))['mime'];
+                    $this->assertContains($mime, ['image/jpeg', 'image/png', 'image/gif'], $name);
+                    $this->assertStringContainsString('href="'.substr($name, 6).'" media-type="'.$mime.'"', $opf, 'the list names the real kind');
+                    $kinds[] = $mime;
+                }
+                if (str_ends_with($name, '.xhtml')) {
+                    $this->assertStringNotContainsString('src=""', $zip->getFromIndex($i), $name);
+                }
+            }
+            $this->assertContains('image/jpeg', $kinds);
+            $zip->close();
+            @unlink($path);
+            $this->assertSame('png', IssueBook::storePicture($dir.'/clear.webp')[1], 'a see-through picture stays see-through');
+            $this->assertSame('jpg', IssueBook::storePicture($dir.'/named-wrong.jpg')[1]);
+            $this->assertNull(IssueBook::storePicture($dir.'/broken.webp'));
+        } finally {
+            array_map('unlink', glob($dir.'/*'));
+            @rmdir($dir);
+        }
+    }
+
+    /** D530 (owner: "for chapa there was cover and interior both option, i need third option with all together"). */
+    public function test_the_print_page_has_a_third_file_with_everything(): void
+    {
+        $js = file_get_contents(public_path('js/hp-print.js'));
+        $this->assertStringContainsString("'pr-only-all'", $js);
+        $this->assertStringContainsString('সব একসঙ্গে', $js);
+        $css = file_get_contents(resource_path('views/issue-magazine.blade.php'));
+        $this->assertStringContainsString('.pr-whole { display: none !important; }', $css, 'the two printer files stay without the extra cover pages');
+        $this->assertStringContainsString('.pr-only-all .pr-whole { display: block !important; }', $css);
+    }
+
     public function test_print_page_is_for_editors_only(): void
     {
         $issue = $this->issue();
