@@ -272,9 +272,15 @@
         row('pr-cover', covers.map((c) => c.firstElementChild.cloneNode(true)));
         // the front's own colour runs on into the bleed
         out.querySelectorAll('[data-bleed]').forEach((f) => { const cv = f.querySelector('.hp-cv'); if (cv) f.style.background = getComputedStyle(cv).backgroundColor; });
+        // D530: the cover as single A5 pages, for the file with everything together
+        // the picture's cut-out shape is found by its id, and one inside the hidden spread does not work: this copy gets its own
+        const ownIds = (pg) => pg.querySelectorAll('[id]').forEach((e) => { const id = e.id; e.id = id + '-w'; pg.querySelectorAll('*').forEach((n) => [...n.attributes].forEach((t) => { if (t.value.includes('#' + id)) n.setAttribute(t.name, t.value.replace(new RegExp('#' + id + '(?![\\w-])', 'g'), '#' + id + '-w')); })); });
+        const single = (sel) => { const el = covers[0] && covers[0].querySelector(sel); if (!el) return; const pg = document.createElement('div'); pg.className = 'pg cv'; pg.appendChild(el.cloneNode(true)); ownIds(pg); row('pr-whole', [pg]); };
+        single('[data-bleed] .hp-cv');
         label('pr-inside', 'ভেতরের পাতা (সাদা-কালো): ' + bn.format(pages.length) + ' পাতা');
         row('pr-inside', [pages[0].pg]);
         for (let i = 1; i < pages.length; i += 2) row('pr-inside', pages.slice(i, i + 2).map((p) => p.pg));
+        single('.back');
 
         // The panel
         const over = pages.length > max;
@@ -287,9 +293,9 @@
         if (!over) say('ছাপার ফর্মে: Number of pages <b>' + pages.length + '</b> · A5 · Saddle Stitched · Plain Natural Shade · B&amp;W interior (colored cover).', 'pr-ok');
         if (holes.length) say('<b>ছাপার আগে ঠিক করুন:</b> লেখায় বন্ধনীর ভেতরে জায়গা-রাখা কথা আছে, ছাপায় এমন যাবে না।<ul>' + holes.map(([m, t]) => '<li>' + esc(t.trim()) + ': ' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
         if (missing.length) say('<b>ছাপার আগে দরকার</b> (ডেস্কে সংখ্যা → ছাপা → দাম ও ছাপার তথ্য):<ul>' + missing.map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
-        say('দুটি PDF লাগবে। বোতাম চাপুন → গন্তব্য "Save as PDF" → Margins "None" → "Background graphics" চালু → Save।');
+        say('ছাপাখানায় দিন ১ আর ২, দুটি আলাদা PDF। পুরো পত্রিকা এক ফাইলে চাইলে ৩ (সামনের প্রচ্ছদ, ভেতরের পাতা, পেছনের প্রচ্ছদ)। বোতাম চাপুন → গন্তব্য "Save as PDF" → Margins "None" → "Background graphics" চালু → Save।');
         const btns = document.createElement('p');
-        [['pr-in', '১. ভেতরের পাতা (সাদা-কালো) PDF', 'pr-only-inside'], ['pr-cv', '২. প্রচ্ছদ (রঙিন) PDF', 'pr-only-cover']].forEach(([cls, text, only]) => {
+        [['pr-in', '১. ভেতরের পাতা (সাদা-কালো) PDF', 'pr-only-inside'], ['pr-cv', '২. প্রচ্ছদ (রঙিন) PDF', 'pr-only-cover'], ['pr-al', '৩. সব একসঙ্গে (প্রচ্ছদ ও ভেতর) PDF', 'pr-only-all']].forEach(([cls, text, only]) => {
             const b = document.createElement('button');
             b.type = 'button'; b.className = cls; b.textContent = text;
             b.addEventListener('click', () => { document.body.classList.add(only); window.print(); document.body.classList.remove(only); });

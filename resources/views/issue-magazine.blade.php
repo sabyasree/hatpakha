@@ -43,7 +43,7 @@
         .pr-warn { border-left: 4px solid #CB1B32; background: #FFFBF4; padding: .5rem .8rem; } .pr-warn ul { margin: .3rem 0 0 1.2rem; padding: 0; }
         .pr-ok { background: #DDF1FA; border-left: 4px solid #2DAAE2; padding: .5rem .8rem; border-radius: 6px; }
         .pr-panel button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; margin: .3rem .4rem .3rem 0; border: 0; color: #fff; }
-        .pr-in { background: #13212C; } .pr-cv { background: #CB1B32; }
+        .pr-in { background: #13212C; } .pr-cv { background: #CB1B32; } .pr-al { background: #12304A; }
         .pr-panel table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: .4rem; }
         .pr-panel td { border-top: 1px solid #E8DCCB; padding: .25rem .3rem; } .pr-panel td:last-child { text-align: right; white-space: nowrap; }
         .pr-label { max-width: 300mm; margin: 22px auto 6px; font: 700 .85rem 'Anek Bangla', sans-serif; text-align: center; }
@@ -149,13 +149,22 @@
         .back .bar { position: absolute; left: 14mm; bottom: 12mm; background: #FFFFFF; color: #000000; padding: 2mm 3mm; width: 40mm; text-align: center; font-size: 7.5pt; line-height: 1.3; }
         .back .bar svg { display: block; width: 100%; height: 14mm; }
 
+        /* D530: the third file, everything together: front cover, the inside, back cover, each one A5 page. On screen the
+           cover is already shown as a spread, so these two pages come out only in that file. */
+        .pr-whole { display: none; }
+        .pg.cv { padding: 0; background: #13212C; color: #FFFFFF; }
+        .pg.cv > .hp-cv.fill { position: absolute; left: 0; top: 0; width: 148mm; height: 210mm; display: block; }
+        .pg.cv > .back { left: 0; top: 0; width: 148mm; height: 210mm; }
+
         @media print {
             body { background: #FFFFFF; }
             .pr-panel, .pr-label, .pr-src { display: none !important; }
             .pr-spreads { display: block; margin: 0; }
+            .pr-whole { display: none !important; }
             .pg, .spread { box-shadow: none; break-after: page; }
             .pr-spreads:last-child .pg:last-child { break-after: auto; }
-            .pr-only-cover .pr-inside, .pr-only-inside .pr-cover { display: none !important; }
+            .pr-only-cover .pr-inside, .pr-only-inside .pr-cover, .pr-only-all .pr-cover { display: none !important; }
+            .pr-only-all .pr-whole { display: block !important; }
         }
     </style>
 </head>
@@ -301,6 +310,6 @@
         <div data-unit="note"><div class="nt">@if ($q = $qr($n[2]))<img src="{{ $q }}" alt="">@endif<div><h3>{{ $n[0] }}</h3><p>{{ $n[1] }}</p><p class="ad">{{ $n[3] }}</p></div></div></div>
     @endforeach
 </div>
-<script src="{{ asset('js/hp-print.js') }}?v=6" defer></script>
+<script src="{{ asset('js/hp-print.js') }}?v=7" defer></script>
 </body>
 </html>

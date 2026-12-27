@@ -856,4 +856,5 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D528 (2026-12-27): Pinterest check in /desk → মার্কেটিং: Buffer's answer on each pin, with the reason for a failure.
 - [ ] D528 next (owner): after the release press "এখনই পরীক্ষা করুন" and act on what it says; the reason the two boards are empty is not known until then.
 - [x] D529 (2026-12-27): বাংলা শিখি downloads counted without programs; the old number is shown apart in /desk → পাঠক কী বলছেন.
+- [x] D530 (2026-12-27): the issue's EPUB without WebP pictures (Google Play Books); a third print file with cover and inside together.
 - [ ] D526 next: pages at position 7 to 10 with many views (/janun/learn-bengali/words/months/, decimal-to-acre, /bangla-application-letter/); US pages need links from outside (Pinterest, teachers' sites) more than new pages. Compare a new Search Console export after two to three weeks.

@@ -245,6 +245,44 @@ final class IssueBook
         return $pieces->flatMap(fn (Post $p) => $p->authors->where('is_desk', false)->map->publicName())->unique()->values()->all();
     }
 
+    /**
+     * D530 (owner: Google Play Books refused the e-book because of a WebP picture): a picture as an e-book store takes it.
+     * JPEG, PNG and GIF go in as they are; anything else (WebP) becomes a JPEG on white, or a PNG when it is see-through.
+     * The kind is read from the file itself, not from its name. Returns [bytes, extension, mime], or null when it cannot be read.
+     */
+    public static function storePicture(string $file): ?array
+    {
+        $kind = (@getimagesize($file) ?: [])[2] ?? null;
+        $keep = [IMAGETYPE_JPEG => ['jpg', 'image/jpeg'], IMAGETYPE_PNG => ['png', 'image/png'], IMAGETYPE_GIF => ['gif', 'image/gif']][$kind] ?? null;
+        $bytes = (string) @file_get_contents($file);
+        if ($keep) {
+            return [$bytes, ...$keep];
+        }
+        if ($bytes === '' || ! ($img = @imagecreatefromstring($bytes))) {
+            return null;
+        }
+        [$w, $h] = [imagesx($img), imagesy($img)];
+        $clear = false;
+        for ($i = 0; $i < 40 && ! $clear; $i++) {   // a grid of points is enough to tell a cut-out from a photo
+            for ($j = 0; $j < 40 && ! $clear; $j++) {
+                $clear = ((imagecolorat($img, (int) (($w - 1) * $i / 39), (int) (($h - 1) * $j / 39)) >> 24) & 0x7F) > 10;
+            }
+        }
+        ob_start();
+        if ($clear) {
+            imagesavealpha($img, true);
+            imagepng($img, null, 9);
+        } else {
+            $flat = imagecreatetruecolor($w, $h);
+            imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
+            imagecopy($flat, $img, 0, 0, 0, 0, $w, $h);
+            imagejpeg($flat, null, 90);
+        }
+        $out = (string) ob_get_clean();
+
+        return $out === '' ? null : ($clear ? [$out, 'png', 'image/png'] : [$out, 'jpg', 'image/jpeg']);
+    }
+
     /** Builds the EPUB 3 file and returns its temporary path. */
     public static function epub(Issue $issue): string
     {
@@ -272,11 +310,11 @@ final class IssueBook
         $art = $issue->cover_path && is_file(public_path(ltrim($issue->cover_path, '/'))) ? public_path(ltrim($issue->cover_path, '/')) : null;
         $artHref = null;
         if ($art) {
-            $ext = strtolower(pathinfo($art, PATHINFO_EXTENSION)) ?: 'jpg';
-            $mime = ['png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'][$ext] ?? 'image/jpeg';
-            $artHref = 'images/cover.'.$ext;
-            $zip->addFile($art, 'OEBPS/'.$artHref);
-            $manifest[] = '<item id="cover-art" href="'.$artHref.'" media-type="'.$mime.'"/>';
+            if ($pic = self::storePicture($art)) {
+                $artHref = 'images/cover.'.$pic[1];
+                $zip->addFromString('OEBPS/'.$artHref, $pic[0]);
+                $manifest[] = '<item id="cover-art" href="'.$artHref.'" media-type="'.$pic[2].'"/>';
+            }
         }
         // D523: the logo with its ™ on the cover, the site's own picture
         $logo = public_path(IssueCover::LOGO);
@@ -306,22 +344,25 @@ final class IssueBook
         $embed = function (string $html) use ($zip, &$pics, &$manifest): string {
             $html = preg_replace('/\sstyle="[^"]*"/', '', $html);
 
-            return preg_replace_callback('/\ssrc="([^"]+)"/', function ($m) use ($zip, &$pics, &$manifest) {
+            $html = preg_replace_callback('/\ssrc="([^"]+)"/', function ($m) use ($zip, &$pics, &$manifest) {
                 $path = rawurldecode((string) parse_url(html_entity_decode($m[1]), PHP_URL_PATH));
                 $file = public_path(ltrim($path, '/'));
                 if (str_contains($path, '..') || ! is_file($file)) {
                     return ' src=""';
                 }
                 if (! isset($pics[$file])) {
-                    $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-                    $mime = ['png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'][$ext] ?? 'image/jpeg';
-                    $pics[$file] = 'images/p'.(count($pics) + 1).'.'.$ext;
-                    $zip->addFile($file, 'OEBPS/'.$pics[$file]);
-                    $manifest[] = '<item id="p'.count($pics).'" href="'.$pics[$file].'" media-type="'.$mime.'"/>';
+                    if (! $pic = self::storePicture($file)) {
+                        return ' src=""';
+                    }
+                    $pics[$file] = 'images/p'.(count($pics) + 1).'.'.$pic[1];
+                    $zip->addFromString('OEBPS/'.$pics[$file], $pic[0]);
+                    $manifest[] = '<item id="p'.count($pics).'" href="'.$pics[$file].'" media-type="'.$pic[2].'"/>';
                 }
 
                 return ' src="'.$pics[$file].'"';
             }, $html);
+
+            return preg_replace('~<img\b[^>]*\ssrc=""[^>]*>~i', '', $html);   // a picture we do not have is left out, never an empty link
         };
         $navItems = '';
         foreach ($pieces as $i => $p) {

@@ -15,12 +15,15 @@ final class IssueEbook
 {
     private const DIR = 'ebooks';
 
+    /** Raise this when the way the book is made changes, so every stored e-book is made again (2: no WebP inside, D530). */
+    private const MAKE = 2;
+
     /** What the e-book is made of: the issue's own fields and every piece (and when it last changed). */
     public static function hash(Issue $issue): string
     {
         $pieces = IssueBook::pieces($issue)->map(fn ($p) => $p->id.'@'.$p->updated_at?->timestamp)->implode(',');
 
-        return sha1($issue->title.'|'.$issue->cover_path.'|'.$issue->editor_note.'|'.$issue->liveEditorial()?->id.'|'.$pieces);
+        return sha1(self::MAKE.'|'.$issue->title.'|'.$issue->cover_path.'|'.$issue->editor_note.'|'.$issue->liveEditorial()?->id.'|'.$pieces);
     }
 
     public static function build(Issue $issue): void

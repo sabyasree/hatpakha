@@ -32,6 +32,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         \App\Support\GameFestival::$enabled = true;   // a test that switched festivals off does not leak (D331)
         \App\Ai\EditorPackage::forget();   // remembered per piece number, and piece numbers repeat between tests
+        \App\Support\Arcade::flush();   // the games' list is kept in memory: one test's open quiz showed up on the next test's empty desk
         $this->withoutVite();
         // Test the live-site behaviour by default; staging (noindex) has its own test.
         config(['seo.indexable' => true]);
