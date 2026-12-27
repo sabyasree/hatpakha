@@ -6,7 +6,7 @@
      PDF" makes the two files the printer needs. Only real data: the issue, its pieces, its writers and fixed notices. --}}
 @php
     use App\Support\Bn;
-    $c = \App\Support\IssueCover::data($issue, $rest, true);
+    $c = \App\Support\IssueCover::of($issue, true);
     $bySection = $rest->groupBy(fn ($p) => $p->section?->name_bn ?? 'অন্যান্য');
     $runEnds = $rest->whereNotNull('serial_id')->groupBy('serial_id')->map(fn ($g) => $g->last()->id)->values()->all();
     $runStarts = $rest->whereNotNull('serial_id')->groupBy('serial_id')->map(fn ($g) => $g->first()->id)->values()->all();
@@ -118,6 +118,24 @@
         .nt img { width: 26mm; height: 26mm; flex: none; }
         .nt h3 { font: 800 13pt 'Anek Bangla', sans-serif; margin: 0 0 1mm; } .nt p { margin: 0; font-size: 9.5pt; line-height: 1.45; text-indent: 0; text-align: left; } .nt .ad { font-weight: 700; margin-top: 1mm; }
 
+        /* D523: the house page: one page, black only (partials/house-ad, 'print'). The box is 115.5 × 169 mm. */
+        .hs { height: 169mm; display: flex; flex-direction: column; font-family: 'Anek Bangla', sans-serif; color: #000000; }
+        .hs p, .box .hs p { margin: 0; text-indent: 0; text-align: left; font-family: 'Anek Bangla', sans-serif; }
+        .hs-top { border-top: 3pt solid #000000; border-bottom: .8pt solid #000000; padding: 3mm 0 3.5mm; }
+        .box .hs .hs-k { font: 400 15pt/1 'Galada', cursive; }
+        .hs-h, .box .hs-h { font: 800 25pt/1.15 'Anek Bangla', sans-serif; margin: 1mm 0 1.5mm; }
+        .box .hs .hs-l { font-size: 10pt; line-height: 1.4; }
+        .hs-facts { display: flex; margin: 4mm 0 0; border: .8pt solid #000000; }
+        .hs-facts div { flex: 1; text-align: center; padding: 2.2mm 1mm; } .hs-facts div + div { border-left: .8pt solid #000000; }
+        .hs-facts b { display: block; font: 800 20pt/1 'Anek Bangla', sans-serif; } .hs-facts span { display: block; font-size: 9pt; font-weight: 600; margin-top: .8mm; }
+        .hs-doors { flex: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; align-content: space-evenly; margin: 2mm 0; }
+        .hs-door { border-top: 1.5pt solid #000000; padding-top: 1.5mm; }
+        .hs-door h3, .box .hs-door h3 { font: 800 13.5pt/1.2 'Anek Bangla', sans-serif; margin: 0 0 .8mm; }
+        .box .hs .hs-door p { font-size: 9pt; line-height: 1.4; } .box .hs .hs-door .hs-a { font-weight: 700; font-size: 9pt; margin-top: .8mm; }
+        .hs-foot { display: flex; gap: 4mm; align-items: center; border: .8pt solid #000000; padding: 3mm; }
+        .hs-foot img { width: 24mm; height: 24mm; flex: none; }
+        .hs-foot h3, .box .hs-foot h3 { font: 800 12pt/1.2 'Anek Bangla', sans-serif; margin: 0 0 1mm; } .box .hs .hs-foot p { font-size: 9pt; line-height: 1.45; } .hs-foot b { font-weight: 700; }
+
         /* The colour cover, as Pothi wants it for saddle stitching: one file, back on the left and front on the right, no
            spine, 0.2 in bleed on every side: 12.06 × 8.67 in (A5 panels 5.83 × 8.27 in; the fold at 6.03 in). */
         .spread { page: cover; position: relative; width: 12.06in; height: 8.67in; overflow: hidden; background: #13212C; box-shadow: 0 4px 14px rgba(19,33,44,.25); }
@@ -209,6 +227,7 @@
         @if ($writers->isNotEmpty())
             <div class="toc-l" style="margin-top:4mm"><span class="tt">এই সংখ্যার লেখকেরা</span><span class="dots"></span><b data-pn="writers"></b></div>
         @endif
+        <div class="toc-l" @if ($writers->isEmpty()) style="margin-top:4mm" @endif><span class="tt">{{ \App\Support\HouseAd::TITLE }}</span><span class="dots"></span><b data-pn="house"></b></div>
     </div>
 
     {{-- The editorial (the only piece by the desk) --}}
@@ -267,6 +286,9 @@
         </div>
     @endif
 
+    {{-- D523: the house page: one whole page that says what Hatpakha has beyond this issue (counted in IssueBook::printPages) --}}
+    <div data-unit="page" data-head="none" data-anchor="house">@include('partials.house-ad', ['houseAs' => 'print'])</div>
+
     {{-- Hatpakha's notices: the last inside page(s); used to make the page count a multiple of four --}}
     @php
         $notes = [
@@ -279,6 +301,6 @@
         <div data-unit="note"><div class="nt">@if ($q = $qr($n[2]))<img src="{{ $q }}" alt="">@endif<div><h3>{{ $n[0] }}</h3><p>{{ $n[1] }}</p><p class="ad">{{ $n[3] }}</p></div></div></div>
     @endforeach
 </div>
-<script src="{{ asset('js/hp-print.js') }}?v=5" defer></script>
+<script src="{{ asset('js/hp-print.js') }}?v=6" defer></script>
 </body>
 </html>

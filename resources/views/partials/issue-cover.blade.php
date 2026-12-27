@@ -1,14 +1,20 @@
 {{-- D277: the issue cover ($print: the printed cover, Latin ISSN digits and the price, D402), drawn from App\Support\IssueCover::data() ($c). One cover for the magazine, the issue page,
-     the lists and the desk; $fill: fill the parent's height (the magazine page). Styles in public/css/issue-cover.css. --}}
+     the lists and the desk; $fill: fill the parent's height (the magazine page). Styles in public/css/issue-cover.css.
+     D523 (owner: "Issue cover need to have the logo, as we get the trademark"): a cover carries the Hatpakha logo with
+     its ™ (the site header's own picture and mark, App\Support\IssueCover::LOGO) at every size: on a paper plate where
+     the cover is a flat colour or a picture, straight on the paper strip of the full-picture cover. Only when
+     $c['logo'] says so: the covers of issues that were out before the trademark stay exactly as they were (owner). --}}
 @once
-    <link rel="stylesheet" href="{{ asset('css/issue-cover.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/issue-cover.css') }}?v=3">
 @endonce
 @php
     $tag = fn (array $l) => $l['serial'] ? '<span class="tag">ধারাবাহিক</span>' : '';
     $lead = $c['lines'][0] ?? null;
     $rest = array_slice($c['lines'], 1);
+    $withLogo = (bool) ($c['logo'] ?? false);
+    $logo = ! $withLogo ? '' : '<span class="logo"><img src="'.e(asset(\App\Support\IssueCover::LOGO)).'" alt="" width="367" height="90"><span class="tm">™</span></span>';
 @endphp
-<span class="hp-cv {{ $c['style'] }} k-{{ $c['kind'] }} {{ ($fill ?? false) ? 'fill' : '' }}" role="img" aria-label="হাতপাখা · {{ $c['title'] }}">
+<span class="hp-cv {{ $c['style'] }} k-{{ $c['kind'] }} {{ ($fill ?? false) ? 'fill' : '' }} {{ $withLogo ? 'has-logo' : '' }}" role="img" aria-label="হাতপাখা · {{ $c['title'] }}">
     @if ($c['style'] === 'fan')
         <span class="abs ear hide-sm"><span>{{ $c['ear'] }}</span><span>ISSN {{ ($print ?? false) ? \App\Support\IssueCover::ISSN : \App\Support\IssueCover::bn(\App\Support\IssueCover::ISSN) }}{{ filled($price ?? null) ? ' · মূল্য ₹'.\App\Support\IssueCover::bn((string) $price) : '' }}</span></span>
         <span class="abs mast">হাতপাখা</span>
@@ -22,7 +28,8 @@
                 @endforeach
             </span>
         @endif
-        <span class="abs foot hide-sm">hatpakha.com</span>
+        @if ($withLogo)<span class="abs lfoot">{!! $logo !!}<span class="url hide-sm">hatpakha.com</span></span>
+        @else<span class="abs foot hide-sm">hatpakha.com</span>@endif
     @else
         <span class="art {{ $c['art'] ? '' : 'none' }}">
             @if ($c['art'])<img src="{{ $c['art'] }}" alt="">@else<span class="fanbg">{!! \App\Support\IssueCover::fanSvg(null, $c['kind']) !!}</span>@endif
@@ -44,7 +51,8 @@
                     <span class="lead serif" style="display:block">{{ $c['monthYear'] }}</span>
                 @endif
             </span>
-            <span class="bar">{!! \App\Support\IssueCover::barcodeSvg() !!}<small>ISSN {{ \App\Support\IssueCover::ISSN }}</small><span class="url">hatpakha.com</span></span>
+            <span class="bar">{!! $logo !!}{!! \App\Support\IssueCover::barcodeSvg() !!}<small>ISSN {{ \App\Support\IssueCover::ISSN }}</small><span class="url">hatpakha.com</span></span>
         </span>
+        @if ($withLogo)<span class="abs strip show-sm">{!! $logo !!}</span>@endif
     @endif
 </span>

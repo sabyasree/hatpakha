@@ -1,9 +1,7 @@
 {{-- Issue cover (D51, D277): the cover exactly as readers will see it, with the designer's artwork (or its proposal);
      download as a picture for Facebook or print. The style is chosen below (প্রচ্ছদের ধরন). --}}
 @php
-    $c = \App\Support\IssueCover::data($issue, \App\Support\IssueBook::withSerials($issue, \App\Models\Post::with(['authors', 'section', 'serial'])
-        ->where(fn ($q) => $q->where('issue_id', $issue->id)->orWhereIn('id', (array) ($issue->ai_plan['post_ids'] ?? [])))
-        ->whereNotIn('status', ['rejected', 'archived'])->orderBy('published_at')->limit(40)->get(), true), true);
+    $c = \App\Support\IssueCover::of($issue, true);   // D523: what the issue holds now, in the order every cover uses
 @endphp
 <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end">
     <div class="hp-cover-card" style="width:300px">

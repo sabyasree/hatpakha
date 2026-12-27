@@ -427,17 +427,8 @@ class ArchiveController extends Controller
     /** The pieces an issue will hold, before its day too (desk preview and print). */
     private function previewPieces(Issue $issue): array
     {
-        $ids = (array) ($issue->ai_plan['post_ids'] ?? []);
         $editorial = $issue->editorialPost()?->loadMissing('authors', 'section');
-        $rest = Post::with(['authors', 'section'])->where(fn ($q) => $q->where('issue_id', $issue->id)->orWhereIn('id', $ids))
-            ->whereNotIn('status', ['rejected', 'archived'])
-            ->when($editorial, fn ($q) => $q->whereKeyNot($editorial->id))
-            ->orderByRaw('published_at is null')->orderBy('published_at')->get();
-        if ($issue->writersOnly() && $ids) {   // D402: the issue editor's reading order (strongest first), not publishing order
-            $order = array_flip(array_map('intval', $ids));
-            $rest = $rest->sortBy(fn ($p) => [$order[$p->id] ?? PHP_INT_MAX, (string) $p->published_at])->values();
-        }
-        $rest = \App\Support\IssueBook::withSerials($issue, \App\Support\IssueBook::realWriters($issue, $rest), true);   // D275, D402
+        $rest = \App\Support\IssueBook::lineup($issue);   // D523: one rule for what an issue holds (D275, D402)
         $pieces = ($editorial ? collect([$editorial]) : collect())->concat($rest)->values();
         $writers = $rest->flatMap(fn ($p) => $p->authors->where('is_desk', false))->unique('id')->values();
 

@@ -135,6 +135,20 @@
         .mag-opener-in p { margin: 0; font: 700 .9em 'Anek Bangla', sans-serif; color: #CB1B32; }
         .mag-opener-in.mag-opener-ed p { color: #F08D90; }
         .mag-opener-in h2 { margin: .1em 0 0; font: 800 2.6em/1.1 'Anek Bangla', sans-serif; }
+        /* D523: the house page: what Hatpakha has beyond this issue (partials/house-ad, 'mag') */
+        .mag-house { font-family: 'Anek Bangla', sans-serif; }
+        .mag-house .mag-h { font-size: 1.7em; margin-bottom: .15em; }
+        .mag-house-line { margin: 0 0 .5em !important; font-size: .9em; line-height: 1.4; }
+        .mag-house-facts { display: flex; gap: .5em; margin: 0 0 .5em !important; }
+        .mag-house-facts span { flex: 1; background: #13212C; color: #FFFBF4; text-align: center; padding: .3em .2em; font-size: .72em; line-height: 1.25; border-radius: .3em; }
+        .mag-house-facts b { display: block; font-size: 1.7em; font-weight: 800; }
+        .mag-house-door { display: block; border-top: 2px solid #13212C; padding: .28em 0 .3em; color: #13212C; text-decoration: none; line-height: 1.3; }
+        .mag-house-door b { font-weight: 800; font-size: 1.02em; margin-right: .4em; }
+        .mag-house-door span { font-size: .8em; }
+        .mag-house-door i { display: block; font-style: normal; font-weight: 700; font-size: .74em; color: #12304A; text-decoration: underline; }
+        .mag-house-go { margin: .5em 0 0 !important; padding-top: .5em; border-top: 2px solid #13212C; font-size: .82em; line-height: 2.2; }
+        .mag-house-go a { color: #13212C; font-weight: 700; }
+        .mag-house-btn { display: inline-block; background: #CB1B32; color: #FFFFFF !important; border-radius: 99em; padding: 0 1em; text-decoration: none; margin-right: .5em; }
         .mag-back-in { height: 100%; background: #13212C; color: #FFFBF4; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 10%; box-sizing: border-box; font-family: 'Anek Bangla', sans-serif; }
         .mag-back-in a { color: #EFC08D; }
         .mag-contents ol { list-style: none; padding: 0; margin: 0; font-family: 'Anek Bangla', sans-serif; }
@@ -187,7 +201,7 @@
     <div class="mag-source" data-mag-source>
         <section data-kind="cover" data-head="none">
             {{-- D277: the cover, the same everywhere (App\Support\IssueCover) --}}
-            @include('partials.issue-cover', ['c' => \App\Support\IssueCover::data($issue, $rest, $preview ?? false), 'fill' => true])
+            @include('partials.issue-cover', ['c' => $issue instanceof \App\Models\Issue ? \App\Support\IssueCover::of($issue, $preview ?? false) : \App\Support\IssueCover::data($issue, $rest, $preview ?? false), 'fill' => true])
         </section>
         <section data-kind="inside" data-head="none">
             <p style="font-family:'Galada',cursive;font-size:2.4em;color:#CB1B32;margin:0">হাতপাখা</p>
@@ -250,6 +264,12 @@
                         </div>
                     </div>
                 @endforeach
+            </section>
+        @endif
+        {{-- D523: the house page, after the last piece and the writers, before the back cover (issues only: a সংকলন drawn with this view is not an issue) --}}
+        @if ($issue instanceof \App\Models\Issue)
+            <section data-kind="house" data-section="হাতপাখা" data-anchor="house">
+                @include('partials.house-ad', ['houseAs' => 'mag'])
             </section>
         @endif
         <section data-kind="back" data-head="none">
