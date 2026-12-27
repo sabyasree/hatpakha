@@ -301,6 +301,28 @@ html[data-read-night] .hp-ring-bar { stroke: var(--color-peach); }
 .ghor-night .ghor-line-essay .ghor-quote { border-color: var(--color-peach); }
 .ghor-night .ghor-drop::first-letter, .ghor-night .ghor-line-essay .ghor-mark { color: var(--color-peach); }
 @media print { .ghor-noprint { display: none !important; } }
+/* D522 (owner: "all download or print pdf should have hatpakha.com label somewhere"): the two shared pieces for printed HTML.
+   (1) .hp-print-credit, drawn by <x-print-credit />: one quiet line at the end of what is printed, never on the screen.
+       The site layout ends every page with it, so a page printed with the browser's own Print carries the address. A
+       tool that prints a copy of its sheet alone (tools.js printOnly, the coloring rules) hides it with the rest of the
+       page: that sheet has its own credit.
+   (2) .hp-credit-pages on a print document that runs over several sheets and sets its own paper margins: the address
+       in the bottom margin of EVERY sheet, where the browser draws page-margin boxes (Chrome and Edge; the saved
+       বাংলা শিখি PDFs are made with it). It lies in the paper's margin, so it takes no room from the content and can
+       never add a sheet. Another browser leaves it out, so such a document keeps its own line in the text as well. */
+.hp-print-credit { display: none; }
+@media print {
+    /* the line takes no room of its own: its negative bottom margin gives its height back, so it sits in the space
+       that already follows the page's content (the site footer's top margin). On a tool page the footer is not printed
+       and the line is the last thing on paper: there it takes the place of the article's empty bottom padding (32px,
+       more than the line), so the printed page is never longer than it was. */
+    .hp-print-credit { display: block; margin: 0 0 calc(-2mm - 1.2em); padding: 2mm 0 0; text-align: center; font: 400 8pt/1.2 var(--font-display); color: #4D5A63; break-before: avoid; page-break-before: avoid; break-inside: avoid; }
+    body:has(.hp-print-credit) .tl-page { padding-bottom: 0; }
+    .hp-credit-pages { page: hp-credit; }
+}
+@page hp-credit {
+    @bottom-center { content: "hatpakha.com"; font: 400 8pt/1 'Anek Bangla', sans-serif; color: #4D5A63; vertical-align: top; padding-top: 1.5mm; }
+}
 /* D379: no ad on any printed page (an age or date answer printed with the browser's own print) */
 @media print { .hp-ad, ins.adsbygoogle { display: none !important; } }
 /* Owner, 2026-12-22: Google's privacy line for US visitors ("Do Not Sell or Share My Personal Information") printed above

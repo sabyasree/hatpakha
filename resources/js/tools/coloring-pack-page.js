@@ -3,7 +3,7 @@
 // send one picture to a sheet. "Download all" makes a ZIP here in the browser: each line drawing as a full-page PNG
 // (the same sheet as a single picture's Download), or the picture's own file when the browser cannot draw it.
 // Nothing is uploaded.
-import { sheetPng } from './coloring-page.js';
+import { sheetPng, labelledSvg } from './coloring-page.js';
 import { writeZip, zipSupported } from './zip.js';
 import { count } from './printables-list.js';
 
@@ -18,7 +18,9 @@ export async function fileOf(img, draw = sheetPng, get = fetch) {
     }
     const r = await get(url);
     if (!r.ok) throw new Error('picture not loaded');
-    return [name + (img.dataset.clArt ? '.svg' : '.png'), await bytesOf(await r.blob())];
+    // D522: the SVG itself goes into the ZIP with the same small hatpakha.com line as the PNG
+    if (img.dataset.clArt) return [name + '.svg', new TextEncoder().encode(labelledSvg(await r.text()))];
+    return [name + '.png', await bytesOf(await r.blob())];
 }
 
 export function init(root, h) {

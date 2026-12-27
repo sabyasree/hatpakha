@@ -14,7 +14,7 @@
     $date = $post->published_at ? \App\Support\Bn::date($post->published_at) : null;
     // a CSS string for the running foot: escape \ and " and drop line breaks
     $css = fn (string $s) => str_replace(['\\', '"', "\n", "\r"], ['\\\\', '\\"', ' ', ''], $s);
-    $foot = $css(\Illuminate\Support\Str::limit($post->title, 60).' · '.$name.' · হাতপাখা');
+    $foot = $css(\Illuminate\Support\Str::limit($post->title, 60).' · '.$name.' · hatpakha.com');   // D522: the address on every sheet, not the first alone
 @endphp
 <!doctype html>
 <html lang="bn">
