@@ -222,7 +222,7 @@ export function init(root, h) {
     // ---- print, copy, WhatsApp: the letter as it is (blanks: a line on paper, …… in text) ----
     const printDoc = () => {
         const wrap = el('div', 'dk-print dk-w');
-        wrap.append(sheet(filled(), { long: size.long, ruled }));
+        wrap.append(sheet(filled(), { long: size.long, ruled, credit: true }));   // D522: the printed letter carries hatpakha.com at its foot
         return wrap;
     };
     h.printOnly(printDoc, () => 'a4');

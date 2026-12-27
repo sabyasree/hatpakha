@@ -12,7 +12,8 @@
     <x-seo :seo="$seo" />
     <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}">
     <style>
-        @page { size: A4; margin: 14mm 14mm 16mm; }
+        @page { size: A4; margin: 14mm 14mm 16mm;
+            @bottom-center { content: "hatpakha.com"; font-family: 'Anek Bangla', sans-serif; font-size: 8pt; color: #4D5A63; } }   /* D522: on every sheet of a long list */
         html { background: #FFFBF4; color: #13212C; }
         body { margin: 0; font-family: 'Anek Bangla', 'Noto Sans Bengali', sans-serif; font-size: 11pt; line-height: 1.6; }
         .sheet { max-width: 182mm; margin: 0 auto; padding: 10mm 8mm 12mm; background: #fff; }

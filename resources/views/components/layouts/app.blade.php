@@ -206,6 +206,7 @@
             <span hidden data-pv="{{ $hpPage['path'] }}" data-pv-k="{{ $hpPage['key'] }}" @if ($hpPage['depth']) data-pv-depth @endif></span>
         @endif
     </main>
+    <x-print-credit />   {{-- D522: every page printed with the browser's own Print ends with the site's address --}}
 
     @if ($hpCompactFoot)
     {{-- D166: account pages end with one quiet line, not the whole footer --}}

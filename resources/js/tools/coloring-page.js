@@ -30,6 +30,24 @@ export function sheetPng(url, doc = document) {
     });
 }
 
+/**
+ * D522: our line art's SVG text with the small hatpakha.com line at its foot, for the download of the SVG file itself
+ * (a browser that could not make the PNG). Same place and size as on the PNG; the drawing is not touched. An SVG that
+ * is not one of our 850 x 1100 sheets comes back as it is.
+ */
+export function labelledSvg(text) {
+    const at = text.lastIndexOf('</svg>');
+    if (at < 0 || !/viewBox="0 0 850 1100"/.test(text) || text.includes('hatpakha.com')) return text;
+    return text.slice(0, at) + '<text x="425" y="1081" font-family="Arial, sans-serif" font-size="10" text-anchor="middle" fill="#000">hatpakha.com</text>' + text.slice(at);
+}
+
+/** The SVG file at `url` with the line, as a blob to download. */
+export async function svgFile(url, get = fetch) {
+    const r = await get(url);
+    if (!r.ok) throw new Error('picture not loaded');
+    return new Blob([labelledSvg(await r.text())], { type: 'image/svg+xml' });
+}
+
 export function init(root, h) {
     const img = root.querySelector('[data-cl-sheet] img');
     const button = root.querySelector('[data-cl-print]');
@@ -69,8 +87,11 @@ export function init(root, h) {
         try {
             h.download(await sheetPng(link.href), name);   // h.download counts the use
         } catch (err) {
-            link.dataset.clPlain = '1';
-            link.click();
+            // the SVG file itself, with the same small line (D522); the link's own plain download only if that fails too
+            try { h.download(await svgFile(link.href), link.getAttribute('download') || name.replace(/\.png$/, '.svg')); } catch (e2) {
+                link.dataset.clPlain = '1';
+                link.click();
+            }
         }
         busy = false;
     });
