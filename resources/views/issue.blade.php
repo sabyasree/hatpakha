@@ -15,7 +15,8 @@
             {{-- Owner (2026-11-12): the cover read as a broken red line (navy on navy). Now a magazine on the stand: a cream
                  edge, the fan in its corner, the name on its own navy panel, like the cover inside the magazine. --}}
             <a href="{{ \App\Support\Url::to('/sonkha/'.$issue->slug.'/boi') }}" class="relative mx-auto block w-56 overflow-hidden rounded-md border-4 border-paper shadow-[8px_8px_0_#CB1B32] transition hover:-translate-y-1 md:w-full" aria-label="পত্রিকা খুলুন: {{ $issue->title }}">
-                @include('partials.issue-cover', ['c' => \App\Support\IssueCover::data($issue, $posts)])
+                {{-- D523: from December 2026 the one cover every place draws; an older issue's cover stays as it was here --}}
+                @include('partials.issue-cover', ['c' => $issue->writersOnly() ? \App\Support\IssueCover::of($issue) : \App\Support\IssueCover::data($issue, $posts)])
             </a>
             <div>
                 <p class="font-hand text-2xl text-peach">সংখ্যা</p>
@@ -79,4 +80,5 @@
         </div>
         @if ($posts->count() >= 4)<x-ad-slot spot="list" :height="250" />@endif
     </section>
+    @include('partials.house-ad', ['houseAs' => 'page'])   {{-- D523: what Hatpakha has beyond this issue --}}
 </x-layouts.app>

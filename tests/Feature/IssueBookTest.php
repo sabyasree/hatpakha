@@ -110,10 +110,15 @@ class IssueBookTest extends TestCase
 
         $this->assertEqualsCanonicalizing([$c->id], \App\Ai\IssuePlanner::candidates($issue)->pluck('id')->all(), 'only real writers, not already chosen');
         \App\Ai\IssuePlanner::swap($issue, [$a->id], [$c->id, $d->id], $owner);
-        $this->assertSame([$b->id, $c->id], $issue->fresh()->ai_plan['post_ids'], 'a desk piece cannot be added');
+        // D523 (owner: "it need to show everything. So i can search from all"): what the owner picks by hand goes in, a desk
+        // piece too (this assertion said "a desk piece cannot be added" until then; changed on purpose). The AI's own
+        // list, above, still never offers one.
+        $this->assertSame([$b->id, $c->id, $d->id], $issue->fresh()->ai_plan['post_ids']);
+        $this->assertSame([$d->id], $issue->fresh()->ai_plan['desk_ok']);
 
         \App\Ai\IssuePlanner::approve($issue->fresh(), $owner, now());
-        \App\Ai\IssuePlanner::swap($issue->fresh(), [$b->id], [$a->id], $owner);
+        \App\Ai\IssuePlanner::swap($issue->fresh(), [$b->id, $d->id], [$a->id], $owner);
+        $this->assertSame([], $issue->fresh()->ai_plan['desk_ok']);
         $this->assertSame([$a->id, $c->id], \App\Models\Post::where('issue_id', $issue->id)->orderBy('id')->pluck('id')->all());
         $this->assertNull($b->fresh()->issue_id);
     }

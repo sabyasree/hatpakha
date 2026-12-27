@@ -24,6 +24,9 @@ final class IssueCover
 
     public const ISSN = '2321-3035';
 
+    /** D523: the logo every cover carries, with a ™ beside it: the site header's own picture (a transparent PNG, 1468 × 360). */
+    public const LOGO = 'images/logo-wordmark.png';
+
     private static int $uid = 0;
 
     /** Bengali digits always: the cover is for readers, even when the desk is shown in English (Bn::num follows the desk). */
@@ -47,6 +50,28 @@ final class IssueCover
         $chosen = $issue instanceof Issue ? $issue->cover_style : null;
 
         return isset(self::STYLES[$chosen]) ? $chosen : (self::kind($issue) === 'monthly' ? 'fan' : 'full');
+    }
+
+    /**
+     * D523 (owner: "Issue cover need to have the logo, as we get the trademark", then: "which is already published,
+     * ignore the covers for logo. keep them as is"): whether this cover carries the logo and its ™. A stored yes or no
+     * on the issue (issues.cover_logo), so nothing drawn later can change an old cover by accident: the migration that
+     * added it wrote "no" on every issue readers could see that day; every other issue, and every issue made after,
+     * has "yes" and keeps it when it is published. A collection's cover (not an issue) is as it was.
+     */
+    public static function hasLogo(object $issue): bool
+    {
+        return $issue instanceof Issue && (bool) ($issue->cover_logo ?? true);
+    }
+
+    /**
+     * D523: an issue's cover, the same wherever it is drawn: its lines come from one list of pieces in one order
+     * (IssueBook::coverPieces), so the desk, the issue page, the magazine, the print and the e-book cannot differ, and a
+     * piece taken out or put in shows on all of them. $preview: the desk (pieces not out yet, the proposed picture).
+     */
+    public static function of(Issue $issue, bool $preview = false): array
+    {
+        return self::data($issue, IssueBook::coverPieces($issue, $preview), $preview);
     }
 
     /**
@@ -81,7 +106,7 @@ final class IssueCover
             'month' => self::MONTHS[$m - 1], 'year' => self::bn((string) $y), 'monthYear' => $month,
             'ear' => 'বর্ষ '.self::bn((string) $vol).' · '.($kind === 'monthly' ? 'সংখ্যা '.self::bn((string) $m) : $month),
             'sub' => $label.' · '.($kind === 'monthly' ? self::bn((string) $y) : $month),
-            'art' => $art ? asset(ltrim($art, '/')) : null, 'artPath' => $art, 'lines' => $lines,
+            'art' => $art ? asset(ltrim($art, '/')) : null, 'artPath' => $art, 'lines' => $lines, 'logo' => self::hasLogo($issue),
         ];
     }
 

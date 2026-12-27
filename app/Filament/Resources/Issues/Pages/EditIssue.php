@@ -124,8 +124,9 @@ class EditIssue extends EditRecord
                             .e(__('এখনও বাকি')).': '.e(implode(' · ', array_filter(\App\Ai\IssueWatch::needs($record), fn ($n) => $n !== __('পাঠক আর লেখকদের খবর দিন'))))
                             .'<br><span style="font-weight:400">'.e(__('অনুমোদন দিলে সংখ্যাটি এখনই পাঠকেরা দেখবেন। আগে ঠিক করতে:')).' <a style="text-decoration:underline" href="'.e(\App\Filament\Pages\Ebooks::getUrl()).'">'.e(__('মাসের পত্রিকা')).'</a> · <a style="text-decoration:underline" target="_blank" href="'.e(\App\Support\Url::to('/issue-preview/'.$record->id)).'">'.e(__('পত্রিকা কেমন দেখাবে')).'</a></span></div>')),
                     CheckboxList::make('posts')->label(__('লেখা (টিক তুলে দিলে বাদ যাবে)'))
-                        ->options(fn (Issue $record) => \App\Models\Post::whereIn('id', (array) ($record->ai_plan['post_ids'] ?? []))->pluck('title', 'id')->all())
-                        ->default(fn (Issue $record) => (array) ($record->ai_plan['post_ids'] ?? []))->columns(1)->bulkToggleable(),
+                        // D523: the pieces the issue holds now (the list after "লেখা বদলান"), not the AI's first list
+                        ->options(fn (Issue $record) => IssuePlanner::chosen($record)->mapWithKeys(fn ($p) => [$p->id => IssuePlanner::label($p, $record)])->all())
+                        ->default(fn (Issue $record) => IssuePlanner::chosen($record)->pluck('id')->all())->columns(1)->bulkToggleable(),
                     DateTimePicker::make('at')->label(__('প্রকাশের দিন'))->seconds(false)->native(false)->displayFormat('d/m/Y, h:i A')->required()
                         ->default(fn (Issue $record) => preg_match('/^\d{4}-\d{2}$/', (string) $record->slug) ? max(now(), \App\Ai\IssuePlanner::publishAt($record->slug)) : now())
                         ->helperText(__('উৎসব সংখ্যা উৎসবের দিনে, অন্য সংখ্যা মাসের ১ তারিখে; ডিসেম্বরের বর্ষসেরা ২৭ তারিখে (PLAN.md)।')),
@@ -173,17 +174,71 @@ class EditIssue extends EditRecord
                             'max' => \App\Support\Bn::num((string) \App\Support\IssueBook::PRINT_PAGES)])
                             .(IssuePlanner::fillSuggestions(IssuePlanner::chosen($record), IssuePlanner::candidates($record)) ? ' '.__('পাতা পূর্ণ করতে এআই সম্পাদকের বাছাই করা ভালো লেখা "যোগ করুন"-এ বসানো আছে; না চাইলে সরিয়ে দিন।') : '')),
                     CheckboxList::make('remove')->label(__('বাদ দিন (টিক দিন)'))
-                        ->options(fn (Issue $record) => IssuePlanner::chosen($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')])->all())
+                        ->options(fn (Issue $record) => IssuePlanner::chosen($record)->mapWithKeys(fn ($p) => [$p->id => IssuePlanner::label($p, $record)])->all())
                         ->columns(1),
-                    \Filament\Forms\Components\Select::make('add')->label(__('যোগ করুন'))->multiple()->searchable()
-                        ->helperText(__('শুধু আসল লেখকদের লেখা (ডেস্কের নয়), যা অন্য কোনো সংখ্যায় নেই। পাশে এআই সম্পাদকের মান (১০-এর মধ্যে)।'))
+                    // D523 (owner: "in the piece selection search, it need to show everything. So i can search from all"):
+                    // typing searches every piece on the server (title or writer); before typing, the AI editor's own picks
+                    \Filament\Forms\Components\Select::make('add')->label(__('যোগ করুন'))->multiple()->searchable()->live()
+                        ->searchPrompt(__('লেখার নাম বা লেখকের নাম লিখুন'))->noSearchResultsMessage(__('এই নামে কোনো লেখা পাওয়া গেল না'))
+                        ->helperText(__('লেখার নাম বা লেখকের নাম লিখে সব লেখার মধ্যে খুঁজুন: যে-কোনো বিভাগ, ডেস্কের লেখাও (প্রকাশিত, সময়-ঠিক-করা বা লেখকের সম্মতির অপেক্ষায় থাকা; সম্পাদকীয় ছাড়া)। যে লেখা আগেই অন্য কোনো সংখ্যায় আছে, তা এখানে দেখায় না। কিছু না লিখলে এআই সম্পাদকের বাছাই (শুধু আসল লেখকদের লেখা) দেখায়; পাশে মান (১০-এর মধ্যে)।'))
                         ->default(fn (Issue $record) => IssuePlanner::fillSuggestions(IssuePlanner::chosen($record), IssuePlanner::candidates($record)))
-                        ->options(fn (Issue $record) => IssuePlanner::candidates($record)->mapWithKeys(fn ($p) => [$p->id => $p->title.' · '.$p->authors->map->publicName()->implode(', ')
-                            .(isset($p->latestAiReview?->report['quality_score']) ? ' · '.\App\Support\Bn::num((string) $p->latestAiReview->report['quality_score']).'/১০' : '')])->all()),
+                        ->options(fn (Issue $record) => IssuePlanner::candidates($record)->mapWithKeys(fn ($p) => [$p->id => IssuePlanner::label($p, $record)])->all())
+                        ->getSearchResultsUsing(fn (string $search, Issue $record) => IssuePlanner::search($record, $search)->mapWithKeys(fn ($p) => [$p->id => IssuePlanner::label($p, $record)])->all())
+                        ->getOptionLabelsUsing(fn (array $values, Issue $record) => \App\Models\Post::with(['authors', 'section', 'serial', 'latestAiReview'])->whereIn('id', $values)->get()
+                            ->mapWithKeys(fn ($p) => [$p->id => IssuePlanner::label($p, $record)])->all()),
+                    // what the chosen pieces will do that the owner may not expect: said before the click, not after
+                    \Filament\Forms\Components\Placeholder::make('moves')->hiddenLabel()
+                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get, Issue $record) => self::swapNotes($record, (array) $get('add')) !== [])
+                        ->content(fn (\Filament\Schemas\Components\Utilities\Get $get, Issue $record) => \App\Filament\Support\Safe::html(fn () => '<div style="border-left:4px solid #CB1B32;padding:.6rem .8rem;background:rgba(203,27,50,.08)">'
+                            .collect(self::swapNotes($record, (array) $get('add')))->map(fn ($n) => '<p style="margin:0 0 .25rem">'.e($n).'</p>')->implode('').'</div>')),
                 ])
                 ->action(function (Issue $record, array $data) {
                     $n = IssuePlanner::swap($record, array_map('intval', (array) ($data['remove'] ?? [])), array_map('intval', (array) ($data['add'] ?? [])), auth()->user());
-                    Notification::make()->title(__('লেখা বদলানো হলো'))->body(__(':out টি বাদ, :in টি যোগ', ['out' => \App\Support\Bn::num((string) $n[0]), 'in' => \App\Support\Bn::num((string) $n[1])]))->success()->send();
+                    // D523: what follows from the new list is redone at once or pointed to: the cover and the lists redraw
+                    // themselves; the e-book is rebuilt now (no AI); the editorial is the owner's call
+                    $record->refresh();
+                    if ($record->ebook_path && $record->isLive() && $record->liveEditorial()) {
+                        rescue(fn () => \App\Support\IssueEbook::build($record), null, true);
+                    }
+                    Notification::make()->title(__('লেখা বদলানো হলো'))
+                        ->body(__(':out টি বাদ, :in টি যোগ', ['out' => \App\Support\Bn::num((string) $n[0]), 'in' => \App\Support\Bn::num((string) $n[1])])
+                            .'। '.__('প্রচ্ছদ, তালিকা আর ছাপার পাতা এখনকার লেখা থেকে নতুন করে সাজানো হলো।')
+                            .' '.__('সম্পাদকীয় আগের মতোই আছে: নতুন লেখা ধরে আবার লেখাতে উপরের "নতুন সম্পাদকীয় খসড়া" বোতামটি চাপুন।'))
+                        ->success()->persistent()->send();
+                }),
+            // D523 (owner: "After changing pieces, how to create new editorial based on the new selection"): the AI drafts
+            // from the pieces the issue holds now; the owner edits and publishes (D42). A live editorial is never touched.
+            Action::make('newEditorial')->label(__('নতুন সম্পাদকীয় খসড়া'))->icon('heroicon-o-sparkles')->color('gray')
+                ->visible(fn (Issue $record) => $isAdmin())
+                ->modalHeading(fn (Issue $record) => __('নতুন সম্পাদকীয় খসড়া (এখনকার লেখা থেকে): ').$record->title)
+                ->modalDescription(fn (Issue $record) => self::editorialPlan($record))
+                ->modalSubmitActionLabel(__('হ্যাঁ, খসড়া লেখান'))
+                ->schema([
+                    \Filament\Forms\Components\Textarea::make('brief')->label(__('সম্পাদকীয়তে কী থাকুক (না লিখলেও চলে)'))->rows(3)->maxLength(1000)
+                        ->helperText(__('যেমন: কোন লেখার কথা বলতে চান, কোন সুরে। এআই এই সংখ্যার এখনকার লেখাগুলো পড়ে খসড়া লেখে।')),
+                ])
+                ->action(function (Issue $record, array $data) {
+                    abort_unless(auth()->user()?->hasRole(Role::Admin), 403);
+                    if (IssuePlanner::chosen($record)->isEmpty()) {
+                        Notification::make()->title(__('এখন হলো না'))->body(__('এই সংখ্যায় এখনও কোনো লেখা নেই। আগে লেখা যোগ করুন।'))->warning()->send();
+
+                        return;
+                    }
+                    if ($why = \App\Ai\Claude::blocked() ?? \App\Ai\Team::blockedFor('editorial_draft')) {
+                        Notification::make()->title(__('এখন হলো না'))->body(\App\Filament\Support\AiOff::say($why).' '.__('কাজটি নেওয়া হয়নি।'))->warning()->persistent()->send();
+
+                        return;
+                    }
+                    $owner = auth()->user();
+                    $id = $record->id;
+                    $brief = filled($data['brief'] ?? null) ? trim(strip_tags((string) $data['brief'])) : null;
+                    $how = ! ($current = $record->editorialPost()) ? 'new' : ($current->status === 'draft' ? 'replaced' : 'separate');
+                    dispatch(fn () => \App\Ai\EditorialWriter::redraft(Issue::findOrFail($id), $owner, $brief))->afterResponse();
+                    Notification::make()->title(__('সম্পাদকীয়র খসড়া লেখা হচ্ছে; দু-তিন মিনিট পরে পাতাটি আবার খুলুন'))
+                        ->body($how === 'separate'
+                            ? __('এখনকার সম্পাদকীয়তে হাত পড়বে না। নতুন খসড়াটি আলাদা লেখা হিসেবে "সম্পাদকীয়" পাতায় থাকবে; পছন্দ হলে এই পাতার "সম্পাদকীয়" ঘরে সেটি বেছে নিন।')
+                            : __('খসড়া তৈরি হলে উপরের "সম্পাদকীয় খসড়া" বোতামে খুলবে। আপনি পড়ে, ঠিক করে প্রকাশ করবেন; নিজে থেকে কিছু প্রকাশ হয় না।'))
+                        ->success()->persistent()->send();
                 }),
             Action::make('rePropose')->label(__('নতুন প্রস্তাব'))->icon('heroicon-o-arrow-path')->color('gray')
                 ->visible(fn (Issue $record) => $isAdmin() && $record->status === 'proposed' && preg_match('/^\d{4}-\d{2}$/', (string) $record->slug))   // monthly issues only (D272)
@@ -196,6 +251,42 @@ class EditIssue extends EditRecord
                 }),
             \App\Filament\Support\Deleting::page(static::$resource),
         ];
+    }
+
+    /** D523: what the owner should know about the pieces picked in "যোগ করুন" before the click: which are desk pieces. @return list<string> */
+    public static function swapNotes(Issue $issue, array $ids): array
+    {
+        $ids = array_filter(array_map('intval', $ids));
+        if (! $ids) {
+            return [];
+        }
+        $posts = \App\Models\Post::with('authors')->whereIn('id', $ids)->get();
+        $notes = [];
+        $desk = $posts->filter(fn ($p) => $p->authors->contains(fn ($a) => (bool) $a->is_desk));
+        if ($desk->isNotEmpty()) {
+            $notes[] = __('ডেস্কের লেখা').': '.$desk->pluck('title')->implode(', ').'. '.__('আপনি নিজে বেছে নিলে ডেস্কের লেখাও সংখ্যায় থাকে; প্রচ্ছদে ডেস্কের নাম লেখা হয় না।');
+        }
+
+        return $notes;
+    }
+
+    /** D523: what "নতুন সম্পাদকীয় খসড়া" will do to this issue's editorial, said in the dialog before the click. */
+    public static function editorialPlan(Issue $issue): string
+    {
+        $n = \App\Support\Bn::num((string) IssuePlanner::chosen($issue)->count());
+        $start = __('এআই এই সংখ্যার এখনকার :nটি লেখা ধরে সম্পাদকীয়র একটি নতুন খসড়া লিখবে। খসড়া শুধু আপনার জন্য: আপনি পড়ে, ঠিক করে প্রকাশ করবেন; নিজে থেকে কিছু প্রকাশ হয় না।', ['n' => $n]);
+        $current = $issue->editorialPost();
+        if (! $current) {
+            return $start.' '.__('এই সংখ্যার এখনও কোনো সম্পাদকীয় নেই; খসড়াটি এই সংখ্যার সম্পাদকীয় হিসেবে বসবে।');
+        }
+        if ($current->status === 'draft') {
+            return $start.' '.__('এখনকার খসড়া ":t"-এর লেখা বদলে নতুন খসড়া বসবে। আগের লেখা হারাবে না: সেটি ওই লেখার "বদলের ইতিহাস"-এ থেকে যাবে।', ['t' => $current->title]);
+        }
+
+        return $start.' '.($current->isLive()
+            ? __('এই সংখ্যার সম্পাদকীয় ":t" প্রকাশিত; তাতে হাত পড়বে না।', ['t' => $current->title])
+            : __('এই সংখ্যার সম্পাদকীয় ":t" প্রকাশের অপেক্ষায় (:d); তাতে হাত পড়বে না।', ['t' => $current->title, 'd' => $current->goesOutText()]))
+            .' '.__('নতুন খসড়াটি আলাদা লেখা হিসেবে "সম্পাদকীয়" পাতায় থাকবে; পছন্দ হলে এই পাতার "সম্পাদকীয়" ঘরে সেটি বেছে নিন।');
     }
 
     /** D270: the editorial chosen here belongs to this issue (so nothing can drift it away again). */

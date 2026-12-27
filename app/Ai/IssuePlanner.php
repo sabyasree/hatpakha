@@ -136,7 +136,7 @@ final class IssuePlanner
             'status' => 'proposed',
         ]);
         $issue->ai_plan = [
-            'post_ids' => $ids, 'reason' => (string) $plan['reason'],
+            'post_ids' => $ids, 'first_ids' => $ids, 'reason' => (string) $plan['reason'],
             'cover_lines' => array_slice(array_map('strval', (array) $plan['cover_lines']), 0, 3),
             'editorial_brief' => (string) $plan['editorial_brief'], 'owner_id' => $owner->id, 'at' => now()->toIso8601String(),
         ];
@@ -148,18 +148,48 @@ final class IssuePlanner
         return [$issue, null];
     }
 
-    /** D402: the pieces an issue holds now (the proposal's list before approval, the issue's own pieces after), editorial left out. */
+    /**
+     * D523: which pieces an issue holds now, the one rule for every place that shows them (the desk's list and cover,
+     * the preview, the print, the editorial drafter). Its own pieces (posts.issue_id); for a proposal also the proposal's
+     * list, as long as the piece has not gone to another issue meanwhile. Once approved, the proposal's list only gives
+     * the reading order: a piece taken out later (unticked at approval, or its "সংখ্যা" changed on its own page) is gone
+     * from everything at once.
+     */
+    public static function holds(Issue $issue): \Closure
+    {
+        $ids = $issue->status === 'proposed' ? array_map('intval', (array) ($issue->ai_plan['post_ids'] ?? [])) : [];
+
+        return fn ($q) => $q->where('issue_id', $issue->id)
+            ->when($ids, fn ($q) => $q->orWhere(fn ($q) => $q->whereIn('id', $ids)->whereNull('issue_id')));
+    }
+
+    /** The reading order: the issue editor's list first (D402), then by the day a piece came out. */
+    public static function inOrder(Issue $issue, \Illuminate\Support\Collection $posts): \Illuminate\Support\Collection
+    {
+        $order = array_flip(array_map('intval', (array) ($issue->ai_plan['post_ids'] ?? [])));
+
+        return $posts->sortBy(fn ($p) => [$order[$p->id] ?? PHP_INT_MAX, $p->published_at === null ? 1 : 0, (string) $p->published_at, $p->id])->values();
+    }
+
+    /** D402: the pieces an issue holds now (see holds()), in reading order, editorial left out. */
     public static function chosen(Issue $issue): \Illuminate\Support\Collection
     {
-        $q = Post::with(['authors', 'section', 'latestAiReview'])->whereKeyNot((int) $issue->editorial_post_id)
-            ->whereDoesntHave('section', fn ($q) => $q->where('slug', 'editorial'));
-        if ($issue->status === 'proposed') {
-            $ids = array_map('intval', (array) ($issue->ai_plan['post_ids'] ?? []));
+        return self::inOrder($issue, Post::with(['authors', 'section', 'serial', 'latestAiReview'])->whereKeyNot((int) $issue->editorial_post_id)
+            ->whereDoesntHave('section', fn ($q) => $q->where('slug', 'editorial'))->where(self::holds($issue))->get());
+    }
 
-            return $q->whereIn('id', $ids)->get()->sortBy(fn ($p) => array_search($p->id, $ids, true))->values();
+    /** D523: what the owner changed since the AI editor's first list: [taken out, put in] as posts (empty when unknown or unchanged). */
+    public static function changes(Issue $issue): array
+    {
+        $first = $issue->ai_plan['first_ids'] ?? null;
+        if (! is_array($first)) {
+            return [collect(), collect()];
         }
+        $first = array_map('intval', $first);
+        $now = self::chosen($issue);
+        $out = array_values(array_diff($first, $now->pluck('id')->all()));
 
-        return $q->where('issue_id', $issue->id)->orderBy('published_at')->get();
+        return [Post::with('authors')->whereIn('id', $out)->get(), $now->whereNotIn('id', $first)->values()];
     }
 
     /** D402: pieces that could go into an issue: real writers' published or scheduled pieces in no issue yet. */
@@ -208,23 +238,85 @@ final class IssuePlanner
         return $picked->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
     }
 
-    /** D402: take pieces out of an issue and put others in, without a new proposal. @return array{0: int, 1: int} */
+    /** D523: a piece the owner may put into an issue by hand: out, waiting for its day, or accepted and waiting for the writer's yes. */
+    public const ADDABLE = ['published', 'scheduled', 'confirm'];
+
+    /**
+     * D523 (owner: "in the piece selection search, it need to show everything. So i can search from all"): every piece
+     * the owner can put into this issue, found by its title or its writer's name: any section but the editorial (that is
+     * chosen in the issue's own form), desk pieces too. Never a piece that already sits in another issue (owner, the
+     * same day: "filter out pieces already in another issue from the search"). The AI editor's own proposal and its
+     * suggestions stay real writers only (D402); this is the owner's hand.
+     */
+    public static function search(Issue $issue, string $typed, int $limit = 50): \Illuminate\Support\Collection
+    {
+        $typed = trim($typed);
+        if ($typed === '') {
+            return collect();
+        }
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $typed).'%';
+        $mine = self::chosen($issue)->pluck('id')->all();
+        $key = str_replace(['%', '_'], '', \App\Support\BnSearch::key($typed));   // a name typed in either script (authors.search_name)
+
+        return Post::with(['authors', 'section', 'serial', 'latestAiReview'])->whereIn('status', self::ADDABLE)
+            ->whereNull('issue_id')->whereNotIn('id', $mine)->whereKeyNot((int) $issue->editorial_post_id)
+            ->whereDoesntHave('section', fn ($q) => $q->where('slug', 'editorial'))
+            ->where(fn ($q) => $q->where('title', 'like', $like)
+                ->orWhereHas('authors', fn ($q) => $q->where('display_name', 'like', $like)->orWhere('display_name_bn', 'like', $like)
+                    ->when($key !== '', fn ($q) => $q->orWhere('search_name', 'like', '%'.$key.'%'))))
+            ->orderByRaw('published_at is null')->latest('published_at')->limit($limit)->get();
+    }
+
+    /** D523: what a piece is, for the owner choosing it: writer, section, and anything unusual about it. */
+    public static function label(Post $p, ?Issue $issue = null): string
+    {
+        $desk = $p->authors->isNotEmpty() && $p->authors->every(fn ($a) => (bool) $a->is_desk);
+        $bits = [$p->title, $p->authors->map->publicName()->implode(', '), $p->section?->name_bn];
+        if ($p->serial_id && $p->serial) {
+            $bits[] = __('ধারাবাহিক').': '.$p->serial->title;
+        }
+        if ($desk) {
+            $bits[] = __('ডেস্কের লেখা');
+        }
+        if (! $p->isLive()) {
+            $bits[] = $p->status === 'confirm' ? __('লেখকের সম্মতির অপেক্ষায়') : ($p->published_at ? $p->goesOutText() : __('সময় ঠিক হয়নি'));
+        }
+        if (isset($p->latestAiReview?->report['quality_score'])) {
+            $bits[] = \App\Support\Bn::num((string) $p->latestAiReview->report['quality_score']).'/১০';
+        }
+
+        return implode(' · ', array_filter($bits, 'filled'));
+    }
+
+    /**
+     * D402: take pieces out of an issue and put others in, without a new proposal. D523: what the owner picked is what
+     * goes in: a desk piece too (remembered in ai_plan.desk_ok, so the issue shows it). A piece that sits in another
+     * issue is never taken from it (owner), and rejected, archived and unaccepted pieces and editorials never go in.
+     * @return array{0: int, 1: int}
+     */
     public static function swap(Issue $issue, array $remove, array $add, User $owner): array
     {
-        $remove = array_values(array_diff($remove, [(int) $issue->editorial_post_id]));
-        $add = Post::whereIn('id', $add)->whereNull('issue_id')->whereDoesntHave('authors', fn ($q) => $q->where('is_desk', true))->pluck('id')->map(fn ($id) => (int) $id)->all();
-        if ($issue->status === 'proposed') {
-            $plan = (array) $issue->ai_plan;
-            $ids = array_values(array_diff(array_map('intval', (array) ($plan['post_ids'] ?? [])), $remove));
-            $plan['post_ids'] = array_values(array_unique(array_merge($ids, $add)));
-            $issue->forceFill(['ai_plan' => $plan])->save();
-        } else {
-            Post::whereIn('id', $remove)->where('issue_id', $issue->id)->update(['issue_id' => null]);
-            Post::whereIn('id', $add)->update(['issue_id' => $issue->id]);
-            $plan = (array) $issue->ai_plan;   // keep the reading order for the printed issue
-            $plan['post_ids'] = array_values(array_unique(array_merge(array_diff(array_map('intval', (array) ($plan['post_ids'] ?? [])), $remove), $add)));
-            $issue->forceFill(['ai_plan' => $plan])->save();
+        $remove = array_values(array_diff(array_map('intval', $remove), [(int) $issue->editorial_post_id]));
+        $adding = Post::with('authors')->whereIn('id', $add)->whereIn('status', self::ADDABLE)->whereKeyNot((int) $issue->editorial_post_id)
+            ->where(fn ($q) => $q->whereNull('issue_id')->orWhere('issue_id', $issue->id))
+            ->whereDoesntHave('section', fn ($q) => $q->where('slug', 'editorial'))->get()
+            ->sortBy(fn ($p) => array_search($p->id, array_map('intval', $add), true))->values();
+        $add = $adding->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $remove = array_values(array_diff($remove, $add));
+        $plan = (array) $issue->ai_plan;
+        $before = array_map('intval', (array) ($plan['post_ids'] ?? []));
+        if (! isset($plan['first_ids']) && $issue->status === 'proposed' && $before) {
+            $plan['first_ids'] = $before;   // the AI editor's own list, to say later what the owner changed
         }
+        Post::whereIn('id', $remove)->where('issue_id', $issue->id)->update(['issue_id' => null]);
+        if ($issue->status !== 'proposed') {   // a proposal's pieces join the issue at approval
+            Post::whereIn('id', $add)->whereNull('issue_id')->update(['issue_id' => $issue->id]);
+        }
+        $plan['post_ids'] = array_values(array_unique(array_merge(array_diff($before, $remove), $add)));   // the reading order
+        $desk = $adding->filter(fn ($p) => $p->authors->contains(fn ($a) => (bool) $a->is_desk))->pluck('id')->all();
+        $plan['desk_ok'] = array_values(array_unique(array_diff(array_merge(array_map('intval', (array) ($plan['desk_ok'] ?? [])), $desk), $remove)));
+        $plan['changed_at'] = now()->toIso8601String();
+        $issue->forceFill(['ai_plan' => $plan])->save();
         \App\Models\AuditLog::record('issue.pieces_swapped', $issue, ['by' => $owner->id, 'out' => $remove, 'in' => $add]);
 
         return [count($remove), count($add)];
@@ -233,7 +325,23 @@ final class IssuePlanner
     /** Owner approves: the pieces join the issue and it goes live on the chosen date. */
     public static function approve(Issue $issue, User $owner, Carbon $at, ?array $postIds = null): void
     {
-        $ids = $postIds ?? (array) ($issue->ai_plan['post_ids'] ?? []);
+        $plan = (array) $issue->ai_plan;
+        $listed = array_map('intval', (array) ($plan['post_ids'] ?? []));
+        $ids = array_map('intval', $postIds ?? $listed);
+        if ($issue->status === 'proposed' && $postIds !== null) {
+            // D523: a piece unticked here is out of the issue everywhere (the list, the cover, the preview, the print)
+            $held = self::chosen($issue)->pluck('id')->all();
+            Post::whereIn('id', array_diff($held, $ids))->where('issue_id', $issue->id)->update(['issue_id' => null]);
+            if (! isset($plan['first_ids']) && $listed) {
+                $plan['first_ids'] = $listed;
+            }
+            if (array_diff($listed, $ids)) {
+                $plan['changed_at'] = now()->toIso8601String();
+            }
+            $plan['post_ids'] = array_values(array_intersect($listed, $ids));
+            $plan['desk_ok'] = array_values(array_intersect(array_map('intval', (array) ($plan['desk_ok'] ?? [])), $ids));
+            $issue->forceFill(['ai_plan' => $plan]);
+        }
         Post::whereIn('id', $ids)->whereNull('issue_id')->update(['issue_id' => $issue->id]);
         if ($issue->editorial_post_id) {
             Post::whereKey($issue->editorial_post_id)->update(['issue_id' => $issue->id]);
