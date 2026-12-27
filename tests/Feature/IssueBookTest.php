@@ -113,8 +113,21 @@ class IssueBookTest extends TestCase
         $this->assertStringContainsString("'pr-only-all'", $js);
         $this->assertStringContainsString('সব একসঙ্গে', $js);
         $css = file_get_contents(resource_path('views/issue-magazine.blade.php'));
-        $this->assertStringContainsString('.pr-whole { display: none !important; }', $css, 'the two printer files stay without the extra cover pages');
+        $this->assertStringContainsString('.pr-whole, .pr-pothi { display: none !important; }', $css, 'the two printer files stay without the extra cover pages');
         $this->assertStringContainsString('.pr-only-all .pr-whole { display: block !important; }', $css);
+    }
+
+    /** D531: Send2Print's cover (A5, stapled, 3 mm bleed) is 302 × 216 mm by their own calculator; Pothi's stays 12.06 × 8.67 in. */
+    public function test_the_print_page_has_a_cover_for_each_printer(): void
+    {
+        $css = file_get_contents(resource_path('views/issue-magazine.blade.php'));
+        $this->assertStringContainsString('@page covers2p { size: 302mm 216mm; margin: 0; }', $css);
+        $this->assertStringContainsString('@page cover { size: 12.06in 8.67in; margin: 0; }', $css);
+        $this->assertStringContainsString('.pr-only-pothi .pr-pothi { display: block !important; }', $css);
+        $js = file_get_contents(public_path('js/hp-print.js'));
+        foreach (["'pr-only-cover'", "'pr-only-pothi'", "'s2p'"] as $part) {
+            $this->assertStringContainsString($part, $js);
+        }
     }
 
     public function test_print_page_is_for_editors_only(): void

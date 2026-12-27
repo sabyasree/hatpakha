@@ -120,14 +120,14 @@
                     <p class="mt-4 font-display text-xl font-extrabold">{{ $l['story']['q'][0] }}</p>
                     <ul class="mt-2 space-y-2 text-[6mm]">@foreach ($l['story']['q'][1] as $o)<li>☐ {{ $o }}</li>@endforeach</ul>
                 @endif
-                <p class="mt-6 border-t border-rule pt-2 text-xs">hatpakha.com/janun/learn-bengali/ · ISSN 2321-3035 · বিনা পয়সায় ছাপুন, বিলি করুন</p>
+                <p class="mt-6 border-t border-rule pt-2 text-xs">hatpakha.com/janun/learn-bengali/ · Online ISSN 2321-3035 · বিনা পয়সায় ছাপুন, বিলি করুন</p>
             </section>
         @endforeach
         @if (isset($teacher) && $answers)
             <section class="page">
                 <h2 class="font-display text-2xl font-extrabold">উত্তর</h2>
                 <ul class="mt-3 space-y-2 text-lg">@foreach ($answers as [$t, $a])<li><b>{{ $t }}:</b> {{ $a }}</li>@endforeach</ul>
-                <p class="mt-6 border-t border-rule pt-2 text-xs">hatpakha.com/janun/learn-bengali/ · ISSN 2321-3035</p>   {{-- D522: the answer sheet too --}}
+                <p class="mt-6 border-t border-rule pt-2 text-xs">hatpakha.com/janun/learn-bengali/ · Online ISSN 2321-3035</p>   {{-- D522: the answer sheet too --}}
             </section>
         @endif
     </main>

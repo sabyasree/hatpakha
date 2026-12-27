@@ -29,7 +29,7 @@
         @page { size: A4; margin: 17mm 20mm 20mm 20mm;
             @bottom-left { content: "{{ $foot }}"; font-family: 'Anek Bangla', sans-serif; font-size: 8pt; color: #4D5A63; }
             @bottom-right { content: "পৃষ্ঠা " counter(page, bengali) " / " counter(pages, bengali); font-family: 'Anek Bangla', sans-serif; font-size: 8pt; color: #4D5A63; } }
-        @page :first { @bottom-left { content: "হাতপাখা · ISSN 2321-3035 · hatpakha.com"; } }
+        @page :first { @bottom-left { content: "হাতপাখা · Online ISSN 2321-3035 · hatpakha.com"; } }
         :root { --red: #CB1B32; --navy: #13212C; --ink2: #4D5A63; --rule: #E8DCCB; --peach: #FBEBD8; --sky: #2DAAE2; --paper: #FFFBF4; }
         * { box-sizing: border-box; }
         html { background: #E8DCCB; color: var(--navy); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -115,7 +115,7 @@
     <main class="sheet {{ $isPoem ? 'poem' : 'prose' }}">
         <header class="mast">
             <img src="{{ asset('images/logo-wordmark.png') }}" alt="হাতপাখা (Hatpakha)">
-            <div class="who"><span class="bn">হাতপাখা</span>বাংলা সাহিত্যের অনলাইন পত্রিকা<br>ISSN 2321-3035 · hatpakha.com</div>
+            <div class="who"><span class="bn">হাতপাখা</span>বাংলা সাহিত্যের অনলাইন পত্রিকা<br>Online ISSN 2321-3035 · hatpakha.com</div>
         </header>
         <div class="fanrule" aria-hidden="true"></div>
 
@@ -152,7 +152,7 @@
             </div>
         </section>
         <p class="rights">
-            <span class="cite">উদ্ধৃতি: {{ $name }}, “{{ $post->title }}”, হাতপাখা (ISSN 2321-3035){{ $date ? ', '.$date : '' }}, {{ $addr }}</span>
+            <span class="cite">উদ্ধৃতি: {{ $name }}, “{{ $post->title }}”, হাতপাখা (Online ISSN 2321-3035){{ $date ? ', '.$date : '' }}, {{ $addr }}</span>
             লেখার স্বত্ব লেখকের। ব্যক্তিগত পড়া ও শেয়ারের জন্য; লেখক ও হাতপাখার অনুমতি ছাড়া বাণিজ্যিক ব্যবহার বা অন্য কোথাও ছাপা যাবে না। যোগাযোগ: hatpakha.com/contact-us · PDF তৈরি {{ \App\Support\Bn::date(now()) }}
         </p>
     </main>

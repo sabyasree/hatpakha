@@ -112,11 +112,26 @@ class PinterestTest extends TestCase
         Http::assertNothingSent();
         PinterestPrintables::toggle();
 
+        config(['services.buffer.pinterest_board' => 'no-such-board']);
         [$ok, $why] = PinterestPrintables::publish('word-search-maker');
         $this->assertFalse($ok);
-        $this->assertSame('Pinterest-এ “free-printable” বোর্ড পাওয়া যায়নি', $why);
+        $this->assertStringContainsString('“no-such-board” বোর্ড নেই (Buffer যা দেখছে: Other)', $why);
         Http::assertNotSent(fn ($r) => str_contains((string) $r['query'], 'createPost'));
         $this->assertSame([], PinterestPrintables::log());
+    }
+
+    /** D532: the board is on Pinterest but not in Buffer's list: the pin goes by the board's own number, and the check says so. */
+    public function test_a_board_missing_from_buffers_list_is_named_by_its_number(): void
+    {
+        $this->keys();
+        $this->buffer([['serviceId' => 'b-other', 'name' => 'Other', 'url' => 'https://www.pinterest.com/hatpakha/other/']]);
+        [$ok, $id] = PinterestPrintables::publish('word-search-maker');
+        $this->assertTrue($ok, $id);
+        Http::assertSent(fn ($r) => str_contains((string) $r['query'], 'createPost')
+            && $r['variables']['input']['metadata']['pinterest']['boardServiceId'] === '297378450334913424');
+        $missing = null;
+        $this->assertSame('297378450334913457', BufferPosts::board('ch-pin', 'bengali-poems-stories', $why, '', $missing));
+        $this->assertStringContainsString('“bengali-poems-stories” বোর্ড নেই (Buffer যা দেখছে: Other)', $missing);
     }
 
     public function test_a_piece_is_pinned_to_the_other_board_never_to_free_printable(): void

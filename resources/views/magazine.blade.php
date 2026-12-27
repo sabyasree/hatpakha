@@ -209,7 +209,7 @@
             <p><b>{{ $issue->title }}</b></p>
             <p>{{ $w['in'] }} {{ Bn::num((string) $pieces->count()) }}টি লেখা · {{ Bn::num((string) count($writers)) }} জন লেখক</p>
             @if ($issue->published_at)<p>প্রকাশ: {{ Bn::date($issue->published_at) }}</p>@endif
-            <p style="margin-top:2em;font-size:.85em;color:#4D5A63">প্রকাশক: {{ \App\Support\IssueBook::PUBLISHER }}<br>ISSN 2321-3035 · hatpakha.com<br>প্রতিটি লেখার স্বত্ব তার লেখকের। লেখা পাঠানো ও প্রকাশ বিনামূল্যে।</p>
+            <p style="margin-top:2em;font-size:.85em;color:#4D5A63">প্রকাশক: {{ \App\Support\IssueBook::PUBLISHER }}<br>Online ISSN 2321-3035 · hatpakha.com<br>প্রতিটি লেখার স্বত্ব তার লেখকের। লেখা পাঠানো ও প্রকাশ বিনামূল্যে।</p>
         </section>
         <section data-kind="contents" data-section="সূচি" data-anchor="contents">
             <p class="mag-kicker">{{ $w['in'] }}</p>
@@ -233,7 +233,7 @@
             </ol>
         </section>
         @if ($editorial || $issue->editor_note)
-            <section data-kind="opener" data-head="none"><div class="mag-opener-in mag-opener-ed"><p>{{ $issue->title }}</p><h2>{{ $w['ed'] }}</h2><div class="mag-mark" style="left:auto;right:9%;top:6%;bottom:auto"><span class="mag-brand">হাতপাখা</span><span>ISSN 2321-3035</span></div></div></section>
+            <section data-kind="opener" data-head="none"><div class="mag-opener-in mag-opener-ed"><p>{{ $issue->title }}</p><h2>{{ $w['ed'] }}</h2><div class="mag-mark" style="left:auto;right:9%;top:6%;bottom:auto"><span class="mag-brand">হাতপাখা</span><span>Online ISSN 2321-3035</span></div></div></section>
         @endif
         @if ($editorial)
             @include('partials.magazine-piece', ['p' => $editorial, 'sec' => $w['ed']])
@@ -245,7 +245,7 @@
             </section>
         @endif
         @foreach ($bySection as $sec => $list)
-            <section data-kind="opener" data-head="none"><div class="mag-opener-in"><p>{{ $issue->title }}</p><h2>{{ $sec }}</h2><div class="mag-mark" style="left:auto;right:9%;top:6%;bottom:auto"><span class="mag-brand">হাতপাখা</span><span>ISSN 2321-3035</span></div></div></section>
+            <section data-kind="opener" data-head="none"><div class="mag-opener-in"><p>{{ $issue->title }}</p><h2>{{ $sec }}</h2><div class="mag-mark" style="left:auto;right:9%;top:6%;bottom:auto"><span class="mag-brand">হাতপাখা</span><span>Online ISSN 2321-3035</span></div></div></section>
             @foreach ($list as $p)
                 @include('partials.magazine-piece', ['p' => $p, 'sec' => $sec, 'end' => in_array($p->id, $runEnds, true) ? \App\Support\IssueBook::serialEnd($p, $issue) : null, 'start' => in_array($p->id, $runStarts, true) ? \App\Support\IssueBook::serialStart($p) : null])
             @endforeach
@@ -278,11 +278,11 @@
                 <p style="margin:.4em 0 1.6em;color:#EFC08D">কবিতা, গল্প, প্রবন্ধ আর ভ্রমণকথার অনলাইন পত্রিকা</p>
                 <p><b>আপনার লেখাও পাঠান</b><br>প্রকাশ সবসময় বিনামূল্যে<br><a href="{{ \App\Support\Url::to('/submit') }}">hatpakha.com/submit</a></p>
                 <p style="margin-top:1.4em">প্রতি সপ্তাহের চিঠি আর নতুন লেখার খবর<br><a href="{{ \App\Support\Url::to('/app') }}">hatpakha.com/app</a></p>
-                <p style="margin-top:2em;font-size:.8em;opacity:.8">ISSN 2321-3035 · ২০১২ থেকে</p>
+                <p style="margin-top:2em;font-size:.8em;opacity:.8">Online ISSN 2321-3035 · ২০১২ থেকে</p>
             </div>
         </section>
     </div>
 </div>
-<script src="{{ asset('js/hp-magazine.js') }}?v=5" defer></script>
+<script src="{{ asset('js/hp-magazine.js') }}?v=6" defer></script>
 </body>
 </html>

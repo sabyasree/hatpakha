@@ -3464,7 +3464,9 @@
     "টেলিগ্রামে পোস্ট হয়েছে": "Posted on Telegram",
     "টেলিগ্রামে যায়নি": "Not sent to Telegram",
     "পিনের জন্য ছবি নেই": "No picture for the pin",
-    "Pinterest-এ “:board” বোর্ড পাওয়া যায়নি": "The “:board” board was not found on Pinterest",
+    "Buffer-এর তালিকায় “:board” বোর্ড নেই (Buffer যা দেখছে: :names)। Buffer → Channels → Pinterest → Reconnect": "Buffer's list has no “:board” board (Buffer sees: :names). Buffer → Channels → Pinterest → Reconnect",
+    "Buffer-এর তালিকায় “:board” বোর্ড নেই (Buffer যা দেখছে: :names)। পিন তবু বোর্ডের নম্বর ধরে পাঠানো হচ্ছে; না পৌঁছালে Buffer → Channels → Pinterest → Reconnect": "Buffer's list has no “:board” board (Buffer sees: :names). Pins are still sent by the board's number; if they do not arrive: Buffer → Channels → Pinterest → Reconnect",
+    "একটিও না": "none",
     "লেখার পিনের জন্য Pinterest-এ আরেকটি বোর্ড বানান": "Make another Pinterest board for the pieces' pins",
     "Pinterest-এ ছাপার পাতার পিন চালু হয়েছে": "Pinterest pins of the printables are on",
     "Pinterest-এ ছাপার পাতার পিন বন্ধ হয়েছে": "Pinterest pins of the printables are off",
@@ -4656,5 +4658,6 @@
     "এখনও পরীক্ষা হয়নি। রোজ পিনের কুড়ি মিনিট পরে নিজে থেকে হয়; এখনই দেখতে বোতামটি টিপুন।": "Not checked yet. It runs by itself twenty minutes after each day's pin; press the button to check now.",
     "এখনই পরীক্ষা করুন": "Check now",
     "২৯ ডিসেম্বর ২০২৬ থেকে রোবট বাদ দিয়ে গোনা।": "Counted without robots from 29 December 2026.",
-    "তার আগের :n বারের বেশির ভাগই রোবট, পাঠক নয়; তাই যোগ করা হয়নি।": "The :n before that were mostly robots, not readers, so they are left out."
+    "তার আগের :n বারের বেশির ভাগই রোবট, পাঠক নয়; তাই যোগ করা হয়নি।": "The :n before that were mostly robots, not readers, so they are left out.",
+    "ছাপার ফাইল": "Print file"
 }

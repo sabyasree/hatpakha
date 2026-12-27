@@ -18,7 +18,7 @@
     <section data-kind="feature" data-head="none" data-anchor="piece-{{ $p->id }}">
         <div class="mag-feat-in">
             {!! \App\Support\PageDesigner::img($d['hero'], 1, 'mag-feature-img') !!}
-            <div class="mag-mark on-dark" style="top:3.5%;bottom:auto;text-shadow:0 1px 4px rgba(19,33,44,.7)"><span class="mag-brand">হাতপাখা</span><span>ISSN 2321-3035</span></div>
+            <div class="mag-mark on-dark" style="top:3.5%;bottom:auto;text-shadow:0 1px 4px rgba(19,33,44,.7)"><span class="mag-brand">হাতপাখা</span><span>Online ISSN 2321-3035</span></div>
             <div class="mag-feature-panel">
                 <p class="mag-kicker">{{ $sec }}</p>
                 <h2 class="mag-h">{{ $title }}</h2>

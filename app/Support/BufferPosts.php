@@ -149,8 +149,10 @@ final class BufferPosts
     /**
      * D394: a Pinterest board of the channel, found by the last part of its address (…/hatpakha/free-printable/) or its
      * name. With $want blank, the first board that is not $not (the pieces go to a board other than the printables').
+     * D532: Buffer keeps its own copy of the list and can leave out a board that is on Pinterest; one of our own boards is
+     * then named by its number, and $missing says that Buffer's list lacked it.
      */
-    public static function board(string $channel, string $want, ?string &$why = null, string $not = ''): ?string
+    public static function board(string $channel, string $want, ?string &$why = null, string $not = '', ?string &$missing = null): ?string
     {
         $id = preg_replace('/[^A-Za-z0-9_-]/', '', $channel);   // written into the query, so only safe letters
         $data = self::call('query { channel(input: { id: "'.$id.'" }) { metadata { ... on PinterestMetadata { boards { serviceId name url } } } } }', [], $why);
@@ -163,7 +165,13 @@ final class BufferPosts
             }
         }
         if ($data !== null) {   // Buffer answered: the board is not there (otherwise $why already says why)
-            $why = $want !== '' ? __('Pinterest-এ “:board” বোর্ড পাওয়া যায়নি', ['board' => $want]) : __('লেখার পিনের জন্য Pinterest-এ আরেকটি বোর্ড বানান');
+            $names = implode(', ', array_filter(array_map(fn (array $b) => trim((string) ($b['name'] ?? '')) ?: $key($b), $boards))) ?: __('একটিও না');
+            if ($known = $want !== '' ? (config('services.buffer.pinterest_board_ids')[strtolower($want)] ?? null) : null) {
+                $missing = __('Buffer-এর তালিকায় “:board” বোর্ড নেই (Buffer যা দেখছে: :names)। পিন তবু বোর্ডের নম্বর ধরে পাঠানো হচ্ছে; না পৌঁছালে Buffer → Channels → Pinterest → Reconnect', ['board' => $want, 'names' => $names]);
+
+                return (string) $known;
+            }
+            $why = $want !== '' ? __('Buffer-এর তালিকায় “:board” বোর্ড নেই (Buffer যা দেখছে: :names)। Buffer → Channels → Pinterest → Reconnect', ['board' => $want, 'names' => $names]) : __('লেখার পিনের জন্য Pinterest-এ আরেকটি বোর্ড বানান');
         }
 
         return null;

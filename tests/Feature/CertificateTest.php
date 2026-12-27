@@ -18,6 +18,25 @@ class CertificateTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** D531: a certificate as a printer's file: A4 with 3 mm bleed, or exactly A4; editors only. */
+    public function test_a_certificate_has_a_print_file_for_editors_only(): void
+    {
+        $author = Author::create(['display_name' => 'মেঘলা দাস', 'slug' => 'meghla']);
+        $c = Certificate::create(['kind' => 'honour', 'author_id' => $author->id, 'author_name_snapshot' => 'মেঘলা দাস', 'title_snapshot' => 'মাসের লেখক', 'issued_at' => now()]);
+        $url = '/certificate-print/'.$c->id.'/';
+        $this->get($url)->assertRedirect();
+        $this->actingAs(User::factory()->create(['role' => Role::Writer]))->get($url)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => Role::Editor]))->get($url)->assertOk()->assertSee('মেঘলা দাস')->assertSee($c->code)
+            ->assertSee('size: 303mm 216mm', false)->assertSee('size: 297mm 210mm', false)->assertSee('220 GSM')->assertSee('/certificate/'.$c->code)->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertDontSee('বাতিল করা আছে');
+        $c->forceFill(['revoked_at' => now()])->save();
+        $this->get($url)->assertOk()->assertSee('বাতিল করা আছে');
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        Filament::setCurrentPanel(Filament::getPanel('desk'));
+        $c->forceFill(['revoked_at' => null])->save();
+        Livewire::test(\App\Filament\Pages\Certificates::class)->assertSee('ছাপার ফাইল')->assertSee('certificate-print/'.$c->id, false);
+    }
+
     public function test_owner_issues_from_the_post_page_writer_is_told_and_sees_the_certificate(): void
     {
         Notification::fake();

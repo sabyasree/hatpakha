@@ -16,7 +16,7 @@ final class IssueEbook
     private const DIR = 'ebooks';
 
     /** Raise this when the way the book is made changes, so every stored e-book is made again (2: no WebP inside, D530). */
-    private const MAKE = 2;
+    private const MAKE = 3;
 
     /** What the e-book is made of: the issue's own fields and every piece (and when it last changed). */
     public static function hash(Issue $issue): string

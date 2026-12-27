@@ -54,7 +54,7 @@
             <h2 class="mt-3 font-display text-xl font-extrabold">ব্যঞ্জনবর্ণ</h2>
             <div class="mt-2 grid grid-cols-7 gap-2">@foreach (collect($letters)->where(3, 'consonant') as [$l, $w])<div class="cell"><p class="font-display text-[11mm] font-extrabold leading-none">{{ $l }}</p><p class="text-sm">{{ $w }}</p></div>@endforeach</div>
         @endif
-        <p class="mt-4 text-center text-xs">hatpakha.com/janun/learn-bengali/ · ISSN 2321-3035</p>
+        <p class="mt-4 text-center text-xs">hatpakha.com/janun/learn-bengali/ · Online ISSN 2321-3035</p>
     </main>
     @vite(['resources/js/learn.js'])
     @include('learn.partials.print-gate', ['plLang' => 'bn', 'plPathAs' => \App\Support\LearnCourse::url('worksheets')])

@@ -74,9 +74,11 @@ final class PinterestCheck
         }
         $printables = (string) config('services.buffer.pinterest_board');
         foreach ([[$printables, ''], [(string) config('services.buffer.pinterest_pieces_board'), $printables]] as [$want, $not]) {
-            $why = null;
-            if (! BufferPosts::board($channel['id'], $want, $why, $not)) {
+            $why = $missing = null;
+            if (! BufferPosts::board($channel['id'], $want, $why, $not, $missing)) {
                 $problems[] = (string) $why;
+            } elseif ($missing) {
+                $problems[] = $missing;
             }
         }
         $why = null;

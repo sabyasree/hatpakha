@@ -92,7 +92,7 @@
                     @endforeach
                 </div>
             @endforeach
-            <p class="mt-3 text-center t26">hatpakha.com/janun/learn-bengali/alphabet-chart/ · free to print and share · ISSN 2321-3035</p>
+            <p class="mt-3 text-center t26">hatpakha.com/janun/learn-bengali/alphabet-chart/ · free to print and share · Online ISSN 2321-3035</p>
         </div>
         <div class="page">
             <h2 class="hd" style="margin-top: 0">Vowel signs (kar) <span lang="bn">কার</span></h2>
@@ -111,7 +111,7 @@
                     @endforeach
                 @endforeach
             </div>
-            <p class="mt-2 text-center t26">hatpakha.com/janun/learn-bengali/ · ISSN 2321-3035</p>
+            <p class="mt-2 text-center t26">hatpakha.com/janun/learn-bengali/ · Online ISSN 2321-3035</p>
         </div>
     @endif
     </main>

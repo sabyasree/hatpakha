@@ -28,6 +28,7 @@ class PrintLabelTest extends TestCase
 
     /** Fragments and screen pages whose name or markup speaks of printing, and why they need no address of their own. */
     private const VIEWS_WITHOUT = [
+        'certificate-print.blade.php' => 'the certificate prints its own check link (hatpakha.com/certificate/CODE) beside the QR code; checked in CertificateTest',
         'components/tool/print-bar.blade.php' => 'the paper-size bar above a tool; the sheet is drawn by the tool\'s script',
         'components/tool/print-button.blade.php' => 'a button',
         'learn/partials/print-gate.blade.php' => 'the e-mail box shown before a print; never printed',
@@ -145,7 +146,7 @@ class PrintLabelTest extends TestCase
         // the piece as a sheet: the first sheet's margin line and every later sheet's both carry it, and the masthead too
         $p = $this->paper($this->get('/print/nodi/')->assertOk()->getContent());
         $this->assertMatchesRegularExpression('/@page \{[^}]*@bottom-left \{ content: "নদীর গান · রূপা সেন · hatpakha\.com";/', $p['rules'], 'every sheet after the first');
-        $this->assertStringContainsString('@page :first { @bottom-left { content: "হাতপাখা · ISSN 2321-3035 · hatpakha.com"; } }', $p['rules']);
+        $this->assertStringContainsString('@page :first { @bottom-left { content: "হাতপাখা · Online ISSN 2321-3035 · hatpakha.com"; } }', $p['rules']);
         $this->assertStringContainsString('ISSN 2321-3035 · '.self::LABEL, $p['text']);
 
         // the writer's one-page profile: the masthead, and the margin of every sheet of a long list
@@ -336,5 +337,18 @@ class PrintLabelTest extends TestCase
         }
         $this->assertGreaterThanOrEqual(25, $seen, 'the guard looks at the scripts');
         $this->assertEqualsCanonicalizing(array_keys(self::SCRIPTS_WITHOUT), $listed, 'a listed script no longer prints: take it off the list');
+    }
+
+    /** D533: Hatpakha has an online ISSN only, so whatever is saved or printed calls it that. */
+    public function test_every_saved_file_calls_the_number_an_online_issn(): void
+    {
+        $files = array_map(resource_path(...), ['views/issue-magazine.blade.php', 'views/issue-print.blade.php', 'views/magazine.blade.php', 'views/partials/magazine-piece.blade.php',
+            'views/partials/issue-cover.blade.php', 'views/piece-print.blade.php', 'views/lekhok-porichiti.blade.php', 'views/components/certificate-sheet.blade.php',
+            'views/learn/print.blade.php', 'views/learn/chart.blade.php', 'views/learn/chart-en.blade.php']);
+        foreach ([...$files, public_path('js/hp-magazine.js'), app_path('Support/IssueBook.php')] as $file) {
+            $src = file_get_contents($file);
+            $this->assertStringContainsString('Online ISSN ', $src, $file);
+            $this->assertDoesNotMatchRegularExpression("~(?<!Online )ISSN (2321|\\{\\{|'\\.)~", $src, $file);
+        }
     }
 }

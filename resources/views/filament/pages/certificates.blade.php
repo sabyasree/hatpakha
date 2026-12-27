@@ -63,6 +63,7 @@
                 <div style="flex:1;min-width:14rem"><strong>{{ $c->author_name_snapshot }}</strong> · {{ \Illuminate\Support\Str::limit($c->title_snapshot, 60) }}
                     <div class="hp-muted">{{ __($themes[$c->theme()][0]) }} · {{ $c->code }} · {{ \App\Support\Bn::date($c->issued_at) }}@if ($c->revoked_at) · {{ __('বাতিল') }}@endif</div></div>
                 <x-filament::button size="xs" color="gray" tag="a" target="_blank" :href="$c->verifyUrl()" icon="heroicon-o-arrow-top-right-on-square">{{ __('খুলুন') }}</x-filament::button>
+                @unless ($c->revoked_at)<x-filament::button size="xs" color="gray" tag="a" target="_blank" :href="route('certificate.print', $c)" icon="heroicon-o-printer">{{ __('ছাপার ফাইল') }}</x-filament::button>@endunless
                 @if ($c->revoked_at)
                     <x-filament::button size="xs" color="gray" icon="heroicon-o-arrow-uturn-left" wire:click="restore({{ $c->id }})">{{ __('ফিরিয়ে আনুন') }}</x-filament::button>
                 @else
