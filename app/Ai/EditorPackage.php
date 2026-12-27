@@ -43,6 +43,13 @@ final class EditorPackage
         }));
     }
 
+    /** Forget what was remembered for one request (the tests reuse piece numbers). */
+    public static function forget(): void
+    {
+        self::$takenBack = [];
+        self::$open = [];
+    }
+
     /** @var array<int, list<string>> "ভুল→ঠিক" keys of fixes taken back, per piece (one request) */
     private static array $takenBack = [];
 

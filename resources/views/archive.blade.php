@@ -83,6 +83,12 @@
             <div class="max-w-[720px]">@include('partials.read-next', ['heading' => 'ততক্ষণ অন্য বিভাগের লেখা পড়ুন'])</div>
             @endif
         @endif
+        @if (($shelves ?? collect())->isNotEmpty())
+            {{-- D526: to the shelves under the list; the kinds have their own chips above --}}
+            <nav class="mt-4 flex flex-wrap gap-x-5 gap-y-1" aria-label="এই পাতায়">
+                @foreach ($shelves->whereNull(2) as [$sid, $heading])<a href="#tak-{{ $sid }}" class="inline-flex min-h-11 items-center font-bold text-sky-night underline underline-offset-4">{{ $heading }} ↓</a>@endforeach
+            </nav>
+        @endif
         {{-- Phones: one readable list (mobile UX review); wider screens: the card grid. --}}
         <span id="lekha" class="block scroll-mt-24"></span>   {{-- D488: where the children's first tile ("গল্প ও ছড়া") lands --}}
         <ul class="mt-6 divide-y divide-rule border-y border-rule sm:hidden">
@@ -99,6 +105,9 @@
         </div>
         @if ($posts->count() >= 6)<x-ad-slot spot="list" :height="250" />@endif
         <div class="mt-10">{{ $posts->links('pagination.hatpakha', ['en' => $arEn]) }}</div>
+        @if ($shelfFaq ?? [])
+            @include('partials.story-shelves')
+        @endif
         @if (($topic ?? null) === 'pujor-lekha' && \App\Http\Controllers\JanunController::anyLive() && \App\Models\JanunPage::live()->where('section', 'puja')->exists())
             {{-- D301: from the puja stories to the puja rules and mantras --}}
             <a href="{{ \App\Support\Url::to('/janun/puja') }}" class="mt-8 flex min-h-11 items-center rounded-xl border-2 border-navy px-4 font-bold hover:bg-peach-light">পুজোর নিয়ম, উপকরণ ও মন্ত্র (অর্থসহ): জেনে রাখুন →</a>
