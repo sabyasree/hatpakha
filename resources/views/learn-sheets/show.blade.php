@@ -23,6 +23,10 @@
         <x-tool.head :crumbs="$crumbs" :h1="$p['h1']" :h1-more="$p['h1More']" :lead="$p['lead'].(stripos($p['lead'], 'free') === false ? ' Free to print or save as PDF.' : '')">
             {{-- UX review 2026-12-22: the way to the next sheet, seen before the tool (the same link is repeated after it) --}}
             <p class="tl-seq"><a href="{{ $K::url($p['related'][0]) }}">Next: {{ $related[0]['short'] }} →</a></p>
+            @if (($p['screen'] ?? null) === 'lists')
+                {{-- D525: someone who came to read a table gets to it from the top of the page --}}
+                <nav class="ln-jump" aria-label="Read a table now">@for ($t = 2; $t <= 20; $t++)<a href="#table-{{ $t }}">{{ $t }}</a>@endfor</nav>
+            @endif
         </x-tool.head>
         <script type="application/json" data-ln-data>@json($K::forScript($p), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)</script>
 
@@ -151,6 +155,22 @@
                 </table>
             </div>
         @elseif (($p['screen'] ?? null) === 'lists')
+            @isset($p['gridTitle'])
+                {{-- D525: every table in one chart; 2 to 20 down the side, 1 to 10 along the top, so it fits a phone --}}
+                <h2 class="tl-h2" id="chart">{{ $p['gridTitle'] }}</h2>
+                <p class="tl-lede">{{ $p['gridLead'] }}</p>
+                <div class="ln-chart-wrap">
+                    <table class="ln-chart">
+                        <caption class="tl-sr">{{ $p['gridTitle'] }}</caption>
+                        <thead><tr><th scope="col" aria-label="times">×</th>@for ($c = 1; $c <= 10; $c++)<th scope="col">{{ $c }}</th>@endfor</tr></thead>
+                        <tbody>
+                            @for ($r = 2; $r <= 20; $r++)
+                                <tr><th scope="row">{{ $r }}</th>@for ($c = 1; $c <= 10; $c++)<td>{{ $r * $c }}</td>@endfor</tr>
+                            @endfor
+                        </tbody>
+                    </table>
+                </div>
+            @endisset
             {{-- the tables themselves, written out, to read on a phone without printing --}}
             <h2 class="tl-h2" id="tables">{{ $p['screenTitle'] }}</h2>
             <p class="tl-lede">{{ $p['screenLead'] }}</p>
@@ -163,6 +183,28 @@
                     </section>
                 @endfor
             </div>
+            @isset($p['tricks'])
+                <h2 class="tl-h2" id="tricks">{{ $p['tricksTitle'] }}</h2>
+                <p class="tl-lede">{{ $p['tricksLead'] }}</p>
+                <ul class="ln-tricks">
+                    @foreach ($p['tricks'] as $t => [$how, $eg])<li><b>{{ $t }}</b><span>{{ $how }}<small>{{ $eg }}</small></span></li>@endforeach
+                </ul>
+                {{-- the test (resources/js/tools/tables-quiz.js): made in this browser, nothing is kept or sent --}}
+                <section class="ln-quiz" data-tq hidden>
+                    <h2 class="tl-h2" id="test">{{ $p['quizTitle'] }}</h2>
+                    <p class="tl-lede">{{ $p['quizLead'] }}</p>
+                    <div class="ln-quiz-pick" role="group" aria-label="Which tables">
+                        @foreach (['2-10' => '2 to 10', '11-20' => '11 to 20', '2-20' => '2 to 20'] as $v => $label)<button type="button" data-tq-range="{{ $v }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }}</button>@endforeach
+                    </div>
+                    <div class="ln-quiz-card">
+                        <p data-tq-where></p>
+                        <p class="ln-quiz-q" data-tq-q tabindex="-1"></p>
+                        <div class="ln-quiz-a" data-tq-a></div>
+                        <p data-tq-say role="status"></p>
+                        <button type="button" class="tl-textbtn" data-tq-next hidden>Next question</button>
+                    </div>
+                </section>
+            @endisset
         @endif
 
         @isset($p['topics'])

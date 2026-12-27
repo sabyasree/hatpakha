@@ -39,6 +39,8 @@ export async function init(root, h) {
     const ui = { paper: ['a4', 'letter'].includes(saved.paper) ? saved.paper : startPaper, seed: pack && Number.isInteger(cfg.seed) ? cfg.seed : newSeed(), view: 0 };
     let scaler = null;
     let made = null;
+    const quiz = $('[data-tq]');   // D525: the ten-question test (/tables-2-to-20/)
+    if (quiz) import('./tables-quiz.js').then((m) => m.init(quiz));
 
     // ---------- the controls: every field marked data-ln-k is one setting ----------
     const fields = {};   // name => [element, ...]

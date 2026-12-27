@@ -41,6 +41,22 @@
 .ln-tables ol { margin: 0; padding: 6px 12px 10px; list-style: none; font: 600 1.05rem/1.75 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-navy); }
 .ln-tables b { font-weight: 800; }
 .ln-jump-words a { padding: 0 14px; }
+/* D525: tables 2 to 20: a trick for each hard table, and the ten-question test */
+.ln-tricks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0 var(--tl-s6); }
+@media (min-width: 640px) { .ln-tricks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ln-tricks li { display: flex; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--color-rule); line-height: 1.4; }
+.ln-tricks b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--color-navy); color: #fff; font: 800 1.2rem/1 var(--font-display); }
+.ln-tricks small { display: block; font: 700 1.05rem/1.4 var(--font-display); color: var(--color-navy); font-variant-numeric: tabular-nums; }
+.ln-quiz-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--tl-s4); }
+.ln-quiz button:not(.tl-textbtn) { min-height: 48px; padding: 0 18px; border: 2px solid var(--color-rule); border-radius: 12px; background: #fff; color: var(--color-navy); font: 800 1.05rem/1 var(--font-display); cursor: pointer; }
+.ln-quiz button[aria-pressed="true"] { border-color: var(--color-navy); background: var(--color-peach-light); }
+.ln-quiz-card { max-width: 30rem; padding: var(--tl-s5); border: 1px solid var(--color-rule); border-radius: 16px; background: #fff; }
+.ln-quiz-card p { margin: 0 0 8px; }
+.ln-quiz-card .ln-quiz-q { font: 800 2.2rem/1.2 var(--font-display); color: var(--color-navy); outline: none; }
+.ln-quiz-a { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: var(--tl-s4) 0; }
+.ln-quiz .ln-quiz-a button { min-height: 60px; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.ln-quiz .ln-quiz-a button.is-right { border-color: var(--color-navy); background: var(--color-navy); color: #fff; }
+.ln-quiz .ln-quiz-a button.is-wrong { border-color: var(--color-red); text-decoration: line-through; }
 .ln-topics { display: grid; gap: var(--tl-s5) var(--tl-s6); }
 @media (min-width: 768px) { .ln-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ln-topics section { scroll-margin-top: 90px; }

@@ -209,6 +209,24 @@ class KidsLearningTest extends TestCase
         }
         $this->assertStringContainsString('<a href="#table-17">17</a>', $html);
         $this->assertStringContainsString('<section id="table-17">', $html);
+        // D525: all nineteen in one chart, reached from the top of the page, with a trick for each hard table whose sum is right
+        $this->assertSame(190, substr_count($html, '<td>'), 'the 2 to 20 chart has 190 answers');
+        $this->assertStringContainsString('<th scope="row">17</th><td>17</td><td>34</td><td>51</td>', $html);
+        $this->assertLessThan(strpos($html, 'data-ln-print'), strpos($html, 'href="#table-17"'));
+        $tricks = KidsLearning::load('tables-2-to-20')['tricks'];
+        $this->assertSame(range(11, 20), array_keys($tricks));
+        foreach ($tricks as $t => [, $sum]) {
+            $this->assertSame(1, preg_match('/^(\d+) × (\d+) = (?:(\d+) ([+−]) (\d+) = )?(\d+)$/u', $sum, $m), $sum);
+            $this->assertSame([$t, $t * (int) $m[2]], [(int) $m[1], (int) $m[6]], $sum);
+            if ($m[4] !== '') {
+                $this->assertSame((int) $m[6], (int) $m[3] + ($m[4] === '+' ? 1 : -1) * (int) $m[5], $sum);
+            }
+        }
+        if ($node = (new \Symfony\Component\Process\ExecutableFinder)->find('node')) {
+            $run = new \Symfony\Component\Process\Process([$node, base_path('tests/js/tables-quiz.check.mjs')], base_path());
+            $run->run();
+            $this->assertSame('ok', trim($run->getOutput()), $run->getErrorOutput());
+        }
         // the other pages carry neither
         $this->assertStringNotContainsString('ln-chart', $this->get('/addition-worksheets/')->getContent());
     }

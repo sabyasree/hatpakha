@@ -329,7 +329,7 @@ class SitemapController extends Controller
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc)];
         }
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\DotsAndDays::sitemapUrls()) as $entry) {   // dot-to-dot printables and India's two national-day drawing kits; each with the picture of its sheet
-            $other[] = $entry;
+            $other[] = $entry + ($entry['loc'] === \App\Support\DotsAndDays::url(\App\Support\DotsAndDays::REPUBLIC) ? ['images' => \App\Support\DrawingLessons::pictures(\App\Support\DotsAndDays::REPUBLIC)] : []);   // D525: and its finished drawings
         }
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\ChartMakers::sitemapUrls()) as $entry) {   // the printable makers: charts, certificates, signs, name tags, labels; each with the picture of its sheet
             $other[] = $entry;

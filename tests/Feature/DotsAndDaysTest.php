@@ -170,8 +170,39 @@ class DotsAndDaysTest extends TestCase
         $js = file_get_contents(resource_path('js/tools/dots-sheets.js'));
         preg_match('/export const DAY_SHEETS = \{(.*?)\};/s', $js, $m);
         foreach (array_keys(DotsAndDays::SHEETS) as $id) {
+            if (str_starts_with($id, 'draw-')) {   // D525: a lesson's sheet is drawn from its own lines
+                $this->assertArrayHasKey(substr($id, 5), \App\Support\DrawingLessons::all());
+                continue;
+            }
             $this->assertMatchesRegularExpression('/\b'.$id.':/', $m[1], $id);
         }
+    }
+
+    /** D525: the drawings can be seen without the page script: six steps each, and a finished picture that image search is told of. */
+    public function test_the_republic_day_page_teaches_five_drawings_on_the_page_itself(): void
+    {
+        $lessons = \App\Support\DrawingLessons::all();
+        $html = $this->get('/republic-day-drawing/')->assertOk()->getContent();
+        $xml = $this->get('/sitemap-pages.xml')->assertOk()->getContent();
+        $this->assertCount(5, $lessons);
+        foreach ($lessons as $id => $lesson) {
+            $this->assertCount(6, $lesson['steps'], $id);
+            $this->assertContains('draw-'.$id, DotsAndDays::load(DotsAndDays::REPUBLIC)['sheets']);
+            $this->assertStringContainsString('<section class="dl" id="draw-'.$id.'">', $html);
+            $this->assertStringContainsString('data-dt-only="draw-'.$id.'"', $html);
+            $this->assertStringContainsString('data-dt-sheet value="draw-'.$id.'" >', $html);   // not ticked: nobody prints them without choosing
+            foreach ($lesson['steps'] as [$say]) {
+                $this->assertStringContainsString(e($say), $html);
+            }
+            $pic = \App\Support\DrawingLessons::picture(DotsAndDays::REPUBLIC, $id);
+            $this->assertNotNull($pic, $id.': run scripts/make-lesson-pictures.cjs');
+            $this->assertStringContainsString('<img src="'.$pic[0].'" width="1200" height="1000"', $html);
+            $this->assertStringContainsString('<image:loc>'.$pic[0].'</image:loc>', $xml);
+            $svg = simplexml_load_string(\App\Support\DrawingLessons::svg($lesson, 6));   // well-formed, so the printed sheet can read it
+            $this->assertNotFalse($svg, $id);
+        }
+        $this->assertSame(30, substr_count($html, 'class="dl-pic"'));
+        $this->assertStringNotContainsString('id="lessons"', $this->get('/independence-day-drawing/')->getContent());
     }
 
     public function test_no_brand_or_character_name_is_on_the_pages(): void

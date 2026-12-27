@@ -42,6 +42,21 @@
 @media (min-width: 768px) { .dy-ideas { grid-template-columns: 1fr 1fr; } }
 .dy-p { margin: 0 0 var(--tl-s4); max-width: 46rem; line-height: 1.65; }
 
+/* the drawing lessons (D525): the finished picture beside the words, then six small drawings; new lines in red */
+.dl { padding: var(--tl-s5) 0; border-top: 1px solid var(--color-rule); scroll-margin-top: 90px; }
+.dl h3 { margin: 0 0 8px; font: 800 1.3rem/1.25 var(--font-display); color: var(--color-navy); }
+.dl p { margin: 0 0 8px; max-width: 40rem; line-height: 1.6; }
+.dl figure { margin: 0; border: 1px solid var(--color-rule); border-radius: 12px; background: #fff; overflow: hidden; }
+.dl figure img { display: block; width: 100%; height: auto; }
+.dl-top { display: grid; gap: var(--tl-s4); }
+@media (min-width: 768px) { .dl-top { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.dl-steps { margin: var(--tl-s4) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tl-s4); }
+@media (min-width: 768px) { .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dl-steps li { display: grid; gap: 6px; align-content: start; font-size: 1rem; line-height: 1.45; }
+.dl-pic { display: block; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; }
+.dl-pic svg { display: block; width: 100%; height: auto; }
+.dl-steps b { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--color-navy); color: #fff; font: 800 .95rem/1 var(--font-display); }
+
 /* ---------- on the sheet ---------- */
 .dtp-say { display: flex; align-items: center; gap: 6mm; height: 9mm; font-size: 10.5pt; font-weight: 600; }
 .dtp-say p { margin: 0; }
@@ -63,6 +78,7 @@
 .dyp-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; margin-top: 2mm; }
 .dyp-steps figure { margin: 0; padding: 3mm 2mm 2mm; border: .5pt solid #9aa3a9; border-radius: 2mm; min-width: 0; box-sizing: border-box; }
 .dyp-steps figcaption { display: flex; gap: 2.5mm; align-items: flex-start; margin-top: 2mm; min-height: 11mm; font-size: 9.5pt; font-weight: 600; line-height: 1.3; }
+.dyp-steps svg.is-lesson { display: block; margin: 0 auto; }
 .dyp-steps figcaption b { flex: none; display: grid; place-items: center; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: #13212C; color: #fff; font-size: 10pt; font-weight: 800; }
 /* the other two pages' tiles: the page's small drawing, navy on white */
 .pk-pic.dt-pic svg { width: 56px; height: 42px; stroke-width: 1.6; fill: none; }
