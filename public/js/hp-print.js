@@ -268,14 +268,16 @@
         out.innerHTML = '';
         const label = (cls, text) => { const l = document.createElement('p'); l.className = 'pr-label ' + cls; l.textContent = text; out.appendChild(l); };
         const row = (cls, list) => { const r = document.createElement('div'); r.className = 'pr-spreads ' + cls; list.forEach((x) => r.appendChild(x)); out.appendChild(r); };
-        label('pr-cover', 'প্রচ্ছদ (রঙিন, আলাদা PDF): পেছন | সামনে, একটি পাতায়, চারদিকে ০.২ ইঞ্চি বাড়তি (bleed) · ১২.০৬ × ৮.৬৭ ইঞ্চি (Pothi-র মাপ)');
-        row('pr-cover', covers.map((c) => c.firstElementChild.cloneNode(true)));
+        // a picture's cut-out shape is found by its id, and one inside a hidden cover does not work: every copy gets its own
+        const ownIds = (pg, end) => pg.querySelectorAll('[id]').forEach((e) => { const id = e.id; e.id = id + end; pg.querySelectorAll('*').forEach((n) => [...n.attributes].forEach((t) => { if (t.value.includes('#' + id)) n.setAttribute(t.name, t.value.replace(new RegExp('#' + id + '(?![\\w-])', 'g'), '#' + id + end)); })); });
+        const spreads = (cls, end) => covers.map((c) => { const el = c.firstElementChild.cloneNode(true); if (cls) el.classList.add(cls); ownIds(el, end); return el; });
+        label('pr-cover pr-s2p', 'প্রচ্ছদ (রঙিন, আলাদা PDF), Send2Print-এর মাপ: পেছন | সামনে, একটি পাতায়, চারদিকে ৩ মিমি বাড়তি (bleed) · ৩০২ × ২১৬ মিমি');
+        row('pr-cover pr-s2p', spreads('s2p', '-s'));
+        row('pr-cover pr-pothi', spreads('', '-p'));   // Pothi's measure, 12.06 × 8.67 in: only from its own button
         // the front's own colour runs on into the bleed
         out.querySelectorAll('[data-bleed]').forEach((f) => { const cv = f.querySelector('.hp-cv'); if (cv) f.style.background = getComputedStyle(cv).backgroundColor; });
         // D530: the cover as single A5 pages, for the file with everything together
-        // the picture's cut-out shape is found by its id, and one inside the hidden spread does not work: this copy gets its own
-        const ownIds = (pg) => pg.querySelectorAll('[id]').forEach((e) => { const id = e.id; e.id = id + '-w'; pg.querySelectorAll('*').forEach((n) => [...n.attributes].forEach((t) => { if (t.value.includes('#' + id)) n.setAttribute(t.name, t.value.replace(new RegExp('#' + id + '(?![\\w-])', 'g'), '#' + id + '-w')); })); });
-        const single = (sel) => { const el = covers[0] && covers[0].querySelector(sel); if (!el) return; const pg = document.createElement('div'); pg.className = 'pg cv'; pg.appendChild(el.cloneNode(true)); ownIds(pg); row('pr-whole', [pg]); };
+        const single = (sel) => { const el = covers[0] && covers[0].querySelector(sel); if (!el) return; const pg = document.createElement('div'); pg.className = 'pg cv'; pg.appendChild(el.cloneNode(true)); ownIds(pg, '-w'); row('pr-whole', [pg]); };
         single('[data-bleed] .hp-cv');
         label('pr-inside', 'ভেতরের পাতা (সাদা-কালো): ' + bn.format(pages.length) + ' পাতা');
         row('pr-inside', [pages[0].pg]);
@@ -290,12 +292,12 @@
         say('ভেতরের পাতা: <b>' + bn.format(pages.length) + '</b> (লেখা, সূচি ও "হাতপাখায় আরও যা আছে" পাতা ' + bn.format(content) + ', হাতপাখার খবর ' + bn.format(pad) + ')', 'pr-big');
         if (over) say('সীমা ' + bn.format(max) + ' পাতা। আরও ' + bn.format(pages.length - max) + ' পাতা কমাতে হবে: নিচের তালিকা দেখে একটি লেখা ডেস্কে সংখ্যা থেকে সরান, তারপর এই পাতা আবার খুলুন।', 'pr-over');
         else if (content < max - 3) say('এখন ' + bn.format(pages.length) + ' পাতা; লক্ষ্য ' + bn.format(max) + '। আরও প্রায় ' + bn.format(max - pages.length) + ' পাতার লেখা ধরবে: ডেস্কে এই সংখ্যার "লেখা বদলান" খুলুন, সেখানে এআই সম্পাদকের বাছাই করা ভালো লেখা বসানো থাকবে।', 'pr-warn');
-        if (!over) say('ছাপার ফর্মে: Number of pages <b>' + pages.length + '</b> · A5 · Saddle Stitched · Plain Natural Shade · B&amp;W interior (colored cover).', 'pr-ok');
+        if (!over) say('ছাপার ফর্মে: Number of pages <b>' + pages.length + '</b> · A5 (148 × 210 mm) · Stapled / Saddle Stitched (Center Pin) · Natural Shade 75 GSM · B&amp;W interior, colour cover.', 'pr-ok');
         if (holes.length) say('<b>ছাপার আগে ঠিক করুন:</b> লেখায় বন্ধনীর ভেতরে জায়গা-রাখা কথা আছে, ছাপায় এমন যাবে না।<ul>' + holes.map(([m, t]) => '<li>' + esc(t.trim()) + ': ' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
         if (missing.length) say('<b>ছাপার আগে দরকার</b> (ডেস্কে সংখ্যা → ছাপা → দাম ও ছাপার তথ্য):<ul>' + missing.map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>', 'pr-warn');
-        say('ছাপাখানায় দিন ১ আর ২, দুটি আলাদা PDF। পুরো পত্রিকা এক ফাইলে চাইলে ৩ (সামনের প্রচ্ছদ, ভেতরের পাতা, পেছনের প্রচ্ছদ)। বোতাম চাপুন → গন্তব্য "Save as PDF" → Margins "None" → "Background graphics" চালু → Save।');
+        say('ছাপাখানায় দিন ১ আর ২, দুটি আলাদা PDF; প্রচ্ছদ নিন সেই ছাপাখানার মাপে (Send2Print বা Pothi)। পুরো পত্রিকা এক ফাইলে চাইলে ৩ (সামনের প্রচ্ছদ, ভেতরের পাতা, পেছনের প্রচ্ছদ)। বোতাম চাপুন → গন্তব্য "Save as PDF" → Margins "None" → "Background graphics" চালু → Save।');
         const btns = document.createElement('p');
-        [['pr-in', '১. ভেতরের পাতা (সাদা-কালো) PDF', 'pr-only-inside'], ['pr-cv', '২. প্রচ্ছদ (রঙিন) PDF', 'pr-only-cover'], ['pr-al', '৩. সব একসঙ্গে (প্রচ্ছদ ও ভেতর) PDF', 'pr-only-all']].forEach(([cls, text, only]) => {
+        [['pr-in', '১. ভেতরের পাতা (সাদা-কালো) PDF', 'pr-only-inside'], ['pr-cv', '২. প্রচ্ছদ (রঙিন) PDF · Send2Print', 'pr-only-cover'], ['pr-al', '৩. সব একসঙ্গে (প্রচ্ছদ ও ভেতর) PDF', 'pr-only-all'], ['pr-po', 'প্রচ্ছদ PDF · Pothi-র মাপ', 'pr-only-pothi']].forEach(([cls, text, only]) => {
             const b = document.createElement('button');
             b.type = 'button'; b.className = cls; b.textContent = text;
             b.addEventListener('click', () => { document.body.classList.add(only); window.print(); document.body.classList.remove(only); });

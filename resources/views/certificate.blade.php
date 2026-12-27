@@ -17,10 +17,10 @@
         .hp-cert-frame > .hp-cert-sheet { position: absolute; top: 0; left: 0; transform-origin: top left; }
         @media print {
             @page { size: A4 landscape; margin: 0; }
-            html, body { height: 210mm; overflow: hidden; margin: 0; }
-            body * { visibility: hidden; }
-            .hp-cert-frame, .hp-cert-frame * { visibility: visible; }
-            .hp-cert-frame { position: fixed; inset: 0; width: 297mm; height: 210mm; box-shadow: none; border-radius: 0; aspect-ratio: auto; }
+            /* D531: only the certificate is laid out (hidden parts still took room, and it came out on three sheets) */
+            body *:not(:has(.hp-cert-frame)):not(.hp-cert-frame):not(.hp-cert-frame *) { display: none !important; }
+            html, body, body *:has(.hp-cert-frame) { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; max-width: none !important; min-height: 0 !important; }
+            .hp-cert-frame { width: 297mm; height: 209.8mm; margin: 0 !important; box-shadow: none; border-radius: 0; aspect-ratio: auto; break-inside: avoid; }
             .hp-cert-frame > .hp-cert-sheet { transform: scale(0.7) !important; }
         }
     </style>

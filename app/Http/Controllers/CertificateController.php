@@ -25,6 +25,16 @@ class CertificateController extends Controller
         return view('certificate', compact('certificate', 'seo'));
     }
 
+    /** D531: the printer's file of one certificate, for editors (/desk → শংসাপত্র → ছাপার ফাইল). */
+    public function printFile(\Illuminate\Http\Request $request, Certificate $certificate)
+    {
+        abort_unless($request->user()?->hasRole(\App\Enums\Role::Editor), 403);
+        $certificate->loadMissing('author', 'post.issue');
+
+        return response()->view('certificate-print', ['c' => $certificate])
+            ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
     /** Where a certificate's own share picture lives (1200×630), once its writer has opened it. */
     public static function picturePath(Certificate $c): string
     {

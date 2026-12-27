@@ -28,6 +28,7 @@ class PrintLabelTest extends TestCase
 
     /** Fragments and screen pages whose name or markup speaks of printing, and why they need no address of their own. */
     private const VIEWS_WITHOUT = [
+        'certificate-print.blade.php' => 'the certificate prints its own check link (hatpakha.com/certificate/CODE) beside the QR code; checked in CertificateTest',
         'components/tool/print-bar.blade.php' => 'the paper-size bar above a tool; the sheet is drawn by the tool\'s script',
         'components/tool/print-button.blade.php' => 'a button',
         'learn/partials/print-gate.blade.php' => 'the e-mail box shown before a print; never printed',

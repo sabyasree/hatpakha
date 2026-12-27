@@ -32,6 +32,7 @@
     <style>
         @page { size: 148mm 210mm; margin: 0; }
         @page cover { size: 12.06in 8.67in; margin: 0; }
+        @page covers2p { size: 302mm 216mm; margin: 0; }
         * { box-sizing: border-box; }
         html, body { margin: 0; }
         body { background: #E8DCCB; color: #13212C; font-family: 'Noto Serif Bengali', serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -43,7 +44,7 @@
         .pr-warn { border-left: 4px solid #CB1B32; background: #FFFBF4; padding: .5rem .8rem; } .pr-warn ul { margin: .3rem 0 0 1.2rem; padding: 0; }
         .pr-ok { background: #DDF1FA; border-left: 4px solid #2DAAE2; padding: .5rem .8rem; border-radius: 6px; }
         .pr-panel button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; margin: .3rem .4rem .3rem 0; border: 0; color: #fff; }
-        .pr-in { background: #13212C; } .pr-cv { background: #CB1B32; } .pr-al { background: #12304A; }
+        .pr-in { background: #13212C; } .pr-cv { background: #CB1B32; } .pr-al, .pr-po { background: #12304A; }
         .pr-panel table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: .4rem; }
         .pr-panel td { border-top: 1px solid #E8DCCB; padding: .25rem .3rem; } .pr-panel td:last-child { text-align: right; white-space: nowrap; }
         .pr-label { max-width: 300mm; margin: 22px auto 6px; font: 700 .85rem 'Anek Bangla', sans-serif; text-align: center; }
@@ -149,6 +150,15 @@
         .back .bar { position: absolute; left: 14mm; bottom: 12mm; background: #FFFFFF; color: #000000; padding: 2mm 3mm; width: 40mm; text-align: center; font-size: 7.5pt; line-height: 1.3; }
         .back .bar svg { display: block; width: 100%; height: 14mm; }
 
+        /* D531: the same cover for Send2Print, by their own cover calculator (A5, stapled): back | front, no spine, 3 mm
+           bleed on every side = 302 × 216 mm. Shown on screen; Pothi's comes out only from its button. */
+        .spread.s2p { page: covers2p; width: 302mm; height: 216mm; }
+        .spread.s2p .bk { width: 151mm; height: 216mm; }
+        .spread.s2p .fr { left: 151mm; width: 151mm; height: 216mm; }
+        .spread.s2p .fr > .hp-cv.fill { top: 3mm; width: 148mm; height: 210mm; }
+        .spread.s2p .back { left: 3mm; top: 3mm; width: 148mm; height: 210mm; }
+        .pr-pothi { display: none; }
+
         /* D530: the third file, everything together: front cover, the inside, back cover, each one A5 page. On screen the
            cover is already shown as a spread, so these two pages come out only in that file. */
         .pr-whole { display: none; }
@@ -160,11 +170,13 @@
             body { background: #FFFFFF; }
             .pr-panel, .pr-label, .pr-src { display: none !important; }
             .pr-spreads { display: block; margin: 0; }
-            .pr-whole { display: none !important; }
+            .pr-whole, .pr-pothi { display: none !important; }
             .pg, .spread { box-shadow: none; break-after: page; }
             .pr-spreads:last-child .pg:last-child { break-after: auto; }
             .pr-only-cover .pr-inside, .pr-only-inside .pr-cover, .pr-only-all .pr-cover { display: none !important; }
             .pr-only-all .pr-whole { display: block !important; }
+            .pr-only-pothi .pr-inside, .pr-only-pothi .pr-s2p { display: none !important; }
+            .pr-only-pothi .pr-pothi { display: block !important; }
         }
     </style>
 </head>
@@ -310,6 +322,6 @@
         <div data-unit="note"><div class="nt">@if ($q = $qr($n[2]))<img src="{{ $q }}" alt="">@endif<div><h3>{{ $n[0] }}</h3><p>{{ $n[1] }}</p><p class="ad">{{ $n[3] }}</p></div></div></div>
     @endforeach
 </div>
-<script src="{{ asset('js/hp-print.js') }}?v=7" defer></script>
+<script src="{{ asset('js/hp-print.js') }}?v=8" defer></script>
 </body>
 </html>

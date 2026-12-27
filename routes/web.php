@@ -273,6 +273,7 @@ Route::get('/post-preview/{post}', [\App\Http\Controllers\PostController::class,
 Route::get('/issue-preview/{issue}', [ArchiveController::class, 'issuePreview'])->middleware('auth')->name('issue.preview');   // desk preview before publishing (2026-11-12)
 Route::get('/issue-print/{issue}', [ArchiveController::class, 'issuePrint'])->middleware('auth')->name('issue.print');   // D68, D402: the printer's A5 book (editors only)
 
+Route::get('/certificate-print/{certificate}', [CertificateController::class, 'printFile'])->whereNumber('certificate')->middleware('auth')->name('certificate.print');   // D531: a certificate's print file (editors only)
 // Certificate verification (public, read-only)
 Route::get('/certificate/{code}', CertificateController::class)->where('code', '[A-Z0-9]{6,16}')->name('certificate');
 
