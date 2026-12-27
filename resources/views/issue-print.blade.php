@@ -37,7 +37,7 @@
     <div class="sheet">
         <section class="cover">
             {{-- D277: the same cover as on the site --}}
-            <div style="width:4.6in;margin:0 auto">@include('partials.issue-cover', ['c' => \App\Support\IssueCover::data($issue, $pieces)])</div>
+            <div style="width:4.6in;margin:0 auto">@include('partials.issue-cover', ['c' => \App\Support\IssueCover::of($issue)])</div>
         </section>
         <section class="page">
             <p class="small">হাতপাখা · {{ $issue->title }}<br>প্রকাশক: হাতপাখা (hatpakha.com) · ISSN 2321-3035<br>
@@ -71,6 +71,8 @@
                 @endif
             </section>
         @endforeach
+        {{-- D523: what Hatpakha has beyond this issue --}}
+        <section class="page">@include('partials.house-ad', ['houseAs' => 'plain'])</section>
     </div>
 </body>
 </html>

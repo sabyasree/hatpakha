@@ -209,6 +209,7 @@
     const fixed = (u) => {
         newPage('none', '');
         cur.box.innerHTML = u.innerHTML;
+        if (u.dataset.anchor) cur.anchors.push(u.dataset.anchor);   // D523: the house page has its line in the contents
     };
 
     const notes = (list) => {
@@ -280,7 +281,7 @@
         status.innerHTML = '';
         const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
         const say = (html, cls) => { const p = document.createElement('p'); if (cls) p.className = cls; p.innerHTML = html; status.appendChild(p); };
-        say('ভেতরের পাতা: <b>' + bn.format(pages.length) + '</b> (লেখা ও সূচি ' + bn.format(content) + ', হাতপাখার খবর ' + bn.format(pad) + ')', 'pr-big');
+        say('ভেতরের পাতা: <b>' + bn.format(pages.length) + '</b> (লেখা, সূচি ও "হাতপাখায় আরও যা আছে" পাতা ' + bn.format(content) + ', হাতপাখার খবর ' + bn.format(pad) + ')', 'pr-big');
         if (over) say('সীমা ' + bn.format(max) + ' পাতা। আরও ' + bn.format(pages.length - max) + ' পাতা কমাতে হবে: নিচের তালিকা দেখে একটি লেখা ডেস্কে সংখ্যা থেকে সরান, তারপর এই পাতা আবার খুলুন।', 'pr-over');
         else if (content < max - 3) say('এখন ' + bn.format(pages.length) + ' পাতা; লক্ষ্য ' + bn.format(max) + '। আরও প্রায় ' + bn.format(max - pages.length) + ' পাতার লেখা ধরবে: ডেস্কে এই সংখ্যার "লেখা বদলান" খুলুন, সেখানে এআই সম্পাদকের বাছাই করা ভালো লেখা বসানো থাকবে।', 'pr-warn');
         if (!over) say('ছাপার ফর্মে: Number of pages <b>' + pages.length + '</b> · A5 · Saddle Stitched · Plain Natural Shade · B&amp;W interior (colored cover).', 'pr-ok');

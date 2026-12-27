@@ -26,11 +26,7 @@ class WriterPagesController extends Controller
      */
     public function features()
     {
-        [$pieces, $writers, $serials] = \Illuminate\Support\Facades\Cache::remember('hp.features.counts', 86400, fn () => [
-            Post::published()->count(),
-            Author::where('published_count', '>', 0)->count(),
-            \App\Models\Serial::live()->count(),
-        ]);
+        [$pieces, $writers, $serials] = \App\Support\HouseAd::counts();   // D523: the issue's house page shows the same numbers
         // Pages that exist only once their checked content is live (they answer 404 before): linked only then (D336)
         $live = \App\Support\DoorsMenu::liveFlags();   // D487: the doors' menus read the same list
         $seo = new Seo(

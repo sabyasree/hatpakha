@@ -21,6 +21,9 @@ final class IssueBook
     /** D402: the printed monthly issue (A5, saddle-stitched, black-and-white inside) has at most this many inside pages. */
     public const PRINT_PAGES = 48;
 
+    /** D523: every issue closes with one page that says what else is on Hatpakha (App\Support\HouseAd); counted in the printed pages. */
+    public const HOUSE_PAGES = 1;
+
     /**
      * D402: about how many inside pages the printed A5 issue needs (the print page lays it out exactly). Measured on
      * the Hemanta 1433 issue (9 pieces, 3,700 words, a picture each: 32 pages): a piece takes about 0.45 page for its
@@ -34,8 +37,9 @@ final class IssueBook
         $contents = (int) ceil(($pieces->count() + $sections) / 10);
         $writers = $pieces->flatMap(fn (Post $p) => $p->authors->where('is_desk', false))->unique('id')->count();
 
-        // title page and imprint, contents, the pieces (a section is a rule, not a page: D402), the writers' page
-        return (int) ceil(2 + $contents + $sections * 0.3 + $body + ($writers ? ceil($writers / 8) : 0) + $extra);
+        // title page and imprint, contents, the pieces (a section is a rule, not a page: D402), the writers' page,
+        // and the one page that says what else Hatpakha has (D523, HOUSE_PAGES)
+        return (int) ceil(2 + $contents + $sections * 0.3 + $body + ($writers ? ceil($writers / 8) : 0) + self::HOUSE_PAGES + $extra);
     }
 
     /** D402: the printed pages of one piece (picture and title, then about 185 words a page in Pothi's margins). */
@@ -65,9 +69,45 @@ final class IssueBook
             return $posts->values();
         }
         $editorial = $issue->editorial_post_id;
+        // D523: a desk piece the owner put in by hand (লেখা বদলান → the search) is part of the issue
+        $ok = array_map('intval', (array) ($issue->ai_plan['desk_ok'] ?? []));
 
-        return $posts->reject(fn (Post $p) => $p->id !== $editorial && $p->section?->slug !== 'editorial'
+        return $posts->reject(fn (Post $p) => $p->id !== $editorial && $p->section?->slug !== 'editorial' && ! in_array($p->id, $ok, true)
             && $p->authors->contains(fn ($a) => $a->is_desk))->values();
+    }
+
+    /**
+     * D523: the pieces of an issue as the desk sees them before its day too (the preview, the print, the desk's cover):
+     * what the issue holds now (IssuePlanner::holds), whatever their state but declined or archived, the editorial left
+     * out, in the issue editor's reading order from December 2026 (D402) and by day before that.
+     */
+    public static function lineup(Issue $issue): Collection
+    {
+        $rest = Post::with(['authors', 'section', 'serial'])->where(\App\Ai\IssuePlanner::holds($issue))
+            ->whereNotIn('status', ['rejected', 'archived'])
+            ->whereKeyNot((int) $issue->editorialPost()?->id)
+            ->orderByRaw('published_at is null')->orderBy('published_at')->get();
+        if ($issue->writersOnly()) {
+            $rest = \App\Ai\IssuePlanner::inOrder($issue, $rest);
+        }
+
+        return self::withSerials($issue, self::realWriters($issue, $rest), true);
+    }
+
+    /**
+     * D523: the pieces the cover's lines are chosen from, the same for every place a cover is drawn (D277: "the same
+     * everywhere"; the desk's cover took them by day, the print by the editor's order and the issue page by section, so
+     * one issue showed three covers). Readers: what is out; the desk ($preview): what the issue holds now.
+     */
+    public static function coverPieces(Issue $issue, bool $preview = false): Collection
+    {
+        if ($preview) {
+            return self::lineup($issue);
+        }
+        $editorial = $issue->liveEditorial();
+        $rest = self::pieces($issue)->reject(fn (Post $p) => $editorial && $p->id === $editorial->id)->values();
+
+        return $issue->writersOnly() ? \App\Ai\IssuePlanner::inOrder($issue, $rest) : $rest;
     }
 
     /**
@@ -235,9 +275,16 @@ final class IssueBook
             $zip->addFile($art, 'OEBPS/'.$artHref);
             $manifest[] = '<item id="cover-art" href="'.$artHref.'" media-type="'.$mime.'"/>';
         }
-        $svg = self::coverSvg($issue, $pieces, $artHref);
+        // D523: the logo with its ™ on the cover, the site's own picture
+        $logo = public_path(IssueCover::LOGO);
+        $logoHref = IssueCover::hasLogo($issue) && is_file($logo) ? 'images/'.basename($logo) : null;   // not on a cover that was out before the trademark
+        if ($logoHref) {
+            $zip->addFile($logo, 'OEBPS/'.$logoHref);
+            $manifest[] = '<item id="cover-logo" href="'.$logoHref.'" media-type="image/png"/>';
+        }
+        $svg = self::coverSvg($issue, $pieces, $artHref, $logoHref);
         // The same cover as a picture for e-book shelves (it sits next to the artwork, so its link is relative to images/).
-        $zip->addFromString('OEBPS/images/cover.svg', '<?xml version="1.0" encoding="UTF-8"?>'.self::coverSvg($issue, $pieces, $artHref ? basename($artHref) : null));
+        $zip->addFromString('OEBPS/images/cover.svg', '<?xml version="1.0" encoding="UTF-8"?>'.self::coverSvg($issue, $pieces, $artHref ? basename($artHref) : null, $logoHref ? basename($logoHref) : null));
         $manifest[] = '<item id="cover-image" href="images/cover.svg" media-type="image/svg+xml" properties="cover-image"/>';
         $zip->addFromString('OEBPS/cover.xhtml', $page($title, '<div class="cover">'.$svg.'</div>'));
         $manifest[] = '<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml" properties="svg"/>';
@@ -307,6 +354,14 @@ final class IssueBook
             $spine[] = '<itemref idref="writers"/>';
             $navItems .= '<li><a href="writers.xhtml">এই সংখ্যার লেখকেরা</a></li>';
         }
+        // D523: the house page: what Hatpakha has beyond this issue (the same doors, lines and numbers as on the site)
+        $ha = HouseAd::data();
+        $zip->addFromString('OEBPS/house.xhtml', $page($ha['title'], '<section class="house"><p class="section">'.e($ha['kicker']).'</p><h2>'.e($ha['title']).'</h2><p>'.e($ha['line']).'</p>'
+            .collect($ha['doors'])->map(fn ($d) => '<div class="door"><h3>'.e($d['name']).'</h3><p>'.e($d['line']).($d['fact'] ? ' · '.e($d['fact']) : '').'<br/><a href="'.e($d['url']).'">'.e($d['addr']).'</a></p></div>')->implode('')
+            .'<p class="small">'.collect([$ha['submit'], $ha['tour'], $ha['english']])->map(fn ($l) => e($l[0]).': <a href="'.e($l[1]).'">'.e($l[2]).'</a>')->implode(' · ').'</p></section>'));
+        $manifest[] = '<item id="house" href="house.xhtml" media-type="application/xhtml+xml"/>';
+        $spine[] = '<itemref idref="house"/>';
+        $navItems .= '<li><a href="house.xhtml">'.e($ha['title']).'</a></li>';
         $zip->addFromString('OEBPS/back.xhtml', $page('হাতপাখা', '<div class="titlepage"><p class="mast">হাতপাখা</p><p>কবিতা, গল্প, প্রবন্ধ আর ভ্রমণকথার অনলাইন পত্রিকা, ২০১২ থেকে</p>'
             .'<p><b>আপনার লেখাও পাঠান</b> · প্রকাশ সবসময় বিনামূল্যে<br/>hatpakha.com/submit</p><p class="small">ISSN 2321-3035 · hatpakha.com</p></div>'));
         $manifest[] = '<item id="back" href="back.xhtml" media-type="application/xhtml+xml"/>';
@@ -328,9 +383,9 @@ final class IssueBook
      * The e-book cover as SVG, 600×846 (D277): the same cover as on the site, in its style (fan or full picture), so the
      * Bengali stays text. $artHref: the picture's file name inside the book, or null.
      */
-    public static function coverSvg(Issue $issue, Collection $pieces, ?string $artHref): string
+    public static function coverSvg(Issue $issue, Collection $pieces, ?string $artHref, ?string $logoHref = null): string
     {
-        $c = IssueCover::data($issue, $pieces->reject(fn ($p) => $p->id === $issue->editorial_post_id)->values());
+        $c = IssueCover::of($issue);   // D523: the same lines as every other cover of this issue
         $x = fn (string $t) => htmlspecialchars($t, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $cut = fn (string $t, int $n) => mb_strlen($t) > $n ? mb_substr($t, 0, $n - 1).'…' : $t;
         $W = 600;
@@ -343,6 +398,10 @@ final class IssueBook
         $lead = $c['lines'][0] ?? null;
         $rest = array_slice($c['lines'], 1);
         $out = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 '.$W.' '.$H.'" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">';
+        // D523: the logo (1468 × 360) at a height, with its ™ at the top right
+        // owner, 2026-12-27: no plate behind the logo, its own colours always; $white: a light ™ (the navy and the red fan cover)
+        $logo = fn (float $lx, float $ly, float $lh, bool $white = false) => $logoHref === null ? '' : '<image x="'.round($lx, 1).'" y="'.round($ly, 1).'" width="'.round($lh * 1468 / 360, 1).'" height="'.round($lh, 1).'" preserveAspectRatio="xMidYMid meet" xlink:href="'.$x($logoHref).'" href="'.$x($logoHref).'"/>'
+            .$t($lx + $lh * 1468 / 360 + 0.3 * $u, $ly + 2 * $u, 2.1 * $u, '™', $white ? '#FFFFFF' : '#13212C', 'a', 'start', 'bold');
         if ($c['style'] === 'fan') {
             $bg = ['special' => '#CB1B32', 'monthly' => '#13212C', 'festival' => '#EFC08D'][$c['kind']];
             $ink = $c['kind'] === 'festival' ? '#13212C' : '#FFFBF4';
@@ -366,7 +425,12 @@ final class IssueBook
                     $out .= $t($W / 2, $y + 5.2 * $u + ($n + 1) * 5.2 * $u, 3.4 * $u, ($l['serial'] ? 'ধারাবাহিক: ' : '').$cut($l['t'], 30).($l['w'] !== '' ? ' · '.$l['w'] : ''), $ink, 'a', 'middle');
                 }
             }
-            $out .= $t($W / 2, $H - 0.018 * $H - 0.6 * $u, 2.6 * $u, 'hatpakha.com', $ink, 'a', 'middle');
+            if ($logoHref === null) {
+                $out .= $t($W / 2, $H - 0.018 * $H - 0.6 * $u, 2.6 * $u, 'hatpakha.com', $ink, 'a', 'middle');
+            } else {   // the logo at the foot (no plate), the address opposite
+                $ly = $H - 0.015 * $H - 6 * $u;
+                $out .= $logo(6 * $u, $ly + 0.9 * $u, 4.2 * $u, $c['kind'] !== 'festival').$t($W - 6 * $u, $ly + 3.9 * $u, 2.6 * $u, 'hatpakha.com', $ink, 'a', 'end');
+            }
         } else {
             $flag = ['special' => ['#CB1B32', '#FFFBF4', '#EFC08D'], 'monthly' => ['#13212C', '#FFFBF4', '#EFC08D'], 'festival' => ['#F08D90', '#13212C', '#A3152A']][$c['kind']];
             $none = ['special' => '#CB1B32', 'monthly' => '#1D3A4F', 'festival' => '#EFC08D'][$c['kind']];
@@ -412,9 +476,11 @@ final class IssueBook
             }
             $bar = preg_replace('~^<svg[^>]*>|</svg>$~', '', IssueCover::barcodeSvg());
             $bx = $W - 5 * $u - 20 * $u;
-            $out .= '<g transform="translate('.round($bx, 1).' '.round($py + 3.6 * $u, 1).') scale('.round(20 * $u / 95, 4).' '.round(9 * $u / 40, 4).')" fill="#13212C">'.$bar.'</g>'
-                .$t($bx + 10 * $u, $py + 3.6 * $u + 9 * $u + 3 * $u, 2.3 * $u, 'ISSN '.IssueCover::ISSN, '#13212C', 'a', 'middle')
-                .$t($bx + 10 * $u, $py + 3.6 * $u + 9 * $u + 7 * $u, 2.4 * $u, 'hatpakha.com', '#CB1B32', 'a', 'middle', '600');
+            $by = $py + ($logoHref === null ? 3.6 : 9.6) * $u;   // the logo sits on the paper strip, above the barcode
+            $out .= $logo($bx, $py + 3.2 * $u, 20 * $u * 360 / 1468)
+                .'<g transform="translate('.round($bx, 1).' '.round($by, 1).') scale('.round(20 * $u / 95, 4).' '.round(9 * $u / 40, 4).')" fill="#13212C">'.$bar.'</g>'
+                .$t($bx + 10 * $u, $by + 9 * $u + 3 * $u, 2.3 * $u, 'ISSN '.IssueCover::ISSN, '#13212C', 'a', 'middle')
+                .$t($bx + 10 * $u, $by + 9 * $u + 6.6 * $u, 2.4 * $u, 'hatpakha.com', '#CB1B32', 'a', 'middle', '600');
         }
 
         return $out.'</svg>';
@@ -441,6 +507,7 @@ figure.hero img { width: 100%; max-height: 45vh; object-fit: cover; } figure.vig
 .serial-end { margin-top: 2em; padding: .8em 1em; border: 2px solid #13212C; overflow: hidden; page-break-inside: avoid; } .serial-end b { color: #CB1B32; }
 .serial-end .qr { float: left; width: 5em; height: 5em; margin: 0 .9em .2em 0; } .serial-end .qr svg { width: 100%; height: 100%; } .serial-end p { margin: 0; } .serial-end a { font-weight: bold; color: #13212C; }
 .ta-center { text-align: center; } .ta-right { text-align: right; }
+.house h3 { margin: 1.1em 0 .1em; } .house .door p { margin: 0; } .house .door { page-break-inside: avoid; }
 .writers h3 { margin: 1.2em 0 .2em; } .writers p { color: #4D5A63; font-size: .95em; }
 .writer { overflow: hidden; page-break-inside: avoid; } .writer-photo { float: left; width: 3.4em; height: 3.4em; margin: 1.2em .8em .3em 0; border-radius: 50%; object-fit: cover; }
 CSS;
