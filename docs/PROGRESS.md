@@ -858,7 +858,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D529 (2026-12-27): বাংলা শিখি downloads counted without programs; the old number is shown apart in /desk → পাঠক কী বলছেন.
 - [x] D530 (2026-12-27): the issue's EPUB without WebP pictures (Google Play Books); a third print file with cover and inside together.
 - [x] D533 (2026-12-28): PDFs and e-books say "Online ISSN".
-- [ ] Owner (D533): keep or remove the barcode on the printed cover; apply for a print ISSN.
+- [ ] Owner (D533): apply for a print ISSN (the barcode stays for now, owner's choice).
 - [x] D532 (2026-12-28): pins go to our boards by number when Buffer's list leaves one out; the message says which boards Buffer sees.
 - [ ] After release (D532): send one printable pin from /desk → মার্কেটিং and see it on the board.
 - [x] D531 (2026-12-28): the magazine's cover in Send2Print's size; a print file for every certificate; the public certificate prints on one sheet.
