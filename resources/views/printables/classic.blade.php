@@ -170,7 +170,7 @@
 
                 {{-- what gets printed (classic-quiz.js prints only this): the site's fonts, lines to write on, the key on its own page --}}
                 <div class="hidden print:block" data-worksheet>
-                    <div class="cl-ws">
+                    <div class="cl-ws hp-credit-pages">   {{-- D522: a worksheet runs over two or three sheets; the address is in the margin of each --}}
                         <div class="cl-ws-page">
                             <div class="cl-ws-head">
                                 <div><div class="cl-ws-kick">Worksheet · {{ $poem ? 'Poem' : 'Short story' }}</div><div class="cl-ws-title">{{ $p['title'] }}</div><div class="cl-ws-by">by {{ $p['author'] }} ({{ $p['year'] }})</div></div>

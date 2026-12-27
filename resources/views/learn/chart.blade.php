@@ -21,7 +21,8 @@
     <div class="no-print mx-auto max-w-[194mm] p-4"><div class="rounded-2xl border-2 border-sky-deep bg-sky-tint p-4">
         <button type="button" data-print hidden class="min-h-11 rounded-full bg-red px-5 font-bold text-white">ছাপুন / PDF হিসেবে রাখুন</button>
         <a href="{{ \App\Support\LearnCourse::url('worksheets') }}" class="ml-3 inline-flex min-h-11 items-center underline">← ওয়ার্কশিট</a></div></div>
-    <main class="mx-auto max-w-[194mm] p-2">
+    {{-- D522: the two charts that run over several sheets carry the address in the margin of each (.hp-credit-pages) --}}
+    <main class="mx-auto max-w-[194mm] p-2 {{ in_array($chart, ['alphabet-tracing', 'juktakkhor'], true) ? 'hp-credit-pages' : '' }}">
         <p class="text-center font-display text-sm font-bold text-red">হাতপাখা · বাংলা শিখি</p>
         @if ($chart === 'alphabet-tracing')
             <h1 class="text-center font-display text-3xl font-extrabold">বর্ণমালা: লিখে শিখি</h1>

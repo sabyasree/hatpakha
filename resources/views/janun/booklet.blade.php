@@ -25,7 +25,7 @@
             <a href="{{ $p->url() }}" class="ml-3 inline-flex min-h-11 items-center whitespace-nowrap underline">← পাতায় ফিরুন</a>
         </div>
     </div>
-    <main class="sheet">
+    <main class="sheet hp-credit-pages">   {{-- D522: the address in the margin of every sheet --}}
         <p class="text-center font-display text-sm font-bold text-red">হাতপাখা · জেনে রাখুন</p>
         <h1 class="mt-1 text-center font-display text-3xl font-extrabold leading-tight">{{ $p->title }}</h1>
         @if (! empty($b['intro']))<p class="mt-3 text-base leading-relaxed">{{ $b['intro'] }}</p>@endif
