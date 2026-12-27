@@ -27,7 +27,8 @@ class IssueBookTest extends TestCase
     {
         $issue = $this->issue();
         $this->get('/sonkha/2026-11/')->assertSee('পত্রিকা খুলুন');   // 2026-11-12: the magazine
-        $this->get('/sonkha/2026-11/boi/')->assertOk()->assertSee('নবান্ন')->assertSee('সূচি')->assertSee('noindex', false)->assertDontSee('alert(1)', false);
+        $this->get('/sonkha/2026-11/boi/')->assertOk()->assertSee('নবান্ন')->assertSee('সূচি')->assertSee('noindex', false)->assertDontSee('alert(1)', false)
+            ->assertSee('প্রকাশক: Hatpakha Publications');   // D524
     }
 
     public function test_epub_is_valid_and_carries_the_bengali_font(): void

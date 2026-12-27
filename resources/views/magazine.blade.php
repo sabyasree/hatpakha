@@ -209,7 +209,7 @@
             <p><b>{{ $issue->title }}</b></p>
             <p>{{ $w['in'] }} {{ Bn::num((string) $pieces->count()) }}টি লেখা · {{ Bn::num((string) count($writers)) }} জন লেখক</p>
             @if ($issue->published_at)<p>প্রকাশ: {{ Bn::date($issue->published_at) }}</p>@endif
-            <p style="margin-top:2em;font-size:.85em;color:#4D5A63">ISSN 2321-3035 · hatpakha.com<br>প্রতিটি লেখার স্বত্ব তার লেখকের। লেখা পাঠানো ও প্রকাশ বিনামূল্যে।</p>
+            <p style="margin-top:2em;font-size:.85em;color:#4D5A63">প্রকাশক: {{ \App\Support\IssueBook::PUBLISHER }}<br>ISSN 2321-3035 · hatpakha.com<br>প্রতিটি লেখার স্বত্ব তার লেখকের। লেখা পাঠানো ও প্রকাশ বিনামূল্যে।</p>
         </section>
         <section data-kind="contents" data-section="সূচি" data-anchor="contents">
             <p class="mag-kicker">{{ $w['in'] }}</p>
