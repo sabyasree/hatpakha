@@ -124,9 +124,19 @@ class LearnBengaliTest extends TestCase
 
     public function test_a_download_is_counted_without_anything_about_the_person(): void
     {
-        $this->get('/janun/learn-bengali/pdf/first-letters-1-a4/', ['Referer' => url('/janun/learn-bengali/worksheets/')])->assertRedirect();
-        $this->get('/janun/learn-bengali/pdf/first-letters-1-a4/', ['Referer' => url('/janun/learn-bengali/worksheets/')]);
+        $person = ['Referer' => url('/janun/learn-bengali/worksheets/'), 'User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile', 'Sec-Fetch-Site' => 'same-origin'];
+        $get = fn (string $file, array $h) => $this->withServerVariables(['REMOTE_ADDR' => $h['ip'] ?? '203.0.113.1'])->get('/janun/learn-bengali/pdf/'.$file.'/', array_diff_key($h, ['ip' => 1]))->assertRedirect();
+        $get('first-letters-1-a4', $person);
+        $get('first-letters-1-a4', $person);   // the same file again at once: one download
+        $get('first-letters-1-a4', ['ip' => '203.0.113.2'] + $person);
+        // D529: programs get the file and are not counted
+        $get('first-letters-1-a4', ['ip' => '203.0.113.3', 'User-Agent' => 'Mozilla/5.0 (compatible; bingbot/2.0)'] + $person);
+        $get('first-letters-1-a4', ['ip' => '203.0.113.4'] + array_diff_key($person, ['Sec-Fetch-Site' => 1]));
         $this->assertSame(2, (int) DB::table('learn_downloads')->where('file', 'first-letters-1-a4')->value('count'));
+        foreach (array_slice(array_keys((new \ReflectionMethod(LearnController::class, 'pdfs'))->invoke(null)), 0, 20) as $file) {
+            $get($file, ['ip' => '203.0.113.5'] + $person);   // one visitor walking through every file
+        }
+        $this->assertSame(14, (int) DB::table('learn_downloads')->sum('count'), '2 people, and 12 of the walker\'s 20');
         $this->assertSame(['id', 'day', 'file', 'count'], array_keys((array) DB::table('learn_downloads')->first()));
         @mkdir(public_path('pdf/learn'), 0755, true);
         file_put_contents(public_path('pdf/learn/kar-1-1-letter.pdf'), '%PDF-1.4 test');

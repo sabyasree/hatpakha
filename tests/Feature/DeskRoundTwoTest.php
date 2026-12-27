@@ -226,7 +226,10 @@ class DeskRoundTwoTest extends TestCase
         $more = \App\Support\ReaderSignals::more('2026-12-01', Carbon::parse('2026-12-01'));
         $this->assertSame(9, $more['via']['w'] ?? null);
         $this->assertSame('শেয়ারের লেখা', $more['shared'][0]['title']);
-        $this->assertSame(4, $more['sheets'][0]['n']);
+        $this->assertSame([[], 0, 4], [$more['sheets'], $more['sheetsTotal'], $more['sheetsOld']], 'The old count was mostly programs (D529)');
+        DB::table('learn_downloads')->insert(['day' => '2026-12-29', 'file' => 'kar-1-a4', 'count' => 3]);
+        $more = \App\Support\ReaderSignals::more('2026-12-01', Carbon::parse('2026-12-01'));
+        $this->assertSame([3, 3, 4], [$more['sheets'][0]['n'], $more['sheetsTotal'], $more['sheetsOld']]);
         Livewire::test(\App\Filament\Pages\ReaderSignalsPage::class)->assertOk()->assertSeeHtml('data-signals-more')->assertSee('শেয়ার করা লিংক ধরে কত জন এলেন');
     }
 }

@@ -44,6 +44,9 @@ final class ReaderSignals
      * D470 (owner, 2026-12-23: "add the helpful question to all these pages"): the printable and children's pages, which
      * no address pattern names. Their hub pages (lists of links) are not asked, like /tools/ and /janun/.
      */
+    /** D529: the first full day বাংলা শিখি downloads are counted without programs. */
+    public const PEOPLE_FROM = '2026-12-29';
+
     private const ASK_CONTROLLERS = ['PrintablesController', 'TracingSheetsController', 'KidsLearningController', 'KidsPlayController', 'ActivityPacksController',
         'ChartMakersController', 'ColoringPagesController', 'DotsAndDaysController', 'PuzzlePagesController'];
 
@@ -288,7 +291,8 @@ final class ReaderSignals
         $shared = DB::table('share_visits')->join('posts', 'posts.id', '=', 'share_visits.post_id')->where('share_visits.day', '>=', $from)
             ->selectRaw('posts.title as title, SUM(share_visits.visits) as n')->groupBy('posts.id', 'posts.title')->orderByDesc('n')->limit(5)->get()
             ->map(fn ($r) => ['title' => (string) $r->title, 'n' => (int) $r->n])->all();
-        $sheets = DB::table('learn_downloads')->where('day', '>=', $from)->selectRaw('file, SUM(`count`) as n')->groupBy('file')->orderByDesc('n')->limit(8)->get()
+        $people = max($from, self::PEOPLE_FROM);   // D529: before this day the count was mostly programs
+        $sheets = DB::table('learn_downloads')->where('day', '>=', $people)->selectRaw('file, SUM(`count`) as n')->groupBy('file')->orderByDesc('n')->limit(8)->get()
             ->map(fn ($r) => ['file' => (string) $r->file, 'n' => (int) $r->n])->all();
         $feel = DB::table('guest_feelings')->where('created_at', '>=', $since)->selectRaw('feeling, COUNT(*) as n')->groupBy('feeling')->pluck('n', 'feeling')->map(fn ($n) => (int) $n)->all();
         $accounts = DB::table('serial_follows')->selectRaw('serial_id, COUNT(*) as n')->groupBy('serial_id')->pluck('n', 'serial_id');
@@ -301,7 +305,8 @@ final class ReaderSignals
 
         return [
             'via' => $via, 'viaTotal' => array_sum($via), 'shared' => $shared,
-            'sheets' => $sheets, 'sheetsTotal' => (int) DB::table('learn_downloads')->where('day', '>=', $from)->sum('count'),
+            'sheets' => $sheets, 'sheetsTotal' => (int) DB::table('learn_downloads')->where('day', '>=', $people)->sum('count'),
+            'sheetsOld' => (int) DB::table('learn_downloads')->where('day', '>=', $from)->where('day', '<', self::PEOPLE_FROM)->sum('count'),
             'feel' => $feel, 'feelTotal' => array_sum($feel),
             'follow' => $follow,
         ];

@@ -12,6 +12,7 @@ use App\Support\JanunPlan;
 use App\Support\LearnCourse;
 use App\Support\Url;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * বাংলা শিখি (D317, D321). Two kinds of page:
@@ -377,6 +378,26 @@ class LearnController extends Controller
     }
 
     /**
+     * D529: count people, not programs. A program that walks every link of the site took each of the 186 files again and
+     * again (6,582 "downloads" in 30 days, the most wanted file 69), while Google sent about two people to a PDF. Not
+     * counted: a program's name, a visitor without the Sec-Fetch-Site header every browser of today sends, the same file
+     * twice in half an hour, and more than 12 files in an hour. The file is handed over all the same. The key is a one-way
+     * hash kept in the cache for an hour (as in ViewController): no address is stored.
+     */
+    private static function byAPerson(string $file): bool
+    {
+        $ua = (string) request()->userAgent();
+        if ($ua === '' || preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|curl|wget|python|java\/|go-http/i', $ua)
+            || ! request()->headers->has('Sec-Fetch-Site')) {
+            return false;
+        }
+        $who = hash('sha256', request()->ip().'|'.$ua);
+
+        return RateLimiter::attempt('learn-pdf:'.$who.'|'.$file, 1, fn () => true, 1800)
+            && RateLimiter::attempt('learn-pdf:'.$who, 12, fn () => true, 3600);
+    }
+
+    /**
      * A download: counted as a daily total (nothing about the person), then the PDF, or the print page if there is none.
      * D521 (owner): opened from outside the site (a search result, a link somewhere else, the address typed), the address
      * goes to the page the sheet belongs to, where the e-mail box opens and then hands the PDF over. The same for a
@@ -390,6 +411,9 @@ class LearnController extends Controller
             return redirect(Url::to(self::home($file)).'#pdf='.$file);
         }
         rescue(function () use ($file) {
+            if (! self::byAPerson($file)) {
+                return;
+            }
             DB::table('learn_downloads')->insertOrIgnore(['day' => now()->toDateString(), 'file' => $file, 'count' => 0]);
             DB::table('learn_downloads')->where(['day' => now()->toDateString(), 'file' => $file])->increment('count');
         }, null, false);

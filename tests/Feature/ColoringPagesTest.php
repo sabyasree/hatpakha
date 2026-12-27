@@ -589,7 +589,8 @@ class ColoringPagesTest extends TestCase
         $this->assertStringContainsString('This Elephant coloring page shows a friendly elephant standing in grass', $html);
         $this->assertStringContainsString('very thick outlines', $html);
         $this->assertStringContainsString('Original line art by Hatpakha. Free to print for home and classroom use.', $html);
-        $this->assertStringNotContainsString('AI', $html);
+        // without the page's random codes (nonce, form token, encoded data), which can hold any two letters by chance
+        $this->assertStringNotContainsString('AI', preg_replace('/[A-Za-z0-9+\/=_-]{20,}/', '', $html));
         $this->assertSame(3, substr_count($html, 'class="cl-tile"'), 'The other three animals');
 
         // not approved, another category's address, unknown: no page

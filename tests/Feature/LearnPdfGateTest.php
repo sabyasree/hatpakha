@@ -162,7 +162,7 @@ class LearnPdfGateTest extends TestCase
         $this->assertStringContainsString('if (win.hpBot || win.hpStaff || gateAnswered(win)) win.location.assign(link.href);', $js);
 
         // from a page of the site (its link), or from the box (?ok=1): the PDF, or the print page when the file is not there; counted
-        $inside = ['Referer' => url('/janun/learn-bengali/worksheets/')];
+        $inside = ['Referer' => url('/janun/learn-bengali/worksheets/'), 'Sec-Fetch-Site' => 'same-origin', 'User-Agent' => 'Mozilla/5.0 (iPhone) Safari/604.1'];
         @mkdir(public_path('pdf/learn'), 0755, true);
         $file = public_path('pdf/learn/chart-kar-a4.pdf');
         file_put_contents($file, '%PDF-1.4 test');
@@ -174,7 +174,7 @@ class LearnPdfGateTest extends TestCase
             @unlink($file);
         }
         $this->assertStringEndsWith('/janun/learn-bengali/charts/kar/print/?size=a4', (string) $this->get('/janun/learn-bengali/pdf/chart-kar-a4/', $inside)->assertRedirect()->headers->get('Location'));
-        $this->assertSame(3, (int) DB::table('learn_downloads')->where('file', 'chart-kar-a4')->value('count'));
+        $this->assertSame(1, (int) DB::table('learn_downloads')->where('file', 'chart-kar-a4')->value('count'), 'One person, one file, one download (D529)');
 
         // the box's form is the list's own endpoint: the address is filed under the worksheets page, in Bengali, unconfirmed
         $this->postJson('/printables/list/', ['email' => 'Ma@Example.com', 'kind' => 'gate', 'lang' => 'bn', 'role' => 'teacher', 'path' => '/janun/learn-bengali/worksheets/'])

@@ -229,7 +229,8 @@
             <section class="hp-s-card" data-more="sheets">
                 <h3>{{ __('বাংলা শিখির পাতা নামানো হয়েছে') }}</h3>
                 <div class="hp-s-big">{{ $n($more['sheetsTotal']) }}</div>
-                <p class="hp-s-muted">{{ __('পাঠের ছাপার পাতা (PDF) কতবার নামানো হয়েছে। কে নামালেন তা রাখা হয় না।') }}</p>
+                <p class="hp-s-muted">{{ __('পাঠের ছাপার পাতা (PDF) কতবার নামানো হয়েছে। কে নামালেন তা রাখা হয় না।') }} {{ __('২৯ ডিসেম্বর ২০২৬ থেকে রোবট বাদ দিয়ে গোনা।') }}</p>
+                @if ($more['sheetsOld'])<p class="hp-s-muted">{{ __('তার আগের :n বারের বেশির ভাগই রোবট, পাঠক নয়; তাই যোগ করা হয়নি।', ['n' => $n($more['sheetsOld'])]) }}</p>@endif
                 @if ($more['sheets'])
                     <table class="hp-s-table"><tbody>
                         @foreach ($more['sheets'] as $row)<tr><td lang="en">{{ $row['file'] }}</td><td>{{ $n($row['n']) }}</td></tr>@endforeach
