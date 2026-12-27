@@ -857,6 +857,8 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [ ] D528 next (owner): after the release press "এখনই পরীক্ষা করুন" and act on what it says; the reason the two boards are empty is not known until then.
 - [x] D529 (2026-12-27): বাংলা শিখি downloads counted without programs; the old number is shown apart in /desk → পাঠক কী বলছেন.
 - [x] D530 (2026-12-27): the issue's EPUB without WebP pictures (Google Play Books); a third print file with cover and inside together.
+- [x] D532 (2026-12-28): pins go to our boards by number when Buffer's list leaves one out; the message says which boards Buffer sees.
+- [ ] After release (D532): send one printable pin from /desk → মার্কেটিং and see it on the board.
 - [x] D531 (2026-12-28): the magazine's cover in Send2Print's size; a print file for every certificate; the public certificate prints on one sheet.
 - [ ] Owner (D531): register at Send2Print, order one sample magazine and one certificate, ask them the open questions, before any API work.
 - [ ] D526 next: pages at position 7 to 10 with many views (/janun/learn-bengali/words/months/, decimal-to-acre, /bangla-application-letter/); US pages need links from outside (Pinterest, teachers' sites) more than new pages. Compare a new Search Console export after two to three weeks.

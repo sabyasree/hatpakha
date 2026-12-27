@@ -67,6 +67,8 @@ return [
         'pinterest_channel' => env('BUFFER_PINTEREST_CHANNEL_ID'),
         'pinterest_board' => env('PINTEREST_PRINTABLES_BOARD', 'free-printable'),
         'pinterest_pieces_board' => env('PINTEREST_PIECES_BOARD', 'bengali-poems-stories'),   // D394: the owner's board for pieces
+        // D532: the boards' own numbers (public, in each board's page), for when Buffer's list of boards leaves one out
+        'pinterest_board_ids' => ['free-printable' => '297378450334913424', 'bengali-poems-stories' => '297378450334913457'],
     ],
 
     'linkedin' => [
