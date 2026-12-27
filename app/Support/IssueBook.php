@@ -15,6 +15,9 @@ use Illuminate\Support\Str;
  */
 final class IssueBook
 {
+    /** D524 (owner: "in the ebook of shonkha add প্রকাশক - Hatpakha Publications"): the e-book's publisher, in its data, on its title page, in the store listing and in the book view. */
+    public const PUBLISHER = 'Hatpakha Publications';
+
     /** D278: a serial brings at most this many episodes into one issue; the box after them says where the rest is. */
     public const MAX_EPISODES = 3;
 
@@ -291,6 +294,7 @@ final class IssueBook
         $spine[] = '<itemref idref="cover"/>';
         $zip->addFromString('OEBPS/title.xhtml', $page($title, '<div class="titlepage"><p class="mast">হাতপাখা</p><h1>'.e($issue->title).'</h1>'
             .'<p>বাংলা সাহিত্যের ওয়েব পত্রিকা · ISSN 2321-3035</p><p>'.e(Bn::year((int) substr($issue->slug, 0, 4))).'</p>'
+            .'<p>প্রকাশক: '.e(self::PUBLISHER).'</p>'
             .($issue->editor_note ? '<div class="note">'.collect(preg_split('/\n{2,}/', trim($issue->editor_note)))->map(fn ($p) => '<p>'.e(trim($p)).'</p>')->implode('').'</div>' : '')
             .'<p class="small">প্রতিটি লেখার স্বত্ব তার লেখকের। hatpakha.com</p></div>'));
         $manifest[] = '<item id="title" href="title.xhtml" media-type="application/xhtml+xml"/>';
@@ -371,7 +375,7 @@ final class IssueBook
         $creators = collect(self::contributors($pieces))->map(fn ($n, $i) => '<dc:contributor>'.e($n).'</dc:contributor>')->implode('');
         $zip->addFromString('OEBPS/content.opf', '<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="bn">'
             .'<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">'.$id.'</dc:identifier><dc:title>'.e($title).'</dc:title>'
-            .'<dc:language>bn</dc:language><dc:creator>হাতপাখা সম্পাদকমণ্ডলী</dc:creator>'.$creators.'<dc:publisher>হাতপাখা (hatpakha.com)</dc:publisher>'
+            .'<dc:language>bn</dc:language><dc:creator>হাতপাখা সম্পাদকমণ্ডলী</dc:creator>'.$creators.'<dc:publisher>'.e(self::PUBLISHER).'</dc:publisher>'
             .'<dc:rights>প্রতিটি লেখার স্বত্ব তার লেখকের।</dc:rights><meta property="dcterms:modified">'.now()->utc()->format('Y-m-d\TH:i:s\Z').'</meta></metadata>'
             .'<manifest>'.implode('', $manifest).'</manifest><spine>'.implode('', $spine).'</spine></package>');
         $zip->close();
