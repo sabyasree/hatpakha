@@ -40,7 +40,7 @@
             <div style="width:4.6in;margin:0 auto">@include('partials.issue-cover', ['c' => \App\Support\IssueCover::of($issue)])</div>
         </section>
         <section class="page">
-            <p class="small">হাতপাখা · {{ $issue->title }}<br>প্রকাশক: {{ \App\Support\IssueBook::PUBLISHER }} · hatpakha.com · ISSN 2321-3035<br>
+            <p class="small">হাতপাখা · {{ $issue->title }}<br>প্রকাশক: {{ \App\Support\IssueBook::PUBLISHER }} · hatpakha.com · Online ISSN 2321-3035<br>
                 সম্পাদনা: হাতপাখা সম্পাদকমণ্ডলী<br>প্রতিটি লেখার স্বত্ব তার লেখকের। লেখকের অনুমতি ছাড়া কোনো অংশ পুনর্মুদ্রণ করা যাবে না।</p>
             <h2 style="margin-top:1.5em">সূচি</h2>
             <ol class="toc">@foreach ($pieces->unique(fn ($p) => $p->serial_id ? 's'.$p->serial_id : $p->id) as $p)<li>{{ $p->serial_id && $p->serial ? 'ধারাবাহিক: '.$p->serial->title.' (পর্ব '.\App\Support\Bn::num((string) $pieces->where('serial_id', $p->serial_id)->min('episode_no')).($pieces->where('serial_id', $p->serial_id)->count() > 1 ? '–'.\App\Support\Bn::num((string) $pieces->where('serial_id', $p->serial_id)->max('episode_no')) : '').')' : $p->title }} <span class="small">— {{ $p->authors->map->publicName()->implode(', ') }}</span></li>@endforeach</ol>

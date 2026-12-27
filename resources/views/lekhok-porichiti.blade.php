@@ -51,7 +51,7 @@
         <a href="{{ $author->url() }}" style="margin-left:12px">← লেখক-পাতায় ফিরুন</a>
     </div>
     <main class="sheet">
-        <div class="mast"><b>হাতপাখা</b><span>বাংলা সাহিত্যের ওয়েব পত্রিকা, ২০১২ থেকে<br>ISSN 2321-3035 · hatpakha.com</span></div>
+        <div class="mast"><b>হাতপাখা</b><span>বাংলা সাহিত্যের ওয়েব পত্রিকা, ২০১২ থেকে<br>Online ISSN 2321-3035 · hatpakha.com</span></div>
         <div class="who">
             @if ($author->avatar_path)
                 <img src="{{ $author->avatar_path }}" alt="{{ $author->publicName() }}">
@@ -86,7 +86,7 @@
                 @endforeach
             </tbody>
         </table>
-        <p class="muted" style="margin-top:4px">সব লেখা হাতপাখা ওয়েব পত্রিকায় (ISSN 2321-3035) প্রকাশিত; প্রতিটি লেখার স্বত্ব লেখকের।</p>
+        <p class="muted" style="margin-top:4px">সব লেখা হাতপাখা ওয়েব পত্রিকায় (Online ISSN 2321-3035) প্রকাশিত; প্রতিটি লেখার স্বত্ব লেখকের।</p>
 
         @if ($certificates->isNotEmpty())
             <h2>শংসাপত্র</h2>

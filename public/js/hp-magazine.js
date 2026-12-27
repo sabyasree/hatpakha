@@ -46,7 +46,7 @@
         if (sec.dataset.head !== 'none') {   // owner: every page carries the name and the ISSN; the number comes later (a space holds its line while measuring)
             const f = document.createElement('div');
             f.className = 'mag-foot';
-            f.innerHTML = '<span class="mag-brand">হাতপাখা</span><span class="mag-pn">\u00a0</span><span class="mag-issn">ISSN 2321-3035</span>';
+            f.innerHTML = '<span class="mag-brand">হাতপাখা</span><span class="mag-pn">\u00a0</span><span class="mag-issn">Online ISSN 2321-3035</span>';
             p.appendChild(f);
         }
         return p;
@@ -154,7 +154,7 @@
         stage.remove();
         // The back cover is the last left-hand page: pad with a blank page when needed.
         const back = out.findIndex((p) => p.classList.contains('mag-back'));
-        if (back > -1 && back % 2 === 0) out.splice(back, 0, (() => { const b = document.createElement('div'); b.className = 'mag-page mag-blank'; b.innerHTML = '<div class="mag-body"><div class="mag-mark"><span class="mag-brand">হাতপাখা</span><span>ISSN 2321-3035</span></div></div>'; return b; })());
+        if (back > -1 && back % 2 === 0) out.splice(back, 0, (() => { const b = document.createElement('div'); b.className = 'mag-page mag-blank'; b.innerHTML = '<div class="mag-body"><div class="mag-mark"><span class="mag-brand">হাতপাখা</span><span>Online ISSN 2321-3035</span></div></div>'; return b; })());
         // Page numbers (the cover is not counted) and the contents' numbers.
         out.forEach((p, i) => { const f = p.querySelector('.mag-pn'); if (f) f.textContent = bn.format(i); });
         const at = {};

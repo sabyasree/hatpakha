@@ -200,7 +200,7 @@
                     <p><b>আপনার লেখাও পাঠান</b><br>লেখা ছাপতে লেখকের কোনো খরচ নেই<br>hatpakha.com/submit</p>
                     @if ($q = $qr('/submit'))<p><img class="qr" src="{{ $q }}" alt=""></p>@endif
                     <p style="font-size:.8em">{{ $issue->title }} · {{ $c['monthYear'] }} · hatpakha.com</p>
-                    <div class="bar">{!! \App\Support\IssueCover::barcodeSvg() !!}ISSN {{ \App\Support\IssueCover::ISSN }}@if (filled($pr['price'] ?? null)) · মূল্য ₹{{ Bn::num((string) $pr['price']) }}@endif</div>
+                    <div class="bar">{!! \App\Support\IssueCover::barcodeSvg() !!}Online ISSN {{ \App\Support\IssueCover::ISSN }}@if (filled($pr['price'] ?? null)) · মূল্য ₹{{ Bn::num((string) $pr['price']) }}@endif</div>
                 </div>
             </div>
             <div class="fr" data-bleed>@include('partials.issue-cover', ['c' => array_merge($c, ['sub' => $c['monthYear']]), 'fill' => true, 'print' => true, 'price' => $pr['price'] ?? null])</div>
@@ -222,7 +222,7 @@
     <div data-unit="page" data-head="none">
         <div class="imp">
             <p><b>হাতপাখা</b> · {{ $tagline }}<br>{{ $issue->title }} · {{ $c['ear'] }} · {{ $c['monthYear'] }}</p>
-            <p>@if ($date)প্রকাশ: {{ $date }}<br>@endif ISSN 2321-3035</p>
+            <p>@if ($date)প্রকাশ: {{ $date }}<br>@endif Online ISSN 2321-3035</p>
             <p>@if (filled($pr['editor'] ?? null))সম্পাদক: {{ $pr['editor'] }}@else সম্পাদনা: হাতপাখা সম্পাদকমণ্ডলী @endif
                 @if (filled($pr['publisher'] ?? null))<br>প্রকাশক ও স্বত্বাধিকারী: {{ $pr['publisher'] }}@else<br>প্রকাশক: {{ \App\Support\IssueBook::PUBLISHER }}@endif
                 @if (filled($pr['printer'] ?? null))<br>মুদ্রক: {{ $pr['printer'] }}@endif

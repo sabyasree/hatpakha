@@ -331,7 +331,7 @@ final class IssueBook
         $manifest[] = '<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml" properties="svg"/>';
         $spine[] = '<itemref idref="cover"/>';
         $zip->addFromString('OEBPS/title.xhtml', $page($title, '<div class="titlepage"><p class="mast">হাতপাখা</p><h1>'.e($issue->title).'</h1>'
-            .'<p>বাংলা সাহিত্যের ওয়েব পত্রিকা · ISSN 2321-3035</p><p>'.e(Bn::year((int) substr($issue->slug, 0, 4))).'</p>'
+            .'<p>বাংলা সাহিত্যের ওয়েব পত্রিকা · Online ISSN 2321-3035</p><p>'.e(Bn::year((int) substr($issue->slug, 0, 4))).'</p>'
             .'<p>প্রকাশক: '.e(self::PUBLISHER).'</p>'
             .($issue->editor_note ? '<div class="note">'.collect(preg_split('/\n{2,}/', trim($issue->editor_note)))->map(fn ($p) => '<p>'.e(trim($p)).'</p>')->implode('').'</div>' : '')
             .'<p class="small">প্রতিটি লেখার স্বত্ব তার লেখকের। hatpakha.com</p></div>'));
@@ -408,7 +408,7 @@ final class IssueBook
         $spine[] = '<itemref idref="house"/>';
         $navItems .= '<li><a href="house.xhtml">'.e($ha['title']).'</a></li>';
         $zip->addFromString('OEBPS/back.xhtml', $page('হাতপাখা', '<div class="titlepage"><p class="mast">হাতপাখা</p><p>কবিতা, গল্প, প্রবন্ধ আর ভ্রমণকথার অনলাইন পত্রিকা, ২০১২ থেকে</p>'
-            .'<p><b>আপনার লেখাও পাঠান</b> · প্রকাশ সবসময় বিনামূল্যে<br/>hatpakha.com/submit</p><p class="small">ISSN 2321-3035 · hatpakha.com</p></div>'));
+            .'<p><b>আপনার লেখাও পাঠান</b> · প্রকাশ সবসময় বিনামূল্যে<br/>hatpakha.com/submit</p><p class="small">Online ISSN 2321-3035 · hatpakha.com</p></div>'));
         $manifest[] = '<item id="back" href="back.xhtml" media-type="application/xhtml+xml"/>';
         $spine[] = '<itemref idref="back"/>';
         $zip->addFromString('OEBPS/nav.xhtml', $page('সূচি', '<nav epub:type="toc" id="toc"><h2>সূচি</h2><ol>'.$navItems.'</ol></nav>'));
@@ -439,7 +439,7 @@ final class IssueBook
         $font = fn (string $f) => ['g' => "'Galada', cursive", 's' => "'Noto Serif Bengali', serif", 'a' => "'Anek Bangla', sans-serif"][$f];
         $t = fn (float $px, float $py, float $size, string $text, string $fill, string $f = 'a', string $anchor = 'start', string $weight = 'normal')
             => '<text x="'.round($px, 1).'" y="'.round($py, 1).'" font-size="'.round($size, 1).'" font-family="'.$font($f).'" fill="'.$fill.'" text-anchor="'.$anchor.'" font-weight="'.$weight.'">'.$x($text).'</text>';
-        $issn = 'ISSN '.IssueCover::bn(IssueCover::ISSN);
+        $issn = 'Online ISSN '.IssueCover::bn(IssueCover::ISSN);
         $lead = $c['lines'][0] ?? null;
         $rest = array_slice($c['lines'], 1);
         $out = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 '.$W.' '.$H.'" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">';
@@ -524,7 +524,7 @@ final class IssueBook
             $by = $py + ($logoHref === null ? 3.6 : 9.6) * $u;   // the logo sits on the paper strip, above the barcode
             $out .= $logo($bx, $py + 3.2 * $u, 20 * $u * 360 / 1468)
                 .'<g transform="translate('.round($bx, 1).' '.round($by, 1).') scale('.round(20 * $u / 95, 4).' '.round(9 * $u / 40, 4).')" fill="#13212C">'.$bar.'</g>'
-                .$t($bx + 10 * $u, $by + 9 * $u + 3 * $u, 2.3 * $u, 'ISSN '.IssueCover::ISSN, '#13212C', 'a', 'middle')
+                .$t($bx + 10 * $u, $by + 9 * $u + 3 * $u, 2.3 * $u, 'Online ISSN '.IssueCover::ISSN, '#13212C', 'a', 'middle')
                 .$t($bx + 10 * $u, $by + 9 * $u + 6.6 * $u, 2.4 * $u, 'hatpakha.com', '#CB1B32', 'a', 'middle', '600');
         }
 

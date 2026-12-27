@@ -40,7 +40,7 @@
 
     <div style="position:absolute;top:56px;left:150px;right:150px;bottom:56px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:22px">
         <img src="{{ $logo }}" alt="হাতপাখা" width="367" height="90" style="height:86px;width:auto">
-        <div style="margin-top:6px;font-size:21px;letter-spacing:.06em;opacity:.75">বাংলা সাহিত্যের ওয়েব পত্রিকা · ২০১২ থেকে · ISSN 2321-3035</div>
+        <div style="margin-top:6px;font-size:21px;letter-spacing:.06em;opacity:.75">বাংলা সাহিত্যের ওয়েব পত্রিকা · ২০১২ থেকে · Online ISSN 2321-3035</div>
 
         <div style="margin-top:28px;font-family:'Galada',cursive;font-size:84px;line-height:1.1;color:{{ $t['head'] }}">{{ $heading }}</div>
         @if ($theme === 'issue')
