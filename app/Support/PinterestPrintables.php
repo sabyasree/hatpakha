@@ -200,6 +200,17 @@ final class PinterestPrintables
         return self::publish($key)[0] ? $key : null;
     }
 
+    /** D528: the description and the link in the 500 characters Buffer allows a pin; a long description ends at a word. */
+    public static function text(string $desc, string $link): string
+    {
+        $room = 500 - mb_strlen($link) - 2;
+        if (mb_strlen($desc) > $room) {
+            $desc = preg_replace('/\s+\S*$/u', '', mb_substr($desc, 0, $room - 1)).'…';
+        }
+
+        return $desc."\n\n".$link;
+    }
+
     /** @return array{0: bool, 1: string} [pinned, Buffer's post id or the reason] */
     public static function publish(string $key, ?int $by = null): array
     {
@@ -222,7 +233,7 @@ final class PinterestPrintables
         }
         [$title, $desc] = $page;
         $link = Url::to('/'.$key).'?'.http_build_query(['utm_source' => 'pinterest', 'utm_medium' => 'social', 'utm_campaign' => 'printables', 'utm_content' => $key]);
-        [$ok, $result] = BufferPosts::createPin($channel['id'], $board, mb_substr($title, 0, 100), mb_substr($desc, 0, 450)."\n\n".$link, $link, (string) self::picture($key));
+        [$ok, $result] = BufferPosts::createPin($channel['id'], $board, mb_substr($title, 0, 100), self::text($desc, $link), $link, (string) self::picture($key));
         if (! $ok) {
             AuditLog::record('marketing.pinterest_failed', null, ['page' => $key, 'error' => $result]);
 

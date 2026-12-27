@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Models\SocialPost;
 use App\Support\BufferPosts;
+use App\Support\PinterestCheck;
 use App\Support\PinterestPrintables;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -169,6 +170,67 @@ class PinterestTest extends TestCase
         $bare = SocialPost::create(['kind' => 'piece', 'subject_type' => $post->getMorphClass(), 'subject_id' => $post->id, 'title' => 'নদীর গান', 'texts' => ['facebook' => 'x']]);
         $this->assertSame([false, 'পিনের জন্য ছবি নেই'], BufferPosts::publish($bare, 'pinterest'));
         $this->assertSame('পিনের জন্য ছবি নেই', $bare->fresh()->pin_error);
+    }
+
+    /** D528: Buffer taking a pin is not Pinterest showing it. */
+    public function test_the_check_says_why_pins_did_not_arrive_and_a_failed_printable_comes_round_again(): void
+    {
+        $this->keys();
+        config(['services.buffer.pinterest_pieces_board' => 'bengali-poems-stories']);
+        $state = ['organizationId' => 'org1', 'isDisconnected' => true, 'isLocked' => false, 'isQueuePaused' => false];
+        $pins = [
+            ['status' => 'error', 'dueAt' => '2026-12-05T16:42:00.000Z', 'text' => "Words\n\nhttps://hatpakha.com/gpa-calculator/?utm_source=pinterest&utm_medium=social&utm_campaign=printables&utm_content=gpa-calculator", 'externalLink' => null, 'error' => ['message' => 'Board not found']],
+            ['status' => 'sent', 'dueAt' => '2026-12-04T16:42:00.000Z', 'text' => "একটি কবিতা\nআরও", 'externalLink' => 'https://www.pinterest.com/pin/1/', 'error' => null],
+        ];
+        Http::fake(function ($r) use (&$state, &$pins) {
+            $q = (string) ($r['query'] ?? '');
+
+            return match (true) {
+                str_contains($q, 'organizations') => Http::response(['data' => ['account' => ['organizations' => [['id' => 'org1']]]]]),
+                str_contains($q, 'channels(') => Http::response(['data' => ['channels' => [['id' => 'ch-pin', 'service' => 'pinterest', 'displayName' => 'hatpakha']]]]),
+                str_contains($q, 'isDisconnected') => Http::response(['data' => ['channel' => $state]]),
+                str_contains($q, 'boards') => Http::response(['data' => ['channel' => ['metadata' => ['boards' => [
+                    ['serviceId' => 'b1', 'name' => 'Free Printable', 'url' => 'https://www.pinterest.com/hatpakha/free-printable/'],
+                    ['serviceId' => 'b2', 'name' => 'Poems', 'url' => 'https://www.pinterest.com/hatpakha/bengali-poems-stories/']]]]]]),
+                str_contains($q, 'posts(') => Http::response(['data' => ['posts' => ['edges' => array_map(fn ($p) => ['node' => $p], $pins)]]]),
+                default => Http::response([], 500),
+            };
+        });
+        Setting::put(PinterestPrintables::LOG, (string) json_encode(['gpa-calculator' => '2026-12-05']));
+
+        $r = PinterestCheck::run();
+        $this->assertFalse($r['ok']);
+        $this->assertCount(2, $r['problems']);
+        $this->assertStringContainsString('Reconnect', $r['problems'][0]);
+        $this->assertStringContainsString('Board not found', $r['problems'][1]);
+        $this->assertSame(['gpa-calculator', 'একটি কবিতা'], array_column($r['pins'], 'text'));
+        $this->assertSame($r, PinterestCheck::last());
+        $this->assertSame('2026-10-29', PinterestPrintables::log()['gpa-calculator'], 'Free again a week on, not in 45 days');
+        PinterestCheck::run();
+        $this->assertSame('2026-10-29', PinterestPrintables::log()['gpa-calculator'], 'Asking twice changes nothing');
+        $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Enums\Role::Admin]));
+        \Livewire\Livewire::test(\App\Filament\Pages\Marketing::class)->assertSee('Reconnect')->assertSee('Board not found')->call('checkPinterest')->assertHasNoErrors()->assertSee('সমস্যা আছে');
+
+        $state['isDisconnected'] = false;
+        $pins = [$pins[1]];
+        $this->assertTrue(PinterestCheck::run()['ok']);
+        $pins = [];
+        $this->assertFalse(PinterestCheck::run()['ok'], 'Nothing sent at all is a problem too');
+
+        $this->keys(live: false);
+        Setting::put(PinterestCheck::RESULT, '');
+        PinterestCheck::auto();
+        $this->assertNull(PinterestCheck::last(), 'Staging does not ask by itself');
+    }
+
+    public function test_a_pins_text_fits_the_500_characters_buffer_allows(): void
+    {
+        foreach (PinterestPrintables::all() as $key => [, $desc]) {
+            $link = 'https://hatpakha.com/'.$key.'/?'.http_build_query(['utm_source' => 'pinterest', 'utm_medium' => 'social', 'utm_campaign' => 'printables', 'utm_content' => $key]);
+            $text = PinterestPrintables::text($desc, $link);
+            $this->assertLessThanOrEqual(500, mb_strlen($text), $key);
+            $this->assertStringEndsWith("\n\n".$link, $text);
+        }
     }
 
     public function test_the_profile_is_linked_from_the_footer_and_the_site_data(): void

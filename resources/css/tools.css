@@ -316,6 +316,11 @@
     @media (prefers-reduced-motion: reduce) { .tl-faq summary::after { transition: none; } }
 
     /* related tools with a small picture of each product */
+.sg ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tl-s4); align-items: start; }
+@media (min-width: 768px) { .sg ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tl-s5); } }
+.sg figure { margin: 0; }
+.sg img { display: block; width: 100%; height: auto; border: 1px solid var(--color-rule); border-radius: 8px; background: #fff; }
+.sg figcaption { margin-top: 8px; font: 700 1rem/1.35 var(--font-display); color: var(--color-navy); }
 .tl-season { margin: var(--tl-s5) 0 0; line-height: 2; }
 .tl-season a { font-weight: 700; color: var(--color-sky-night); text-decoration: underline; text-underline-offset: 4px; }
     .tl-related { display: grid; gap: 0 var(--tl-s6); margin: 0; padding: 0; list-style: none; }

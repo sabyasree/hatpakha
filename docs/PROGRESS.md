@@ -852,4 +852,7 @@ Update this file at the end of every work session. ✅ done · 🟡 in progress 
 - [x] D524 (2026-12-27): the issue's e-book names its publisher, Hatpakha Publications (EPUB data and title page, the store listing pack, the book view; the magazine's imprint while the desk field is empty).
 - [x] D525 (2026-12-27): /republic-day-drawing/ teaches five drawings step by step on the page, with picture files for image search; /tables-2-to-20/ has the whole chart, a trick for each hard table and a ten-question test.
 - [x] D526 (2026-12-27): shelves and answers on /category/short-stories/ and the story topics; the season line for US visitors on calendars, printables and study pages.
+- [x] D527 (2026-12-27): 98 printable pages show their sheets as pictures (425 of them), named in the image sitemap; the packs have a print button for each sheet.
+- [x] D528 (2026-12-27): Pinterest check in /desk → মার্কেটিং: Buffer's answer on each pin, with the reason for a failure.
+- [ ] D528 next (owner): after the release press "এখনই পরীক্ষা করুন" and act on what it says; the reason the two boards are empty is not known until then.
 - [ ] D526 next: pages at position 7 to 10 with many views (/janun/learn-bengali/words/months/, decimal-to-acre, /bangla-application-letter/); US pages need links from outside (Pinterest, teachers' sites) more than new pages. Compare a new Search Console export after two to three weeks.

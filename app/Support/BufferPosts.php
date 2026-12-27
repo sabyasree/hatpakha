@@ -169,6 +169,33 @@ final class BufferPosts
         return null;
     }
 
+    /** D528: how the channel stands in Buffer. @return array<string, mixed>|null */
+    public static function channelState(string $channel, ?string &$why = null): ?array
+    {
+        $id = preg_replace('/[^A-Za-z0-9_-]/', '', $channel);
+        $data = self::call('query { channel(input: { id: "'.$id.'" }) { organizationId isDisconnected isLocked isQueuePaused } }', [], $why);
+
+        return is_array($data['channel'] ?? null) ? $data['channel'] : null;
+    }
+
+    /** D528: the channel's last posts and what became of them, newest first. @return list<array{status: string, at: ?string, text: string, error: ?string, link: ?string}>|null */
+    public static function recent(string $org, string $channel, ?string &$why = null, int $n = 10): ?array
+    {
+        $safe = fn (string $v) => preg_replace('/[^A-Za-z0-9_-]/', '', $v);
+        $data = self::call('query { posts(first: '.$n.', input: { organizationId: "'.$safe($org).'", filter: { channelIds: ["'.$safe($channel).'"] }, sort: [{ field: createdAt, direction: desc }] }) { edges { node { status dueAt text externalLink error { message } } } } }', [], $why);
+        if (! isset($data['posts'])) {
+            return null;
+        }
+
+        return array_values(array_map(fn ($e) => [
+            'status' => (string) ($e['node']['status'] ?? ''),
+            'at' => $e['node']['dueAt'] ?? null,
+            'text' => (string) ($e['node']['text'] ?? ''),
+            'error' => filled($e['node']['error']['message'] ?? null) ? mb_substr((string) $e['node']['error']['message'], 0, 250) : null,
+            'link' => $e['node']['externalLink'] ?? null,
+        ], (array) ($data['posts']['edges'] ?? [])));
+    }
+
     /** D394: a pin (picture, title, description, link) on a board, two minutes from now. @return array{0: bool, 1: string} */
     public static function createPin(string $channel, string $board, string $title, string $text, string $link, string $picture): array
     {

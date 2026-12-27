@@ -326,10 +326,13 @@ class SitemapController extends Controller
         }
         $pin = fn (string $loc) => \App\Support\PinterestPrintables::picture(trim((string) parse_url($loc, PHP_URL_PATH), '/'));   // D488: the page's own picture (the 1000 x 1500 pin), where one is made
         foreach (\App\Support\ActivityPacks::sitemapUrls() as $loc) {   // the English activity packs and their hub
-            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc)];
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc), 'images' => \App\Support\SheetPictures::urls($loc)];
         }
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\DotsAndDays::sitemapUrls()) as $entry) {   // dot-to-dot printables and India's two national-day drawing kits; each with the picture of its sheet
-            $other[] = $entry + ($entry['loc'] === \App\Support\DotsAndDays::url(\App\Support\DotsAndDays::REPUBLIC) ? ['images' => \App\Support\DrawingLessons::pictures(\App\Support\DotsAndDays::REPUBLIC)] : []);   // D525: and its finished drawings
+            if ($entry['loc'] === \App\Support\DotsAndDays::url(\App\Support\DotsAndDays::REPUBLIC)) {
+                $entry['images'] = [...\App\Support\DrawingLessons::pictures(\App\Support\DotsAndDays::REPUBLIC), ...$entry['images']];   // D525: and its finished drawings
+            }
+            $other[] = $entry;
         }
         foreach (\App\Support\KidsPreviews::sitemap(\App\Support\ChartMakers::sitemapUrls()) as $entry) {   // the printable makers: charts, certificates, signs, name tags, labels; each with the picture of its sheet
             $other[] = $entry;
@@ -351,7 +354,7 @@ class SitemapController extends Controller
             $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => null];
         }
         foreach (\App\Support\Printables::sitemapUrls() as $loc) {   // D393: the English printables, for the USA
-            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc)];
+            $other[] = ['loc' => $loc, 'lastmod' => null, 'image' => $pin($loc), 'images' => \App\Support\SheetPictures::urls($loc)];
         }
         $namePages = \App\Models\NamePage::where('status', 'live')->get()->filter->isLive();   // D316
         foreach ($namePages as $np) {

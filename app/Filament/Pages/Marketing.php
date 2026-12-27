@@ -397,6 +397,16 @@ class Marketing extends Page
         Notification::make()->title($ok ? __(':network-এ পোস্ট পাঠানো হয়েছে (দু মিনিটের মধ্যে দেখা যাবে)', ['network' => 'Pinterest']) : __(':network-এ যায়নি', ['network' => 'Pinterest']).': '.$why)->{$ok ? 'success' : 'danger'}()->send();
     }
 
+    /** D528: ask Buffer what became of the pins. */
+    public function checkPinterest(): void
+    {
+        if (! \App\Filament\Support\Deleting::isAdmin()) {
+            return;
+        }
+        $r = \App\Support\PinterestCheck::run();
+        Notification::make()->title($r['ok'] ? __('Pinterest ঠিক আছে') : __('Pinterest-এ সমস্যা আছে'))->{$r['ok'] ? 'success' : 'warning'}()->send();
+    }
+
     /** D417: the YouTube channel's automatic mode, the owner's switch, admins only. */
     public function toggleYouTubeAuto(): void
     {
